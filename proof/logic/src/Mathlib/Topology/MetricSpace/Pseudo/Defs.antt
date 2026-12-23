@@ -1,0 +1,443 @@
+from ml.Base.Cases use ex_rec, ex_recᵖ, or_rec, or_recᵖ, trunc-prop, void
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Prod, Prod-coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_self
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership, ◌<◌, ◌>ᵖ◌, ◌>◌, ◌≤◌
+from ml.Base.Primitives use Exists-intro
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Prelude use inst_trans_eq-⁰ˢˢ, inst_trans_eq_1-⁰ˢˢ
+from ml.Init.PropLemmas use forall_eq
+from ml.Mathlib.Algebra.Field.Basic use add_halves
+from ml.Mathlib.Algebra.Field.Defs use Field-to_semifield, Semifield, Semifield-to_division_semiring
+from ml.Mathlib.Algebra.Group.Defs use sub_self
+from ml.Mathlib.Algebra.GroupWithZero.NeZero use NeZero-one
+from ml.Mathlib.Algebra.Order.Field.Basic use half_pos
+from ml.Mathlib.Algebra.Order.Group.Abs use abs-sub-le
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Abs use abs, abs-sub_comm, abs-zero
+from ml.Mathlib.Algebra.Order.GroupWithZero.Basic use PosMulReflectLE-to_pos_mul_reflect_lt
+from ml.Mathlib.Algebra.Order.GroupWithZero.Defs use PosMulStrictMono-to_pos_mul_reflect_le
+from ml.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid-to_add_left_mono, IsOrderedAddMonoid-to_add_right_mono
+from ml.Mathlib.Algebra.Order.Monoid.NatCast use ZeroLEOneClass-two, two_pos
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use add-le-add, add-lt-add, inst_is_left_cancel_add_of_add_left_reflect_le, inst_is_right_cancel_add_of_add_right_reflect_le
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddGroup-AddLeftReflectLE_of_AddLeftMono, AddLeftMono, AddRightMono, AddRightReflectLE_of_AddLeftReflectLE, ContravariantClass-enc, CovariantClass-dec, IsLeftCancelAdd-AddLeftReflectLE_of_AddLeftReflectLT, IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono, IsRightCancelAdd-AddRightStrictMono_of_AddRightMono, contravariant_lt_of_covariant_le
+from ml.Mathlib.Algebra.Order.Ring.Defs use inst_no_max_order_of_nontrivial
+from ml.Mathlib.Algebra.Order.Ring.Unbundled.Basic use nonneg_of_mul_nonneg_right
+from ml.Mathlib.Algebra.Ring.Defs use Ring-to_add_group_with_one, Semiring-to_non_assoc_semiring, inst_mul_zero_class_of_semiring, inst_mul_zero_one_class_of_semiring, two-mul
+from ml.Mathlib.Basic.ENNReal.Basic use ENNReal, ENNReal-coe_nnreal_eq, ENNReal-of_nn_real, ENNReal-of_real
+from ml.Mathlib.Basic.NNReal.Defs use NNReal, NNReal-mk, NNReal-to_real
+from ml.Mathlib.Basic.Real.Basic use Real, Real-CommRing, Real-add, Real-coded, Real-inst_add, Real-inst_add_comm_group, Real-inst_add_comm_monoid, Real-inst_add_comm_semigroup, Real-inst_add_group, Real-inst_add_left_cancel_semigroup, Real-inst_div_inv_monoid, Real-inst_field, Real-inst_is_ordered_add_monoid, Real-inst_is_ordered_ring, Real-inst_is_strict_ordered_ring, Real-inst_le, Real-inst_lt, Real-inst_mul, Real-inst_nontrivial, Real-inst_preorder, Real-inst_ring, Real-inst_zero, Real-inst_zero_le_one_class, Real-lattice, Real-linear_order, Real-mul, Real-neg, Real-partial_order, Real-semiring, Real-sup, Real-zero, closed-1452a5f7b75b, closed-e72f69979527
+from ml.Mathlib.Data.Set.Basic use Set-empty-union, Set-eq-empty_or_nonempty, Set-union-empty
+from ml.Mathlib.Data.Set.Defs use Set, Set-Nonempty, Set-inst_empty_collection, Set-inst_membership, Set-of_pred, Set-singleton, Set-union
+from ml.Mathlib.Data.Set.Operations use Set-inst_compl
+from ml.Mathlib.Order.Basic use LE-Le-trans
+from ml.Mathlib.Order.Bounds.Defs use InfSet
+from ml.Mathlib.Order.Defs.LinearOrder use le-max_left, le-max_right
+from ml.Mathlib.Order.Defs.PartialOrder use le_rfl
+from ml.Mathlib.Order.Filter.Bases.Basic use Filter-HasBasis
+from ml.Mathlib.Order.Filter.Defs use Filter, Filter-coded, Filter-inst_inf_set, Filter-principal
+from ml.Mathlib.Order.SetNotation use i_inf
+from ml.Mathlib.Topology.Bornology.Basic use Bornology, Bornology-of_bounded
+from ml.Mathlib.Topology.Defs.Filter use nhds
+from ml.Mathlib.Topology.UniformSpace.Defs use UniformSpace, UniformSpace-ext, nhds_basis_uniformity, uniformity
+from ml.Mathlib.Topology.UniformSpace.OfFun use UniformSpace-HasBasis-of_fun, UniformSpace-of_fun
+from std.Path use ◌≡◌
+
+pub record Dist {ℓu_3} (α : Type ℓu_3) : Type ℓu_3 where
+  pub dist : α → α → Real
+
+abbrev pub UniformSpace-of_dist_aux :
+    let s1 = ◌<◌ {0} {α = Real} ⦃i = Real-inst_lt⦄ in
+    (ε : Real) → (hε : s1 Real-zero ε) → ∥◌∥₁ {0} ((δ : Real) × ((◌>◌ {0} {α = Real} ⦃i = Real-inst_lt⦄
+    δ Real-zero) × ((x : Real) → s1 x δ → (y : Real) → s1 y δ → s1 (Real-add x y) ε)))
+UniformSpace-of_dist_aux =
+  let s1 = ◌<◌ {0} {α = Real} ⦃i = Real-inst_lt⦄ in
+  λ ε. λ hε.
+  let s2 : Semifield {0} Real = Field-to_semifield {0} {K = Real} ⦃i1 = Real-inst_field⦄ in
+  let s3 : AddLeftMono {0} Real ⦃i1 = Real-inst_add⦄ ⦃i2 = Real-inst_le⦄ = IsOrderedAddMonoid-to_add_left_mono {0}
+  Real Real-inst_add_comm_monoid Real-inst_preorder Real-inst_is_ordered_add_monoid in
+  let s4 : Real = (Real-inst_div_inv_monoid).to_div.div ε (Nat-cast {0} {R = Real} ⦃i1 = (Real-CommRing).to_ring.to_semiring.to_nat_cast⦄
+  2) in
+  ∣◌∣₁ (s4, (record { out = (half_pos {0} Real Real-coded s2 Real-partial_order (PosMulReflectLE-to_pos_mul_reflect_lt {0}
+  Real Real-coded (inst_mul_zero_class_of_semiring {0} {α = Real} ⦃i1 = Real-semiring⦄) Real-partial_order
+  (PosMulStrictMono-to_pos_mul_reflect_le {0} Real Real-inst_mul Real-inst_zero Real-linear_order (Real-inst_is_strict_ordered_ring).to_pos_mul_strict_mono))
+  ε Real-inst_is_strict_ordered_ring hε).out }, λ δ a y hy. coe 0 1 (i. s1 (Real-add δ y) (add_halves {0} Real
+  Real-coded (Semifield-to_division_semiring {0} {K = Real} ⦃self = s2⦄) (ZeroLEOneClass-two {0} Real Real-coded
+  (Ring-to_add_group_with_one {0} {R = Real} ⦃self = Real-inst_ring⦄).to_add_monoid_with_one Real-partial_order
+  Real-inst_zero_le_one_class (NeZero-one {0} Real Real-coded (inst_mul_zero_one_class_of_semiring {0} {α = Real}
+  ⦃i1 = Real-semiring⦄) Real-inst_nontrivial) s3) ε i)) (add-lt-add {0} Real δ s4 y s4 Real-inst_add Real-inst_preorder
+  (IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono {0} Real Real-coded Real-inst_add (inst_is_left_cancel_add_of_add_left_reflect_le {0}
+  Real Real-coded Real-inst_add Real-partial_order (AddGroup-AddLeftReflectLE_of_AddLeftMono {0} Real Real-coded
+  Real-inst_add_group Real-inst_le s3)) Real-partial_order s3) (IsRightCancelAdd-AddRightStrictMono_of_AddRightMono {0}
+  Real Real-coded Real-inst_add (inst_is_right_cancel_add_of_add_right_reflect_le {0} Real Real-coded Real-inst_add
+  Real-partial_order (AddRightReflectLE_of_AddLeftReflectLE {0} Real Real-coded Real-inst_add_comm_semigroup Real-inst_le
+  (IsLeftCancelAdd-AddLeftReflectLE_of_AddLeftReflectLT {0} Real Real-coded Real-inst_add (Real-inst_add_left_cancel_semigroup).to_is_left_cancel_add
+  Real-partial_order (record { out = ContravariantClass-enc {0, 0} Real Real Real-add (Real-inst_lt).lt (contravariant_lt_of_covariant_le {0}
+  Real Real-add Real-linear_order (CovariantClass-dec {0, 0} Real Real Real-add (Real-inst_le).le s3.out)) }))))
+  Real-partial_order (IsOrderedAddMonoid-to_add_right_mono {0} Real Real-inst_add_comm_monoid Real-inst_preorder
+  Real-inst_is_ordered_add_monoid)) a hy)))
+
+pub record PseudoMetricSpace {ℓu} (α : Type ℓu) ⦃cα : Coded {ℓu} α⦄ : Type ℓu where
+  pub to_dist : Dist {ℓu} α
+  pub dist_self : (x : α) → El (Eqᵖ {0} Real (to_dist.dist x x) Real-zero)
+  pub dist_comm : (x : α) → (y : α) → El (Eqᵖ {0} Real (to_dist.dist x y) (to_dist.dist y x))
+  pub dist_triangle : (x : α) → (y : α) → (z : α) → ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ (to_dist.dist
+      x z) (Real-add (to_dist.dist x y) (to_dist.dist y z))
+  pub edist : α → α → ENNReal
+  pub edist_dist : (x : α) → (y : α) → El (Eqᵖ {0} ENNReal (edist x y) (ENNReal-of_real (to_dist.dist x
+      y)))
+  pub to_uniform_space : UniformSpace {ℓu} α ⦃cα = cα⦄
+  pub uniformity_dist : El (Eqᵖ {ℓu} (Filter {ℓu} (Prod {ℓu, ℓu} α α)) (uniformity {ℓu} α ⦃cα = cα⦄
+      ⦃i1 = to_uniform_space⦄) (i_inf {ℓu, 0} {α = Filter {ℓu} (Prod {ℓu, ℓu} α α)} {ι = Real} ⦃i1 = Filter-inst_inf_set {ℓu}
+      {α = Prod {ℓu, ℓu} α α} ⦃cα = Prod-coded {ℓu, ℓu} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄⦄
+      (λ ε. i_inf {ℓu, 0} {α = Filter {ℓu} (Prod {ℓu, ℓu} α α)} {ι = El (◌>ᵖ◌ {0} {α = Real}
+      ⦃i = Real-inst_lt⦄ ε Real-zero)} ⦃i1 = Filter-inst_inf_set {ℓu} {α = Prod {ℓu, ℓu} α α} ⦃cα = Prod-coded {ℓu, ℓu}
+      α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄⦄ (λ _. Filter-principal {ℓu} {α = Prod {ℓu, ℓu} α α}
+      (Set-of_pred {ℓu} {α = Prod {ℓu, ℓu} α α} (λ p. (Real-inst_lt).lt (to_dist.dist p.0 p.1) ε))))))
+  pub to_bornology : Bornology {ℓu} α ⦃cα = cα⦄
+  pub cobounded_sets : El (Eqᵖ {ℓu} (Set {ℓu} (Set {ℓu} α)) to_bornology.cobounded.sets (Set-of_pred {ℓu}
+      {α = Set {ℓu} α} (λ s. Existsᵖ {0} Real (λ C. Allᵖ {ℓu} α (λ z. Allᵖ {0} (El ((Set-inst_membership {ℓu}
+      {α = α}).mem ((Set-inst_compl {ℓu} {α = α}).compl s) z)) (λ _. Allᵖ {ℓu} α (λ y. Allᵖ {0} (El
+      ((Set-inst_membership {ℓu} {α = α}).mem ((Set-inst_compl {ℓu} {α = α}).compl s) y)) (λ _. (Real-inst_le).le
+      (to_dist.dist z y) C))))))))
+
+abbrev pub dist_triangle {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : PseudoMetricSpace {ℓu} α ⦃cα = cα⦄)
+    (x y z : α) → ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ (i1.to_dist.dist x z) (Real-add (i1.to_dist.dist
+    x y) (i1.to_dist.dist y z))
+dist_triangle α cα i1 x y z = i1.dist_triangle x y z
+
+abbrev pub dist_comm {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : PseudoMetricSpace {ℓu} α ⦃cα = cα⦄)
+    (x y : α) → ◌≡◌ {0} {A = Real} (i1.to_dist.dist x y) (i1.to_dist.dist y x)
+dist_comm α cα i1 x y = ≡ᵖ_elim {0} Real Real-coded (i1.to_dist.dist x y) (i1.to_dist.dist y x) (i1.dist_comm
+  x y)
+
+abbrev pub Real-PseudoMetricSpace-proof_1 :
+    let s1 = abs {0} {α = Real} ⦃i1 = Real-lattice⦄ ⦃i2 = Real-inst_add_group⦄ in
+    (x : Real) →
+    let s2 : Real = s1 (Real-add x (Real-neg x)) in
+    El (Eqᵖ {0} Real s2 Real-zero)
+Real-PseudoMetricSpace-proof_1 =
+  let s1 = abs {0} {α = Real} ⦃i1 = Real-lattice⦄ ⦃i2 = Real-inst_add_group⦄ in
+  λ x.
+  let s2 : Real = s1 (Real-add x (Real-neg x)) in
+  coe 1 0 (i. El (Eqᵖ {0} Real ((coe 0 1 (i1. ◌≡◌ {0} {A = Real} s2 (abs-zero {0} Real Real-coded Real-lattice
+  Real-inst_add_group (IsOrderedAddMonoid-to_add_left_mono {0} Real Real-inst_add_comm_monoid Real-inst_preorder
+  Real-inst_is_ordered_add_monoid) i1)) (λ i1. s1 (sub_self {0} Real Real-coded Real-inst_add_group x i1))) i)
+  Real-zero)) (coe 1 0 (i. El (eq_self {0} {α = Real} Real-zero i)) ⊤ᵖ_intro)
+
+abbrev pub dist_nonneg' {ℓu_3} :
+    let s1 = ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ in
+    (α : Type ℓu_3) → (x : α) → (y : α) → (dist : α → α → Real) → (dist_self' : (x1 : α) →
+    ◌≡◌ {0} {A = Real} (dist x1 x1) Real-zero) → (dist_comm' : (x1 : α) → (y1 : α) → ◌≡◌ {0}
+    {A = Real} (dist x1 y1) (dist y1 x1)) → (dist_triangle' : (x1 : α) → (y1 : α) → (z : α) → s1 (dist
+    x1 z) (Real-add (dist x1 y1) (dist y1 z))) → s1 Real-zero (dist x y)
+dist_nonneg' =
+  let s1 = ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ in
+  λ α. λ x. λ y. λ dist. λ dist_self'. λ dist_comm'. λ dist_triangle'.
+  let s2 : Real = Real-add (dist x y) (dist y x) in
+  let s3 : Real = Real-add (dist y x) (dist y x) in
+  nonneg_of_mul_nonneg_right {0} Real Real-coded Real-semiring Real-linear_order closed-e72f69979527 (dist x y)
+  (Real-inst_is_strict_ordered_ring).to_pos_mul_strict_mono (record { out = (inst_trans_eq_1-⁰ˢˢ {0, 0} {α = Real}
+  {β = Real} ⦃cβ = Real-coded⦄ (Real-inst_le).le).trans Real-zero s2 (Real-mul closed-e72f69979527 (dist x
+  y)) ((inst_trans_eq-⁰ˢˢ {0, 0} {α = Real} ⦃cα = Real-coded⦄ {γ = Real} (Real-inst_le).le).trans Real-zero
+  (dist x x) s2 (≡ᵖ_intro {0} Real Real-zero (dist x x) (Eq-symm {0} {α = Real} {a = dist x x} {b = Real-zero}
+  (dist_self' x))) (dist_triangle' x y x).out) (coe 1 0 (i. El (Eqᵖ {0} Real s2 (two-mul {0} Real Real-coded (Semiring-to_non_assoc_semiring {0}
+  {α = Real} ⦃self = Real-semiring⦄) (dist x y) i))) (coe 1 0 (i.
+  let s4 = dist_comm' x y i in
+  El (Eqᵖ {0} Real (Real-add s4 (dist y x)) (Real-add s4 s4))) (≡ᵖ_intro {0} Real s3 s3 (λ _. s3)))) }) (two_pos {0}
+  Real Real-coded (Ring-to_add_group_with_one {0} {R = Real} ⦃self = Real-inst_ring⦄).to_add_monoid_with_one
+  Real-partial_order Real-inst_zero_le_one_class (NeZero-one {0} Real Real-coded (inst_mul_zero_one_class_of_semiring {0}
+  {α = Real} ⦃i1 = Real-semiring⦄) Real-inst_nontrivial) (IsOrderedAddMonoid-to_add_left_mono {0} Real Real-inst_add_comm_monoid
+  Real-inst_preorder Real-inst_is_ordered_add_monoid))
+
+abbrev pub UniformSpace-of_dist {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (dist : α → α → Real)
+    (dist_self' : (x : α) → El (Eqᵖ {0} Real (dist x x) Real-zero)) (dist_comm' : (x : α) → (y : α) →
+    El (Eqᵖ {0} Real (dist x y) (dist y x))) (dist_triangle' : (x : α) → (y : α) → (z : α) → ◌≤◌ {0}
+    {α = Real} ⦃i = Real-inst_le⦄ (dist x z) (Real-add (dist x y) (dist y z))) → UniformSpace {ℓu} α ⦃cα = cα⦄
+UniformSpace-of_dist {α} ⦃cα⦄ dist dist_self' dist_comm' dist_triangle' =
+  let s1 = ◌>ᵖ◌ {0} {α = Real} ⦃i = Real-inst_lt⦄ in
+  let s2 : Real → Real → Ω = (Real-inst_lt).lt in
+  let s3 = ◌<◌ {0} {α = Real} ⦃i = Real-inst_lt⦄ in
+  UniformSpace-of_fun {ℓu, 0} {X = α} ⦃cX = cα⦄ {M = Real} ⦃cM = Real-coded⦄ ⦃i1 = Real-inst_add_comm_monoid⦄
+  ⦃i2 = Real-partial_order⦄ dist dist_self' dist_comm' dist_triangle' (λ ε a. ∃ᵖ_intro {0, 0} Real (λ δ. Andᵖ
+  (s1 δ Real-zero) (Allᵖ {0} Real (λ x. Allᵖ {0} (El (s2 x δ)) (λ _. Allᵖ {0} Real (λ y. Allᵖ {0} (El
+  (s2 y δ)) (λ _. s2 (Real-add x y) ε)))))) (λ δ. (◌>◌ {0} {α = Real} ⦃i = Real-inst_lt⦄ δ Real-zero) ×
+  ((x : Real) → s3 x δ → (y : Real) → s3 y δ → s3 (Real-add x y) ε)) (λ δ x. ∧ᵖ_intro (s1 δ Real-zero)
+  (Allᵖ {0} Real (λ x1. Allᵖ {0} (El (s2 x1 δ)) (λ _. Allᵖ {0} Real (λ y. Allᵖ {0} (El (s2 y δ)) (λ _. s2
+  (Real-add x1 y) ε))))) x.0.out (∀ᵖ_intro {0} Real (λ x1. Allᵖ {0} (El (s2 x1 δ)) (λ _. Allᵖ {0} Real
+  (λ y. Allᵖ {0} (El (s2 y δ)) (λ _. s2 (Real-add x1 y) ε)))) (λ y. ∀ᵖ_intro {0} (El (s2 y δ)) (λ _. Allᵖ {0}
+  Real (λ y1. Allᵖ {0} (El (s2 y1 δ)) (λ _. s2 (Real-add y y1) ε))) (λ a1. ∀ᵖ_intro {0} Real (λ y1. Allᵖ {0}
+  (El (s2 y1 δ)) (λ _. s2 (Real-add y y1) ε)) (λ y1. ∀ᵖ_intro {0} (El (s2 y1 δ)) (λ _. s2 (Real-add y
+  y1) ε) (λ a2. (x.1 y (record { out = a1 }) y1 (record { out = a2 })).out)))))) (UniformSpace-of_dist_aux ε
+  (record { out = a.out })))
+
+abbrev pub Bornology-of_dist-match_1 {ℓu_1} :
+    let s1 : Real → Real → Ω = (Real-inst_le).le in
+    (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 = Set {ℓu_1} s2 in
+    let s4 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s5 : s2 → α → Ω = s4.mem in
+    let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ in
+    (dist : α → α → Real) →
+    let s7 : s3 = Set-of_pred {ℓu_1} {α = s2} (λ x1. Existsᵖ {0} Real (λ C. Allᵖ {ℓu_1} α (λ x2. Allᵖ {0}
+    (El (s5 x1 x2)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s5 x1 y)) (λ _. s1 (dist x2 y) C)))))) in
+    (x : s2) →
+    let s8 : Real → Ω = λ C. Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (s5 x x1)) (λ _. Allᵖ {ℓu_1} α
+    (λ y. Allᵖ {0} (El (s5 x y)) (λ _. s1 (dist x1 y) C)))) in
+    (motive : El ((Set-inst_membership {ℓu_1} {α = s2}).mem s7 x) → Ω) → (x' : Membership-mem {ℓu_1, ℓu_1}
+    {α = s2} {γ = s3} ⦃i = Set-inst_membership {ℓu_1} {α = s2}⦄ s7 x) → (h_1 : (c : Real) → (hc : (y : α) →
+    s6 x y → (y1 : α) → s6 x y1 → ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ (dist y y1) c) → El
+    (motive (∃ᵖ_intro {0, 0} Real s8 (λ C. El (Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (s5 x x1)) (λ _. Allᵖ {ℓu_1}
+    α (λ y. Allᵖ {0} (El (s5 x y)) (λ _. s1 (dist x1 y) C)))))) (λ _ x1. x1) (Exists-intro {0} {α = Real}
+    {p = s8} c (∀ᵖ_intro {ℓu_1} α (λ y. Allᵖ {0} (El (s5 x y)) (λ _. Allᵖ {ℓu_1} α (λ y1. Allᵖ {0}
+    (El (s5 x y1)) (λ _. s1 (dist y y1) c)))) (λ y. ∀ᵖ_intro {0} (El (s5 x y)) (λ _. Allᵖ {ℓu_1} α (λ y1. Allᵖ {0}
+    (El (s5 x y1)) (λ _. s1 (dist y y1) c))) (λ a. ∀ᵖ_intro {ℓu_1} α (λ y1. Allᵖ {0} (El (s5 x y1))
+    (λ _. s1 (dist y y1) c)) (λ y1. ∀ᵖ_intro {0} (El (s5 x y1)) (λ _. s1 (dist y y1) c) (λ a1. (hc y (record {
+    out = a }) y1 (record { out = a1 })).out))))))))) → El (motive x'.out)
+Bornology-of_dist-match_1 =
+  let s1 : Real → Real → Ω = (Real-inst_le).le in
+  λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 = Set {ℓu_1} s2 in
+  let s4 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s5 : s2 → α → Ω = s4.mem in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ in
+  λ dist.
+  let s7 : s3 = Set-of_pred {ℓu_1} {α = s2} (λ x1. Existsᵖ {0} Real (λ C. Allᵖ {ℓu_1} α (λ x2. Allᵖ {0}
+  (El (s5 x1 x2)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s5 x1 y)) (λ _. s1 (dist x2 y) C)))))) in
+  λ x.
+  let s8 : Real → Ω = λ C. Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (s5 x x1)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0}
+  (El (s5 x y)) (λ _. s1 (dist x1 y) C)))) in
+  λ motive. λ x'. λ h_1. ex_recᵖ {0, 0} Real s8 (El (motive x'.out)) (λ x1 _ _. x1) x'.out (λ w h. h_1 w
+  (λ y a y1 a1. record { out = ∀ᵖ_elim {0} (El (s5 x y1)) (λ _. s1 (dist y y1) w) (∀ᵖ_elim {ℓu_1} α
+  (λ y2. Allᵖ {0} (El (s5 x y2)) (λ _. s1 (dist y y2) w)) (∀ᵖ_elim {0} (El (s5 x y)) (λ _. Allᵖ {ℓu_1}
+  α (λ y2. Allᵖ {0} (El (s5 x y2)) (λ _. s1 (dist y y2) w))) (∀ᵖ_elim {ℓu_1} α (λ y2. Allᵖ {0} (El
+  (s5 x y2)) (λ _. Allᵖ {ℓu_1} α (λ y3. Allᵖ {0} (El (s5 x y3)) (λ _. s1 (dist y2 y3) w)))) h y) a.out)
+  y1) a1.out }))
+
+abbrev pub Bornology-of_dist-proof_4 {ℓu_1} :
+    let s1 : Real → Real → Ω = (Real-inst_le).le in
+    (α : Type ℓu_1) →
+    let s2 : Set {ℓu_1} α → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+    (cα : Coded {ℓu_1} α) → (dist : α → α → Real) → (z : α) →
+    let s3 : Set {ℓu_1} α = Set-singleton {ℓu_1} {α = α} z in
+    let s4 : Real → Ω = λ C. Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s2 s3 x)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0}
+    (El (s2 s3 y)) (λ _. s1 (dist x y) C)))) in
+    El (Existsᵖ {0} Real s4)
+Bornology-of_dist-proof_4 =
+  let s1 : Real → Real → Ω = (Real-inst_le).le in
+  λ α.
+  let s2 : Set {ℓu_1} α → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  λ cα. λ dist. λ z.
+  let s3 : Set {ℓu_1} α = Set-singleton {ℓu_1} {α = α} z in
+  let s4 : Real → Ω = λ C. Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s2 s3 x)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0}
+  (El (s2 s3 y)) (λ _. s1 (dist x y) C)))) in
+  ∃ᵖ_of {0} Real s4 (dist z z) (∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1} α x z)) (λ _. Allᵖ {ℓu_1}
+  α (λ x1. Allᵖ {0} (El (s2 s3 x1)) (λ _. s1 (dist x x1) (dist z z))))) (λ a. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1}
+  α a z)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s3 y)) (λ _. s1 (dist a y) (dist z z)))) (λ a1. (forall_eq {ℓu_1}
+  α (λ x. Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (s2 s3 x1)) (λ _. s1 (dist x x1) (dist z z)))) z).1 (∀ᵖ_intro {ℓu_1}
+  α (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1} α x z)) (λ _. s1 (dist z x) (dist z z))) (λ x. ∀ᵖ_intro {0} (El
+  (Eqᵖ {ℓu_1} α x z)) (λ _. s1 (dist z x) (dist z z)) (λ a2. (forall_eq {ℓu_1} α (λ x1. s1 (dist z x1)
+  (dist z z)) z).1 (le_rfl {0} Real Real-inst_preorder (dist z z)).out x (≡ᵖ_elim {ℓu_1} α cα x z a2))))
+  a (≡ᵖ_elim {ℓu_1} α cα a z a1))))
+
+abbrev pub Bornology-of_dist {ℓu_3} : {α : Type ℓu_3} ⦃cα : Coded {ℓu_3} α⦄ (dist : α → α → Real)
+    (dist_comm' : (x : α) → (y : α) → El (Eqᵖ {0} Real (dist x y) (dist y x))) (dist_triangle' : (x : α) →
+    (y : α) → (z : α) → ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ (dist x z) (Real-add (dist x y) (dist
+    y z))) → Bornology {ℓu_3} α ⦃cα = cα⦄
+Bornology-of_dist {α} ⦃cα⦄ dist dist_comm' dist_triangle' =
+  let s1 = Set {ℓu_3} α in
+  let s2 = Set {ℓu_3} s1 in
+  let s3 = Set-of_pred {ℓu_3} {α = s1} in
+  let s4 = Set-inst_membership {ℓu_3} {α = α} in
+  let s5 : s1 → α → Ω = s4.mem in
+  let s6 = (Real-inst_le).le in
+  let s7 = Set-inst_membership {ℓu_3} {α = s1} in
+  let s8 = Membership-mem {ℓu_3, ℓu_3} {α = s1} {γ = s2} ⦃i = s7⦄ in
+  let s9 = (Set-inst_empty_collection {ℓu_3} {α = α}).empty_collection in
+  let s10 : s1 → α → Ω = s4.mem in
+  let s11 = Membership-mem {ℓu_3, ℓu_3} {α = α} {γ = s1} ⦃i = s4⦄ in
+  let s12 : s2 = s3 (λ s. Existsᵖ {0} Real (λ C. Allᵖ {ℓu_3} α (λ z. Allᵖ {0} (El (s10 s z)) (λ _. Allᵖ {ℓu_3}
+  α (λ y. Allᵖ {0} (El (s10 s y)) (λ _. s6 (dist z y) C)))))) in
+  let s13 = Set-union {ℓu_3} {α = α} in
+  let s14 = ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ in
+  let s15 = λ (a : Real) (b : Real) (c : Real). LE-Le-trans {0} Real Real-inst_preorder a b c in
+  let s16 : AddLeftMono {0} Real ⦃i1 = Real-inst_add⦄ ⦃i2 = Real-inst_le⦄ = IsOrderedAddMonoid-to_add_left_mono {0}
+  Real Real-inst_add_comm_monoid Real-inst_preorder Real-inst_is_ordered_add_monoid in
+  let s17 : AddRightMono {0} Real ⦃i1 = Real-inst_add⦄ ⦃i2 = Real-inst_le⦄ = IsOrderedAddMonoid-to_add_right_mono {0}
+  Real Real-inst_add_comm_monoid Real-inst_preorder Real-inst_is_ordered_add_monoid in
+  Bornology-of_bounded {ℓu_3} {α = α} ⦃cα = cα⦄ (s3 (λ s. Existsᵖ {0} Real (λ C. Allᵖ {ℓu_3} α
+  (λ z. Allᵖ {0} (El (s5 s z)) (λ _. Allᵖ {ℓu_3} α (λ y. Allᵖ {0} (El (s5 s y)) (λ _. s6 (dist z y)
+  C))))))) (record { out = ∃ᵖ_of {0} Real (λ C. Allᵖ {ℓu_3} α (λ x. Allᵖ {0} (El (s5 s9 x)) (λ _. Allᵖ {ℓu_3}
+  α (λ y. Allᵖ {0} (El (s5 s9 y)) (λ _. s6 (dist x y) C))))) Real-zero (∀ᵖ_intro {ℓu_3} α (λ x. Allᵖ {0}
+  (El (s5 s9 x)) (λ _. Allᵖ {ℓu_3} α (λ x1. Allᵖ {0} (El (s5 s9 x1)) (λ _. s6 (dist x x1) Real-zero))))
+  (λ x. ∀ᵖ_intro {0} (El (s5 s9 x)) (λ _. Allᵖ {ℓu_3} α (λ x1. Allᵖ {0} (El (s5 s9 x1)) (λ _. s6
+  (dist x x1) Real-zero))) (λ hx. ∀ᵖ_intro {ℓu_3} α (λ x1. Allᵖ {0} (El (s5 s9 x1)) (λ _. s6 (dist x
+  x1) Real-zero)) (λ y. void {0} (El (Allᵖ {0} (El (s5 s9 y)) (λ _. s6 (dist x y) Real-zero))) (⊥ᵖ_elim
+  hx))))) }) (λ x x1 x2 h. record { out = Bornology-of_dist-match_1 {ℓu_3} α dist x (λ _. s7.mem (s3 (λ x3. Existsᵖ {0}
+  Real (λ C. Allᵖ {ℓu_3} α (λ x4. Allᵖ {0} (El (s10 x3 x4)) (λ _. Allᵖ {ℓu_3} α (λ y. Allᵖ {0}
+  (El (s10 x3 y)) (λ _. s6 (dist x4 y) C))))))) x2) x1 (λ c hc. ∃ᵖ_of {0} Real (λ C. Allᵖ {ℓu_3} α (λ x3. Allᵖ {0}
+  (El (s10 x2 x3)) (λ _. Allᵖ {ℓu_3} α (λ x4. Allᵖ {0} (El (s10 x2 x4)) (λ _. s6 (dist x3 x4) C))))) c
+  (∀ᵖ_intro {ℓu_3} α (λ x3. Allᵖ {0} (El (s10 x2 x3)) (λ _. Allᵖ {ℓu_3} α (λ x4. Allᵖ {0} (El
+  (s10 x2 x4)) (λ _. s6 (dist x3 x4) c)))) (λ x3.
+  let s18 = El (s10 x2 x3) in
+  ∀ᵖ_intro {0} s18 (λ _. Allᵖ {ℓu_3} α (λ y. Allᵖ {0} (El (s10 x2 y)) (λ _. s6 (dist x3 y) c))) (λ hx. ∀ᵖ_intro {ℓu_3}
+  α (λ y. Allᵖ {0} (El (s10 x2 y)) (λ _. s6 (dist x3 y) c)) (λ x4.
+  let s19 = El (s10 x2 x4) in
+  ∀ᵖ_intro {0} s19 (λ _. s6 (dist x3 x4) c) (λ hy. (hc x3 (record { out = ∀ᵖ_elim {0} s18 (λ _. s10 x
+  x3) (∀ᵖ_elim {ℓu_3} α (λ y. Allᵖ {0} (El (s10 x2 y)) (λ _. s10 x y)) h.out x3) hx }) x4 (record { out = ∀ᵖ_elim {0}
+  s19 (λ _. s10 x x4) (∀ᵖ_elim {ℓu_3} α (λ y. Allᵖ {0} (El (s10 x2 y)) (λ _. s10 x y)) h.out x4) hy })).out)))))) })
+  (λ s hs t ht.
+  let s19 : s1 = s13 s t in
+  let s20 = s8 s12 s19 in
+  or_rec {ℓu_3, 0, 0} (◌≡◌ {ℓu_3} {A = s1} s s9) (Set-Nonempty {ℓu_3} {α = α} s) s20 (λ x _ _. x)
+  (Set-eq-empty_or_nonempty {ℓu_3} α cα s) (λ h. coe 1 0 (i. s8 s12 (s13 (h i) t)) (coe 1 0 (i. s8 s12 (Set-empty-union {ℓu_3}
+  α t i)) ht)) (λ h. ex_recᵖ {ℓu_3, 0} α (s10 s) s20 (λ x _ _. x) h.out (λ x hx.
+  let s21 = (C : Real) × ((z : α) → s11 s19 z → s14 (dist x z) C) in
+  let s22 = ∥◌∥₁ {ℓu_3} s21 in
+  let s23 = trunc-prop {ℓu_3} s21 in
+  or_rec {ℓu_3, 0, 0} (◌≡◌ {ℓu_3} {A = s1} t s9) (Set-Nonempty {ℓu_3} {α = α} t) s20 (λ x1 _ _. x1)
+  (Set-eq-empty_or_nonempty {ℓu_3} α cα t) (λ h1. coe 1 0 (i. s8 s12 (s13 s (h1 i))) (coe 1 0 (i. s8 s12 (Set-union-empty {ℓu_3}
+  α s i)) hs)) (λ h1. ex_recᵖ {ℓu_3, 0} α (s10 t) s20 (λ x1 _ _. x1) h1.out (λ y hy. ex_rec {0, ℓu_3, 0}
+  Real (λ C. (z : α) → s11 s19 z → s14 (dist x z) C) s20 (λ x1 _ _. x1) (ex_recᵖ {0, ℓu_3} Real (λ C. Allᵖ {ℓu_3}
+  α (λ x1. Allᵖ {0} (El (s10 s x1)) (λ _. Allᵖ {ℓu_3} α (λ y1. Allᵖ {0} (El (s10 s y1)) (λ _. s6 (dist
+  x1 y1) C))))) s22 s23 hs.out (λ Cs hs1. ex_recᵖ {0, ℓu_3} Real (λ C. Allᵖ {ℓu_3} α (λ x1. Allᵖ {0}
+  (El (s10 t x1)) (λ _. Allᵖ {ℓu_3} α (λ x2. Allᵖ {0} (El (s10 t x2)) (λ _. s6 (dist x1 x2) C))))) s22
+  s23 ht.out (λ Ct ht1.
+  let s24 : Real = Real-add (dist x y) Ct in
+  let s25 : Real = Real-sup Cs s24 in
+  ∣◌∣₁ (s25, λ z hz.
+  let s26 : Ω = s10 s z in
+  let s27 : Ω = s10 t z in
+  let s28 : Real = Real-add (dist x y) (dist y z) in
+  or_recᵖ {0} s26 s27 (s14 (dist x z) s25) (λ x1 _ _. x1) hz.out (λ hz1. s15 (dist x z) Cs s25 (record { out = ∀ᵖ_elim {0}
+  (El s26) (λ _. s6 (dist x z) Cs) (∀ᵖ_elim {ℓu_3} α (λ x1. Allᵖ {0} (El (s10 s x1)) (λ _. s6 (dist
+  x x1) Cs)) (∀ᵖ_elim {0} (El (s10 s x)) (λ _. Allᵖ {ℓu_3} α (λ x1. Allᵖ {0} (El (s10 s x1)) (λ _. s6
+  (dist x x1) Cs))) (∀ᵖ_elim {ℓu_3} α (λ x1. Allᵖ {0} (El (s10 s x1)) (λ _. Allᵖ {ℓu_3} α (λ y1. Allᵖ {0}
+  (El (s10 s y1)) (λ _. s6 (dist x1 y1) Cs)))) hs1 x) hx) z) hz1 }) (le-max_left {0} Real Real-coded Real-linear_order
+  Cs s24)) (λ hz1. s15 (dist x z) s28 s25 (dist_triangle' x y z) (s15 s28 s24 s25 (add-le-add {0} Real (dist x
+  y) (dist x y) (dist y z) Ct Real-inst_add Real-inst_preorder s16 s17 (le_rfl {0} Real Real-inst_preorder (dist
+  x y)) (record { out = ∀ᵖ_elim {0} (El s27) (λ _. s6 (dist y z) Ct) (∀ᵖ_elim {ℓu_3} α (λ z1. Allᵖ {0}
+  (El (s10 t z1)) (λ _. s6 (dist y z1) Ct)) (∀ᵖ_elim {0} (El (s10 t y)) (λ _. Allᵖ {ℓu_3} α (λ z1. Allᵖ {0}
+  (El (s10 t z1)) (λ _. s6 (dist y z1) Ct))) (∀ᵖ_elim {ℓu_3} α (λ z1. Allᵖ {0} (El (s10 t z1)) (λ _. Allᵖ {ℓu_3}
+  α (λ z2. Allᵖ {0} (El (s10 t z2)) (λ _. s6 (dist z1 z2) Ct)))) ht1 y) hy) z) hz1 })) (le-max_right {0} Real
+  Real-coded Real-linear_order Cs s24))))))) (λ Cs hC.
+  let s24 : Real = Real-add Cs Cs in
+  record { out = ∃ᵖ_of {0} Real (λ C. Allᵖ {ℓu_3} α (λ x1. Allᵖ {0} (El (s10 s19 x1)) (λ _. Allᵖ {ℓu_3}
+  α (λ x2. Allᵖ {0} (El (s10 s19 x2)) (λ _. s6 (dist x1 x2) C))))) s24 (∀ᵖ_intro {ℓu_3} α (λ x1. Allᵖ {0}
+  (El (s10 s19 x1)) (λ _. Allᵖ {ℓu_3} α (λ y1. Allᵖ {0} (El (s10 s19 y1)) (λ _. s6 (dist x1 y1) s24))))
+  (λ y1. ∀ᵖ_intro {0} (El (s10 s19 y1)) (λ _. Allᵖ {ℓu_3} α (λ z. Allᵖ {0} (El (s10 s19 z)) (λ _. s6
+  (dist y1 z) s24))) (λ ha. ∀ᵖ_intro {ℓu_3} α (λ z. Allᵖ {0} (El (s10 s19 z)) (λ _. s6 (dist y1 z) s24))
+  (λ z. ∀ᵖ_intro {0} (El (s10 s19 z)) (λ _. s6 (dist y1 z) s24) (λ hb. (s15 (dist y1 z) (Real-add (dist y1
+  x) (dist x z)) s24 (dist_triangle' y1 x z) (coe 1 0 (i. s14 (Real-add (≡ᵖ_elim {0} Real Real-coded (dist y1
+  x) (dist x y1) (dist_comm' y1 x) i) (dist x z)) s24) (add-le-add {0} Real (dist x y1) Cs (dist x z) Cs Real-inst_add
+  Real-inst_preorder s16 s17 (hC y1 (record { out = ha })) (hC z (record { out = hb }))))).out))))) })))))) (λ x. record {
+  out = Bornology-of_dist-proof_4 {ℓu_3} α cα dist x })
+
+abbrev pub Real-PseudoMetricSpace : PseudoMetricSpace {0} Real ⦃cα = Real-coded⦄
+Real-PseudoMetricSpace =
+  let s1 = abs {0} {α = Real} ⦃i1 = Real-lattice⦄ ⦃i2 = Real-inst_add_group⦄ in
+  let s2 : Real → Real → Real = λ x y. s1 (Real-add x (Real-neg y)) in
+  let s3 = abs-sub_comm {0} Real Real-coded Real-lattice Real-inst_add_group in
+  let s4 : (x : Real) → (y : Real) → El (Eqᵖ {0} Real (s1 (Real-add x (Real-neg y))) (s1 (Real-add y (Real-neg
+  x)))) = λ x y. ≡ᵖ_intro {0} Real (s1 (Real-add x (Real-neg y))) (s1 (Real-add y (Real-neg x))) (s3 x y) in
+  let s5 : (x : Real) → (y : Real) → (c : Real) → ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ (s1 (Real-add
+  x (Real-neg c))) (Real-add (s1 (Real-add x (Real-neg y))) (s1 (Real-add y (Real-neg c)))) = abs-sub-le {0} Real
+  Real-coded Real-inst_add_comm_group Real-linear_order Real-inst_is_ordered_add_monoid in
+  let s6 = UniformSpace-of_dist {0} {α = Real} ⦃cα = Real-coded⦄ in
+  let s7 = Filter {0} closed-1452a5f7b75b in
+  let s8 : s7 = uniformity {0} Real ⦃cα = Real-coded⦄ ⦃i1 = s6 (λ x y. s1 (Real-add x (Real-neg y))) Real-PseudoMetricSpace-proof_1
+  (λ x y. ≡ᵖ_intro {0} Real (s1 (Real-add x (Real-neg y))) (s1 (Real-add y (Real-neg x))) (s3 x y)) s5⦄ in
+  let s9 : InfSet {0} s7 = Filter-inst_inf_set {0} {α = closed-1452a5f7b75b} ⦃cα = Prod-coded {0, 0} Real ⦃cα = Real-coded⦄
+  Real ⦃cβ = Real-coded⦄⦄ in
+  let s10 = Bornology-of_dist {0} {α = Real} ⦃cα = Real-coded⦄ in
+  let s11 = Set {0} Real in
+  let s12 : Set {0} s11 = (s10 (λ x y. s1 (Real-add x (Real-neg y))) (λ x y. ≡ᵖ_intro {0} Real (s1 (Real-add
+  x (Real-neg y))) (s1 (Real-add y (Real-neg x))) (s3 x y)) s5).cobounded.sets in
+  let s13 : s11 → Real → Ω = (Set-inst_membership {0} {α = Real}).mem in
+  record { to_dist = record { dist = s2 }; dist_self = Real-PseudoMetricSpace-proof_1; dist_comm = s4; dist_triangle = s5;
+  edist = λ x y. ENNReal-of_nn_real (NNReal-mk (s1 (Real-add x (Real-neg y))) (dist_nonneg' {0} Real x y s2 (λ x1. ≡ᵖ_elim {0}
+  Real Real-coded (s1 (Real-add x1 (Real-neg x1))) Real-zero (Real-PseudoMetricSpace-proof_1 x1)) s3 s5)); edist_dist = λ x y.
+  let s14 : NNReal = NNReal-mk (s1 (Real-add x (Real-neg y))) (dist_nonneg' {0} Real x y (λ x1 y1. s1 (Real-add
+  x1 (Real-neg y1))) (λ x1. ≡ᵖ_elim {0} Real Real-coded (s1 (Real-add x1 (Real-neg x1))) Real-zero (Real-PseudoMetricSpace-proof_1
+  x1)) s3 s5) in
+  ≡ᵖ_intro {0} ENNReal (ENNReal-of_nn_real s14) (ENNReal-of_real (NNReal-to_real s14)) (ENNReal-coe_nnreal_eq
+  s14); to_uniform_space = s6 s2 Real-PseudoMetricSpace-proof_1 s4 s5; uniformity_dist = ≡ᵖ_intro {0} s7 s8
+  (i_inf {0, 0} {α = s7} {ι = Real} ⦃i1 = s9⦄ (λ x. i_inf {0, 0} {α = s7} {ι = El (◌>ᵖ◌ {0} {α = Real}
+  ⦃i = Real-inst_lt⦄ x Real-zero)} ⦃i1 = s9⦄ (λ _. Filter-principal {0} {α = closed-1452a5f7b75b} (Set-of_pred {0}
+  {α = closed-1452a5f7b75b} (λ p. (Real-inst_lt).lt (s1 (Real-add p.0 (Real-neg p.1))) x))))) (λ _. s8); to_bornology = s10
+  s2 s4 s5; cobounded_sets = ≡ᵖ_intro {0} (Set {0} s11) s12 (Set-of_pred {0} {α = s11} (λ s.
+  let s15 : s11 = (Set-inst_compl {0} {α = Real}).compl s in
+  Existsᵖ {0} Real (λ y. Allᵖ {0} Real (λ c. Allᵖ {0} (El (s13 s15 c)) (λ _. Allᵖ {0} Real (λ y1. Allᵖ {0}
+  (El (s13 s15 y1)) (λ _. (Real-inst_le).le (s1 (Real-add c (Real-neg y1))) y))))))) (λ _. s12) }
+
+abbrev pub Metric-ball {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : PseudoMetricSpace {ℓu} α
+    ⦃cα = cα⦄⦄ (x : α) (ε : Real) → Set {ℓu} α
+Metric-ball {α} ⦃cα⦄ ⦃i1⦄ x ε = Set-of_pred {ℓu} {α = α} (λ y. (Real-inst_lt).lt (i1.to_dist.dist
+  y x) ε)
+
+abbrev pub dist_self {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : PseudoMetricSpace {ℓu} α ⦃cα = cα⦄)
+    (x : α) → ◌≡◌ {0} {A = Real} (i1.to_dist.dist x x) Real-zero
+dist_self α cα i1 x = ≡ᵖ_elim {0} Real Real-coded (i1.to_dist.dist x x) Real-zero (i1.dist_self x)
+
+abbrev pub to_uniform_space_eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 = UniformSpace {ℓu} α ⦃cα = cα⦄ in
+    (i1 : PseudoMetricSpace {ℓu} α ⦃cα = cα⦄) →
+    let s2 : s1 = i1.to_uniform_space in
+    let s3 : α → α → Real = i1.to_dist.dist in
+    let s4 : s1 = UniformSpace-of_dist {ℓu} {α = α} ⦃cα = cα⦄ s3 (λ x. ≡ᵖ_intro {0} Real (s3 x x)
+    Real-zero (dist_self {ℓu} α cα i1 x)) (λ x y. ≡ᵖ_intro {0} Real (s3 x y) (s3 y x) (dist_comm {ℓu}
+    α cα i1 x y)) (dist_triangle {ℓu} α cα i1) in
+    ◌≡◌ {ℓu} {A = s1} s2 s4
+to_uniform_space_eq = λ α. λ cα.
+  let s1 = UniformSpace {ℓu} α ⦃cα = cα⦄ in
+  λ i1.
+  let s2 : s1 = i1.to_uniform_space in
+  let s3 : α → α → Real = i1.to_dist.dist in
+  let s4 : s1 = UniformSpace-of_dist {ℓu} {α = α} ⦃cα = cα⦄ s3 (λ x. ≡ᵖ_intro {0} Real (s3 x x) Real-zero
+  (dist_self {ℓu} α cα i1 x)) (λ x y. ≡ᵖ_intro {0} Real (s3 x y) (s3 y x) (dist_comm {ℓu} α cα i1 x
+  y)) (dist_triangle {ℓu} α cα i1) in
+  let s5 = Prod {ℓu, ℓu} α α in
+  UniformSpace-ext {ℓu} α cα s2 s4 (≡ᵖ_elim {ℓu} (Filter {ℓu} s5) (Filter-coded {ℓu} {α = s5} ⦃cα = Prod-coded {ℓu, ℓu}
+  α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄) (uniformity {ℓu} α ⦃cα = cα⦄ ⦃i1 = s2⦄) (uniformity {ℓu}
+  α ⦃cα = cα⦄ ⦃i1 = s4⦄) i1.uniformity_dist)
+
+abbrev pub uniformity_basis_dist {ℓu} :
+    let s1 : Real → Ω = (Real-inst_lt).lt Real-zero in
+    (α : Type ℓu) →
+    let s2 = Prod {ℓu, ℓu} α α in
+    (cα : Coded {ℓu} α) → (i1 : PseudoMetricSpace {ℓu} α ⦃cα = cα⦄) →
+    let s3 : Real → Set {ℓu} s2 = λ ε. Set-of_pred {ℓu} {α = s2} (λ p. (Real-inst_lt).lt (i1.to_dist.dist
+    p.0 p.1) ε) in
+    Filter-HasBasis {ℓu, 0} {α = s2} {ι = Real} (uniformity {ℓu} α ⦃cα = cα⦄ ⦃i1 = i1.to_uniform_space⦄)
+    s1 s3
+uniformity_basis_dist =
+  let s1 : Real → Ω = (Real-inst_lt).lt Real-zero in
+  λ α.
+  let s2 = Prod {ℓu, ℓu} α α in
+  λ cα. λ i1.
+  let s3 : Real → Set {ℓu} s2 = λ ε. Set-of_pred {ℓu} {α = s2} (λ p. (Real-inst_lt).lt (i1.to_dist.dist
+  p.0 p.1) ε) in
+  coe 1 0 (i. Filter-HasBasis {ℓu, 0} {α = s2} {ι = Real} (uniformity {ℓu} α ⦃cα = cα⦄ ⦃i1 = to_uniform_space_eq {ℓu}
+  α cα i1 i⦄) s1 s3) (UniformSpace-HasBasis-of_fun {ℓu, 0} α cα Real Real-coded Real-inst_add_comm_monoid
+  Real-linear_order (∃ᵖ_elim {0, 0} Real s1 (λ a. ◌<◌ {0} {α = Real} ⦃i = Real-inst_lt⦄ Real-zero
+  a) (λ a x. record { out = x }) ((inst_no_max_order_of_nontrivial {0} Real Real-coded Real-inst_ring Real-partial_order
+  Real-inst_is_ordered_ring Real-inst_nontrivial).exists_gt Real-zero)) i1.to_dist.dist (dist_self {ℓu} α cα
+  i1) (dist_comm {ℓu} α cα i1) (dist_triangle {ℓu} α cα i1) (λ a a1. UniformSpace-of_dist_aux a (record {
+  out = a1.out })))
+
+abbrev pub nhds_basis_ball {ℓu} :
+    let s1 : Real → Ω = (Real-inst_lt).lt Real-zero in
+    (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PseudoMetricSpace {ℓu} α ⦃cα = cα⦄) → (x : α) →
+    Filter-HasBasis {ℓu, 0} {α = α} {ι = Real} (nhds {ℓu} {X = α} ⦃cX = cα⦄ ⦃i1 = i1.to_uniform_space.to_topological_space⦄
+    x) s1 (Metric-ball {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ x)
+nhds_basis_ball =
+  let s1 : Real → Ω = (Real-inst_lt).lt Real-zero in
+  λ α. λ cα. λ i1. λ x. nhds_basis_uniformity {ℓu, 0} α cα Real i1.to_uniform_space s1 (λ ε. Set-of_pred {ℓu}
+  {α = Prod {ℓu, ℓu} α α} (λ p. (Real-inst_lt).lt (i1.to_dist.dist p.0 p.1) ε)) (uniformity_basis_dist {ℓu}
+  α cα i1) x

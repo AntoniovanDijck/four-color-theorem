@@ -1,0 +1,19 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Kempe ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use refl, true, ℕ, ◌||◌, ◌≡◌, cond
+from Rattle.trees.specs.Tree use is_empty, empty
+from Rattle.trees.specs.Gram use no_grams, empty as none
+from Rattle.trees.specs.Restrict use restrict, add_grams
+from Rattle.trees.specs.Kempe use State, close_pair, cycle, cycles
+from RattleGenerated.Prelude use []
+from std.Path use ap, ◌∙◌
+
+-- A closure that is done stays as it is.
+pub stays : (h n : ℕ) (s : State) → (is_empty s.0 || no_grams s.1) ≡ true → cycles h n s ≡ s
+stays h zero s done = refl
+stays h (suc n) s done =
+  let same : cycle h s ≡ s =
+    ap (λ test. cond test s (cond (no_grams s.2) (empty, none, none) (close_pair (restrict h s.0 (add_grams [] s.1)) s.2))) done in
+  ap (cycles h n) same ∙ stays h n s done

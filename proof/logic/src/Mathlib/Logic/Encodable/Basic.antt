@@ -1,0 +1,146 @@
+from ml.Base.Data use Prod, Prod-coded, ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Iter use Coded
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Sigma, Sigma-coded, Sigma-mk
+from ml.Init.Data.Option.Basic use Option-bind
+from ml.Init.Data.Option.Lemmas use Option-map-eq-bind
+from ml.Init.Prelude use Function-comp, Option, Option-coded, Option-map, Option-some, Option-some-con, id
+from ml.Mathlib.Data.Nat.Pairing use Nat-pair, Nat-unpair, Nat-unpair-pair
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-sigma_equiv_prod, Equiv-symm
+from ml.Mathlib.Logic.Equiv.Nat use Equiv-int_equiv_nat
+from std.Path use ◌≡◌
+
+pub record Encodable {ℓu_1} (α : Type ℓu_1) : Type ℓu_1 where
+  pub encode : α → ℕ
+  pub decode : ℕ → Option {ℓu_1} α
+  pub encodek : (a : α) → El (Eqᵖ {ℓu_1} (Option {ℓu_1} α) (decode (encode a)) (Option-some-con a))
+
+abbrev pub Encodable-decode_sigma {ℓu_1 ℓu_3} : {α : Type ℓu_1} {γ : α → Type ℓu_3} ⦃i1 : Encodable {ℓu_1}
+    α⦄ ⦃i2 : (a : α) → Encodable {ℓu_3} (γ a)⦄ (n : ℕ) → Option {ℓu_1 ⊔ ℓu_3} (Sigma {ℓu_1, ℓu_3}
+    {α = α} γ)
+Encodable-decode_sigma {α} {γ} ⦃i1⦄ ⦃i2⦄ n =
+  let s1 = Sigma {ℓu_1, ℓu_3} {α = α} γ in
+  Option-bind {ℓu_1, ℓu_1 ⊔ ℓu_3} {α = α} {β = s1} (i1.decode (Nat-unpair n).0) (λ a. Option-map {ℓu_3, ℓu_1 ⊔ ℓu_3}
+  {α = γ a} {β = s1} (Sigma-mk {ℓu_1, ℓu_3} {α = α} {β = γ} a) ((i2 a).decode (Nat-unpair n).1))
+
+abbrev pub Encodable-of_left_injection {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃i1 : Encodable {ℓu_1} α⦄ (f : β → α) (finv : α → Option {ℓu_2}
+    β) (linv : (b : β) → El (Eqᵖ {ℓu_2} (Option {ℓu_2} β) (finv (f b)) (Option-some-con b))) → Encodable {ℓu_2}
+    β
+Encodable-of_left_injection {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ f finv linv =
+  let s1 = Option-bind {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s2 = Option {ℓu_2} β in
+  record { encode = λ b. i1.encode (f b); decode = λ n. s1 (i1.decode n) finv; encodek = λ b.
+  let s3 : Option {ℓu_1} α = i1.decode (i1.encode (f b)) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_2} s2 ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = s2} (s1 s3 finv) (≡ᵖ_elim {ℓu_2}
+  s2 (Option-coded {ℓu_2} {α = β} ⦃cα = cβ⦄) (s1 (Option-some-con (f b)) finv) (Option-some-con b) (linv
+  b) i2)) (λ i2. s1 (≡ᵖ_elim {ℓu_1} (Option {ℓu_1} α) (Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄)
+  s3 (Option-some-con (f b)) (i1.encodek (f b)) i2) (λ a. finv a))) i) (Option-some-con b))) (≡ᵖ_intro {ℓu_2}
+  s2 (Option-some-con b) (Option-some-con b) (λ _. Option-some-con b)) }
+
+abbrev pub Encodable-of_left_inverse {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃i1 : Encodable {ℓu_1} α⦄ (f : β → α) (finv : α → β) (linv : (b : β) →
+    El (Eqᵖ {ℓu_2} β (finv (f b)) b)) → Encodable {ℓu_2} β
+Encodable-of_left_inverse {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ f finv linv =
+  let s1 = Function-comp {ℓu_1, ℓu_2, ℓu_2} {α = α} {β = β} {δ = Option {ℓu_2} β} in
+  let s2 = Option-some {ℓu_2} {α = β} in
+  Encodable-of_left_injection {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i1⦄
+  f (s1 s2 finv) (λ b. ≡ᵖ_intro {ℓu_2} (Option {ℓu_2} β) (s1 s2 finv (f b)) (Option-some-con b) (λ i. Option-some-con
+  (≡ᵖ_elim {ℓu_2} β cβ (finv (f b)) b (linv b) i)))
+
+abbrev pub Encodable-of_equiv {ℓu_2 ℓu_3} : {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ (α : Type ℓu_3)
+    ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Encodable {ℓu_3} α⦄ (e : Equiv {ℓu_2, ℓu_3} β α) → Encodable {ℓu_2}
+    β
+Encodable-of_equiv {β} ⦃cβ⦄ α ⦃cα⦄ ⦃i1⦄ e = Encodable-of_left_inverse {ℓu_3, ℓu_2} {α = α}
+  ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i1⦄ e.to_fun e.inv_fun (λ b. ∀ᵖ_elim {ℓu_2} β (λ b1. Eqᵖ {ℓu_2}
+  β (e.inv_fun (e.to_fun b1)) b1) e.left_inv.out b)
+
+abbrev pub Encodable-decode-of_equiv {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    let s1 = Option {ℓu_4} β in
+    (cβ : Coded {ℓu_4} β) → (i1 : Encodable {ℓu_3} α) → (e : Equiv {ℓu_4, ℓu_3} β α) → (n : ℕ) →
+    let s2 : Option {ℓu_3} α = i1.decode n in
+    ◌≡◌ {ℓu_4} {A = s1} ((Encodable-of_equiv {ℓu_4, ℓu_3} {β = β} ⦃cβ = cβ⦄ α ⦃cα = cα⦄
+    ⦃i1 = i1⦄ e).decode n) (Option-map {ℓu_3, ℓu_4} {α = α} {β = β} e.inv_fun s2)
+Encodable-decode-of_equiv = λ α. λ cα. λ β.
+  let s1 = Option {ℓu_4} β in
+  λ cβ. λ i1. λ e. λ n.
+  let s2 : Option {ℓu_3} α = i1.decode n in
+  let s3 : s1 = Option-bind {ℓu_3, ℓu_4} {α = α} {β = β} s2 (Function-comp {ℓu_3, ℓu_4, ℓu_4} {α = α}
+  {β = β} {δ = s1} (Option-some {ℓu_4} {α = β}) e.inv_fun) in
+  coe 1 0 (i. ◌≡◌ {ℓu_4} {A = s1} s3 (Option-map-eq-bind {ℓu_3, ℓu_4} α β e.inv_fun s2 i)) (λ _. s3)
+
+abbrev pub Nat-encodable : Encodable {0} ℕ
+Nat-encodable = record { encode = id {0} {α = ℕ}; decode = Option-some {0} {α = ℕ}; encodek = λ x. ≡ᵖ_intro {0}
+  (Option {0} ℕ) (Option-some-con (id {0} {α = ℕ} x)) (Option-some-con (id {0} {α = ℕ} x)) (λ _. Option-some-con
+  (id {0} {α = ℕ} x)) }
+
+abbrev pub Int-encodable : Encodable {0} ℤ
+Int-encodable = Encodable-of_equiv {0, 0} {β = ℤ} ⦃cβ = ℤ_coded⦄ ℕ ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-encodable⦄
+  Equiv-int_equiv_nat
+
+abbrev pub Encodable-encode_sigma {ℓu_1 ℓu_3} : {α : Type ℓu_1} {γ : α → Type ℓu_3} ⦃i1 : Encodable {ℓu_1}
+    α⦄ ⦃i2 : (a : α) → Encodable {ℓu_3} (γ a)⦄ (a : Sigma {ℓu_1, ℓu_3} {α = α} γ) → ℕ
+Encodable-encode_sigma {α} {γ} ⦃i1⦄ ⦃i2⦄ a = Nat-pair (i1.encode a.fst) ((i2 a.fst).encode a.snd)
+
+abbrev pub Sigma-encodable-proof_6 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (γ : α →
+    Type ℓu_2) →
+    let s1 = Sigma {ℓu_1, ℓu_2} {α = α} γ in
+    let s2 = Option {ℓu_1 ⊔ ℓu_2} s1 in
+    (cγ : (a1 : α) → Coded {ℓu_2} (γ a1)) → (i1 : Encodable {ℓu_1} α) → (i2 : (a1 : α) → Encodable {ℓu_2}
+    (γ a1)) → (a : α) → (b : γ a) →
+    let s3 : ℕ = Encodable-encode_sigma {ℓu_1, ℓu_2} {α = α} {γ = γ} ⦃i1 = i1⦄ ⦃i2 = i2⦄ (record {
+    fst = a; snd = b }) in
+    El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s2 (Encodable-decode_sigma {ℓu_1, ℓu_2} {α = α} {γ = γ} ⦃i1 = i1⦄
+    ⦃i2 = i2⦄ s3) (Option-some-con (record { fst = a; snd = b })))
+Sigma-encodable-proof_6 = λ α. λ cα. λ γ.
+  let s1 = Sigma {ℓu_1, ℓu_2} {α = α} γ in
+  let s2 = Option {ℓu_1 ⊔ ℓu_2} s1 in
+  λ cγ. λ i1. λ i2. λ a. λ b.
+  let s3 : ℕ = Encodable-encode_sigma {ℓu_1, ℓu_2} {α = α} {γ = γ} ⦃i1 = i1⦄ ⦃i2 = i2⦄ (record {
+  fst = a; snd = b }) in
+  let s4 = Option {ℓu_1} α in
+  let s5 : γ a → s1 = Sigma-mk {ℓu_1, ℓu_2} {α = α} {β = γ} a in
+  let s6 : ℕ = i1.encode a in
+  let s7 : s4 = i1.decode (Nat-unpair s3).0 in
+  let s8 : ℕ = (i2 a).encode b in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s2 ((coe 0 1 (i3. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (Option-bind {ℓu_1, ℓu_1 ⊔ ℓu_2}
+  {α = α} {β = s1} s7 (λ a1. Option-map {ℓu_2, ℓu_1 ⊔ ℓu_2} {α = γ a1} {β = s1} (Sigma-mk {ℓu_1, ℓu_2}
+  {α = α} {β = γ} a1) ((i2 a1).decode (Nat-unpair s3).1))) (Option-map {ℓu_2, ℓu_1 ⊔ ℓu_2} {α = γ
+  a} {β = s1} s5 (≡ᵖ_elim {ℓu_2} (Option {ℓu_2} (γ a)) (Option-coded {ℓu_2} {α = γ a} ⦃cα = cγ
+  a⦄) ((i2 a).decode s8) (Option-some-con b) ((i2 a).encodek b) i3))) (λ i3. Option-bind {ℓu_1, ℓu_1 ⊔ ℓu_2}
+  {α = α} {β = s1} ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = s4} s7 (≡ᵖ_elim {ℓu_1} s4 (Option-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄) (i1.decode s6) (Option-some-con a) (i1.encodek a) i4)) (λ i4. i1.decode (Nat-unpair-pair
+  s6 s8 i4).0)) i3) (λ a1. Option-map {ℓu_2, ℓu_1 ⊔ ℓu_2} {α = γ a1} {β = s1} (Sigma-mk {ℓu_1, ℓu_2}
+  {α = α} {β = γ} a1) ((i2 a1).decode (Nat-unpair-pair s6 s8 i3).1)))) i) (Option-some-con (record { fst = a;
+  snd = b })))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s2 (Option-map {ℓu_2, ℓu_1 ⊔ ℓu_2} {α = γ a} {β = s1}
+  s5 (Option-some-con b)) (Option-some-con (record { fst = a; snd = b })) (λ _. Option-some-con (record { fst = a;
+  snd = b })))
+
+abbrev pub Sigma-encodable-match_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (γ : α → Type ℓu_2) (motive : Sigma {ℓu_1, ℓu_2}
+    {α = α} γ → Ω) (x : Sigma {ℓu_1, ℓu_2} {α = α} γ) (h_1 : (a : α) → (b : γ a) → El (motive
+    (record { fst = a; snd = b }))) → El (motive x)
+Sigma-encodable-match_1 α γ motive x h_1 = h_1 x.fst x.snd
+
+abbrev pub Sigma-encodable {ℓu_1 ℓu_3} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {γ : α → Type ℓu_3}
+    ⦃cγ : (a : α) → Coded {ℓu_3} (γ a)⦄ ⦃i1 : Encodable {ℓu_1} α⦄ ⦃i2 : (a : α) → Encodable {ℓu_3}
+    (γ a)⦄ → Encodable {ℓu_1 ⊔ ℓu_3} (Sigma {ℓu_1, ℓu_3} {α = α} γ)
+Sigma-encodable {α} ⦃cα⦄ {γ} ⦃cγ⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Encodable-encode_sigma {ℓu_1, ℓu_3} {α = α} {γ = γ} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 = Encodable-decode_sigma {ℓu_1, ℓu_3} {α = α} {γ = γ} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  record { encode = s1; decode = s2; encodek = λ x. Sigma-encodable-match_1 {ℓu_1, ℓu_3} α γ (λ x1. Eqᵖ {ℓu_1 ⊔ ℓu_3}
+  (Option {ℓu_1 ⊔ ℓu_3} (Sigma {ℓu_1, ℓu_3} {α = α} γ)) (s2 (s1 x1)) (Option-some-con x1)) x (Sigma-encodable-proof_6 {ℓu_1, ℓu_3}
+  α cα γ cγ i1 i2) }
+
+abbrev pub Encodable-Prod-encodable {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃i1 : Encodable {ℓu_1} α⦄ ⦃i2 : Encodable {ℓu_2} β⦄ → Encodable {ℓu_1 ⊔ ℓu_2}
+    (Prod {ℓu_1, ℓu_2} α β)
+Encodable-Prod-encodable {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  let s2 = Sigma {ℓu_1, ℓu_2} {α = α} (λ _. β) in
+  Encodable-of_equiv {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {β = s1} ⦃cβ = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄
+  β ⦃cβ = cβ⦄⦄ s2 ⦃cα = Sigma-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = λ _. β} ⦃cβ = λ _. cβ⦄⦄
+  ⦃i1 = Sigma-encodable {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {γ = λ _. β} ⦃cγ = λ _. cβ⦄ ⦃i1 = i1⦄
+  ⦃i2 = λ _. i2⦄⦄ (Equiv-symm {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s2} {β = s1} (Equiv-sigma_equiv_prod {ℓu_1, ℓu_2}
+  α β))

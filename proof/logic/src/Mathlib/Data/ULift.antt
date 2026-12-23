@@ -1,0 +1,68 @@
+from ml.Base.Explicit use Existsᵖ, ∃ᵖ_elim, ∃ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Nonemptyᵖ
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Function use Surjective
+from ml.Init.Prelude use DecidableEq, PLift, PLift-coded, PLift-up, ULift, ULift-coded
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty
+from ml.Mathlib.Basic.Unique use Unique
+from ml.Mathlib.Logic.Equiv.Basic use Equiv-is_empty
+from ml.Mathlib.Logic.Equiv.Defs use Equiv-decidable_eq, Equiv-nonempty, Equiv-plift, Equiv-surjective, Equiv-symm, Equiv-ulift, Equiv-unique
+from ml.Mathlib.Logic.Function.Basic use Surjective-exists
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub PLift-inst_decidable_eq_mathlib {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : DecidableEq {ℓu}
+    α⦄ → DecidableEq {ℓu + 1} (PLift {ℓu} α)
+PLift-inst_decidable_eq_mathlib {α} ⦃cα⦄ ⦃i1⦄ = Equiv-decidable_eq {ℓu + 1, ℓu} {α = PLift {ℓu}
+  α} ⦃cα = PLift-coded {ℓu} {α = α} ⦃cα = cα⦄⦄ {β = α} ⦃cβ = cα⦄ (Equiv-plift {ℓu} {α = α})
+  ⦃i1 = i1⦄
+
+abbrev pub ULift-inst_unique {ℓu ℓu_1} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Unique {ℓu}
+    α⦄ → Unique {ℓu ⊔ ℓu_1} (ULift {ℓu_1, ℓu} α)
+ULift-inst_unique {α} ⦃cα⦄ ⦃i1⦄ = Equiv-unique {ℓu ⊔ ℓu_1, ℓu} {α = ULift {ℓu_1, ℓu} α}
+  ⦃cα = ULift-coded {ℓu_1, ℓu} {α = α} ⦃cα = cα⦄⦄ {β = α} ⦃cβ = cα⦄ ⦃i1 = i1⦄ (Equiv-ulift {ℓu_1, ℓu}
+  {α = α})
+
+abbrev pub PLift-up_surjective {ℓu} : (α : Type ℓu) →
+    let s1 = PLift {ℓu} α in
+    (cα : Coded {ℓu} α) → Surjective {ℓu, ℓu + 1} {α = α} {β = s1} (PLift-up {ℓu} {α = α})
+PLift-up_surjective = λ α.
+  let s1 = PLift {ℓu} α in
+  λ cα. Equiv-surjective {ℓu, ℓu + 1} α cα s1 (PLift-coded {ℓu} {α = α} ⦃cα = cα⦄) (Equiv-symm {ℓu + 1, ℓu}
+  {α = s1} {β = α} (Equiv-plift {ℓu} {α = α}))
+
+abbrev pub PLift-exists {ℓu} : (α : Type ℓu) →
+    let s1 = PLift {ℓu} α in
+    (cα : Coded {ℓu} α) → (p : s1 → Ω) → ◌↔◌ {ℓu + 1, ℓu} (∥◌∥₁ {ℓu + 1} ((x : s1) ×
+    El (p x))) (∥◌∥₁ {ℓu} ((x : α) × El (p (record { down = x }))))
+PLift-exists = λ α.
+  let s1 = PLift {ℓu} α in
+  λ cα. λ p. Surjective-exists {ℓu, ℓu + 1} α s1 (PLift-coded {ℓu} {α = α} ⦃cα = cα⦄) (PLift-up {ℓu}
+  {α = α}) (PLift-up_surjective {ℓu} α cα) p
+
+abbrev pub PLift-exists-simp_1 {ℓu} : (α : Type ℓu) →
+    let s1 = PLift {ℓu} α in
+    (cα : Coded {ℓu} α) → (p : s1 → Ω) →
+    let s2 : Ω = Existsᵖ {ℓu} α (λ x. p (record { down = x })) in
+    ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu + 1} s1 (λ x. p x)) s2
+PLift-exists-simp_1 = λ α.
+  let s1 = PLift {ℓu} α in
+  λ cα. λ p.
+  let s2 : Ω = Existsᵖ {ℓu} α (λ x. p (record { down = x })) in
+  propext {a = Existsᵖ {ℓu + 1} s1 p} {b = s2} (λ x. ∃ᵖ_intro {ℓu, 0} α (λ x1. p (record { down = x1 }))
+  (λ x1. El (p (record { down = x1 }))) (λ _ x1. x1) ((PLift-exists {ℓu} α cα p).0 (∃ᵖ_elim {ℓu + 1, 0}
+  s1 p (λ x1. El (p x1)) (λ _ x1. x1) x)), λ x. ∃ᵖ_intro {ℓu + 1, 0} s1 p (λ x1. El (p x1)) (λ _ x1. x1)
+  ((PLift-exists {ℓu} α cα p).1 (∃ᵖ_elim {ℓu, 0} α (λ x1. p (record { down = x1 })) (λ x1. El (p (record {
+  down = x1 }))) (λ _ x1. x1) x)))
+
+abbrev pub ULift-inst_is_empty {ℓu ℓu_1} : (α : Type ℓu) (i1 : IsEmpty {ℓu} α) → IsEmpty {ℓu ⊔ ℓu_1}
+    (ULift {ℓu_1, ℓu} α)
+ULift-inst_is_empty α i1 = Equiv-is_empty {ℓu ⊔ ℓu_1, ℓu} (ULift {ℓu_1, ℓu} α) α (Equiv-ulift {ℓu_1, ℓu}
+  {α = α}) i1
+
+abbrev pub ULift-inst_nonempty_mathlib {ℓu ℓu_1} : (α : Type ℓu) (i1 : El (Nonemptyᵖ {ℓu} α)) → El
+    (Nonemptyᵖ {ℓu ⊔ ℓu_1} (ULift {ℓu_1, ℓu} α))
+ULift-inst_nonempty_mathlib α i1 = Equiv-nonempty {ℓu ⊔ ℓu_1, ℓu} (ULift {ℓu_1, ℓu} α) α (Equiv-ulift {ℓu_1, ℓu}
+  {α = α}) i1

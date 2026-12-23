@@ -1,0 +1,727 @@
+from ml.Base.Cases use by_cases, or_rec, or_recᵖ, path-prop, void
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_self
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Nat use Nat-add
+from ml.Base.Primitives use Or-inl
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of, ∨ᵖ_left, ∨ᵖ_right
+from ml.FourColor.Adjoin use Setoid-adjoin, Setoid-adjoin-eq_self_of, Setoid-adjoin-rel, Setoid-le-adjoin
+from ml.Init.Classical use prop_decidable
+from ml.Init.Core use HasEquiv-Equiv-ˢ⁰, Quotient, Quotient-coded, Quotient-exact, Quotient-induction_on, Quotient-induction_on₂, Quotient-lift, Quotient-mk, Quotient-sound, Setoid, Setoid-R, dite-eq_right, inst_has_equiv_of_setoid
+from ml.Init.Data.Function use Injectiveᵖ, Surjectiveᵖ
+from ml.Init.Data.Option.Basic use Option-elim
+from ml.Init.Prelude use Option, Option-cases_on, Option-coded, Option-none-con, Option-some-con, Subtype, Subtype-coded, dite', id
+from ml.Init.SimpLemmas use dite-eq_left_of_eq_true
+from ml.Mathlib.Basic.Finite.Defs use Finite
+from ml.Mathlib.Data.Fintype.EquivFin use Quotient-finite, Subtype-finite
+from ml.Mathlib.Logic.Relation use Relation-EqvGen, Relation-EqvGen-is_equivalence, Relation-EqvGen-rec, Relation-EqvGen-refl, Relation-EqvGen-rel, Relation-EqvGen-symm, Relation-EqvGen-trans, Relation-EqvGenᵖ
+from ml.Mathlib.Order.Setoid.Basic use Setoid-refl', Setoid-symm', Setoid-trans'
+from ml.Mathlib.SetTheory.Cardinal.Finite use Nat-card, Nat-card-eq_of_bijective
+from ml.Mathlib.SetTheory.Cardinal.NatCard use Finite-card_option
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Attachedᵖ {ℓu_1} : {D : Type ℓu_1} (r : D → D → Ω) (z x : D) → Ω
+Attachedᵖ {D} r z x = Orᵖ (r z x) (r x z)
+
+pub record Attached {ℓu_1} {D : Type ℓu_1} (r : D → D → Ω) (z x : D) : Type 0 where
+  pub out : El (Attachedᵖ {ℓu_1} {D = D} r z x)
+
+pub record IsDeletion {ℓu_1} {D : Type ℓu_1} (r : D → D → Ω) (z : D) (s : Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1}
+    {A = D} x z) → Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) → Ω) : Type ℓu_1 where
+  pub sound : (u : Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → (v : Subtype {ℓu_1}
+      {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → El (s u v) → Relation-EqvGen {ℓu_1} {α = D} r
+      u.val v.val
+  pub complete : (u : Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → (v : Subtype {ℓu_1}
+      {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → El (r u.val v.val) → Relation-EqvGen {ℓu_1} {α = Subtype {ℓu_1}
+      {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)} s u v
+
+abbrev pub IsDeletion-mk {ℓu_1} : {D : Type ℓu_1} {r : D → D → Ω} {z : D} {s : Subtype {ℓu_1} {α = D}
+    (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) → Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D}
+    x z) → Ω} (sound : (u : Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → (v : Subtype {ℓu_1}
+    {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → El (s u v) → Relation-EqvGen {ℓu_1} {α = D} r u.val
+    v.val) (complete : (u : Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → (v : Subtype {ℓu_1}
+    {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) → El (r u.val v.val) → Relation-EqvGen {ℓu_1} {α = Subtype {ℓu_1}
+    {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)} s u v) → IsDeletion {ℓu_1} {D = D} r z s
+IsDeletion-mk {D} {r} {z} {s} sound complete = record { sound = sound; complete = complete }
+
+abbrev pub comp_setoid {ℓu_1} : {D : Type ℓu_1} (r : D → D → Ω) → Setoid {ℓu_1} D
+comp_setoid {D} r = record { r = Relation-EqvGenᵖ {ℓu_1} {α = D} r; iseqv = Relation-EqvGen-is_equivalence {ℓu_1}
+  D r }
+
+abbrev pub EqvGen_val {ℓu_1} : (D : Type ℓu_1) → (z : D) →
+    let s2 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+    (r : D → D → Ω) → (s : s2 → s2 → Ω) → (hs : IsDeletion {ℓu_1} {D = D} r z s) → (u : s2) →
+    (v : s2) → (h : Relation-EqvGen {ℓu_1} {α = s2} s u v) → Relation-EqvGen {ℓu_1} {α = D} r u.val v.val
+EqvGen_val = λ D. λ z.
+  let s2 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+  λ r. λ s. λ hs. λ u. λ v. λ h. record { out = Relation-EqvGen-rec {ℓu_1} {α = s2} {r = s} {motive = λ u1 u2 _. Relation-EqvGenᵖ {ℓu_1}
+  {α = D} r u1.val u2.val} (λ u1 v1 hxy. (hs.sound u1 v1 hxy).out) (λ x. (Relation-EqvGen-refl {ℓu_1} {α = D}
+  {r = r} x.val).out) (λ u1 u2 _ ih. (Relation-EqvGen-symm {ℓu_1} {α = D} {r = r} u1.val u2.val (record { out = ih })).out)
+  (λ u1 u2 v1 _ _ ih₁ ih₂. (Relation-EqvGen-trans {ℓu_1} {α = D} {r = r} u1.val u2.val v1.val (record {
+  out = ih₁ }) (record { out = ih₂ })).out) {a = u} {a' = v} h }
+
+abbrev pub card-comp_of_isolated-match_1_1 {ℓu_1} : (D : Type ℓu_1) → (z : D) →
+    let s2 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+    (r : D → D → Ω) →
+    let s3 = Quotient {ℓu_1} {α = D} (comp_setoid {ℓu_1} {D = D} r) in
+    (s : s2 → s2 → Ω) →
+    let s4 = Quotient {ℓu_1} {α = s2} (comp_setoid {ℓu_1} {D = s2} s) in
+    let s5 = Option {ℓu_1} s4 in
+    (F : s5 → s3) →
+    let s6 : s3 = F Option-none-con in
+    (motive : (o1 : s5) → (o2 : s5) → El (Eqᵖ {ℓu_1} s3 (F o1) (F o2)) → Ω) → (o : s5) → (o' : s5) →
+    (h : ◌≡◌ {ℓu_1} {A = s3} (F o) (F o')) → (h_1 : (h1 : ◌≡◌ {ℓu_1} {A = s3} s6 s6) → El (motive
+    Option-none-con Option-none-con (≡ᵖ_intro {ℓu_1} s3 s6 s6 h1))) → (h_2 : (q : s4) →
+    let s7 : s3 = F (Option-some-con q) in
+    (h1 : ◌≡◌ {ℓu_1} {A = s3} s6 s7) → El (motive Option-none-con (Option-some-con q) (≡ᵖ_intro {ℓu_1}
+    s3 s6 s7 h1))) → (h_3 : (q : s4) →
+    let s7 : s3 = F (Option-some-con q) in
+    (h1 : ◌≡◌ {ℓu_1} {A = s3} s7 s6) → El (motive (Option-some-con q) Option-none-con (≡ᵖ_intro {ℓu_1}
+    s3 s7 s6 h1))) → (h_4 : (q : s4) →
+    let s7 : s3 = F (Option-some-con q) in
+    (q' : s4) →
+    let s8 : s3 = F (Option-some-con q') in
+    (h1 : ◌≡◌ {ℓu_1} {A = s3} s7 s8) → El (motive (Option-some-con q) (Option-some-con q') (≡ᵖ_intro {ℓu_1}
+    s3 s7 s8 h1))) → El (motive o o' (≡ᵖ_intro {ℓu_1} s3 (F o) (F o') h))
+card-comp_of_isolated-match_1_1 = λ D. λ z.
+  let s2 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+  λ r.
+  let s3 = Quotient {ℓu_1} {α = D} (comp_setoid {ℓu_1} {D = D} r) in
+  λ s.
+  let s4 = Quotient {ℓu_1} {α = s2} (comp_setoid {ℓu_1} {D = s2} s) in
+  let s5 = Option {ℓu_1} s4 in
+  λ F.
+  let s6 : s3 = F Option-none-con in
+  λ motive. λ o. λ o'. λ h. λ h_1. λ h_2. λ h_3. λ h_4. Option-cases_on {ℓu_1, ℓu_1} {α = s4} {motive = λ x. (h1 : ◌≡◌ {ℓu_1}
+  {A = s3} (F x) (F o')) → El (motive x o' (≡ᵖ_intro {ℓu_1} s3 (F x) (F o') h1))} o (Option-cases_on {ℓu_1, ℓu_1}
+  {α = s4} {motive = λ o1. (h1 : ◌≡◌ {ℓu_1} {A = s3} s6 (F o1)) → El (motive Option-none-con o1 (≡ᵖ_intro {ℓu_1}
+  s3 s6 (F o1) h1))} o' h_1 h_2) (λ val.
+  let s7 : s3 = F (Option-some-con val) in
+  Option-cases_on {ℓu_1, ℓu_1} {α = s4} {motive = λ x. (h1 : ◌≡◌ {ℓu_1} {A = s3} s7 (F x)) → El
+  (motive (Option-some-con val) x (≡ᵖ_intro {ℓu_1} s3 s7 (F x) h1))} o' (h_3 val) (h_4 val)) h
+
+abbrev pub eq_of_EqvGen_isolated {ℓu_1} : (D : Type ℓu_1) → (cD : Coded {ℓu_1} D) → (z : D) → (r : D →
+    D → Ω) → (hiso : (y1 : D) → Attached {ℓu_1} {D = D} r z y1 → ◌≡◌ {ℓu_1} {A = D} y1 z) →
+    (x : D) →
+    let s1 = ◌≡◌ {ℓu_1} {A = D} x z in
+    (y : D) →
+    let s2 = ◌≡◌ {ℓu_1} {A = D} y z in
+    (h : Relation-EqvGen {ℓu_1} {α = D} r x y) → (s1 → s2) × (s2 → s1)
+eq_of_EqvGen_isolated = λ D. λ cD. λ z. λ r. λ hiso. λ x.
+  let s1 = ◌≡◌ {ℓu_1} {A = D} x z in
+  λ y.
+  let s2 = ◌≡◌ {ℓu_1} {A = D} y z in
+  λ h.
+  let s3 : Ω = Eqᵖ {ℓu_1} D x z in
+  let s4 = El s3 in
+  let s5 : Ω = Eqᵖ {ℓu_1} D y z in
+  let s6 : Ω = Allᵖ {0} s4 (λ _. s5) in
+  let s7 = El s5 in
+  let s8 : Ω = Allᵖ {0} s7 (λ _. s3) in
+  let s9 : El (Andᵖ s6 s8) = Relation-EqvGen-rec {ℓu_1} {α = D} {r = r} {motive = λ y1 x1 _.
+  let s10 : Ω = Eqᵖ {ℓu_1} D y1 z in
+  let s11 : Ω = Eqᵖ {ℓu_1} D x1 z in
+  Andᵖ (Allᵖ {0} (El s10) (λ _. s11)) (Allᵖ {0} (El s11) (λ _. s10))} (λ x1 y1 hxy.
+  let s10 : Ω = Eqᵖ {ℓu_1} D x1 z in
+  let s11 = El s10 in
+  let s12 : Ω = Eqᵖ {ℓu_1} D y1 z in
+  let s13 = El s12 in
+  ∧ᵖ_intro (Allᵖ {0} s11 (λ _. s12)) (Allᵖ {0} s13 (λ _. s10)) (∀ᵖ_intro {0} s11 (λ _. s12) (λ hx. ≡ᵖ_intro {ℓu_1}
+  D y1 z (hiso y1 (record { out = ∨ᵖ_left (r z y1) (r y1 z) (coe 0 1 (i. El (r (≡ᵖ_elim {ℓu_1} D cD x1
+  z hx i) y1)) hxy) })))) (∀ᵖ_intro {0} s13 (λ _. s10) (λ hy. ≡ᵖ_intro {ℓu_1} D x1 z (hiso x1 (record {
+  out = ∨ᵖ_right (r z x1) (r x1 z) (coe 0 1 (i. El (r x1 (≡ᵖ_elim {ℓu_1} D cD y1 z hy i))) hxy) })))))
+  (λ x1.
+  let s10 : Ω = Eqᵖ {ℓu_1} D x1 z in
+  let s11 = El s10 in
+  let s12 : Ω = Allᵖ {0} s11 (λ _. s10) in
+  let s13 : El s12 = ∀ᵖ_intro {0} s11 (λ _. s10) (λ a. ≡ᵖ_intro {ℓu_1} D x1 z (id {ℓu_1} {α = ◌≡◌ {ℓu_1}
+  {A = D} x1 z} (≡ᵖ_elim {ℓu_1} D cD x1 z a))) in
+  ∧ᵖ_intro s12 s12 s13 s13) (λ y1 x1 _ ih.
+  let s10 : Ω = Eqᵖ {ℓu_1} D y1 z in
+  let s11 : Ω = Eqᵖ {ℓu_1} D x1 z in
+  let s12 : Ω = Allᵖ {0} (El s11) (λ _. s10) in
+  let s13 : Ω = Allᵖ {0} (El s10) (λ _. s11) in
+  ∧ᵖ_intro s12 s13 (∧ᵖ_right s13 s12 ih) (∧ᵖ_left s13 s12 ih)) (λ y1 x1 y2 _ _ ih₁ ih₂.
+  let s10 : Ω = Eqᵖ {ℓu_1} D y1 z in
+  let s11 = El s10 in
+  let s12 : Ω = Eqᵖ {ℓu_1} D x1 z in
+  let s13 = El s12 in
+  let s14 : Ω = Allᵖ {0} s11 (λ _. s12) in
+  let s15 : Ω = Allᵖ {0} s13 (λ _. s10) in
+  let s16 : Ω = Eqᵖ {ℓu_1} D y2 z in
+  let s17 = El s16 in
+  let s18 : Ω = Allᵖ {0} s13 (λ _. s16) in
+  let s19 : Ω = Allᵖ {0} s17 (λ _. s12) in
+  ∧ᵖ_intro (Allᵖ {0} s11 (λ _. s16)) (Allᵖ {0} s17 (λ _. s10)) (∀ᵖ_intro {0} s11 (λ _. s16) (λ hx. ∀ᵖ_elim {0}
+  s13 (λ _. s16) (∧ᵖ_left s18 s19 ih₂) (∀ᵖ_elim {0} s11 (λ _. s12) (∧ᵖ_left s14 s15 ih₁) hx)))
+  (∀ᵖ_intro {0} s17 (λ _. s10) (λ hw. ∀ᵖ_elim {0} s13 (λ _. s10) (∧ᵖ_right s14 s15 ih₁) (∀ᵖ_elim {0}
+  s17 (λ _. s12) (∧ᵖ_right s18 s19 ih₂) hw)))) {a = x} {a' = y} h in
+  (λ a. ≡ᵖ_elim {ℓu_1} D cD y z (∀ᵖ_elim {0} s4 (λ _. s5) (∧ᵖ_left s6 s8 s9) (≡ᵖ_intro {ℓu_1}
+  D x z a)), λ a. ≡ᵖ_elim {ℓu_1} D cD x z (∀ᵖ_elim {0} s7 (λ _. s3) (∧ᵖ_right s6 s8 s9) (≡ᵖ_intro {ℓu_1}
+  D y z a)))
+
+abbrev pub EqvGen_of_EqvGen_val_isolated {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    (cD : Coded {ℓu_1} D) → (z : D) →
+    let s3 = Subtype {ℓu_1} {α = D} (λ x1. s2 x1 z) in
+    (r : D → D → Ω) → (s : s3 → s3 → Ω) → (hiso : (y1 : D) → Attached {ℓu_1} {D = D} r z y1 →
+    ◌≡◌ {ℓu_1} {A = D} y1 z) → (hs : IsDeletion {ℓu_1} {D = D} r z s) → (x : D) →
+    let s4 = El (s2 x z) in
+    (y : D) →
+    let s5 = El (s2 y z) in
+    (h : Relation-EqvGen {ℓu_1} {α = D} r x y) → (hx : ◌≡◌ {ℓu_1} {A = D} x z → ⊥) →
+    let s6 : s4 = ¬ᵖ_intro (Eqᵖ {ℓu_1} D x z) (λ x1. hx (≡ᵖ_elim {ℓu_1} D cD x z x1)) in
+    let s7 : s3 = record { val = x; property = s6 } in
+    (hy : ◌≡◌ {ℓu_1} {A = D} y z → ⊥) →
+    let s8 : s5 = ¬ᵖ_intro (Eqᵖ {ℓu_1} D y z) (λ x1. hy (≡ᵖ_elim {ℓu_1} D cD y z x1)) in
+    Relation-EqvGen {ℓu_1} {α = s3} s s7 (record { val = y; property = s8 })
+EqvGen_of_EqvGen_val_isolated = λ D.
+  let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  λ cD. λ z.
+  let s3 = Subtype {ℓu_1} {α = D} (λ x1. s2 x1 z) in
+  λ r. λ s. λ hiso. λ hs. λ x.
+  let s4 = El (s2 x z) in
+  λ y.
+  let s5 = El (s2 y z) in
+  λ h. λ hx.
+  let s6 : s4 = ¬ᵖ_intro (Eqᵖ {ℓu_1} D x z) (λ x1. hx (≡ᵖ_elim {ℓu_1} D cD x z x1)) in
+  let s7 : s3 = record { val = x; property = s6 } in
+  λ hy.
+  let s8 : s5 = ¬ᵖ_intro (Eqᵖ {ℓu_1} D y z) (λ x1. hy (≡ᵖ_elim {ℓu_1} D cD y z x1)) in
+  let s9 = Relation-EqvGenᵖ {ℓu_1} {α = s3} in
+  record { out = ∀ᵖ_elim {0} s5 (λ hy1. s9 s s7 (record { val = y; property = hy1 })) (∀ᵖ_elim {0} s4 (λ hx1. Allᵖ {0}
+  s5 (λ hy1. s9 s (record { val = x; property = hx1 }) (record { val = y; property = hy1 }))) (Relation-EqvGen-rec {ℓu_1}
+  {α = D} {r = r} {motive = λ x1 y1 _. Allᵖ {0} (El (s2 x1 z)) (λ hx1. Allᵖ {0} (El (s2 y1 z)) (λ hy1. s9
+  s (record { val = x1; property = hx1 }) (record { val = y1; property = hy1 })))} (λ x1 y1 hxy.
+  let s10 = El (s2 y1 z) in
+  ∀ᵖ_intro {0} (El (s2 x1 z)) (λ hx1. Allᵖ {0} s10 (λ hy1. s9 s (record { val = x1; property = hx1 }) (record {
+  val = y1; property = hy1 }))) (λ hx1. ∀ᵖ_intro {0} s10 (λ hy1. s9 s (record { val = x1; property = hx1 })
+  (record { val = y1; property = hy1 })) (λ hy1. (hs.complete (record { val = x1; property = hx1 }) (record { val = y1;
+  property = hy1 }) hxy).out))) (λ x1.
+  let s10 = El (s2 x1 z) in
+  ∀ᵖ_intro {0} s10 (λ hx1. Allᵖ {0} s10 (λ hx2. s9 s (record { val = x1; property = hx1 }) (record { val = x1;
+  property = hx2 }))) (λ hx1. ∀ᵖ_intro {0} s10 (λ hx2. s9 s (record { val = x1; property = hx1 }) (record {
+  val = x1; property = hx2 })) (λ _. (Relation-EqvGen-refl {ℓu_1} {α = s3} {r = s} (record { val = x1; property = hx1 })).out)))
+  (λ x1 y1 _ ih.
+  let s10 = El (s2 x1 z) in
+  let s11 = El (s2 y1 z) in
+  ∀ᵖ_intro {0} s11 (λ hx1. Allᵖ {0} s10 (λ hy1. s9 s (record { val = y1; property = hx1 }) (record { val = x1;
+  property = hy1 }))) (λ hy1. ∀ᵖ_intro {0} s10 (λ hy2. s9 s (record { val = y1; property = hy1 }) (record {
+  val = x1; property = hy2 })) (λ hy2. (Relation-EqvGen-symm {ℓu_1} {α = s3} {r = s} (record { val = x1; property = hy2 })
+  (record { val = y1; property = hy1 }) (record { out = ∀ᵖ_elim {0} s11 (λ hy3. s9 s (record { val = x1; property = hy2 })
+  (record { val = y1; property = hy3 })) (∀ᵖ_elim {0} s10 (λ hx1. Allᵖ {0} s11 (λ hy3. s9 s (record { val = x1;
+  property = hx1 }) (record { val = y1; property = hy3 }))) ih hy2) hy1 })).out))) (λ y1 x1 y2 hxy _ ih₁ ih₂.
+  let s10 = El (s2 y1 z) in
+  let s11 = El (s2 x1 z) in
+  let s12 = El (s2 y2 z) in
+  ∀ᵖ_intro {0} s10 (λ hx1. Allᵖ {0} s12 (λ hy1. s9 s (record { val = y1; property = hx1 }) (record { val = y2;
+  property = hy1 }))) (λ hx1. ∀ᵖ_intro {0} s12 (λ hw. s9 s (record { val = y1; property = hx1 }) (record {
+  val = y2; property = hw })) (λ hw.
+  let hy1 : ◌≡◌ {ℓu_1} {A = D} x1 z → ⊥ = λ hyz. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} D
+  y1 z)) (λ _. Falseᵖ) hx1 (≡ᵖ_intro {ℓu_1} D y1 z ((eq_of_EqvGen_isolated {ℓu_1} D cD z r hiso y1 x1
+  hxy).1 hyz))) in
+  let s13 : s11 = ¬ᵖ_intro (Eqᵖ {ℓu_1} D x1 z) (λ x2. hy1 (≡ᵖ_elim {ℓu_1} D cD x1 z x2)) in
+  let s14 : s3 = record { val = x1; property = s13 } in
+  (Relation-EqvGen-trans {ℓu_1} {α = s3} {r = s} (record { val = y1; property = hx1 }) s14 (record { val = y2;
+  property = hw }) (record { out = ∀ᵖ_elim {0} s11 (λ hy2. s9 s (record { val = y1; property = hx1 }) (record {
+  val = x1; property = hy2 })) (∀ᵖ_elim {0} s10 (λ hy2. Allᵖ {0} s11 (λ hx2. s9 s (record { val = y1; property = hy2 })
+  (record { val = x1; property = hx2 }))) ih₁ hx1) s13 }) (record { out = ∀ᵖ_elim {0} s12 (λ hy2. s9 s s14
+  (record { val = y2; property = hy2 })) (∀ᵖ_elim {0} s11 (λ hx2. Allᵖ {0} s12 (λ hy2. s9 s (record { val = x1;
+  property = hx2 }) (record { val = y2; property = hy2 }))) ih₂ s13) hw })).out))) {a = x} {a' = y} h) s6) s8 }
+
+abbrev pub card-comp_of_isolated {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    (cD : Coded {ℓu_1} D) → (z : D) →
+    let s3 = Subtype {ℓu_1} {α = D} (λ x. s2 x z) in
+    let s4 : Coded {ℓu_1} s3 = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {p = λ x. s2 x z} in
+    (r : D → D → Ω) →
+    let s5 : Setoid {ℓu_1} D = comp_setoid {ℓu_1} {D = D} r in
+    let s6 = Quotient {ℓu_1} {α = D} s5 in
+    let s7 : Coded {ℓu_1} s6 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = s5} in
+    (s : s3 → s3 → Ω) →
+    let s8 : Setoid {ℓu_1} s3 = comp_setoid {ℓu_1} {D = s3} s in
+    let s9 = Quotient {ℓu_1} {α = s3} s8 in
+    let s10 : Coded {ℓu_1} s9 = Quotient-coded {ℓu_1} {α = s3} ⦃cα = s4⦄ {s = s8} in
+    let s11 : ℕ = Nat-add (Nat-card {ℓu_1} s9 ⦃cα = s10⦄) 1 in
+    (i1 : Finite {ℓu_1} D) → (hiso : (y : D) → Attached {ℓu_1} {D = D} r z y → ◌≡◌ {ℓu_1} {A = D}
+    y z) → (hs : IsDeletion {ℓu_1} {D = D} r z s) → ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} s6 ⦃cα = s7⦄)
+    s11
+card-comp_of_isolated = λ D.
+  let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  λ cD. λ z.
+  let s3 = Subtype {ℓu_1} {α = D} (λ x. s2 x z) in
+  let s4 : Coded {ℓu_1} s3 = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {p = λ x. s2 x z} in
+  λ r.
+  let s5 : Setoid {ℓu_1} D = comp_setoid {ℓu_1} {D = D} r in
+  let s6 = Quotient {ℓu_1} {α = D} s5 in
+  let s7 : Coded {ℓu_1} s6 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = s5} in
+  λ s.
+  let s8 : Setoid {ℓu_1} s3 = comp_setoid {ℓu_1} {D = s3} s in
+  let s9 = Quotient {ℓu_1} {α = s3} s8 in
+  let s10 : Coded {ℓu_1} s9 = Quotient-coded {ℓu_1} {α = s3} ⦃cα = s4⦄ {s = s8} in
+  let s11 : ℕ = Nat-add (Nat-card {ℓu_1} s9 ⦃cα = s10⦄) 1 in
+  λ i1. λ hiso. λ hs.
+  let s12 = Quotient-mk {ℓu_1} {α = D} in
+  let s13 = λ (s14 : Setoid {ℓu_1} D) (x : D) (y : D). Quotient-exact {ℓu_1} D s14 x y in
+  let s14 : s6 = s12 s5 z in
+  let s15 = Option {ℓu_1} s9 in
+  let s16 = Option-elim {ℓu_1, ℓu_1} {α = s9} {β = s6} in
+  let s17 : s9 → s6 = Quotient-lift {ℓu_1, ℓu_1} {α = s3} {β = s6} ⦃cβ = s7⦄ {s = s8} (λ u. s12 s5
+  u.val) (λ a b a1. ≡ᵖ_intro {ℓu_1} s6 (s12 s5 a.val) (s12 s5 b.val) ((let a2 : (u : s3) → (v : s3) →
+  Setoid-R {ℓu_1} {α = s3} ⦃self = s8⦄ u v → ◌≡◌ {ℓu_1} {A = s6} (s12 s5 u.val) (s12 s5 v.val) = λ x x1 h. Quotient-sound {ℓu_1}
+  D s5 x.val x1.val (record { out = (EqvGen_val {ℓu_1} D z r s hs x x1 (record { out = h.out })).out }) in a2)
+  a b (record { out = a1.out }))) in
+  let s18 : s6 = s16 Option-none-con s14 s17 in
+  let s19 : s6 → Ω = λ q. Existsᵖ {ℓu_1} s15 (λ o'. Eqᵖ {ℓu_1} s6 (s16 o' s14 s17) q) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Nat-card-eq_of_bijective {ℓu_1, ℓu_1} s15 (Option-coded {ℓu_1} {α = s9}
+  ⦃cα = s10⦄) s6 s7 (λ o. s16 o s14 s17) (record { out = ∧ᵖ_intro (Injectiveᵖ {ℓu_1, ℓu_1} {α = s15}
+  {β = s6} (λ o. s16 o s14 s17)) (Surjectiveᵖ {ℓu_1, ℓu_1} {α = s15} {β = s6} (λ o. s16 o s14 s17)) (∀ᵖ_intro {ℓu_1}
+  s15 (λ o. Allᵖ {ℓu_1} s15 (λ o'. Allᵖ {0} (El (Eqᵖ {ℓu_1} s6 (s16 o s14 s17) (s16 o' s14 s17))) (λ _. Eqᵖ {ℓu_1}
+  s15 o o'))) (λ o.
+  let s20 : s6 = s16 o s14 s17 in
+  ∀ᵖ_intro {ℓu_1} s15 (λ o'. Allᵖ {0} (El (Eqᵖ {ℓu_1} s6 s20 (s16 o' s14 s17))) (λ _. Eqᵖ {ℓu_1}
+  s15 o o')) (λ o'.
+  let s21 : s6 = s16 o' s14 s17 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} s6 s20 s21)) (λ _. Eqᵖ {ℓu_1} s15 o o') (λ h. card-comp_of_isolated-match_1_1 {ℓu_1}
+  D z r s (λ o1. s16 o1 s14 s17) (λ o1 o'1 _. Eqᵖ {ℓu_1} s15 o1 o'1) o o' (≡ᵖ_elim {ℓu_1} s6 s7 s20
+  s21 h) (λ _. ≡ᵖ_intro {ℓu_1} s15 Option-none-con Option-none-con (λ _. Option-none-con)) (λ q a.
+  let s22 : s6 = s16 (Option-some-con q) s14 s17 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} s6 s18 s22)) (λ _. Eqᵖ {ℓu_1} s15 Option-none-con (Option-some-con q))
+  (Quotient-induction_on {ℓu_1} s3 s8 (λ q1. Allᵖ {0} (El (Eqᵖ {ℓu_1} s6 s18 (s16 (Option-some-con q1)
+  s14 s17))) (λ _. Eqᵖ {ℓu_1} s15 Option-none-con (Option-some-con q1))) q (λ x.
+  let s23 : s15 = Option-some-con (Quotient-mk {ℓu_1} {α = s3} s8 x) in
+  let s24 : Ω = Eqᵖ {ℓu_1} s15 Option-none-con s23 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} s6 s18 (s16 s23 s14 s17))) (λ _. s24) (λ hu. void {0} (El s24) (⊥ᵖ_elim
+  (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} D x.val z)) (λ _. Falseᵖ) x.property (≡ᵖ_intro {ℓu_1} D x.val z
+  ((eq_of_EqvGen_isolated {ℓu_1} D cD z r hiso z x.val (record { out = (s13 s5 z x.val (≡ᵖ_elim {ℓu_1} s6
+  s7 s14 (s12 s5 x.val) hu)).out })).0 (λ _. z)))))))) (≡ᵖ_intro {ℓu_1} s6 s18 s22 a)) (λ q a.
+  let s22 : s6 = s16 (Option-some-con q) s14 s17 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} s6 s22 s18)) (λ _. Eqᵖ {ℓu_1} s15 (Option-some-con q) Option-none-con)
+  (Quotient-induction_on {ℓu_1} s3 s8 (λ q1. Allᵖ {0} (El (Eqᵖ {ℓu_1} s6 (s16 (Option-some-con q1) s14
+  s17) s18)) (λ _. Eqᵖ {ℓu_1} s15 (Option-some-con q1) Option-none-con)) q (λ x.
+  let s23 : s15 = Option-some-con (Quotient-mk {ℓu_1} {α = s3} s8 x) in
+  let s24 : Ω = Eqᵖ {ℓu_1} s15 s23 Option-none-con in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} s6 (s16 s23 s14 s17) s18)) (λ _. s24) (λ hu. void {0} (El s24) (⊥ᵖ_elim
+  (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} D x.val z)) (λ _. Falseᵖ) x.property (≡ᵖ_intro {ℓu_1} D x.val z
+  ((eq_of_EqvGen_isolated {ℓu_1} D cD z r hiso x.val z (record { out = (s13 s5 x.val z (≡ᵖ_elim {ℓu_1} s6
+  s7 (s12 s5 x.val) s14 hu)).out })).1 (λ _. z)))))))) (≡ᵖ_intro {ℓu_1} s6 s22 s18 a)) (λ q q' a.
+  let s22 : s6 = s16 (Option-some-con q) s14 s17 in
+  let s23 : s6 = s16 (Option-some-con q') s14 s17 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} s6 s22 s23)) (λ _. Eqᵖ {ℓu_1} s15 (Option-some-con q) (Option-some-con
+  q')) (Quotient-induction_on₂ {ℓu_1, ℓu_1} s3 s3 s8 s8 (λ q1 q'1. Allᵖ {0} (El (Eqᵖ {ℓu_1} s6 (s16
+  (Option-some-con q1) s14 s17) (s16 (Option-some-con q'1) s14 s17))) (λ _. Eqᵖ {ℓu_1} s15 (Option-some-con
+  q1) (Option-some-con q'1))) q q' (λ x x1.
+  let s24 : s15 = Option-some-con (Quotient-mk {ℓu_1} {α = s3} s8 x) in
+  let s25 : s15 = Option-some-con (Quotient-mk {ℓu_1} {α = s3} s8 x1) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} s6 (s16 s24 s14 s17) (s16 s25 s14 s17))) (λ _. Eqᵖ {ℓu_1} s15 s24 s25)
+  (λ huv. ≡ᵖ_intro {ℓu_1} s15 s24 s25 (λ i2. Option-some-con (Quotient-sound {ℓu_1} s3 s8 x x1 (record {
+  out = (EqvGen_of_EqvGen_val_isolated {ℓu_1} D cD z r s hiso hs x.val x1.val (record { out = (s13 s5 x.val x1.val
+  (≡ᵖ_elim {ℓu_1} s6 s7 (s12 s5 x.val) (s12 s5 x1.val) huv)).out }) (λ x2. ¬ᵖ_elim (Eqᵖ {ℓu_1} D x.val
+  z) x.property (≡ᵖ_intro {ℓu_1} D x.val z x2)) (λ x2. ¬ᵖ_elim (Eqᵖ {ℓu_1} D x1.val z) x1.property
+  (≡ᵖ_intro {ℓu_1} D x1.val z x2))).out }) i2))))) (≡ᵖ_intro {ℓu_1} s6 s22 s23 a)))))) (∀ᵖ_intro {ℓu_1}
+  s6 s19 (λ q. Quotient-induction_on {ℓu_1} D s5 s19 q (λ x.
+  let s20 : s6 = s12 s5 x in
+  by_cases {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = D} x z) (path-prop {ℓu_1} D cD x z) (El (Existsᵖ {ℓu_1} s15
+  (λ o'. Eqᵖ {ℓu_1} s6 (s16 o' s14 s17) s20))) (λ hx. ∃ᵖ_of {ℓu_1} s15 (λ o'. Eqᵖ {ℓu_1} s6 (s16
+  o' s14 s17) s20) Option-none-con (coe 1 0 (i2. El (Eqᵖ {ℓu_1} s6 s14 (s12 s5 (hx i2)))) (≡ᵖ_intro {ℓu_1}
+  s6 s14 s14 (λ _. s14)))) (λ hx.
+  let s21 : s15 = Option-some-con (Quotient-mk {ℓu_1} {α = s3} s8 (record { val = x; property = ¬ᵖ_intro (Eqᵖ {ℓu_1}
+  D x z) (λ x1. hx (≡ᵖ_elim {ℓu_1} D cD x z x1)) })) in
+  let s22 : s6 = s16 s21 s14 s17 in
+  ∃ᵖ_of {ℓu_1} s15 (λ o'. Eqᵖ {ℓu_1} s6 (s16 o' s14 s17) s20) s21 (≡ᵖ_intro {ℓu_1} s6 s22 s20 (λ _. s22)))))) })
+  i) s11) (Finite-card_option {ℓu_1} s9 s10 (Quotient-finite {ℓu_1} s3 s4 (Subtype-finite {ℓu_1} D cD i1 (λ x. s2
+  x z)) s8))
+
+abbrev pub Attached-EqvGen {ℓu_1} : (D : Type ℓu_1) → (z : D) → (r : D → D → Ω) → (x : D) →
+    let s1 = Relation-EqvGen {ℓu_1} {α = D} r z x in
+    (h : Attached {ℓu_1} {D = D} r z x) → s1
+Attached-EqvGen = λ D. λ z. λ r. λ x.
+  let s1 = Relation-EqvGen {ℓu_1} {α = D} r z x in
+  λ h. or_recᵖ {0} (r z x) (r x z) s1 (λ x1 _ _. x1) h.out (λ x1. Relation-EqvGen-rel {ℓu_1} {α = D} {r = r}
+  z x x1) (λ h1. Relation-EqvGen-symm {ℓu_1} {α = D} {r = r} x z (Relation-EqvGen-rel {ℓu_1} {α = D} {r = r}
+  x z h1))
+
+abbrev pub EqvGen-attach {ℓu_1} : (D : Type ℓu_1) → (z : D) →
+    let s1 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+    (r : D → D → Ω) → (a : s1) → (b : s1) → (ha : Attached {ℓu_1} {D = D} r z a.val) → (hb : Attached {ℓu_1}
+    {D = D} r z b.val) → Relation-EqvGen {ℓu_1} {α = D} r a.val b.val
+EqvGen-attach = λ D. λ z.
+  let s1 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+  λ r. λ a. λ b. λ ha. λ hb. Relation-EqvGen-trans {ℓu_1} {α = D} {r = r} a.val z b.val (Relation-EqvGen-symm {ℓu_1}
+  {α = D} {r = r} z a.val (Attached-EqvGen {ℓu_1} D z r a.val ha)) (Attached-EqvGen {ℓu_1} D z r b.val hb)
+
+abbrev pub to_adjoin {ℓu_1} : {D : Type ℓu_1} {z : D} (s : Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1}
+    {A = D} x z) → Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) → Ω) (a b : Subtype {ℓu_1}
+    {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z)) (x : D) → Quotient {ℓu_1} {α = Subtype {ℓu_1} {α = D}
+    (λ x1. ◌≢ᵖ◌ {ℓu_1} {A = D} x1 z)} (Setoid-adjoin {ℓu_1} {D = Subtype {ℓu_1} {α = D} (λ x1. ◌≢ᵖ◌ {ℓu_1}
+    {A = D} x1 z)} (comp_setoid {ℓu_1} {D = Subtype {ℓu_1} {α = D} (λ x1. ◌≢ᵖ◌ {ℓu_1} {A = D} x1
+    z)} s) a b)
+to_adjoin {D} {z} s a b x =
+  let s2 = Subtype {ℓu_1} {α = D} (λ x1. ◌≢ᵖ◌ {ℓu_1} {A = D} x1 z) in
+  let s3 : Setoid {ℓu_1} s2 = Setoid-adjoin {ℓu_1} {D = s2} (comp_setoid {ℓu_1} {D = s2} s) a b in
+  let s4 : Ω = Eqᵖ {ℓu_1} D x z in
+  dite' {ℓu_1} {α = Quotient {ℓu_1} {α = s2} s3} s4 ⦃h = prop_decidable s4⦄ (λ _. Quotient-mk {ℓu_1}
+  {α = s2} s3 a) (λ hx. Quotient-mk {ℓu_1} {α = s2} s3 (record { val = x; property = hx }))
+
+abbrev pub to_adjoin_self {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    (cD : Coded {ℓu_1} D) → (z : D) →
+    let s3 = Subtype {ℓu_1} {α = D} (λ x. s2 x z) in
+    (s : s3 → s3 → Ω) → (a : s3) → (b : s3) →
+    let s4 : Setoid {ℓu_1} s3 = Setoid-adjoin {ℓu_1} {D = s3} (comp_setoid {ℓu_1} {D = s3} s) a b in
+    let s5 = Quotient {ℓu_1} {α = s3} s4 in
+    let s6 : s5 = Quotient-mk {ℓu_1} {α = s3} s4 a in
+    ◌≡◌ {ℓu_1} {A = s5} (to_adjoin {ℓu_1} {D = D} {z = z} s a b z) s6
+to_adjoin_self = λ D.
+  let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  λ cD. λ z.
+  let s3 = Subtype {ℓu_1} {α = D} (λ x. s2 x z) in
+  λ s. λ a. λ b.
+  let s4 : Setoid {ℓu_1} s3 = Setoid-adjoin {ℓu_1} {D = s3} (comp_setoid {ℓu_1} {D = s3} s) a b in
+  let s5 = Quotient {ℓu_1} {α = s3} s4 in
+  let s6 : s5 = Quotient-mk {ℓu_1} {α = s3} s4 a in
+  let s7 : Ω = Eqᵖ {ℓu_1} D z z in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s5} (dite-eq_left_of_eq_true {ℓu_1} s5 (Quotient-coded {ℓu_1} {α = s3}
+  ⦃cα = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {p = λ x. s2 x z}⦄ {s = s4}) s7 (prop_decidable s7)
+  (λ _. s6) (λ hx. Quotient-mk {ℓu_1} {α = s3} s4 (record { val = z; property = hx })) (eq_self {ℓu_1} {α = D}
+  z) i) s6) (λ _. s6)
+
+abbrev pub to_adjoin_of_ne {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    (cD : Coded {ℓu_1} D) → (z : D) →
+    let s3 = Subtype {ℓu_1} {α = D} (λ x1. s2 x1 z) in
+    (s : s3 → s3 → Ω) → (a : s3) → (b : s3) →
+    let s4 : Setoid {ℓu_1} s3 = Setoid-adjoin {ℓu_1} {D = s3} (comp_setoid {ℓu_1} {D = s3} s) a b in
+    let s5 = Quotient {ℓu_1} {α = s3} s4 in
+    (x : D) →
+    let s6 : Ω = Eqᵖ {ℓu_1} D x z in
+    (hx : ◌≡◌ {ℓu_1} {A = D} x z → ⊥) →
+    let s7 : s5 = Quotient-mk {ℓu_1} {α = s3} s4 (record { val = x; property = ¬ᵖ_intro s6 (λ x1. hx (≡ᵖ_elim {ℓu_1}
+    D cD x z x1)) }) in
+    ◌≡◌ {ℓu_1} {A = s5} (to_adjoin {ℓu_1} {D = D} {z = z} s a b x) s7
+to_adjoin_of_ne = λ D.
+  let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  λ cD. λ z.
+  let s3 = Subtype {ℓu_1} {α = D} (λ x1. s2 x1 z) in
+  λ s. λ a. λ b.
+  let s4 : Setoid {ℓu_1} s3 = Setoid-adjoin {ℓu_1} {D = s3} (comp_setoid {ℓu_1} {D = s3} s) a b in
+  let s5 = Quotient {ℓu_1} {α = s3} s4 in
+  λ x.
+  let s6 : Ω = Eqᵖ {ℓu_1} D x z in
+  λ hx.
+  let s7 : s5 = Quotient-mk {ℓu_1} {α = s3} s4 (record { val = x; property = ¬ᵖ_intro s6 (λ x1. hx (≡ᵖ_elim {ℓu_1}
+  D cD x z x1)) }) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s5} (dite-eq_right {ℓu_1} s6 (prop_decidable s6) (λ x1. hx (≡ᵖ_elim {ℓu_1}
+  D cD x z x1)) s5 (Quotient-coded {ℓu_1} {α = s3} ⦃cα = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {p = λ x1. s2
+  x1 z}⦄ {s = s4}) (λ _. Quotient-mk {ℓu_1} {α = s3} s4 a) (λ hx1. Quotient-mk {ℓu_1} {α = s3} s4 (record {
+  val = x; property = hx1 })) i) s7) (λ _. s7)
+
+abbrev pub to_adjoin_attached {ℓu_1} : (D : Type ℓu_1) → (cD : Coded {ℓu_1} D) → (z : D) →
+    let s2 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+    let s3 = Relation-EqvGen {ℓu_1} {α = s2} in
+    let s4 = Setoid {ℓu_1} s2 in
+    (r : D → D → Ω) → (s : s2 → s2 → Ω) →
+    let s5 : s4 = comp_setoid {ℓu_1} {D = s2} s in
+    (a : s2) → (b : s2) →
+    let s6 : s4 = Setoid-adjoin {ℓu_1} {D = s2} s5 a b in
+    let s7 = Quotient {ℓu_1} {α = s2} s6 in
+    let s8 : s7 = Quotient-mk {ℓu_1} {α = s2} s6 a in
+    (hab : (u1 : s2) → Attached {ℓu_1} {D = D} r z u1.val → ◌∨₁◌ {0, 0} (s3 s u1 a) (s3 s u1 b)) →
+    (u : s2) → (hu : Attached {ℓu_1} {D = D} r z u.val) → ◌≡◌ {ℓu_1} {A = s7} (to_adjoin {ℓu_1}
+    {D = D} {z = z} s a b u.val) s8
+to_adjoin_attached = λ D. λ cD. λ z.
+  let s2 = Subtype {ℓu_1} {α = D} (λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z) in
+  let s3 = Relation-EqvGen {ℓu_1} {α = s2} in
+  let s4 = Setoid {ℓu_1} s2 in
+  λ r. λ s.
+  let s5 : s4 = comp_setoid {ℓu_1} {D = s2} s in
+  λ a. λ b.
+  let s6 : s4 = Setoid-adjoin {ℓu_1} {D = s2} s5 a b in
+  let s7 = Quotient {ℓu_1} {α = s2} s6 in
+  let s8 : s7 = Quotient-mk {ℓu_1} {α = s2} s6 a in
+  λ hab. λ u. λ hu.
+  let s9 : El (◌≢ᵖ◌ {ℓu_1} {A = D} u.val z) = u.property in
+  let s10 : s7 = Quotient-mk {ℓu_1} {α = s2} s6 (record { val = u.val; property = s9 }) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s7} (to_adjoin_of_ne {ℓu_1} D cD z s a b u.val (λ x. ¬ᵖ_elim (Eqᵖ {ℓu_1}
+  D u.val z) s9 (≡ᵖ_intro {ℓu_1} D u.val z x)) i) s8) (or_rec {0, 0, ℓu_1} (s3 s u a) (s3 s u b) (◌≡◌ {ℓu_1}
+  {A = s7} s10 s8) (path-prop {ℓu_1} s7 (Quotient-coded {ℓu_1} {α = s2} ⦃cα = Subtype-coded {ℓu_1} {α = D}
+  ⦃cα = cD⦄ {p = λ x. ◌≢ᵖ◌ {ℓu_1} {A = D} x z}⦄ {s = s6}) s10 s8) (hab u hu) (λ h. Quotient-sound {ℓu_1}
+  s2 s6 (record { val = u.val; property = s9 }) a (record { out = (Setoid-le-adjoin {ℓu_1} s2 s5 a b (record {
+  val = u.val; property = s9 }) a (record { out = h.out })).out })) (λ h. Quotient-sound {ℓu_1} s2 s6 (record {
+  val = u.val; property = s9 }) a (record { out = (Setoid-trans' {ℓu_1} s2 s6 (record { val = u.val; property = s9 })
+  b a (Setoid-le-adjoin {ℓu_1} s2 s5 a b (record { val = u.val; property = s9 }) b (record { out = h.out })) (Setoid-symm' {ℓu_1}
+  s2 s6 a b (Setoid-adjoin-rel {ℓu_1} s2 s5 a b))).out })))
+
+abbrev pub to_adjoin-eq_of_EqvGen {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    (cD : Coded {ℓu_1} D) → (z : D) →
+    let s3 = Subtype {ℓu_1} {α = D} (λ x1. s2 x1 z) in
+    let s4 = Setoid {ℓu_1} s3 in
+    (r : D → D → Ω) → (s : s3 → s3 → Ω) →
+    let s5 : s4 = comp_setoid {ℓu_1} {D = s3} s in
+    (a : s3) → (b : s3) →
+    let s6 : s4 = Setoid-adjoin {ℓu_1} {D = s3} s5 a b in
+    let s7 = Quotient {ℓu_1} {α = s3} s6 in
+    (hs : IsDeletion {ℓu_1} {D = D} r z s) → (hab : (u : s3) → Attached {ℓu_1} {D = D} r z u.val → ◌∨₁◌ {0, 0}
+    (Relation-EqvGen {ℓu_1} {α = s3} s u a) (Relation-EqvGen {ℓu_1} {α = s3} s u b)) → (x : D) →
+    let s8 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b x in
+    (y : D) →
+    let s9 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b y in
+    (h : Relation-EqvGen {ℓu_1} {α = D} r x y) → ◌≡◌ {ℓu_1} {A = s7} s8 s9
+to_adjoin-eq_of_EqvGen = λ D.
+  let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  λ cD. λ z.
+  let s3 = Subtype {ℓu_1} {α = D} (λ x1. s2 x1 z) in
+  let s4 = Setoid {ℓu_1} s3 in
+  λ r. λ s.
+  let s5 : s4 = comp_setoid {ℓu_1} {D = s3} s in
+  λ a. λ b.
+  let s6 : s4 = Setoid-adjoin {ℓu_1} {D = s3} s5 a b in
+  let s7 = Quotient {ℓu_1} {α = s3} s6 in
+  λ hs. λ hab. λ x.
+  let s8 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b x in
+  λ y.
+  let s9 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b y in
+  λ h.
+  let s10 : Coded {ℓu_1} s7 = Quotient-coded {ℓu_1} {α = s3} ⦃cα = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄
+  {p = λ x1. s2 x1 z}⦄ {s = s6} in
+  let s11 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b z in
+  let s12 : s7 = Quotient-mk {ℓu_1} {α = s3} s6 a in
+  let s13 : ◌≡◌ {ℓu_1} {A = s7} s11 s12 = to_adjoin_self {ℓu_1} D cD z s a b in
+  ≡ᵖ_elim {ℓu_1} s7 s10 s8 s9 (Relation-EqvGen-rec {ℓu_1} {α = D} {r = r} {motive = λ x1 y1 _. Eqᵖ {ℓu_1}
+  s7 (to_adjoin {ℓu_1} {D = D} {z = z} s a b x1) (to_adjoin {ℓu_1} {D = D} {z = z} s a b y1)} (λ x1 y1 hxy.
+  let s14 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b x1 in
+  let s15 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b y1 in
+  let s16 = El (Eqᵖ {ℓu_1} s7 s14 s15) in
+  let s17 = ◌≡◌ {ℓu_1} {A = D} y1 z in
+  let s18 = path-prop {ℓu_1} D cD y1 z in
+  let s19 = Eqᵖ {ℓu_1} D y1 z in
+  by_cases {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = D} x1 z) (path-prop {ℓu_1} D cD x1 z) s16 (λ hx. by_cases {ℓu_1, 0}
+  s17 s18 s16 (λ hy. coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 (to_adjoin {ℓu_1} {D = D} {z = z} s a b (hx i)) s15))
+  (coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 s11 (to_adjoin {ℓu_1} {D = D} {z = z} s a b (hy i)))) (≡ᵖ_intro {ℓu_1}
+  s7 s11 s11 (λ _. s11)))) (λ hy. coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 (to_adjoin {ℓu_1} {D = D} {z = z} s a b
+  (hx i)) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 (s13 i) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 s12 (to_adjoin_attached {ℓu_1}
+  D cD z r s a b hab (record { val = y1; property = ¬ᵖ_intro s19 (λ x2. hy (≡ᵖ_elim {ℓu_1} D cD y1 z x2)) })
+  (record { out = ∨ᵖ_left (r z y1) (r y1 z) (coe 0 1 (i1. El (r (hx i1) y1)) hxy) }) i))) (≡ᵖ_intro {ℓu_1}
+  s7 s12 s12 (λ _. s12)))))) (λ hx.
+  let s20 : s3 = record { val = x1; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} D x1 z) (λ x2. hx (≡ᵖ_elim {ℓu_1}
+  D cD x1 z x2)) } in
+  let s21 : s7 = Quotient-mk {ℓu_1} {α = s3} s6 s20 in
+  by_cases {ℓu_1, 0} s17 s18 s16 (λ hy. coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 s14 (to_adjoin {ℓu_1} {D = D} {z = z}
+  s a b (hy i)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 s14 (s13 i))) (≡ᵖ_intro {ℓu_1} s7 s14 s12 (λ i. to_adjoin_attached {ℓu_1}
+  D cD z r s a b hab s20 (record { out = ∨ᵖ_right (r z x1) (r x1 z) (coe 0 1 (i1. El (r x1 (hy i1))) hxy) })
+  i)))) (λ hy.
+  let s22 : s3 = record { val = y1; property = ¬ᵖ_intro s19 (λ x2. hy (≡ᵖ_elim {ℓu_1} D cD y1 z x2)) } in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} s7 (to_adjoin_of_ne {ℓu_1} D cD z s a b x1 hx i) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  s7 s21 (to_adjoin_of_ne {ℓu_1} D cD z s a b y1 hy i))) (≡ᵖ_intro {ℓu_1} s7 s21 (Quotient-mk {ℓu_1} {α = s3}
+  s6 s22) (Quotient-sound {ℓu_1} s3 s6 s20 s22 (record { out = (Setoid-le-adjoin {ℓu_1} s3 s5 a b s20 s22 (record {
+  out = (hs.complete s20 s22 hxy).out })).out }))))))) (λ x1.
+  let s14 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b x1 in
+  ≡ᵖ_intro {ℓu_1} s7 s14 s14 (λ _. s14)) (λ x1 y1 _ ih.
+  let s14 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b x1 in
+  let s15 : s7 = to_adjoin {ℓu_1} {D = D} {z = z} s a b y1 in
+  ≡ᵖ_intro {ℓu_1} s7 s15 s14 (Eq-symm {ℓu_1} {α = s7} {a = s14} {b = s15} (≡ᵖ_elim {ℓu_1} s7 s10
+  s14 s15 ih))) (λ x1 y1 x2 _ _ ih₁ ih₂. coe 0 1 (i. El (Eqᵖ {ℓu_1} s7 (to_adjoin {ℓu_1} {D = D} {z = z}
+  s a b x1) (≡ᵖ_elim {ℓu_1} s7 s10 (to_adjoin {ℓu_1} {D = D} {z = z} s a b y1) (to_adjoin {ℓu_1} {D = D}
+  {z = z} s a b x2) ih₂ i))) ih₁) {a = x} {a' = y} h)
+
+abbrev pub EqvGen_of_adjoin {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = Subtype {ℓu_1} {α = D} in
+    let s3 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    let s4 = Relation-EqvGen {ℓu_1} {α = D} in
+    (z : D) →
+    let s5 = s2 (λ x. s3 x z) in
+    let s6 = s5 → s5 → Ω in
+    (r : D → D → Ω) → (s : s6) →
+    let s7 : Setoid {ℓu_1} s5 = comp_setoid {ℓu_1} {D = s5} s in
+    (a : s5) → (b : s5) → (hs : IsDeletion {ℓu_1} {D = D} r z s) → (ha : Attached {ℓu_1} {D = D} r z a.val) →
+    (hb : Attached {ℓu_1} {D = D} r z b.val) → (u : s5) → (v : s5) →
+    let s8 = s4 r u.val v.val in
+    (h : Setoid-R {ℓu_1} {α = s5} ⦃self = Setoid-adjoin {ℓu_1} {D = s5} s7 a b⦄ u v) → s8
+EqvGen_of_adjoin = λ D.
+  let s2 = Subtype {ℓu_1} {α = D} in
+  let s3 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  let s4 = Relation-EqvGen {ℓu_1} {α = D} in
+  λ z.
+  let s5 = s2 (λ x. s3 x z) in
+  let s6 = s5 → s5 → Ω in
+  λ r. λ s.
+  let s7 : Setoid {ℓu_1} s5 = comp_setoid {ℓu_1} {D = s5} s in
+  λ a. λ b. λ hs. λ ha. λ hb. λ u. λ v.
+  let s8 = s4 r u.val v.val in
+  λ h.
+  let s9 = λ (z1 : D).
+  let s10 = s2 (λ x. s3 x z1) in
+  λ (r1 : D → D → Ω) (s11 : s10 → s10 → Ω) (hs1 : IsDeletion {ℓu_1} {D = D} r1 z1 s11) (b1 : s10) (v1 : s10). EqvGen_val {ℓu_1}
+  D z1 r1 s11 hs1 b1 v1 in
+  let s10 : s6 = s7.r in
+  let s11 : s4 r a.val b.val = EqvGen-attach {ℓu_1} D z r a b ha hb in
+  let s12 : Ω = s10 u a in
+  let s13 : Ω = s10 u b in
+  let s14 : Ω = s10 v b in
+  let s15 : Ω = Andᵖ s12 s14 in
+  let s16 : Ω = s10 v a in
+  let s17 : Ω = Andᵖ s13 s16 in
+  or_recᵖ {0} (s10 u v) (Orᵖ s15 s17) s8 (λ x _ _. x) h.out (λ x. s9 z r s hs u v (record { out = x })) (λ h1. or_recᵖ {0}
+  s15 s17 s8 (λ x _ _. x) h1 (λ h2. Relation-EqvGen-trans {ℓu_1} {α = D} {r = r} u.val a.val v.val (s9 z r
+  s hs u a (record { out = ∧ᵖ_left s12 s14 h2 })) (Relation-EqvGen-trans {ℓu_1} {α = D} {r = r} a.val b.val
+  v.val s11 (Relation-EqvGen-symm {ℓu_1} {α = D} {r = r} v.val b.val (s9 z r s hs v b (record { out = ∧ᵖ_right
+  s12 s14 h2 }))))) (λ h2. Relation-EqvGen-trans {ℓu_1} {α = D} {r = r} u.val b.val v.val (s9 z r s hs u b (record {
+  out = ∧ᵖ_left s13 s16 h2 })) (Relation-EqvGen-trans {ℓu_1} {α = D} {r = r} b.val a.val v.val (Relation-EqvGen-symm {ℓu_1}
+  {α = D} {r = r} a.val b.val s11) (Relation-EqvGen-symm {ℓu_1} {α = D} {r = r} v.val a.val (s9 z r s hs v a
+  (record { out = ∧ᵖ_right s13 s16 h2 }))))))
+
+abbrev pub card-comp_of_attached {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = Subtype {ℓu_1} {α = D} in
+    let s3 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    let s4 = Attached {ℓu_1} {D = D} in
+    (cD : Coded {ℓu_1} D) → (z : D) →
+    let s5 = s2 (λ x. s3 x z) in
+    let s6 = Setoid {ℓu_1} s5 in
+    (r : D → D → Ω) →
+    let s7 : Setoid {ℓu_1} D = comp_setoid {ℓu_1} {D = D} r in
+    let s8 = Quotient {ℓu_1} {α = D} s7 in
+    let s9 : Coded {ℓu_1} s8 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = s7} in
+    (s : s5 → s5 → Ω) → (a : s5) → (b : s5) →
+    let s10 : s6 = Setoid-adjoin {ℓu_1} {D = s5} (comp_setoid {ℓu_1} {D = s5} s) a b in
+    let s11 = Quotient {ℓu_1} {α = s5} s10 in
+    let s12 : Coded {ℓu_1} s11 = Quotient-coded {ℓu_1} {α = s5} ⦃cα = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄
+    {p = λ x. s3 x z}⦄ {s = s10} in
+    (i1 : Finite {ℓu_1} D) → (hs : IsDeletion {ℓu_1} {D = D} r z s) → (ha : s4 r z a.val) → (hb : s4 r
+    z b.val) → (hab : (u : s5) → s4 r z u.val → ◌∨₁◌ {0, 0} (Relation-EqvGen {ℓu_1} {α = s5} s
+    u a) (Relation-EqvGen {ℓu_1} {α = s5} s u b)) → ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} s8 ⦃cα = s9⦄)
+    (Nat-card {ℓu_1} s11 ⦃cα = s12⦄)
+card-comp_of_attached = λ D.
+  let s2 = Subtype {ℓu_1} {α = D} in
+  let s3 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  let s4 = Attached {ℓu_1} {D = D} in
+  λ cD. λ z.
+  let s5 = s2 (λ x. s3 x z) in
+  let s6 = Setoid {ℓu_1} s5 in
+  λ r.
+  let s7 : Setoid {ℓu_1} D = comp_setoid {ℓu_1} {D = D} r in
+  let s8 = Quotient {ℓu_1} {α = D} s7 in
+  let s9 : Coded {ℓu_1} s8 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = s7} in
+  λ s. λ a. λ b.
+  let s10 : s6 = Setoid-adjoin {ℓu_1} {D = s5} (comp_setoid {ℓu_1} {D = s5} s) a b in
+  let s11 = Quotient {ℓu_1} {α = s5} s10 in
+  let s12 : Coded {ℓu_1} s11 = Quotient-coded {ℓu_1} {α = s5} ⦃cα = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄
+  {p = λ x. s3 x z}⦄ {s = s10} in
+  λ i1. λ hs. λ ha. λ hb. λ hab.
+  let s13 = λ (z1 : D).
+  let s14 = s2 (λ x. s3 x z1) in
+  λ (r1 : D → D → Ω) (s15 : s14 → s14 → Ω) (a1 : s14) (b1 : s14) (hs1 : IsDeletion {ℓu_1} {D = D} r1
+  z1 s15) (ha1 : s4 r1 z1 a1.val) (hb1 : s4 r1 z1 b1.val) (u : s14) (v : s14). EqvGen_of_adjoin {ℓu_1} D z1 r1
+  s15 a1 b1 hs1 ha1 hb1 u v in
+  let s14 = λ (z1 : D).
+  let s15 = s2 (λ x. s3 x z1) in
+  λ (s16 : s15 → s15 → Ω) (a1 : s15) (a2 : s15) (x : D). to_adjoin_of_ne {ℓu_1} D cD z1 s16 a1 a2 x in
+  let s15 = to_adjoin {ℓu_1} {D = D} {z = z} in
+  let s16 = λ (s17 : s6) (a1 : s5) (a2 : s5). Quotient-exact {ℓu_1} s5 s17 a1 a2 in
+  let s17 = Quotient-mk {ℓu_1} {α = s5} in
+  let s18 = HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = D} ⦃self = inst_has_equiv_of_setoid {ℓu_1} {α = D} ⦃i1 = s7⦄⦄ in
+  let s19 = Quotient-lift {ℓu_1, ℓu_1} {α = D} {β = s11} ⦃cβ = s12⦄ {s = s7} in
+  let s20 : D → s11 = s15 s a b in
+  let s21 : s11 = s17 s10 a in
+  let s22 : ◌≡◌ {ℓu_1} {A = s11} (s15 s a b z) s21 = to_adjoin_self {ℓu_1} D cD z s a b in
+  let s23 : Relation-EqvGen {ℓu_1} {α = D} r z a.val = Attached-EqvGen {ℓu_1} D z r a.val ha in
+  let hwd : (x : D) → (y : D) → Setoid-R {ℓu_1} {α = D} ⦃self = s7⦄ x y → ◌≡◌ {ℓu_1} {A = s11}
+  (s15 s a b x) (s15 s a b y) = λ x x1 h. to_adjoin-eq_of_EqvGen {ℓu_1} D cD z r s a b hs hab x x1 (record {
+  out = h.out }) in
+  let s24 : s8 → s11 = s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1} s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record {
+  out = a1.out }))) in
+  Nat-card-eq_of_bijective {ℓu_1, ℓu_1} s8 s9 s11 s12 s24 (record { out = ∧ᵖ_intro (Injectiveᵖ {ℓu_1, ℓu_1}
+  {α = s8} {β = s11} s24) (Surjectiveᵖ {ℓu_1, ℓu_1} {α = s8} {β = s11} s24) (∀ᵖ_intro {ℓu_1} s8
+  (λ q. Allᵖ {ℓu_1} s8 (λ q'. Allᵖ {0} (El (Eqᵖ {ℓu_1} s11 (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1}
+  s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out }))) q) (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1}
+  s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out }))) q'))) (λ _. Eqᵖ {ℓu_1} s8 q q')))
+  (λ q. ∀ᵖ_intro {ℓu_1} s8 (λ q'. Allᵖ {0} (El (Eqᵖ {ℓu_1} s11 (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1}
+  s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out }))) q) (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1}
+  s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out }))) q'))) (λ _. Eqᵖ {ℓu_1} s8 q q')) (λ q'. Quotient-induction_on₂ {ℓu_1, ℓu_1}
+  D D s7 s7 (λ q1 q'1. Allᵖ {0} (El (Eqᵖ {ℓu_1} s11 (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1} s11 (s15
+  s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out }))) q1) (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1}
+  s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out }))) q'1))) (λ _. Eqᵖ {ℓu_1} s8 q1 q'1))
+  q q' (λ x b1.
+  let s25 : s8 = Quotient-mk {ℓu_1} {α = D} s7 x in
+  let s26 : s11 = s15 s a b x in
+  let s27 : s8 = Quotient-mk {ℓu_1} {α = D} s7 b1 in
+  let s28 = s18 x b1 in
+  let s29 = ◌≡◌ {ℓu_1} {A = D} b1 z in
+  let s30 = path-prop {ℓu_1} D cD b1 z in
+  let s31 = Eqᵖ {ℓu_1} D b1 z in
+  let s32 : s11 = s15 s a b b1 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} s11 (s19 s20 (λ x1 b2 a1. ≡ᵖ_intro {ℓu_1} s11 (s15 s a b x1) (s15
+  s a b b2) (hwd x1 b2 (record { out = a1.out }))) s25) (s19 s20 (λ x1 b2 a1. ≡ᵖ_intro {ℓu_1} s11 (s15 s
+  a b x1) (s15 s a b b2) (hwd x1 b2 (record { out = a1.out }))) s27))) (λ _. Eqᵖ {ℓu_1} s8 s25 s27) (λ hxy.
+  let s33 : ◌≡◌ {ℓu_1} {A = s11} s26 s32 = ≡ᵖ_elim {ℓu_1} s11 s12 s26 s32 hxy in
+  ≡ᵖ_intro {ℓu_1} s8 s25 s27 (Quotient-sound {ℓu_1} D s7 x b1 (by_cases {ℓu_1, 0} (◌≡◌ {ℓu_1}
+  {A = D} x z) (path-prop {ℓu_1} D cD x z) s28 (λ hx. by_cases {ℓu_1, 0} s29 s30 s28 (λ hy. coe 1 0 (i. s18
+  (hx i) b1) (coe 1 0 (i. s18 z (hy i)) (record { out = (Setoid-refl' {ℓu_1} D s7 z).out }))) (λ hy.
+  let s34 : s5 = record { val = b1; property = ¬ᵖ_intro s31 (λ x1. hy (≡ᵖ_elim {ℓu_1} D cD b1 z x1)) } in
+  coe 1 0 (i. s18 (hx i) b1) (record { out = (Relation-EqvGen-trans {ℓu_1} {α = D} {r = r} z a.val b1 s23 (s13
+  z r s a b hs ha hb a s34 (record { out = (s16 s10 a s34 (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s11} s21 (s14 z s
+  a b b1 hy i)) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s11} (s22 i) s32) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s11}
+  (s15 s a b (hx i)) s32) s33)))).out }))).out }))) (λ hx.
+  let s34 : s5 = record { val = x; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} D x z) (λ x1. hx (≡ᵖ_elim {ℓu_1}
+  D cD x z x1)) } in
+  by_cases {ℓu_1, 0} s29 s30 s28 (λ hy. coe 1 0 (i. s18 x (hy i)) (record { out = (Relation-EqvGen-trans {ℓu_1}
+  {α = D} {r = r} x a.val z (s13 z r s a b hs ha hb s34 a (record { out = (s16 s10 s34 a (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = s11} (s14 z s a b x hx i) s21) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s11} s26 (s22 i)) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = s11} s26 (s15 s a b (hy i))) s33)))).out })) (Relation-EqvGen-symm {ℓu_1} {α = D} {r = r} z a.val s23)).out }))
+  (λ hy.
+  let s35 : s5 = record { val = b1; property = ¬ᵖ_intro s31 (λ x1. hy (≡ᵖ_elim {ℓu_1} D cD b1 z x1)) } in
+  record { out = (s13 z r s a b hs ha hb s34 s35 (record { out = (s16 s10 s34 s35 (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = s11} (s17 s10 s34) (s14 z s a b b1 hy i)) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s11} (s14 z s a b x hx i)
+  s32) s33))).out })).out }))))))))) (∀ᵖ_intro {ℓu_1} s11 (λ q. Existsᵖ {ℓu_1} s8 (λ q'. Eqᵖ {ℓu_1}
+  s11 (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1} s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out })))
+  q') q)) (λ q. Quotient-induction_on {ℓu_1} s5 s10 (λ q1. Existsᵖ {ℓu_1} s8 (λ q'. Eqᵖ {ℓu_1} s11
+  (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1} s11 (s15 s a b x) (s15 s a b b1) (hwd x b1 (record { out = a1.out })))
+  q') q1)) q (λ u.
+  let s25 : s11 = s17 s10 u in
+  let s26 : s11 = s17 s10 (record { val = u.val; property = u.property }) in
+  ∃ᵖ_of {ℓu_1} s8 (λ q'. Eqᵖ {ℓu_1} s11 (s19 s20 (λ x b1 a1. ≡ᵖ_intro {ℓu_1} s11 (s15 s a b x)
+  (s15 s a b b1) (hwd x b1 (record { out = a1.out }))) q') s25) (Quotient-mk {ℓu_1} {α = D} s7 u.val) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} s11 (s14 z s a b u.val (λ x. ¬ᵖ_elim (Eqᵖ {ℓu_1} D u.val z) u.property (≡ᵖ_intro {ℓu_1}
+  D u.val z x)) i) s25)) (≡ᵖ_intro {ℓu_1} s11 s26 s25 (λ _. s26)))))) })
+
+abbrev pub card-comp_of_attached_single {ℓu_1} : (D : Type ℓu_1) →
+    let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+    (cD : Coded {ℓu_1} D) → (z : D) →
+    let s3 = Subtype {ℓu_1} {α = D} (λ x. s2 x z) in
+    let s4 = Relation-EqvGen {ℓu_1} {α = s3} in
+    let s5 : Coded {ℓu_1} s3 = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {p = λ x. s2 x z} in
+    (r : D → D → Ω) →
+    let s6 : Setoid {ℓu_1} D = comp_setoid {ℓu_1} {D = D} r in
+    (s : s3 → s3 → Ω) →
+    let s7 : Setoid {ℓu_1} s3 = comp_setoid {ℓu_1} {D = s3} s in
+    let s8 : ℕ = Nat-card {ℓu_1} (Quotient {ℓu_1} {α = s3} s7) ⦃cα = Quotient-coded {ℓu_1} {α = s3}
+    ⦃cα = s5⦄ {s = s7}⦄ in
+    (a : s3) → (i1 : Finite {ℓu_1} D) → (hs : IsDeletion {ℓu_1} {D = D} r z s) → (ha : Attached {ℓu_1}
+    {D = D} r z a.val) → (hab : (u : s3) → Attached {ℓu_1} {D = D} r z u.val → s4 s u a) → ◌≡◌ {0}
+    {A = ℕ} (Nat-card {ℓu_1} (Quotient {ℓu_1} {α = D} s6) ⦃cα = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄
+    {s = s6}⦄) s8
+card-comp_of_attached_single = λ D.
+  let s2 = ◌≢ᵖ◌ {ℓu_1} {A = D} in
+  λ cD. λ z.
+  let s3 = Subtype {ℓu_1} {α = D} (λ x. s2 x z) in
+  let s4 = Relation-EqvGen {ℓu_1} {α = s3} in
+  let s5 : Coded {ℓu_1} s3 = Subtype-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {p = λ x. s2 x z} in
+  λ r.
+  let s6 : Setoid {ℓu_1} D = comp_setoid {ℓu_1} {D = D} r in
+  λ s.
+  let s7 : Setoid {ℓu_1} s3 = comp_setoid {ℓu_1} {D = s3} s in
+  let s8 : ℕ = Nat-card {ℓu_1} (Quotient {ℓu_1} {α = s3} s7) ⦃cα = Quotient-coded {ℓu_1} {α = s3} ⦃cα = s5⦄
+  {s = s7}⦄ in
+  λ a. λ i1. λ hs. λ ha. λ hab. coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (card-comp_of_attached {ℓu_1} D cD z
+  r s a a i1 hs ha ha (λ u hu.
+  let s9 : Ω = Relation-EqvGenᵖ {ℓu_1} {α = s3} s u a in
+  let s10 = s4 s u a in
+  let s11 = El s9 in
+  ∨ᵖ_elim {0, 0} s9 s9 s10 s10 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0} s9
+  s9 s11 s11 (λ x. x) (λ x. x) (Or-inl {a = s9} {b = s9} (hab u hu).out))) i) s8) (λ i.
+  let s9 = Setoid-adjoin-eq_self_of {ℓu_1} s3 s5 s7 a a (Setoid-refl' {ℓu_1} s3 s7 a) i in
+  Nat-card {ℓu_1} (Quotient {ℓu_1} {α = s3} s9) ⦃cα = Quotient-coded {ℓu_1} {α = s3} ⦃cα = s5⦄ {s = s9}⦄)

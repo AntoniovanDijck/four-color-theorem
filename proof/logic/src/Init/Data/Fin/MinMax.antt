@@ -1,0 +1,80 @@
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Orᵖ, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Notation use LE, LT, Max, Min, ◌<◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∨ᵖ_left
+from ml.Init.Core use Total
+from ml.Init.Data.Nat.Basic use Nat-inst_max
+from ml.Init.Data.Nat.Order use Nat-inst_is_linear_order, Nat-inst_lawful_order_lt, Nat-inst_lawful_order_max, Nat-inst_lawful_order_min
+from ml.Init.Data.Order.Classes use IsLinearOrder-to_is_linear_preorder, IsLinearPreorder, LawfulOrderInf, LawfulOrderLT, LawfulOrderMax
+from ml.Init.Data.Order.Lemmas use Std-max-lt_iff, inst_total_le_of_is_linear_preorder, min-lt_iff
+from ml.Init.Prelude use Fin, inst_le_nat, inst_lt_nat, inst_min_nat
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Fin-inst_max-simp_1 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Max {ℓu} α) →
+    (i2 : LE {ℓu} α) → (i3 : LT {ℓu} α) → (i4 : IsLinearPreorder {ℓu} α ⦃i1 = i2⦄) → (i5 : LawfulOrderMax {ℓu}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i6 : LawfulOrderLT {ℓu} α ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (a : α) →
+    (b : α) → (c : α) →
+    let s1 : Ω = i3.lt (i1.max a b) c in
+    let s2 : Ω = i3.lt a c in
+    let s3 : Ω = i3.lt b c in
+    let s4 : Ω = Andᵖ s2 s3 in
+    ◌≡◌ {0} {A = Ω} s1 s4
+Fin-inst_max-simp_1 = λ α. λ cα. λ i1. λ i2. λ i3. λ i4. λ i5. λ i6. λ a. λ b. λ c.
+  let s1 : Ω = i3.lt (i1.max a b) c in
+  let s2 : Ω = i3.lt a c in
+  let s3 : Ω = i3.lt b c in
+  let s4 : Ω = Andᵖ s2 s3 in
+  let s5 = ◌<◌ {ℓu} {α = α} ⦃i = i3⦄ in
+  let s6 : ◌↔◌ {0, 0} (s5 (i1.max a b) c) ((s5 a c) × s5 b c) = Std-max-lt_iff {ℓu} α cα i1 i2 i3 i4
+  i5 i6 a b c in
+  propext {a = s1} {b = s4} (λ x.
+  let s7 = s6.0 (record { out = x }) in
+  ∧ᵖ_intro s2 s3 s7.0.out s7.1.out, λ x. (s6.1 (record { out = ∧ᵖ_left s2 s3 x }, record { out = ∧ᵖ_right
+  s2 s3 x })).out)
+
+abbrev pub Fin-inst_max : {n : ℕ} → Max {0} (Fin n)
+Fin-inst_max {n} = record { max = λ a b. record { val = (Nat-inst_max).max a.val b.val; is_lt = record { out = coe 1 0 (i. El
+  (Fin-inst_max-simp_1 {0} ℕ ℕ_coded Nat-inst_max inst_le_nat inst_lt_nat (IsLinearOrder-to_is_linear_preorder {0}
+  ℕ inst_le_nat Nat-inst_is_linear_order) Nat-inst_lawful_order_max Nat-inst_lawful_order_lt a.val b.val n i))
+  (∧ᵖ_intro ((inst_lt_nat).lt a.val n) ((inst_lt_nat).lt b.val n) a.is_lt.out b.is_lt.out) } } }
+
+abbrev pub Fin-val_max : (n : ℕ) (a b : Fin n) → ◌≡◌ {0} {A = ℕ} ((Fin-inst_max {n = n}).max a b).val
+    ((Nat-inst_max).max a.val b.val)
+Fin-val_max n a b = λ _. (Nat-inst_max).max a.val b.val
+
+abbrev pub Fin-inst_min-simp_1 {ℓu} : (α : Type ℓu) → (i1 : Min {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : LT {ℓu}
+    α) → (i4 : Total {ℓu} {α = α} i2.le) → (i5 : LawfulOrderInf {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    (i6 : LawfulOrderLT {ℓu} α ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) → (c : α) →
+    let s1 : Ω = i3.lt (i1.min a b) c in
+    let s2 : Ω = i3.lt a c in
+    let s3 : Ω = i3.lt b c in
+    let s4 : Ω = Orᵖ s2 s3 in
+    ◌≡◌ {0} {A = Ω} s1 s4
+Fin-inst_min-simp_1 = λ α. λ i1. λ i2. λ i3. λ i4. λ i5. λ i6. λ a. λ b. λ c.
+  let s1 : Ω = i3.lt (i1.min a b) c in
+  let s2 : Ω = i3.lt a c in
+  let s3 : Ω = i3.lt b c in
+  let s4 : Ω = Orᵖ s2 s3 in
+  let s5 = ◌<◌ {ℓu} {α = α} ⦃i = i3⦄ in
+  let s6 = s5 a c in
+  let s7 = s5 b c in
+  let s8 : ◌↔◌ {0, 0} (s5 (i1.min a b) c) (◌∨₁◌ {0, 0} s6 s7) = min-lt_iff {ℓu} α i1 i2 i3 i4 i5
+  i6 a b c in
+  propext {a = s1} {b = s4} (λ x. ∨ᵖ_intro {0, 0} s2 s3 s6 s7 (λ x1. x1.out) (λ x1. x1.out) (s8.0 (record {
+  out = x })), λ x. (s8.1 (∨ᵖ_elim {0, 0} s2 s3 s6 s7 (λ x1. record { out = x1 }) (λ x1. record { out = x1 })
+  x)).out)
+
+abbrev pub Fin-inst_min : {n : ℕ} → Min {0} (Fin n)
+Fin-inst_min {n} = record { min = λ a b. record { val = (inst_min_nat).min a.val b.val; is_lt = record { out = coe 1 0 (i. El
+  (Fin-inst_min-simp_1 {0} ℕ inst_min_nat inst_le_nat inst_lt_nat (inst_total_le_of_is_linear_preorder {0} ℕ
+  inst_le_nat (IsLinearOrder-to_is_linear_preorder {0} ℕ inst_le_nat Nat-inst_is_linear_order)) (Nat-inst_lawful_order_min).to_lawful_order_inf
+  Nat-inst_lawful_order_lt a.val b.val n i)) (∨ᵖ_left ((inst_lt_nat).lt a.val n) ((inst_lt_nat).lt b.val n)
+  a.is_lt.out) } } }
+
+abbrev pub Fin-val_min : (n : ℕ) (a b : Fin n) → ◌≡◌ {0} {A = ℕ} ((Fin-inst_min {n = n}).min a b).val
+    ((inst_min_nat).min a.val b.val)
+Fin-val_min n a b = λ _. (inst_min_nat).min a.val b.val

@@ -1,0 +1,70 @@
+-- The functions of specs/Tree.antt, as those of the translated proof.
+from RattleGenerated.Prelude use ◌≡◌, refl
+from Rattle.trees.specs.Tree use node, leaf, empty, Ctree
+from Rattle.bridge.specs.Maps use to_tree
+use Rattle.trees.specs.Tree as our
+use ml.FourColor.Twin.Trees as wTrees
+use ml.FourColor.Ctree as tree_c
+
+pub is_empty-to : (x0 : Ctree) → (our.is_empty x0) ≡ wTrees.FourColor-Twin-is_empty (to_tree x0)
+is_empty-to empty = refl
+is_empty-to (leaf u1) = refl
+is_empty-to (node u1 u2 u3) = refl
+
+pub is_leaf-to : (x0 : Ctree) → (our.is_leaf x0) ≡ wTrees.is_leaf (to_tree x0)
+is_leaf-to empty = refl
+is_leaf-to (leaf u1) = refl
+is_leaf-to (node u1 u2 u3) = refl
+
+pub cons-to : (x0 : Ctree) (x1 : Ctree) (x2 : Ctree) → to_tree (our.cons x0 x1 x2) ≡ tree_c.Ctree-cons (to_tree x0) (to_tree x1) (to_tree x2)
+cons-to empty empty empty = refl
+cons-to empty empty (leaf t) = refl
+cons-to empty empty (node a b c) = refl
+cons-to empty (leaf t) z = refl
+cons-to empty (node a b c) z = refl
+cons-to (leaf t) y z = refl
+cons-to (node a b c) y z = refl
+
+pub simple_leaf-to : to_tree our.simple_leaf ≡ tree_c.Ctree-simple_leaf
+simple_leaf-to = refl
+
+pub union-to : (x0 : Ctree) (x1 : Ctree) → to_tree (our.union x0 x1) ≡ wTrees.union (to_tree x0) (to_tree x1)
+union-to empty r = refl
+union-to (leaf t) empty = refl
+union-to (leaf u1) (leaf u2) = simp (simple_leaf-to)
+union-to (leaf u1) (node u2 u3 u4) = simp (simple_leaf-to)
+union-to (node a b c) empty = refl
+union-to (node u1 u2 u3) (leaf u4) = simp (simple_leaf-to)
+union-to (node a b c) (node x y z) = simp (cons-to, union-to a x, union-to b y, union-to c z)
+
+pub rotate_left-to : (x0 : Ctree) → to_tree (our.rotate_left x0) ≡ wTrees.rotate_left (to_tree x0)
+rotate_left-to (node a b c) = simp (cons-to, rotate_left-to c, rotate_left-to a, rotate_left-to b)
+rotate_left-to (leaf t) = refl
+rotate_left-to empty = refl
+
+pub rotate_right-to : (x0 : Ctree) → to_tree (our.rotate_right x0) ≡ wTrees.rotate_right (to_tree x0)
+rotate_right-to (node a b c) = simp (cons-to, rotate_right-to b, rotate_right-to c, rotate_right-to a)
+rotate_right-to (leaf t) = refl
+rotate_right-to empty = refl
+
+pub cons_rotated-to : (x0 : Ctree) → to_tree (our.cons_rotated x0) ≡ wTrees.cons_rotated (to_tree x0)
+cons_rotated-to t = simp (cons-to, rotate_left-to, rotate_right-to)
+
+pub union_rotated-to : (x0 : Ctree) (x1 : Ctree) → to_tree (our.union_rotated x0 x1) ≡ wTrees.union_rotated (to_tree x0) (to_tree x1)
+union_rotated-to empty r = simp (rotate_right-to)
+union_rotated-to (leaf t) empty = refl
+union_rotated-to (leaf u1) (leaf u2) = simp (simple_leaf-to)
+union_rotated-to (leaf t) (node x y z) = simp (union-to, rotate_right-to)
+union_rotated-to (node a b c) empty = simp (rotate_left-to)
+union_rotated-to (node a b c) (leaf t) = simp (union-to, rotate_left-to)
+union_rotated-to (node a b c) (node x y z) = simp (cons-to, union_rotated-to c y, union_rotated-to a z, union_rotated-to b x)
+
+pub disjoint-to : (x0 : Ctree) (x1 : Ctree) → (our.disjoint x0 x1) ≡ wTrees.disjoint (to_tree x0) (to_tree x1)
+disjoint-to empty u1 = refl
+disjoint-to (leaf u1) empty = refl
+disjoint-to (leaf u1) (leaf u2) = refl
+disjoint-to (leaf u1) (node u2 u3 u4) = refl
+disjoint-to (node u1 u2 u3) empty = refl
+disjoint-to (node u1 u2 u3) (leaf u4) = refl
+disjoint-to (node a b c) (node x y z) = grind (disjoint-to a x, disjoint-to b y, disjoint-to c z)
+

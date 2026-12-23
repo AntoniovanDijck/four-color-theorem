@@ -1,0 +1,19 @@
+from ml.Base.Iter use Coded
+from ml.Init.Prelude use Function-comp, Monad, Unit-unit, const
+
+abbrev pub Id' {ℓu} : (type : Type ℓu) → Type ℓu
+Id' type = type
+
+abbrev pub Id'-coded {ℓu} : {type : Type ℓu} ⦃ctype : Coded {ℓu} type⦄ → Coded {ℓu} (Id' {ℓu} type)
+Id'-coded {type} ⦃ctype⦄ = ctype
+
+abbrev pub Id-run {ℓu_1} : {α : Type ℓu_1} (x : α) → α
+Id-run {α} x = x
+
+abbrev pub Id-inst_monad {ℓu_1} : Monad {ℓu_1, ℓu_1} (λ α. Id' {ℓu_1} α.carrier)
+Id-inst_monad = record { to_applicative = record { to_functor = record { map = λ _ _ f. f; map_const = λ α β.
+  let s1 = β.carrier → α.carrier in
+  Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = α.carrier} {β = s1} {δ = s1} (λ f x. f x) (const {ℓu_1, ℓu_1}
+  {α = α.carrier} β.carrier) }; to_pure = record { pure = λ _ a. a }; to_seq = record { seq = λ _ _ f x. f
+  (x Unit-unit) }; to_seq_left = record { seq_left = λ _ _ x _. x }; to_seq_right = record { seq_right = λ _ _ _ y. y
+  Unit-unit } }; to_bind = record { bind = λ _ _ x f. f x } }

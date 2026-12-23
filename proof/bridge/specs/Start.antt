@@ -1,0 +1,103 @@
+-- The functions of specs/Start.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, List, [], ℕ, ◌∷◌
+from Rattle.trees.specs.Tree use Ctree, empty, leaf, node
+from std.Path use ap, ◌∙◌
+from Rattle.trees.specs.Start use Cpair, Gpair
+from Rattle.bridge.specs.Base use to_list
+from Rattle.bridge.specs.Maps use to_pair, to_tree, to_grams
+use Rattle.trees.specs.Start as s
+use Rattle.bridge.specs.Tree as bTree
+use ml.FourColor.Twin.Trees as wTrees
+use ml.FourColor.Ctree as tree_c
+use ml.FourColor.InitCtree as init_c
+use ml.Init.Prelude as p
+
+pub repeat-to : (f : ℕ → Ctree → Ctree) (g : ℕ → tree_c.Ctree → tree_c.Ctree) → ((n : ℕ) (t : Ctree) → to_tree (f n t) ≡ g n (to_tree t))
+    → (n : ℕ) (t : Ctree) → to_tree (s.repeat f n t) ≡ wTrees.repeat_from g n (to_tree t)
+repeat-to f g h zero t = refl
+repeat-to f g h (suc k) t = h (suc k) (s.repeat f k t) ∙ ap (g (suc k)) (repeat-to f g h k t)
+
+pub dyck-to : (n m : ℕ) (t : Ctree) → to_tree (s.dyck n m t) ≡ wTrees.FourColor-Twin-dyck n m (to_tree t)
+dyck-to zero m t = refl
+dyck-to (suc n) m t = repeat-to (s.dyck n) (wTrees.FourColor-Twin-dyck n) (dyck-to n) (suc m) t
+
+pub leaf_rows-to : (x0 : ℕ) (x1 : Ctree) (x2 : ℕ) → (to_list (to_pair to_tree to_tree)) (s.leaf_rows x0 x1 x2) ≡ wTrees.leaf_rows x0 (to_tree x1) x2
+leaf_rows-to zero u1 u2 = refl
+leaf_rows-to (suc zero) t u1 = refl
+leaf_rows-to (suc (suc h)) t n = simp (dyck-to, leaf_rows-to h (s.dyck n 2 t) (suc n))
+
+pub leaf_table-to : (x0 : ℕ) → (to_list (to_pair to_tree to_tree)) (s.leaf_table x0) ≡ wTrees.start_table x0
+leaf_table-to h = simp (bTree.simple_leaf-to, leaf_rows-to)
+
+pub merge_pair-to : (x0 : Cpair) (x1 : Cpair) → (to_pair to_tree to_tree) (s.merge_pair x0 x1) ≡ init_c.merge_pair (to_pair to_tree to_tree x0) (to_pair to_tree to_tree x1)
+merge_pair-to p q = simp (bTree.cons-to)
+
+pub merge_from-to : (x0 : Cpair) (x1 : List Cpair) → (to_list (to_pair to_tree to_tree)) (s.merge_from x0 x1) ≡ wTrees.merge_from (to_pair to_tree to_tree x0) (to_list (to_pair to_tree to_tree) x1)
+merge_from-to u1 [] = refl
+merge_from-to p (q ∷ r) = simp (merge_pair-to, merge_from-to q r)
+
+pub merge_table-to : (x0 : List Cpair) → (to_list (to_pair to_tree to_tree)) (s.merge_table x0) ≡ wTrees.merge_row (to_list (to_pair to_tree to_tree) x0)
+merge_table-to [] = refl
+merge_table-to (p ∷ r) = simp (merge_from-to)
+
+pub merged-to : (x0 : ℕ) (x1 : List Cpair) → (to_list (to_pair to_tree to_tree)) (s.merged x0 x1) ≡ wTrees.merged x0 (to_list (to_pair to_tree to_tree) x1)
+merged-to zero table = refl
+merged-to (suc n) table = simp (merge_table-to, merged-to n (s.merge_table table))
+
+pub prune1-to : (x0 : Ctree) → to_tree (s.prune1 x0) ≡ wTrees.prune_one (to_tree x0)
+prune1-to (node a b u1) = simp (bTree.cons-to, prune1-to a)
+prune1-to (leaf t) = refl
+prune1-to empty = refl
+
+pub prune2-to : (x0 : Ctree) → to_tree (s.prune2 x0) ≡ wTrees.prune_two (to_tree x0)
+prune2-to (node u1 b c) = simp (bTree.cons-to, prune2-to b)
+prune2-to (leaf t) = refl
+prune2-to empty = refl
+
+pub prune3-to : (x0 : Ctree) → to_tree (s.prune3 x0) ≡ wTrees.prune_three (to_tree x0)
+prune3-to (node a u1 c) = simp (bTree.cons-to, prune3-to c)
+prune3-to (leaf t) = refl
+prune3-to empty = refl
+
+pub top_tree-to : (x0 : List Cpair) → to_tree (s.top_tree x0) ≡ wTrees.top_tree (to_list (to_pair to_tree to_tree) x0)
+top_tree-to [] = refl
+top_tree-to (u1 ∷ []) = refl
+top_tree-to (p ∷ q ∷ u1) = simp (bTree.cons-to, prune1-to, prune2-to, prune3-to)
+
+pub colorings-to : (x0 : ℕ) → to_tree (s.colorings x0) ≡ wTrees.all_colorings x0
+colorings-to zero = simp (top_tree-to, leaf_table-to)
+colorings-to (suc h) = simp (top_tree-to, merged-to, leaf_table-to)
+
+pub no_pair-to : (to_pair to_grams to_grams) s.no_pair ≡ wTrees.no_pair
+no_pair-to = refl
+
+pub merge_grams-to : (x0 : Gpair) (x1 : Gpair) (x2 : Gpair) → (to_pair to_grams to_grams) (s.merge_grams x0 x1 x2) ≡ wTrees.merge_grams (to_pair to_grams to_grams x0) (to_pair to_grams to_grams x1) (to_pair to_grams to_grams x2)
+merge_grams-to p q r = refl
+
+pub merge_line-to : (x0 x1 x2 : Gpair) (x3 : List Gpair) (x4 : ℕ)
+    → to_list (to_pair to_grams to_grams) (s.merge_line x0 x1 x2 x3 x4)
+      ≡ wTrees.merge_line (to_pair to_grams to_grams x0) (to_pair to_grams to_grams x1) (to_pair to_grams to_grams x2)
+        (to_list (to_pair to_grams to_grams) x3) x4
+merge_line-to p q r [] zero = refl
+merge_line-to p q r (o ∷ list) zero = refl
+merge_line-to p q r [] (suc d) = refl
+merge_line-to p q r (o ∷ list) (suc d) = simp (merge_line-to o p q list d)
+
+pub merge_lines-to : (x0 : List Gpair) (x1 : ℕ) → (to_list (to_pair to_grams to_grams)) (s.merge_lines x0 x1) ≡ wTrees.merge_lines (to_list (to_pair to_grams to_grams) x0) x1
+merge_lines-to [] u1 = refl
+merge_lines-to (p ∷ []) u1 = refl
+merge_lines-to (p ∷ q ∷ list) d = simp (merge_line-to, no_pair-to)
+
+pub gram_table-to : (x0 : ℕ) (x1 : ℕ) → (to_list (to_pair to_grams to_grams)) (s.gram_table x0 x1) ≡ wTrees.gram_table x0 x1
+gram_table-to zero u1 = refl
+gram_table-to (suc h) d = simp (merge_lines-to, gram_table-to h (suc d))
+
+pub first_tree-to : (x0 : List Gpair) → to_grams (s.first_tree x0) ≡ wTrees.first_tree (to_list (to_pair to_grams to_grams) x0)
+first_tree-to [] = refl
+first_tree-to (p ∷ u1) = refl
+
+pub chromograms-to : (x0 : ℕ) → to_grams (s.chromograms x0) ≡ wTrees.chromograms x0
+chromograms-to zero = refl
+chromograms-to (suc h) = simp (first_tree-to, gram_table-to)
+

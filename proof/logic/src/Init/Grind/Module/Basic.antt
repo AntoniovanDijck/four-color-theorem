@@ -1,0 +1,726 @@
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use congr_arg
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, Neg, SMul, Sub, Zero
+from ml.Base.Primitives use Eq-ndrec⁰, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Nat-add-zero
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-cases_on, Int-mul, Int-neg, closed-38a1e5978333, closed-3e09355e59e9, inst_nat_cast_int
+from ml.Init.Data.Int.Lemmas use Int-add-mul, Int-add_left_neg, Int-nat_cast-add, Int-nat_cast-add-one, Int-nat_cast-one, Int-nat_cast-zero, Int-neg-mul, Int-one-mul, Int-zero-mul
+from ml.Init.Data.Nat.Basic use Nat-add_assoc, Nat-rec_aux, Nat-zero-add
+from ml.Init.SimpLemmas use iff_self
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record Lean-Grind-AddCommMonoid {ℓu} (M : Type ℓu) : Type ℓu where
+  pub to_zero : Zero {ℓu} M
+  pub to_add : Add {ℓu} M
+  pub add_zero : (a : M) → El (Eqᵖ {ℓu} M (to_add.add a to_zero.zero) a)
+  pub add_comm : (a : M) → (b : M) → El (Eqᵖ {ℓu} M (to_add.add a b) (to_add.add b a))
+  pub add_assoc : (a : M) → (b : M) → (c : M) → El (Eqᵖ {ℓu} M (to_add.add (to_add.add a b) c) (to_add.add
+      a (to_add.add b c)))
+
+pub record Lean-Grind-AddCommGroup {ℓu} (M : Type ℓu) : Type ℓu where
+  pub to_add_comm_monoid : Lean-Grind-AddCommMonoid {ℓu} M
+  pub to_neg : Neg {ℓu} M
+  pub to_sub : Sub {ℓu} M
+  pub neg_add_cancel : (a : M) → El (Eqᵖ {ℓu} M (to_add_comm_monoid.to_add.add (to_neg.neg a) a) to_add_comm_monoid.to_zero.zero)
+  pub sub_eq_add_neg : (a : M) → (b : M) → El (Eqᵖ {ℓu} M (to_sub.sub a b) (to_add_comm_monoid.to_add.add
+      a (to_neg.neg b)))
+
+pub record AddRightCancel {ℓu} (M : Type ℓu) ⦃i1 : Add {ℓu} M⦄ : Type ℓu where
+  pub add_right_cancel : (a : M) → (b : M) → (c : M) → ◌≡◌ {ℓu} {A = M} (i1.add a c) (i1.add b c) →
+      El (Eqᵖ {ℓu} M a b)
+
+abbrev pub AddRightCancel-mk {ℓu} : {M : Type ℓu} ⦃i1 : Add {ℓu} M⦄ (add_right_cancel' : (a : M) → (b : M) →
+    (c : M) → ◌≡◌ {ℓu} {A = M} (i1.add a c) (i1.add b c) → El (Eqᵖ {ℓu} M a b)) → AddRightCancel {ℓu}
+    M ⦃i1 = i1⦄
+AddRightCancel-mk {M} ⦃i1⦄ add_right_cancel' = record { add_right_cancel = add_right_cancel' }
+
+pub record IntModule {ℓu} (M : Type ℓu) : Type ℓu where
+  pub to_add_comm_group : Lean-Grind-AddCommGroup {ℓu} M
+  pub nsmul : SMul {0, ℓu} ℕ M
+  pub zsmul : SMul {0, ℓu} ℤ M
+  pub zero_zsmul : (a : M) → El (Eqᵖ {ℓu} M (zsmul.smul (ℤ.of_nat 0) a) to_add_comm_group.to_add_comm_monoid.to_zero.zero)
+  pub one_zsmul : (a : M) → El (Eqᵖ {ℓu} M (zsmul.smul (ℤ.of_nat 1) a) a)
+  pub add_zsmul : (n : ℤ) → (m : ℤ) → (a : M) → El (Eqᵖ {ℓu} M (zsmul.smul (Int-add n m) a) (to_add_comm_group.to_add_comm_monoid.to_add.add
+      (zsmul.smul n a) (zsmul.smul m a)))
+  pub zsmul_nat_cast_eq_nsmul : (n : ℕ) → (a : M) → El (Eqᵖ {ℓu} M (zsmul.smul (Nat-cast {0} {R = ℤ}
+      ⦃i1 = inst_nat_cast_int⦄ n) a) (nsmul.smul n a))
+
+abbrev pub AddCommGroup-add-neg_cancel {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s2 : M → M → M = s1.to_add.add in
+    let s3 : M = s1.to_zero.zero in
+    (a : M) →
+    let s4 : M = i1.to_neg.neg a in
+    let s5 : M = s2 a s4 in
+    ◌≡◌ {ℓu} {A = M} s5 s3
+AddCommGroup-add-neg_cancel = λ M. λ cM. λ i1.
+  let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s2 : M → M → M = s1.to_add.add in
+  let s3 : M = s1.to_zero.zero in
+  λ a.
+  let s4 : M = i1.to_neg.neg a in
+  let s5 : M = s2 a s4 in
+  let s6 : M = s2 s4 a in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM s5 s6 (s1.add_comm a s4) i) s3) (≡ᵖ_elim {ℓu}
+  M cM s6 s3 (i1.neg_add_cancel a))
+
+abbrev pub AddCommGroup-add_left_inj {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s2 : M → M → M = s1.to_add.add in
+    (a : M) → (b : M) → (c : M) →
+    let s3 : M = s2 a c in
+    let s4 : M = s2 b c in
+    ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} s3 s4) (◌≡◌ {ℓu} {A = M} a b)
+AddCommGroup-add_left_inj = λ M. λ cM. λ i1.
+  let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s2 : M → M → M = s1.to_add.add in
+  λ a. λ b. λ c.
+  let s3 : M = s2 a c in
+  let s4 : M = s2 b c in
+  let s5 : M = s1.to_zero.zero in
+  let s6 = AddCommGroup-add-neg_cancel {ℓu} M cM i1 in
+  let s7 : M = i1.to_neg.neg c in
+  let s8 : M = s2 c s7 in
+  let s9 : M = s2 a s8 in
+  let s10 : M = s2 b s8 in
+  (λ h. coe 0 1 (i. ◌≡◌ {ℓu} {A = M} ((coe 1 0 (i2. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM (s2
+  s3 s7) s9 (s1.add_assoc a c s7) i2) a) (coe 0 1 (i2. ◌≡◌ {ℓu} {A = M} s9 (≡ᵖ_elim {ℓu} M cM (s2
+  a s5) a (s1.add_zero a) i2)) (λ i2. s2 a (s6 c i2)))) i) ((coe 1 0 (i2. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu}
+  M cM (s2 s4 s7) s10 (s1.add_assoc b c s7) i2) b) (coe 0 1 (i2. ◌≡◌ {ℓu} {A = M} s10 (≡ᵖ_elim {ℓu}
+  M cM (s2 b s5) b (s1.add_zero b) i2)) (λ i2. s2 b (s6 c i2)))) i)) (λ i. s2 (h i) s7), congr_arg {ℓu, ℓu}
+  {α = M} {β = M} {a₁ = a} {a₂ = b} (λ x. s2 x c))
+
+abbrev pub IntModule-neg-zsmul {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : IntModule {ℓu} M) →
+    let s1 : ℤ → M → M = i1.zsmul.smul in
+    let s2 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+    (n : ℤ) → (a : M) →
+    let s3 : M = s1 (Int-neg n) a in
+    let s4 : M = s1 n a in
+    let s5 : M = s2.to_neg.neg s4 in
+    ◌≡◌ {ℓu} {A = M} s3 s5
+IntModule-neg-zsmul = λ M. λ cM. λ i1.
+  let s1 : ℤ → M → M = i1.zsmul.smul in
+  let s2 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+  λ n. λ a.
+  let s3 : M = s1 (Int-neg n) a in
+  let s4 : M = s1 n a in
+  let s5 : M = s2.to_neg.neg s4 in
+  let s6 : Lean-Grind-AddCommMonoid {ℓu} M = s2.to_add_comm_monoid in
+  let s7 : M → M → M = s6.to_add.add in
+  let s8 : M = s6.to_zero.zero in
+  let s9 : M = s7 s5 s4 in
+  (AddCommGroup-add_left_inj {ℓu} M cM s2 s3 s5 s4).0 (coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu}
+  M cM (s1 (Int-add (Int-neg n) n) a) (s7 s3 s4) (i1.add_zsmul (Int-neg n) n a) i) s9) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (s1 (Int-add_left_neg n i) a) s9) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM (s1 (ℤ.of_nat
+  0) a) s8 (i1.zero_zsmul a) i) s9) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s8 (≡ᵖ_elim {ℓu} M cM s9 s8 (s2.neg_add_cancel
+  s4) i)) (λ _. s8)))))
+
+abbrev pub AddCommGroup-neg-neg {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) → (a : M) →
+    let s1 : M = i1.to_neg.neg a in
+    let s2 : M = i1.to_neg.neg s1 in
+    let s3 = ◌≡◌ {ℓu} {A = M} s2 a in
+    s3
+AddCommGroup-neg-neg = λ M. λ cM. λ i1. λ a.
+  let s1 : M = i1.to_neg.neg a in
+  let s2 : M = i1.to_neg.neg s1 in
+  let s3 = ◌≡◌ {ℓu} {A = M} s2 a in
+  let s4 : M → M → M = i1.to_add_comm_monoid.to_add.add in
+  let s5 : M = i1.to_add_comm_monoid.to_zero.zero in
+  let s6 : M = s4 s2 s1 in
+  let s7 : M = s4 a s1 in
+  let s8 : ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} s6 s7) s3 = AddCommGroup-add_left_inj {ℓu} M cM i1
+  s2 a s1 in
+  ≡ᵖ_elim {ℓu} M cM s2 a (coe 0 1 (i. El (propext {a = Eqᵖ {ℓu} M s6 s7} {b = Eqᵖ {ℓu} M s2 a} (λ x. ≡ᵖ_intro {ℓu}
+  M s2 a (s8.0 (≡ᵖ_elim {ℓu} M cM s6 s7 x)), λ x. ≡ᵖ_intro {ℓu} M s6 s7 (s8.1 (≡ᵖ_elim {ℓu} M
+  cM s2 a x))) i)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M cM s6 s5 (i1.neg_add_cancel s1) i) s7))
+  (coe 1 0 (i. El (Eqᵖ {ℓu} M s5 (AddCommGroup-add-neg_cancel {ℓu} M cM i1 a i))) (≡ᵖ_intro {ℓu} M s5
+  s5 (λ _. s5)))))
+
+abbrev pub AddCommGroup-neg-eq_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : M → M = i1.to_neg.neg in
+    (a : M) → (b : M) → ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} (s1 a) b) (◌≡◌ {ℓu} {A = M}
+    a (s1 b))
+AddCommGroup-neg-eq_iff = λ M. λ cM. λ i1.
+  let s1 : M → M = i1.to_neg.neg in
+  λ a. λ b. (λ h. coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (AddCommGroup-neg-neg {ℓu} M cM i1 a i) (s1 b)) (λ i. s1
+  (h i)), λ h. coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (s1 a) (AddCommGroup-neg-neg {ℓu} M cM i1 b i)) (λ i. s1
+  (h i)))
+
+abbrev pub IntModule-zsmul-add-match_1_1 : (motive : ℤ → Ω) (n : ℤ) (h_1 : (n1 : ℕ) → El (motive (ℤ.of_nat
+    n1))) (h_2 : (n1 : ℕ) → El (motive (ℤ.neg_succ n1))) → El (motive n)
+IntModule-zsmul-add-match_1_1 motive n h_1 h_2 = Int-cases_on {0} {motive = λ n1. El (motive n1)} n h_1 h_2
+
+pub record NatModule {ℓu} (M : Type ℓu) : Type ℓu where
+  pub to_add_comm_monoid : Lean-Grind-AddCommMonoid {ℓu} M
+  pub nsmul : SMul {0, ℓu} ℕ M
+  pub zero_nsmul : (a : M) → El (Eqᵖ {ℓu} M (nsmul.smul 0 a) to_add_comm_monoid.to_zero.zero)
+  pub add_one_nsmul : (n : ℕ) → (a : M) → El (Eqᵖ {ℓu} M (nsmul.smul (Nat-add n 1) a) (to_add_comm_monoid.to_add.add
+      (nsmul.smul n a) a))
+
+abbrev pub IntModule-mul-zsmul-match_1_1 : (motive : ℤ → Ω) (n : ℤ) (h_1 : (n1 : ℕ) → El (motive (ℤ.of_nat
+    n1))) (h_2 : (n1 : ℕ) → El (motive (ℤ.neg_succ n1))) → El (motive n)
+IntModule-mul-zsmul-match_1_1 motive n h_1 h_2 = Int-cases_on {0} {motive = λ n1. El (motive n1)} n h_1 h_2
+
+abbrev pub AddCommMonoid-zero-add {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommMonoid {ℓu}
+    M) →
+    let s1 : M = i1.to_zero.zero in
+    (a : M) →
+    let s2 : M = i1.to_add.add s1 a in
+    ◌≡◌ {ℓu} {A = M} s2 a
+AddCommMonoid-zero-add = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_zero.zero in
+  λ a.
+  let s2 : M = i1.to_add.add s1 a in
+  let s3 : M = i1.to_add.add a s1 in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM s2 s3 (i1.add_comm s1 a) i) a) (≡ᵖ_elim {ℓu}
+  M cM s3 a (i1.add_zero a))
+
+abbrev pub AddCommMonoid-add_left_comm {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommMonoid {ℓu}
+    M) →
+    let s1 : M → M → M = i1.to_add.add in
+    (a : M) → (b : M) → (c : M) →
+    let s2 : M = s1 a (s1 b c) in
+    let s3 : M = s1 b (s1 a c) in
+    ◌≡◌ {ℓu} {A = M} s2 s3
+AddCommMonoid-add_left_comm = λ M. λ cM. λ i1.
+  let s1 : M → M → M = i1.to_add.add in
+  λ a. λ b. λ c.
+  let s2 : M = s1 a (s1 b c) in
+  let s3 : M = s1 b (s1 a c) in
+  let s4 : M = s1 a b in
+  let s5 : M = s1 b a in
+  let s6 : M = s1 s4 c in
+  coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM s6 s2 (i1.add_assoc a b c) i) s3) (coe 0 1 (i. ◌≡◌ {ℓu}
+  {A = M} s6 (≡ᵖ_elim {ℓu} M cM (s1 s5 c) s3 (i1.add_assoc b a c) i)) (λ i. s1 (≡ᵖ_elim {ℓu} M cM s4
+  s5 (i1.add_comm a b) i) c))
+
+abbrev pub NatModule-nsmul-add {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : NatModule {ℓu} M) →
+    let s1 : ℕ → M → M = i1.nsmul.smul in
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s3 : M → M → M = s2.to_add.add in
+    (n : ℕ) → (a : M) → (b : M) →
+    let s4 : M = s3 a b in
+    ◌≡◌ {ℓu} {A = M} (s1 n s4) (s3 (s1 n a) (s1 n b))
+NatModule-nsmul-add = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.nsmul.smul in
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s3 : M → M → M = s2.to_add.add in
+  λ n. λ a. λ b.
+  let s4 : M = s3 a b in
+  let s5 : M = s2.to_zero.zero in
+  let s6 : M = s1 0 a in
+  let s7 : M = s1 0 b in
+  Nat-rec_aux {ℓu} {motive = λ n1. ◌≡◌ {ℓu} {A = M} (s1 n1 s4) (s3 (s1 n1 a) (s1 n1 b))} (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (≡ᵖ_elim {ℓu} M cM (s1 0 s4) s5 (i1.zero_nsmul s4) i) (s3 s6 s7)) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} s5 (s3 (≡ᵖ_elim {ℓu} M cM s6 s5 (i1.zero_nsmul a) i) s7)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M}
+  s5 (s3 s5 (≡ᵖ_elim {ℓu} M cM s7 s5 (i1.zero_nsmul b) i))) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s5 (AddCommMonoid-zero-add {ℓu}
+  M cM s2 s5 i)) (λ _. s5))))) (λ n1 ih.
+  let s8 : ℕ = Nat-add n1 1 in
+  let s9 : M = s3 (s1 n1 s4) s4 in
+  let s10 : M = s1 s8 a in
+  let s11 : M = s1 s8 b in
+  let s12 : M = s1 n1 a in
+  let s13 : M = s3 s12 a in
+  let s14 : M = s1 n1 b in
+  let s15 : M = s3 s14 b in
+  let s16 : M = s3 s13 s15 in
+  let s17 : M = s3 s12 (s3 a s15) in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM (s1 s8 s4) s9 (i1.add_one_nsmul n1 s4) i) (s3 s10
+  s11)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s9 (s3 (≡ᵖ_elim {ℓu} M cM s10 s13 (i1.add_one_nsmul n1 a) i)
+  s11)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s9 (s3 s13 (≡ᵖ_elim {ℓu} M cM s11 s15 (i1.add_one_nsmul n1 b)
+  i))) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s3 (ih i) s4) s16) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu}
+  M cM (s3 (s3 s12 s14) s4) (s3 s12 (s3 s14 s4)) (s2.add_assoc s12 s14 s4) i) s16) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (s3 s12 (AddCommMonoid-add_left_comm {ℓu} M cM s2 s14 a b i)) s16) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M}
+  s17 (≡ᵖ_elim {ℓu} M cM s16 s17 (s2.add_assoc s12 a s15) i)) (λ _. s17)))))))) n
+
+abbrev pub IntModule-zsmul-zero-match_1_1 : (motive : ℤ → Ω) (n : ℤ) (h_1 : (n1 : ℕ) → El (motive (ℤ.of_nat
+    n1))) (h_2 : (n1 : ℕ) → El (motive (ℤ.neg_succ n1))) → El (motive n)
+IntModule-zsmul-zero-match_1_1 motive n h_1 h_2 = Int-cases_on {0} {motive = λ n1. El (motive n1)} n h_1 h_2
+
+abbrev pub IntModule-mul-zsmul_aux {ℓu} :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : IntModule {ℓu} M) →
+    let s2 : ℤ → M → M = i1.zsmul.smul in
+    (n : ℕ) →
+    let s3 : ℤ = s1 n in
+    (m : ℤ) → (a : M) →
+    let s4 : M = s2 m a in
+    ◌≡◌ {ℓu} {A = M} (s2 (Int-mul s3 m) a) (s2 s3 s4)
+IntModule-mul-zsmul_aux =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ M. λ cM. λ i1.
+  let s2 : ℤ → M → M = i1.zsmul.smul in
+  λ n.
+  let s3 : ℤ = s1 n in
+  λ m. λ a.
+  let s4 : M = s2 m a in
+  let s5 = ℤ.of_nat 1 in
+  let s6 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_group.to_add_comm_monoid in
+  let s7 : M = s6.to_zero.zero in
+  let s8 : M → M → M = s6.to_add.add in
+  let s9 : ℤ = Int-mul closed-3e09355e59e9 m in
+  let s10 : M = s2 s5 s4 in
+  Nat-rec_aux {ℓu} {motive = λ n1.
+  let s11 : ℤ = s1 n1 in
+  ◌≡◌ {ℓu} {A = M} (s2 (Int-mul s11 m) a) (s2 s11 s4)} (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} ((coe 0 1 (i2. ◌≡◌ {ℓu}
+  {A = M} (s2 (Int-mul closed-38a1e5978333 m) a) (≡ᵖ_elim {ℓu} M cM (s2 (ℤ.of_nat 0) a) s7 (i1.zero_zsmul
+  a) i2)) (λ i2. s2 (Int-zero-mul m i2) a)) i) (≡ᵖ_elim {ℓu} M cM (s2 closed-38a1e5978333 s4) s7 (i1.zero_zsmul
+  s4) i)) (λ _. s7)) (λ n1 ih.
+  let s11 : ℤ = s1 n1 in
+  let s12 : M = s2 (Int-add s11 closed-3e09355e59e9) s4 in
+  let s13 : ℤ = Int-mul s11 m in
+  let s14 : M = s2 s13 a in
+  let s15 : M = s2 (Int-add s11 s5) s4 in
+  let s16 : M = s8 s14 s4 in
+  let s17 : M = s2 s11 s4 in
+  coe 1 0 (i.
+  let s18 = Int-nat_cast-add n1 1 i in
+  ◌≡◌ {ℓu} {A = M} (s2 (Int-mul s18 m) a) (s2 s18 s4)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s2 (Int-add-mul
+  s11 closed-3e09355e59e9 m i) a) s12) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM (s2 (Int-add
+  s13 s9) a) (s8 s14 (s2 s9 a)) (i1.add_zsmul s13 s9 a) i) s12) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s8 s14 (s2
+  (Int-mul (Int-nat_cast-one i) m) a)) (s2 (Int-add s11 (Int-nat_cast-one i)) s4)) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (s8 s14 (s2 (Int-one-mul m i) a)) s15) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s16 (≡ᵖ_elim {ℓu} M
+  cM s15 (s8 s17 s10) (i1.add_zsmul s11 s5 s4) i)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s16 (s8 s17 (≡ᵖ_elim {ℓu}
+  M cM s10 s4 (i1.one_zsmul s4) i))) (λ i. s8 (ih i) s4)))))))) n
+
+abbrev pub IntModule-mul-zsmul {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : IntModule {ℓu} M) →
+    let s1 : ℤ → M → M = i1.zsmul.smul in
+    (n : ℤ) → (m : ℤ) → (a : M) →
+    let s2 : M = s1 (Int-mul n m) a in
+    let s3 : M = s1 m a in
+    let s4 : M = s1 n s3 in
+    ◌≡◌ {ℓu} {A = M} s2 s4
+IntModule-mul-zsmul = λ M. λ cM. λ i1.
+  let s1 : ℤ → M → M = i1.zsmul.smul in
+  λ n. λ m. λ a.
+  let s2 : M = s1 (Int-mul n m) a in
+  let s3 : M = s1 m a in
+  let s4 : M = s1 n s3 in
+  let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s6 : M → M = i1.to_add_comm_group.to_neg.neg in
+  ≡ᵖ_elim {ℓu} M cM s2 s4 (IntModule-mul-zsmul-match_1_1 (λ x. Eqᵖ {ℓu} M (s1 (Int-mul x m) a) (s1 x
+  s3)) n (λ n1.
+  let s7 : ℤ = s5 n1 in
+  ≡ᵖ_intro {ℓu} M (s1 (Int-mul s7 m) a) (s1 s7 s3) (IntModule-mul-zsmul_aux {ℓu} M cM i1 n1 m a)) (λ n1.
+  let s7 : ℤ = s5 (Nat-add n1 1) in
+  let s8 : M = s1 (Int-neg s7) s3 in
+  let s9 : M = s6 (s1 s7 s3) in
+  coe 1 0 (i. El (Eqᵖ {ℓu} M (s1 (Int-neg-mul s7 m i) a) s8)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (IntModule-neg-zsmul {ℓu}
+  M cM i1 (Int-mul s7 m) a i) s8)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (s6 (IntModule-mul-zsmul_aux {ℓu} M cM i1 (Nat-add
+  n1 1) m a i)) s8)) (coe 1 0 (i. El (Eqᵖ {ℓu} M s9 (IntModule-neg-zsmul {ℓu} M cM i1 s7 s3 i))) (≡ᵖ_intro {ℓu}
+  M s9 s9 (λ _. s9)))))))
+
+abbrev pub AddCommGroup-sub-add_cancel {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s2 : M → M → M = s1.to_add.add in
+    (a : M) → (b : M) →
+    let s3 : M = i1.to_sub.sub a b in
+    ◌≡◌ {ℓu} {A = M} (s2 s3 b) a
+AddCommGroup-sub-add_cancel = λ M. λ cM. λ i1.
+  let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s2 : M → M → M = s1.to_add.add in
+  λ a. λ b.
+  let s3 : M = i1.to_sub.sub a b in
+  let s4 : M = s1.to_zero.zero in
+  let s5 : M = i1.to_neg.neg b in
+  let s6 : M = s2 a s5 in
+  let s7 : M = s2 s5 b in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s2 (≡ᵖ_elim {ℓu} M cM s3 s6 (i1.sub_eq_add_neg a b) i) b) a) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (≡ᵖ_elim {ℓu} M cM (s2 s6 b) (s2 a s7) (s1.add_assoc a s5 b) i) a) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (s2 a (≡ᵖ_elim {ℓu} M cM s7 s4 (i1.neg_add_cancel b) i)) a) (≡ᵖ_elim {ℓu} M cM (s2 a s4) a
+  (s1.add_zero a))))
+
+abbrev pub AddCommGroup-neg-zero {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s2 : M = s1.to_zero.zero in
+    let s3 : M = i1.to_neg.neg s2 in
+    let s4 = ◌≡◌ {ℓu} {A = M} s3 s2 in
+    s4
+AddCommGroup-neg-zero = λ M. λ cM. λ i1.
+  let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s2 : M = s1.to_zero.zero in
+  let s3 : M = i1.to_neg.neg s2 in
+  let s4 = ◌≡◌ {ℓu} {A = M} s3 s2 in
+  let s5 : M → M → M = s1.to_add.add in
+  let s6 : M = s5 s3 s2 in
+  let s7 : M = s5 s2 s2 in
+  let s8 : ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} s6 s7) s4 = AddCommGroup-add_left_inj {ℓu} M cM i1
+  s3 s2 s2 in
+  ≡ᵖ_elim {ℓu} M cM s3 s2 (coe 0 1 (i. El (propext {a = Eqᵖ {ℓu} M s6 s7} {b = Eqᵖ {ℓu} M s3 s2} (λ x. ≡ᵖ_intro {ℓu}
+  M s3 s2 (s8.0 (≡ᵖ_elim {ℓu} M cM s6 s7 x)), λ x. ≡ᵖ_intro {ℓu} M s6 s7 (s8.1 (≡ᵖ_elim {ℓu}
+  M cM s3 s2 x))) i)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M cM s6 s2 (i1.neg_add_cancel s2) i) s7))
+  (coe 1 0 (i. El (Eqᵖ {ℓu} M s2 (≡ᵖ_elim {ℓu} M cM s7 s2 (s1.add_zero s2) i))) (≡ᵖ_intro {ℓu} M
+  s2 s2 (λ _. s2)))))
+
+abbrev pub IntModule-to_nat_module {ℓu} : {M : Type ℓu} ⦃cM : Coded {ℓu} M⦄ ⦃I : IntModule {ℓu} M⦄ →
+    NatModule {ℓu} M
+IntModule-to_nat_module {M} ⦃cM⦄ ⦃I⦄ =
+  let s1 = I.to_add_comm_group.to_add_comm_monoid in
+  let s2 = I.nsmul.smul in
+  let s3 : M = s1.to_zero.zero in
+  let s4 : ℤ → M → M = I.zsmul.smul in
+  let s5 = I.zsmul_nat_cast_eq_nsmul in
+  let s6 : M → M → M = s1.to_add.add in
+  let s7 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s8 = ℤ.of_nat 1 in
+  record { to_add_comm_monoid = s1; nsmul = I.nsmul; zero_nsmul = λ a.
+  let s9 : M = s4 (ℤ.of_nat 0) a in
+  coe 0 1 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M cM (s4 closed-38a1e5978333 a) (s2 0 a) (s5 0 a) i) s3)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} M (s4 (Int-nat_cast-zero i) a) s3)) (≡ᵖ_intro {ℓu} M s9 s3 (≡ᵖ_elim {ℓu} M cM s9 s3
+  (I.zero_zsmul a)))); add_one_nsmul = λ n a.
+  let s9 : ℕ = Nat-add n 1 in
+  let s10 : ℤ = s7 n in
+  let s11 : M = s2 n a in
+  let s12 : M = s6 s11 a in
+  let s13 : M = s4 s10 a in
+  let s14 : M = s4 s8 a in
+  coe 0 1 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M cM (s4 (s7 s9) a) (s2 s9 a) (s5 s9 a) i) s12)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} M (s4 (Int-nat_cast-add-one n i) a) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M
+  cM (s4 (Int-add s10 s8) a) (s6 s13 s14) (I.add_zsmul s10 s8 a) i) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (s6 (≡ᵖ_elim {ℓu}
+  M cM s13 s11 (s5 n a) i) s14) s12)) (≡ᵖ_intro {ℓu} M (s6 s11 s14) s12 (λ i. s6 s11 (≡ᵖ_elim {ℓu}
+  M cM s14 a (I.one_zsmul a) i)))))) }
+
+abbrev pub NatModule-nsmul-zero {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : NatModule {ℓu} M) →
+    let s1 : ℕ → M → M = i1.nsmul.smul in
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s3 : M = s2.to_zero.zero in
+    (n : ℕ) → ◌≡◌ {ℓu} {A = M} (s1 n s3) s3
+NatModule-nsmul-zero = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.nsmul.smul in
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s3 : M = s2.to_zero.zero in
+  λ n.
+  let s4 : M → M → M = s2.to_add.add in
+  Nat-rec_aux {ℓu} {motive = λ n1. ◌≡◌ {ℓu} {A = M} (s1 n1 s3) s3} (≡ᵖ_elim {ℓu} M cM (s1 0 s3)
+  s3 (i1.zero_nsmul s3)) (λ n1 ih. coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM (s1 (Nat-add n1
+  1) s3) (s4 (s1 n1 s3) s3) (i1.add_one_nsmul n1 s3) i) s3) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s4 (ih i) s3)
+  s3) (AddCommMonoid-zero-add {ℓu} M cM s2 s3))) n
+
+abbrev pub IntModule-zsmul-zero {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : IntModule {ℓu} M) →
+    let s1 : ℤ → M → M = i1.zsmul.smul in
+    let s2 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+    let s3 : M = s2.to_add_comm_monoid.to_zero.zero in
+    (n : ℤ) →
+    let s4 : M = s1 n s3 in
+    ◌≡◌ {ℓu} {A = M} s4 s3
+IntModule-zsmul-zero = λ M. λ cM. λ i1.
+  let s1 : ℤ → M → M = i1.zsmul.smul in
+  let s2 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+  let s3 : M = s2.to_add_comm_monoid.to_zero.zero in
+  λ n.
+  let s4 : M = s1 n s3 in
+  let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s6 : NatModule {ℓu} M = IntModule-to_nat_module {ℓu} {M = M} ⦃cM = cM⦄ ⦃I = i1⦄ in
+  let s7 : M → M = s2.to_neg.neg in
+  ≡ᵖ_elim {ℓu} M cM s4 s3 (IntModule-zsmul-zero-match_1_1 (λ n1. Eqᵖ {ℓu} M (s1 n1 s3) s3) n (λ n1.
+  let s8 : M = i1.nsmul.smul n1 s3 in
+  coe 1 0 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M cM (s1 (s5 n1) s3) s8 (i1.zsmul_nat_cast_eq_nsmul n1 s3)
+  i) s3)) (≡ᵖ_intro {ℓu} M s8 s3 (NatModule-nsmul-zero {ℓu} M cM s6 n1))) (λ n1.
+  let s8 : ℕ = Nat-add n1 1 in
+  let s9 : ℤ = s5 s8 in
+  coe 1 0 (i. El (Eqᵖ {ℓu} M (IntModule-neg-zsmul {ℓu} M cM i1 s9 s3 i) s3)) (coe 1 0 (i. El (Eqᵖ {ℓu}
+  M (s7 (≡ᵖ_elim {ℓu} M cM (s1 s9 s3) (i1.nsmul.smul s8 s3) (i1.zsmul_nat_cast_eq_nsmul s8 s3) i)) s3)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} M (s7 (NatModule-nsmul-zero {ℓu} M cM s6 s8 i)) s3)) (≡ᵖ_intro {ℓu} M (s7 s3) s3 (AddCommGroup-neg-zero {ℓu}
+  M cM s2))))))
+
+abbrev pub AddCommGroup-neg-add {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : M → M = i1.to_neg.neg in
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s3 : M → M → M = s2.to_add.add in
+    (a : M) →
+    let s4 : M = s1 a in
+    (b : M) →
+    let s5 : M = s3 a b in
+    let s6 : M = s1 s5 in
+    let s7 : M = s1 b in
+    let s8 : M = s3 s4 s7 in
+    let s9 = ◌≡◌ {ℓu} {A = M} s6 s8 in
+    s9
+AddCommGroup-neg-add = λ M. λ cM. λ i1.
+  let s1 : M → M = i1.to_neg.neg in
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s3 : M → M → M = s2.to_add.add in
+  λ a.
+  let s4 : M = s1 a in
+  λ b.
+  let s5 : M = s3 a b in
+  let s6 : M = s1 s5 in
+  let s7 : M = s1 b in
+  let s8 : M = s3 s4 s7 in
+  let s9 = ◌≡◌ {ℓu} {A = M} s6 s8 in
+  let s10 : M = s2.to_zero.zero in
+  let s11 : M = s3 s6 s5 in
+  let s12 : M = s3 s8 s5 in
+  let s13 : ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} s11 s12) s9 = AddCommGroup-add_left_inj {ℓu} M cM
+  i1 s6 s8 s5 in
+  let s14 : M = s3 b a in
+  let s15 : M = s3 s7 b in
+  ≡ᵖ_elim {ℓu} M cM s6 s8 (coe 0 1 (i. El (propext {a = Eqᵖ {ℓu} M s11 s12} {b = Eqᵖ {ℓu} M s6 s8}
+  (λ x. ≡ᵖ_intro {ℓu} M s6 s8 (s13.0 (≡ᵖ_elim {ℓu} M cM s11 s12 x)), λ x. ≡ᵖ_intro {ℓu} M s11
+  s12 (s13.1 (≡ᵖ_elim {ℓu} M cM s6 s8 x))) i)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M cM s11
+  s10 (i1.neg_add_cancel s5) i) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu} M s10 (≡ᵖ_elim {ℓu} M cM s12 (s3 s4 (s3
+  s7 s5)) (s2.add_assoc s4 s7 s5) i))) (coe 1 0 (i. El (Eqᵖ {ℓu} M s10 (s3 s4 (s3 s7 (≡ᵖ_elim {ℓu} M cM
+  s5 s14 (s2.add_comm a b) i))))) (coe 0 1 (i. El (Eqᵖ {ℓu} M s10 (s3 s4 (≡ᵖ_elim {ℓu} M cM (s3 s15 a)
+  (s3 s7 s14) (s2.add_assoc s7 b a) i)))) (coe 1 0 (i. El (Eqᵖ {ℓu} M s10 (s3 s4 (s3 (≡ᵖ_elim {ℓu} M cM
+  s15 s10 (i1.neg_add_cancel b) i) a)))) (coe 1 0 (i. El (Eqᵖ {ℓu} M s10 (s3 s4 (AddCommMonoid-zero-add {ℓu}
+  M cM s2 a i)))) (coe 1 0 (i. El (Eqᵖ {ℓu} M s10 (≡ᵖ_elim {ℓu} M cM (s3 s4 a) s10 (i1.neg_add_cancel
+  a) i))) (≡ᵖ_intro {ℓu} M s10 s10 (λ _. s10))))))))))
+
+abbrev pub IntModule-zsmul-add {ℓu} : (M : Type ℓu) →
+    let s1 = M → M in
+    (cM : Coded {ℓu} M) → (i1 : IntModule {ℓu} M) →
+    let s2 : ℤ → s1 = i1.zsmul.smul in
+    let s3 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+    let s4 : M → s1 = s3.to_add_comm_monoid.to_add.add in
+    (n : ℤ) → (a : M) → (b : M) →
+    let s5 : M = s4 a b in
+    let s6 : M = s2 n s5 in
+    let s7 : M = s4 (s2 n a) (s2 n b) in
+    ◌≡◌ {ℓu} {A = M} s6 s7
+IntModule-zsmul-add = λ M.
+  let s1 = M → M in
+  λ cM. λ i1.
+  let s2 : ℤ → s1 = i1.zsmul.smul in
+  let s3 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+  let s4 : M → s1 = s3.to_add_comm_monoid.to_add.add in
+  λ n. λ a. λ b.
+  let s5 : M = s4 a b in
+  let s6 : M = s2 n s5 in
+  let s7 : M = s4 (s2 n a) (s2 n b) in
+  let s8 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s9 : ℕ → s1 = i1.nsmul.smul in
+  let s10 : NatModule {ℓu} M = IntModule-to_nat_module {ℓu} {M = M} ⦃cM = cM⦄ ⦃I = i1⦄ in
+  let s11 : s1 = s3.to_neg.neg in
+  ≡ᵖ_elim {ℓu} M cM s6 s7 (IntModule-zsmul-add-match_1_1 (λ n1. Eqᵖ {ℓu} M (s2 n1 s5) (s4 (s2 n1 a) (s2
+  n1 b))) n (λ n1.
+  let s12 : ℤ = s8 n1 in
+  let s13 : M = s2 s12 a in
+  let s14 : M = s2 s12 b in
+  let s15 : M = s4 s13 s14 in
+  let s16 : M = s9 n1 a in
+  let s17 : M = s9 n1 b in
+  let s18 : M = s4 s16 s17 in
+  coe 1 0 (i. El (Eqᵖ {ℓu} M (≡ᵖ_elim {ℓu} M cM (s2 s12 s5) (s9 n1 s5) (i1.zsmul_nat_cast_eq_nsmul n1
+  s5) i) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu} M (NatModule-nsmul-add {ℓu} M cM s10 n1 a b i) s15)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} M s18 (s4 (≡ᵖ_elim {ℓu} M cM s13 s16 (i1.zsmul_nat_cast_eq_nsmul n1 a) i) s14))) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} M s18 (s4 s16 (≡ᵖ_elim {ℓu} M cM s14 s17 (i1.zsmul_nat_cast_eq_nsmul n1 b) i)))) (≡ᵖ_intro {ℓu}
+  M s18 s18 (λ _. s18)))))) (λ n1.
+  let s12 : ℕ = Nat-add n1 1 in
+  let s13 : ℤ = s8 s12 in
+  let s14 : ℤ = Int-neg s13 in
+  let s15 : M = s2 s14 b in
+  let s16 : M = s4 (s2 s14 a) s15 in
+  let s17 : M = s9 s12 a in
+  let s18 : M = s9 s12 b in
+  let s19 : M = s11 (s4 s17 s18) in
+  let s20 : M = s11 s17 in
+  coe 1 0 (i. El (Eqᵖ {ℓu} M (IntModule-neg-zsmul {ℓu} M cM i1 s13 s5 i) s16)) (coe 1 0 (i. El (Eqᵖ {ℓu}
+  M (s11 (≡ᵖ_elim {ℓu} M cM (s2 s13 s5) (s9 s12 s5) (i1.zsmul_nat_cast_eq_nsmul s12 s5) i)) s16)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} M (s11 (NatModule-nsmul-add {ℓu} M cM s10 s12 a b i)) s16)) (coe 1 0 (i. El (Eqᵖ {ℓu} M s19
+  (s4 (IntModule-neg-zsmul {ℓu} M cM i1 s13 a i) s15))) (coe 1 0 (i. El (Eqᵖ {ℓu} M s19 (s4 (s11 (≡ᵖ_elim {ℓu}
+  M cM (s2 s13 a) s17 (i1.zsmul_nat_cast_eq_nsmul s12 a) i)) s15))) (coe 1 0 (i. El (Eqᵖ {ℓu} M s19 (s4 s20
+  (IntModule-neg-zsmul {ℓu} M cM i1 s13 b i)))) (coe 1 0 (i. El (Eqᵖ {ℓu} M s19 (s4 s20 (s11 (≡ᵖ_elim {ℓu}
+  M cM (s2 s13 b) s18 (i1.zsmul_nat_cast_eq_nsmul s12 b) i))))) (≡ᵖ_intro {ℓu} M s19 (s4 s20 (s11 s18)) (AddCommGroup-neg-add {ℓu}
+  M cM s3 s17 s18))))))))))
+
+abbrev pub IntModule-zsmul-neg {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : IntModule {ℓu} M) →
+    let s1 : ℤ → M → M = i1.zsmul.smul in
+    let s2 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+    let s3 : M → M = s2.to_neg.neg in
+    (n : ℤ) → (a : M) →
+    let s4 : M = s3 a in
+    let s5 : M = s1 n s4 in
+    let s6 : M = s1 n a in
+    let s7 : M = s3 s6 in
+    ◌≡◌ {ℓu} {A = M} s5 s7
+IntModule-zsmul-neg = λ M. λ cM. λ i1.
+  let s1 : ℤ → M → M = i1.zsmul.smul in
+  let s2 : Lean-Grind-AddCommGroup {ℓu} M = i1.to_add_comm_group in
+  let s3 : M → M = s2.to_neg.neg in
+  λ n. λ a.
+  let s4 : M = s3 a in
+  let s5 : M = s1 n s4 in
+  let s6 : M = s1 n a in
+  let s7 : M = s3 s6 in
+  let s8 : Lean-Grind-AddCommMonoid {ℓu} M = s2.to_add_comm_monoid in
+  let s9 : M → M → M = s8.to_add.add in
+  let s10 : M = s8.to_zero.zero in
+  let s11 : M = s9 s7 s6 in
+  (AddCommGroup-add_left_inj {ℓu} M cM s2 s5 s7 s6).0 (coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (IntModule-zsmul-add {ℓu}
+  M cM i1 n s4 a i) s11) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s1 n (≡ᵖ_elim {ℓu} M cM (s9 s4 a) s10 (s2.neg_add_cancel
+  a) i)) s11) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s1 n s10) (≡ᵖ_elim {ℓu} M cM s11 s10 (s2.neg_add_cancel
+  s6) i)) (IntModule-zsmul-zero {ℓu} M cM i1 n))))
+
+abbrev pub NatModule-one-nsmul {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : NatModule {ℓu} M) →
+    let s1 : ℕ → M → M = i1.nsmul.smul in
+    (a : M) → ◌≡◌ {ℓu} {A = M} (s1 1 a) a
+NatModule-one-nsmul = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.nsmul.smul in
+  λ a.
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s3 : M → M → M = s2.to_add.add in
+  let s4 : M = s1 0 a in
+  coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (s1 (Nat-zero-add 1 i) a) a) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu}
+  M cM (s1 (Nat-add 0 1) a) (s3 s4 a) (i1.add_one_nsmul 0 a) i) a) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s3 (≡ᵖ_elim {ℓu}
+  M cM s4 s2.to_zero.zero (i1.zero_nsmul a) i) a) a) (AddCommMonoid-zero-add {ℓu} M cM s2 a)))
+
+abbrev pub AddCommGroup-sub-eq_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s2 : M → M → M = s1.to_add.add in
+    (a : M) → (b : M) →
+    let s3 : M = i1.to_sub.sub a b in
+    (c : M) →
+    let s4 : M = s2 c b in
+    let s5 = ◌≡◌ {ℓu} {A = M} a s4 in
+    ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} s3 c) s5
+AddCommGroup-sub-eq_iff = λ M. λ cM. λ i1.
+  let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s2 : M → M → M = s1.to_add.add in
+  λ a. λ b.
+  let s3 : M = i1.to_sub.sub a b in
+  λ c.
+  let s4 : M = s2 c b in
+  let s5 = ◌≡◌ {ℓu} {A = M} a s4 in
+  let s6 : M = s1.to_zero.zero in
+  let s7 : M = i1.to_neg.neg b in
+  let s8 : M = s2 a s7 in
+  let s9 : M = s2 s7 b in
+  let s10 : M = s2 b s7 in
+  coe 1 0 (i. ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM s3 s8 (i1.sub_eq_add_neg
+  a b) i) c) s5) (λ h. ≡ᵖ_elim {ℓu} M cM a s4 (Eq-ndrec⁰ {ℓu} {α = M} {a = s8} {motive = λ c1. Eqᵖ {ℓu}
+  M a (s2 c1 b)} (coe 1 0 (i. El (Eqᵖ {ℓu} M a (≡ᵖ_elim {ℓu} M cM (s2 s8 b) (s2 a s9) (s1.add_assoc a
+  s7 b) i))) (coe 1 0 (i. El (Eqᵖ {ℓu} M a (s2 a (≡ᵖ_elim {ℓu} M cM s9 s6 (i1.neg_add_cancel b) i))))
+  (coe 1 0 (i. El (Eqᵖ {ℓu} M a (≡ᵖ_elim {ℓu} M cM (s2 a s6) a (s1.add_zero a) i))) (≡ᵖ_intro {ℓu}
+  M a a (λ _. a))))) {b = c} h), λ a1. coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s2 (a1 i) s7) c) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (≡ᵖ_elim {ℓu} M cM (s2 s4 s7) (s2 c s10) (s1.add_assoc c b s7) i) c) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (s2 c (≡ᵖ_elim {ℓu} M cM s10 s9 (s1.add_comm b s7) i)) c) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M}
+  (s2 c (≡ᵖ_elim {ℓu} M cM s9 s6 (i1.neg_add_cancel b) i)) c) (≡ᵖ_elim {ℓu} M cM (s2 c s6) c (s1.add_zero
+  c))))))
+
+abbrev pub AddCommGroup-sub-eq-zero_iff-simp_1_1 {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) → (a : M) → (b : M) →
+    let s1 : M = i1.to_sub.sub a b in
+    (c : M) →
+    let s2 : Ω = Eqᵖ {ℓu} M s1 c in
+    let s3 : M = i1.to_add_comm_monoid.to_add.add c b in
+    let s4 : Ω = Eqᵖ {ℓu} M a s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+AddCommGroup-sub-eq-zero_iff-simp_1_1 = λ M. λ cM. λ i1. λ a. λ b.
+  let s1 : M = i1.to_sub.sub a b in
+  λ c.
+  let s2 : Ω = Eqᵖ {ℓu} M s1 c in
+  let s3 : M = i1.to_add_comm_monoid.to_add.add c b in
+  let s4 : Ω = Eqᵖ {ℓu} M a s3 in
+  let s5 : ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} s1 c) (◌≡◌ {ℓu} {A = M} a s3) = AddCommGroup-sub-eq_iff {ℓu}
+  M cM i1 a b c in
+  propext {a = s2} {b = s4} (λ x. ≡ᵖ_intro {ℓu} M a s3 (s5.0 (≡ᵖ_elim {ℓu} M cM s1 c x)), λ x. ≡ᵖ_intro {ℓu}
+  M s1 c (s5.1 (≡ᵖ_elim {ℓu} M cM a s3 x)))
+
+abbrev pub AddCommGroup-neg-sub {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : M → M = i1.to_neg.neg in
+    (a : M) → (b : M) →
+    let s2 : M = i1.to_sub.sub a b in
+    let s3 : M = i1.to_sub.sub b a in
+    ◌≡◌ {ℓu} {A = M} (s1 s2) s3
+AddCommGroup-neg-sub = λ M. λ cM. λ i1.
+  let s1 : M → M = i1.to_neg.neg in
+  λ a. λ b.
+  let s2 : M = i1.to_sub.sub a b in
+  let s3 : M = i1.to_sub.sub b a in
+  let s4 : M → M → M = i1.to_add_comm_monoid.to_add.add in
+  let s5 : M = s1 a in
+  let s6 : M = s4 s5 b in
+  let s7 : M = s4 b s5 in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s1 (≡ᵖ_elim {ℓu} M cM s2 (s4 a (s1 b)) (i1.sub_eq_add_neg a b) i))
+  s3) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (AddCommGroup-neg-add {ℓu} M cM i1 a (s1 b) i) s3) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (s4 s5 (AddCommGroup-neg-neg {ℓu} M cM i1 b i)) s3) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s6 (≡ᵖ_elim {ℓu}
+  M cM s3 s7 (i1.sub_eq_add_neg b a) i)) (≡ᵖ_elim {ℓu} M cM s6 s7 (i1.to_add_comm_monoid.add_comm s5 b)))))
+
+abbrev pub AddCommGroup-neg-eq-zero {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : M → M = i1.to_neg.neg in
+    let s2 : M = i1.to_add_comm_monoid.to_zero.zero in
+    (a : M) → ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} (s1 a) s2) (◌≡◌ {ℓu} {A = M} a s2)
+AddCommGroup-neg-eq-zero = λ M. λ cM. λ i1.
+  let s1 : M → M = i1.to_neg.neg in
+  let s2 : M = i1.to_add_comm_monoid.to_zero.zero in
+  λ a.
+  let s3 : ◌≡◌ {ℓu} {A = M} (s1 s2) s2 = AddCommGroup-neg-zero {ℓu} M cM i1 in
+  (λ h. coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (AddCommGroup-neg-neg {ℓu} M cM i1 a i) (s3 i)) (λ i. s1 (h i)),
+  λ h. coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s1 (h i)) s2) s3)
+
+abbrev pub AddCommGroup-sub_self {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : M = i1.to_add_comm_monoid.to_zero.zero in
+    (a : M) →
+    let s2 : M = i1.to_sub.sub a a in
+    ◌≡◌ {ℓu} {A = M} s2 s1
+AddCommGroup-sub_self = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_add_comm_monoid.to_zero.zero in
+  λ a.
+  let s2 : M = i1.to_sub.sub a a in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM s2 (i1.to_add_comm_monoid.to_add.add a (i1.to_neg.neg
+  a)) (i1.sub_eq_add_neg a a) i) s1) (AddCommGroup-add-neg_cancel {ℓu} M cM i1 a)
+
+abbrev pub AddCommGroup-sub-eq-zero_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : Lean-Grind-AddCommGroup {ℓu}
+    M) →
+    let s1 : M = i1.to_add_comm_monoid.to_zero.zero in
+    (a : M) → (b : M) →
+    let s2 : M = i1.to_sub.sub a b in
+    ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = M} s2 s1) (◌≡◌ {ℓu} {A = M} a b)
+AddCommGroup-sub-eq-zero_iff = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_add_comm_monoid.to_zero.zero in
+  λ a. λ b.
+  let s2 : M = i1.to_sub.sub a b in
+  let s3 : Ω = Eqᵖ {ℓu} M s2 s1 in
+  let s4 : Ω = Eqᵖ {ℓu} M a b in
+  let s5 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s3 (Eqᵖ {ℓu} M a (AddCommMonoid-zero-add {ℓu}
+  M cM i1.to_add_comm_monoid b i2))) (AddCommGroup-sub-eq-zero_iff-simp_1_1 {ℓu} M cM i1 a b s1)) i) s4)) (coe 1 0 (i. El
+  (iff_self s4 i)) ⊤ᵖ_intro) in
+  (λ x. ≡ᵖ_elim {ℓu} M cM a b (↔ᵖ_mp s3 s4 s5 (≡ᵖ_intro {ℓu} M s2 s1 x)), λ x. ≡ᵖ_elim {ℓu}
+  M cM s2 s1 (↔ᵖ_mpr s3 s4 s5 (≡ᵖ_intro {ℓu} M a b x)))
+
+abbrev pub NatModule-add-nsmul {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : NatModule {ℓu} M) →
+    let s1 : ℕ → M → M = i1.nsmul.smul in
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+    let s3 : M → M → M = s2.to_add.add in
+    (n : ℕ) → (m : ℕ) → (a : M) →
+    let s4 : M = s1 n a in
+    ◌≡◌ {ℓu} {A = M} (s1 (Nat-add n m) a) (s3 s4 (s1 m a))
+NatModule-add-nsmul = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.nsmul.smul in
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i1.to_add_comm_monoid in
+  let s3 : M → M → M = s2.to_add.add in
+  λ n. λ m. λ a.
+  let s4 : M = s1 n a in
+  let s5 : M = s2.to_zero.zero in
+  let s6 : M = s1 0 a in
+  Nat-rec_aux {ℓu} {motive = λ m1. ◌≡◌ {ℓu} {A = M} (s1 (Nat-add n m1) a) (s3 s4 (s1 m1 a))} (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = M} (s1 (Nat-add-zero n i) a) (s3 s4 s6)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s4 (s3 s4 (≡ᵖ_elim {ℓu}
+  M cM s6 s5 (i1.zero_nsmul a) i))) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} s4 (≡ᵖ_elim {ℓu} M cM (s3 s4 s5)
+  s4 (s2.add_zero s4) i)) (λ _. s4)))) (λ m1 ih.
+  let s7 : M = s1 m1 a in
+  let s8 : M = s3 s7 a in
+  let s9 : M = s3 s4 s8 in
+  let s10 : ℕ = Nat-add n m1 in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s1 (Nat-add n (Nat-add m1 1)) a) (s3 s4 (≡ᵖ_elim {ℓu} M cM (s1 (Nat-add
+  m1 1) a) s8 (i1.add_one_nsmul m1 a) i))) (coe 0 1 (i. ◌≡◌ {ℓu} {A = M} (s1 (Nat-add_assoc n m1 1 i) a)
+  s9) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (≡ᵖ_elim {ℓu} M cM (s1 (Nat-add s10 1) a) (s3 (s1 s10 a) a) (i1.add_one_nsmul
+  s10 a) i) s9) (coe 1 0 (i. ◌≡◌ {ℓu} {A = M} (s3 (ih i) a) s9) (≡ᵖ_elim {ℓu} M cM (s3 (s3 s4 s7)
+  a) s9 (s2.add_assoc s4 s7 a)))))) m

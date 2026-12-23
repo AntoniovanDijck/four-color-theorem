@@ -1,0 +1,818 @@
+from ml.Base.Cases use eq-along, ex_recᵖ, path-prop
+from ml.Base.Data use suc, ℕ
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, Trueᵖ, Σ_coded', ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Inductive use ind_field, same_field, same_refl
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, Div, Inv, Mul, One, Zero
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use choose, choose_spec
+from ml.Init.Core use Subsingleton, Subsingleton-elim
+from ml.Init.Data.Function use Injective
+from ml.Init.Data.Int.Basic use Int-cases_on
+from ml.Init.Data.Zero use One-to_of_nat1
+from ml.Init.Prelude use Decidable, Inhabited, inst_h_mul
+from ml.Mathlib.Algebra.Group.Commute.Defs use Commute-mul-pow, Commute-symm
+from ml.Mathlib.Algebra.Group.Defs use CommGroup, Group
+from ml.Mathlib.Algebra.Group.DivInvMonoid use DivInvMonoid, DivisionMonoid, ZPow-to_pow, div-eq-mul-inv, inv-eq_of_mul-eq-one_right, mul-inv_rev
+from ml.Mathlib.Algebra.Group.Int.Defs use Int-inst_monoid
+from ml.Mathlib.Algebra.Group.Monoid use AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, AddZeroClass, CommMonoid, CommMonoid-to_comm_semigroup, Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, MulOneClass, MulOneClass-to_mul_one, NPow-to_pow, add-zero, mul-one, one-mul, one-pow, pow-succ, pow-zero, zero-add
+from ml.Mathlib.Algebra.Group.Semigroup use AddSemigroup, CommSemigroup-to_comm_magma, Commute, Commute-eq_1, SemiconjBy-eq_1, Semigroup, add_assoc, mul_assoc, mul_comm
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record AddUnits {ℓu} (α : Type ℓu) ⦃i1 : AddMonoid {ℓu} α⦄ : Type ℓu where
+  pub val : α
+  pub neg : α
+  pub val_neg : El (Eqᵖ {ℓu} α (i1.to_add.add val neg) i1.to_zero.zero)
+  pub neg_val : El (Eqᵖ {ℓu} α (i1.to_add.add neg val) i1.to_zero.zero)
+
+abbrev pub AddUnits-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddMonoid {ℓu} α⦄ →
+    Coded {ℓu} (AddUnits {ℓu} α ⦃i1 = i1⦄)
+AddUnits-coded {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Σ_coded' {ℓu, ℓu} α (λ _. α) cα (λ _. cα) in
+  let s2 = AddUnits {ℓu} α ⦃i1 = i1⦄ in
+  record { code = λ s. ind_field {ℓu, ℓu} (α × α) s1 (s.val, s.neg); inj = λ s t p. J {ℓu, ℓu} (α ×
+  α) (s.val, s.neg) (λ w _. (h : El (Eqᵖ {ℓu} α (i1.to_add.add w.0 w.1) i1.to_zero.zero)) → (h1 : El (Eqᵖ {ℓu}
+  α (i1.to_add.add w.1 w.0) i1.to_zero.zero)) → Id {ℓu} s2 s (record { val = w.0; neg = w.1; val_neg = h; neg_val = h1 }))
+  (λ _ _. same_refl {ℓu} s2 s) (t.val, t.neg) (same_field {ℓu, ℓu} (α × α) s1 (s.val, s.neg) (t.val, t.neg)
+  p) t.val_neg t.neg_val }
+
+abbrev pub AddUnits-mk {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoid {ℓu} α⦄ (val neg : α) (val_neg : El (Eqᵖ {ℓu}
+    α (i1.to_add.add val neg) i1.to_zero.zero)) (neg_val : El (Eqᵖ {ℓu} α (i1.to_add.add neg val) i1.to_zero.zero)) →
+    AddUnits {ℓu} α ⦃i1 = i1⦄
+AddUnits-mk {α} ⦃i1⦄ val neg val_neg neg_val = record { val = val; neg = neg; val_neg = val_neg; neg_val = neg_val }
+
+abbrev pub AddUnits-inst_add-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddMonoid {ℓu_1}
+    α) →
+    let s1 = AddUnits {ℓu_1} α ⦃i1 = i1⦄ in
+    let s2 : α → α → α = i1.to_add.add in
+    let s3 : α = i1.to_zero.zero in
+    (u₁ : s1) → (u₂ : s1) →
+    let s4 : α = s2 u₂.neg u₁.neg in
+    ◌≡◌ {ℓu_1} {A = α} (s2 (s2 u₁.val u₂.val) s4) s3
+AddUnits-inst_add-proof_1 = λ α. λ cα. λ i1.
+  let s1 = AddUnits {ℓu_1} α ⦃i1 = i1⦄ in
+  let s2 : α → α → α = i1.to_add.add in
+  let s3 : α = i1.to_zero.zero in
+  λ u₁. λ u₂.
+  let s4 : α = s2 u₂.neg u₁.neg in
+  let s5 : AddSemigroup {ℓu_1} α = AddMonoid-to_add_semigroup {ℓu_1} {M = α} ⦃self = i1⦄ in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (add_assoc {ℓu_1} α cα s5 u₁.val u₂.val s4 i) s3) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s2 u₁.val (add_assoc {ℓu_1} α cα s5 u₂.val u₂.neg u₁.neg i)) s3) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s2 u₁.val (s2 (≡ᵖ_elim {ℓu_1} α cα (s2 u₂.val u₂.neg) s3 u₂.val_neg i) u₁.neg)) s3)
+  (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s2 u₁.val (zero-add {ℓu_1} α cα (AddMonoid-to_add_zero_class {ℓu_1}
+  {M = α} ⦃self = i1⦄) u₁.neg i)) s3) (≡ᵖ_elim {ℓu_1} α cα (s2 u₁.val u₁.neg) s3 u₁.val_neg))))
+
+abbrev pub AddUnits-inst_add-proof_2 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddMonoid {ℓu_1}
+    α) →
+    let s1 = AddUnits {ℓu_1} α ⦃i1 = i1⦄ in
+    let s2 : α → α → α = i1.to_add.add in
+    let s3 : α = i1.to_zero.zero in
+    (u₁ : s1) → (u₂ : s1) →
+    let s4 : α = s2 u₁.val u₂.val in
+    ◌≡◌ {ℓu_1} {A = α} (s2 (s2 u₂.neg u₁.neg) s4) s3
+AddUnits-inst_add-proof_2 = λ α. λ cα. λ i1.
+  let s1 = AddUnits {ℓu_1} α ⦃i1 = i1⦄ in
+  let s2 : α → α → α = i1.to_add.add in
+  let s3 : α = i1.to_zero.zero in
+  λ u₁. λ u₂.
+  let s4 : α = s2 u₁.val u₂.val in
+  let s5 : AddSemigroup {ℓu_1} α = AddMonoid-to_add_semigroup {ℓu_1} {M = α} ⦃self = i1⦄ in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (add_assoc {ℓu_1} α cα s5 u₂.neg u₁.neg s4 i) s3) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s2 u₂.neg (add_assoc {ℓu_1} α cα s5 u₁.neg u₁.val u₂.val i)) s3) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s2 u₂.neg (s2 (≡ᵖ_elim {ℓu_1} α cα (s2 u₁.neg u₁.val) s3 u₁.neg_val i) u₂.val)) s3)
+  (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s2 u₂.neg (zero-add {ℓu_1} α cα (AddMonoid-to_add_zero_class {ℓu_1}
+  {M = α} ⦃self = i1⦄) u₂.val i)) s3) (≡ᵖ_elim {ℓu_1} α cα (s2 u₂.neg u₂.val) s3 u₂.neg_val))))
+
+abbrev pub AddUnits-inst_add {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddMonoid {ℓu} α⦄ →
+    Add {ℓu} (AddUnits {ℓu} α ⦃i1 = i1⦄)
+AddUnits-inst_add {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : α → α → α = i1.to_add.add in
+  record { add = λ u₁ u₂.
+  let s2 : α = s1 u₁.val u₂.val in
+  let s3 : α = s1 u₂.neg u₁.neg in
+  record { val = s2; neg = s3; val_neg = ≡ᵖ_intro {ℓu} α (s1 s2 s3) i1.to_zero.zero (AddUnits-inst_add-proof_1 {ℓu}
+  α cα i1 u₁ u₂); neg_val = ≡ᵖ_intro {ℓu} α (s1 s3 s2) i1.to_zero.zero (AddUnits-inst_add-proof_2 {ℓu}
+  α cα i1 u₁ u₂) } }
+
+abbrev pub AddUnits-add-neg {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : AddMonoid {ℓu} α) (a : AddUnits {ℓu}
+    α ⦃i1 = i1⦄) → ◌≡◌ {ℓu} {A = α} (i1.to_add.add a.val a.neg) i1.to_zero.zero
+AddUnits-add-neg α cα i1 a = ≡ᵖ_elim {ℓu} α cα (i1.to_add.add a.val a.neg) i1.to_zero.zero a.val_neg
+
+abbrev pub AddUnits-add-neg_cancel_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : AddMonoid {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_add.add in
+    (a : AddUnits {ℓu} α ⦃i1 = i1⦄) → (b : α) → ◌≡◌ {ℓu} {A = α} (s1 a.val (s1 a.neg b)) b
+AddUnits-add-neg_cancel_left = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_add.add in
+  λ a. λ b. coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (add_assoc {ℓu} α cα (AddMonoid-to_add_semigroup {ℓu}
+  {M = α} ⦃self = i1⦄) a.val a.neg b i) b) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (s1 (AddUnits-add-neg {ℓu}
+  α cα i1 a i) b) b) (zero-add {ℓu} α cα (AddMonoid-to_add_zero_class {ℓu} {M = α} ⦃self = i1⦄) b))
+
+pub record Units {ℓu} (α : Type ℓu) ⦃i1 : Monoid {ℓu} α⦄ : Type ℓu where
+  pub val : α
+  pub inv : α
+  pub val_inv : El (Eqᵖ {ℓu} α (i1.to_mul.mul val inv) i1.to_one.one)
+  pub inv_val : El (Eqᵖ {ℓu} α (i1.to_mul.mul inv val) i1.to_one.one)
+
+abbrev pub Units-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ → Coded {ℓu}
+    (Units {ℓu} α ⦃i1 = i1⦄)
+Units-coded {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Σ_coded' {ℓu, ℓu} α (λ _. α) cα (λ _. cα) in
+  let s2 = Units {ℓu} α ⦃i1 = i1⦄ in
+  record { code = λ s. ind_field {ℓu, ℓu} (α × α) s1 (s.val, s.inv); inj = λ s t p. J {ℓu, ℓu} (α ×
+  α) (s.val, s.inv) (λ w _. (h : El (Eqᵖ {ℓu} α (i1.to_mul.mul w.0 w.1) i1.to_one.one)) → (h1 : El (Eqᵖ {ℓu}
+  α (i1.to_mul.mul w.1 w.0) i1.to_one.one)) → Id {ℓu} s2 s (record { val = w.0; inv = w.1; val_inv = h; inv_val = h1 }))
+  (λ _ _. same_refl {ℓu} s2 s) (t.val, t.inv) (same_field {ℓu, ℓu} (α × α) s1 (s.val, s.inv) (t.val, t.inv)
+  p) t.val_inv t.inv_val }
+
+abbrev pub closed-d52c85173563 : Type 0
+closed-d52c85173563 = Units {0} ℤ ⦃i1 = Int-inst_monoid⦄
+
+abbrev pub Units-mk {ℓu} : {α : Type ℓu} ⦃i1 : Monoid {ℓu} α⦄ (val inv : α) (val_inv : El (Eqᵖ {ℓu}
+    α (i1.to_mul.mul val inv) i1.to_one.one)) (inv_val : El (Eqᵖ {ℓu} α (i1.to_mul.mul inv val) i1.to_one.one)) →
+    Units {ℓu} α ⦃i1 = i1⦄
+Units-mk {α} ⦃i1⦄ val inv val_inv inv_val = record { val = val; inv = inv; val_inv = val_inv; inv_val = inv_val }
+
+abbrev pub Units-inst_one {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ →
+    One {ℓu} (Units {ℓu} α ⦃i1 = i1⦄)
+Units-inst_one {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : α = i1.to_one.one in
+  let s2 : α = i1.to_mul.mul s1 s1 in
+  let s3 = one-mul {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄) s1 in
+  record { one = record { val = s1; inv = s1; val_inv = ≡ᵖ_intro {ℓu} α s2 s1 s3; inv_val = ≡ᵖ_intro {ℓu}
+  α s2 s1 s3 } }
+
+abbrev pub Units-inst_mul {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ →
+    Mul {ℓu} (Units {ℓu} α ⦃i1 = i1⦄)
+Units-inst_mul {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : α → α → α = i1.to_mul.mul in
+  let s2 : Semigroup {ℓu} α = Monoid-to_semigroup {ℓu} {M = α} ⦃self = i1⦄ in
+  let s3 : α = i1.to_one.one in
+  let s4 = one-mul {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄) in
+  record { mul = λ u₁ u₂.
+  let s5 : α = s1 u₁.val u₁.inv in
+  let s6 : α = s1 u₂.inv u₂.val in
+  record { val = s1 u₁.val u₂.val; inv = s1 u₂.inv u₁.inv; val_inv = coe 1 0 (i. El (Eqᵖ {ℓu} α (mul_assoc {ℓu}
+  α cα s2 u₁.val u₂.val (s1 u₂.inv u₁.inv) i) s3)) (coe 0 1 (i. El (Eqᵖ {ℓu} α (s1 u₁.val (mul_assoc {ℓu}
+  α cα s2 u₂.val u₂.inv u₁.inv i)) s3)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 u₁.val (s1 (≡ᵖ_elim {ℓu}
+  α cα (s1 u₂.val u₂.inv) s3 u₂.val_inv i) u₁.inv)) s3)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 u₁.val
+  (s4 u₁.inv i)) s3)) (≡ᵖ_intro {ℓu} α s5 s3 (≡ᵖ_elim {ℓu} α cα s5 s3 u₁.val_inv))))); inv_val = coe 1 0 (i. El
+  (Eqᵖ {ℓu} α (mul_assoc {ℓu} α cα s2 u₂.inv u₁.inv (s1 u₁.val u₂.val) i) s3)) (coe 0 1 (i. El
+  (Eqᵖ {ℓu} α (s1 u₂.inv (mul_assoc {ℓu} α cα s2 u₁.inv u₁.val u₂.val i)) s3)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} α (s1 u₂.inv (s1 (≡ᵖ_elim {ℓu} α cα (s1 u₁.inv u₁.val) s3 u₁.inv_val i) u₂.val))
+  s3)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 u₂.inv (s4 u₂.val i)) s3)) (≡ᵖ_intro {ℓu} α s6 s3 (≡ᵖ_elim {ℓu}
+  α cα s6 s3 u₂.inv_val))))) } }
+
+abbrev pub Units-val_injective-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Monoid {ℓu_1}
+    α) →
+    let s1 = Units {ℓu_1} α ⦃i1 = i1⦄ in
+    let s2 : α → α → α = i1.to_mul.mul in
+    let s3 : α = i1.to_one.one in
+    (motive : (x1 : s1) → (x2 : s1) → El (Eqᵖ {ℓu_1} α x1.val x2.val) → Ω) → (x : s1) → (x' : s1) →
+    (x'' : ◌≡◌ {ℓu_1} {A = α} x.val x'.val) → (h_1 : (v : α) → (i₁ : α) →
+    let s4 : α = s2 v i₁ in
+    let s5 : α = s2 i₁ v in
+    (vi₁ : ◌≡◌ {ℓu_1} {A = α} s4 s3) → (iv₁ : ◌≡◌ {ℓu_1} {A = α} s5 s3) → (v' : α) →
+    (i₂ : α) →
+    let s6 : α = s2 v' i₂ in
+    let s7 : α = s2 i₂ v' in
+    (vi₂ : ◌≡◌ {ℓu_1} {A = α} s6 s3) → (iv₂ : ◌≡◌ {ℓu_1} {A = α} s7 s3) → (e : ◌≡◌ {ℓu_1}
+    {A = α} v v') → El (motive (record { val = v; inv = i₁; val_inv = ≡ᵖ_intro {ℓu_1} α s4 s3 vi₁;
+    inv_val = ≡ᵖ_intro {ℓu_1} α s5 s3 iv₁ }) (record { val = v'; inv = i₂; val_inv = ≡ᵖ_intro {ℓu_1}
+    α s6 s3 vi₂; inv_val = ≡ᵖ_intro {ℓu_1} α s7 s3 iv₂ }) (≡ᵖ_intro {ℓu_1} α v v' e))) → El
+    (motive x x' (≡ᵖ_intro {ℓu_1} α x.val x'.val x''))
+Units-val_injective-match_1_1 = λ α. λ cα. λ i1.
+  let s1 = Units {ℓu_1} α ⦃i1 = i1⦄ in
+  let s2 : α → α → α = i1.to_mul.mul in
+  let s3 : α = i1.to_one.one in
+  λ motive. λ x. λ x'. λ x''. λ h_1. h_1 x.val x.inv (≡ᵖ_elim {ℓu_1} α cα (s2 x.val x.inv) s3 x.val_inv)
+  (≡ᵖ_elim {ℓu_1} α cα (s2 x.inv x.val) s3 x.inv_val) x'.val x'.inv (≡ᵖ_elim {ℓu_1} α cα (s2 x'.val
+  x'.inv) s3 x'.val_inv) (≡ᵖ_elim {ℓu_1} α cα (s2 x'.inv x'.val) s3 x'.inv_val) x''
+
+abbrev pub Units-val_injective {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu} α) →
+    let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+    Injective {ℓu, ℓu} {α = s1} {β = α} (λ a. a.val)
+Units-val_injective = λ α. λ cα. λ i1.
+  let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+  let s2 : α → α → α = i1.to_mul.mul in
+  let s3 : α = i1.to_one.one in
+  let s4 : MulOneClass {ℓu} α = Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄ in
+  record { out = ∀ᵖ_intro {ℓu} s1 (λ a. Allᵖ {ℓu} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu} α a.val x.val))
+  (λ _. Eqᵖ {ℓu} s1 a x))) (λ a. ∀ᵖ_intro {ℓu} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu} α a.val x.val))
+  (λ _. Eqᵖ {ℓu} s1 a x)) (λ x. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu} α a.val x.val)) (λ _. Eqᵖ {ℓu} s1
+  a x) (λ x1. Units-val_injective-match_1_1 {ℓu} α cα i1 (λ a1 x2 _. Eqᵖ {ℓu} s1 a1 x2) a x (≡ᵖ_elim {ℓu}
+  α cα a.val x.val x1) (λ v i₁ vi₁ iv₁ v' i₂ vi₂ iv₂ e.
+  let s5 : ◌≡◌ {ℓu} {A = α} v v = λ _. v in
+  let s6 : α = s2 v i₁ in
+  let s7 : s1 = record { val = v; inv = i₁; val_inv = ≡ᵖ_intro {ℓu} α s6 s3 vi₁; inv_val = ≡ᵖ_intro {ℓu}
+  α (s2 i₁ v) s3 iv₁ } in
+  ≡ᵖ_intro {ℓu} s1 s7 (record { val = v'; inv = i₂; val_inv = ≡ᵖ_intro {ℓu} α (s2 v' i₂) s3 vi₂;
+  inv_val = ≡ᵖ_intro {ℓu} α (s2 i₂ v') s3 iv₂ }) ((coe 0 1 (i.
+  let s8 = s2 (e i) i₂ in
+  let s9 = s2 i₂ (e i) in
+  (vi₂1 : ◌≡◌ {ℓu} {A = α} s8 s3) → (iv₂1 : ◌≡◌ {ℓu} {A = α} s9 s3) → ◌≡◌ {ℓu}
+  {A = s1} s7 (record { val = e i; inv = i₂; val_inv = ≡ᵖ_intro {ℓu} α s8 s3 vi₂1; inv_val = ≡ᵖ_intro {ℓu}
+  α s9 s3 iv₂1 })) (λ _ iv₂1. (coe 0 1 (i.
+  let s8 = s5 i in
+  let s9 = eq-along {ℓu} α v v s5 i in
+  (v'1 : α) →
+  let s10 : α = s2 v v'1 in
+  let s11 : α = s2 v'1 v in
+  (i₂1 : α) → (e_inv : ◌≡◌ {ℓu} {A = α} v'1 i₂1) → (val_inv : ◌≡◌ {ℓu} {A = α} s10 s3) →
+  let s12 : El (Eqᵖ {ℓu} α s10 s3) = ≡ᵖ_intro {ℓu} α s10 s3 val_inv in
+  (inv_val : ◌≡◌ {ℓu} {A = α} s11 s3) →
+  let s13 : El (Eqᵖ {ℓu} α s11 s3) = ≡ᵖ_intro {ℓu} α s11 s3 inv_val in
+  ◌≡◌ {ℓu} {A = s1} (record { val = v; inv = v'1; val_inv = s12; inv_val = s13 }) (record { val = s8; inv = i₂1;
+  val_inv = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 (≡ᵖ_elim {ℓu} α cα v s8 s9 i2) i₂1) s3)) (coe 0 1 (i2. El
+  (Eqᵖ {ℓu} α (s2 v (e_inv i2)) s3)) s12); inv_val = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 i₂1 (≡ᵖ_elim {ℓu}
+  α cα v s8 s9 i2)) s3)) (coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 (e_inv i2) v) s3)) s13) })) (λ i₁1 x2 e_inv.
+  let s8 : α = s2 v i₁1 in
+  let s9 : α = s2 i₁1 v in
+  coe 0 1 (i.
+  let s10 = eq-along {ℓu} α i₁1 x2 e_inv i in
+  (val_inv : ◌≡◌ {ℓu} {A = α} s8 s3) →
+  let s11 : El (Eqᵖ {ℓu} α s8 s3) = ≡ᵖ_intro {ℓu} α s8 s3 val_inv in
+  (inv_val : ◌≡◌ {ℓu} {A = α} s9 s3) →
+  let s12 : El (Eqᵖ {ℓu} α s9 s3) = ≡ᵖ_intro {ℓu} α s9 s3 inv_val in
+  ◌≡◌ {ℓu} {A = s1} (record { val = v; inv = i₁1; val_inv = s11; inv_val = s12 }) (record { val = v; inv = e_inv
+  i; val_inv = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 v (≡ᵖ_elim {ℓu} α cα i₁1 (e_inv i) s10 i2)) s3)) s11;
+  inv_val = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 (≡ᵖ_elim {ℓu} α cα i₁1 (e_inv i) s10 i2) v) s3)) s12 }))
+  (λ vi₁1 iv₁1 _. record { val = v; inv = i₁1; val_inv = ≡ᵖ_intro {ℓu} α s8 s3 vi₁1; inv_val = ≡ᵖ_intro {ℓu}
+  α s9 s3 iv₁1 }))) i₁ i₂ (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α}
+  (s2 (s2 i₂ v) i₁) (one-mul {ℓu} α cα s4 i₁ i2)) (λ i2. s2 (iv₂1 i2) i₁)) i) ((coe 0 1 (i2. ◌≡◌ {ℓu}
+  {A = α} (s2 i₂ s6) (mul-one {ℓu} α cα s4 i₂ i2)) (λ i2. s2 i₂ (vi₁ i2))) i)) (mul_assoc {ℓu} α
+  cα (Monoid-to_semigroup {ℓu} {M = α} ⦃self = i1⦄) i₂ v i₁)) vi₁ iv₁)) vi₂ iv₂))))) }
+
+abbrev pub Units-ext {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu} α) →
+    let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+    (u : s1) → (v : s1) → (huv : ◌≡◌ {ℓu} {A = α} u.val v.val) → ◌≡◌ {ℓu} {A = s1} u v
+Units-ext = λ α. λ cα. λ i1.
+  let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+  λ u. λ v. λ huv. ≡ᵖ_elim {ℓu} s1 (Units-coded {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄) u v (∀ᵖ_elim {0}
+  (El (Eqᵖ {ℓu} α u.val v.val)) (λ _. Eqᵖ {ℓu} s1 u v) (∀ᵖ_elim {ℓu} s1 (λ v1. Allᵖ {0} (El (Eqᵖ {ℓu}
+  α u.val v1.val)) (λ _. Eqᵖ {ℓu} s1 u v1)) (∀ᵖ_elim {ℓu} s1 (λ u1. Allᵖ {ℓu} s1 (λ v1. Allᵖ {0}
+  (El (Eqᵖ {ℓu} α u1.val v1.val)) (λ _. Eqᵖ {ℓu} s1 u1 v1))) (Units-val_injective {ℓu} α cα i1).out
+  u) v) (≡ᵖ_intro {ℓu} α u.val v.val huv))
+
+abbrev pub Units-inst_mul_one_class {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu}
+    α⦄ → MulOneClass {ℓu} (Units {ℓu} α ⦃i1 = i1⦄)
+Units-inst_mul_one_class {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+  let s2 = Units-inst_one {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s3 = Units-inst_mul {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s4 = s3.mul in
+  let s5 = s2.one in
+  let s6 = Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄ in
+  record { to_one = s2; to_mul = s3; one_mul = λ u.
+  let s7 : s1 = s4 s5 u in
+  ≡ᵖ_intro {ℓu} s1 s7 u (Units-ext {ℓu} α cα i1 s7 u (one-mul {ℓu} α cα s6 u.val)); mul_one = λ u.
+  let s7 : s1 = s4 u s5 in
+  ≡ᵖ_intro {ℓu} s1 s7 u (Units-ext {ℓu} α cα i1 s7 u (mul-one {ℓu} α cα s6 u.val)) }
+
+abbrev pub Units-inst_inv {ℓu} : {α : Type ℓu} ⦃i1 : Monoid {ℓu} α⦄ → Inv {ℓu} (Units {ℓu} α
+    ⦃i1 = i1⦄)
+Units-inst_inv {α} ⦃i1⦄ = record { inv = λ u. record { val = u.inv; inv = u.val; val_inv = u.inv_val; inv_val = u.val_inv } }
+
+abbrev pub Units-inv-mul {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Monoid {ℓu} α) (a : Units {ℓu}
+    α ⦃i1 = i1⦄) → ◌≡◌ {ℓu} {A = α} (i1.to_mul.mul a.inv a.val) i1.to_one.one
+Units-inv-mul α cα i1 a = ≡ᵖ_elim {ℓu} α cα (i1.to_mul.mul a.inv a.val) i1.to_one.one a.inv_val
+
+abbrev pub Units-mul-inv {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Monoid {ℓu} α) (a : Units {ℓu}
+    α ⦃i1 = i1⦄) → ◌≡◌ {ℓu} {A = α} (i1.to_mul.mul a.val a.inv) i1.to_one.one
+Units-mul-inv α cα i1 a = ≡ᵖ_elim {ℓu} α cα (i1.to_mul.mul a.val a.inv) i1.to_one.one a.val_inv
+
+abbrev pub Units-commute_coe-inv {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu} α) →
+    (a : Units {ℓu} α ⦃i1 = i1⦄) → Commute {ℓu} {M = α} ⦃i1 = i1.to_mul⦄ a.val a.inv
+Units-commute_coe-inv = λ α. λ cα. λ i1. λ a.
+  let s1 : α = i1.to_mul.mul a.val a.inv in
+  record { out = coe 1 0 (i. El (Commute-eq_1 {ℓu} α i1.to_mul a.val a.inv i)) (coe 1 0 (i. El (SemiconjBy-eq_1 {ℓu}
+  α i1.to_mul a.val a.inv a.inv i)) (coe 1 0 (i. El (Eqᵖ {ℓu} α s1 (Units-inv-mul {ℓu} α cα i1 a i)))
+  (≡ᵖ_intro {ℓu} α s1 i1.to_one.one (Units-mul-inv {ℓu} α cα i1 a)))) }
+
+abbrev pub Units-inst_monoid-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Monoid {ℓu_1}
+    α) →
+    let s1 : ℕ → α → α = i1.to_n_pow.npow in
+    let s2 : α = i1.to_one.one in
+    (n : ℕ) → (a : Units {ℓu_1} α ⦃i1 = i1⦄) → El (Eqᵖ {ℓu_1} α (i1.to_mul.mul (s1 n a.val) (s1
+    n a.inv)) s2)
+Units-inst_monoid-proof_1 = λ α. λ cα. λ i1.
+  let s1 : ℕ → α → α = i1.to_n_pow.npow in
+  let s2 : α = i1.to_one.one in
+  λ n. λ a. coe 0 1 (i. El (Eqᵖ {ℓu_1} α (Commute-mul-pow {ℓu_1} α cα i1 a.val a.inv (Units-commute_coe-inv {ℓu_1}
+  α cα i1 a) n i) s2)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s1 n (i1.to_mul.mul
+  a.val a.inv)) (one-pow {ℓu_1} α cα i1 n i2)) (λ i2. (NPow-to_pow {ℓu_1} {M = α} ⦃i1 = i1.to_n_pow⦄).pow
+  (Units-mul-inv {ℓu_1} α cα i1 a i2) n)) i) s2)) (≡ᵖ_intro {ℓu_1} α s2 s2 (λ _. s2)))
+
+abbrev pub Units-commute_inv-coe {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Monoid {ℓu} α) (a : Units {ℓu}
+    α ⦃i1 = i1⦄) → Commute {ℓu} {M = α} ⦃i1 = i1.to_mul⦄ a.inv a.val
+Units-commute_inv-coe α cα i1 a = Commute-symm {ℓu} α cα i1.to_mul a.val a.inv (Units-commute_coe-inv {ℓu}
+  α cα i1 a)
+
+abbrev pub Units-inst_monoid-proof_2 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Monoid {ℓu_1}
+    α) →
+    let s1 : ℕ → α → α = i1.to_n_pow.npow in
+    let s2 : α = i1.to_one.one in
+    (n : ℕ) → (a : Units {ℓu_1} α ⦃i1 = i1⦄) → El (Eqᵖ {ℓu_1} α (i1.to_mul.mul (s1 n a.inv) (s1
+    n a.val)) s2)
+Units-inst_monoid-proof_2 = λ α. λ cα. λ i1.
+  let s1 : ℕ → α → α = i1.to_n_pow.npow in
+  let s2 : α = i1.to_one.one in
+  λ n. λ a. coe 0 1 (i. El (Eqᵖ {ℓu_1} α (Commute-mul-pow {ℓu_1} α cα i1 a.inv a.val (Units-commute_inv-coe {ℓu_1}
+  α cα i1 a) n i) s2)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s1 n (i1.to_mul.mul
+  a.inv a.val)) (one-pow {ℓu_1} α cα i1 n i2)) (λ i2. (NPow-to_pow {ℓu_1} {M = α} ⦃i1 = i1.to_n_pow⦄).pow
+  (Units-inv-mul {ℓu_1} α cα i1 a i2) n)) i) s2)) (≡ᵖ_intro {ℓu_1} α s2 s2 (λ _. s2)))
+
+abbrev pub Units-inst_monoid {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ →
+    Monoid {ℓu} (Units {ℓu} α ⦃i1 = i1⦄)
+Units-inst_monoid {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+  let s2 = Units-inst_one {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s3 = Units-inst_mul {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s4 : s1 → s1 → s1 = s3.mul in
+  let s5 = Units-inst_mul_one_class {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s6 : ℕ → α → α = i1.to_n_pow.npow in
+  let s7 = Units-inst_monoid-proof_1 {ℓu} α cα i1 in
+  let s8 = Units-inst_monoid-proof_2 {ℓu} α cα i1 in
+  let s9 : s1 = s2.one in
+  record { to_one = s2; to_mul = s3; mul_assoc = λ x x1 x2.
+  let s10 : s1 = s4 (s4 x x1) x2 in
+  let s11 : s1 = s4 x (s4 x1 x2) in
+  ≡ᵖ_intro {ℓu} s1 s10 s11 (Units-ext {ℓu} α cα i1 s10 s11 (mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu}
+  {M = α} ⦃self = i1⦄) x.val x1.val x2.val)); one_mul = s5.one_mul; mul_one = s5.mul_one; to_n_pow = record {
+  npow = λ n a. record { val = s6 n a.val; inv = s6 n a.inv; val_inv = s7 n a; inv_val = s8 n a } }; npow_zero = λ a.
+  let s10 : s1 = record { val = s6 0 a.val; inv = s6 0 a.inv; val_inv = s7 0 a; inv_val = s8 0 a } in
+  ≡ᵖ_intro {ℓu} s1 s10 s9 (Units-ext {ℓu} α cα i1 s10 s9 (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (pow-zero {ℓu}
+  α cα i1 a.val i) i1.to_one.one) (λ _. i1.to_one.one))); npow_succ = λ n a.
+  let s10 : ℕ = Nat-add n 1 in
+  let s11 : s1 = record { val = s6 s10 a.val; inv = s6 s10 a.inv; val_inv = s7 s10 a; inv_val = s8 s10 a } in
+  let s12 : α = s6 n a.val in
+  let s13 : s1 = s4 (record { val = s12; inv = s6 n a.inv; val_inv = s7 n a; inv_val = s8 n a }) a in
+  let s14 : α = i1.to_mul.mul s12 a.val in
+  ≡ᵖ_intro {ℓu} s1 s11 s13 (Units-ext {ℓu} α cα i1 s11 s13 (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (pow-succ {ℓu}
+  α cα i1 a.val n i) s14) (λ _. s14))) }
+
+abbrev pub Units-inv-mul_cancel_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_mul.mul in
+    (a : Units {ℓu} α ⦃i1 = i1⦄) → (b : α) → ◌≡◌ {ℓu} {A = α} (s1 a.inv (s1 a.val b)) b
+Units-inv-mul_cancel_left = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_mul.mul in
+  λ a. λ b. coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu} {M = α}
+  ⦃self = i1⦄) a.inv a.val b i) b) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (s1 (Units-inv-mul {ℓu} α cα i1
+  a i) b) b) (one-mul {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄) b))
+
+abbrev pub Units-inst_div {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ →
+    Div {ℓu} (Units {ℓu} α ⦃i1 = i1⦄)
+Units-inst_div {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : α → α → α = i1.to_mul.mul in
+  let s2 = mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu} {M = α} ⦃self = i1⦄) in
+  let s3 : α = i1.to_one.one in
+  let s4 = Units-inv-mul_cancel_left {ℓu} α cα i1 in
+  let s5 = Units-mul-inv {ℓu} α cα i1 in
+  record { div = λ a b. record { val = s1 a.val b.inv; inv = s1 b.val a.inv; val_inv = coe 1 0 (i. El (Eqᵖ {ℓu}
+  α (s2 a.val b.inv (s1 b.val a.inv) i) s3)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 a.val (s4 b a.inv i)) s3)) (≡ᵖ_intro {ℓu}
+  α (s1 a.val a.inv) s3 (s5 a))); inv_val = coe 1 0 (i. El (Eqᵖ {ℓu} α (s2 b.val a.inv (s1 a.val b.inv) i)
+  s3)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 b.val (s4 a b.inv i)) s3)) (≡ᵖ_intro {ℓu} α (s1 b.val b.inv)
+  s3 (s5 b))) } }
+
+abbrev pub Units-inst_div_inv_monoid-match_1 {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} α⦄
+    (motive : ℤ → Units {ℓu_1} α ⦃i1 = i1⦄ → Type ℓu_2) (n : ℤ) (a : Units {ℓu_1} α ⦃i1 = i1⦄)
+    (h_1 : (n1 : ℕ) → (a1 : Units {ℓu_1} α ⦃i1 = i1⦄) → motive (ℤ.of_nat n1) a1) (h_2 : (n1 : ℕ) →
+    (a1 : Units {ℓu_1} α ⦃i1 = i1⦄) → motive (ℤ.neg_succ n1) a1) → motive n a
+Units-inst_div_inv_monoid-match_1 {α} ⦃i1⦄ motive n a h_1 h_2 = Int-cases_on {ℓu_2} {motive = λ x. motive
+  x a} n (λ a1. h_1 a1 a) (λ a1. h_2 a1 a)
+
+abbrev pub Units-inst_div_inv_monoid {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu}
+    α⦄ → DivInvMonoid {ℓu} (Units {ℓu} α ⦃i1 = i1⦄)
+Units-inst_div_inv_monoid {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+  let s2 : Monoid {ℓu} s1 = Units-inst_monoid {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s3 : Inv {ℓu} s1 = Units-inst_inv {ℓu} {α = α} ⦃i1 = i1⦄ in
+  let s4 = Units-inst_div {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s5 = Units-inst_div_inv_monoid-match_1 {ℓu, ℓu} {α = α} ⦃i1 = i1⦄ in
+  let s6 : ℕ → s1 → s1 = s2.to_n_pow.npow in
+  let s7 = (Units-inst_mul {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).mul in
+  let s8 = s3.inv in
+  let s9 : s1 = (Units-inst_one {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).one in
+  let s10 = Units-coded {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s11 : ℕ → s1 → s1 = s2.to_n_pow.npow in
+  record { to_monoid = s2; to_inv = s3; to_div = s4; to_z_pow = record { zpow = λ n a. s5 (λ _ _. s1) n a s6 (λ n1 a1. s3.inv
+  (s6 (suc n1) a1)) }; div_eq_mul_inv = λ a b.
+  let s12 : s1 = s4.div a b in
+  ≡ᵖ_intro {ℓu} s1 s12 (s7 a (s8 b)) (λ _. s12); zpow_zero' = λ a. coe 1 0 (i. El (Eqᵖ {ℓu} s1 (pow-zero {ℓu}
+  s1 s10 s2 a i) s9)) (≡ᵖ_intro {ℓu} s1 s9 s9 (λ _. s9)); zpow_succ' = λ n a.
+  let s12 : s1 = s7 (s6 n a) a in
+  coe 1 0 (i. El (Eqᵖ {ℓu} s1 (pow-succ {ℓu} s1 s10 s2 a n i) s12)) (≡ᵖ_intro {ℓu} s1 s12 s12 (λ _. s12));
+  zpow_neg' = λ n a.
+  let s12 : s1 = (ZPow-to_pow {ℓu} {M = s1} ⦃i1 = record { zpow = λ n1 a1. s5 (λ _ _. s1) n1 a1 s11 (λ n2 a2. s8
+  (s11 (suc n2) a2)) }⦄).pow a (ℤ.neg_succ n) in
+  ≡ᵖ_intro {ℓu} s1 s12 s12 (λ _. s12) }
+
+abbrev pub Units-inst_group {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ →
+    Group {ℓu} (Units {ℓu} α ⦃i1 = i1⦄)
+Units-inst_group {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Units {ℓu} α ⦃i1 = i1⦄ in
+  let s2 : s1 = (Units-inst_one {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).one in
+  record { to_div_inv_monoid = Units-inst_div_inv_monoid {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄; inv_mul_cancel = λ u.
+  let s3 : s1 = (Units-inst_mul {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).mul ((Units-inst_inv {ℓu} {α = α}
+  ⦃i1 = i1⦄).inv u) u in
+  ≡ᵖ_intro {ℓu} s1 s3 s2 (Units-ext {ℓu} α cα i1 s3 s2 (≡ᵖ_elim {ℓu} α cα (i1.to_mul.mul u.inv
+  u.val) i1.to_one.one u.inv_val)) }
+
+abbrev pub AddUnits-inst_zero-proof_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddMonoid {ℓu_1}
+    α) → ◌≡◌ {ℓu_1} {A = α} (i1.to_add.add i1.to_zero.zero i1.to_zero.zero) i1.to_zero.zero
+AddUnits-inst_zero-proof_1 α cα i1 = zero-add {ℓu_1} α cα (AddMonoid-to_add_zero_class {ℓu_1} {M = α} ⦃self = i1⦄)
+  i1.to_zero.zero
+
+abbrev pub IsUnitᵖ {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄ (a : M) → Ω
+IsUnitᵖ {M} ⦃i1⦄ a = Existsᵖ {ℓu_1} (Units {ℓu_1} M ⦃i1 = i1⦄) (λ u. Eqᵖ {ℓu_1} M u.val a)
+
+pub record IsUnit {ℓu_1} {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄ (a : M) : Type 0 where
+  pub out : El (IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ a)
+
+abbrev pub IsUnit-one {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1} M) →
+    let s1 : M = i1.to_one.one in
+    IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ s1
+IsUnit-one = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_one.one in
+  let s2 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+  let s3 : s2 = (Units-inst_one {ℓu_1} {α = M} ⦃cα = cM⦄ ⦃i1 = i1⦄).one in
+  record { out = ∃ᵖ_of {ℓu_1} s2 (λ u. Eqᵖ {ℓu_1} M u.val s1) s3 (≡ᵖ_intro {ℓu_1} M s3.val s1 (λ _. s1)) }
+
+abbrev pub AddUnits-val_injective-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddMonoid {ℓu_1}
+    α) →
+    let s1 = AddUnits {ℓu_1} α ⦃i1 = i1⦄ in
+    let s2 : α → α → α = i1.to_add.add in
+    let s3 : α = i1.to_zero.zero in
+    (motive : (x1 : s1) → (x2 : s1) → El (Eqᵖ {ℓu_1} α x1.val x2.val) → Ω) → (x : s1) → (x' : s1) →
+    (x'' : ◌≡◌ {ℓu_1} {A = α} x.val x'.val) → (h_1 : (v : α) → (i₁ : α) →
+    let s4 : α = s2 v i₁ in
+    let s5 : α = s2 i₁ v in
+    (vi₁ : ◌≡◌ {ℓu_1} {A = α} s4 s3) → (iv₁ : ◌≡◌ {ℓu_1} {A = α} s5 s3) → (v' : α) →
+    (i₂ : α) →
+    let s6 : α = s2 v' i₂ in
+    let s7 : α = s2 i₂ v' in
+    (vi₂ : ◌≡◌ {ℓu_1} {A = α} s6 s3) → (iv₂ : ◌≡◌ {ℓu_1} {A = α} s7 s3) → (e : ◌≡◌ {ℓu_1}
+    {A = α} v v') → El (motive (record { val = v; neg = i₁; val_neg = ≡ᵖ_intro {ℓu_1} α s4 s3 vi₁;
+    neg_val = ≡ᵖ_intro {ℓu_1} α s5 s3 iv₁ }) (record { val = v'; neg = i₂; val_neg = ≡ᵖ_intro {ℓu_1}
+    α s6 s3 vi₂; neg_val = ≡ᵖ_intro {ℓu_1} α s7 s3 iv₂ }) (≡ᵖ_intro {ℓu_1} α v v' e))) → El
+    (motive x x' (≡ᵖ_intro {ℓu_1} α x.val x'.val x''))
+AddUnits-val_injective-match_1_1 = λ α. λ cα. λ i1.
+  let s1 = AddUnits {ℓu_1} α ⦃i1 = i1⦄ in
+  let s2 : α → α → α = i1.to_add.add in
+  let s3 : α = i1.to_zero.zero in
+  λ motive. λ x. λ x'. λ x''. λ h_1. h_1 x.val x.neg (≡ᵖ_elim {ℓu_1} α cα (s2 x.val x.neg) s3 x.val_neg)
+  (≡ᵖ_elim {ℓu_1} α cα (s2 x.neg x.val) s3 x.neg_val) x'.val x'.neg (≡ᵖ_elim {ℓu_1} α cα (s2 x'.val
+  x'.neg) s3 x'.val_neg) (≡ᵖ_elim {ℓu_1} α cα (s2 x'.neg x'.val) s3 x'.neg_val) x''
+
+abbrev pub AddUnits-val_injective {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : AddMonoid {ℓu}
+    α) →
+    let s1 = AddUnits {ℓu} α ⦃i1 = i1⦄ in
+    Injective {ℓu, ℓu} {α = s1} {β = α} (λ a. a.val)
+AddUnits-val_injective = λ α. λ cα. λ i1.
+  let s1 = AddUnits {ℓu} α ⦃i1 = i1⦄ in
+  let s2 : α → α → α = i1.to_add.add in
+  let s3 : α = i1.to_zero.zero in
+  let s4 : AddZeroClass {ℓu} α = AddMonoid-to_add_zero_class {ℓu} {M = α} ⦃self = i1⦄ in
+  record { out = ∀ᵖ_intro {ℓu} s1 (λ a. Allᵖ {ℓu} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu} α a.val x.val))
+  (λ _. Eqᵖ {ℓu} s1 a x))) (λ a. ∀ᵖ_intro {ℓu} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu} α a.val x.val))
+  (λ _. Eqᵖ {ℓu} s1 a x)) (λ x. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu} α a.val x.val)) (λ _. Eqᵖ {ℓu} s1
+  a x) (λ x1. AddUnits-val_injective-match_1_1 {ℓu} α cα i1 (λ a1 x2 _. Eqᵖ {ℓu} s1 a1 x2) a x (≡ᵖ_elim {ℓu}
+  α cα a.val x.val x1) (λ v i₁ vi₁ iv₁ v' i₂ vi₂ iv₂ e.
+  let s5 : ◌≡◌ {ℓu} {A = α} v v = λ _. v in
+  let s6 : α = s2 v i₁ in
+  let s7 : s1 = record { val = v; neg = i₁; val_neg = ≡ᵖ_intro {ℓu} α s6 s3 vi₁; neg_val = ≡ᵖ_intro {ℓu}
+  α (s2 i₁ v) s3 iv₁ } in
+  ≡ᵖ_intro {ℓu} s1 s7 (record { val = v'; neg = i₂; val_neg = ≡ᵖ_intro {ℓu} α (s2 v' i₂) s3 vi₂;
+  neg_val = ≡ᵖ_intro {ℓu} α (s2 i₂ v') s3 iv₂ }) ((coe 0 1 (i.
+  let s8 = s2 (e i) i₂ in
+  let s9 = s2 i₂ (e i) in
+  (vi₂1 : ◌≡◌ {ℓu} {A = α} s8 s3) → (iv₂1 : ◌≡◌ {ℓu} {A = α} s9 s3) → ◌≡◌ {ℓu}
+  {A = s1} s7 (record { val = e i; neg = i₂; val_neg = ≡ᵖ_intro {ℓu} α s8 s3 vi₂1; neg_val = ≡ᵖ_intro {ℓu}
+  α s9 s3 iv₂1 })) (λ _ iv₂1. (coe 0 1 (i.
+  let s8 = s5 i in
+  let s9 = eq-along {ℓu} α v v s5 i in
+  (v'1 : α) →
+  let s10 : α = s2 v v'1 in
+  let s11 : α = s2 v'1 v in
+  (i₂1 : α) → (e_inv : ◌≡◌ {ℓu} {A = α} v'1 i₂1) → (val_inv : ◌≡◌ {ℓu} {A = α} s10 s3) →
+  let s12 : El (Eqᵖ {ℓu} α s10 s3) = ≡ᵖ_intro {ℓu} α s10 s3 val_inv in
+  (inv_val : ◌≡◌ {ℓu} {A = α} s11 s3) →
+  let s13 : El (Eqᵖ {ℓu} α s11 s3) = ≡ᵖ_intro {ℓu} α s11 s3 inv_val in
+  ◌≡◌ {ℓu} {A = s1} (record { val = v; neg = v'1; val_neg = s12; neg_val = s13 }) (record { val = s8; neg = i₂1;
+  val_neg = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 (≡ᵖ_elim {ℓu} α cα v s8 s9 i2) i₂1) s3)) (coe 0 1 (i2. El
+  (Eqᵖ {ℓu} α (s2 v (e_inv i2)) s3)) s12); neg_val = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 i₂1 (≡ᵖ_elim {ℓu}
+  α cα v s8 s9 i2)) s3)) (coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 (e_inv i2) v) s3)) s13) })) (λ i₁1 x2 e_inv.
+  let s8 : α = s2 v i₁1 in
+  let s9 : α = s2 i₁1 v in
+  coe 0 1 (i.
+  let s10 = eq-along {ℓu} α i₁1 x2 e_inv i in
+  (val_inv : ◌≡◌ {ℓu} {A = α} s8 s3) →
+  let s11 : El (Eqᵖ {ℓu} α s8 s3) = ≡ᵖ_intro {ℓu} α s8 s3 val_inv in
+  (inv_val : ◌≡◌ {ℓu} {A = α} s9 s3) →
+  let s12 : El (Eqᵖ {ℓu} α s9 s3) = ≡ᵖ_intro {ℓu} α s9 s3 inv_val in
+  ◌≡◌ {ℓu} {A = s1} (record { val = v; neg = i₁1; val_neg = s11; neg_val = s12 }) (record { val = v; neg = e_inv
+  i; val_neg = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 v (≡ᵖ_elim {ℓu} α cα i₁1 (e_inv i) s10 i2)) s3)) s11;
+  neg_val = coe 0 1 (i2. El (Eqᵖ {ℓu} α (s2 (≡ᵖ_elim {ℓu} α cα i₁1 (e_inv i) s10 i2) v) s3)) s12 }))
+  (λ vi₁1 iv₁1 _. record { val = v; neg = i₁1; val_neg = ≡ᵖ_intro {ℓu} α s8 s3 vi₁1; neg_val = ≡ᵖ_intro {ℓu}
+  α s9 s3 iv₁1 }))) i₁ i₂ (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α}
+  (s2 (s2 i₂ v) i₁) (zero-add {ℓu} α cα s4 i₁ i2)) (λ i2. s2 (iv₂1 i2) i₁)) i) ((coe 0 1 (i2. ◌≡◌ {ℓu}
+  {A = α} (s2 i₂ s6) (add-zero {ℓu} α cα s4 i₂ i2)) (λ i2. s2 i₂ (vi₁ i2))) i)) (add_assoc {ℓu}
+  α cα (AddMonoid-to_add_semigroup {ℓu} {M = α} ⦃self = i1⦄) i₂ v i₁)) vi₁ iv₁)) vi₂ iv₂))))) }
+
+abbrev pub AddUnits-ext {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : AddMonoid {ℓu} α) →
+    let s1 = AddUnits {ℓu} α ⦃i1 = i1⦄ in
+    (u : s1) → (v : s1) → (huv : ◌≡◌ {ℓu} {A = α} u.val v.val) → ◌≡◌ {ℓu} {A = s1} u v
+AddUnits-ext = λ α. λ cα. λ i1.
+  let s1 = AddUnits {ℓu} α ⦃i1 = i1⦄ in
+  λ u. λ v. λ huv. ≡ᵖ_elim {ℓu} s1 (AddUnits-coded {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄) u v
+  (∀ᵖ_elim {0} (El (Eqᵖ {ℓu} α u.val v.val)) (λ _. Eqᵖ {ℓu} s1 u v) (∀ᵖ_elim {ℓu} s1 (λ v1. Allᵖ {0}
+  (El (Eqᵖ {ℓu} α u.val v1.val)) (λ _. Eqᵖ {ℓu} s1 u v1)) (∀ᵖ_elim {ℓu} s1 (λ u1. Allᵖ {ℓu}
+  s1 (λ v1. Allᵖ {0} (El (Eqᵖ {ℓu} α u1.val v1.val)) (λ _. Eqᵖ {ℓu} s1 u1 v1))) (AddUnits-val_injective {ℓu}
+  α cα i1).out u) v) (≡ᵖ_intro {ℓu} α u.val v.val huv))
+
+abbrev pub Units-mul-inv_cancel_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_mul.mul in
+    (a : Units {ℓu} α ⦃i1 = i1⦄) → (b : α) → ◌≡◌ {ℓu} {A = α} (s1 a.val (s1 a.inv b)) b
+Units-mul-inv_cancel_left = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_mul.mul in
+  λ a. λ b. coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu} {M = α}
+  ⦃self = i1⦄) a.val a.inv b i) b) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (s1 (Units-mul-inv {ℓu} α cα i1
+  a i) b) b) (one-mul {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄) b))
+
+abbrev pub Units-val_inv-eq-inv_val {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : DivisionMonoid {ℓu}
+    α) →
+    let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+    (u : Units {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i1.to_div_inv_monoid.to_inv.inv u.val in
+    ◌≡◌ {ℓu} {A = α} u.inv s2
+Units-val_inv-eq-inv_val = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  λ u.
+  let s2 : α = i1.to_div_inv_monoid.to_inv.inv u.val in
+  Eq-symm {ℓu} {α = α} {a = s2} {b = u.inv} (inv-eq_of_mul-eq-one_right {ℓu} α cα i1 u.val u.inv (Units-mul-inv {ℓu}
+  α cα s1 u))
+
+abbrev pub IsUnit-mul-inv_cancel {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : DivisionMonoid {ℓu}
+    α) →
+    let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+    let s2 : α → α → α = s1.to_mul.mul in
+    let s3 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+    let s4 : α = s1.to_one.one in
+    (a : α) →
+    let s5 : α = s2 a (s3 a) in
+    let s6 = ◌≡◌ {ℓu} {A = α} s5 s4 in
+    (a' : IsUnit {ℓu} {M = α} ⦃i1 = s1⦄ a) → s6
+IsUnit-mul-inv_cancel = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 : α → α → α = s1.to_mul.mul in
+  let s3 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+  let s4 : α = s1.to_one.one in
+  λ a.
+  let s5 : α = s2 a (s3 a) in
+  let s6 = ◌≡◌ {ℓu} {A = α} s5 s4 in
+  λ a'. ex_recᵖ {ℓu, ℓu} (Units {ℓu} α ⦃i1 = s1⦄) (λ u. Eqᵖ {ℓu} α u.val a) s6 (path-prop {ℓu}
+  α cα s5 s4) a'.out (λ u h. coe 0 1 (i.
+  let s7 = ≡ᵖ_elim {ℓu} α cα u.val a h i in
+  ◌≡◌ {ℓu} {A = α} (s2 s7 (s3 s7)) s4) (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (s2 u.val (Units-val_inv-eq-inv_val {ℓu}
+  α cα i1 u i)) s4) (Units-mul-inv {ℓu} α cα s1 u)))
+
+abbrev pub IsUnit-inv-mul_cancel {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : DivisionMonoid {ℓu}
+    α) →
+    let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+    let s2 : α → α → α = s1.to_mul.mul in
+    let s3 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+    let s4 : α = s1.to_one.one in
+    (a : α) →
+    let s5 : α = s2 (s3 a) a in
+    let s6 = ◌≡◌ {ℓu} {A = α} s5 s4 in
+    (a' : IsUnit {ℓu} {M = α} ⦃i1 = s1⦄ a) → s6
+IsUnit-inv-mul_cancel = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 : α → α → α = s1.to_mul.mul in
+  let s3 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+  let s4 : α = s1.to_one.one in
+  λ a.
+  let s5 : α = s2 (s3 a) a in
+  let s6 = ◌≡◌ {ℓu} {A = α} s5 s4 in
+  λ a'. ex_recᵖ {ℓu, ℓu} (Units {ℓu} α ⦃i1 = s1⦄) (λ u. Eqᵖ {ℓu} α u.val a) s6 (path-prop {ℓu}
+  α cα s5 s4) a'.out (λ u h. coe 0 1 (i.
+  let s7 = ≡ᵖ_elim {ℓu} α cα u.val a h i in
+  ◌≡◌ {ℓu} {A = α} (s2 (s3 s7) s7) s4) (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (s2 (Units-val_inv-eq-inv_val {ℓu}
+  α cα i1 u i) u.val) s4) (Units-inv-mul {ℓu} α cα s1 u)))
+
+abbrev pub IsUnit-unit' {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : DivisionMonoid {ℓu} α⦄
+    {a : α} (h : IsUnit {ℓu} {M = α} ⦃i1 = i1.to_div_inv_monoid.to_monoid⦄ a) → Units {ℓu} α ⦃i1 = i1.to_div_inv_monoid.to_monoid⦄
+IsUnit-unit' {α} ⦃cα⦄ ⦃i1⦄ {a} h =
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 : α = i1.to_div_inv_monoid.to_inv.inv a in
+  let s3 : α → α → α = s1.to_mul.mul in
+  let s4 : α = s1.to_one.one in
+  record { val = a; inv = s2; val_inv = ≡ᵖ_intro {ℓu} α (s3 a s2) s4 (IsUnit-mul-inv_cancel {ℓu} α cα
+  i1 a h); inv_val = ≡ᵖ_intro {ℓu} α (s3 s2 a) s4 (IsUnit-inv-mul_cancel {ℓu} α cα i1 a h) }
+
+abbrev pub IsUnit-mul-inv_cancel_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : DivisionMonoid {ℓu}
+    α) →
+    let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+    let s2 : α → α → α = s1.to_mul.mul in
+    (a : α) → (h : IsUnit {ℓu} {M = α} ⦃i1 = s1⦄ a) → (b : α) → ◌≡◌ {ℓu} {A = α} (s2 a (s2
+    (i1.to_div_inv_monoid.to_inv.inv a) b)) b
+IsUnit-mul-inv_cancel_left = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 : α → α → α = s1.to_mul.mul in
+  λ a. λ h. λ b. Units-mul-inv_cancel_left {ℓu} α cα s1 (IsUnit-unit' {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  {a = a} h) b
+
+abbrev pub IsUnit-mul-div-mul_right {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : DivisionMonoid {ℓu}
+    α) →
+    let s1 : DivInvMonoid {ℓu} α = i1.to_div_inv_monoid in
+    let s2 : Monoid {ℓu} α = s1.to_monoid in
+    let s3 : α → α → α = s1.to_div.div in
+    let s4 : α → α → α = s2.to_mul.mul in
+    (c : α) → (h : IsUnit {ℓu} {M = α} ⦃i1 = s2⦄ c) → (a : α) →
+    let s5 : α = s4 a c in
+    (b : α) →
+    let s6 : α = s4 b c in
+    ◌≡◌ {ℓu} {A = α} (s3 s5 s6) (s3 a b)
+IsUnit-mul-div-mul_right = λ α. λ cα. λ i1.
+  let s1 : DivInvMonoid {ℓu} α = i1.to_div_inv_monoid in
+  let s2 : Monoid {ℓu} α = s1.to_monoid in
+  let s3 : α → α → α = s1.to_div.div in
+  let s4 : α → α → α = s2.to_mul.mul in
+  λ c. λ h. λ a.
+  let s5 : α = s4 a c in
+  λ b.
+  let s6 : α = s4 b c in
+  let s7 : α → α = s1.to_inv.inv in
+  let s8 : α = s7 b in
+  let s9 : α = s4 a s8 in
+  let s10 : α = s4 s5 (s7 s6) in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = α} ((coe 1 0 (i2. ◌≡◌ {ℓu} {A = α} (div-eq-mul-inv {ℓu} α cα s1
+  s5 s6 i2) s9) (coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} s10 (s4 a (IsUnit-mul-inv_cancel_left {ℓu} α cα i1 c
+  h s8 i2))) (coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} s10 (mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu} {M = α}
+  ⦃self = s2⦄) a c (s4 (s7 c) s8) i2)) (λ i2. s4 s5 (mul-inv_rev {ℓu} α cα i1 b c i2))))) i) (div-eq-mul-inv {ℓu}
+  α cα s1 a b i)) (λ _. s9)
+
+abbrev pub Units-eq-one {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1} M) →
+    let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+    let s2 : s1 = (Units-inst_one {ℓu_1} {α = M} ⦃cα = cM⦄ ⦃i1 = i1⦄).one in
+    (i2 : Subsingleton {ℓu_1} s1) → (u : s1) → ◌≡◌ {ℓu_1} {A = s1} u s2
+Units-eq-one = λ M. λ cM. λ i1.
+  let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+  let s2 : s1 = (Units-inst_one {ℓu_1} {α = M} ⦃cα = cM⦄ ⦃i1 = i1⦄).one in
+  λ i2. λ u. Subsingleton-elim {ℓu_1} s1 (Units-coded {ℓu_1} {α = M} ⦃cα = cM⦄ ⦃i1 = i1⦄) i2 u s2
+
+abbrev pub IsUnit-eq-one {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1} M) →
+    let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+    let s2 : M = i1.to_one.one in
+    (a : M) →
+    let s3 = ◌≡◌ {ℓu_1} {A = M} a s2 in
+    (i2 : Subsingleton {ℓu_1} s1) → (a' : IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ a) → s3
+IsUnit-eq-one = λ M. λ cM. λ i1.
+  let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+  let s2 : M = i1.to_one.one in
+  λ a.
+  let s3 = ◌≡◌ {ℓu_1} {A = M} a s2 in
+  λ i2. λ a'. ex_recᵖ {ℓu_1, ℓu_1} s1 (λ u. Eqᵖ {ℓu_1} M u.val a) s3 (path-prop {ℓu_1} M cM a s2)
+  a'.out (λ u h. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = M} (≡ᵖ_elim {ℓu_1} M cM u.val a h i) s2) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = M} (Units-eq-one {ℓu_1} M cM i1 i2 u i).val s2) (λ _. s2)))
+
+abbrev pub IsUnit_iff_eq-one {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1}
+    M) →
+    let s1 = IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+    (a : M) → (i2 : Subsingleton {ℓu_1} (Units {ℓu_1} M ⦃i1 = i1⦄)) → ◌↔◌ {0, ℓu_1} (s1 a) (◌≡◌ {ℓu_1}
+    {A = M} a i1.to_one.one)
+IsUnit_iff_eq-one = λ M. λ cM. λ i1.
+  let s1 = IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+  λ a. λ i2. (IsUnit-eq-one {ℓu_1} M cM i1 a i2, λ a1. coe 1 0 (i. s1 (a1 i)) (IsUnit-one {ℓu_1} M cM i1))
+
+abbrev pub IsUnit-inst_decidable_of_exists_units_eq_val {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄
+    (x : M) ⦃h : Decidable (Existsᵖ {ℓu_1} (Units {ℓu_1} M ⦃i1 = i1⦄) (λ u. Eqᵖ {ℓu_1} M u.val
+    x))⦄ → Decidable (IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ x)
+IsUnit-inst_decidable_of_exists_units_eq_val {M} ⦃i1⦄ x ⦃h⦄ = h
+
+abbrev pub IsUnit_iff_eq-one-simp_2 {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1}
+    M) →
+    let s1 : M = i1.to_one.one in
+    (a : M) →
+    let s2 : Ω = IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ a in
+    let s3 : Ω = Eqᵖ {ℓu_1} M a s1 in
+    (i2 : Subsingleton {ℓu_1} (Units {ℓu_1} M ⦃i1 = i1⦄)) → ◌≡◌ {0} {A = Ω} s2 s3
+IsUnit_iff_eq-one-simp_2 = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_one.one in
+  λ a.
+  let s2 : Ω = IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ a in
+  let s3 : Ω = Eqᵖ {ℓu_1} M a s1 in
+  λ i2.
+  let s4 : ◌↔◌ {0, ℓu_1} (IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ a) (◌≡◌ {ℓu_1} {A = M} a s1) = IsUnit_iff_eq-one {ℓu_1}
+  M cM i1 a i2 in
+  propext {a = s2} {b = s3} (λ a1. ≡ᵖ_intro {ℓu_1} M a s1 (s4.0 (record { out = a1 })), λ x. (s4.1 (≡ᵖ_elim {ℓu_1}
+  M cM a s1 x)).out)
+
+abbrev pub Units-val_one {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Monoid {ℓu} α) → ◌≡◌ {ℓu}
+    {A = α} (One-to_of_nat1 {ℓu} {α = Units {ℓu} α ⦃i1 = i1⦄} ⦃i1 = Units-inst_one {ℓu} {α = α}
+    ⦃cα = cα⦄ ⦃i1 = i1⦄⦄).of_nat.val (One-to_of_nat1 {ℓu} {α = α} ⦃i1 = (MulOneClass-to_mul_one {ℓu}
+    {M = α} ⦃self = Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄⦄).to_one⦄).of_nat
+Units-val_one α cα i1 = λ _. i1.to_one.one
+
+abbrev pub AddUnits-inst_zero {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddMonoid {ℓu} α⦄ →
+    Zero {ℓu} (AddUnits {ℓu} α ⦃i1 = i1⦄)
+AddUnits-inst_zero {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : α = i1.to_zero.zero in
+  let s2 : α = i1.to_add.add s1 s1 in
+  let s3 : El (Eqᵖ {ℓu} α s2 s1) = ≡ᵖ_intro {ℓu} α s2 s1 (AddUnits-inst_zero-proof_1 {ℓu} α cα i1) in
+  record { zero = record { val = s1; neg = s1; val_neg = s3; neg_val = s3 } }
+
+abbrev pub Units-val_mul {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Monoid {ℓu} α) (a b : Units {ℓu}
+    α ⦃i1 = i1⦄) → ◌≡◌ {ℓu} {A = α} ((inst_h_mul {ℓu} {α = Units {ℓu} α ⦃i1 = i1⦄} ⦃i1 = Units-inst_mul {ℓu}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄).h_mul a b).val ((inst_h_mul {ℓu} {α = α} ⦃i1 = (MulOneClass-to_mul_one {ℓu}
+    {M = α} ⦃self = Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄⦄).to_mul⦄).h_mul a.val b.val)
+Units-val_mul α cα i1 a b = λ _. i1.to_mul.mul a.val b.val
+
+abbrev pub IsUnit-one-simp_2 {ℓu_1} : (M : Type ℓu_1) (cM : Coded {ℓu_1} M) (i1 : Monoid {ℓu_1} M) → ◌≡◌ {0}
+    {A = Ω} (IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ i1.to_one.one) Trueᵖ
+IsUnit-one-simp_2 M cM i1 = eq_true {p = IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ i1.to_one.one} (IsUnit-one {ℓu_1}
+  M cM i1).out
+
+abbrev pub AddUnits-neg-add {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : AddMonoid {ℓu} α) (a : AddUnits {ℓu}
+    α ⦃i1 = i1⦄) → ◌≡◌ {ℓu} {A = α} (i1.to_add.add a.neg a.val) i1.to_zero.zero
+AddUnits-neg-add α cα i1 a = ≡ᵖ_elim {ℓu} α cα (i1.to_add.add a.neg a.val) i1.to_zero.zero a.neg_val
+
+abbrev pub Units-IsUnit {ℓu_1} : (M : Type ℓu_1) → (i1 : Monoid {ℓu_1} M) →
+    let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+    (u : s1) → IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ u.val
+Units-IsUnit = λ M. λ i1.
+  let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+  λ u. record { out = ∃ᵖ_of {ℓu_1} s1 (λ u1. Eqᵖ {ℓu_1} M u1.val u.val) u (≡ᵖ_intro {ℓu_1} M u.val
+  u.val (λ _. u.val)) }
+
+abbrev pub Units-copy {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ (u : Units {ℓu}
+    α ⦃i1 = i1⦄) (val : α) (hv : El (Eqᵖ {ℓu} α val u.val)) (inv : α) (hi : El (Eqᵖ {ℓu} α inv
+    u.inv)) → Units {ℓu} α ⦃i1 = i1⦄
+Units-copy {α} ⦃cα⦄ ⦃i1⦄ u val hv inv hi =
+  let s1 : α → α → α = i1.to_mul.mul in
+  let s2 : α = i1.to_one.one in
+  record { val = val; inv = inv; val_inv = coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 (≡ᵖ_elim {ℓu} α cα val u.val
+  hv i) inv) s2)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 u.val (≡ᵖ_elim {ℓu} α cα inv u.inv hi i)) s2)) u.val_inv);
+  inv_val = coe 1 0 (i. El (Eqᵖ {ℓu} α (s1 inv (≡ᵖ_elim {ℓu} α cα val u.val hv i)) s2)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} α (s1 (≡ᵖ_elim {ℓu} α cα inv u.inv hi i) u.val) s2)) u.inv_val) }
+
+abbrev pub IsUnit-unit {ℓu_1} : {M : Type ℓu_1} ⦃cM : Coded {ℓu_1} M⦄ ⦃i1 : Monoid {ℓu_1} M⦄ {a : M}
+    (h : IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ a) → Units {ℓu_1} M ⦃i1 = i1⦄
+IsUnit-unit {M} ⦃cM⦄ ⦃i1⦄ {a} h =
+  let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+  let s2 = Units-coded {ℓu_1} {α = M} ⦃cα = cM⦄ ⦃i1 = i1⦄ in
+  let s3 : s1 = choose {ℓu_1} {α = s1} ⦃cα = s2⦄ {p = λ u. Eqᵖ {ℓu_1} M u.val a} h.out in
+  let s4 : M = (choose {ℓu_1} {α = s1} ⦃cα = s2⦄ {p = λ u. Eqᵖ {ℓu_1} M u.val a} h.out).val in
+  let s5 : M = (choose {ℓu_1} {α = s1} ⦃cα = s2⦄ {p = λ u. Eqᵖ {ℓu_1} M u.val a} h.out).inv in
+  Units-copy {ℓu_1} {α = M} ⦃cα = cM⦄ ⦃i1 = i1⦄ s3 a (≡ᵖ_intro {ℓu_1} M a s4 (Eq-symm {ℓu_1}
+  {α = M} {a = s4} {b = a} (≡ᵖ_elim {ℓu_1} M cM s4 a (choose_spec {ℓu_1} s1 s2 (λ u. Eqᵖ {ℓu_1} M
+  u.val a) (∃ᵖ_elim {ℓu_1, 0} s1 (λ u. Eqᵖ {ℓu_1} M u.val a) (λ u. El (Eqᵖ {ℓu_1} M u.val a)) (λ _ x. x)
+  h.out))))) s3.inv (≡ᵖ_intro {ℓu_1} M s5 s5 (λ _. s5))
+
+abbrev pub Units-inst_comm_group_units {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : CommMonoid {ℓu_1}
+    α⦄ → CommGroup {ℓu_1} (Units {ℓu_1} α ⦃i1 = i1.to_monoid⦄)
+Units-inst_comm_group_units {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+  let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+  let s3 : s2 → s2 → s2 = (Units-inst_mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).mul in
+  record { to_group = Units-inst_group {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄; mul_comm = λ x x1.
+  let s4 : s2 = s3 x x1 in
+  let s5 : s2 = s3 x1 x in
+  ≡ᵖ_intro {ℓu_1} s2 s4 s5 (Units-ext {ℓu_1} α cα s1 s4 s5 (mul_comm {ℓu_1} α cα (CommSemigroup-to_comm_magma {ℓu_1}
+  {G = α} ⦃self = CommMonoid-to_comm_semigroup {ℓu_1} {M = α} ⦃self = i1⦄⦄) x.val x1.val)) }
+
+abbrev pub AddUnits-neg-add_cancel_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : AddMonoid {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_add.add in
+    (a : AddUnits {ℓu} α ⦃i1 = i1⦄) → (b : α) → ◌≡◌ {ℓu} {A = α} (s1 a.neg (s1 a.val b)) b
+AddUnits-neg-add_cancel_left = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_add.add in
+  λ a. λ b. coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (add_assoc {ℓu} α cα (AddMonoid-to_add_semigroup {ℓu}
+  {M = α} ⦃self = i1⦄) a.neg a.val b i) b) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (s1 (AddUnits-neg-add {ℓu}
+  α cα i1 a i) b) b) (zero-add {ℓu} α cα (AddMonoid-to_add_zero_class {ℓu} {M = α} ⦃self = i1⦄) b))
+
+abbrev pub IsUnit-unit_of_val_units {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1}
+    M) →
+    let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+    (a : s1) → (h : IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ a.val) →
+    let s2 : s1 = IsUnit-unit {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ {a = a.val} h in
+    ◌≡◌ {ℓu_1} {A = s1} s2 a
+IsUnit-unit_of_val_units = λ M. λ cM. λ i1.
+  let s1 = Units {ℓu_1} M ⦃i1 = i1⦄ in
+  λ a. λ h.
+  let s2 : s1 = IsUnit-unit {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ {a = a.val} h in
+  Units-ext {ℓu_1} M cM i1 s2 a (λ _. s2.val)
+
+abbrev pub AddUnits-inst_inhabited {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddMonoid {ℓu}
+    α⦄ → Inhabited {ℓu} (AddUnits {ℓu} α ⦃i1 = i1⦄)
+AddUnits-inst_inhabited {α} ⦃cα⦄ ⦃i1⦄ = record { default = (AddUnits-inst_zero {ℓu} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄).zero }

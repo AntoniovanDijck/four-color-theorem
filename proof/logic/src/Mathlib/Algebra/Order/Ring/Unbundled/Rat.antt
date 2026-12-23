@@ -1,0 +1,284 @@
+from ml.Base.Classes use LE-mk, LT-mk
+from ml.Base.Codes use Ω-coded
+from ml.Base.Data use Bool, Bool-coded, false, true
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Lemmas use eq_self
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Bool use Bool-and_eq_false_imp-simp_1, Bool-decide_and, Bool-decide_or, Bool-ite-eq_false_distrib, Bool-ite_false_left, Bool-ite_true_left, Bool-not_and, Bool-not_or, Bool-or_eq_false_iff-simp_1
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-dec_le, Int-dec_lt, Int-inst_decidable_eq, Int-inst_le_int, Int-inst_lt_int, Int-mul, inst_nat_cast_int
+from ml.Init.Data.Int.Order use Int-le_iff_lt_or_eq
+from ml.Init.Data.Ord.Basic use Ordering', compare_of_less_and_eq
+from ml.Init.Data.Rat.Basic use Rat, Rat-add, Rat-blt, Rat-coded, Rat-inst_add, Rat-inst_decidable_le, Rat-inst_decidable_lt, Rat-inst_le, Rat-inst_lt, Rat-inst_max, Rat-inst_min, Rat-inst_of_nat, inst_decidable_eq_rat
+from ml.Init.Data.Rat.Lemmas use Rat-add-le-add_left, Rat-le_antisymm, Rat-le_refl, Rat-le_total, Rat-le_trans, Rat-num-eq-zero-simp_1
+from ml.Init.Grind.Ordered.Rat use inst_lawful_order_lt_rat
+from ml.Init.Prelude use Bool-and, Bool-not, Bool-or, Decidable, DecidableRel, infer_instance, inst_decidable_and, inst_decidable_eq_bool, inst_decidable_or, ite
+from ml.Init.SimpLemmas use Bool-and_eq_true, Bool-not_eq-eq-eq_not-simp_1, Bool-not_true, Bool-or_eq_true, Decidable-decide-congr_simp, decide-eq_false_iff_not-simp_1, decide-eq_true_eq, iff_self, ite-eq_left_of_eq_true, ite_congr, true_and
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Abs use abs
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono, CovariantClass-enc, CovariantClass-mk
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty-forall_iff-simp_1, inst_is_empty_false
+from ml.Mathlib.Data.Int.Order.Basic use Int-inst_linear_order, Int-inst_preorder
+from ml.Mathlib.Data.Rat.Defs use Rat-add_group
+from ml.Mathlib.Order.Basic use lt_iff_lt_of_le_iff_le, lt_self_iff_false-simp_1
+from ml.Mathlib.Order.Defs.Lattice use DistribLattice, Lattice
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, not_lt-simp_1
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Order.Lattice.Root use inst_distrib_lattice_of_linear_order
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Rat-lt_iff_le_not_ge :
+    let s1 = ◌≤◌ {0} {α = Rat} ⦃i = Rat-inst_le⦄ in
+    (a : Rat) → (b : Rat) → ◌↔◌ {0, 0} (◌<◌ {0} {α = Rat} ⦃i = Rat-inst_lt⦄ a b) ((s1 a b) ×
+    (s1 b a → ⊥))
+Rat-lt_iff_le_not_ge =
+  let s1 = ◌≤◌ {0} {α = Rat} ⦃i = Rat-inst_le⦄ in
+  λ a. λ b.
+  let s2 : Ω = (Rat-inst_le).le a b in
+  let s3 : Ω = (Rat-inst_le).le b a in
+  let s4 : Ω = Notᵖ s3 in
+  let s5 : Ω = (Rat-inst_lt).lt a b in
+  let s6 : Ω = Andᵖ s2 s4 in
+  let s7 : El (Iffᵖ s5 s6) = (inst_lawful_order_lt_rat).lt_iff a b in
+  (λ x.
+  let s8 = ↔ᵖ_mp s5 s6 s7 x.out in
+  (record { out = ∧ᵖ_left s2 s4 s8 }, λ x1. ¬ᵖ_elim s3 (∧ᵖ_right s2 s4 s8) x1.out), λ x. record { out = ↔ᵖ_mpr
+  s5 s6 s7 (∧ᵖ_intro s2 s4 x.0.out (¬ᵖ_intro s3 (λ x1. x.1 (record { out = x1 })))) })
+
+abbrev pub Rat-linear_order : LinearOrder {0} Rat
+Rat-linear_order =
+  let s1 = ◌≤◌ {0} {α = Rat} ⦃i = Rat-inst_le⦄ in
+  let s2 : Rat → Rat → Ω = (Rat-inst_le).le in
+  let s3 = DecidableRel {0, 0} {α = Rat} {β = Rat} in
+  let s4 = infer_instance {0} {α = s3 s2} ⦃i = Rat-inst_decidable_le⦄ in
+  record { to_partial_order = record { to_preorder = record { to_le = Rat-inst_le; to_lt = Rat-inst_lt; le_refl = let a : (a1 : Rat) →
+  s1 a1 a1 = λ a1. Rat-le_refl a1 in a; le_trans = let a : (a1 : Rat) → (b : Rat) → (c : Rat) → s1 a1 b →
+  s1 b c → s1 a1 c = λ a1 b c. Rat-le_trans a1 b c in a; lt_iff_le_not_ge = λ a b.
+  let s5 : Ω = s2 a b in
+  let s6 : Ω = s2 b a in
+  let s7 : Ω = Notᵖ s6 in
+  let s8 = Rat-lt_iff_le_not_ge a b in
+  ↔ᵖ_intro ((Rat-inst_lt).lt a b) (Andᵖ s5 s7) (λ x.
+  let s9 = s8.0 (record { out = x }) in
+  ∧ᵖ_intro s5 s7 s9.0.out (¬ᵖ_intro s6 (λ x1. s9.1 (record { out = x1 })))) (λ x. (s8.1 (record { out = ∧ᵖ_left
+  s5 s7 x }, λ x1. ¬ᵖ_elim s6 (∧ᵖ_right s5 s7 x) x1.out)).out) }; le_antisymm = λ a b a1 a2. ≡ᵖ_intro {0}
+  Rat a b ((let a3 : (a4 : Rat) → (b1 : Rat) → s1 a4 b1 → s1 b1 a4 → ◌≡◌ {0} {A = Rat} a4 b1 = λ a4 b1. Rat-le_antisymm
+  a4 b1 in a3) a b a1 a2) }; to_min = Rat-inst_min; to_max = Rat-inst_max; to_ord = record { compare = λ a b. compare_of_less_and_eq {0}
+  {α = Rat} a b ⦃i1 = Rat-inst_lt⦄ ⦃i2 = infer_instance {0} {α = s3 (Rat-inst_lt).lt} ⦃i = Rat-inst_decidable_lt⦄
+  a b⦄ ⦃i3 = inst_decidable_eq_rat⦄ }; le_total = λ c a. ∨ᵖ_intro {0, 0} (s2 c a) (s2 a c) (s1 c a) (s1
+  a c) (λ x. x.out) (λ x. x.out) ((let a1 : (a2 : Rat) → (b : Rat) → ◌∨₁◌ {0, 0} (s1 a2 b) (s1 b a2) = λ a2 b. Rat-le_total
+  a2 b in a1) c a); to_decidable_le = Rat-inst_decidable_le; to_decidable_eq = inst_decidable_eq_rat; to_decidable_lt = Rat-inst_decidable_lt;
+  min_def = λ a b.
+  let s5 : Rat = (Rat-inst_min).min a b in
+  ≡ᵖ_intro {0} Rat s5 (ite {0} {α = Rat} (s2 a b) ⦃h = s4 a b⦄ a b) (λ _. s5); max_def = λ a b.
+  let s5 : Rat = (Rat-inst_max).max a b in
+  ≡ᵖ_intro {0} Rat s5 (ite {0} {α = Rat} (s2 a b) ⦃h = s4 a b⦄ b a) (λ _. s5); compare_eq_compare_of_less_and_eq = λ a b.
+  let s5 : Decidable ((LT-mk {0} {α = Rat} (Rat-inst_lt).lt).lt a b) = infer_instance {0} {α = s3 (Rat-inst_lt).lt}
+  ⦃i = Rat-inst_decidable_lt⦄ a b in
+  let s6 : Ordering' = compare_of_less_and_eq {0} {α = Rat} a b ⦃i1 = record { lt = (Rat-inst_lt).lt }⦄ ⦃i2 = s5⦄
+  ⦃i3 = inst_decidable_eq_rat⦄ in
+  ≡ᵖ_intro {0} Ordering' s6 (compare_of_less_and_eq {0} {α = Rat} a b ⦃i1 = Rat-inst_lt⦄ ⦃i2 = s5⦄
+  ⦃i3 = inst_decidable_eq_rat⦄) (λ _. s6) }
+
+abbrev pub Rat-inst_distrib_lattice : DistribLattice {0} Rat
+Rat-inst_distrib_lattice = inst_distrib_lattice_of_linear_order {0} {α = Rat} ⦃cα = Rat-coded⦄ ⦃i1 = Rat-linear_order⦄
+
+abbrev pub Rat-inst_lattice : Lattice {0} Rat
+Rat-inst_lattice = (Rat-inst_distrib_lattice).to_lattice
+
+abbrev pub closed-61ee327c3980 : Rat → Rat
+closed-61ee327c3980 = abs {0} {α = Rat} ⦃i1 = Rat-inst_lattice⦄ ⦃i2 = Rat-add_group⦄
+
+abbrev pub Rat-num_nonpos-simp_1_1 : (a : ℤ) → (b : ℤ) →
+    let s1 : Ω = (Int-inst_le_int).le a b in
+    let s2 : Ω = (Int-inst_lt_int).lt a b in
+    let s3 : Ω = Eqᵖ {0} ℤ a b in
+    let s4 : Ω = Orᵖ s2 s3 in
+    ◌≡◌ {0} {A = Ω} s1 s4
+Rat-num_nonpos-simp_1_1 = λ a. λ b.
+  let s1 : Ω = (Int-inst_le_int).le a b in
+  let s2 : Ω = (Int-inst_lt_int).lt a b in
+  let s3 : Ω = Eqᵖ {0} ℤ a b in
+  let s4 : Ω = Orᵖ s2 s3 in
+  let s5 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b in
+  let s6 = ◌≡◌ {0} {A = ℤ} a b in
+  propext {a = s1} {b = s4} (λ x. ∨ᵖ_intro {0, 0} s2 s3 s5 s6 (λ x1. x1.out) (≡ᵖ_intro {0} ℤ a b) ((Int-le_iff_lt_or_eq
+  a b).0 (record { out = x })), λ x. ((Int-le_iff_lt_or_eq a b).1 (∨ᵖ_elim {0, 0} s2 s3 s5 s6 (λ x1. record {
+  out = x1 }) (≡ᵖ_elim {0} ℤ ℤ_coded a b) x)).out)
+
+abbrev pub Rat-num_nonpos :
+    let s1 = ℤ.of_nat 0 in
+    let s2 : Rat = (Rat-inst_of_nat {n = 0}).of_nat in
+    (a : Rat) → ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a.num s1) (◌≤◌ {0}
+    {α = Rat} ⦃i = Rat-inst_le⦄ a s2)
+Rat-num_nonpos =
+  let s1 = ℤ.of_nat 0 in
+  let s2 : Rat = (Rat-inst_of_nat {n = 0}).of_nat in
+  λ a.
+  let s3 = ℤ → ℤ → Ω in
+  let s4 : s3 = (Int-inst_le_int).le in
+  let s5 : s3 = (Int-inst_lt_int).lt in
+  let s6 = λ (a1 : Rat). Rat-num-eq-zero-simp_1 a1 in
+  let s7 = λ (a1 : ℤ) (b : ℤ). Rat-num_nonpos-simp_1_1 a1 b in
+  let s8 = λ (p : Ω) (x : Decidable p). decide-eq_false_iff_not-simp_1 p x in
+  let s9 = λ (a1 : ℤ) (b : ℤ). not_lt-simp_1 {0} ℤ Int-inst_linear_order a1 b in
+  let s10 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s11 = λ (a1 : Bool) (b : Bool). Bool-not_eq-eq-eq_not-simp_1 a1 b in
+  let s12 : Bool = Bool-not true in
+  let s13 : ℤ = s2.num in
+  let s14 : Ω = s5 s13 s1 in
+  let s15 : Ω = Eqᵖ {0} Rat s2 s2 in
+  let s16 : Decidable s15 = inst_decidable_eq_rat s2 s2 in
+  let s17 : Ω = s4 a.num s1 in
+  let s18 : Ω = (Rat-inst_le).le a s2 in
+  let s19 : Ω = s5 a.num s1 in
+  let s20 : Ω = Eqᵖ {0} Rat a s2 in
+  let s21 : Ω = Orᵖ s19 s20 in
+  let s22 : Ω = Eqᵖ {0} ℤ s1 a.num in
+  let s23 : Ω = Andᵖ s21 (Notᵖ s22) in
+  let s24 : ℤ = Int-mul a.num (s10 s2.den) in
+  let s25 : ℤ = Int-mul s13 (s10 a.den) in
+  let s26 : Ω = Allᵖ {0} (El (Orᵖ (Orᵖ s14 s15) (Andᵖ (Orᵖ (s5 s1 a.num) s22) (Notᵖ s20)))) (λ _. Orᵖ
+  (s5 s24 s25) (Eqᵖ {0} ℤ s24 s25)) in
+  let s27 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s17 (Orᵖ s19 (s6 a i1))) (s7 a.num s1))
+  i) ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} ((LE-mk {0} {α = Rat} (λ a1 b.
+  let s28 : Ω = s5 s1 a1.num in
+  let s29 : Decidable s28 = Int-dec_lt s1 a1.num in
+  let s30 : Bool = s29.decide in
+  let s31 : Ω = Eqᵖ {0} ℤ s1 a1.num in
+  let s32 : Decidable s31 = Int-inst_decidable_eq s1 a1.num in
+  let s33 : Bool = s32.decide in
+  let s34 : Bool = Bool-or s30 s33 in
+  let s35 : Ω = s5 a1.num s1 in
+  let s36 : Ω = Eqᵖ {0} Rat a1 s2 in
+  let s37 : Ω = Orᵖ s35 s36 in
+  let s38 : Ω = s4 a1.num s1 in
+  let s39 : ◌≡◌ {0} {A = Ω} s38 s37 = coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s38 (Orᵖ s35 (s6 a1 i2))) (s7
+  a1.num s1) in
+  let s40 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s30 false) s37 = coe 1 0 (i2. ◌≡◌ {0} {A = Ω} (s8 s28
+  s29 i2) s37) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} (s9 s1 a1.num i2) s37) s39) in
+  let s41 : Decidable s35 = Int-dec_lt a1.num s1 in
+  let s42 : Bool = s41.decide in
+  let s43 : Bool = Bool-not s42 in
+  let s44 : Decidable s36 = inst_decidable_eq_rat a1 s2 in
+  let s45 : Bool = s44.decide in
+  let s46 : Bool = Bool-not s45 in
+  let s47 : Bool = Bool-and s43 s46 in
+  let s48 : Ω = Orᵖ s28 s31 in
+  let s49 : Ω = s4 s1 a1.num in
+  let s50 : Decidable s49 = Int-dec_le s1 a1.num in
+  let s51 : Bool = s50.decide in
+  let s52 : Decidable s38 = Int-dec_le a1.num s1 in
+  let s53 : Bool = s52.decide in
+  let s54 : Decidable s48 = inst_decidable_or {p = s28} {q = s31} ⦃dp = s29⦄ ⦃dq = s32⦄ in
+  let s55 : ◌≡◌ {0} {A = Bool} s34 s34 = Bool-decide_or s28 s31 s54 s29 s32 in
+  let s56 : Bool = Bool-or s42 s45 in
+  let s57 : Decidable s37 = inst_decidable_or {p = s35} {q = s36} ⦃dp = s41⦄ ⦃dq = s44⦄ in
+  let s58 : ◌≡◌ {0} {A = Bool} s56 s56 = Bool-decide_or s35 s36 s57 s41 s44 in
+  let s59 : Ω = Eqᵖ {0} Bool (Rat-blt b a1) false in
+  let s60 : Ω = s5 b.num s1 in
+  let s61 : Decidable s60 = Int-dec_lt b.num s1 in
+  let s62 : Bool = s61.decide in
+  let s63 : Bool = Bool-and s62 s34 in
+  let s64 : Ω = Eqᵖ {0} Rat b s2 in
+  let s65 : Decidable s64 = inst_decidable_eq_rat b s2 in
+  let s66 : Ω = s5 s1 b.num in
+  let s67 : Decidable s66 = Int-dec_lt s1 b.num in
+  let s68 : Bool = s67.decide in
+  let s69 : Bool = Bool-not s68 in
+  let s70 : Bool = Bool-or s69 s47 in
+  let s71 : ℤ = Int-mul b.num (s10 a1.den) in
+  let s72 : ℤ = Int-mul a1.num (s10 b.den) in
+  let s73 : Ω = s5 s71 s72 in
+  let s74 : Decidable s73 = Int-dec_lt s71 s72 in
+  let s75 : Bool = s74.decide in
+  let s76 : Bool = Bool-and s70 s75 in
+  let s77 : Bool = ite {0} {α = Bool} s64 ⦃h = s65⦄ s30 s76 in
+  let s78 : Ω = Orᵖ s60 s64 in
+  let s79 : Bool = Bool-and s62 s51 in
+  let s80 : Ω = Eqᵖ {0} Bool s79 true in
+  let s81 : Decidable s80 = inst_decidable_eq_bool s79 true in
+  let s82 : Ω = Eqᵖ {0} ℤ b.num s1 in
+  let s83 : Decidable s82 = Int-inst_decidable_eq b.num s1 in
+  let s84 : Bool = Bool-and s68 s53 in
+  let s85 : Ω = Eqᵖ {0} Bool s84 true in
+  let s86 : Decidable s85 = inst_decidable_eq_bool s84 true in
+  let s87 : Bool = ite {0} {α = Bool} s85 ⦃h = s86⦄ false s75 in
+  let s88 : Bool = ite {0} {α = Bool} s82 ⦃h = s83⦄ s30 s87 in
+  let s89 : Bool = ite {0} {α = Bool} s80 ⦃h = s81⦄ true s88 in
+  let s90 : Ω = Andᵖ s60 s48 in
+  let s91 : Decidable s90 = inst_decidable_and {p = s60} {q = s48} ⦃dp = s61⦄ ⦃dq = s54⦄ in
+  let s92 : Bool = Bool-and s68 s56 in
+  let s93 : Bool = Bool-not s92 in
+  let s94 : Ω = Andᵖ s66 s37 in
+  let s95 : Decidable s94 = inst_decidable_and {p = s66} {q = s37} ⦃dp = s67⦄ ⦃dq = s57⦄ in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s59 (Andᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s63 false)
+  (Allᵖ {0} (El (decide-eq_true_eq s60 s61 i3)) (λ _. (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s34
+  false) (Andᵖ (s40 i4) (s8 s31 s32 i4))) (Bool-or_eq_false_iff-simp_1 s30 s33)) i3))) (Bool-and_eq_false_imp-simp_1
+  s62 s34)) i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s77 false) (ite {0} {α = Ω} s64 ⦃h = s65⦄
+  (s40 i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s76 false) (Allᵖ {0} (El ((coe 0 1 (i5. ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool s70 true) (Orᵖ ((coe 1 0 (i6. ◌≡◌ {0} {A = Ω} (s11 s68 true i6) s78) (coe 1 0 (i6. ◌≡◌ {0}
+  {A = Ω} ((coe 0 1 (i7. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s68 s12) (s8 s66 s67 i7)) (λ i7. Eqᵖ {0} Bool
+  s68 (Bool-not_true i7))) i6) s78) (coe 1 0 (i6. ◌≡◌ {0} {A = Ω} (s9 s1 b.num i6) s78) (coe 0 1 (i6. ◌≡◌ {0}
+  {A = Ω} (s4 b.num s1) (Orᵖ s60 (s6 b i6))) (s7 b.num s1))))) i5) ((coe 0 1 (i6. ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  Bool s47 true) (Andᵖ ((coe 1 0 (i7. ◌≡◌ {0} {A = Ω} (s11 s42 true i7) s48) (coe 1 0 (i7. ◌≡◌ {0}
+  {A = Ω} ((coe 0 1 (i8. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s42 s12) (s8 s35 s41 i8)) (λ i8. Eqᵖ {0} Bool
+  s42 (Bool-not_true i8))) i7) s48) (coe 0 1 (i7. ◌≡◌ {0} {A = Ω} (Notᵖ s35) (s7 s1 a1.num i7)) (s9 a1.num
+  s1)))) i6) ((coe 1 0 (i7. ◌≡◌ {0} {A = Ω} (s11 s45 true i7) (Notᵖ s36)) (coe 0 1 (i7. ◌≡◌ {0} {A = Ω}
+  (Eqᵖ {0} Bool s45 s12) (s8 s36 s44 i7)) (λ i7. Eqᵖ {0} Bool s45 (Bool-not_true i7)))) i6))) (Bool-and_eq_true
+  s43 s46)) i5))) (Bool-or_eq_true s69 s47)) i4)) (λ _. (coe 1 0 (i5. ◌≡◌ {0} {A = Ω} (s8 s73 s74 i5) (Orᵖ
+  (s5 s72 s71) (Eqᵖ {0} ℤ s72 s71))) (coe 0 1 (i5. ◌≡◌ {0} {A = Ω} (Notᵖ s73) (s7 s72 s71 i5)) (s9
+  s71 s72))) i4))) (Bool-and_eq_false_imp-simp_1 s70 s75)) i3))) (Bool-ite-eq_false_distrib s64 s65 s30 s76)) i2)))
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s59 (Bool-or_eq_false_iff-simp_1 s63 s77 i2)) (λ i2. Eqᵖ {0} Bool ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Bool} s89 (Bool-or ((coe 0 1 (i4. ◌≡◌ {0} {A = Bool} s63 (Bool-and s62 (s55 i4))) (Bool-decide_and
+  s60 s48 s91 s61 s54)) i3) s77)) (coe 0 1 (i3. ◌≡◌ {0} {A = Bool} s89 (Bool-ite_true_left s90 s91 s77 i3))
+  (ite_congr {0} Bool Bool-coded s80 s90 true s88 true s77 s81 s91 (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s80 (Andᵖ
+  (decide-eq_true_eq s60 s61 i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s34 true) (Orᵖ (decide-eq_true_eq
+  s28 s29 i4) (decide-eq_true_eq s31 s32 i4))) (Bool-or_eq_true s30 s33)) i3))) (coe 0 1 (i3. ◌≡◌ {0} {A = Ω}
+  s80 (Bool-and_eq_true s62 s34 i3)) (λ i3. Eqᵖ {0} Bool (Bool-and s62 ((coe 0 1 (i4. ◌≡◌ {0} {A = Bool}
+  s51 (s55 i4)) (Decidable-decide-congr_simp s49 s48 (s7 s1 a1.num) s50 s54)) i3)) true))) (λ _ _. true) (λ _. ite_congr {0}
+  Bool Bool-coded s82 s64 s30 s87 s30 s76 s83 s65 (s6 b) (λ _ _. s30) (λ _. coe 0 1 (i3. ◌≡◌ {0} {A = Bool}
+  s87 (Bool-and ((coe 0 1 (i4. ◌≡◌ {0} {A = Bool} s93 (Bool-or s69 (Bool-not_or s42 s45 i4))) (coe 0 1 (i4. ◌≡◌ {0}
+  {A = Bool} s93 (Bool-not_and s68 s56 i4)) (λ i4. Bool-not ((coe 0 1 (i5. ◌≡◌ {0} {A = Bool} s92 (Bool-and
+  s68 (s58 i5))) (Bool-decide_and s66 s37 s95 s67 s57)) i4)))) i3) s75)) (coe 0 1 (i3. ◌≡◌ {0} {A = Bool}
+  s87 (Bool-ite_false_left s94 s95 s75 i3)) (ite_congr {0} Bool Bool-coded s85 s94 false s75 false s75 s86 s95 (coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s85 (Andᵖ (decide-eq_true_eq s66 s67 i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s56
+  true) (Orᵖ (decide-eq_true_eq s35 s41 i4) (decide-eq_true_eq s36 s44 i4))) (Bool-or_eq_true s42 s45)) i3)))
+  (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s85 (Bool-and_eq_true s68 s56 i3)) (λ i3. Eqᵖ {0} Bool (Bool-and s68 ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = Bool} s53 (s58 i4)) (Decidable-decide-congr_simp s38 s37 s39 s52 s57)) i3)) true))) (λ _ _. false) (λ _ _. s75))))))))
+  i2) false))) i1)).le a s2) s21) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Andᵖ (Allᵖ {0} (El s14) (λ _. s23))
+  (ite {0} {α = Ω} s15 ⦃h = s16⦄ s21 s26)) (true_and s21 i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} (Allᵖ {0} (El (s5 s1 s1)) (λ _. s23)) (IsEmpty-forall_iff-simp_1 {0} (El Falseᵖ) inst_is_empty_false
+  (λ _. s23) i2)) (λ i2. Allᵖ {0} (El (lt_self_iff_false-simp_1 {0} ℤ Int-inst_preorder s1 i2)) (λ _. s23)))
+  i1) (ite-eq_left_of_eq_true {0} Ω Ω-coded s15 s16 s21 s26 (eq_self {0} {α = Rat} s2) i1)))) i))) (coe 1 0 (i. El
+  (iff_self s21 i)) ⊤ᵖ_intro) in
+  (λ x. record { out = ↔ᵖ_mp s17 s18 s27 x.out }, λ x. record { out = ↔ᵖ_mpr s17 s18 s27 x.out })
+
+abbrev pub Rat-num_pos :
+    let s1 : Rat = (Rat-inst_of_nat {n = 0}).of_nat in
+    (a : Rat) → ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (ℤ.of_nat 0) a.num) (◌<◌ {0}
+    {α = Rat} ⦃i = Rat-inst_lt⦄ s1 a)
+Rat-num_pos =
+  let s1 : Rat = (Rat-inst_of_nat {n = 0}).of_nat in
+  λ a. lt_iff_lt_of_le_iff_le {0, 0} ℤ Rat Int-inst_linear_order Rat-linear_order a.num (ℤ.of_nat 0) a s1 (Rat-num_nonpos
+  a)
+
+abbrev pub Rat-inst_partial_order : PartialOrder {0} Rat
+Rat-inst_partial_order = (Rat-linear_order).to_partial_order
+
+abbrev pub Rat-inst_preorder : Preorder {0} Rat
+Rat-inst_preorder = (Rat-inst_partial_order).to_preorder
+
+abbrev pub Rat-inst_add_left_mono : AddLeftMono {0} Rat ⦃i1 = Rat-inst_add⦄ ⦃i2 = Rat-inst_le⦄
+Rat-inst_add_left_mono =
+  let s1 : Rat → Rat → Ω = (Rat-inst_le).le in
+  record { out = CovariantClass-enc {0, 0} Rat Rat Rat-add s1 (CovariantClass-mk {0, 0} {M = Rat} {N = Rat} {μ = Rat-add}
+  {r = s1} (record { out = ∀ᵖ_intro {0} Rat (λ x. Allᵖ {0} Rat (λ x1. Allᵖ {0} Rat (λ x2. Allᵖ {0}
+  (El (s1 x1 x2)) (λ _. s1 (Rat-add x x1) (Rat-add x x2))))) (λ x. ∀ᵖ_intro {0} Rat (λ x1. Allᵖ {0} Rat
+  (λ x2. Allᵖ {0} (El (s1 x1 x2)) (λ _. s1 (Rat-add x x1) (Rat-add x x2)))) (λ x1. ∀ᵖ_intro {0} Rat (λ x2. Allᵖ {0}
+  (El (s1 x1 x2)) (λ _. s1 (Rat-add x x1) (Rat-add x x2))) (λ x2. ∀ᵖ_intro {0} (El (s1 x1 x2)) (λ _. s1 (Rat-add
+  x x1) (Rat-add x x2)) (λ a. ((Rat-add-le-add_left x1 x2 x).1 (record { out = a })).out)))) })) }

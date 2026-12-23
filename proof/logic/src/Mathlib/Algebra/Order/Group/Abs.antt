@@ -1,0 +1,256 @@
+from ml.Base.Cases use or_rec, path-prop
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Notation use Add, LE, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use and_comm
+from ml.Init.Prelude use inst_trans_eq-⁰ˢˢ
+from ml.Mathlib.Algebra.Group.Basic use sub-add-sub_cancel
+from ml.Mathlib.Algebra.Group.Defs use AddCommGroup, AddCommGroup-to_add_comm_monoid, AddGroup
+from ml.Mathlib.Algebra.Group.DivInvMonoid use SubNegMonoid
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddMonoid
+from ml.Mathlib.Algebra.Order.Group.OrderIso use neg-le
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Abs use abs, abs-add-le, abs-le', abs-neg, abs_of_nonneg, eq_or_eq-neg_of_abs-eq
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Basic use neg-le-sub_iff_le-add, sub-le_iff_le-add'
+from ml.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid, IsOrderedAddMonoid-to_add_left_mono, IsOrderedAddMonoid-to_add_right_mono
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono
+from ml.Mathlib.Order.Defs.Lattice use Lattice
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.Order.Lattice.Root use LinearOrder-to_lattice
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub abs-sub-le {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : AddCommGroup {ℓu_1} G) →
+    let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+    let s2 : AddGroup {ℓu_1} G = i1.to_add_group in
+    let s3 : SubNegMonoid {ℓu_1} G = s2.to_sub_neg_monoid in
+    let s4 : G → G → G = s3.to_sub.sub in
+    let s5 : G → G → G = s3.to_add_monoid.to_add.add in
+    (i2 : LinearOrder {ℓu_1} G) →
+    let s6 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+    let s7 : LE {ℓu_1} G = s6.to_le in
+    let s8 : Lattice {ℓu_1} G = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄ in
+    let s9 = abs {ℓu_1} {α = G} ⦃i1 = s8⦄ ⦃i2 = s2⦄ in
+    (i3 : IsOrderedAddMonoid {ℓu_1} G ⦃i1 = s1⦄ ⦃i2 = s6⦄) → (a : G) → (b : G) →
+    let s10 : G = s4 a b in
+    (c : G) →
+    let s11 : G = s9 (s4 a c) in
+    let s12 : G = s4 b c in
+    let s13 : G = s5 (s9 s10) (s9 s12) in
+    ◌≤◌ {ℓu_1} {α = G} ⦃i = s7⦄ s11 s13
+abs-sub-le = λ G. λ cG. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+  let s2 : AddGroup {ℓu_1} G = i1.to_add_group in
+  let s3 : SubNegMonoid {ℓu_1} G = s2.to_sub_neg_monoid in
+  let s4 : G → G → G = s3.to_sub.sub in
+  let s5 : G → G → G = s3.to_add_monoid.to_add.add in
+  λ i2.
+  let s6 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+  let s7 : LE {ℓu_1} G = s6.to_le in
+  let s8 : Lattice {ℓu_1} G = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄ in
+  let s9 = abs {ℓu_1} {α = G} ⦃i1 = s8⦄ ⦃i2 = s2⦄ in
+  λ i3. λ a. λ b.
+  let s10 : G = s4 a b in
+  λ c.
+  let s11 : G = s9 (s4 a c) in
+  let s12 : G = s4 b c in
+  let s13 : G = s5 (s9 s10) (s9 s12) in
+  record { out = (inst_trans_eq-⁰ˢˢ {ℓu_1, ℓu_1} {α = G} ⦃cα = cG⦄ {γ = G} s7.le).trans s11 (s9 (s5
+  s10 s12)) s13 (coe 1 0 (i. El (Eqᵖ {ℓu_1} G s11 (s9 (sub-add-sub_cancel {ℓu_1} G cG s2 a b c i)))) (≡ᵖ_intro {ℓu_1}
+  G s11 s11 (λ _. s11))) (abs-add-le {ℓu_1} G cG s8 i1 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1} G s1 s6
+  i3) s10 s12).out }
+
+abbrev pub abs-le {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : AddCommGroup {ℓu_1} G) →
+    let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+    let s2 : AddGroup {ℓu_1} G = i1.to_add_group in
+    let s3 : G → G = s2.to_sub_neg_monoid.to_neg.neg in
+    (i2 : LinearOrder {ℓu_1} G) →
+    let s4 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+    let s5 : LE {ℓu_1} G = s4.to_le in
+    let s6 = ◌≤◌ {ℓu_1} {α = G} ⦃i = s5⦄ in
+    let s7 : Lattice {ℓu_1} G = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄ in
+    (i3 : IsOrderedAddMonoid {ℓu_1} G ⦃i1 = s1⦄ ⦃i2 = s4⦄) → (a : G) →
+    let s8 : G = abs {ℓu_1} {α = G} ⦃i1 = s7⦄ ⦃i2 = s2⦄ a in
+    (b : G) →
+    let s9 = s6 s8 b in
+    let s10 : G = s3 b in
+    let s11 = s6 s10 a in
+    let s12 = s6 a b in
+    ◌↔◌ {0, 0} s9 (s11 × s12)
+abs-le = λ G. λ cG. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+  let s2 : AddGroup {ℓu_1} G = i1.to_add_group in
+  let s3 : G → G = s2.to_sub_neg_monoid.to_neg.neg in
+  λ i2.
+  let s4 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+  let s5 : LE {ℓu_1} G = s4.to_le in
+  let s6 = ◌≤◌ {ℓu_1} {α = G} ⦃i = s5⦄ in
+  let s7 : Lattice {ℓu_1} G = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄ in
+  λ i3. λ a.
+  let s8 : G = abs {ℓu_1} {α = G} ⦃i1 = s7⦄ ⦃i2 = s2⦄ a in
+  λ b.
+  let s9 = s6 s8 b in
+  let s10 : G = s3 b in
+  let s11 = s6 s10 a in
+  let s12 = s6 a b in
+  let s13 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s14 : G → G → Ω = s5.le in
+  let s15 : G = s3 a in
+  let s16 : Ω = s14 s10 a in
+  let s17 : Ω = s14 a b in
+  let s18 : Ω = s14 s8 b in
+  let s19 : Ω = Andᵖ s16 s17 in
+  let s20 : Ω = s14 s15 b in
+  let s21 : Ω = Andᵖ s17 s20 in
+  let s22 = s6 s15 b in
+  let s23 : ◌↔◌ {0, 0} s9 (s12 × s22) = abs-le' {ℓu_1} G s7 s2 a b in
+  let s24 = El s17 in
+  let s25 = El s20 in
+  let s26 : ◌↔◌ {0, 0} (s24 × s25) (s25 × s24) = and_comm s17 s20 in
+  let s27 : ◌↔◌ {0, 0} s22 s11 = neg-le {ℓu_1} G cG s2 s5 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1}
+  G s1 s4 i3) (IsOrderedAddMonoid-to_add_right_mono {ℓu_1} G s1 s4 i3) a b in
+  let s28 = coe 1 0 (i. El (Iffᵖ (s13 s18 s21 (λ x.
+  let s29 = s23.0 (record { out = x }) in
+  ∧ᵖ_intro s17 s20 s29.0.out s29.1.out, λ x. (s23.1 (record { out = ∧ᵖ_left s17 s20 x }, record { out = ∧ᵖ_right
+  s17 s20 x })).out) i) s19)) (coe 1 0 (i. El (Iffᵖ (s13 s21 (Andᵖ s20 s17) (λ x.
+  let s29 = s26.0 (∧ᵖ_left s17 s20 x, ∧ᵖ_right s17 s20 x) in
+  ∧ᵖ_intro s20 s17 s29.0 s29.1, λ x.
+  let s29 = s26.1 (∧ᵖ_left s20 s17 x, ∧ᵖ_right s20 s17 x) in
+  ∧ᵖ_intro s17 s20 s29.0 s29.1) i) s19)) (coe 1 0 (i. El (Iffᵖ (Andᵖ (s13 s20 s16 (λ x. (s27.0 (record {
+  out = x })).out, λ x. (s27.1 (record { out = x })).out) i) s17) s19)) (↔ᵖ_intro s19 s19 (Iff-rfl {a = s19}).0
+  (Iff-rfl {a = s19}).1))) in
+  (λ x.
+  let s29 = ↔ᵖ_mp s18 s19 s28 x.out in
+  (record { out = ∧ᵖ_left s16 s17 s29 }, record { out = ∧ᵖ_right s16 s17 s29 }), λ x. record { out = ↔ᵖ_mpr
+  s18 s19 s28 (∧ᵖ_intro s16 s17 x.0.out x.1.out) })
+
+abbrev pub abs-sub-le_iff {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : AddCommGroup {ℓu_1}
+    G) →
+    let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+    let s2 : SubNegMonoid {ℓu_1} G = i1.to_add_group.to_sub_neg_monoid in
+    let s3 : G → G → G = s2.to_sub.sub in
+    (i2 : LinearOrder {ℓu_1} G) →
+    let s4 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+    let s5 : LE {ℓu_1} G = s4.to_le in
+    let s6 = ◌≤◌ {ℓu_1} {α = G} ⦃i = s5⦄ in
+    (i3 : IsOrderedAddMonoid {ℓu_1} G ⦃i1 = s1⦄ ⦃i2 = s4⦄) → (a : G) → (b : G) →
+    let s7 : G = s3 a b in
+    let s8 : G = abs {ℓu_1} {α = G} ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄⦄
+    ⦃i2 = i1.to_add_group⦄ s7 in
+    let s9 : G = s3 b a in
+    (c : G) →
+    let s10 = s6 s8 c in
+    let s11 = s6 s7 c in
+    let s12 = s6 s9 c in
+    ◌↔◌ {0, 0} s10 (s11 × s12)
+abs-sub-le_iff = λ G. λ cG. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+  let s2 : SubNegMonoid {ℓu_1} G = i1.to_add_group.to_sub_neg_monoid in
+  let s3 : G → G → G = s2.to_sub.sub in
+  λ i2.
+  let s4 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+  let s5 : LE {ℓu_1} G = s4.to_le in
+  let s6 = ◌≤◌ {ℓu_1} {α = G} ⦃i = s5⦄ in
+  λ i3. λ a. λ b.
+  let s7 : G = s3 a b in
+  let s8 : G = abs {ℓu_1} {α = G} ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄⦄
+  ⦃i2 = i1.to_add_group⦄ s7 in
+  let s9 : G = s3 b a in
+  λ c.
+  let s10 = s6 s8 c in
+  let s11 = s6 s7 c in
+  let s12 = s6 s9 c in
+  let s13 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s14 : Add {ℓu_1} G = s2.to_add_monoid.to_add in
+  let s15 : G → G → G = s14.add in
+  let s16 : G → G → Ω = s5.le in
+  let s17 : AddLeftMono {ℓu_1} G ⦃i1 = s14⦄ ⦃i2 = s5⦄ = IsOrderedAddMonoid-to_add_left_mono {ℓu_1} G
+  s1 s4 i3 in
+  let s18 : Ω = s16 s7 c in
+  let s19 : Ω = s16 s9 c in
+  let s20 : Ω = s16 s8 c in
+  let s21 : Ω = Andᵖ s18 s19 in
+  let s22 : G = s2.to_neg.neg c in
+  let s23 : Ω = s16 s22 s7 in
+  let s24 = s6 s22 s7 in
+  let s25 : ◌↔◌ {0, 0} s10 (s24 × s11) = abs-le {ℓu_1} G cG i1 i2 i3 s7 c in
+  let s26 : G = s15 a c in
+  let s27 : Ω = s16 b s26 in
+  let s28 = s6 b s26 in
+  let s29 : ◌↔◌ {0, 0} s24 s28 = neg-le-sub_iff_le-add {ℓu_1} G cG i1 s5 s17 a c b in
+  let s30 : G = s15 b c in
+  let s31 : Ω = s16 a s30 in
+  let s32 : ◌↔◌ {0, 0} s11 (s6 a s30) = sub-le_iff_le-add' {ℓu_1} G cG i1 s5 s17 a b c in
+  let s33 : Ω = Andᵖ s31 s27 in
+  let s34 = El s27 in
+  let s35 = El s31 in
+  let s36 : ◌↔◌ {0, 0} (s34 × s35) (s35 × s34) = and_comm s27 s31 in
+  let s37 : ◌↔◌ {0, 0} s12 s28 = sub-le_iff_le-add' {ℓu_1} G cG i1 s5 s17 b a c in
+  let s38 = coe 1 0 (i. El (Iffᵖ (s13 s20 (Andᵖ s23 s18) (λ x.
+  let s39 = s25.0 (record { out = x }) in
+  ∧ᵖ_intro s23 s18 s39.0.out s39.1.out, λ x. (s25.1 (record { out = ∧ᵖ_left s23 s18 x }, record { out = ∧ᵖ_right
+  s23 s18 x })).out) i) s21)) (coe 1 0 (i. El (Iffᵖ (Andᵖ (s13 s23 s27 (λ x. (s29.0 (record { out = x })).out,
+  λ x. (s29.1 (record { out = x })).out) i) s18) s21)) (coe 1 0 (i.
+  let s39 = s13 s18 s31 (λ x. (s32.0 (record { out = x })).out, λ x. (s32.1 (record { out = x })).out) i in
+  El (Iffᵖ (Andᵖ s27 s39) (Andᵖ s39 s19))) (coe 1 0 (i. El (Iffᵖ (s13 (Andᵖ s27 s31) s33 (λ x.
+  let s39 = s36.0 (∧ᵖ_left s27 s31 x, ∧ᵖ_right s27 s31 x) in
+  ∧ᵖ_intro s31 s27 s39.0 s39.1, λ x.
+  let s39 = s36.1 (∧ᵖ_left s31 s27 x, ∧ᵖ_right s31 s27 x) in
+  ∧ᵖ_intro s27 s31 s39.0 s39.1) i) (Andᵖ s31 s19))) (coe 1 0 (i. El (Iffᵖ s33 (Andᵖ s31 (s13 s19 s27 (λ x. (s37.0
+  (record { out = x })).out, λ x. (s37.1 (record { out = x })).out) i)))) (↔ᵖ_intro s33 s33 (Iff-rfl {a = s33}).0
+  (Iff-rfl {a = s33}).1))))) in
+  (λ x.
+  let s39 = ↔ᵖ_mp s20 s21 s38 x.out in
+  (record { out = ∧ᵖ_left s18 s19 s39 }, record { out = ∧ᵖ_right s18 s19 s39 }), λ x. record { out = ↔ᵖ_mpr
+  s20 s21 s38 (∧ᵖ_intro s18 s19 x.0.out x.1.out) })
+
+abbrev pub abs-eq {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : AddCommGroup {ℓu_1} G) →
+    let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+    let s2 : AddGroup {ℓu_1} G = i1.to_add_group in
+    let s3 : SubNegMonoid {ℓu_1} G = s2.to_sub_neg_monoid in
+    let s4 : AddMonoid {ℓu_1} G = s3.to_add_monoid in
+    let s5 : G = s4.to_zero.zero in
+    (i2 : LinearOrder {ℓu_1} G) →
+    let s6 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+    let s7 : LE {ℓu_1} G = s6.to_le in
+    let s8 = ◌≤◌ {ℓu_1} {α = G} ⦃i = s7⦄ in
+    let s9 : Lattice {ℓu_1} G = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄ in
+    let s10 = abs {ℓu_1} {α = G} ⦃i1 = s9⦄ ⦃i2 = s2⦄ in
+    (i3 : IsOrderedAddMonoid {ℓu_1} G ⦃i1 = s1⦄ ⦃i2 = s6⦄) → (a : G) →
+    let s11 : G = s10 a in
+    (b : G) →
+    let s12 = ◌≡◌ {ℓu_1} {A = G} s11 b in
+    let s13 = ◌≡◌ {ℓu_1} {A = G} a b in
+    let s14 : G = s3.to_neg.neg b in
+    let s15 = ◌≡◌ {ℓu_1} {A = G} a s14 in
+    (hb : s8 s5 b) → ◌↔◌ {ℓu_1, ℓu_1} s12 (◌∨₁◌ {ℓu_1, ℓu_1} s13 s15)
+abs-eq = λ G. λ cG. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} G = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄ in
+  let s2 : AddGroup {ℓu_1} G = i1.to_add_group in
+  let s3 : SubNegMonoid {ℓu_1} G = s2.to_sub_neg_monoid in
+  let s4 : AddMonoid {ℓu_1} G = s3.to_add_monoid in
+  let s5 : G = s4.to_zero.zero in
+  λ i2.
+  let s6 : Preorder {ℓu_1} G = i2.to_partial_order.to_preorder in
+  let s7 : LE {ℓu_1} G = s6.to_le in
+  let s8 = ◌≤◌ {ℓu_1} {α = G} ⦃i = s7⦄ in
+  let s9 : Lattice {ℓu_1} G = LinearOrder-to_lattice {ℓu_1} {α = G} ⦃cα = cG⦄ ⦃i1 = i2⦄ in
+  let s10 = abs {ℓu_1} {α = G} ⦃i1 = s9⦄ ⦃i2 = s2⦄ in
+  λ i3. λ a.
+  let s11 : G = s10 a in
+  λ b.
+  let s12 = ◌≡◌ {ℓu_1} {A = G} s11 b in
+  let s13 = ◌≡◌ {ℓu_1} {A = G} a b in
+  let s14 : G = s3.to_neg.neg b in
+  let s15 = ◌≡◌ {ℓu_1} {A = G} a s14 in
+  λ hb.
+  let s16 : AddLeftMono {ℓu_1} G ⦃i1 = s4.to_add⦄ ⦃i2 = s7⦄ = IsOrderedAddMonoid-to_add_left_mono {ℓu_1}
+  G s1 s6 i3 in
+  (eq_or_eq-neg_of_abs-eq {ℓu_1} G cG s2 i2 a b, λ a1. or_rec {ℓu_1, ℓu_1, ℓu_1} s13 s15 s12 (path-prop {ℓu_1}
+  G cG s11 b) a1 (λ h. (coe 0 1 (i. s8 s5 (h i) → ◌≡◌ {ℓu_1} {A = G} s11 (h i)) (λ hb1. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = G} (abs_of_nonneg {ℓu_1} G cG s9 s2 a s16 hb1 i) a) (λ _. a))) hb) (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = G} (s10 (h i)) b) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = G} (s10
+  s14) (abs_of_nonneg {ℓu_1} G cG s9 s2 b s16 hb i4)) (abs-neg {ℓu_1} G cG s9 s2 b)) i) b) (λ _. b))))

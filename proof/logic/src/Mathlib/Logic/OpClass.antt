@@ -1,0 +1,43 @@
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Prop use El
+from ml.Init.Core use Associative, Commutative
+
+pub record RightCommutative {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} (op : β → α → β) : Type (ℓu ⊔ ℓv) where
+  pub right_comm : (b : β) → (a₁ : α) → (a₂ : α) → El (Eqᵖ {ℓv} β (op (op b a₁) a₂) (op (op
+      b a₂) a₁))
+
+abbrev pub RightCommutative-mk {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {op : β → α → β} (right_comm : (b : β) →
+    (a₁ : α) → (a₂ : α) → El (Eqᵖ {ℓv} β (op (op b a₁) a₂) (op (op b a₂) a₁))) → RightCommutative {ℓu, ℓv}
+    {α = α} {β = β} op
+RightCommutative-mk {α} {β} {op} right_comm = record { right_comm = right_comm }
+
+abbrev pub inst_right_commutative_of_commutative_of_associative {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu}
+    α) → (f : α → α → α) → (hc : Commutative {ℓu} {α = α} f) → (ha : Associative {ℓu} {α = α}
+    f) → RightCommutative {ℓu, ℓu} {α = α} {β = α} f
+inst_right_commutative_of_commutative_of_associative = λ α. λ cα. λ f. λ hc. λ ha. RightCommutative-mk {ℓu, ℓu}
+  {α = α} {β = α} {op = f} (λ a b c.
+  let s1 : α = f (f a c) b in
+  let s2 : α = f a (f c b) in
+  coe 1 0 (i. El (Eqᵖ {ℓu} α (≡ᵖ_elim {ℓu} α cα (f (f a b) c) (f a (f b c)) (ha.assoc a b c) i) s1))
+  (coe 1 0 (i. El (Eqᵖ {ℓu} α (f a (≡ᵖ_elim {ℓu} α cα (f b c) (f c b) (hc.comm b c) i)) s1)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} α s2 (≡ᵖ_elim {ℓu} α cα s1 s2 (ha.assoc a c b) i))) (≡ᵖ_intro {ℓu} α s2 s2 (λ _. s2)))))
+
+pub record LeftCommutative {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} (op : α → β → β) : Type (ℓu ⊔ ℓv) where
+  pub left_comm : (a₁ : α) → (a₂ : α) → (b : β) → El (Eqᵖ {ℓv} β (op a₁ (op a₂ b)) (op a₂
+      (op a₁ b)))
+
+abbrev pub LeftCommutative-mk {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {op : α → β → β} (left_comm : (a₁ : α) →
+    (a₂ : α) → (b : β) → El (Eqᵖ {ℓv} β (op a₁ (op a₂ b)) (op a₂ (op a₁ b)))) → LeftCommutative {ℓu, ℓv}
+    {α = α} {β = β} op
+LeftCommutative-mk {α} {β} {op} left_comm = record { left_comm = left_comm }
+
+abbrev pub inst_left_commutative_of_commutative_of_associative {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu}
+    α) → (f : α → α → α) → (hc : Commutative {ℓu} {α = α} f) → (ha : Associative {ℓu} {α = α}
+    f) → LeftCommutative {ℓu, ℓu} {α = α} {β = α} f
+inst_left_commutative_of_commutative_of_associative = λ α. λ cα. λ f. λ hc. λ ha. LeftCommutative-mk {ℓu, ℓu}
+  {α = α} {β = α} {op = f} (λ a b c.
+  let s1 : α = f b (f a c) in
+  coe 0 1 (i. El (Eqᵖ {ℓu} α (≡ᵖ_elim {ℓu} α cα (f (f a b) c) (f a (f b c)) (ha.assoc a b c) i) s1))
+  (coe 1 0 (i. El (Eqᵖ {ℓu} α (f (≡ᵖ_elim {ℓu} α cα (f a b) (f b a) (hc.comm a b) i) c) s1)) (≡ᵖ_intro {ℓu}
+  α (f (f b a) c) s1 (≡ᵖ_elim {ℓu} α cα (f (f b a) c) s1 (ha.assoc b a c)))))

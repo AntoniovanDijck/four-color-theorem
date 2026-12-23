@@ -1,0 +1,250 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, Orᵖ, Trueᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Dvd, Membership, ◌∣◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Associative, Commutative
+from ml.Init.PropLemmas use forall_and, forall_eq-simp_1, or_imp
+from ml.Init.SimpLemmas use iff_self, implies_congr_ctx, implies_true
+from ml.Mathlib.Algebra.Divisibility.Basic use dvd_rfl, semigroup_dvd
+from ml.Mathlib.Algebra.Divisibility.Units use IsUnit-dvd-simp_1
+from ml.Mathlib.Algebra.GCDMonoid.Basic use GCDMonoid, NormalizedGCDMonoid, inst_associative_lcm, inst_commutative_lcm, lcm-dvd_iff, lcm-one_right, lcm_same, normalize, normalize-one
+from ml.Mathlib.Algebra.Group.Monoid use Monoid
+from ml.Mathlib.Algebra.Group.Units.Defs use IsUnit-one-simp_2
+from ml.Mathlib.Algebra.GroupWithZero.Defs use CommMonoidWithZero, CommMonoidWithZero-to_monoid_with_zero, MonoidWithZero-to_semigroup_with_zero
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty-forall_iff-simp_1, inst_is_empty_false
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-add
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-inst_membership
+from ml.Mathlib.Data.Multiset.Fold use Multiset-fold, Multiset-fold-add, Multiset-fold-congr_simp, Multiset-fold-cons_left, Multiset-fold-singleton, Multiset-fold-zero
+from ml.Mathlib.Data.Multiset.ZeroCons use Multiset-cons, Multiset-induction_on, Multiset-inst_singleton, Multiset-mem-cons-simp_1, Multiset-not_mem_zero-simp_1, Multiset-zero
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-lcm-dvd-simp_1_1 : (a : Ω) → (b : Ω) →
+    let s1 = El (Orᵖ a b) in
+    (c : Ω) →
+    let s2 : Ω = Allᵖ {0} s1 (λ _. c) in
+    let s3 : Ω = Allᵖ {0} (El a) (λ _. c) in
+    let s4 : Ω = Allᵖ {0} (El b) (λ _. c) in
+    let s5 : Ω = Andᵖ s3 s4 in
+    ◌≡◌ {0} {A = Ω} s2 s5
+Multiset-lcm-dvd-simp_1_1 = λ a. λ b.
+  let s1 = El (Orᵖ a b) in
+  λ c.
+  let s2 : Ω = Allᵖ {0} s1 (λ _. c) in
+  let s3 : Ω = Allᵖ {0} (El a) (λ _. c) in
+  let s4 : Ω = Allᵖ {0} (El b) (λ _. c) in
+  let s5 : Ω = Andᵖ s3 s4 in
+  let s6 : ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} (El a) (El b) → El c) ((El a → El c) × (El b → El c)) = or_imp
+  a b c in
+  propext {a = s2} {b = s5} (λ x.
+  let s7 = s6.0 (λ a1. ∀ᵖ_elim {0} s1 (λ _. c) x (∨ᵖ_intro {0, 0} a b (El a) (El b) (λ x1. x1) (λ x1. x1)
+  a1)) in
+  ∧ᵖ_intro s3 s4 (∀ᵖ_intro {0} (El a) (λ _. c) s7.0) (∀ᵖ_intro {0} (El b) (λ _. c) s7.1), λ x. ∀ᵖ_intro {0}
+  s1 (λ _. c) (λ a1. s6.1 (∀ᵖ_elim {0} (El a) (λ _. c) (∧ᵖ_left s3 s4 x), ∀ᵖ_elim {0} (El b) (λ _. c)
+  (∧ᵖ_right s3 s4 x)) (∨ᵖ_elim {0, 0} a b (El a) (El b) (λ x1. x1) (λ x1. x1) a1)))
+
+abbrev pub Multiset-lcm {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : CommMonoidWithZero {ℓu_1}
+    α⦄ ⦃i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄⦄ (s : Multiset {ℓu_1} α) →
+    α
+Multiset-lcm {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ s = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ i2.to_gcd_monoid.lcm
+  ⦃hc = inst_commutative_lcm {ℓu_1} α cα i1 i2⦄ ⦃ha = inst_associative_lcm {ℓu_1} α cα i1 i2⦄ i1.to_comm_monoid.to_monoid.to_one.one
+  s
+
+abbrev pub Multiset-lcm-cons {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s2 = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (a : α) → (s : Multiset {ℓu_1} α) → ◌≡◌ {ℓu_1} {A = α} (s2 (Multiset-cons {ℓu_1} {α = α}
+    ⦃cα = cα⦄ a s)) (i2.to_gcd_monoid.lcm a (s2 s))
+Multiset-lcm-cons = λ α. λ cα. λ i1. λ i2.
+  let s2 = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ a. λ s. Multiset-fold-cons_left {ℓu_1} α cα i2.to_gcd_monoid.lcm (inst_commutative_lcm {ℓu_1} α cα
+  i1 i2) (inst_associative_lcm {ℓu_1} α cα i1 i2) i1.to_comm_monoid.to_monoid.to_one.one a s
+
+abbrev pub Multiset-lcm-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : α = i1.to_comm_monoid.to_monoid.to_one.one in
+    (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → ◌≡◌ {ℓu_1} {A = α} (Multiset-lcm {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ (Multiset-zero {ℓu_1} {α = α})) s1
+Multiset-lcm-zero = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_comm_monoid.to_monoid.to_one.one in
+  λ i2. Multiset-fold-zero {ℓu_1} α cα i2.to_gcd_monoid.lcm (inst_commutative_lcm {ℓu_1} α cα i1 i2) (inst_associative_lcm {ℓu_1}
+  α cα i1 i2) s1
+
+abbrev pub Multiset-lcm-dvd-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+    let s2 : α → α → Ω = s1.dvd in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) → (c : α) →
+    let s3 : Ω = s2 (i2.lcm a b) c in
+    let s4 : Ω = s2 a c in
+    let s5 : Ω = s2 b c in
+    let s6 : Ω = Andᵖ s4 s5 in
+    ◌≡◌ {0} {A = Ω} s3 s6
+Multiset-lcm-dvd-simp_1_3 = λ α. λ cα. λ i1.
+  let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+  let s2 : α → α → Ω = s1.dvd in
+  λ i2. λ a. λ b. λ c.
+  let s3 : Ω = s2 (i2.lcm a b) c in
+  let s4 : Ω = s2 a c in
+  let s5 : Ω = s2 b c in
+  let s6 : Ω = Andᵖ s4 s5 in
+  let s7 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+  let s8 : ◌↔◌ {0, 0} (s7 (i2.lcm a b) c) ((s7 a c) × s7 b c) = lcm-dvd_iff {ℓu_1} α cα i1 i2 a b c in
+  propext {a = s3} {b = s6} (λ x.
+  let s9 = s8.0 (record { out = x }) in
+  ∧ᵖ_intro s4 s5 s9.0.out s9.1.out, λ x. (s8.1 (record { out = ∧ᵖ_left s4 s5 x }, record { out = ∧ᵖ_right
+  s4 s5 x })).out)
+
+abbrev pub Multiset-lcm-singleton {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (a : α) →
+    let s1 : Multiset {ℓu_1} α = (Multiset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+    ◌≡◌ {ℓu_1} {A = α} (Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ s1)
+    (normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α}
+    ⦃self = i1⦄⦄ ⦃i2 = i2.to_normalization_monoid⦄ a)
+Multiset-lcm-singleton = λ α. λ cα. λ i1. λ i2. λ a.
+  let s1 : Multiset {ℓu_1} α = (Multiset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+  let s2 : α = i1.to_comm_monoid.to_monoid.to_one.one in
+  let s3 : α → α → α = i2.to_gcd_monoid.lcm in
+  let s4 : Commutative {ℓu_1} {α = α} s3 = inst_commutative_lcm {ℓu_1} α cα i1 i2 in
+  let s5 : Associative {ℓu_1} {α = α} s3 = inst_associative_lcm {ℓu_1} α cα i1 i2 in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ s3 ⦃hc = s4⦄ ⦃ha = s5⦄
+  s2 s1) (lcm-one_right {ℓu_1} α cα i1 i2 a i)) (Multiset-fold-singleton {ℓu_1} α cα s3 s4 s5 s2 a)
+
+abbrev pub Multiset-lcm-dvd-simp_1_2 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) → (q : α → Ω) →
+    let s1 : Ω = Allᵖ {ℓu_1} α (λ x. Andᵖ (p x) (q x)) in
+    ◌≡◌ {0} {A = Ω} s1 (Andᵖ (Allᵖ {ℓu_1} α (λ x. p x)) (Allᵖ {ℓu_1} α (λ x. q x)))
+Multiset-lcm-dvd-simp_1_2 = λ α. λ p. λ q.
+  let s1 : Ω = Allᵖ {ℓu_1} α (λ x. Andᵖ (p x) (q x)) in
+  let s2 : Ω = Allᵖ {ℓu_1} α p in
+  let s3 : Ω = Allᵖ {ℓu_1} α q in
+  let s4 : ◌↔◌ {ℓu_1, ℓu_1} ((x : α) → (El (p x)) × El (q x)) (((x : α) → El (p x)) × ((x : α) →
+  El (q x))) = forall_and {ℓu_1} α p q in
+  propext {a = s1} {b = Andᵖ s2 s3} (λ x.
+  let s5 = s4.0 (λ x1.
+  let s6 = ∀ᵖ_elim {ℓu_1} α (λ x2. Andᵖ (p x2) (q x2)) x x1 in
+  (∧ᵖ_left (p x1) (q x1) s6, ∧ᵖ_right (p x1) (q x1) s6)) in
+  ∧ᵖ_intro s2 s3 (∀ᵖ_intro {ℓu_1} α p s5.0) (∀ᵖ_intro {ℓu_1} α q s5.1), λ x. ∀ᵖ_intro {ℓu_1}
+  α (λ x1. Andᵖ (p x1) (q x1)) (λ x1.
+  let s5 = s4.1 (∀ᵖ_elim {ℓu_1} α p (∧ᵖ_left s2 s3 x), ∀ᵖ_elim {ℓu_1} α q (∧ᵖ_right s2 s3
+  x)) x1 in
+  ∧ᵖ_intro (p x1) (q x1) s5.0 s5.1))
+
+abbrev pub Multiset-lcm-dvd {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : CommMonoidWithZero {ℓu_1} α) →
+    let s4 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+    let s5 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+    (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s6 = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (s : s2) →
+    let s7 : α = s6 s in
+    (a : α) → ◌↔◌ {0, ℓu_1} (s5 s7 a) ((b : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2}
+    ⦃i = s3⦄ s b → s5 b a)
+Multiset-lcm-dvd = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1.
+  let s4 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+  let s5 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+  λ i2.
+  let s6 = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ s.
+  let s7 : α = s6 s in
+  λ a.
+  let s8 : s2 = Multiset-zero {ℓu_1} {α = α} in
+  let s9 : s2 → α → Ω = s3.mem in
+  let s10 : α → α → Ω = s4.dvd in
+  let s11 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s12 : Ω = s10 s7 a in
+  let s13 : Ω = Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (s9 s b)) (λ _. s10 b a)) in
+  let s14 : El (Iffᵖ s12 s13) = Multiset-induction_on {ℓu_1} α cα (λ x. Iffᵖ (s10 (s6 x) a) (Allᵖ {ℓu_1}
+  α (λ b. Allᵖ {0} (El (s9 x b)) (λ _. s10 b a)))) s (coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω}
+  (s10 (s6 s8) a) (IsUnit-dvd-simp_1 {ℓu_1} α cα s11 a s11.to_one.one (record { out = coe 1 0 (i4. El (IsUnit-one-simp_2 {ℓu_1}
+  α cα s11 i4)) ⊤ᵖ_intro }) i3)) (λ i3. s10 (Multiset-lcm-zero {ℓu_1} α cα i1 i2 i3) a)) i) ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} (Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (s9 s8 b)) (λ _. s10 b a))) (implies_true {ℓu_1} α i3))
+  (λ i3. Allᵖ {ℓu_1} α (λ b.
+  let s15 : Ω = s10 b a in
+  (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Allᵖ {0} (El (s9 s8 b)) (λ _. s15)) (IsEmpty-forall_iff-simp_1 {0} (El
+  Falseᵖ) inst_is_empty_false (λ _. s15) i4)) (λ i4. Allᵖ {0} (El (Multiset-not_mem_zero-simp_1 {ℓu_1} α
+  cα b i4)) (λ _. s15))) i3))) i))) (coe 1 0 (i. El (iff_self Trueᵖ i)) ⊤ᵖ_intro)) (λ b s15.
+  let s16 : Ω = s10 b a in
+  let s17 : α = s6 s15 in
+  let s18 : Ω = s10 s17 a in
+  let s19 : α → Ω = λ b1. Allᵖ {0} (El (s9 s15 b1)) (λ _. s10 b1 a) in
+  let s20 : Ω = Allᵖ {ℓu_1} α s19 in
+  let s21 : Ω = Iffᵖ s18 s20 in
+  let s22 = El s21 in
+  let s23 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ b s15 in
+  let s24 : Ω = s10 (s6 s23) a in
+  let s25 : Ω = Allᵖ {ℓu_1} α (λ b1. Allᵖ {0} (El (s9 s23 b1)) (λ _. s10 b1 a)) in
+  let s26 : Ω = Iffᵖ s24 s25 in
+  ∀ᵖ_elim {0} s22 (λ _. s26) (coe 1 0 (i. El (implies_congr_ctx s21 s21 s26 Trueᵖ (λ _. s21) (λ a1. coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s26 (iff_self (Andᵖ s16 s20) i3)) (λ i3. Iffᵖ ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s24 (Andᵖ
+  s16 (propext {a = s18} {b = s20} (↔ᵖ_mp s18 s20 a1, ↔ᵖ_mpr s18 s20 a1) i4))) (coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s24 (Multiset-lcm-dvd-simp_1_3 {ℓu_1} α cα i1 i2.to_gcd_monoid b s17 a i4)) (λ i4. s10 (Multiset-lcm-cons {ℓu_1}
+  α cα i1 i2 b s15 i4) a))) i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s25 (Andᵖ (forall_eq-simp_1 {ℓu_1} α
+  cα (λ _. s16) b i4) s20)) (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s25 (Multiset-lcm-dvd-simp_1_2 {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} α b1 b)) (λ _. s16)) s19 i4)) (λ i4. Allᵖ {ℓu_1} α (λ x.
+  let s27 : Ω = s10 x a in
+  let s28 : Ω = Allᵖ {0} (El (s9 s23 x)) (λ _. s27) in
+  let s29 : Ω = Eqᵖ {ℓu_1} α x b in
+  let s30 : Ω = s9 s15 x in
+  (coe 0 1 (i5. ◌≡◌ {0} {A = Ω} s28 (Andᵖ (implies_congr_ctx s29 s29 s27 s16 (λ _. s29) (λ a2 i6. s10
+  (≡ᵖ_elim {ℓu_1} α cα x b a2 i6) a) i5) (Allᵖ {0} (El s30) (λ _. s27)))) (coe 0 1 (i5. ◌≡◌ {0}
+  {A = Ω} s28 (Multiset-lcm-dvd-simp_1_1 s29 s30 s27 i5)) (λ i5. Allᵖ {0} (El (Multiset-mem-cons-simp_1 {ℓu_1}
+  α cα x b s15 i5)) (λ _. s27)))) i4)))) i3))) i)) (coe 1 0 (i. El (implies_true {0} s22 i)) (∀ᵖ_elim {ℓu_1}
+  s2 (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu_1} s2 i)) ⊤ᵖ_intro) s15)))) in
+  (λ x b a1. record { out = ∀ᵖ_elim {0} (El (s9 s b)) (λ _. s10 b a) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s9 s b1)) (λ _. s10 b1 a)) (↔ᵖ_mp s12 s13 s14 x.out) b) a1.out }, λ x. record { out = ↔ᵖ_mpr s12
+  s13 s14 (∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (s9 s b)) (λ _. s10 b a)) (λ b. ∀ᵖ_intro {0} (El
+  (s9 s b)) (λ _. s10 b a) (λ a1. (x b (record { out = a1 })).out))) })
+
+abbrev pub Multiset-dvd-lcm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (s : Multiset {ℓu_1} α) →
+    let s2 : α = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ s in
+    (a : α) → (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ s a) → ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄
+    a s2
+Multiset-dvd-lcm = λ α. λ cα. λ i1. λ i2. λ s.
+  let s2 : α = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ s in
+  λ a. λ h. (Multiset-lcm-dvd {ℓu_1} α cα i1 i2 s s2).0 (dvd_rfl {ℓu_1} α cα i1.to_comm_monoid.to_monoid
+  s2) a h
+
+abbrev pub Multiset-lcm-add {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1} α) → (i2 : NormalizedGCDMonoid {ℓu_1} α
+    ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s2 = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    let s3 : α → α → α = i2.to_gcd_monoid.lcm in
+    (s₁ : s1) → (s₂ : s1) →
+    let s4 : s1 = Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ s₁ s₂ in
+    let s5 : α = s2 s4 in
+    ◌≡◌ {ℓu_1} {A = α} s5 (s3 (s2 s₁) (s2 s₂))
+Multiset-lcm-add = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ i2.
+  let s2 = Multiset-lcm {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s3 : α → α → α = i2.to_gcd_monoid.lcm in
+  λ s₁. λ s₂.
+  let s4 : s1 = Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ s₁ s₂ in
+  let s5 : α = s2 s4 in
+  let s6 : α = i1.to_comm_monoid.to_monoid.to_one.one in
+  let s7 : Commutative {ℓu_1} {α = α} s3 = inst_commutative_lcm {ℓu_1} α cα i1 i2 in
+  let s8 : Associative {ℓu_1} {α = α} s3 = inst_associative_lcm {ℓu_1} α cα i1 i2 in
+  let s9 : α = s3 s6 s6 in
+  let s10 : α = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ s3 ⦃hc = s7⦄ ⦃ha = s8⦄ s6 s4 in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s5 (Multiset-fold-add {ℓu_1} α cα s3 s7 s8 s6 s6 s₁ s₂ i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} s10 (Multiset-fold-congr_simp {ℓu_1} α cα s3 s3 (λ _. s3) s7 s8 s9 s6 (coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s9 (normalize-one {ℓu_1} α cα (CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄)
+  i2.to_normalization_monoid i3)) (lcm_same {ℓu_1} α cα i1 i2 s6)) s4 s4 (λ _. s4) i)) (λ _. s10))

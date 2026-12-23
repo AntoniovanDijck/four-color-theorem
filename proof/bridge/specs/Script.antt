@@ -1,0 +1,51 @@
+-- The functions of specs/Script.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, List, [], cond, eqb, leb, length, not, ℕ, ◌&&◌, ◌∷◌
+from Rattle.rules.specs.Part use Part, Place
+from Rattle.rules.specs.Quiz use Table
+from Rattle.rules.specs.Discharge use Rules
+from std.Path use sym, ◌∙◌
+from Rattle.rules.specs.Script use Split, Similar, Reducible, Capped, Script
+from Rattle.bridge.specs.Base use to_list, ble-is, beq-is, length-to, choose, cond-out, and-is, and-assoc, not-is
+from Rattle.bridge.specs.Maps use coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+from Rattle.bridge.specs.RuleMaps use to_sector, to_place, to_entries, to_rules, to_plan, coded_sector, coded_edge
+use Rattle.rules.specs.Script as our
+use Rattle.rules.specs.Discharge as specDischarge
+use Rattle.rules.specs.Part as specPart
+use Rattle.rules.specs.Range as specRange
+use Rattle.bridge.specs.Discharge as bDischarge
+use Rattle.bridge.specs.Find as bFind
+use Rattle.bridge.specs.Hubcap as bHubcap
+use Rattle.bridge.specs.Part as bPart
+use Rattle.bridge.specs.Range as bRange
+use ml.FourColor.Twin.Parts as wParts
+use ml.FourColor.Twin.Rules as wRules
+use ml.Init.Prelude as prelude
+use ml.Base.Nat as numbers
+
+pub turned-to : (x0 : Part) (x1 : ℕ) (x2 : Bool) → (to_list to_sector) (our.turned x0 x1 x2) ≡ wRules.turned (to_list to_sector x0) x1 x2
+turned-to p turn mirror = bPart.rotated-to turn (cond mirror (specPart.mirrored p) p) ∙ (λ i0. wParts.rotated turn ((cond-out (to_list to_sector) mirror (specPart.mirrored p) p ∙ (λ i2. choose mirror ((bPart.mirrored-to p) i2) (to_list to_sector p))) i0))
+
+pub is_similar-to : (x0 : Part) (x1 : Part) (x2 : ℕ) (x3 : Bool) → (our.is_similar x0 x1 x2 x3) ≡ wRules.is_similar (to_list to_sector x0) (to_list to_sector x1) x2 x3
+is_similar-to settled p turn mirror = and-assoc (leb turn (length p)) (eqb (length settled) (length p)) (specRange.is_subset (specPart.compare (our.turned p turn mirror) settled)) ∙ (and-is (leb turn (length p)) (eqb (length settled) (length p) && specRange.is_subset (specPart.compare (our.turned p turn mirror) settled)) ∙ (λ i8. prelude.Bool-and ((sym (ble-is turn (length p)) ∙ (λ i9. numbers.Nat-ble turn ((sym (length-to to_sector p)) i9))) i8) ((and-is (eqb (length settled) (length p)) (specRange.is_subset (specPart.compare (our.turned p turn mirror) settled)) ∙ (λ i13. prelude.Bool-and ((sym (beq-is (length settled) (length p)) ∙ (λ i14. numbers.Nat-beq ((sym (length-to to_sector settled)) i14) ((sym (length-to to_sector p)) i14))) i13) ((bRange.is_subset-to (specPart.compare (our.turned p turn mirror) settled) ∙ (λ i19. wParts.is_subset ((bPart.compare-to (our.turned p turn mirror) settled ∙ (λ i20. wParts.FourColor-Twin-compare ((turned-to p turn mirror) i20) (to_list to_sector settled))) i19))) i13))) i8)))
+
+pub is_like-to : (x0 : List Part) (x1 : ℕ) (x2 : Part) (x3 : ℕ) (x4 : Bool) → (our.is_like x0 x1 x2 x3 x4) ≡ wRules.is_like (to_list (to_list to_sector) x0) x1 (to_list to_sector x2) x3 x4
+is_like-to [] u1 u2 u3 u4 = refl
+is_like-to (s ∷ u1) zero p turn mirror = is_similar-to s p turn mirror
+is_like-to (u1 ∷ r) (suc back) p turn mirror = is_like-to r back p turn mirror
+
+pub goal-to : (x0 : Part) (x1 : Part) (x2 : Place) (x3 : ℕ) (x4 : ℕ) (x5 : Bool) → (to_list to_sector) (our.goal x0 x1 x2 x3 x4 x5) ≡ wRules.FourColor-Twin-goal (to_list to_sector x0) (to_list to_sector x1) (to_place x2) x3 x4 x5
+goal-to whole p place j k low = cond-out (to_list to_sector) (specPart.is_split whole place j k) (specPart.split whole place j k low) (specPart.split p place j k low) ∙ (λ i38. choose ((bPart.is_split-to whole place j k) i38) ((bPart.split-to whole place j k low) i38) ((bPart.split-to p place j k low) i38))
+
+pub settles-to : (x0 : Table) (x1 : Rules) (x2 : Script) (x3 : List Part) (x4 : Part) (x5 : Part) → (our.settles x0 x1 x2 x3 x4 x5) ≡ wRules.settles (to_list to_entries x0) (to_rules x1) (to_plan x2) (to_list (to_list to_sector) x3) (to_list to_sector x4) (to_list to_sector x5)
+settles-to t r (Split place j k low first second) settled whole p = and-is (specPart.is_split p place j k) (our.settles t r first settled (our.goal whole p place j k low) (specPart.split p place j k low) && our.settles t r second (our.goal whole p place j k low ∷ settled) whole (specPart.split p place j k (not low))) ∙ (λ i56. prelude.Bool-and ((bPart.is_split-to p place j k) i56) ((and-is (our.settles t r first settled (our.goal whole p place j k low) (specPart.split p place j k low)) (our.settles t r second (our.goal whole p place j k low ∷ settled) whole (specPart.split p place j k (not low))) ∙ (λ i62. prelude.Bool-and ((settles-to t r first settled (our.goal whole p place j k low) (specPart.split p place j k low) ∙ (λ i63. wRules.settles (to_list to_entries t) (to_rules r) (to_plan first) (to_list (to_list to_sector) settled) ((goal-to whole p place j k low) i63) ((bPart.split-to p place j k low) i63))) i62) ((settles-to t r second (our.goal whole p place j k low ∷ settled) whole (specPart.split p place j k (not low)) ∙ (λ i81. wRules.settles (to_list to_entries t) (to_rules r) (to_plan second) (prelude.List-cons-con ((goal-to whole p place j k low) i81) (to_list (to_list to_sector) settled)) (to_list to_sector whole) ((bPart.split-to p place j k (not low) ∙ (λ i95. wParts.split (to_list to_sector p) (to_place place) j k ((not-is low) i95))) i81))) i62))) i56))
+settles-to u1 u2 (Similar back turn mirror) settled u3 p = is_like-to settled back p turn mirror
+settles-to t u1 Reducible u2 u3 p = bFind.is_reducible-to t p
+settles-to t r (Capped caps) u1 u2 p = bHubcap.holds-to t r p caps
+
+pub excludes-to : (x0 : Table) (x1 : ℕ) (x2 : Script) → (our.excludes x0 x1 x2) ≡ wRules.excludes (to_list to_entries x0) x1 (to_plan x2)
+excludes-to t arity script = settles-to t (specDischarge.rules arity) script [] (specPart.free arity) (specPart.free arity) ∙ (λ i116. wRules.settles (to_list to_entries t) ((bDischarge.rules-to arity) i116) (to_plan script) (to_list (to_list to_sector) []) ((bPart.free-to arity) i116) ((bPart.free-to arity) i116))
+
+pub gives_five-to : (x0 : Table) (x1 : ℕ) → (our.gives_five x0 x1) ≡ wRules.gives_five (to_list to_entries x0) x1
+gives_five-to t arity = bHubcap.source_at_most-to t (specDischarge.rules arity) (specPart.free arity) 5 ∙ (λ i126. wRules.source_at_most (to_list to_entries t) ((bDischarge.rules-to arity) i126) ((bPart.free-to arity) i126) 5)
+

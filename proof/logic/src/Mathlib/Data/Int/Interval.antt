@@ -1,0 +1,1571 @@
+from ml.Base.Cases use by_contra, ex_rec, or_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Bool, Bool-coded, false, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Iffᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_false, eq_true
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Membership, ◌<◌, ◌≤◌
+from ml.Base.Paths use El-cast, P-sym
+from ml.Base.Primitives use And-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-dec_le, Int-inst_add, Int-inst_le_int, Int-inst_lt_int, Int-mul, Int-neg, Int-sub, Int-to_nat, inst_nat_cast_int
+from ml.Init.Data.Int.Linear use Int-Expr, Int-Expr-add-con, Int-Expr-denote, Int-Expr-eq_of_norm-eq, Int-Expr-mul_l-con, Int-Expr-neg-con, Int-Expr-num-con, Int-Expr-sub-con, Int-Expr-var-con, Int-Poly, Int-Poly-add-con, Int-Poly-denote', Int-Poly-num-con, Int-diseq_unsat, Int-eq-eq_subst', Int-eq-le_subst_nonneg, Int-eq-le_subst_nonpos, Int-eq-norm, Int-eq_def_struct, Int-eq_diseq_subst, Int-eq_of_core, Int-eq_of_le-ge, Int-le-combine, Int-le-norm, Int-le-norm_expr, Int-le_unsat, Int-norm-eq, Int-norm-le, Int-not_le-eq
+from ml.Init.Data.Int.OfNat use Nat-add_congr, Nat-nat_cast-of_nat, Nat-of_le, Nat-of_nat-to_nat, Nat-to_nat_nonneg
+from ml.Init.Data.Nat.Basic use Nat-not_le-eq
+from ml.Init.Data.Nat.Internal.Linear use Nat-Expr-add-con, Nat-Expr-num-con, Nat-Expr-var-con, Nat-ExprCnstr, Nat-ExprCnstr-eq_of_to_norm_poly-eq, Nat-ExprCnstr-to_norm_poly, Nat-ExprCnstr-to_norm_poly-nat, Nat-ExprCnstr-to_norm_poly-nat_eq, Nat-ExprCnstr-to_poly, Nat-ExprCnstr-to_poly-nat, Nat-ExprCnstr-to_poly-nat_eq, Nat-PolyCnstr, Nat-inst_b_eq_poly_cnstr-beq, Nat-inst_b_eq_poly_cnstr-beq-nat, Nat-inst_b_eq_poly_cnstr-beq-nat_eq
+from ml.Init.Data.RArray use RArray, RArray-branch-con, RArray-leaf-con
+from ml.Init.Grind.Lemmas use and_eq_of_eq_true_right, eq_true_of_and_eq_true_right
+from ml.Init.Grind.Norm use Int-lt-eq, Lean-Grind-Nat-lt-eq, Lean-Grind-not_and
+from ml.Init.Grind.Util use AlreadyNorm, Lean-Grind-em, nested_decidable
+from ml.Init.Prelude use Decidable, inst_le_nat, inst_lt_nat, ite
+from ml.Init.SimpLemmas use ite-eq_left_of_eq_true, ite-eq_right_of_eq_false, ite_congr
+from ml.Mathlib.Algebra.Group.Embedding use add_left_embedding, add_left_embedding_apply
+from ml.Mathlib.Algebra.Group.Int.Defs use Int-inst_add_group
+from ml.Mathlib.Algebra.Group.Semigroup use IsLeftCancelAdd
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use Int-inst_add_left_mono, inst_is_left_cancel_add_of_add_left_reflect_le
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddGroup-AddLeftReflectLE_of_AddLeftMono
+from ml.Mathlib.Algebra.Ring.CharZero use Nat-cast_embedding, Nat-cast_embedding_apply
+from ml.Mathlib.Algebra.Ring.Int.Defs use Int-inst_char_zero, Int-inst_ring, closed-282287382030
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Card use Finset-card, Finset-card-map, Finset-card-range
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_set_like
+from ml.Mathlib.Data.Finset.Image use Finset-map, Finset-mem-map
+from ml.Mathlib.Data.Finset.Range use Finset-mem-range, Finset-range
+from ml.Mathlib.Data.Int.Order.Basic use Int-inst_partial_order, Int-inst_preorder
+from ml.Mathlib.Logic.Embedding.Basic use Embedding, Embedding-trans, Embedding-trans_apply
+from ml.Mathlib.Order.Interval.Finset.Defs use Finset-ico, LocallyFiniteOrder
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-inst_locally_finite_order-proof_8 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 = Int-to_nat (Int-sub b a) in
+    (x : ℤ) →
+    let s3 : ℕ = Int-to_nat (Int-sub x a) in
+    let s4 = Eqᵖ {0} ℤ (Int-add a (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s3)) x in
+    (a' : (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a x) × ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄
+    x b) → (s1 s3 s2) × El s4
+Int-inst_locally_finite_order-proof_8 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ a. λ b.
+  let s2 = Int-to_nat (Int-sub b a) in
+  λ x.
+  let s3 : ℕ = Int-to_nat (Int-sub x a) in
+  let s4 = Eqᵖ {0} ℤ (Int-add a (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s3)) x in
+  λ a'.
+  let s5 = ℤ.of_nat 1 in
+  let s6 : ℤ = Int-neg s5 in
+  let s7 = ℤ.of_nat 0 in
+  let s8 = RArray {0} ℤ in
+  let s9 : Int-Expr = Int-Expr-sub-con (Int-Expr-var-con 0) (Int-Expr-var-con 1) in
+  let s10 : Int-Poly = Int-Poly-add-con s5 0 (Int-Poly-num-con s7) in
+  let s11 : Int-Poly = Int-Poly-add-con s6 1 s10 in
+  let s12 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s13 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-add-con (Nat-Expr-var-con 0) (Nat-Expr-num-con 1);
+  rhs = Nat-Expr-add-con (Nat-Expr-var-con 1) (Nat-Expr-num-con 1) } in
+  let s14 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-var-con 0; rhs = Nat-Expr-var-con 1 } in
+  let s15 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly s13 in
+  let s16 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly s14 in
+  let s17 : Bool = Nat-inst_b_eq_poly_cnstr-beq s15 s16 in
+  let s18 : Ω = Eqᵖ {0} Bool true true in
+  let s19 : Ω = Eqᵖ {0} Bool s17 true in
+  let s20 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly-nat s13 in
+  let s21 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly-nat s14 in
+  let s22 : Bool = Nat-inst_b_eq_poly_cnstr-beq-nat s20 s21 in
+  let s23 = Nat-ExprCnstr → Nat-PolyCnstr in
+  let s24 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s25 : Int-Poly = Int-Poly-add-con s6 1 (Int-Poly-add-con s5 0 (Int-Poly-num-con s5)) in
+  let s26 : Int-Poly = Int-Poly-add-con s6 0 (Int-Poly-num-con s7) in
+  let s27 : Int-Poly = Int-Poly-add-con s5 1 s26 in
+  let s28 : Int-Poly = Int-Poly-add-con s6 2 (Int-Poly-add-con s5 1 (Int-Poly-num-con s7)) in
+  let s29 : Int-Poly = Int-Poly-add-con s5 2 s26 in
+  let s30 : Int-Poly = Int-Poly-add-con s5 4 s11 in
+  let s31 : Int-Poly = Int-Poly-add-con s5 4 (Int-Poly-num-con s7) in
+  let s32 : Int-Poly = Int-Poly-add-con s6 4 s28 in
+  let s33 : Int-Poly = Int-Poly-add-con s6 2 s10 in
+  let s34 : Int-Poly = Int-Poly-add-con s6 3 s28 in
+  let s35 : Int-Poly = Int-Poly-add-con s5 3 (Int-Poly-num-con s7) in
+  let s36 : Int-Poly = Int-Poly-add-con s6 4 s35 in
+  let s37 : Int-Expr = Int-Expr-mul_l-con s6 (Int-Expr-var-con 2) in
+  let s38 : Int-Expr = Int-Expr-add-con s37 (Int-Expr-var-con 1) in
+  let s39 : Int-Poly = Int-Poly-add-con s5 5 (Int-Poly-num-con s7) in
+  let s40 : Int-Poly = Int-Poly-add-con s6 5 s31 in
+  let s41 : Int-Poly = Int-Poly-add-con s5 2 (Int-Poly-add-con s6 1 (Int-Poly-num-con s7)) in
+  let s42 : Int-Poly = Int-Poly-add-con s5 3 (Int-Poly-add-con s6 2 (Int-Poly-num-con s7)) in
+  let s43 : Int-Poly = Int-Poly-add-con s5 2 (Int-Poly-num-con s7) in
+  let s44 : Int-Poly = Int-Poly-add-con s6 3 (Int-Poly-add-con s5 2 s27) in
+  let s45 : Int-Poly = Int-Poly-add-con s6 3 (Int-Poly-add-con s5 1 (Int-Poly-add-con s6 0 s43)) in
+  let s46 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s6 (Int-Expr-var-con 0)) in
+  let s47 : Int-Poly = Int-Poly-add-con s5 4 s29 in
+  let s48 : Int-Poly = Int-Poly-add-con s6 6 s33 in
+  let s49 : Int-Poly = Int-Poly-add-con s6 6 s31 in
+  let s50 : Int-Poly = Int-Poly-add-con s6 5 s33 in
+  let s51 : Int-Poly = Int-Poly-add-con s6 6 s39 in
+  let s52 : Int-Poly = Int-Poly-add-con s6 4 (Int-Poly-add-con s5 3 s27) in
+  let s53 : Int-Poly = Int-Poly-add-con s6 3 s11 in
+  let s54 : Int-Poly = Int-Poly-add-con s6 4 (Int-Poly-add-con s5 1 (Int-Poly-add-con s6 0 s35)) in
+  let s55 : Int-Poly = Int-Poly-add-con s6 2 s11 in
+  let s56 : Int-Poly = Int-Poly-add-con s6 3 s43 in
+  let s57 : ℤ = Int-mul s6 a in
+  let s58 : ℤ = Int-add s57 b in
+  let s59 : ℕ = Int-to_nat s58 in
+  let s60 : Ω = s24 s58 s7 in
+  let s61 : s8 = RArray-leaf-con s58 in
+  let s62 : ℤ = ℤ.of_nat s59 in
+  let s63 : s8 = RArray-leaf-con s62 in
+  let s64 : Decidable s60 = nested_decidable {p = s60} (Int-dec_le s58 s7) in
+  let s65 : ℤ = Int-add s57 x in
+  let s66 : ℕ = Int-to_nat s65 in
+  let s67 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s59 s66 in
+  let s68 : ℤ = Int-add a (Int-mul s6 x) in
+  let s69 : ℤ = ℤ.of_nat s66 in
+  let s70 : ℤ = Int-add s68 s69 in
+  let s71 = ◌≡◌ {0} {A = ℤ} s70 s7 → ⊥ in
+  let s72 : Ω = (inst_le_nat).le s59 s66 in
+  let s73 : Ω = Eqᵖ {0} ℤ s70 s7 in
+  let s74 : Ω = (inst_lt_nat).lt s3 s2 in
+  let s75 : s8 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s76 : ℕ = Nat-add s66 1 in
+  let s77 : s8 = RArray-leaf-con s69 in
+  let s78 : s8 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-branch-con 2 (RArray-leaf-con b) (RArray-leaf-con
+  a)) in
+  let s79 : Ω = s24 s68 s7 in
+  let s80 : Ω = s24 (Int-add (Int-add (Int-mul s6 b) x) s5) s7 in
+  let s81 = eq_true_of_and_eq_true_right s79 s80 in
+  let s82 : Ω = Andᵖ s79 s80 in
+  let s83 : Ω = s24 s65 s7 in
+  let s84 : s8 = RArray-branch-con 3 s78 (RArray-branch-con 4 s61 (RArray-branch-con 5 s63 s77)) in
+  let s85 : Decidable s83 = nested_decidable {p = s83} (Int-dec_le s65 s7) in
+  let s86 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s83 s85 in
+  let s87 = Nat-of_le s59 s66 s62 s69 in
+  let s88 : s8 = RArray-leaf-con s70 in
+  let s89 : s8 = RArray-branch-con 2 s75 (RArray-branch-con 3 s77 s88) in
+  let s90 : s8 = RArray-leaf-con s65 in
+  let s91 : s8 = RArray-branch-con 3 s78 (RArray-branch-con 5 (RArray-branch-con 4 s61 s63) (RArray-branch-con 6
+  s90 s77)) in
+  let s92 : s8 = RArray-branch-con 2 s75 (RArray-branch-con 3 s90 (RArray-branch-con 4 s77 s88)) in
+  let s93 : El s82 = ∧ᵖ_intro s79 s80 (coe 0 1 (i. El (Int-norm-le s75 (Int-Expr-var-con 1) (Int-Expr-var-con
+  0) s27 s12 i)) a'.0.out) (coe 0 1 (i. El (Int-norm-le (RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con
+  b)) (Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-num-con s5)) (Int-Expr-var-con 1) s25 s12 i)) (coe 0 1 (i. El
+  (Int-lt-eq x b i)) a'.1.out)) in
+  let s94 = eq_true {p = s82} s93 in
+  let s95 = coe 1 0 (i. El (s81 s94 i)) ⊤ᵖ_intro in
+  let s96 = coe 0 1 (i. El (and_eq_of_eq_true_right s79 s80 (s81 s94) i)) s93 in
+  by_contra {0} ((s1 s3 s2) × El s4) (λ x1 _ _. x1) (λ x1.
+  let h_1 : ◌∨₁◌ {0, 0} s67 s71 = ∨ᵖ_elim {0, 0} s72 (Notᵖ s73) s67 s71 (λ x2. record { out = x2 })
+  (λ x2 x3. ¬ᵖ_elim s73 x2 (≡ᵖ_intro {0} ℤ s70 s7 x3)) (coe 0 1 (i. El (Orᵖ ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s74 (Lean-Grind-Nat-lt-eq s66 s59 i2)) (λ i2. (inst_lt_nat).lt
+  (Int-to_nat (Int-Expr-eq_of_norm-eq s75 s9 s11 s12 i2)) (Int-to_nat (Int-Expr-eq_of_norm-eq (RArray-branch-con
+  1 (RArray-leaf-con b) (RArray-leaf-con a)) s9 s11 s12 i2)))) i1)) s72) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ
+  ((inst_le_nat).le s76 s59)) (Nat-ExprCnstr-eq_of_to_norm_poly-eq (RArray-branch-con 1 (RArray-leaf-con s59) (RArray-leaf-con
+  s66)) s13 s14 (≡ᵖ_elim {0} Bool Bool-coded s17 true (El-cast s18 s19 (let a1 : ◌≡◌ {0} {A = Ω} s18
+  s19 = λ i2.
+  let x2 : Bool = P-sym {0} Bool s17 s22 (let a2 : ◌≡◌ {0} {A = Bool} s17 s22 = λ i3.
+  let x3 : Nat-PolyCnstr → Nat-PolyCnstr → Bool = Nat-inst_b_eq_poly_cnstr-beq-nat_eq i3 in
+  let x4 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s15 s20 = λ i4.
+  let x5 : s23 = Nat-ExprCnstr-to_norm_poly-nat_eq i4 in x5 s13 in a3) i3 in
+  let x5 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s16 s21 = λ i4.
+  let x6 : s23 = Nat-ExprCnstr-to_poly-nat_eq i4 in x6 s14 in a3) i3 in x3 x4 x5 in a2) i2 in Eqᵖ {0} Bool x2
+  true in a1) (≡ᵖ_intro {0} Bool true true s12))) i1)) (Nat-not_le-eq s76 s59))) i) (Notᵖ ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s4 (Int-norm-eq (RArray-branch-con 1 s77 (RArray-branch-con 2 (RArray-leaf-con x) (RArray-leaf-con a)))
+  (Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-var-con 0)) (Int-Expr-var-con 1) (Int-Poly-add-con s5 2 s11)
+  s12 i1)) (λ i1. Eqᵖ {0} ℤ (Int-add a (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s75 s9 s11 s12 i1))))
+  x)) i)))) (coe 0 1 (i. El (Lean-Grind-not_and s74 s4 i)) (¬ᵖ_intro (Andᵖ s74 s4) (λ x2. x1 (record { out = ∧ᵖ_left
+  s74 s4 x2 }, ∧ᵖ_right s74 s4 x2))))) in or_rec {0, 0, 0} (AlreadyNorm s60) (AlreadyNorm (Notᵖ s60)) ⊥
+  (λ x2 _ _. x2) (Lean-Grind-em s60) (λ h_2. Int-le_unsat s78 (Int-Poly-num-con s5) s12 (Int-le-combine s78 s25
+  s27 (Int-Poly-num-con s5) s12 (record { out = s95 }) (Int-le-combine s78 s28 s29 s27 s12 (record { out = h_2.out })
+  (record { out = s96 })))) (λ h_2.
+  let s97 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s58 (Nat-of_nat-to_nat s58 i)) (Eq-symm {0} {α = ℤ} {a = ite {0}
+  {α = ℤ} s60 ⦃h = s64⦄ s7 s58} {b = s58} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s60 s64 s7 s58 (eq_false
+  {p = s60} (¬ᵖ_elim s60 h_2.out)))) in
+  let s98 = Int-eq-eq_subst' s84 s6 s5 s34 s36 s32 s12 (Int-eq_def_struct s84 3 s38 s34 s12 (λ _. s58)) (Int-eq_of_core
+  s84 s35 s31 s36 s12 s97) in
+  or_rec {0, 0, 0} (AlreadyNorm s83) (AlreadyNorm (Notᵖ s83)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em s83) (λ h_3.
+  let s99 = Int-eq_of_le-ge s84 s33 s29 s12 (record { out = h_3.out }) (record { out = s96 }) in
+  let s100 = eq_true {p = s83} h_3.out in
+  or_rec {0, 0, 0} s67 s71 ⊥ (λ x2 _ _. x2) h_1 (λ h_4. Int-le_unsat s84 (Int-Poly-num-con s5) s12 (Int-eq-le_subst_nonneg
+  s84 1 s27 s25 (Int-Poly-num-con s5) s12 (Int-eq_of_le-ge s84 s27 s11 s12 (Int-eq-le_subst_nonneg s84 4 s30 s31
+  s27 s12 (Int-eq-eq_subst' s84 s6 s6 s32 s33 s30 s12 s98 s99) (Int-eq-le_subst_nonneg s84 5 s39 s40 s31 s12 (Int-eq_of_core
+  s84 s39 (Int-Poly-num-con s7) s39 s12 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s69 (s86 s7 s65 s100 i)) (Nat-of_nat-to_nat
+  s65))) (Int-le-norm_expr s84 (Int-Expr-var-con 4) (Int-Expr-var-con 5) s40 s12 (s87 (λ _. s62) (λ _. s69) h_4))))
+  (Int-eq-le_subst_nonpos s84 2 s33 s41 s11 s12 s99 (Int-eq-le_subst_nonpos s84 4 s32 (Int-Poly-add-con s6 4 (Int-Poly-num-con
+  s7)) s41 s12 s98 (Nat-to_nat_nonneg s59)))) (record { out = s95 }))) (λ h_4. Int-diseq_unsat s89 (Int-Poly-num-con
+  s7) (λ _. true) (Int-eq_diseq_subst s89 3 s35 s35 (Int-Poly-num-con s7) s12 (Int-eq-eq_subst' s89 s6 s5 s42 s43
+  s35 s12 (Int-eq-eq_subst' s89 s5 s6 s44 s11 s42 s12 (Int-eq-norm s89 s45 s44 s12 (Int-eq_def_struct s89 3 (Int-Expr-add-con
+  s46 (Int-Expr-var-con 2)) s45 s12 (λ _. s70))) (Int-eq_of_le-ge s89 s11 s27 s12 (record { out = h_3.out }) (record {
+  out = s96 }))) (Int-eq_of_core s89 s43 (Int-Poly-num-con s7) s43 s12 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s69
+  (s86 s7 s65 s100 i)) (Nat-of_nat-to_nat s65)))) h_4))) (λ h_3.
+  let s99 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s65 (Nat-of_nat-to_nat s65 i)) (Eq-symm {0} {α = ℤ} {a = ite {0}
+  {α = ℤ} s83 ⦃h = s85⦄ s7 s65} {b = s65} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s83 s85 s7 s65 (eq_false
+  {p = s83} (¬ᵖ_elim s83 h_3.out)))) in
+  or_rec {0, 0, 0} s67 s71 ⊥ (λ x2 _ _. x2) h_1 (λ h_4. Int-le_unsat s91 (Int-Poly-num-con s5) s12 (Int-le-combine
+  s91 s25 s27 (Int-Poly-num-con s5) s12 (record { out = s95 }) (Int-eq-le_subst_nonpos s91 4 s32 s47 s27 s12 (Int-eq-eq_subst'
+  s91 s6 s5 s34 s36 s32 s12 (Int-eq_def_struct s91 3 s38 s34 s12 (λ _. s58)) (Int-eq_of_core s91 s35 s31 s36 s12
+  s97)) (Int-eq-le_subst_nonpos s91 6 s48 s49 s47 s12 (Int-eq-eq_subst' s91 s6 s5 s50 s51 s48 s12 (Int-eq_def_struct
+  s91 5 (Int-Expr-add-con s37 (Int-Expr-var-con 0)) s50 s12 (λ _. s65)) (Int-eq_of_core s91 s39 (Int-Poly-add-con
+  s5 6 (Int-Poly-num-con s7)) s51 s12 s99)) (Int-le-norm_expr s91 (Int-Expr-var-con 4) (Int-Expr-var-con 6) s49
+  s12 (s87 (λ _. s62) (λ _. s69) h_4)))))) (λ h_4. Int-diseq_unsat s92 (Int-Poly-num-con s7) (λ _. true) (Int-eq_diseq_subst
+  s92 4 s31 s31 (Int-Poly-num-con s7) s12 (Int-eq-eq_subst' s92 s5 s6 s52 s53 s31 s12 (Int-eq-norm s92 s54 s52 s12
+  (Int-eq_def_struct s92 4 (Int-Expr-add-con s46 (Int-Expr-var-con 3)) s54 s12 (λ _. s70))) (Int-eq-eq_subst' s92
+  s6 s5 s55 s56 s53 s12 (Int-eq_def_struct s92 2 (Int-Expr-add-con (Int-Expr-mul_l-con s6 (Int-Expr-var-con 1))
+  (Int-Expr-var-con 0)) s55 s12 (λ _. s65)) (Int-eq_of_core s92 s43 s35 s56 s12 s99))) h_4)))))
+
+abbrev pub Int-inst_locally_finite_order-proof_7 :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s2 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s3 : ℕ = Int-to_nat (Int-sub b a) in
+    (x : ℤ) →
+    let s4 = (s2 a x) × ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ x b in
+    (a' : El (Existsᵖ {0} ℕ (λ a1. Andᵖ (s1 a1 s3) (Eqᵖ {0} ℤ (Int-add a (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    a1)) x)))) → s4
+Int-inst_locally_finite_order-proof_7 =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s3 : ℕ = Int-to_nat (Int-sub b a) in
+  λ x.
+  let s4 = (s2 a x) × ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ x b in
+  λ a'.
+  let s5 = ℤ.of_nat 1 in
+  let s6 : ℤ = Int-neg s5 in
+  let s7 = RArray {0} ℤ in
+  let s8 = ℤ.of_nat 0 in
+  let s9 : Int-Poly = Int-Poly-add-con s5 0 (Int-Poly-num-con s8) in
+  let s10 : Int-Poly = Int-Poly-add-con s6 1 s9 in
+  let s11 : Int-Poly = Int-Poly-add-con s5 2 s10 in
+  let s12 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s13 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-var-con 0) in
+  let s14 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s15 : Int-Poly = Int-Poly-add-con s6 1 (Int-Poly-add-con s5 0 (Int-Poly-num-con s5)) in
+  let s16 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-num-con s5) in
+  let s17 : Int-Expr = Int-Expr-add-con (Int-Expr-mul_l-con s6 (Int-Expr-var-con 1)) (Int-Expr-var-con 0) in
+  let s18 : Int-Poly = Int-Poly-add-con s6 1 (Int-Poly-num-con s8) in
+  let s19 : Int-Poly = Int-Poly-add-con s5 1 (Int-Poly-num-con s5) in
+  let s20 : Int-Poly = Int-Poly-add-con s6 2 (Int-Poly-add-con s5 1 s9) in
+  let s21 : Int-Poly = Int-Poly-add-con s6 0 (Int-Poly-num-con s5) in
+  let s22 : Int-Poly = Int-Poly-add-con s5 2 s21 in
+  let s23 : Int-Poly = Int-Poly-add-con s6 3 s20 in
+  let s24 : Int-Poly = Int-Poly-add-con s5 3 (Int-Poly-num-con s8) in
+  let s25 : Int-Poly = Int-Poly-add-con s5 1 (Int-Poly-num-con s8) in
+  let s26 : Int-Poly = Int-Poly-add-con s6 3 (Int-Poly-add-con s5 0 (Int-Poly-add-con s6 2 s25)) in
+  let s27 : Int-Poly = Int-Poly-add-con s5 1 s21 in
+  let s28 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-num-con s5) in
+  let s29 : Int-Poly = Int-Poly-add-con s6 4 s10 in
+  let s30 : Int-Poly = Int-Poly-add-con s5 4 s27 in
+  let s31 : Int-Poly = Int-Poly-add-con s6 5 (Int-Poly-add-con s5 4 s25) in
+  let s32 : Int-Poly = Int-Poly-add-con s6 5 s9 in
+  let s33 : Int-Poly = Int-Poly-add-con s6 6 s31 in
+  let s34 : Int-Poly = Int-Poly-add-con s5 6 (Int-Poly-num-con s8) in
+  let s35 : Int-Poly = Int-Poly-add-con s6 6 (Int-Poly-add-con s5 1 (Int-Poly-add-con s6 5 (Int-Poly-add-con s5
+  4 (Int-Poly-num-con s8)))) in
+  let s36 : Int-Poly = Int-Poly-add-con s6 3 s10 in
+  let s37 : Int-Poly = Int-Poly-add-con s5 4 (Int-Poly-add-con s6 3 (Int-Poly-num-con s5)) in
+  let s38 : Int-Poly = Int-Poly-add-con s6 2 s10 in
+  let s39 : Int-Poly = Int-Poly-add-con s5 2 (Int-Poly-num-con s8) in
+  let s40 : Int-Poly = Int-Poly-add-con s6 3 s39 in
+  let s41 : ℤ = Int-add (Int-mul s6 a) b in
+  let s42 : ℕ = Int-to_nat s41 in
+  let s43 : Ω = s14 s41 s8 in
+  let s44 : ℤ = ℤ.of_nat s42 in
+  let s45 : s7 = RArray-leaf-con s44 in
+  let s46 : Decidable s43 = nested_decidable {p = s43} (Int-dec_le s41 s8) in
+  let s47 : s7 = RArray-branch-con 2 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s48 : s7 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s49 : ℤ = Int-mul s6 x in
+  let s50 : Ω = s14 (Int-add b s49) s8 in
+  let s51 : Ω = s14 a x in
+  let s52 : Ω = Notᵖ s51 in
+  let s53 : Ω = (Int-inst_lt_int).lt x b in
+  let s54 : s7 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con b) in
+  let s55 : ℤ = Int-add (Int-add (Int-mul s6 b) x) s5 in
+  let s56 : Ω = Notᵖ s53 in
+  ex_rec {0, 0, 0} ℕ (λ a1. El (Andᵖ ((inst_le_nat).le (Nat-add a1 1) s42) (Eqᵖ {0} ℤ (Int-Poly-denote'
+  (RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s47) s11) s8))) s4 (λ x1 _ _. x1) (coe 0 1 (i. ∥◌∥₁ {0}
+  ((x1 : ℕ) × El (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (s1 x1 s3) (Lean-Grind-Nat-lt-eq x1 s42 i1)) (λ i1. s1
+  x1 (Int-to_nat (Int-Expr-eq_of_norm-eq (RArray-branch-con 1 (RArray-leaf-con b) (RArray-leaf-con a)) (Int-Expr-sub-con
+  (Int-Expr-var-con 0) (Int-Expr-var-con 1)) s10 s12 i1)))) i) (Int-norm-eq (RArray-branch-con 1 (RArray-leaf-con
+  (ℤ.of_nat x1)) s47) s13 (Int-Expr-var-con 1) s11 s12 i)))) (∃ᵖ_elim {0, 0} ℕ (λ a1.
+  let s57 : s7 = RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s47 in
+  Andᵖ (s1 a1 s3) (Eqᵖ {0} ℤ (Int-Expr-denote s57 s13) (Int-Expr-denote s57 (Int-Expr-var-con 1)))) (λ a1.
+  let s57 : s7 = RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s47 in
+  El (Andᵖ (s1 a1 s3) (Eqᵖ {0} ℤ (Int-Expr-denote s57 s13) (Int-Expr-denote s57 (Int-Expr-var-con 1))))) (λ _ x1. x1)
+  a')) (λ w h_1.
+  let s57 = ℤ.of_nat w in
+  let s58 : ℤ = Int-add (Int-add a s49) s57 in
+  let s59 : s7 = RArray-leaf-con s58 in
+  let s60 : s7 = RArray-branch-con 2 (RArray-branch-con 1 (RArray-leaf-con a) (RArray-leaf-con s57)) (RArray-branch-con
+  3 (RArray-leaf-con x) s59) in
+  let s61 : Ω = Eqᵖ {0} ℤ (Int-Poly-denote' (RArray-branch-con 1 (RArray-leaf-con s57) s47) s11) s8 in
+  let s62 : Ω = (inst_le_nat).le (Nat-add w 1) s42 in
+  let s63 : s7 = RArray-branch-con 1 s45 (RArray-leaf-con s57) in
+  let s64 : s7 = RArray-branch-con 3 (RArray-branch-con 1 (RArray-leaf-con b) (RArray-branch-con 2 (RArray-leaf-con
+  a) (RArray-leaf-con s41))) (RArray-branch-con 5 (RArray-branch-con 4 s45 (RArray-leaf-con s57)) (RArray-branch-con
+  6 (RArray-leaf-con x) s59)) in
+  let s65 : El s61 = ∧ᵖ_right s62 s61 h_1 in
+  let s66 : s2 (Int-Expr-denote s63 s28) (Int-Expr-denote s63 (Int-Expr-var-con 0)) = Nat-of_le (Nat-add w 1) s42
+  (Int-add s57 s5) s44 (Nat-add_congr w 1 s57 s5 (λ _. s57) (Nat-nat_cast-of_nat 1)) (λ _. s44) (record { out = ∧ᵖ_left
+  s62 s61 h_1 }) in
+  by_contra {0} s4 (λ x1 _ _. x1) (λ x1. or_rec {0, 0, 0} (El (s14 (Int-Poly-denote' s48 s15) s8)) (El s50) ⊥
+  (λ x2 _ _. x2) (coe 0 1 (i. ◌∨₁◌ {0, 0} (El ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s52 (Int-norm-le s48
+  s16 (Int-Expr-var-con 1) s15 s12 i1)) (Int-not_le-eq a x)) i)) (El ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ
+  ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s53 (Int-norm-le s54 s16 (Int-Expr-var-con 1) s15 s12 i2)) (Int-lt-eq x
+  b)) i1)) s50) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ (s14 s55 s8)) (Int-norm-le s54 (Int-Expr-add-con (Int-Expr-num-con
+  s8) (Int-Expr-num-con s5)) (Int-Expr-add-con s17 (Int-Expr-num-con s5)) (Int-Poly-add-con s5 1 (Int-Poly-add-con
+  s6 0 (Int-Poly-num-con s8))) s12 i1)) (Int-not_le-eq s55 s8))) i))) (∨ᵖ_elim {0, 0} s52 s56 (El s52) (El s56)
+  (λ x2. x2) (λ x2. x2) (coe 0 1 (i. El (Lean-Grind-not_and s51 s53 i)) (¬ᵖ_intro (Andᵖ s51 s53) (λ x2. x1
+  (record { out = ∧ᵖ_left s51 s53 x2 }, record { out = ∧ᵖ_right s51 s53 x2 })))))) (λ h_3. Int-le_unsat
+  s60 (Int-Poly-num-con s5) s12 (Int-le-combine s60 s18 s19 (Int-Poly-num-con s5) s12 (Nat-to_nat_nonneg w) (Int-eq-le_subst_nonpos
+  s60 2 s20 s22 s19 s12 (Int-eq-eq_subst' s60 s6 s5 s23 s24 s20 s12 (Int-eq-norm s60 s26 s23 s12 (Int-eq_def_struct
+  s60 3 (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-mul_l-con s6 (Int-Expr-var-con 2))) (Int-Expr-var-con
+  1)) s26 s12 (λ _. s58))) (Int-eq_of_core s60 s24 (Int-Poly-num-con s8) s24 s12 (≡ᵖ_elim {0} ℤ ℤ_coded
+  (Int-Poly-denote' s60 s24) (Int-Poly-denote' s60 (Int-Poly-num-con s8)) s65))) (Int-le-norm s60 (Int-Poly-add-con
+  s6 0 (Int-Poly-add-con s5 2 (Int-Poly-num-con s5))) s22 s12 (record { out = h_3 }))))) (λ h_3. or_rec {0, 0, 0}
+  (AlreadyNorm s43) (AlreadyNorm (Notᵖ s43)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em s43) (λ h_4. Int-le_unsat s63
+  (Int-Poly-num-con s5) s12 (Int-eq-le_subst_nonneg s63 0 s9 s21 (Int-Poly-num-con s5) s12 (Int-eq_of_core s63 s9
+  (Int-Poly-num-con s8) s9 s12 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s44 (ite-eq_left_of_eq_true {0} ℤ ℤ_coded
+  s43 s46 s8 s41 (eq_true {p = s43} h_4.out) i)) (Nat-of_nat-to_nat s41))) (Int-le-combine s63 s18 s27 s21 s12 (Nat-to_nat_nonneg
+  w) (Int-le-norm_expr s63 s28 (Int-Expr-var-con 0) s27 s12 s66)))) (λ h_4. Int-le_unsat s64 (Int-Poly-num-con
+  s5) s12 (Int-le-combine s64 s29 s30 (Int-Poly-num-con s5) s12 (Int-eq-le_subst_nonpos s64 5 s31 s32 s29 s12 (Int-eq-eq_subst'
+  s64 s6 s5 s33 s34 s31 s12 (Int-eq-norm s64 s35 s33 s12 (Int-eq_def_struct s64 6 (Int-Expr-add-con (Int-Expr-add-con
+  (Int-Expr-var-con 1) (Int-Expr-mul_l-con s6 (Int-Expr-var-con 5))) (Int-Expr-var-con 4)) s35 s12 (λ _. s58)))
+  (Int-eq_of_core s64 s34 (Int-Poly-num-con s8) s34 s12 (≡ᵖ_elim {0} ℤ ℤ_coded (Int-Poly-denote' s64 s34)
+  (Int-Poly-denote' s64 (Int-Poly-num-con s8)) s65))) (Int-le-norm s64 (Int-Poly-add-con s5 0 (Int-Poly-add-con
+  s6 5 (Int-Poly-num-con s8))) s32 s12 (record { out = h_3 }))) (Int-eq-le_subst_nonpos s64 3 s36 s37 s30 s12 (Int-eq-eq_subst'
+  s64 s6 s5 s38 s40 s36 s12 (Int-eq_def_struct s64 2 s17 s38 s12 (λ _. s41)) (Int-eq_of_core s64 s39 s24 s40 s12
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s41 (Nat-of_nat-to_nat s41 i)) (Eq-symm {0} {α = ℤ} {a = ite {0} {α = ℤ}
+  s43 ⦃h = s46⦄ s8 s41} {b = s41} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s43 s46 s8 s41 (eq_false {p = s43}
+  (¬ᵖ_elim s43 h_4.out))))))) (Int-le-norm_expr s64 (Int-Expr-add-con (Int-Expr-var-con 4) (Int-Expr-num-con
+  s5)) (Int-Expr-var-con 3) s37 s12 s66)))))))
+
+abbrev pub Int-inst_locally_finite_order-proof_1 : IsLeftCancelAdd {0} ℤ ⦃i1 = Int-inst_add⦄
+Int-inst_locally_finite_order-proof_1 = inst_is_left_cancel_add_of_add_left_reflect_le {0} ℤ ℤ_coded Int-inst_add
+  Int-inst_partial_order (AddGroup-AddLeftReflectLE_of_AddLeftMono {0} ℤ ℤ_coded Int-inst_add_group Int-inst_le_int
+  Int-inst_add_left_mono)
+
+abbrev pub Int-inst_locally_finite_order-simp_3 : (n : ℕ) → (m : ℕ) →
+    let s1 : Ω = (SetLike-inst_membership {0, 0} {A = Finset {0} ℕ ⦃cα = ℕ_coded⦄} {B = ℕ} ⦃i = Finset-inst_set_like {0}
+    {α = ℕ} ⦃cα = ℕ_coded⦄⦄).mem (Finset-range n) m in
+    let s2 : Ω = (inst_lt_nat).lt m n in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Int-inst_locally_finite_order-simp_3 = λ n. λ m.
+  let s1 : Ω = (SetLike-inst_membership {0, 0} {A = Finset {0} ℕ ⦃cα = ℕ_coded⦄} {B = ℕ} ⦃i = Finset-inst_set_like {0}
+  {α = ℕ} ⦃cα = ℕ_coded⦄⦄).mem (Finset-range n) m in
+  let s2 : Ω = (inst_lt_nat).lt m n in
+  propext {a = s1} {b = s2} (λ x. ((Finset-mem-range n m).0 (record { out = x })).out, λ x. ((Finset-mem-range
+  n m).1 (record { out = x })).out)
+
+abbrev pub Int-inst_locally_finite_order-simp_2 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s4 = s3.mem in
+    (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (f : Embedding {ℓu_1, ℓu_2} α β) → (s : s2) →
+    (b : β) →
+    let s5 : Ω = (SetLike-inst_membership {ℓu_2, ℓu_2} {A = Finset {ℓu_2} β ⦃cα = cβ⦄} {B = β} ⦃i = Finset-inst_set_like {ℓu_2}
+    {α = β} ⦃cα = cβ⦄⦄).mem (Finset-map {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+    f s) b in
+    let s6 : α → Ω = λ a. Andᵖ (s4 s a) (Eqᵖ {ℓu_2} β (f.to_fun a) b) in
+    let s7 : Ω = Existsᵖ {ℓu_1} α s6 in
+    ◌≡◌ {0} {A = Ω} s5 s7
+Int-inst_locally_finite_order-simp_2 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s4 = s3.mem in
+  λ β. λ cβ. λ f. λ s. λ b.
+  let s5 : Ω = (SetLike-inst_membership {ℓu_2, ℓu_2} {A = Finset {ℓu_2} β ⦃cα = cβ⦄} {B = β} ⦃i = Finset-inst_set_like {ℓu_2}
+  {α = β} ⦃cα = cβ⦄⦄).mem (Finset-map {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  f s) b in
+  let s6 : α → Ω = λ a. Andᵖ (s4 s a) (Eqᵖ {ℓu_2} β (f.to_fun a) b) in
+  let s7 : Ω = Existsᵖ {ℓu_1} α s6 in
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  propext {a = s5} {b = s7} (λ x. ∃ᵖ_intro {ℓu_1, ℓu_2} α s6 (λ a. (s8 s a) × ◌≡◌ {ℓu_2} {A = β}
+  (f.to_fun a) b) (λ a x1. ∧ᵖ_intro (s4 s a) (Eqᵖ {ℓu_2} β (f.to_fun a) b) x1.0.out (≡ᵖ_intro {ℓu_2}
+  β (f.to_fun a) b x1.1)) ((Finset-mem-map {ℓu_1, ℓu_2} α cα β cβ f s b).0 (record { out = x })), λ x. ((Finset-mem-map {ℓu_1, ℓu_2}
+  α cα β cβ f s b).1 (∃ᵖ_elim {ℓu_1, ℓu_2} α s6 (λ a. (s8 s a) × ◌≡◌ {ℓu_2} {A = β} (f.to_fun
+  a) b) (λ a x1.
+  let s9 : Ω = s4 s a in
+  let s10 : Ω = Eqᵖ {ℓu_2} β (f.to_fun a) b in
+  (record { out = ∧ᵖ_left s9 s10 x1 }, ≡ᵖ_elim {ℓu_2} β cβ (f.to_fun a) b (∧ᵖ_right s9 s10 x1)))
+  x)).out)
+
+abbrev pub Int-inst_locally_finite_order-proof_5 :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s3 = ℤ.of_nat 1 in
+    (a : ℤ) → (b : ℤ) →
+    let s4 = Int-to_nat (Int-sub (Int-add b s3) a) in
+    (x : ℤ) →
+    let s5 : ℕ = Int-to_nat (Int-sub x a) in
+    let s6 = Eqᵖ {0} ℤ (Int-add a (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s5)) x in
+    (a' : (s1 a x) × s1 x b) → (s2 s5 s4) × El s6
+Int-inst_locally_finite_order-proof_5 =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s3 = ℤ.of_nat 1 in
+  λ a. λ b.
+  let s4 = Int-to_nat (Int-sub (Int-add b s3) a) in
+  λ x.
+  let s5 : ℕ = Int-to_nat (Int-sub x a) in
+  let s6 = Eqᵖ {0} ℤ (Int-add a (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s5)) x in
+  λ a'.
+  let s7 : ℤ = Int-neg s3 in
+  let s8 = ℤ.of_nat 0 in
+  let s9 = RArray {0} ℤ in
+  let s10 : Int-Expr = Int-Expr-sub-con (Int-Expr-var-con 0) (Int-Expr-var-con 1) in
+  let s11 : Int-Poly = Int-Poly-add-con s3 0 (Int-Poly-num-con s8) in
+  let s12 : Int-Poly = Int-Poly-add-con s7 1 s11 in
+  let s13 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s14 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-add-con (Nat-Expr-var-con 0) (Nat-Expr-num-con 1);
+  rhs = Nat-Expr-add-con (Nat-Expr-var-con 1) (Nat-Expr-num-con 1) } in
+  let s15 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-var-con 0; rhs = Nat-Expr-var-con 1 } in
+  let s16 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly s14 in
+  let s17 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly s15 in
+  let s18 : Bool = Nat-inst_b_eq_poly_cnstr-beq s16 s17 in
+  let s19 : Ω = Eqᵖ {0} Bool true true in
+  let s20 : Ω = Eqᵖ {0} Bool s18 true in
+  let s21 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly-nat s14 in
+  let s22 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly-nat s15 in
+  let s23 : Bool = Nat-inst_b_eq_poly_cnstr-beq-nat s21 s22 in
+  let s24 = Nat-ExprCnstr → Nat-PolyCnstr in
+  let s25 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s26 : Int-Poly = Int-Poly-add-con s3 1 (Int-Poly-add-con s7 0 (Int-Poly-num-con s3)) in
+  let s27 : Int-Poly = Int-Poly-add-con s7 0 (Int-Poly-num-con s8) in
+  let s28 : Int-Poly = Int-Poly-add-con s3 1 s27 in
+  let s29 : Int-Poly = Int-Poly-add-con s7 2 (Int-Poly-add-con s3 1 (Int-Poly-num-con s3)) in
+  let s30 : Int-Poly = Int-Poly-add-con s3 2 s27 in
+  let s31 : Int-Poly = Int-Poly-add-con s7 1 (Int-Poly-add-con s3 0 (Int-Poly-num-con s7)) in
+  let s32 : Int-Poly = Int-Poly-add-con s3 4 s31 in
+  let s33 : Int-Poly = Int-Poly-add-con s3 4 (Int-Poly-num-con s8) in
+  let s34 : Int-Poly = Int-Poly-add-con s7 4 s29 in
+  let s35 : Int-Poly = Int-Poly-add-con s7 2 s11 in
+  let s36 : Int-Poly = Int-Poly-add-con s7 3 s29 in
+  let s37 : Int-Poly = Int-Poly-add-con s3 3 (Int-Poly-num-con s8) in
+  let s38 : Int-Poly = Int-Poly-add-con s7 4 s37 in
+  let s39 : Int-Expr = Int-Expr-mul_l-con s7 (Int-Expr-var-con 2) in
+  let s40 : Int-Expr = Int-Expr-add-con (Int-Expr-add-con s39 (Int-Expr-var-con 1)) (Int-Expr-num-con s3) in
+  let s41 : Int-Poly = Int-Poly-add-con s3 5 (Int-Poly-num-con s8) in
+  let s42 : Int-Poly = Int-Poly-add-con s7 5 s33 in
+  let s43 : Int-Poly = Int-Poly-add-con s3 2 (Int-Poly-add-con s7 1 (Int-Poly-num-con s7)) in
+  let s44 : Int-Poly = Int-Poly-add-con s3 3 (Int-Poly-add-con s7 2 (Int-Poly-num-con s8)) in
+  let s45 : Int-Poly = Int-Poly-add-con s3 2 (Int-Poly-num-con s8) in
+  let s46 : Int-Poly = Int-Poly-add-con s7 3 (Int-Poly-add-con s3 2 s28) in
+  let s47 : Int-Poly = Int-Poly-add-con s7 3 (Int-Poly-add-con s3 1 (Int-Poly-add-con s7 0 s45)) in
+  let s48 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s7 (Int-Expr-var-con 0)) in
+  let s49 : Int-Poly = Int-Poly-add-con s3 4 s30 in
+  let s50 : Int-Poly = Int-Poly-add-con s7 6 s35 in
+  let s51 : Int-Poly = Int-Poly-add-con s7 6 s33 in
+  let s52 : Int-Poly = Int-Poly-add-con s7 5 s35 in
+  let s53 : Int-Poly = Int-Poly-add-con s7 6 s41 in
+  let s54 : Int-Poly = Int-Poly-add-con s7 4 (Int-Poly-add-con s3 3 s28) in
+  let s55 : Int-Poly = Int-Poly-add-con s7 3 s12 in
+  let s56 : Int-Poly = Int-Poly-add-con s7 4 (Int-Poly-add-con s3 1 (Int-Poly-add-con s7 0 s37)) in
+  let s57 : Int-Poly = Int-Poly-add-con s7 2 s12 in
+  let s58 : Int-Poly = Int-Poly-add-con s7 3 s45 in
+  let s59 : ℤ = Int-mul s7 a in
+  let s60 : ℤ = Int-add (Int-add s59 b) s3 in
+  let s61 : ℕ = Int-to_nat s60 in
+  let s62 : Ω = s25 s60 s8 in
+  let s63 : s9 = RArray-leaf-con s60 in
+  let s64 : ℤ = ℤ.of_nat s61 in
+  let s65 : s9 = RArray-leaf-con s64 in
+  let s66 : Decidable s62 = nested_decidable {p = s62} (Int-dec_le s60 s8) in
+  let s67 : ℤ = Int-add s59 x in
+  let s68 : ℕ = Int-to_nat s67 in
+  let s69 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s61 s68 in
+  let s70 : ℤ = Int-add a (Int-mul s7 x) in
+  let s71 : ℤ = ℤ.of_nat s68 in
+  let s72 : ℤ = Int-add s70 s71 in
+  let s73 = ◌≡◌ {0} {A = ℤ} s72 s8 → ⊥ in
+  let s74 : Ω = (inst_le_nat).le s61 s68 in
+  let s75 : Ω = Eqᵖ {0} ℤ s72 s8 in
+  let s76 : Ω = (inst_lt_nat).lt s5 s4 in
+  let s77 : s9 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s78 : ℕ = Nat-add s68 1 in
+  let s79 : s9 = RArray-leaf-con s71 in
+  let s80 : s9 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-branch-con 2 (RArray-leaf-con b) (RArray-leaf-con
+  a)) in
+  let s81 : Ω = s25 s70 s8 in
+  let s82 : Ω = s25 (Int-add (Int-mul s7 b) x) s8 in
+  let s83 = eq_true_of_and_eq_true_right s81 s82 in
+  let s84 : Ω = Andᵖ s81 s82 in
+  let s85 : Ω = s25 s67 s8 in
+  let s86 : s9 = RArray-branch-con 3 s80 (RArray-branch-con 4 s63 (RArray-branch-con 5 s65 s79)) in
+  let s87 : Decidable s85 = nested_decidable {p = s85} (Int-dec_le s67 s8) in
+  let s88 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s85 s87 in
+  let s89 = Nat-of_le s61 s68 s64 s71 in
+  let s90 : s9 = RArray-leaf-con s72 in
+  let s91 : s9 = RArray-branch-con 2 s77 (RArray-branch-con 3 s79 s90) in
+  let s92 : s9 = RArray-leaf-con s67 in
+  let s93 : s9 = RArray-branch-con 3 s80 (RArray-branch-con 5 (RArray-branch-con 4 s63 s65) (RArray-branch-con 6
+  s92 s79)) in
+  let s94 : s9 = RArray-branch-con 2 s77 (RArray-branch-con 3 s92 (RArray-branch-con 4 s79 s90)) in
+  let s95 : El s84 = ∧ᵖ_intro s81 s82 (coe 0 1 (i. El (Int-norm-le s77 (Int-Expr-var-con 1) (Int-Expr-var-con
+  0) s28 s13 i)) a'.0.out) (coe 0 1 (i. El (Int-norm-le (RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con
+  b)) (Int-Expr-var-con 0) (Int-Expr-var-con 1) s12 s13 i)) a'.1.out) in
+  let s96 = eq_true {p = s84} s95 in
+  let s97 = coe 1 0 (i. El (s83 s96 i)) ⊤ᵖ_intro in
+  let s98 = coe 0 1 (i. El (and_eq_of_eq_true_right s81 s82 (s83 s96) i)) s95 in
+  by_contra {0} ((s2 s5 s4) × El s6) (λ x1 _ _. x1) (λ x1.
+  let h_1 : ◌∨₁◌ {0, 0} s69 s73 = ∨ᵖ_elim {0, 0} s74 (Notᵖ s75) s69 s73 (λ x2. record { out = x2 })
+  (λ x2 x3. ¬ᵖ_elim s75 x2 (≡ᵖ_intro {0} ℤ s72 s8 x3)) (coe 0 1 (i. El (Orᵖ ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s76 (Lean-Grind-Nat-lt-eq s68 s61 i2)) (λ i2. (inst_lt_nat).lt
+  (Int-to_nat (Int-Expr-eq_of_norm-eq s77 s10 s12 s13 i2)) (Int-to_nat (Int-Expr-eq_of_norm-eq (RArray-branch-con
+  1 (RArray-leaf-con b) (RArray-leaf-con a)) (Int-Expr-sub-con (Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-num-con
+  s3)) (Int-Expr-var-con 1)) (Int-Poly-add-con s7 1 (Int-Poly-add-con s3 0 (Int-Poly-num-con s3))) s13 i2)))) i1))
+  s74) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ ((inst_le_nat).le s78 s61)) (Nat-ExprCnstr-eq_of_to_norm_poly-eq
+  (RArray-branch-con 1 (RArray-leaf-con s61) (RArray-leaf-con s68)) s14 s15 (≡ᵖ_elim {0} Bool Bool-coded s18
+  true (El-cast s19 s20 (let a1 : ◌≡◌ {0} {A = Ω} s19 s20 = λ i2.
+  let x2 : Bool = P-sym {0} Bool s18 s23 (let a2 : ◌≡◌ {0} {A = Bool} s18 s23 = λ i3.
+  let x3 : Nat-PolyCnstr → Nat-PolyCnstr → Bool = Nat-inst_b_eq_poly_cnstr-beq-nat_eq i3 in
+  let x4 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s16 s21 = λ i4.
+  let x5 : s24 = Nat-ExprCnstr-to_norm_poly-nat_eq i4 in x5 s14 in a3) i3 in
+  let x5 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s17 s22 = λ i4.
+  let x6 : s24 = Nat-ExprCnstr-to_poly-nat_eq i4 in x6 s15 in a3) i3 in x3 x4 x5 in a2) i2 in Eqᵖ {0} Bool x2
+  true in a1) (≡ᵖ_intro {0} Bool true true s13))) i1)) (Nat-not_le-eq s78 s61))) i) (Notᵖ ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s6 (Int-norm-eq (RArray-branch-con 1 s79 (RArray-branch-con 2 (RArray-leaf-con x) (RArray-leaf-con a)))
+  (Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-var-con 0)) (Int-Expr-var-con 1) (Int-Poly-add-con s3 2 s12)
+  s13 i1)) (λ i1. Eqᵖ {0} ℤ (Int-add a (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s77 s10 s12 s13 i1))))
+  x)) i)))) (coe 0 1 (i. El (Lean-Grind-not_and s76 s6 i)) (¬ᵖ_intro (Andᵖ s76 s6) (λ x2. x1 (record { out = ∧ᵖ_left
+  s76 s6 x2 }, ∧ᵖ_right s76 s6 x2))))) in or_rec {0, 0, 0} (AlreadyNorm s62) (AlreadyNorm (Notᵖ s62)) ⊥
+  (λ x2 _ _. x2) (Lean-Grind-em s62) (λ h_2. Int-le_unsat s80 (Int-Poly-num-con s3) s13 (Int-le-combine s80 s12
+  s26 (Int-Poly-num-con s3) s13 (record { out = s97 }) (Int-le-combine s80 s29 s30 s26 s13 (record { out = h_2.out })
+  (record { out = s98 })))) (λ h_2.
+  let s99 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s60 (Nat-of_nat-to_nat s60 i)) (Eq-symm {0} {α = ℤ} {a = ite {0}
+  {α = ℤ} s62 ⦃h = s66⦄ s8 s60} {b = s60} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s62 s66 s8 s60 (eq_false
+  {p = s62} (¬ᵖ_elim s62 h_2.out)))) in
+  let s100 = Int-eq-eq_subst' s86 s7 s3 s36 s38 s34 s13 (Int-eq_def_struct s86 3 s40 s36 s13 (λ _. s60)) (Int-eq_of_core
+  s86 s37 s33 s38 s13 s99) in
+  or_rec {0, 0, 0} (AlreadyNorm s85) (AlreadyNorm (Notᵖ s85)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em s85) (λ h_3.
+  let s101 = Int-eq_of_le-ge s86 s35 s30 s13 (record { out = h_3.out }) (record { out = s98 }) in
+  let s102 = eq_true {p = s85} h_3.out in
+  or_rec {0, 0, 0} s69 s73 ⊥ (λ x2 _ _. x2) h_1 (λ h_4. Int-le_unsat s86 (Int-Poly-num-con s3) s13 (Int-eq-le_subst_nonneg
+  s86 1 s26 s12 (Int-Poly-num-con s3) s13 (Int-eq_of_le-ge s86 s26 s31 s13 (Int-eq-le_subst_nonneg s86 4 s32 s33
+  s26 s13 (Int-eq-eq_subst' s86 s7 s7 s34 s35 s32 s13 s100 s101) (Int-eq-le_subst_nonneg s86 5 s41 s42 s33 s13 (Int-eq_of_core
+  s86 s41 (Int-Poly-num-con s8) s41 s13 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s71 (s88 s8 s67 s102 i)) (Nat-of_nat-to_nat
+  s67))) (Int-le-norm_expr s86 (Int-Expr-var-con 4) (Int-Expr-var-con 5) s42 s13 (s89 (λ _. s64) (λ _. s71) h_4))))
+  (Int-eq-le_subst_nonpos s86 2 s35 s43 s31 s13 s101 (Int-eq-le_subst_nonpos s86 4 s34 (Int-Poly-add-con s7 4 (Int-Poly-num-con
+  s8)) s43 s13 s100 (Nat-to_nat_nonneg s61)))) (record { out = s97 }))) (λ h_4. Int-diseq_unsat s91 (Int-Poly-num-con
+  s8) (λ _. true) (Int-eq_diseq_subst s91 3 s37 s37 (Int-Poly-num-con s8) s13 (Int-eq-eq_subst' s91 s7 s3 s44 s45
+  s37 s13 (Int-eq-eq_subst' s91 s3 s7 s46 s12 s44 s13 (Int-eq-norm s91 s47 s46 s13 (Int-eq_def_struct s91 3 (Int-Expr-add-con
+  s48 (Int-Expr-var-con 2)) s47 s13 (λ _. s72))) (Int-eq_of_le-ge s91 s12 s28 s13 (record { out = h_3.out }) (record {
+  out = s98 }))) (Int-eq_of_core s91 s45 (Int-Poly-num-con s8) s45 s13 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s71
+  (s88 s8 s67 s102 i)) (Nat-of_nat-to_nat s67)))) h_4))) (λ h_3.
+  let s101 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s67 (Nat-of_nat-to_nat s67 i)) (Eq-symm {0} {α = ℤ} {a = ite {0}
+  {α = ℤ} s85 ⦃h = s87⦄ s8 s67} {b = s67} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s85 s87 s8 s67 (eq_false
+  {p = s85} (¬ᵖ_elim s85 h_3.out)))) in
+  or_rec {0, 0, 0} s69 s73 ⊥ (λ x2 _ _. x2) h_1 (λ h_4. Int-le_unsat s93 (Int-Poly-num-con s3) s13 (Int-le-combine
+  s93 s12 s26 (Int-Poly-num-con s3) s13 (record { out = s97 }) (Int-eq-le_subst_nonpos s93 4 s34 s49 s26 s13 (Int-eq-eq_subst'
+  s93 s7 s3 s36 s38 s34 s13 (Int-eq_def_struct s93 3 s40 s36 s13 (λ _. s60)) (Int-eq_of_core s93 s37 s33 s38 s13
+  s99)) (Int-eq-le_subst_nonpos s93 6 s50 s51 s49 s13 (Int-eq-eq_subst' s93 s7 s3 s52 s53 s50 s13 (Int-eq_def_struct
+  s93 5 (Int-Expr-add-con s39 (Int-Expr-var-con 0)) s52 s13 (λ _. s67)) (Int-eq_of_core s93 s41 (Int-Poly-add-con
+  s3 6 (Int-Poly-num-con s8)) s53 s13 s101)) (Int-le-norm_expr s93 (Int-Expr-var-con 4) (Int-Expr-var-con 6) s51
+  s13 (s89 (λ _. s64) (λ _. s71) h_4)))))) (λ h_4. Int-diseq_unsat s94 (Int-Poly-num-con s8) (λ _. true) (Int-eq_diseq_subst
+  s94 4 s33 s33 (Int-Poly-num-con s8) s13 (Int-eq-eq_subst' s94 s3 s7 s54 s55 s33 s13 (Int-eq-norm s94 s56 s54 s13
+  (Int-eq_def_struct s94 4 (Int-Expr-add-con s48 (Int-Expr-var-con 3)) s56 s13 (λ _. s72))) (Int-eq-eq_subst' s94
+  s7 s3 s57 s58 s55 s13 (Int-eq_def_struct s94 2 (Int-Expr-add-con (Int-Expr-mul_l-con s7 (Int-Expr-var-con 1))
+  (Int-Expr-var-con 0)) s57 s13 (λ _. s67)) (Int-eq_of_core s94 s45 s37 s58 s13 s101))) h_4)))))
+
+abbrev pub Int-inst_locally_finite_order-proof_4 :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s2 = ℤ.of_nat 1 in
+    let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s4 : ℕ = Int-to_nat (Int-sub (Int-add b s2) a) in
+    (x : ℤ) →
+    let s5 = (s3 a x) × s3 x b in
+    (a' : El (Existsᵖ {0} ℕ (λ a1. Andᵖ (s1 a1 s4) (Eqᵖ {0} ℤ (Int-add a (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    a1)) x)))) → s5
+Int-inst_locally_finite_order-proof_4 =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = ℤ.of_nat 1 in
+  let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s4 : ℕ = Int-to_nat (Int-sub (Int-add b s2) a) in
+  λ x.
+  let s5 = (s3 a x) × s3 x b in
+  λ a'.
+  let s6 : ℤ = Int-neg s2 in
+  let s7 = RArray {0} ℤ in
+  let s8 = ℤ.of_nat 0 in
+  let s9 : Int-Poly = Int-Poly-add-con s2 0 (Int-Poly-num-con s8) in
+  let s10 : Int-Poly = Int-Poly-add-con s2 2 (Int-Poly-add-con s6 1 s9) in
+  let s11 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-num-con s2) in
+  let s12 : Int-Poly = Int-Poly-add-con s2 0 (Int-Poly-num-con s2) in
+  let s13 : Int-Poly = Int-Poly-add-con s6 1 s12 in
+  let s14 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s15 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-var-con 0) in
+  let s16 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s17 : Int-Poly = Int-Poly-add-con s6 0 (Int-Poly-num-con s2) in
+  let s18 : Int-Poly = Int-Poly-add-con s2 1 s17 in
+  let s19 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-num-con s2) in
+  let s20 : Int-Poly = Int-Poly-add-con s6 1 (Int-Poly-num-con s8) in
+  let s21 : Int-Poly = Int-Poly-add-con s2 1 (Int-Poly-num-con s2) in
+  let s22 : Int-Poly = Int-Poly-add-con s6 2 (Int-Poly-add-con s2 1 s9) in
+  let s23 : Int-Poly = Int-Poly-add-con s2 2 s17 in
+  let s24 : Int-Poly = Int-Poly-add-con s6 3 s22 in
+  let s25 : Int-Poly = Int-Poly-add-con s2 3 (Int-Poly-num-con s8) in
+  let s26 : Int-Poly = Int-Poly-add-con s2 1 (Int-Poly-num-con s8) in
+  let s27 : Int-Poly = Int-Poly-add-con s6 3 (Int-Poly-add-con s2 0 (Int-Poly-add-con s6 2 s26)) in
+  let s28 : Int-Poly = Int-Poly-add-con s6 3 s13 in
+  let s29 : Int-Poly = Int-Poly-add-con s6 3 (Int-Poly-add-con s6 1 (Int-Poly-add-con s2 0 (Int-Poly-num-con (ℤ.of_nat
+  2)))) in
+  let s30 : Int-Poly = Int-Poly-add-con s6 2 s13 in
+  let s31 : Int-Poly = Int-Poly-add-con s2 2 (Int-Poly-num-con s8) in
+  let s32 : Int-Poly = Int-Poly-add-con s6 3 s31 in
+  let s33 : Int-Poly = Int-Poly-add-con s6 4 s13 in
+  let s34 : Int-Poly = Int-Poly-add-con s2 4 (Int-Poly-add-con s6 3 (Int-Poly-num-con s2)) in
+  let s35 : Int-Poly = Int-Poly-add-con s6 5 (Int-Poly-add-con s2 4 s26) in
+  let s36 : Int-Poly = Int-Poly-add-con s6 5 s12 in
+  let s37 : Int-Poly = Int-Poly-add-con s6 6 s35 in
+  let s38 : Int-Poly = Int-Poly-add-con s2 6 (Int-Poly-num-con s8) in
+  let s39 : Int-Poly = Int-Poly-add-con s6 6 (Int-Poly-add-con s2 1 (Int-Poly-add-con s6 5 (Int-Poly-add-con s2
+  4 (Int-Poly-num-con s8)))) in
+  let s40 : ℤ = Int-add (Int-add (Int-mul s6 a) b) s2 in
+  let s41 : ℕ = Int-to_nat s40 in
+  let s42 : Ω = s16 s40 s8 in
+  let s43 : ℤ = ℤ.of_nat s41 in
+  let s44 : s7 = RArray-leaf-con s43 in
+  let s45 : Decidable s42 = nested_decidable {p = s42} (Int-dec_le s40 s8) in
+  let s46 : s7 = RArray-branch-con 2 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s47 : s7 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s48 : s7 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con b) in
+  let s49 : Ω = s16 a x in
+  let s50 : Ω = Notᵖ s49 in
+  let s51 : Ω = s16 x b in
+  let s52 : Ω = Notᵖ s51 in
+  ex_rec {0, 0, 0} ℕ (λ a1. El (Andᵖ ((inst_le_nat).le (Nat-add a1 1) s41) (Eqᵖ {0} ℤ (Int-Poly-denote'
+  (RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s46) s10) s8))) s5 (λ x1 _ _. x1) (coe 0 1 (i. ∥◌∥₁ {0}
+  ((x1 : ℕ) × El (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (s1 x1 s4) (Lean-Grind-Nat-lt-eq x1 s41 i1)) (λ i1. s1
+  x1 (Int-to_nat (Int-Expr-eq_of_norm-eq (RArray-branch-con 1 (RArray-leaf-con b) (RArray-leaf-con a)) (Int-Expr-sub-con
+  s11 (Int-Expr-var-con 1)) s13 s14 i1)))) i) (Int-norm-eq (RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat x1))
+  s46) s15 (Int-Expr-var-con 1) s10 s14 i)))) (∃ᵖ_elim {0, 0} ℕ (λ a1.
+  let s53 : s7 = RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s46 in
+  Andᵖ (s1 a1 s4) (Eqᵖ {0} ℤ (Int-Expr-denote s53 s15) (Int-Expr-denote s53 (Int-Expr-var-con 1)))) (λ a1.
+  let s53 : s7 = RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s46 in
+  El (Andᵖ (s1 a1 s4) (Eqᵖ {0} ℤ (Int-Expr-denote s53 s15) (Int-Expr-denote s53 (Int-Expr-var-con 1))))) (λ _ x1. x1)
+  a')) (λ w h_1.
+  let s53 = ℤ.of_nat w in
+  let s54 : ℤ = Int-add (Int-add a (Int-mul s6 x)) s53 in
+  let s55 : s7 = RArray-leaf-con s54 in
+  let s56 : s7 = RArray-branch-con 2 (RArray-branch-con 1 (RArray-leaf-con a) (RArray-leaf-con s53)) (RArray-branch-con
+  3 (RArray-leaf-con x) s55) in
+  let s57 : Ω = Eqᵖ {0} ℤ (Int-Poly-denote' (RArray-branch-con 1 (RArray-leaf-con s53) s46) s10) s8 in
+  let s58 : Ω = (inst_le_nat).le (Nat-add w 1) s41 in
+  let s59 : s7 = RArray-branch-con 1 s44 (RArray-leaf-con s53) in
+  let s60 : s7 = RArray-branch-con 3 (RArray-branch-con 1 (RArray-leaf-con b) (RArray-branch-con 2 (RArray-leaf-con
+  a) (RArray-leaf-con s40))) (RArray-branch-con 5 (RArray-branch-con 4 s44 (RArray-leaf-con s53)) (RArray-branch-con
+  6 (RArray-leaf-con x) s55)) in
+  let s61 : El s57 = ∧ᵖ_right s58 s57 h_1 in
+  let s62 : s3 (Int-Expr-denote s59 s19) (Int-Expr-denote s59 (Int-Expr-var-con 0)) = Nat-of_le (Nat-add w 1) s41
+  (Int-add s53 s2) s43 (Nat-add_congr w 1 s53 s2 (λ _. s53) (Nat-nat_cast-of_nat 1)) (λ _. s43) (record { out = ∧ᵖ_left
+  s58 s57 h_1 }) in
+  by_contra {0} s5 (λ x1 _ _. x1) (λ x1. or_rec {0, 0, 0} (El (s16 (Int-Poly-denote' s47 s13) s8)) (El (s16 (Int-Poly-denote'
+  s48 s18) s8)) ⊥ (λ x2 _ _. x2) (coe 0 1 (i. ◌∨₁◌ {0, 0} (El ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s50
+  (Int-norm-le s47 s11 (Int-Expr-var-con 1) s13 s14 i1)) (Int-not_le-eq a x)) i)) (El ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s52 (Int-norm-le s48 s19 (Int-Expr-var-con 0) s18 s14 i1)) (Int-not_le-eq x b)) i))) (∨ᵖ_elim {0, 0}
+  s50 s52 (El s50) (El s52) (λ x2. x2) (λ x2. x2) (coe 0 1 (i. El (Lean-Grind-not_and s49 s51 i)) (¬ᵖ_intro
+  (Andᵖ s49 s51) (λ x2. x1 (record { out = ∧ᵖ_left s49 s51 x2 }, record { out = ∧ᵖ_right s49 s51 x2 }))))))
+  (λ h_3. Int-le_unsat s56 (Int-Poly-num-con s2) s14 (Int-le-combine s56 s20 s21 (Int-Poly-num-con s2) s14 (Nat-to_nat_nonneg
+  w) (Int-eq-le_subst_nonpos s56 2 s22 s23 s21 s14 (Int-eq-eq_subst' s56 s6 s2 s24 s25 s22 s14 (Int-eq-norm s56
+  s27 s24 s14 (Int-eq_def_struct s56 3 (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-mul_l-con
+  s6 (Int-Expr-var-con 2))) (Int-Expr-var-con 1)) s27 s14 (λ _. s54))) (Int-eq_of_core s56 s25 (Int-Poly-num-con
+  s8) s25 s14 (≡ᵖ_elim {0} ℤ ℤ_coded (Int-Poly-denote' s56 s25) (Int-Poly-denote' s56 (Int-Poly-num-con
+  s8)) s61))) (Int-le-norm s56 (Int-Poly-add-con s6 0 (Int-Poly-add-con s2 2 (Int-Poly-num-con s2))) s23 s14 (record {
+  out = h_3 }))))) (λ h_3. or_rec {0, 0, 0} (AlreadyNorm s42) (AlreadyNorm (Notᵖ s42)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em
+  s42) (λ h_4. Int-le_unsat s59 (Int-Poly-num-con s2) s14 (Int-eq-le_subst_nonneg s59 0 s9 s17 (Int-Poly-num-con
+  s2) s14 (Int-eq_of_core s59 s9 (Int-Poly-num-con s8) s9 s14 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s43 (ite-eq_left_of_eq_true {0}
+  ℤ ℤ_coded s42 s45 s8 s40 (eq_true {p = s42} h_4.out) i)) (Nat-of_nat-to_nat s40))) (Int-le-combine s59 s20
+  s18 s17 s14 (Nat-to_nat_nonneg w) (Int-le-norm_expr s59 s19 (Int-Expr-var-con 0) s18 s14 s62)))) (λ h_4. Int-le_unsat
+  s60 (Int-Poly-num-con s2) s14 (Int-eq-le_subst_nonpos s60 3 s28 s29 (Int-Poly-num-con s2) s14 (Int-eq-eq_subst'
+  s60 s6 s2 s30 s32 s28 s14 (Int-eq_def_struct s60 2 (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-mul_l-con s6
+  (Int-Expr-var-con 1)) (Int-Expr-var-con 0)) (Int-Expr-num-con s2)) s30 s14 (λ _. s40)) (Int-eq_of_core s60 s31
+  s25 s32 s14 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s40 (Nat-of_nat-to_nat s40 i)) (Eq-symm {0} {α = ℤ} {a = ite {0}
+  {α = ℤ} s42 ⦃h = s45⦄ s8 s40} {b = s40} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s42 s45 s8 s40 (eq_false
+  {p = s42} (¬ᵖ_elim s42 h_4.out))))))) (Int-le-combine s60 s33 s34 s29 s14 (Int-eq-le_subst_nonpos s60 5 s35
+  s36 s33 s14 (Int-eq-eq_subst' s60 s6 s2 s37 s38 s35 s14 (Int-eq-norm s60 s39 s37 s14 (Int-eq_def_struct s60 6
+  (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s6 (Int-Expr-var-con 5))) (Int-Expr-var-con
+  4)) s39 s14 (λ _. s54))) (Int-eq_of_core s60 s38 (Int-Poly-num-con s8) s38 s14 (≡ᵖ_elim {0} ℤ ℤ_coded
+  (Int-Poly-denote' s60 s38) (Int-Poly-denote' s60 (Int-Poly-num-con s8)) s61))) (Int-le-norm s60 (Int-Poly-add-con
+  s2 0 (Int-Poly-add-con s6 5 (Int-Poly-num-con s2))) s36 s14 (record { out = h_3 }))) (Int-le-norm_expr s60 (Int-Expr-add-con
+  (Int-Expr-var-con 4) (Int-Expr-num-con s2)) (Int-Expr-var-con 3) s34 s14 s62)))))))
+
+abbrev pub Int-inst_locally_finite_order-proof_10 :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s2 = ℤ.of_nat 1 in
+    let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s4 : ℕ = Int-to_nat (Int-sub b a) in
+    (x : ℤ) →
+    let s5 = (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a x) × s3 x b in
+    (a' : El (Existsᵖ {0} ℕ (λ a1. Andᵖ (s1 a1 s4) (Eqᵖ {0} ℤ (Int-add (Int-add a s2) (Nat-cast {0} {R = ℤ}
+    ⦃i1 = inst_nat_cast_int⦄ a1)) x)))) → s5
+Int-inst_locally_finite_order-proof_10 =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = ℤ.of_nat 1 in
+  let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s4 : ℕ = Int-to_nat (Int-sub b a) in
+  λ x.
+  let s5 = (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a x) × s3 x b in
+  λ a'.
+  let s6 : ℤ = Int-neg s2 in
+  let s7 = RArray {0} ℤ in
+  let s8 : Int-Poly = Int-Poly-add-con s2 0 (Int-Poly-num-con s2) in
+  let s9 : Int-Poly = Int-Poly-add-con s2 2 (Int-Poly-add-con s6 1 s8) in
+  let s10 = ℤ.of_nat 0 in
+  let s11 : Int-Poly = Int-Poly-add-con s2 0 (Int-Poly-num-con s10) in
+  let s12 : Int-Poly = Int-Poly-add-con s6 1 s11 in
+  let s13 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s14 : Int-Expr = Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-num-con s2)) (Int-Expr-var-con
+  0) in
+  let s15 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s16 : Int-Poly = Int-Poly-add-con s6 0 (Int-Poly-num-con s2) in
+  let s17 : Int-Poly = Int-Poly-add-con s2 1 s16 in
+  let s18 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-num-con s2) in
+  let s19 : Int-Poly = Int-Poly-add-con s6 1 (Int-Poly-num-con s10) in
+  let s20 : Int-Poly = Int-Poly-add-con s2 1 (Int-Poly-num-con s2) in
+  let s21 : Int-Poly = Int-Poly-add-con s6 2 (Int-Poly-add-con s2 1 s8) in
+  let s22 : Int-Poly = Int-Poly-add-con s2 2 (Int-Poly-add-con s6 0 (Int-Poly-num-con s10)) in
+  let s23 : Int-Poly = Int-Poly-add-con s6 3 s21 in
+  let s24 : Int-Poly = Int-Poly-add-con s2 3 (Int-Poly-num-con s10) in
+  let s25 : Int-Poly = Int-Poly-add-con s6 3 (Int-Poly-add-con s2 0 (Int-Poly-add-con s6 2 s20)) in
+  let s26 : Int-Poly = Int-Poly-add-con s2 2 (Int-Poly-num-con s10) in
+  let s27 : Int-Poly = Int-Poly-add-con s6 4 s12 in
+  let s28 : Int-Poly = Int-Poly-add-con s2 4 s17 in
+  let s29 : Int-Poly = Int-Poly-add-con s6 5 (Int-Poly-add-con s2 4 s20) in
+  let s30 : Int-Poly = Int-Poly-add-con s6 5 s8 in
+  let s31 : Int-Poly = Int-Poly-add-con s6 6 s29 in
+  let s32 : Int-Poly = Int-Poly-add-con s2 6 (Int-Poly-num-con s10) in
+  let s33 : Int-Poly = Int-Poly-add-con s6 6 (Int-Poly-add-con s2 1 (Int-Poly-add-con s6 5 (Int-Poly-add-con s2
+  4 (Int-Poly-num-con s2)))) in
+  let s34 : Int-Poly = Int-Poly-add-con s6 3 s12 in
+  let s35 : Int-Poly = Int-Poly-add-con s2 4 (Int-Poly-add-con s6 3 (Int-Poly-num-con s2)) in
+  let s36 : Int-Poly = Int-Poly-add-con s6 2 s12 in
+  let s37 : Int-Poly = Int-Poly-add-con s6 3 s26 in
+  let s38 : ℤ = Int-mul s6 a in
+  let s39 : ℤ = Int-add s38 b in
+  let s40 : ℕ = Int-to_nat s39 in
+  let s41 : Ω = s15 s39 s10 in
+  let s42 : ℤ = ℤ.of_nat s40 in
+  let s43 : s7 = RArray-leaf-con s42 in
+  let s44 : Decidable s41 = nested_decidable {p = s41} (Int-dec_le s39 s10) in
+  let s45 : s7 = RArray-branch-con 2 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s46 : Ω = s15 (Int-add s38 x) s10 in
+  let s47 : s7 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con b) in
+  let s48 : Ω = (Int-inst_lt_int).lt a x in
+  let s49 : s7 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s50 : ℤ = Int-add a (Int-mul s6 x) in
+  let s51 : ℤ = Int-add s50 s2 in
+  let s52 : Ω = s15 x b in
+  let s53 : Ω = Notᵖ s52 in
+  let s54 : Ω = Notᵖ s48 in
+  ex_rec {0, 0, 0} ℕ (λ a1. El (Andᵖ ((inst_le_nat).le (Nat-add a1 1) s40) (Eqᵖ {0} ℤ (Int-Poly-denote'
+  (RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s45) s9) s10))) s5 (λ x1 _ _. x1) (coe 0 1 (i. ∥◌∥₁ {0}
+  ((x1 : ℕ) × El (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (s1 x1 s4) (Lean-Grind-Nat-lt-eq x1 s40 i1)) (λ i1. s1
+  x1 (Int-to_nat (Int-Expr-eq_of_norm-eq (RArray-branch-con 1 (RArray-leaf-con b) (RArray-leaf-con a)) (Int-Expr-sub-con
+  (Int-Expr-var-con 0) (Int-Expr-var-con 1)) s12 s13 i1)))) i) (Int-norm-eq (RArray-branch-con 1 (RArray-leaf-con
+  (ℤ.of_nat x1)) s45) s14 (Int-Expr-var-con 1) s9 s13 i)))) (∃ᵖ_elim {0, 0} ℕ (λ a1.
+  let s55 : s7 = RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s45 in
+  Andᵖ (s1 a1 s4) (Eqᵖ {0} ℤ (Int-Expr-denote s55 s14) (Int-Expr-denote s55 (Int-Expr-var-con 1)))) (λ a1.
+  let s55 : s7 = RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) s45 in
+  El (Andᵖ (s1 a1 s4) (Eqᵖ {0} ℤ (Int-Expr-denote s55 s14) (Int-Expr-denote s55 (Int-Expr-var-con 1))))) (λ _ x1. x1)
+  a')) (λ w h_1.
+  let s55 = ℤ.of_nat w in
+  let s56 : ℤ = Int-add (Int-add s50 s55) s2 in
+  let s57 : s7 = RArray-leaf-con s56 in
+  let s58 : s7 = RArray-branch-con 2 (RArray-branch-con 1 (RArray-leaf-con a) (RArray-leaf-con s55)) (RArray-branch-con
+  3 (RArray-leaf-con x) s57) in
+  let s59 : Ω = Eqᵖ {0} ℤ (Int-Poly-denote' (RArray-branch-con 1 (RArray-leaf-con s55) s45) s9) s10 in
+  let s60 : Ω = (inst_le_nat).le (Nat-add w 1) s40 in
+  let s61 : s7 = RArray-branch-con 1 s43 (RArray-leaf-con s55) in
+  let s62 : s7 = RArray-branch-con 3 (RArray-branch-con 1 (RArray-leaf-con b) (RArray-branch-con 2 (RArray-leaf-con
+  a) (RArray-leaf-con s39))) (RArray-branch-con 5 (RArray-branch-con 4 s43 (RArray-leaf-con s55)) (RArray-branch-con
+  6 (RArray-leaf-con x) s57)) in
+  let s63 : El s59 = ∧ᵖ_right s60 s59 h_1 in
+  let s64 : s3 (Int-Expr-denote s61 s18) (Int-Expr-denote s61 (Int-Expr-var-con 0)) = Nat-of_le (Nat-add w 1) s40
+  (Int-add s55 s2) s42 (Nat-add_congr w 1 s55 s2 (λ _. s55) (Nat-nat_cast-of_nat 1)) (λ _. s42) (record { out = ∧ᵖ_left
+  s60 s59 h_1 }) in
+  by_contra {0} s5 (λ x1 _ _. x1) (λ x1. or_rec {0, 0, 0} (El s46) (El (s15 (Int-Poly-denote' s47 s17) s10)) ⊥
+  (λ x2 _ _. x2) (coe 0 1 (i. ◌∨₁◌ {0, 0} (El ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s48 (Int-norm-le s49 s18 (Int-Expr-var-con 0) s17 s13 i2)) (Int-lt-eq a x)) i1)) s46) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ (s15 s51 s10)) (Int-norm-le s49 (Int-Expr-add-con (Int-Expr-num-con s10) (Int-Expr-num-con s2))
+  (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s6 (Int-Expr-var-con 0))) (Int-Expr-num-con
+  s2)) s12 s13 i1)) (Int-not_le-eq s51 s10))) i)) (El ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s53 (Int-norm-le s47
+  s18 (Int-Expr-var-con 0) s17 s13 i1)) (Int-not_le-eq x b)) i))) (∨ᵖ_elim {0, 0} s54 s53 (El s54) (El s53)
+  (λ x2. x2) (λ x2. x2) (coe 0 1 (i. El (Lean-Grind-not_and s48 s52 i)) (¬ᵖ_intro (Andᵖ s48 s52) (λ x2. x1
+  (record { out = ∧ᵖ_left s48 s52 x2 }, record { out = ∧ᵖ_right s48 s52 x2 })))))) (λ h_3. Int-le_unsat
+  s58 (Int-Poly-num-con s2) s13 (Int-le-combine s58 s19 s20 (Int-Poly-num-con s2) s13 (Nat-to_nat_nonneg w) (Int-eq-le_subst_nonpos
+  s58 2 s21 s22 s20 s13 (Int-eq-eq_subst' s58 s6 s2 s23 s24 s21 s13 (Int-eq-norm s58 s25 s23 s13 (Int-eq_def_struct
+  s58 3 (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-mul_l-con s6 (Int-Expr-var-con
+  2))) (Int-Expr-var-con 1)) (Int-Expr-num-con s2)) s25 s13 (λ _. s56))) (Int-eq_of_core s58 s24 (Int-Poly-num-con
+  s10) s24 s13 (≡ᵖ_elim {0} ℤ ℤ_coded (Int-Poly-denote' s58 s24) (Int-Poly-denote' s58 (Int-Poly-num-con
+  s10)) s63))) (Int-le-norm s58 (Int-Poly-add-con s6 0 s26) s22 s13 (record { out = h_3 }))))) (λ h_3. or_rec {0, 0, 0}
+  (AlreadyNorm s41) (AlreadyNorm (Notᵖ s41)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em s41) (λ h_4. Int-le_unsat s61
+  (Int-Poly-num-con s2) s13 (Int-eq-le_subst_nonneg s61 0 s11 s16 (Int-Poly-num-con s2) s13 (Int-eq_of_core s61
+  s11 (Int-Poly-num-con s10) s11 s13 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s42 (ite-eq_left_of_eq_true {0} ℤ ℤ_coded
+  s41 s44 s10 s39 (eq_true {p = s41} h_4.out) i)) (Nat-of_nat-to_nat s39))) (Int-le-combine s61 s19 s17 s16 s13
+  (Nat-to_nat_nonneg w) (Int-le-norm_expr s61 s18 (Int-Expr-var-con 0) s17 s13 s64)))) (λ h_4. Int-le_unsat s62
+  (Int-Poly-num-con s2) s13 (Int-le-combine s62 s27 s28 (Int-Poly-num-con s2) s13 (Int-eq-le_subst_nonpos s62 5
+  s29 s30 s27 s13 (Int-eq-eq_subst' s62 s6 s2 s31 s32 s29 s13 (Int-eq-norm s62 s33 s31 s13 (Int-eq_def_struct s62
+  6 (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s6 (Int-Expr-var-con
+  5))) (Int-Expr-var-con 4)) (Int-Expr-num-con s2)) s33 s13 (λ _. s56))) (Int-eq_of_core s62 s32 (Int-Poly-num-con
+  s10) s32 s13 (≡ᵖ_elim {0} ℤ ℤ_coded (Int-Poly-denote' s62 s32) (Int-Poly-denote' s62 (Int-Poly-num-con
+  s10)) s63))) (Int-le-norm s62 (Int-Poly-add-con s2 0 (Int-Poly-add-con s6 5 (Int-Poly-num-con s2))) s30 s13 (record {
+  out = h_3 }))) (Int-eq-le_subst_nonpos s62 3 s34 s35 s28 s13 (Int-eq-eq_subst' s62 s6 s2 s36 s37 s34 s13 (Int-eq_def_struct
+  s62 2 (Int-Expr-add-con (Int-Expr-mul_l-con s6 (Int-Expr-var-con 1)) (Int-Expr-var-con 0)) s36 s13 (λ _. s39))
+  (Int-eq_of_core s62 s26 s24 s37 s13 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s39 (Nat-of_nat-to_nat s39 i)) (Eq-symm {0}
+  {α = ℤ} {a = ite {0} {α = ℤ} s41 ⦃h = s44⦄ s10 s39} {b = s39} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded
+  s41 s44 s10 s39 (eq_false {p = s41} (¬ᵖ_elim s41 h_4.out))))))) (Int-le-norm_expr s62 (Int-Expr-add-con (Int-Expr-var-con
+  4) (Int-Expr-num-con s2)) (Int-Expr-var-con 3) s35 s13 s64)))))))
+
+abbrev pub Int-inst_locally_finite_order-proof_11 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s2 = ℤ.of_nat 1 in
+    let s3 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s4 : ℤ = Int-add a s2 in
+    (b : ℤ) →
+    let s5 = Int-to_nat (Int-sub b a) in
+    (x : ℤ) →
+    let s6 = Int-sub x s4 in
+    let s7 : ℕ = Int-to_nat s6 in
+    (a' : (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a x) × ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    x b) → (s1 s7 s5) × El (Eqᵖ {0} ℤ (Int-add s4 (s3 s7)) x)
+Int-inst_locally_finite_order-proof_11 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 = ℤ.of_nat 1 in
+  let s3 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s4 : ℤ = Int-add a s2 in
+  λ b.
+  let s5 = Int-to_nat (Int-sub b a) in
+  λ x.
+  let s6 = Int-sub x s4 in
+  let s7 : ℕ = Int-to_nat s6 in
+  λ a'.
+  let s8 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s9 : ℤ = Int-neg s2 in
+  let s10 = ℤ.of_nat 0 in
+  let s11 = RArray {0} ℤ in
+  let s12 : Int-Expr = Int-Expr-add-con (Int-Expr-add-con (Int-Expr-mul_l-con s9 (Int-Expr-var-con 1)) (Int-Expr-var-con
+  0)) (Int-Expr-neg-con (Int-Expr-num-con s2)) in
+  let s13 : Int-Poly = Int-Poly-add-con s2 0 (Int-Poly-num-con s9) in
+  let s14 : Int-Poly = Int-Poly-add-con s9 1 s13 in
+  let s15 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s16 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s17 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-num-con s2) in
+  let s18 : Int-Poly = Int-Poly-add-con s9 1 (Int-Poly-add-con s2 0 (Int-Poly-num-con s10)) in
+  let s19 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-add-con (Nat-Expr-var-con 1) (Nat-Expr-num-con 1);
+  rhs = Nat-Expr-add-con (Nat-Expr-var-con 0) (Nat-Expr-num-con 1) } in
+  let s20 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-var-con 1; rhs = Nat-Expr-var-con 0 } in
+  let s21 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly s19 in
+  let s22 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly s20 in
+  let s23 : Bool = Nat-inst_b_eq_poly_cnstr-beq s21 s22 in
+  let s24 : Ω = Eqᵖ {0} Bool true true in
+  let s25 : Ω = Eqᵖ {0} Bool s23 true in
+  let s26 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly-nat s19 in
+  let s27 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly-nat s20 in
+  let s28 : Bool = Nat-inst_b_eq_poly_cnstr-beq-nat s26 s27 in
+  let s29 = Nat-ExprCnstr → Nat-PolyCnstr in
+  let s30 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s31 : Int-Poly = Int-Poly-add-con s9 0 (Int-Poly-num-con s2) in
+  let s32 : Int-Poly = Int-Poly-add-con s2 1 s31 in
+  let s33 : Int-Poly = Int-Poly-add-con s9 2 (Int-Poly-add-con s2 1 (Int-Poly-num-con s10)) in
+  let s34 : Int-Poly = Int-Poly-add-con s2 2 s31 in
+  let s35 : Int-Poly = Int-Poly-add-con s2 4 s14 in
+  let s36 : Int-Poly = Int-Poly-add-con s2 4 (Int-Poly-num-con s10) in
+  let s37 : Int-Poly = Int-Poly-add-con s9 4 s33 in
+  let s38 : Int-Poly = Int-Poly-add-con s9 2 s13 in
+  let s39 : Int-Poly = Int-Poly-add-con s9 3 s33 in
+  let s40 : Int-Poly = Int-Poly-add-con s2 3 (Int-Poly-num-con s10) in
+  let s41 : Int-Poly = Int-Poly-add-con s9 4 s40 in
+  let s42 : Int-Expr = Int-Expr-mul_l-con s9 (Int-Expr-var-con 2) in
+  let s43 : Int-Expr = Int-Expr-add-con s42 (Int-Expr-var-con 1) in
+  let s44 : Int-Poly = Int-Poly-add-con s2 5 (Int-Poly-num-con s10) in
+  let s45 : Int-Poly = Int-Poly-add-con s9 5 s36 in
+  let s46 : Int-Poly = Int-Poly-add-con s2 2 (Int-Poly-add-con s9 1 (Int-Poly-num-con s10)) in
+  let s47 : Int-Poly = Int-Poly-add-con s2 3 (Int-Poly-add-con s9 2 (Int-Poly-num-con s10)) in
+  let s48 : Int-Poly = Int-Poly-add-con s2 2 (Int-Poly-num-con s10) in
+  let s49 : Int-Poly = Int-Poly-add-con s9 3 (Int-Poly-add-con s2 2 s32) in
+  let s50 : Int-Poly = Int-Poly-add-con s9 3 (Int-Poly-add-con s2 1 (Int-Poly-add-con s9 0 (Int-Poly-add-con s2
+  2 (Int-Poly-num-con s2)))) in
+  let s51 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s9 (Int-Expr-var-con 0)) in
+  let s52 : Int-Poly = Int-Poly-add-con s2 4 s34 in
+  let s53 : Int-Poly = Int-Poly-add-con s9 6 s38 in
+  let s54 : Int-Poly = Int-Poly-add-con s9 6 s36 in
+  let s55 : Int-Poly = Int-Poly-add-con s9 5 s38 in
+  let s56 : Int-Poly = Int-Poly-add-con s9 6 s44 in
+  let s57 : Int-Poly = Int-Poly-add-con s9 4 (Int-Poly-add-con s2 3 s32) in
+  let s58 : Int-Poly = Int-Poly-add-con s9 3 s14 in
+  let s59 : Int-Poly = Int-Poly-add-con s9 4 (Int-Poly-add-con s2 1 (Int-Poly-add-con s9 0 (Int-Poly-add-con s2
+  3 (Int-Poly-num-con s2)))) in
+  let s60 : Int-Poly = Int-Poly-add-con s9 2 s14 in
+  let s61 : Int-Poly = Int-Poly-add-con s9 3 s48 in
+  let s62 : ℤ = Int-mul s9 a in
+  let s63 : ℤ = Int-add s62 b in
+  let s64 : ℕ = Int-to_nat s63 in
+  let s65 : Ω = s30 s63 s10 in
+  let s66 : s11 = RArray-leaf-con s63 in
+  let s67 : ℤ = ℤ.of_nat s64 in
+  let s68 : s11 = RArray-leaf-con s67 in
+  let s69 : Decidable s65 = nested_decidable {p = s65} (Int-dec_le s63 s10) in
+  let s70 : ℕ = Int-to_nat s6 in
+  let s71 : ℤ = Int-add s4 (s3 s70) in
+  let s72 : Ω = Eqᵖ {0} ℤ s71 x in
+  let s73 : ℤ = Int-add (Int-add s62 x) s9 in
+  let s74 : ℕ = Int-to_nat s73 in
+  let s75 = s8 s64 s74 in
+  let s76 : ℤ = Int-add a (Int-mul s9 x) in
+  let s77 : ℤ = ℤ.of_nat s74 in
+  let s78 : ℤ = Int-add (Int-add s76 s77) s2 in
+  let s79 = ◌≡◌ {0} {A = ℤ} s78 s10 → ⊥ in
+  let s80 : s11 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s81 : ℕ = Int-to_nat (Int-Expr-denote s80 s12) in
+  let s82 : ℤ = Int-add (Int-add s76 (ℤ.of_nat s81)) s2 in
+  let s83 : Ω = Eqᵖ {0} ℤ s82 s10 in
+  let s84 : Ω = (inst_lt_nat).lt s70 s5 in
+  let s85 : ◌≡◌ {0} {A = ℕ} s70 (Int-to_nat (Int-Poly-denote' s80 s14)) = coe 0 1 (i. ◌≡◌ {0} {A = ℕ}
+  s70 (Int-to_nat (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i))) (λ i. Int-to_nat ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ}
+  s6 (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i1)) (Int-Expr-eq_of_norm-eq s80 (Int-Expr-sub-con (Int-Expr-var-con
+  0) s17) s14 s15)) i)) in
+  let s86 : ℕ = Nat-add s74 1 in
+  let s87 : s11 = RArray-leaf-con s77 in
+  let s88 : s11 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-branch-con 2 (RArray-leaf-con b) (RArray-leaf-con
+  a)) in
+  let s89 : Ω = s30 (Int-add s76 s2) s10 in
+  let s90 : Ω = s30 (Int-add (Int-mul s9 b) x) s10 in
+  let s91 = eq_true_of_and_eq_true_right s89 s90 in
+  let s92 : Ω = Andᵖ s89 s90 in
+  let s93 : Ω = s30 s73 s10 in
+  let s94 : s11 = RArray-branch-con 3 s88 (RArray-branch-con 4 s66 (RArray-branch-con 5 s68 s87)) in
+  let s95 = Decidable s93 in
+  let s96 : s95 = Int-dec_le s73 s10 in
+  let s97 : s95 = nested_decidable {p = s93} s96 in
+  let s98 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s93 s97 in
+  let s99 : ℤ = ite {0} {α = ℤ} s93 ⦃h = s97⦄ s10 s73 in
+  let s100 : ◌≡◌ {0} {A = ℤ} s77 s99 = coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s80 s12 s14 s15 i))) (ite_congr {0} ℤ ℤ_coded s93 s93 s10 s73 s10 s73 s96 s96 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s93 (Int-norm-le s80 s12 (Int-Expr-num-con s10) s14 s15 i1)) (λ i1. s30 (Int-Expr-eq_of_norm-eq s80
+  s12 s14 s15 i1) s10)) (λ _ _. s10) (λ _. Int-Expr-eq_of_norm-eq s80 s12 s14 s15) i)) (Nat-of_nat-to_nat s73) in
+  let s101 = Nat-of_le s64 s74 s67 s77 in
+  let s102 : s11 = RArray-leaf-con s78 in
+  let s103 : s11 = RArray-branch-con 2 s80 (RArray-branch-con 3 s87 s102) in
+  let s104 : s11 = RArray-leaf-con s73 in
+  let s105 : s11 = RArray-branch-con 3 s88 (RArray-branch-con 5 (RArray-branch-con 4 s66 s68) (RArray-branch-con
+  6 s104 s87)) in
+  let s106 : s11 = RArray-branch-con 2 s80 (RArray-branch-con 3 s104 (RArray-branch-con 4 s87 s102)) in
+  let s107 : El s92 = ∧ᵖ_intro s89 s90 (coe 0 1 (i. El (Int-norm-le s80 s17 (Int-Expr-var-con 0) s32 s15 i))
+  (coe 0 1 (i. El (Int-lt-eq a x i)) a'.0.out)) (coe 0 1 (i. El (Int-norm-le (RArray-branch-con 1 (RArray-leaf-con
+  x) (RArray-leaf-con b)) (Int-Expr-var-con 0) (Int-Expr-var-con 1) s18 s15 i)) a'.1.out) in
+  let s108 = eq_true {p = s92} s107 in
+  let s109 = coe 1 0 (i. El (s91 s108 i)) ⊤ᵖ_intro in
+  let s110 = coe 0 1 (i. El (and_eq_of_eq_true_right s89 s90 (s91 s108) i)) s107 in
+  by_contra {0} ((s1 s70 s5) × El s72) (λ x1 _ _. x1) (λ x1.
+  let h_1 : ◌∨₁◌ {0, 0} s75 s79 = coe 0 1 (i.
+  let s111 = Int-to_nat (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i) in
+  ◌∨₁◌ {0, 0} (s8 s64 s111) (◌≡◌ {0} {A = ℤ} (Int-add (Int-add s76 (ℤ.of_nat s111)) s2) s10 →
+  ⊥)) (∨ᵖ_elim {0, 0} (s16 s64 s81) (Notᵖ s83) (s8 s64 s81) (◌≡◌ {0} {A = ℤ} s82 s10 → ⊥) (λ x2. record {
+  out = x2 }) (λ x2 x3. ¬ᵖ_elim s83 x2 (≡ᵖ_intro {0} ℤ s82 s10 x3)) (coe 0 1 (i. El (Orᵖ ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ s84) (s16 s64 (Int-to_nat (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i1)))) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s84 (s16 (Nat-add (Int-to_nat (Int-Expr-eq_of_norm-eq s80
+  s12 s14 s15 i2)) 1) s64)) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s84 (Lean-Grind-Nat-lt-eq s74 s64 i2)) (λ i2. (inst_lt_nat).lt
+  (s85 i2) (Int-to_nat (Int-Expr-eq_of_norm-eq (RArray-branch-con 1 (RArray-leaf-con b) (RArray-leaf-con a)) (Int-Expr-sub-con
+  (Int-Expr-var-con 0) (Int-Expr-var-con 1)) s18 s15 i2))))) i1)) (s16 s64 s74)) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Notᵖ (s16 s86 s64)) (Nat-ExprCnstr-eq_of_to_norm_poly-eq (RArray-branch-con 1 (RArray-leaf-con s74) (RArray-leaf-con
+  s64)) s19 s20 (≡ᵖ_elim {0} Bool Bool-coded s23 true (El-cast s24 s25 (let a1 : ◌≡◌ {0} {A = Ω} s24
+  s25 = λ i2.
+  let x2 : Bool = P-sym {0} Bool s23 s28 (let a2 : ◌≡◌ {0} {A = Bool} s23 s28 = λ i3.
+  let x3 : Nat-PolyCnstr → Nat-PolyCnstr → Bool = Nat-inst_b_eq_poly_cnstr-beq-nat_eq i3 in
+  let x4 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s21 s26 = λ i4.
+  let x5 : s29 = Nat-ExprCnstr-to_norm_poly-nat_eq i4 in x5 s19 in a3) i3 in
+  let x5 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s22 s27 = λ i4.
+  let x6 : s29 = Nat-ExprCnstr-to_poly-nat_eq i4 in x6 s20 in a3) i3 in x3 x4 x5 in a2) i2 in Eqᵖ {0} Bool x2
+  true in a1) (≡ᵖ_intro {0} Bool true true s15))) i1)) (Nat-not_le-eq s86 s64)))) i) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ s72) (Notᵖ (Eqᵖ {0} ℤ (Int-add (Int-add s76 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s80 s12 s14 s15 i1)))) s2) s10))) (λ i1. Notᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s72 (Eqᵖ {0} ℤ (Int-add
+  (Int-add s76 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i2)))) s2) s10)) (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s72 (Int-norm-eq (RArray-branch-con 1 s87 (RArray-branch-con 2 (RArray-leaf-con x) (RArray-leaf-con a)))
+  (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-num-con s2)) (Int-Expr-var-con 0)) (Int-Expr-var-con
+  1) (Int-Poly-add-con s2 2 (Int-Poly-add-con s9 1 (Int-Poly-add-con s2 0 (Int-Poly-num-con s2)))) s15 i2)) (λ i2. Eqᵖ {0}
+  ℤ ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} s71 (Int-add s4 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s80
+  s12 s14 s15 i3))))) (λ i3. Int-add s4 ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ} (ℤ.of_nat s70) (ℤ.of_nat (Int-to_nat
+  (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i4)))) (λ i4. ℤ.of_nat (s85 i4))) i3))) i2) x))) i1))) i))) (coe 0 1 (i. El
+  (Lean-Grind-not_and s84 s72 i)) (¬ᵖ_intro (Andᵖ s84 s72) (λ x2. x1 (record { out = ∧ᵖ_left s84 s72 x2 },
+  ∧ᵖ_right s84 s72 x2)))))) in or_rec {0, 0, 0} (AlreadyNorm s65) (AlreadyNorm (Notᵖ s65)) ⊥ (λ x2 _ _. x2)
+  (Lean-Grind-em s65) (λ h_2. Int-le_unsat s88 (Int-Poly-num-con s2) s15 (Int-le-combine s88 s18 s32 (Int-Poly-num-con
+  s2) s15 (record { out = s109 }) (Int-le-combine s88 s33 s34 s32 s15 (record { out = h_2.out }) (record { out = s110 }))))
+  (λ h_2.
+  let s111 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s63 (Nat-of_nat-to_nat s63 i)) (Eq-symm {0} {α = ℤ} {a = ite {0}
+  {α = ℤ} s65 ⦃h = s69⦄ s10 s63} {b = s63} (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s65 s69 s10 s63 (eq_false
+  {p = s65} (¬ᵖ_elim s65 h_2.out)))) in
+  let s112 = Int-eq-eq_subst' s94 s9 s2 s39 s41 s37 s15 (Int-eq_def_struct s94 3 s43 s39 s15 (λ _. s63)) (Int-eq_of_core
+  s94 s40 s36 s41 s15 s111) in
+  or_rec {0, 0, 0} (AlreadyNorm s93) (AlreadyNorm (Notᵖ s93)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em s93) (λ h_3.
+  let s113 = Int-eq_of_le-ge s94 s38 s34 s15 (record { out = h_3.out }) (record { out = s110 }) in
+  let s114 = eq_true {p = s93} h_3.out in
+  or_rec {0, 0, 0} s75 s79 ⊥ (λ x2 _ _. x2) h_1 (λ x2. Int-le_unsat s94 (Int-Poly-num-con s2) s15 (Int-eq-le_subst_nonneg
+  s94 1 s32 s18 (Int-Poly-num-con s2) s15 (Int-eq_of_le-ge s94 s32 s14 s15 (Int-eq-le_subst_nonneg s94 4 s35 s36
+  s32 s15 (Int-eq-eq_subst' s94 s9 s9 s37 s38 s35 s15 s112 s113) (Int-eq-le_subst_nonneg s94 5 s44 s45 s36 s15 (Int-eq_of_core
+  s94 s44 (Int-Poly-num-con s10) s44 s15 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s77 (s98 s10 s73 s114 i)) s100)) (Int-le-norm_expr
+  s94 (Int-Expr-var-con 4) (Int-Expr-var-con 5) s45 s15 (s101 (λ _. s67) (λ _. s77) (coe 0 1 (i. s8 s64 (Int-to_nat
+  (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i))) x2))))) (Int-eq-le_subst_nonpos s94 2 s38 s46 s14 s15 s113 (Int-eq-le_subst_nonpos
+  s94 4 s37 (Int-Poly-add-con s9 4 (Int-Poly-num-con s10)) s46 s15 s112 (Nat-to_nat_nonneg s64)))) (record { out = s109 })))
+  (λ x2. Int-diseq_unsat s103 (Int-Poly-num-con s10) (λ _. true) (Int-eq_diseq_subst s103 3 s40 s40 (Int-Poly-num-con
+  s10) s15 (Int-eq-eq_subst' s103 s9 s2 s47 s48 s40 s15 (Int-eq-eq_subst' s103 s2 s9 s49 s14 s47 s15 (Int-eq-norm
+  s103 s50 s49 s15 (Int-eq_def_struct s103 3 (Int-Expr-add-con (Int-Expr-add-con s51 (Int-Expr-var-con 2)) (Int-Expr-num-con
+  s2)) s50 s15 (λ _. s78))) (Int-eq_of_le-ge s103 s14 s32 s15 (record { out = h_3.out }) (record { out = s110 })))
+  (Int-eq_of_core s103 s48 (Int-Poly-num-con s10) s48 s15 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s77 (s98 s10 s73
+  s114 i)) s100))) (λ x3. x2 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (Int-add s76 (ℤ.of_nat (Int-to_nat
+  (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i)))) s2) s10) x3))))) (λ h_3.
+  let s113 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s73 (s100 i)) (Eq-symm {0} {α = ℤ} {a = s99} {b = s73} (ite-eq_right_of_eq_false {0}
+  ℤ ℤ_coded s93 s97 s10 s73 (eq_false {p = s93} (¬ᵖ_elim s93 h_3.out)))) in
+  or_rec {0, 0, 0} s75 s79 ⊥ (λ x2 _ _. x2) h_1 (λ x2. Int-le_unsat s105 (Int-Poly-num-con s2) s15 (Int-le-combine
+  s105 s18 s32 (Int-Poly-num-con s2) s15 (record { out = s109 }) (Int-eq-le_subst_nonpos s105 4 s37 s52 s32 s15
+  (Int-eq-eq_subst' s105 s9 s2 s39 s41 s37 s15 (Int-eq_def_struct s105 3 s43 s39 s15 (λ _. s63)) (Int-eq_of_core
+  s105 s40 s36 s41 s15 s111)) (Int-eq-le_subst_nonpos s105 6 s53 s54 s52 s15 (Int-eq-eq_subst' s105 s9 s2 s55 s56
+  s53 s15 (Int-eq_def_struct s105 5 (Int-Expr-add-con (Int-Expr-add-con s42 (Int-Expr-var-con 0)) (Int-Expr-neg-con
+  (Int-Expr-num-con s2))) s55 s15 (λ _. s73)) (Int-eq_of_core s105 s44 (Int-Poly-add-con s2 6 (Int-Poly-num-con
+  s10)) s56 s15 s113)) (Int-le-norm_expr s105 (Int-Expr-var-con 4) (Int-Expr-var-con 6) s54 s15 (s101 (λ _. s67)
+  (λ _. s77) (coe 0 1 (i. s8 s64 (Int-to_nat (Int-Expr-eq_of_norm-eq s80 s12 s14 s15 i))) x2))))))) (λ x2. Int-diseq_unsat
+  s106 (Int-Poly-num-con s10) (λ _. true) (Int-eq_diseq_subst s106 4 s36 s36 (Int-Poly-num-con s10) s15 (Int-eq-eq_subst'
+  s106 s2 s9 s57 s58 s36 s15 (Int-eq-norm s106 s59 s57 s15 (Int-eq_def_struct s106 4 (Int-Expr-add-con (Int-Expr-add-con
+  s51 (Int-Expr-var-con 3)) (Int-Expr-num-con s2)) s59 s15 (λ _. s78))) (Int-eq-eq_subst' s106 s9 s2 s60 s61 s58
+  s15 (Int-eq_def_struct s106 2 s12 s60 s15 (λ _. s73)) (Int-eq_of_core s106 s48 s40 s61 s15 s113))) (λ x3. x2
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (Int-add s76 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s80
+  s12 s14 s15 i)))) s2) s10) x3)))))))
+
+abbrev pub Int-inst_locally_finite_order-proof_13 :
+    let s1 = ℕ → ℕ → Ω in
+    let s2 : s1 = (inst_lt_nat).lt in
+    let s3 = ℤ.of_nat 1 in
+    let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s5 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) →
+    let s6 : ℤ = Int-add a s3 in
+    (b : ℤ) →
+    let s7 : ℤ = Int-sub (Int-sub b a) s3 in
+    let s8 : ℕ = Int-to_nat s7 in
+    (x : ℤ) →
+    let s9 : ℕ → Ω = λ a1. Andᵖ (s2 a1 s8) (Eqᵖ {0} ℤ (Int-add s6 (s4 a1)) x) in
+    let s10 = (s5 a x) × s5 x b in
+    (a' : El (Existsᵖ {0} ℕ s9)) → s10
+Int-inst_locally_finite_order-proof_13 =
+  let s1 = ℕ → ℕ → Ω in
+  let s2 : s1 = (inst_lt_nat).lt in
+  let s3 = ℤ.of_nat 1 in
+  let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s5 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a.
+  let s6 : ℤ = Int-add a s3 in
+  λ b.
+  let s7 : ℤ = Int-sub (Int-sub b a) s3 in
+  let s8 : ℕ = Int-to_nat s7 in
+  λ x.
+  let s9 : ℕ → Ω = λ a1. Andᵖ (s2 a1 s8) (Eqᵖ {0} ℤ (Int-add s6 (s4 a1)) x) in
+  let s10 = (s5 a x) × s5 x b in
+  λ a'.
+  let s11 : s1 = (inst_le_nat).le in
+  let s12 = RArray {0} ℤ in
+  let s13 : ℤ = Int-neg s3 in
+  let s14 : Int-Poly = Int-Poly-add-con s13 1 (Int-Poly-add-con s3 0 (Int-Poly-num-con s13)) in
+  let s15 = ℤ.of_nat 0 in
+  let s16 : Int-Expr = Int-Expr-add-con (Int-Expr-mul_l-con s13 (Int-Expr-var-con 1)) (Int-Expr-var-con 0) in
+  let s17 : Int-Expr = Int-Expr-add-con s16 (Int-Expr-neg-con (Int-Expr-num-con s3)) in
+  let s18 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s19 : Int-Poly = Int-Poly-add-con s3 0 (Int-Poly-num-con s3) in
+  let s20 : Int-Poly = Int-Poly-add-con s13 1 s19 in
+  let s21 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s22 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s23 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-num-con s3) in
+  let s24 : Int-Poly = Int-Poly-add-con s13 0 (Int-Poly-num-con s3) in
+  let s25 : Int-Poly = Int-Poly-add-con s3 1 s24 in
+  let s26 : Int-Expr = Int-Expr-add-con (Int-Expr-num-con s15) (Int-Expr-num-con s3) in
+  let s27 : Int-Poly = Int-Poly-add-con s3 0 (Int-Poly-num-con s15) in
+  let s28 : Int-Poly = Int-Poly-add-con s13 0 (Int-Poly-num-con s15) in
+  let s29 : Int-Poly = Int-Poly-add-con s13 1 (Int-Poly-num-con s15) in
+  let s30 : Int-Poly = Int-Poly-add-con s3 1 (Int-Poly-num-con s3) in
+  let s31 : Int-Poly = Int-Poly-add-con s13 2 (Int-Poly-add-con s3 1 s19) in
+  let s32 : Int-Poly = Int-Poly-add-con s3 2 s28 in
+  let s33 : Int-Poly = Int-Poly-add-con s13 3 s31 in
+  let s34 : Int-Poly = Int-Poly-add-con s3 3 (Int-Poly-num-con s15) in
+  let s35 : Int-Poly = Int-Poly-add-con s13 3 (Int-Poly-add-con s3 0 (Int-Poly-add-con s13 2 s30)) in
+  let s36 : Int-Poly = Int-Poly-add-con s3 2 (Int-Poly-num-con s15) in
+  let s37 : Int-Poly = Int-Poly-add-con s13 4 s14 in
+  let s38 : Int-Poly = Int-Poly-add-con s3 4 (Int-Poly-add-con s3 1 (Int-Poly-add-con s13 0 (Int-Poly-num-con (ℤ.of_nat
+  2)))) in
+  let s39 : Int-Poly = Int-Poly-add-con s13 5 (Int-Poly-add-con s3 4 s30) in
+  let s40 : Int-Poly = Int-Poly-add-con s13 5 s27 in
+  let s41 : Int-Poly = Int-Poly-add-con s13 6 s39 in
+  let s42 : Int-Poly = Int-Poly-add-con s3 6 (Int-Poly-num-con s15) in
+  let s43 : Int-Poly = Int-Poly-add-con s13 6 (Int-Poly-add-con s3 1 (Int-Poly-add-con s13 5 (Int-Poly-add-con s3
+  4 (Int-Poly-num-con s3)))) in
+  let s44 : Int-Poly = Int-Poly-add-con s13 3 s14 in
+  let s45 : Int-Poly = Int-Poly-add-con s3 4 (Int-Poly-add-con s13 3 (Int-Poly-num-con s3)) in
+  let s46 : Int-Poly = Int-Poly-add-con s13 2 s14 in
+  let s47 : Int-Poly = Int-Poly-add-con s13 3 s36 in
+  let s48 : ℤ = Int-mul s13 a in
+  let s49 : s12 = RArray-branch-con 1 (RArray-leaf-con b) (RArray-leaf-con a) in
+  let s50 : ℤ = Int-add (Int-add s48 b) s13 in
+  let s51 : ℕ = Int-to_nat s50 in
+  let s52 : Ω = s22 s50 s15 in
+  let s53 : ℤ = ℤ.of_nat s51 in
+  let s54 : s12 = RArray-leaf-con s53 in
+  let s55 = Decidable s52 in
+  let s56 : s55 = Int-dec_le s50 s15 in
+  let s57 : s55 = nested_decidable {p = s52} s56 in
+  let s58 : ℤ = ite {0} {α = ℤ} s52 ⦃h = s57⦄ s15 s50 in
+  let s59 : ◌≡◌ {0} {A = ℤ} s53 s58 = coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s49 s17 s14 s18 i))) (ite_congr {0} ℤ ℤ_coded s52 s52 s15 s50 s15 s50 s56 s56 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s52 (Int-norm-le s49 s17 (Int-Expr-num-con s15) s14 s18 i1)) (λ i1. s22 (Int-Expr-eq_of_norm-eq s49
+  s17 s14 s18 i1) s15)) (λ _ _. s15) (λ _. Int-Expr-eq_of_norm-eq s49 s17 s14 s18) i)) (Nat-of_nat-to_nat s50) in
+  let s60 : ℤ = Int-mul s13 x in
+  let s61 : ℤ = Int-add a s60 in
+  let s62 : Ω = s22 (Int-add s48 x) s15 in
+  let s63 : Ω = s22 (Int-add b s60) s15 in
+  let s64 : Ω = (Int-inst_lt_int).lt a x in
+  let s65 : s12 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s66 : ℤ = Int-add s61 s3 in
+  let s67 : Ω = (Int-inst_lt_int).lt x b in
+  let s68 : s12 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con b) in
+  let s69 : ℤ = Int-add (Int-add (Int-mul s13 b) x) s3 in
+  let s70 : Ω = Notᵖ s64 in
+  let s71 : Ω = Notᵖ s67 in
+  ex_rec {0, 0, 0} ℕ (λ a1. El (Andᵖ (s11 (Nat-add a1 1) (Int-to_nat (Int-Poly-denote' s49 s14))) (Eqᵖ {0}
+  ℤ (Int-add (Int-add s61 (ℤ.of_nat a1)) s3) s15))) s10 (λ x1 _ _. x1) (coe 0 1 (i. ∥◌∥₁ {0} ((x1 : ℕ) ×
+  El (Andᵖ (s11 (Nat-add x1 1) (Int-to_nat (Int-Expr-eq_of_norm-eq s49 s17 s14 s18 i))) (Eqᵖ {0} ℤ (Int-add
+  (Int-add s61 (ℤ.of_nat x1)) s3) s15)))) (coe 0 1 (i. ∥◌∥₁ {0} ((x1 : ℕ) × El ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℕ → Ω} s9 (λ a1. Andᵖ (s11 (Nat-add a1 1) (Int-to_nat (Int-Expr-eq_of_norm-eq s49 s17 s14 s18 i1)))
+  (Eqᵖ {0} ℤ (Int-add (Int-add s61 (ℤ.of_nat a1)) s3) s15))) (λ i1 a1.
+  let s72 : Ω = s2 a1 s8 in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ s72 (Eqᵖ {0} ℤ (Int-add s6 (s4 a1)) x)) (Andᵖ (s11 (Nat-add
+  a1 1) (Int-to_nat (Int-Expr-eq_of_norm-eq s49 s17 s14 s18 i2))) (Eqᵖ {0} ℤ (Int-add (Int-add s61 (ℤ.of_nat
+  a1)) s3) s15))) (λ i2. Andᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s72 (s11 (Nat-add a1 1) (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s49 s17 s14 s18 i3)))) (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s72 (Lean-Grind-Nat-lt-eq a1 s51 i3)) (λ i3. s2 a1
+  ((coe 0 1 (i4. ◌≡◌ {0} {A = ℕ} s8 (Int-to_nat (Int-Expr-eq_of_norm-eq s49 s17 s14 s18 i4))) (λ i4. Int-to_nat
+  ((coe 0 1 (i5. ◌≡◌ {0} {A = ℤ} s7 (Int-Expr-eq_of_norm-eq s49 s17 s14 s18 i5)) (Int-Expr-eq_of_norm-eq
+  s49 (Int-Expr-sub-con (Int-Expr-sub-con (Int-Expr-var-con 0) (Int-Expr-var-con 1)) (Int-Expr-num-con s3)) s14
+  s18)) i4))) i3)))) i2) (Int-norm-eq (RArray-branch-con 1 (RArray-leaf-con (ℤ.of_nat a1)) (RArray-branch-con
+  2 (RArray-leaf-con x) (RArray-leaf-con a))) (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-num-con
+  s3)) (Int-Expr-var-con 0)) (Int-Expr-var-con 1) (Int-Poly-add-con s3 2 s20) s18 i2))) i1)) i x1))) (∃ᵖ_elim {0, 0}
+  ℕ s9 (λ a1. El (Andᵖ (s2 a1 s8) (Eqᵖ {0} ℤ (Int-add s6 (s4 a1)) x))) (λ _ x1. x1) a'))) (λ a1 x1.
+  let s72 : ℕ = Nat-add a1 1 in
+  let s73 = s21 s72 s51 in
+  let s74 : Ω = s11 s72 s51 in
+  let s75 = ℤ.of_nat a1 in
+  let s76 : ℤ = Int-add (Int-add s61 s75) s3 in
+  let s77 : Ω = Eqᵖ {0} ℤ s76 s15 in
+  let s78 = ◌≡◌ {0} {A = ℤ} s76 s15 in
+  let s79 : s12 = RArray-leaf-con s76 in
+  let s80 : s12 = RArray-branch-con 2 (RArray-branch-con 1 (RArray-leaf-con a) (RArray-leaf-con s75)) (RArray-branch-con
+  3 (RArray-leaf-con x) s79) in
+  let s81 : s12 = RArray-branch-con 1 s54 (RArray-leaf-con s75) in
+  let s82 : s12 = RArray-branch-con 3 (RArray-branch-con 1 (RArray-leaf-con b) (RArray-branch-con 2 (RArray-leaf-con
+  a) (RArray-leaf-con s50))) (RArray-branch-con 5 (RArray-branch-con 4 s54 (RArray-leaf-con s75)) (RArray-branch-con
+  6 (RArray-leaf-con x) s79)) in
+  let s83 : s73 × s78 = (record { out = ∧ᵖ_left s74 s77 x1 }, ≡ᵖ_elim {0} ℤ ℤ_coded s76 s15 (∧ᵖ_right
+  s74 s77 x1)) in
+  let s84 : (El s74) × El s77 = And-intro {a = s74} {b = s77} (coe 0 1 (i. El (s11 s72 (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s49 s17 s14 s18 i)))) s83.0.out) (≡ᵖ_intro {0} ℤ s76 s15 s83.1) in
+  let left : s73 = coe 0 1 (i. s21 s72 (Int-to_nat (Int-Expr-eq_of_norm-eq s49 s17 s14 s18 i))) (record { out = s84.0 }) in
+  let s85 : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (Int-Expr-denote s81 s23) (Int-Expr-denote s81 (Int-Expr-var-con
+  0)) = Nat-of_le s72 s51 (Int-add s75 s3) s53 (Nat-add_congr a1 1 s75 s3 (λ _. s75) (Nat-nat_cast-of_nat 1)) (λ _. s53)
+  left in
+  let right : s78 = ≡ᵖ_elim {0} ℤ ℤ_coded s76 s15 s84.1 in by_contra {0} s10 (λ x2 _ _. x2) (λ x2. or_rec {0, 0, 0}
+  (El s62) (El s63) ⊥ (λ x3 _ _. x3) (coe 0 1 (i. ◌∨₁◌ {0, 0} (El ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω}
+  (Notᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s64 (Int-norm-le s65 s23 (Int-Expr-var-con 0) s25 s18 i2)) (Int-lt-eq
+  a x)) i1)) s62) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ (s22 s66 s15)) (Int-norm-le s65 s26 (Int-Expr-add-con
+  (Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s13 (Int-Expr-var-con 0))) (Int-Expr-num-con s3)) (Int-Poly-add-con
+  s13 1 s27) s18 i1)) (Int-not_le-eq s66 s15))) i)) (El ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s67 (Int-norm-le s68 (Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-num-con s3)) (Int-Expr-var-con
+  1) s20 s18 i2)) (Int-lt-eq x b)) i1)) s63) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ (s22 s69 s15)) (Int-norm-le
+  s68 s26 (Int-Expr-add-con s16 (Int-Expr-num-con s3)) (Int-Poly-add-con s3 1 s28) s18 i1)) (Int-not_le-eq s69 s15)))
+  i))) (∨ᵖ_elim {0, 0} s70 s71 (El s70) (El s71) (λ x3. x3) (λ x3. x3) (coe 0 1 (i. El (Lean-Grind-not_and
+  s64 s67 i)) (¬ᵖ_intro (Andᵖ s64 s67) (λ x3. x2 (record { out = ∧ᵖ_left s64 s67 x3 }, record { out = ∧ᵖ_right
+  s64 s67 x3 })))))) (λ h_3. Int-le_unsat s80 (Int-Poly-num-con s3) s18 (Int-le-combine s80 s29 s30 (Int-Poly-num-con
+  s3) s18 (Nat-to_nat_nonneg a1) (Int-eq-le_subst_nonpos s80 2 s31 s32 s30 s18 (Int-eq-eq_subst' s80 s13 s3 s33
+  s34 s31 s18 (Int-eq-norm s80 s35 s33 s18 (Int-eq_def_struct s80 3 (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-add-con
+  (Int-Expr-var-con 0) (Int-Expr-mul_l-con s13 (Int-Expr-var-con 2))) (Int-Expr-var-con 1)) (Int-Expr-num-con s3))
+  s35 s18 (λ _. s76))) (Int-eq_of_core s80 s34 (Int-Poly-num-con s15) s34 s18 right)) (Int-le-norm s80 (Int-Poly-add-con
+  s13 0 s36) s32 s18 (record { out = h_3 }))))) (λ h_3. or_rec {0, 0, 0} (AlreadyNorm s52) (AlreadyNorm (Notᵖ
+  s52)) ⊥ (λ x3 _ _. x3) (Lean-Grind-em s52) (λ h_4. Int-le_unsat s81 (Int-Poly-num-con s3) s18 (Int-eq-le_subst_nonneg
+  s81 0 s27 s24 (Int-Poly-num-con s3) s18 (Int-eq_of_core s81 s27 (Int-Poly-num-con s15) s27 s18 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s53 (ite-eq_left_of_eq_true {0} ℤ ℤ_coded s52 s57 s15 s50 (eq_true {p = s52} h_4.out) i)) s59))
+  (Int-le-combine s81 s29 s25 s24 s18 (Nat-to_nat_nonneg a1) (Int-le-norm_expr s81 s23 (Int-Expr-var-con 0) s25
+  s18 s85)))) (λ h_4. Int-le_unsat s82 (Int-Poly-num-con s3) s18 (Int-le-combine s82 s37 s38 (Int-Poly-num-con
+  s3) s18 (Int-eq-le_subst_nonpos s82 5 s39 s40 s37 s18 (Int-eq-eq_subst' s82 s13 s3 s41 s42 s39 s18 (Int-eq-norm
+  s82 s43 s41 s18 (Int-eq_def_struct s82 6 (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con
+  1) (Int-Expr-mul_l-con s13 (Int-Expr-var-con 5))) (Int-Expr-var-con 4)) (Int-Expr-num-con s3)) s43 s18 (λ _. s76)))
+  (Int-eq_of_core s82 s42 (Int-Poly-num-con s15) s42 s18 right)) (Int-le-norm s82 (Int-Poly-add-con s3 0 (Int-Poly-add-con
+  s13 5 (Int-Poly-num-con s15))) s40 s18 (record { out = h_3 }))) (Int-eq-le_subst_nonpos s82 3 s44 s45 s38 s18
+  (Int-eq-eq_subst' s82 s13 s3 s46 s47 s44 s18 (Int-eq_def_struct s82 2 s17 s46 s18 (λ _. s50)) (Int-eq_of_core
+  s82 s36 s34 s47 s18 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s50 (s59 i)) (Eq-symm {0} {α = ℤ} {a = s58} {b = s50}
+  (ite-eq_right_of_eq_false {0} ℤ ℤ_coded s52 s57 s15 s50 (eq_false {p = s52} (¬ᵖ_elim s52 h_4.out)))))))
+  (Int-le-norm_expr s82 (Int-Expr-add-con (Int-Expr-var-con 4) (Int-Expr-num-con s3)) (Int-Expr-var-con 3) s45 s18
+  s85)))))))
+
+abbrev pub Int-inst_locally_finite_order-proof_14 :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s3 = ℤ.of_nat 1 in
+    let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s5 : ℤ = Int-add a s3 in
+    (b : ℤ) →
+    let s6 = Int-sub (Int-sub b a) s3 in
+    (x : ℤ) →
+    let s7 = Int-sub x s5 in
+    let s8 : ℕ = Int-to_nat s7 in
+    (a' : (s1 a x) × s1 x b) → (s2 s8 (Int-to_nat s6)) × El (Eqᵖ {0} ℤ (Int-add s5 (s4 s8)) x)
+Int-inst_locally_finite_order-proof_14 =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s3 = ℤ.of_nat 1 in
+  let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s5 : ℤ = Int-add a s3 in
+  λ b.
+  let s6 = Int-sub (Int-sub b a) s3 in
+  λ x.
+  let s7 = Int-sub x s5 in
+  let s8 : ℕ = Int-to_nat s7 in
+  λ a'.
+  let s9 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s10 : ℤ = Int-neg s3 in
+  let s11 = ℤ.of_nat 0 in
+  let s12 = RArray {0} ℤ in
+  let s13 : Int-Expr = Int-Expr-add-con (Int-Expr-add-con (Int-Expr-mul_l-con s10 (Int-Expr-var-con 1)) (Int-Expr-var-con
+  0)) (Int-Expr-neg-con (Int-Expr-num-con s3)) in
+  let s14 : Int-Poly = Int-Poly-add-con s3 0 (Int-Poly-num-con s10) in
+  let s15 : Int-Poly = Int-Poly-add-con s10 1 s14 in
+  let s16 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s17 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s18 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-num-con s3) in
+  let s19 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-add-con (Nat-Expr-var-con 0) (Nat-Expr-num-con 1);
+  rhs = Nat-Expr-add-con (Nat-Expr-var-con 1) (Nat-Expr-num-con 1) } in
+  let s20 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-var-con 0; rhs = Nat-Expr-var-con 1 } in
+  let s21 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly s19 in
+  let s22 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly s20 in
+  let s23 : Bool = Nat-inst_b_eq_poly_cnstr-beq s21 s22 in
+  let s24 : Ω = Eqᵖ {0} Bool true true in
+  let s25 : Ω = Eqᵖ {0} Bool s23 true in
+  let s26 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly-nat s19 in
+  let s27 : Nat-PolyCnstr = Nat-ExprCnstr-to_poly-nat s20 in
+  let s28 : Bool = Nat-inst_b_eq_poly_cnstr-beq-nat s26 s27 in
+  let s29 = Nat-ExprCnstr → Nat-PolyCnstr in
+  let s30 : Int-Poly = Int-Poly-add-con s10 1 (Int-Poly-add-con s3 0 (Int-Poly-num-con s3)) in
+  let s31 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s32 : Int-Poly = Int-Poly-add-con s3 1 (Int-Poly-add-con s10 0 (Int-Poly-num-con s11)) in
+  let s33 : Int-Poly = Int-Poly-add-con s10 0 (Int-Poly-num-con s3) in
+  let s34 : Int-Poly = Int-Poly-add-con s3 1 s33 in
+  let s35 : Int-Poly = Int-Poly-add-con s10 2 (Int-Poly-add-con s3 1 (Int-Poly-num-con s10)) in
+  let s36 : Int-Poly = Int-Poly-add-con s3 2 s33 in
+  let s37 : Int-Poly = Int-Poly-add-con s10 1 (Int-Poly-add-con s3 0 (Int-Poly-num-con s11)) in
+  let s38 : Int-Poly = Int-Poly-add-con s3 4 s37 in
+  let s39 : Int-Poly = Int-Poly-add-con s3 4 (Int-Poly-num-con s11) in
+  let s40 : Int-Poly = Int-Poly-add-con s10 4 s35 in
+  let s41 : Int-Poly = Int-Poly-add-con s10 2 s14 in
+  let s42 : Int-Poly = Int-Poly-add-con s10 3 s35 in
+  let s43 : Int-Poly = Int-Poly-add-con s3 3 (Int-Poly-num-con s11) in
+  let s44 : Int-Poly = Int-Poly-add-con s10 4 s43 in
+  let s45 : Int-Expr = Int-Expr-mul_l-con s10 (Int-Expr-var-con 2) in
+  let s46 : Int-Expr = Int-Expr-add-con (Int-Expr-add-con s45 (Int-Expr-var-con 1)) (Int-Expr-neg-con (Int-Expr-num-con
+  s3)) in
+  let s47 : Int-Poly = Int-Poly-add-con s3 5 (Int-Poly-num-con s11) in
+  let s48 : Int-Poly = Int-Poly-add-con s10 5 s39 in
+  let s49 : Int-Poly = Int-Poly-add-con s3 2 (Int-Poly-add-con s10 1 (Int-Poly-num-con s3)) in
+  let s50 : Int-Poly = Int-Poly-add-con s3 3 (Int-Poly-add-con s10 2 (Int-Poly-num-con s11)) in
+  let s51 : Int-Poly = Int-Poly-add-con s3 2 (Int-Poly-num-con s11) in
+  let s52 : Int-Poly = Int-Poly-add-con s10 3 (Int-Poly-add-con s3 2 s34) in
+  let s53 : Int-Poly = Int-Poly-add-con s10 3 (Int-Poly-add-con s3 1 (Int-Poly-add-con s10 0 (Int-Poly-add-con s3
+  2 (Int-Poly-num-con s3)))) in
+  let s54 : Int-Expr = Int-Expr-add-con (Int-Expr-var-con 1) (Int-Expr-mul_l-con s10 (Int-Expr-var-con 0)) in
+  let s55 : Int-Poly = Int-Poly-add-con s3 4 s36 in
+  let s56 : Int-Poly = Int-Poly-add-con s10 6 s41 in
+  let s57 : Int-Poly = Int-Poly-add-con s10 6 s39 in
+  let s58 : Int-Poly = Int-Poly-add-con s10 5 s41 in
+  let s59 : Int-Poly = Int-Poly-add-con s10 6 s47 in
+  let s60 : Int-Poly = Int-Poly-add-con s10 4 (Int-Poly-add-con s3 3 s34) in
+  let s61 : Int-Poly = Int-Poly-add-con s10 3 s15 in
+  let s62 : Int-Poly = Int-Poly-add-con s10 4 (Int-Poly-add-con s3 1 (Int-Poly-add-con s10 0 (Int-Poly-add-con s3
+  3 (Int-Poly-num-con s3)))) in
+  let s63 : Int-Poly = Int-Poly-add-con s10 2 s15 in
+  let s64 : Int-Poly = Int-Poly-add-con s10 3 s51 in
+  let s65 : ℤ = Int-mul s10 a in
+  let s66 : ℕ = Int-to_nat s6 in
+  let s67 : ℤ = Int-add (Int-add s65 b) s10 in
+  let s68 : ℕ = Int-to_nat s67 in
+  let s69 : s12 = RArray-branch-con 1 (RArray-leaf-con b) (RArray-leaf-con a) in
+  let s70 : ℕ = Int-to_nat (Int-Expr-denote s69 s13) in
+  let s71 : Ω = s31 s67 s11 in
+  let s72 : s12 = RArray-leaf-con s67 in
+  let s73 : ℤ = ℤ.of_nat s68 in
+  let s74 : s12 = RArray-leaf-con s73 in
+  let s75 = Decidable s71 in
+  let s76 : s75 = Int-dec_le s67 s11 in
+  let s77 : s75 = nested_decidable {p = s71} s76 in
+  let s78 : ℕ = Int-to_nat s7 in
+  let s79 : ℤ = Int-add s5 (s4 s78) in
+  let s80 : Ω = Eqᵖ {0} ℤ s79 x in
+  let s81 : ℤ = Int-add (Int-add s65 x) s10 in
+  let s82 : ℕ = Int-to_nat s81 in
+  let s83 = s9 s68 s82 in
+  let s84 : ℤ = Int-add a (Int-mul s10 x) in
+  let s85 : ℤ = ℤ.of_nat s82 in
+  let s86 : ℤ = Int-add (Int-add s84 s85) s3 in
+  let s87 = ◌≡◌ {0} {A = ℤ} s86 s11 → ⊥ in
+  let s88 : s12 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-leaf-con a) in
+  let s89 : ℕ = Int-to_nat (Int-Expr-denote s88 s13) in
+  let s90 : ℤ = Int-add (Int-add s84 (ℤ.of_nat s89)) s3 in
+  let s91 : Ω = Eqᵖ {0} ℤ s90 s11 in
+  let s92 : Ω = (inst_lt_nat).lt s78 s66 in
+  let s93 : ◌≡◌ {0} {A = ℕ} s78 (Int-to_nat (Int-Poly-denote' s88 s15)) = coe 0 1 (i. ◌≡◌ {0} {A = ℕ}
+  s78 (Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i))) (λ i. Int-to_nat ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ}
+  s7 (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i1)) (Int-Expr-eq_of_norm-eq s88 (Int-Expr-sub-con (Int-Expr-var-con
+  0) s18) s15 s16)) i)) in
+  let s94 : ℕ = Nat-add s82 1 in
+  let s95 : s12 = RArray-leaf-con s85 in
+  let s96 : s12 = RArray-branch-con 1 (RArray-leaf-con x) (RArray-branch-con 2 (RArray-leaf-con b) (RArray-leaf-con
+  a)) in
+  let s97 : Ω = s31 (Int-add s84 s3) s11 in
+  let s98 : Ω = s31 (Int-add (Int-add (Int-mul s10 b) x) s3) s11 in
+  let s99 = eq_true_of_and_eq_true_right s97 s98 in
+  let s100 : Ω = Andᵖ s97 s98 in
+  let s101 : Ω = s31 s81 s11 in
+  let s102 : s12 = RArray-branch-con 3 s96 (RArray-branch-con 4 s72 (RArray-branch-con 5 s74 s95)) in
+  let s103 = Decidable s101 in
+  let s104 : s103 = Int-dec_le s81 s11 in
+  let s105 : s103 = nested_decidable {p = s101} s104 in
+  let s106 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s101 s105 in
+  let s107 : ℤ = ite {0} {α = ℤ} s101 ⦃h = s105⦄ s11 s81 in
+  let s108 : ◌≡◌ {0} {A = ℤ} s85 s107 = coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s88 s13 s15 s16 i))) (ite_congr {0} ℤ ℤ_coded s101 s101 s11 s81 s11 s81 s104 s104 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s101 (Int-norm-le s88 s13 (Int-Expr-num-con s11) s15 s16 i1)) (λ i1. s31 (Int-Expr-eq_of_norm-eq s88
+  s13 s15 s16 i1) s11)) (λ _ _. s11) (λ _. Int-Expr-eq_of_norm-eq s88 s13 s15 s16) i)) (Nat-of_nat-to_nat s81) in
+  let s109 = Nat-of_le s68 s82 s73 s85 in
+  let s110 : s12 = RArray-leaf-con s86 in
+  let s111 : s12 = RArray-branch-con 2 s88 (RArray-branch-con 3 s95 s110) in
+  let s112 : s12 = RArray-leaf-con s81 in
+  let s113 : s12 = RArray-branch-con 3 s96 (RArray-branch-con 5 (RArray-branch-con 4 s72 s74) (RArray-branch-con
+  6 s112 s95)) in
+  let s114 : s12 = RArray-branch-con 2 s88 (RArray-branch-con 3 s112 (RArray-branch-con 4 s95 s110)) in
+  let s115 : El s100 = ∧ᵖ_intro s97 s98 (coe 0 1 (i. El (Int-norm-le s88 s18 (Int-Expr-var-con 0) s34 s16 i))
+  (coe 0 1 (i. El (Int-lt-eq a x i)) a'.0.out)) (coe 0 1 (i. El (Int-norm-le (RArray-branch-con 1 (RArray-leaf-con
+  x) (RArray-leaf-con b)) (Int-Expr-add-con (Int-Expr-var-con 0) (Int-Expr-num-con s3)) (Int-Expr-var-con 1) s30
+  s16 i)) (coe 0 1 (i. El (Int-lt-eq x b i)) a'.1.out)) in
+  let s116 = eq_true {p = s100} s115 in
+  let s117 = coe 1 0 (i. El (s99 s116 i)) ⊤ᵖ_intro in
+  let s118 = coe 0 1 (i. El (and_eq_of_eq_true_right s97 s98 (s99 s116) i)) s115 in
+  by_contra {0} ((s2 s78 s66) × El s80) (λ x1 _ _. x1) (λ x1.
+  let h_1 : ◌∨₁◌ {0, 0} s83 s87 = coe 0 1 (i.
+  let s119 = Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i) in
+  ◌∨₁◌ {0, 0} (s9 (Int-to_nat (Int-Expr-eq_of_norm-eq s69 s13 s15 s16 i)) s119) (◌≡◌ {0} {A = ℤ}
+  (Int-add (Int-add s84 (ℤ.of_nat s119)) s3) s11 → ⊥)) (∨ᵖ_elim {0, 0} (s17 s70 s89) (Notᵖ s91) (s9
+  s70 s89) (◌≡◌ {0} {A = ℤ} s90 s11 → ⊥) (λ x2. record { out = x2 }) (λ x2 x3. ¬ᵖ_elim s91 x2 (≡ᵖ_intro {0}
+  ℤ s90 s11 x3)) (coe 0 1 (i. El (Orᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ s92) (s17 (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s69 s13 s15 s16 i1)) (Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i1)))) (coe 1 0 (i1. ◌≡◌ {0} {A = Ω}
+  (Notᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s92 (s17 (Nat-add (Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15
+  s16 i2)) 1) (Int-to_nat (Int-Expr-eq_of_norm-eq s69 s13 s15 s16 i2)))) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s92
+  (Lean-Grind-Nat-lt-eq s82 s68 i2)) (λ i2. (inst_lt_nat).lt (s93 i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = ℕ} s66
+  (Int-to_nat (Int-Expr-eq_of_norm-eq s69 s13 s15 s16 i3))) (λ i3. Int-to_nat ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ}
+  s6 (Int-Expr-eq_of_norm-eq s69 s13 s15 s16 i4)) (Int-Expr-eq_of_norm-eq s69 (Int-Expr-sub-con (Int-Expr-sub-con
+  (Int-Expr-var-con 0) (Int-Expr-var-con 1)) (Int-Expr-num-con s3)) s15 s16)) i3))) i2)))) i1)) (s17 s68 s82)) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ (s17 s94 s68)) (Nat-ExprCnstr-eq_of_to_norm_poly-eq (RArray-branch-con 1 (RArray-leaf-con s68)
+  (RArray-leaf-con s82)) s19 s20 (≡ᵖ_elim {0} Bool Bool-coded s23 true (El-cast s24 s25 (let a1 : ◌≡◌ {0}
+  {A = Ω} s24 s25 = λ i2.
+  let x2 : Bool = P-sym {0} Bool s23 s28 (let a2 : ◌≡◌ {0} {A = Bool} s23 s28 = λ i3.
+  let x3 : Nat-PolyCnstr → Nat-PolyCnstr → Bool = Nat-inst_b_eq_poly_cnstr-beq-nat_eq i3 in
+  let x4 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s21 s26 = λ i4.
+  let x5 : s29 = Nat-ExprCnstr-to_norm_poly-nat_eq i4 in x5 s19 in a3) i3 in
+  let x5 : Nat-PolyCnstr = (let a3 : ◌≡◌ {0} {A = Nat-PolyCnstr} s22 s27 = λ i4.
+  let x6 : s29 = Nat-ExprCnstr-to_poly-nat_eq i4 in x6 s20 in a3) i3 in x3 x4 x5 in a2) i2 in Eqᵖ {0} Bool x2
+  true in a1) (≡ᵖ_intro {0} Bool true true s16))) i1)) (Nat-not_le-eq s94 s68)))) i) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ s80) (Notᵖ (Eqᵖ {0} ℤ (Int-add (Int-add s84 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s88 s13 s15 s16 i1)))) s3) s11))) (λ i1. Notᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s80 (Eqᵖ {0} ℤ (Int-add
+  (Int-add s84 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i2)))) s3) s11)) (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s80 (Int-norm-eq (RArray-branch-con 1 s95 (RArray-branch-con 2 (RArray-leaf-con x) (RArray-leaf-con a)))
+  (Int-Expr-add-con (Int-Expr-add-con (Int-Expr-var-con 2) (Int-Expr-num-con s3)) (Int-Expr-var-con 0)) (Int-Expr-var-con
+  1) (Int-Poly-add-con s3 2 s30) s16 i2)) (λ i2. Eqᵖ {0} ℤ ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} s79 (Int-add
+  s5 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i3))))) (λ i3. Int-add s5 ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = ℤ} (ℤ.of_nat s78) (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i4)))) (λ i4. ℤ.of_nat
+  (s93 i4))) i3))) i2) x))) i1))) i))) (coe 0 1 (i. El (Lean-Grind-not_and s92 s80 i)) (¬ᵖ_intro (Andᵖ s92
+  s80) (λ x2. x1 (record { out = ∧ᵖ_left s92 s80 x2 }, ∧ᵖ_right s92 s80 x2)))))) in or_rec {0, 0, 0} (AlreadyNorm
+  s71) (AlreadyNorm (Notᵖ s71)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em s71) (λ h_2. Int-le_unsat s96 (Int-Poly-num-con
+  s3) s16 (Int-le-combine s96 s30 s32 (Int-Poly-num-con s3) s16 (record { out = s117 }) (Int-le-combine s96 s35
+  s36 s32 s16 (record { out = h_2.out }) (record { out = s118 })))) (λ h_2.
+  let s119 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s67 ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (ℤ.of_nat (Int-to_nat
+  (Int-Expr-eq_of_norm-eq s69 s13 s15 s16 i1))) (ite_congr {0} ℤ ℤ_coded s71 s71 s11 s67 s11 s67 s76 s76 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s71 (Int-norm-le s69 s13 (Int-Expr-num-con s11) s15 s16 i2)) (λ i2. s31 (Int-Expr-eq_of_norm-eq s69
+  s13 s15 s16 i2) s11)) (λ _ _. s11) (λ _. Int-Expr-eq_of_norm-eq s69 s13 s15 s16) i1)) (Nat-of_nat-to_nat s67))
+  i)) (Eq-symm {0} {α = ℤ} {a = ite {0} {α = ℤ} s71 ⦃h = s77⦄ s11 s67} {b = s67} (ite-eq_right_of_eq_false {0}
+  ℤ ℤ_coded s71 s77 s11 s67 (eq_false {p = s71} (¬ᵖ_elim s71 h_2.out)))) in
+  let s120 = Int-eq-eq_subst' s102 s10 s3 s42 s44 s40 s16 (Int-eq_def_struct s102 3 s46 s42 s16 (λ _. s67)) (Int-eq_of_core
+  s102 s43 s39 s44 s16 s119) in
+  or_rec {0, 0, 0} (AlreadyNorm s101) (AlreadyNorm (Notᵖ s101)) ⊥ (λ x2 _ _. x2) (Lean-Grind-em s101) (λ h_3.
+  let s121 = Int-eq_of_le-ge s102 s41 s36 s16 (record { out = h_3.out }) (record { out = s118 }) in
+  let s122 = eq_true {p = s101} h_3.out in
+  or_rec {0, 0, 0} s83 s87 ⊥ (λ x2 _ _. x2) h_1 (λ x2. Int-le_unsat s102 (Int-Poly-num-con s3) s16 (Int-eq-le_subst_nonneg
+  s102 1 s32 s30 (Int-Poly-num-con s3) s16 (Int-eq_of_le-ge s102 s32 s37 s16 (Int-eq-le_subst_nonneg s102 4 s38
+  s39 s32 s16 (Int-eq-eq_subst' s102 s10 s10 s40 s41 s38 s16 s120 s121) (Int-eq-le_subst_nonneg s102 5 s47 s48 s39
+  s16 (Int-eq_of_core s102 s47 (Int-Poly-num-con s11) s47 s16 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s85 (s106 s11
+  s81 s122 i)) s108)) (Int-le-norm_expr s102 (Int-Expr-var-con 4) (Int-Expr-var-con 5) s48 s16 (s109 (λ _. s73)
+  (λ _. s85) (coe 0 1 (i. s9 (Int-to_nat (Int-Expr-eq_of_norm-eq s69 s13 s15 s16 i)) (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s88 s13 s15 s16 i))) x2))))) (Int-eq-le_subst_nonpos s102 2 s41 s49 s37 s16 s121 (Int-eq-le_subst_nonpos s102
+  4 s40 (Int-Poly-add-con s10 4 (Int-Poly-num-con s11)) s49 s16 s120 (Nat-to_nat_nonneg s68)))) (record { out = s117 })))
+  (λ x2. Int-diseq_unsat s111 (Int-Poly-num-con s11) (λ _. true) (Int-eq_diseq_subst s111 3 s43 s43 (Int-Poly-num-con
+  s11) s16 (Int-eq-eq_subst' s111 s10 s3 s50 s51 s43 s16 (Int-eq-eq_subst' s111 s3 s10 s52 s15 s50 s16 (Int-eq-norm
+  s111 s53 s52 s16 (Int-eq_def_struct s111 3 (Int-Expr-add-con (Int-Expr-add-con s54 (Int-Expr-var-con 2)) (Int-Expr-num-con
+  s3)) s53 s16 (λ _. s86))) (Int-eq_of_le-ge s111 s15 s34 s16 (record { out = h_3.out }) (record { out = s118 })))
+  (Int-eq_of_core s111 s51 (Int-Poly-num-con s11) s51 s16 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s85 (s106 s11 s81
+  s122 i)) s108))) (λ x3. x2 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (Int-add s84 (ℤ.of_nat (Int-to_nat
+  (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i)))) s3) s11) x3))))) (λ h_3.
+  let s121 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s81 (s108 i)) (Eq-symm {0} {α = ℤ} {a = s107} {b = s81} (ite-eq_right_of_eq_false {0}
+  ℤ ℤ_coded s101 s105 s11 s81 (eq_false {p = s101} (¬ᵖ_elim s101 h_3.out)))) in
+  or_rec {0, 0, 0} s83 s87 ⊥ (λ x2 _ _. x2) h_1 (λ x2. Int-le_unsat s113 (Int-Poly-num-con s3) s16 (Int-le-combine
+  s113 s30 s32 (Int-Poly-num-con s3) s16 (record { out = s117 }) (Int-eq-le_subst_nonpos s113 4 s40 s55 s32 s16
+  (Int-eq-eq_subst' s113 s10 s3 s42 s44 s40 s16 (Int-eq_def_struct s113 3 s46 s42 s16 (λ _. s67)) (Int-eq_of_core
+  s113 s43 s39 s44 s16 s119)) (Int-eq-le_subst_nonpos s113 6 s56 s57 s55 s16 (Int-eq-eq_subst' s113 s10 s3 s58 s59
+  s56 s16 (Int-eq_def_struct s113 5 (Int-Expr-add-con (Int-Expr-add-con s45 (Int-Expr-var-con 0)) (Int-Expr-neg-con
+  (Int-Expr-num-con s3))) s58 s16 (λ _. s81)) (Int-eq_of_core s113 s47 (Int-Poly-add-con s3 6 (Int-Poly-num-con
+  s11)) s59 s16 s121)) (Int-le-norm_expr s113 (Int-Expr-var-con 4) (Int-Expr-var-con 6) s57 s16 (s109 (λ _. s73)
+  (λ _. s85) (coe 0 1 (i. s9 (Int-to_nat (Int-Expr-eq_of_norm-eq s69 s13 s15 s16 i)) (Int-to_nat (Int-Expr-eq_of_norm-eq
+  s88 s13 s15 s16 i))) x2))))))) (λ x2. Int-diseq_unsat s114 (Int-Poly-num-con s11) (λ _. true) (Int-eq_diseq_subst
+  s114 4 s39 s39 (Int-Poly-num-con s11) s16 (Int-eq-eq_subst' s114 s3 s10 s60 s61 s39 s16 (Int-eq-norm s114 s62
+  s60 s16 (Int-eq_def_struct s114 4 (Int-Expr-add-con (Int-Expr-add-con s54 (Int-Expr-var-con 3)) (Int-Expr-num-con
+  s3)) s62 s16 (λ _. s86))) (Int-eq-eq_subst' s114 s10 s3 s63 s64 s61 s16 (Int-eq_def_struct s114 2 s13 s63 s16
+  (λ _. s81)) (Int-eq_of_core s114 s51 s43 s64 s16 s121))) (λ x3. x2 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add
+  (Int-add s84 (ℤ.of_nat (Int-to_nat (Int-Expr-eq_of_norm-eq s88 s13 s15 s16 i)))) s3) s11) x3)))))))
+
+abbrev pub Int-inst_locally_finite_order : LocallyFiniteOrder {0} ℤ ⦃cα = ℤ_coded⦄ ⦃i1 = Int-inst_preorder⦄
+Int-inst_locally_finite_order =
+  let s1 = Finset-map {0, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s2 = Embedding {0, 0} ℕ ℤ in
+  let s3 = Embedding-trans {0, 0, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ}
+  ⦃cγ = ℤ_coded⦄ in
+  let s4 : s2 = Nat-cast_embedding {0} {R = ℤ} ⦃i1 = closed-282287382030⦄ ⦃i2 = Int-inst_char_zero⦄ in
+  let s5 = add_left_embedding {0} {G = ℤ} ⦃cG = ℤ_coded⦄ ⦃i1 = Int-inst_add⦄ ⦃i2 = Int-inst_locally_finite_order-proof_1⦄ in
+  let s6 = ℤ.of_nat 1 in
+  let s7 : s2 = Nat-cast_embedding {0} {R = ℤ} ⦃i1 = closed-282287382030⦄ ⦃i2 = Int-inst_char_zero⦄ in
+  let s8 = Embedding {0, 0} ℤ ℤ in
+  let s9 : IsLeftCancelAdd {0} ℤ ⦃i1 = Int-inst_add⦄ = inst_is_left_cancel_add_of_add_left_reflect_le {0}
+  ℤ ℤ_coded Int-inst_add Int-inst_partial_order (AddGroup-AddLeftReflectLE_of_AddLeftMono {0} ℤ ℤ_coded
+  Int-inst_add_group Int-inst_le_int Int-inst_add_left_mono) in
+  let s10 = add_left_embedding {0} {G = ℤ} ⦃cG = ℤ_coded⦄ ⦃i1 = Int-inst_add⦄ ⦃i2 = s9⦄ in
+  let s11 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s12 = Embedding-trans_apply {0, 0, 0} ℕ ℕ_coded ℤ ℤ_coded ℤ ℤ_coded in
+  let s13 = Nat-cast_embedding_apply {0} ℤ closed-282287382030 Int-inst_char_zero in
+  let s14 = add_left_embedding_apply {0} ℤ ℤ_coded Int-inst_add s9 in
+  let s15 = Nat-cast {0} {R = ℤ} ⦃i1 = (Int-inst_ring).to_semiring.to_nat_cast⦄ in
+  let s16 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s17 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s18 = (Int-inst_lt_int).lt in
+  record { finset_icc = λ a b. s1 (s3 s4 (s5 a)) (Finset-range (Int-to_nat (Int-sub (Int-add b s6) a))); finset_ico = λ a b. s1
+  (s3 s4 (s5 a)) (Finset-range (Int-to_nat (Int-sub b a))); finset_ioc = λ a b. s1 (s3 s4 (s5 (Int-add a s6)))
+  (Finset-range (Int-to_nat (Int-sub b a))); finset_ioo = λ a b. s1 (s3 s4 (s5 (Int-add a s6))) (Finset-range (Int-to_nat
+  (Int-sub (Int-sub b a) s6))); finset_mem_icc = λ a b x.
+  let s19 : s8 = s10 a in
+  let s20 : s2 = s3 s7 s19 in
+  let s21 : ℕ = Int-to_nat (Int-sub (Int-add b s6) a) in
+  let s22 : Ω = (Int-inst_le_int).le a x in
+  let s23 : Ω = (Int-inst_le_int).le x b in
+  let s24 : Ω = Andᵖ s22 s23 in
+  let s25 : ℕ → Ω = λ a1. Andᵖ (s11 a1 s21) (Eqᵖ {0} ℤ (Int-add a (s15 a1)) x) in
+  let s26 : ℕ = Int-to_nat (Int-sub x a) in
+  let s27 : Ω = Eqᵖ {0} ℤ (Int-add a (s16 s26)) x in
+  coe 1 0 (i. El (Iffᵖ (Int-inst_locally_finite_order-simp_2 {0, 0} ℕ ℕ_coded ℤ ℤ_coded s20 (Finset-range
+  s21) x i) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ (Int-inst_locally_finite_order-simp_3
+  s21 a1 i) (Eqᵖ {0} ℤ (s20.to_fun a1) x))) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s21) (Eqᵖ {0} ℤ (s12 s7 s19 a1 i) x))) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s21) (Eqᵖ {0} ℤ (s19.to_fun (s13 a1 i)) x))) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s21) (Eqᵖ {0} ℤ (s14 a (s15 a1) i) x))) s24)) (↔ᵖ_intro (Existsᵖ {0} ℕ s25) s24 (λ x1.
+  let s28 = Int-inst_locally_finite_order-proof_4 a b x x1 in
+  ∧ᵖ_intro s22 s23 s28.0.out s28.1.out) (λ a1.
+  let s28 : (s17 s26 s21) × El s27 = Int-inst_locally_finite_order-proof_5 a b x (record { out = ∧ᵖ_left s22
+  s23 a1 }, record { out = ∧ᵖ_right s22 s23 a1 }) in
+  ∃ᵖ_of {0} ℕ s25 s26 (∧ᵖ_intro (s11 s26 s21) s27 s28.0.out s28.1))))))); finset_mem_ico = λ a b x.
+  let s19 : s8 = s10 a in
+  let s20 : s2 = s3 s7 s19 in
+  let s21 : ℕ = Int-to_nat (Int-sub b a) in
+  let s22 : Ω = (Int-inst_le_int).le a x in
+  let s23 : Ω = s18 x b in
+  let s24 : Ω = Andᵖ s22 s23 in
+  let s25 : ℕ → Ω = λ a1. Andᵖ (s11 a1 s21) (Eqᵖ {0} ℤ (Int-add a (s15 a1)) x) in
+  let s26 : ℕ = Int-to_nat (Int-sub x a) in
+  let s27 : Ω = Eqᵖ {0} ℤ (Int-add a (s16 s26)) x in
+  coe 1 0 (i. El (Iffᵖ (Int-inst_locally_finite_order-simp_2 {0, 0} ℕ ℕ_coded ℤ ℤ_coded s20 (Finset-range
+  s21) x i) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ (Int-inst_locally_finite_order-simp_3
+  s21 a1 i) (Eqᵖ {0} ℤ (s20.to_fun a1) x))) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s21) (Eqᵖ {0} ℤ (s12 s7 s19 a1 i) x))) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s21) (Eqᵖ {0} ℤ (s19.to_fun (s13 a1 i)) x))) s24)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s21) (Eqᵖ {0} ℤ (s14 a (s15 a1) i) x))) s24)) (↔ᵖ_intro (Existsᵖ {0} ℕ s25) s24 (λ x1.
+  let s28 = Int-inst_locally_finite_order-proof_7 a b x x1 in
+  ∧ᵖ_intro s22 s23 s28.0.out s28.1.out) (λ a1.
+  let s28 : (s17 s26 s21) × El s27 = Int-inst_locally_finite_order-proof_8 a b x (record { out = ∧ᵖ_left s22
+  s23 a1 }, record { out = ∧ᵖ_right s22 s23 a1 }) in
+  ∃ᵖ_of {0} ℕ s25 s26 (∧ᵖ_intro (s11 s26 s21) s27 s28.0.out s28.1))))))); finset_mem_ioc = λ a b x.
+  let s19 : ℤ = Int-add a s6 in
+  let s20 : s8 = s10 s19 in
+  let s21 : s2 = s3 s7 s20 in
+  let s22 : ℕ = Int-to_nat (Int-sub b a) in
+  let s23 : Ω = s18 a x in
+  let s24 : Ω = (Int-inst_le_int).le x b in
+  let s25 : Ω = Andᵖ s23 s24 in
+  let s26 : ℕ → Ω = λ a1. Andᵖ (s11 a1 s22) (Eqᵖ {0} ℤ (Int-add s19 (s15 a1)) x) in
+  let s27 : ℕ = Int-to_nat (Int-sub x s19) in
+  let s28 : Ω = Eqᵖ {0} ℤ (Int-add s19 (s16 s27)) x in
+  coe 1 0 (i. El (Iffᵖ (Int-inst_locally_finite_order-simp_2 {0, 0} ℕ ℕ_coded ℤ ℤ_coded s21 (Finset-range
+  s22) x i) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ (Int-inst_locally_finite_order-simp_3
+  s22 a1 i) (Eqᵖ {0} ℤ (s21.to_fun a1) x))) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s22) (Eqᵖ {0} ℤ (s12 s7 s20 a1 i) x))) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s22) (Eqᵖ {0} ℤ (s20.to_fun (s13 a1 i)) x))) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s22) (Eqᵖ {0} ℤ (s14 s19 (s15 a1) i) x))) s25)) (↔ᵖ_intro (Existsᵖ {0} ℕ s26) s25 (λ x1.
+  let s29 = Int-inst_locally_finite_order-proof_10 a b x x1 in
+  ∧ᵖ_intro s23 s24 s29.0.out s29.1.out) (λ a1.
+  let s29 : (s17 s27 s22) × El s28 = Int-inst_locally_finite_order-proof_11 a b x (record { out = ∧ᵖ_left s23
+  s24 a1 }, record { out = ∧ᵖ_right s23 s24 a1 }) in
+  ∃ᵖ_of {0} ℕ s26 s27 (∧ᵖ_intro (s11 s27 s22) s28 s29.0.out s29.1))))))); finset_mem_ioo = λ a b x.
+  let s19 : ℤ = Int-add a s6 in
+  let s20 : s8 = s10 s19 in
+  let s21 : s2 = s3 s7 s20 in
+  let s22 : ℕ = Int-to_nat (Int-sub (Int-sub b a) s6) in
+  let s23 : Ω = s18 a x in
+  let s24 : Ω = s18 x b in
+  let s25 : Ω = Andᵖ s23 s24 in
+  let s26 : ℕ → Ω = λ a1. Andᵖ (s11 a1 s22) (Eqᵖ {0} ℤ (Int-add s19 (s15 a1)) x) in
+  let s27 : ℕ = Int-to_nat (Int-sub x s19) in
+  let s28 : Ω = Eqᵖ {0} ℤ (Int-add s19 (s16 s27)) x in
+  coe 1 0 (i. El (Iffᵖ (Int-inst_locally_finite_order-simp_2 {0, 0} ℕ ℕ_coded ℤ ℤ_coded s21 (Finset-range
+  s22) x i) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ (Int-inst_locally_finite_order-simp_3
+  s22 a1 i) (Eqᵖ {0} ℤ (s21.to_fun a1) x))) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s22) (Eqᵖ {0} ℤ (s12 s7 s20 a1 i) x))) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s22) (Eqᵖ {0} ℤ (s20.to_fun (s13 a1 i)) x))) s25)) (coe 1 0 (i. El (Iffᵖ (Existsᵖ {0} ℕ (λ a1. Andᵖ
+  (s11 a1 s22) (Eqᵖ {0} ℤ (s14 s19 (s15 a1) i) x))) s25)) (↔ᵖ_intro (Existsᵖ {0} ℕ s26) s25 (λ x1.
+  let s29 = Int-inst_locally_finite_order-proof_13 a b x x1 in
+  ∧ᵖ_intro s23 s24 s29.0.out s29.1.out) (λ a1.
+  let s29 : (s17 s27 s22) × El s28 = Int-inst_locally_finite_order-proof_14 a b x (record { out = ∧ᵖ_left s23
+  s24 a1 }, record { out = ∧ᵖ_right s23 s24 a1 }) in
+  ∃ᵖ_of {0} ℕ s26 s27 (∧ᵖ_intro (s11 s27 s22) s28 s29.0.out s29.1))))))) }
+
+abbrev pub Int-card-ico :
+    let s1 = Finset-card {0} {α = ℤ} ⦃cα = ℤ_coded⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℕ = Int-to_nat (Int-sub b a) in
+    ◌≡◌ {0} {A = ℕ} (s1 (Finset-ico {0} {α = ℤ} ⦃cα = ℤ_coded⦄ ⦃i1 = Int-inst_preorder⦄ ⦃i2 = Int-inst_locally_finite_order⦄
+    a b)) s2
+Int-card-ico =
+  let s1 = Finset-card {0} {α = ℤ} ⦃cα = ℤ_coded⦄ in
+  λ a. λ b.
+  let s2 : ℕ = Int-to_nat (Int-sub b a) in
+  let s3 : Embedding {0, 0} ℕ ℤ = Embedding-trans {0, 0, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = ℤ} ⦃cβ = ℤ_coded⦄
+  {γ = ℤ} ⦃cγ = ℤ_coded⦄ (Nat-cast_embedding {0} {R = ℤ} ⦃i1 = closed-282287382030⦄ ⦃i2 = Int-inst_char_zero⦄)
+  (add_left_embedding {0} {G = ℤ} ⦃cG = ℤ_coded⦄ ⦃i1 = Int-inst_add⦄ ⦃i2 = Int-inst_locally_finite_order-proof_1⦄
+  a) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (s1 (Finset-map {0, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = ℤ} ⦃cβ = ℤ_coded⦄
+  s3 (Finset-range s2))) (Finset-card-range s2 i)) (Finset-card-map {0, 0} ℕ ℕ_coded ℤ ℤ_coded (Finset-range
+  s2) s3)

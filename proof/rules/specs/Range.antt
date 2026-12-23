@@ -1,0 +1,65 @@
+-- Ranges of arities, from 5 to 9, where 9 stands for 9 and more.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, None, Option, Some, cond, eqb, false, leb, ltb, max, min, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌||◌
+
+pub record Range : Type 0 where
+  pub low : ℕ
+  pub high : ℕ
+
+pub data Relation : Type 0 where
+  Disjoint : Relation
+  Straddle : Relation
+  Subset : Relation
+
+abbrev pub between : ℕ → ℕ → Range
+between low high = record { low = low; high = high }
+
+abbrev pub any : Range
+any = between 5 9
+
+abbrev pub exactly : ℕ → Range
+exactly n = between n n
+
+abbrev pub not_subset : Relation → Relation
+not_subset Disjoint = Disjoint
+not_subset Straddle = Straddle
+not_subset Subset = Straddle
+
+abbrev pub both : Relation → Relation → Relation
+both Disjoint _ = Disjoint
+both Subset r = r
+both Straddle r = not_subset r
+
+abbrev pub is_subset : Relation → Bool
+is_subset Disjoint = false
+is_subset Straddle = false
+is_subset Subset = true
+
+abbrev pub is_disjoint : Relation → Bool
+is_disjoint Disjoint = true
+is_disjoint Straddle = false
+is_disjoint Subset = false
+
+abbrev pub compare : Range → Range → Relation
+compare a b =
+  cond (ltb a.high b.low || ltb b.high a.low) Disjoint
+    (cond (leb b.low a.low && leb a.high b.high) Subset Straddle)
+
+abbrev pub valid : ℕ → ℕ → Range
+valid low high = cond (leb low high) (between low high) any
+
+abbrev pub meet : Range → Range → Range
+meet a b = valid (cond (ltb a.low b.low) b.low a.low) (cond (ltb a.high b.high) a.high b.high)
+
+abbrev pub splits_at : Range → ℕ → Bool
+splits_at r k = leb r.low k && ltb k r.high
+
+abbrev pub half : Range → ℕ → Bool → Range
+half r k low =
+  cond (ltb k 5 || ltb 8 k) (meet any r) (cond low (meet (between 5 k) r) (meet (between (k + 1) 9) r))
+
+abbrev pub lower : Range → Option Range
+lower r = cond (ltb r.high 9 && ltb r.low r.high) (Some (between r.low (r.high - 1))) None
+
+abbrev pub is_five : Range → Bool
+is_five r = eqb r.low 5 && eqb r.high 5

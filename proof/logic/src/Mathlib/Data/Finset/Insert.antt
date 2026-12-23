@@ -1,0 +1,1026 @@
+from ml.Base.Cases use by_cases, by_contra, ex_rec, ex_recᵖ, or_rec, path-prop
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use Ω-coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, eq_false, eq_self, eq_true, of_eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Insert, LE, Membership, Singleton, ◌≤◌
+from ml.Base.Primitives use And-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.List.Basic use List-inst_membership
+from ml.Init.Grind.Lemmas use eq_false_of_imp_eq_false, eq_false_of_imp_eq_true, eq_false_of_not_eq_true, eq_false_of_or_eq_false_right, eq_true_of_imp_eq_false, eq_true_of_not_eq_false, false_of_not_eq_self, imp_eq_of_eq_true_left, not_eq_of_eq_true, of_eq-eq_true, of_forall_eq_false, or_eq_of_eq_false_left, or_eq_of_eq_false_right
+from ml.Init.Grind.Norm use Lean-Grind-not_and, Lean-Grind-not_not, Lean-Grind-not_or, eq_true_eq, forall_imp_eq_or, iff_eq, not_eq_prop
+from ml.Init.Prelude use DecidableEq, List, List-cons-con
+from ml.Init.SimpLemmas use iff_self, or_false, true_or
+from ml.Mathlib.Basic.SetLike.Basic use SetLike, SetLike-inst_membership, SetLike-mem-coe-simp_1
+from ml.Mathlib.Data.Finset.Dedup use List-mem-to_finset-simp_1, List-to_finset
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-coded, Finset-coe-subset, Finset-eq_of_veq, Finset-ext, Finset-inst_partial_order, Finset-inst_set_like, Finset-mem-coe, Finset-subset_iff
+from ml.Mathlib.Data.Finset.Empty use Finset-Nonempty, Finset-empty
+from ml.Mathlib.Data.List.Dedup use List-dedup-cons_of_mem, List-dedup-cons_of_not_mem, List-mem-dedup-simp_1
+from ml.Mathlib.Data.List.Defs use List-dedup
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-nodup_singleton
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-Nodup, Multiset-Nodupᵖ, Multiset-inst_membership, Multiset-mem-coe-simp_1, Multiset-of_list
+from ml.Mathlib.Data.Multiset.FinsetOps use Multiset-Nodup-ndinsert, Multiset-mem-ndinsert, Multiset-mem-ndinsert_self, Multiset-ndinsert, Multiset-ndinsert_of_mem, Multiset-ndinsert_of_not_mem
+from ml.Mathlib.Data.Multiset.ZeroCons use Multiset-cons, Multiset-induction, Multiset-inst_singleton, Multiset-mem-cons, Multiset-mem-singleton, Multiset-nodup_cons, Multiset-zero
+from ml.Mathlib.Data.Set.Basic use Set-subset_def
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-ext, Set-insert, Set-inst_le, Set-inst_membership, Set-singleton
+from ml.Mathlib.Data.Set.Insert use Set-insert-subset-insert_iff, Set-mem-insert_iff-simp_1, Set-mem-singleton_iff
+from ml.Mathlib.Data.Set.Subsingleton use Set-Nontrivial, Set-Nontrivialᵖ, Set-eq-singleton_or_nontrivial
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Finset-inst_singleton {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → Singleton {ℓu_1, ℓu_1}
+    α (Finset {ℓu_1} α ⦃cα = cα⦄)
+Finset-inst_singleton {α} ⦃cα⦄ = record { singleton = λ a. record { val = (Multiset-inst_singleton {ℓu_1}
+  {α = α} ⦃cα = cα⦄).singleton a; nodup = Multiset-nodup_singleton {ℓu_1} α cα a } }
+
+abbrev pub Finset-mem-singleton {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (a : α) → (b : α) → ◌↔◌ {0, ℓu_1} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ ((Finset-inst_singleton {ℓu_1}
+    {α = α} ⦃cα = cα⦄).singleton a) b) (◌≡◌ {ℓu_1} {A = α} b a)
+Finset-mem-singleton = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ a. λ b. (λ x. (Multiset-mem-singleton {ℓu_1} α cα a b).0 (record { out = x.out }), λ x. record { out = ((Multiset-mem-singleton {ℓu_1}
+  α cα a b).1 x).out })
+
+abbrev pub Finset-cons {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (a : α) (s : Finset {ℓu_1}
+    α ⦃cα = cα⦄) (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Finset {ℓu_1} α ⦃cα = cα⦄}
+    ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄⦄ s a → ⊥) → Finset {ℓu_1} α ⦃cα = cα⦄
+Finset-cons {α} ⦃cα⦄ a s h = record { val = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s.val; nodup = (Multiset-nodup_cons {ℓu_1}
+  α cα a s.val).1 (λ x. h (record { out = x.out }), s.nodup) }
+
+abbrev pub Finset-cons_induction-match_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (motive : Finset {ℓu_1}
+    α ⦃cα = cα⦄ → Ω) (x : Finset {ℓu_1} α ⦃cα = cα⦄) (h_1 : (s : Multiset {ℓu_1} α) → (nd : Multiset-Nodup {ℓu_1}
+    {α = α} ⦃cα = cα⦄ s) → El (motive (record { val = s; nodup = nd }))) → El (motive x)
+Finset-cons_induction-match_1_1 α cα motive x h_1 = h_1 x.val x.nodup
+
+abbrev pub Finset-mk_cons {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a : α) (s : Multiset {ℓu_1}
+    α) (h : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ (Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄
+    a s)) → ◌≡◌ {ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} (record { val = Multiset-cons {ℓu_1}
+    {α = α} ⦃cα = cα⦄ a s; nodup = h }) (Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a (record { val = s;
+    nodup = ((Multiset-nodup_cons {ℓu_1} α cα a s).0 h).1 }) (λ x. ((Multiset-nodup_cons {ℓu_1} α cα a
+    s).0 h).0 (record { out = x.out })))
+Finset-mk_cons α cα a s h = λ _. record { val = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s; nodup = h }
+
+abbrev pub Finset-cons_induction {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) →
+    let s2 = Finset {ℓu_3} α ⦃cα = cα⦄ in
+    (motive : s2 → Ω) → (empty : El (motive (Finset-empty {ℓu_3} {α = α} ⦃cα = cα⦄))) → (cons' : (a : α) →
+    (s3 : s2) → (h : Membership-mem {ℓu_3, ℓu_3} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_3, ℓu_3}
+    {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α} ⦃cα = cα⦄⦄⦄ s3 a → ⊥) → El
+    (motive s3) → El (motive (Finset-cons {ℓu_3} {α = α} ⦃cα = cα⦄ a s3 h))) → (s : s2) → El (motive
+    s)
+Finset-cons_induction = λ α. λ cα.
+  let s2 = Finset {ℓu_3} α ⦃cα = cα⦄ in
+  λ motive. λ empty. λ cons'. λ s.
+  let s3 : Multiset {ℓu_3} α = Multiset-zero {ℓu_3} {α = α} in
+  let s4 = Multiset-Nodupᵖ {ℓu_3} {α = α} ⦃cα = cα⦄ in
+  Finset-cons_induction-match_1_1 {ℓu_3} α cα motive s (λ s5 nd. ∀ᵖ_elim {0} (El (s4 s5)) (λ nd1. motive
+  (record { val = s5; nodup = record { out = nd1 } })) (Multiset-induction {ℓu_3} α cα (λ s6. Allᵖ {0} (El
+  (s4 s6)) (λ nd1. motive (record { val = s6; nodup = record { out = nd1 } }))) (∀ᵖ_intro {0} (El (s4 s3))
+  (λ nd1. motive (record { val = s3; nodup = record { out = nd1 } })) (λ _. empty)) (λ a s6 IH.
+  let s7 : Multiset {ℓu_3} α = Multiset-cons {ℓu_3} {α = α} ⦃cα = cα⦄ a s6 in
+  ∀ᵖ_intro {0} (El (s4 s7)) (λ nd1. motive (record { val = s7; nodup = record { out = nd1 } })) (λ nd1.
+  let s8 : Multiset-Nodup {ℓu_3} {α = α} ⦃cα = cα⦄ s6 = ((Multiset-nodup_cons {ℓu_3} α cα a s6).0
+  (record { out = nd1 })).1 in
+  coe 1 0 (i. El (motive (Finset-mk_cons {ℓu_3} α cα a s6 (record { out = nd1 }) i))) (cons' a (record { val = s6;
+  nodup = s8 }) (λ x. ((Multiset-nodup_cons {ℓu_3} α cα a s6).0 (record { out = nd1 })).0 (record { out = x.out }))
+  (∀ᵖ_elim {0} (El (s4 s6)) (λ nd2. motive (record { val = s6; nodup = record { out = nd2 } })) IH s8.out))))
+  s5) nd.out)
+
+abbrev pub Finset-cons_induction_on {ℓu_3} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (motive : Finset {ℓu_3}
+    α ⦃cα = cα⦄ → Ω) (s : Finset {ℓu_3} α ⦃cα = cα⦄) (empty : El (motive (Finset-empty {ℓu_3}
+    {α = α} ⦃cα = cα⦄))) (cons' : (a : α) → (s1 : Finset {ℓu_3} α ⦃cα = cα⦄) → (h : Membership-mem {ℓu_3, ℓu_3}
+    {α = α} {γ = Finset {ℓu_3} α ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_3, ℓu_3} {A = Finset {ℓu_3}
+    α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α} ⦃cα = cα⦄⦄⦄ s1 a → ⊥) →
+    El (motive s1) → El (motive (Finset-cons {ℓu_3} {α = α} ⦃cα = cα⦄ a s1 h))) → El (motive s)
+Finset-cons_induction_on α cα motive s empty cons' = Finset-cons_induction {ℓu_3} α cα motive empty cons'
+  s
+
+abbrev pub Finset-inst_insert {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ → Insert {ℓu_1, ℓu_1} α (Finset {ℓu_1} α ⦃cα = cα⦄)
+Finset-inst_insert {α} ⦃cα⦄ ⦃i1⦄ = record { insert = λ a s. record { val = Multiset-ndinsert {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s.val; nodup = Multiset-Nodup-ndinsert {ℓu_1} α cα i1 s.val a s.nodup } }
+
+abbrev pub Finset-mem-insert {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (a : α) →
+    let s5 = s4 s a in
+    (b : α) →
+    let s6 = ◌≡◌ {ℓu_1} {A = α} a b in
+    ◌↔◌ {0, ℓu_1} (s4 ((Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert b s)
+    a) (◌∨₁◌ {ℓu_1, 0} s6 s5)
+Finset-mem-insert = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1. λ s. λ a.
+  let s5 = s4 s a in
+  λ b.
+  let s6 = ◌≡◌ {ℓu_1} {A = α} a b in
+  let s7 : Membership {ℓu_1, ℓu_1} α (Multiset {ℓu_1} α) = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s8 : Ω = s3.mem s a in
+  let s9 : Ω = s7.mem s.val a in
+  let s10 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = s7⦄ s.val a in
+  let s11 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s12 = ≡ᵖ_elim {ℓu_1} α cα a b in
+  let s13 = ≡ᵖ_intro {ℓu_1} α a b in
+  (λ x. ∨ᵖ_elim {ℓu_1, 0} s11 s8 s6 s5 s12 (λ x1. record { out = x1 }) (∨ᵖ_intro {ℓu_1, 0} s11 s9
+  s6 s10 s13 (λ x1. x1.out) ((Multiset-mem-ndinsert {ℓu_1} α cα i1 a b s.val).0 (record { out = x.out }))),
+  λ x. record { out = ((Multiset-mem-ndinsert {ℓu_1} α cα i1 a b s.val).1 (∨ᵖ_elim {ℓu_1, 0} s11 s9 s6
+  s10 s12 (λ x1. record { out = x1 }) (∨ᵖ_intro {ℓu_1, 0} s11 s8 s6 s5 s13 (λ x1. x1.out) x))).out })
+
+abbrev pub Finset-insert-eq_of_mem {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (a : α) →
+    let s3 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+    (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+    {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ s a) → ◌≡◌ {ℓu_1} {A = s2}
+    s3 s
+Finset-insert-eq_of_mem = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ s. λ a.
+  let s3 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+  λ h. Finset-eq_of_veq {ℓu_1} α cα s3 s (Multiset-ndinsert_of_mem {ℓu_1} α cα i1 a s.val (record { out = h.out }))
+
+abbrev pub Finset-mem-cons {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (s : s2) → (a : α) → (b : α) →
+    let s5 = ◌≡◌ {ℓu_1} {A = α} b a in
+    let s6 = s4 s b in
+    (h : s4 s a → ⊥) → ◌↔◌ {0, ℓu_1} (s4 (Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s h) b)
+    (◌∨₁◌ {ℓu_1, 0} s5 s6)
+Finset-mem-cons = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ s. λ a. λ b.
+  let s5 = ◌≡◌ {ℓu_1} {A = α} b a in
+  let s6 = s4 s b in
+  λ h.
+  let s7 : Membership {ℓu_1, ℓu_1} α (Multiset {ℓu_1} α) = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s8 : Ω = Eqᵖ {ℓu_1} α b a in
+  let s9 : Ω = s3.mem s b in
+  let s10 = ≡ᵖ_elim {ℓu_1} α cα b a in
+  let s11 : Ω = s7.mem s.val b in
+  let s12 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = s7⦄ s.val b in
+  let s13 = ≡ᵖ_intro {ℓu_1} α b a in
+  (λ x. ∨ᵖ_elim {ℓu_1, 0} s8 s9 s5 s6 s10 (λ x1. record { out = x1 }) (∨ᵖ_intro {ℓu_1, 0} s8 s11 s5
+  s12 s13 (λ x1. x1.out) ((Multiset-mem-cons {ℓu_1} α cα b a s.val).0 (record { out = x.out }))), λ x. record {
+  out = ((Multiset-mem-cons {ℓu_1} α cα b a s.val).1 (∨ᵖ_elim {ℓu_1, 0} s8 s11 s5 s12 s10 (λ x1. record {
+  out = x1 }) (∨ᵖ_intro {ℓu_1, 0} s8 s9 s5 s6 s13 (λ x1. x1.out) x))).out })
+
+abbrev pub Finset-mem-cons-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (s : s2) → (a : α) → (b : α) →
+    let s5 : Ω = Eqᵖ {ℓu_1} α b a in
+    let s6 : Ω = s3.mem s b in
+    let s7 : Ω = Orᵖ s5 s6 in
+    (h : s4 s a → ⊥) →
+    let s8 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s h in
+    let s9 : Ω = s3.mem s8 b in
+    ◌≡◌ {0} {A = Ω} s9 s7
+Finset-mem-cons-simp_1 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ s. λ a. λ b.
+  let s5 : Ω = Eqᵖ {ℓu_1} α b a in
+  let s6 : Ω = s3.mem s b in
+  let s7 : Ω = Orᵖ s5 s6 in
+  λ h.
+  let s8 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s h in
+  let s9 : Ω = s3.mem s8 b in
+  let s10 = ◌≡◌ {ℓu_1} {A = α} b a in
+  let s11 = s4 s b in
+  let s12 : ◌↔◌ {0, ℓu_1} (s4 s8 b) (◌∨₁◌ {ℓu_1, 0} s10 s11) = Finset-mem-cons {ℓu_1} α cα
+  s a b h in
+  propext {a = s9} {b = s7} (λ x. ∨ᵖ_intro {ℓu_1, 0} s5 s6 s10 s11 (≡ᵖ_intro {ℓu_1} α b a) (λ x1. x1.out)
+  (s12.0 (record { out = x })), λ x. (s12.1 (∨ᵖ_elim {ℓu_1, 0} s5 s6 s10 s11 (≡ᵖ_elim {ℓu_1} α cα
+  b a) (λ x1. record { out = x1 }) x)).out)
+
+abbrev pub Finset-mem-insert-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (a : α) →
+    let s4 : Ω = s3.mem s a in
+    (b : α) →
+    let s5 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert b s in
+    let s6 : Ω = s3.mem s5 a in
+    let s7 : Ω = Eqᵖ {ℓu_1} α a b in
+    let s8 : Ω = Orᵖ s7 s4 in
+    ◌≡◌ {0} {A = Ω} s6 s8
+Finset-mem-insert-simp_1 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ i1. λ s. λ a.
+  let s4 : Ω = s3.mem s a in
+  λ b.
+  let s5 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert b s in
+  let s6 : Ω = s3.mem s5 a in
+  let s7 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s8 : Ω = Orᵖ s7 s4 in
+  let s9 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s10 = s9 s a in
+  let s11 = ◌≡◌ {ℓu_1} {A = α} a b in
+  let s12 : ◌↔◌ {0, ℓu_1} (s9 s5 a) (◌∨₁◌ {ℓu_1, 0} s11 s10) = Finset-mem-insert {ℓu_1} α cα
+  i1 s a b in
+  propext {a = s6} {b = s8} (λ x. ∨ᵖ_intro {ℓu_1, 0} s7 s4 s11 s10 (≡ᵖ_intro {ℓu_1} α a b) (λ x1. x1.out)
+  (s12.0 (record { out = x })), λ x. (s12.1 (∨ᵖ_elim {ℓu_1, 0} s7 s4 s11 s10 (≡ᵖ_elim {ℓu_1} α cα
+  a b) (λ x1. record { out = x1 }) x)).out)
+
+abbrev pub Finset-cons-eq-insert {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : s2) →
+    let s4 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+    (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s a → ⊥) →
+    let s5 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s h in
+    ◌≡◌ {ℓu_1} {A = s2} s5 s4
+Finset-cons-eq-insert = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ i1. λ a. λ s.
+  let s4 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+  λ h.
+  let s5 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s h in
+  let s6 : s2 → α → Ω = s3.mem in
+  Finset-ext {ℓu_1} α cα s5 s4 (λ a1.
+  let s7 : Ω = s6 s5 a1 in
+  let s8 : Ω = s6 s4 a1 in
+  let s9 = coe 1 0 (i. El (Iffᵖ (Finset-mem-cons-simp_1 {ℓu_1} α cα s a a1 h i) (Finset-mem-insert-simp_1 {ℓu_1}
+  α cα i1 s a1 a i))) (coe 1 0 (i. El (iff_self (Orᵖ (Eqᵖ {ℓu_1} α a1 a) (s6 s a1)) i)) ⊤ᵖ_intro) in
+  (λ x. record { out = ↔ᵖ_mp s7 s8 s9 x.out }, λ x. record { out = ↔ᵖ_mpr s7 s8 s9 x.out }))
+
+abbrev pub Finset-induction {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) →
+    let s2 = Finset {ℓu_3} α ⦃cα = cα⦄ in
+    (motive : s2 → Ω) → (i1 : DecidableEq {ℓu_3} α) → (empty : El (motive (Finset-empty {ℓu_3} {α = α}
+    ⦃cα = cα⦄))) → (insert' : (a : α) → (s3 : s2) → (Membership-mem {ℓu_3, ℓu_3} {α = α} {γ = s2}
+    ⦃i = SetLike-inst_membership {ℓu_3, ℓu_3} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α}
+    ⦃cα = cα⦄⦄⦄ s3 a → ⊥) → El (motive s3) → El (motive ((Finset-inst_insert {ℓu_3} {α = α}
+    ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s3))) → (s : s2) → El (motive s)
+Finset-induction = λ α. λ cα.
+  let s2 = Finset {ℓu_3} α ⦃cα = cα⦄ in
+  λ motive. λ i1. λ empty. λ insert'. λ s. Finset-cons_induction {ℓu_3} α cα motive empty (λ a s3 ha. coe 1 0 (i. El
+  (motive s3) → El (motive (Finset-cons-eq-insert {ℓu_3} α cα i1 a s3 ha i))) (insert' a s3 ha)) s
+
+abbrev pub Finset-insert_val {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : DecidableEq {ℓu_1}
+    α) (a : α) (s : Finset {ℓu_1} α ⦃cα = cα⦄) → ◌≡◌ {ℓu_1} {A = Multiset {ℓu_1} α} ((Finset-inst_insert {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s).val (Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄
+    ⦃i1 = i1⦄ a s.val)
+Finset-insert_val α cα i1 a s = λ _. Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s.val
+
+abbrev pub List-to_finset-cons {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (l : s1) →
+    let s3 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+    (a : α) →
+    let s4 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (List-cons-con a l) in
+    let s5 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s3 in
+    ◌≡◌ {ℓu_1} {A = s2} s4 s5
+List-to_finset-cons = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ l.
+  let s3 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+  λ a.
+  let s4 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (List-cons-con a l) in
+  let s5 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s3 in
+  let s6 = Multiset {ℓu_1} α in
+  let s7 = Multiset-of_list {ℓu_1} {α = α} in
+  let s8 : s1 = List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+  let s9 : s6 = s7 s8 in
+  Finset-eq_of_veq {ℓu_1} α cα s4 s5 (by_cases {0, ℓu_1} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1}
+  ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l a) (λ x _ _. x) (◌≡◌ {ℓu_1} {A = s6} s4.val (Multiset-ndinsert {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s3.val)) (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s6} (s7 (List-dedup-cons_of_mem {ℓu_1}
+  α cα i1 a l h i)) (Finset-insert-eq_of_mem {ℓu_1} α cα i1 s3 a (record { out = coe 1 0 (i2. El (List-mem-to_finset-simp_1 {ℓu_1}
+  α cα i1 l a i2)) h.out }) i).val) (λ _. s9)) (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s6} (s7 (List-dedup-cons_of_not_mem {ℓu_1}
+  α cα i1 a l h i)) (Multiset-ndinsert_of_not_mem {ℓu_1} α cα i1 a s9 (λ x. h (record { out = coe 0 1 (i2. El
+  (List-mem-dedup-simp_1 {ℓu_1} α cα i1 a l i2)) (coe 0 1 (i2. El (Multiset-mem-coe-simp_1 {ℓu_1} α cα a
+  s8 i2)) x.out) })) i)) (λ _. s7 (List-cons-con a s8))))
+
+abbrev pub Finset-coe-eq-singleton {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s4 = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (s : s3) →
+    let s5 : s2 = s4.coe' s in
+    (a : α) →
+    let s6 : s2 = Set-singleton {ℓu_1} {α = α} a in
+    let s7 : s3 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+    let s8 = ◌≡◌ {ℓu_1} {A = s3} s s7 in
+    ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = s2} s5 s6) s8
+Finset-coe-eq-singleton = λ α.
+  let s2 = Set {ℓu_1} α in
+  λ cα.
+  let s3 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s4 = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ s.
+  let s5 : s2 = s4.coe' s in
+  λ a.
+  let s6 : s2 = Set-singleton {ℓu_1} {α = α} a in
+  let s7 : s3 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+  let s8 = ◌≡◌ {ℓu_1} {A = s3} s s7 in
+  let s9 = λ (a1 : Ω) (b : Ω). Eq-symm {0} {α = Ω} {a = a1} {b = b} in
+  let s10 = α → Ω in
+  let s11 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s12 : s2 → s10 = s11.mem in
+  let s13 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s11⦄ in
+  let s14 = Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s15 : Coded {ℓu_1} s2 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s16 : Membership {ℓu_1, ℓu_1} α s3 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s3} {B = α} ⦃i = s4⦄ in
+  let s17 : s3 → s10 = s16.mem in
+  let s18 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s3} ⦃i = s16⦄ in
+  let s19 : s2 = s4.coe' s in
+  let s20 : Ω = Eqᵖ {ℓu_1} s2 s5 s6 in
+  let s21 : Ω = Eqᵖ {ℓu_1} s3 s s7 in
+  let s22 : Ω = Eqᵖ {ℓu_1} s2 s19 s6 in
+  let s23 = ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = s2} s19 s6) s8 in
+  let s24 : Ω = Notᵖ s21 in
+  let s25 = El s22 in
+  let s26 = El s24 in
+  let s27 : s10 = λ a1. Eqᵖ {0} Ω (s17 s a1) (Notᵖ (s17 s7 a1)) in
+  let s28 : s10 = λ a1. Eqᵖ {0} Ω (s17 s a1) (s17 s7 a1) in
+  let s29 : s10 = λ a1. Eqᵖ {0} Ω (s12 s19 a1) (Notᵖ (s12 s6 a1)) in
+  let s30 : s10 = λ a1. Eqᵖ {0} Ω (s12 s19 a1) (s12 s6 a1) in
+  let s31 : Ω = Notᵖ s22 in
+  let s32 : s23 = by_contra {ℓu_1} s23 (λ u v i. (λ x. path-prop {ℓu_1} s3 s14 s s7 (u.0 x) (v.0 x) i, λ x. path-prop {ℓu_1}
+  s2 s15 s19 s6 (u.1 x) (v.1 x) i)) (λ x.
+  let h : ◌≡◌ {0} {A = Ω} s22 s24 = ≡ᵖ_elim {0} Ω Ω-coded s22 s24 (coe 0 1 (i. El (not_eq_prop s22
+  s21 i)) (∀ᵖ_intro {0} (El (Eqᵖ {0} Ω s22 s21)) (λ _. Falseᵖ) (λ x1.
+  let s33 = coe 1 0 (i. El (iff_eq s22 s21 i)) x1 in
+  ⊥ᵖ_intro (x (λ x2. ≡ᵖ_elim {ℓu_1} s3 s14 s s7 (↔ᵖ_mp s22 s21 s33 (≡ᵖ_intro {ℓu_1} s2 s19
+  s6 x2)), λ x2. ≡ᵖ_elim {ℓu_1} s2 s15 s19 s6 (↔ᵖ_mpr s22 s21 s33 (≡ᵖ_intro {ℓu_1} s3 s s7 x2))))))) in
+  let s33 : ◌≡◌ {0} {A = Ω} s24 s22 = s9 s22 s24 h in
+  or_rec {0, 0, 0} (s25 × s26) ((s25 → ⊥) × (s26 → ⊥)) ⊥ (λ x1 _ _. x1) (of_eq-eq_true s22 s24 (eq_true
+  {p = Eqᵖ {0} Ω s22 s24} (≡ᵖ_intro {0} Ω s22 s24 h))) (λ h_1. ex_recᵖ {ℓu_1, 0} α s27 ⊥ (λ x1 _ _. x1)
+  (coe 0 1 (i. El (or_false (Existsᵖ {ℓu_1} α s27) i)) (coe 0 1 (i. El (Orᵖ (Existsᵖ {ℓu_1} α (λ a1. not_eq_prop
+  (s17 s a1) (s17 s7 a1) i)) Falseᵖ)) (coe 0 1 (i. El (forall_imp_eq_or {ℓu_1} α s28 Falseᵖ i)) (∀ᵖ_intro {0}
+  (El (Allᵖ {ℓu_1} α s28)) (λ _. Falseᵖ) (λ x1. coe 0 1 (i. El (eq_false_of_not_eq_true s21 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s24 (eq_true {p = s22} h_1.0 i1)) s33) i)) (≡ᵖ_intro {ℓu_1} s3 s s7 (Finset-ext {ℓu_1} α cα
+  s s7 (λ a1.
+  let s34 : Ω = s17 s a1 in
+  let s35 : Ω = s17 s7 a1 in
+  let s36 = coe 1 0 (i. El (iff_eq s34 s35 i)) (∀ᵖ_elim {ℓu_1} α s28 x1 a1) in
+  (λ x2. record { out = ↔ᵖ_mp s34 s35 s36 x2.out }, λ x2. record { out = ↔ᵖ_mpr s34 s35 s36 x2.out })))))))))
+  (λ w h_2.
+  let s34 : Ω = s17 s7 w in
+  let s35 : Ω = Notᵖ s34 in
+  let s36 : Ω = Eqᵖ {ℓu_1} α w a in
+  let s37 = ◌≡◌ {ℓu_1} {A = α} w a in
+  let s38 : ◌↔◌ {0, ℓu_1} (s18 s7 w) s37 = Finset-mem-singleton {ℓu_1} α cα a w in
+  let s39 : Ω = s12 s6 w in
+  let s40 : ◌↔◌ {0, ℓu_1} (s13 s6 w) s37 = Set-mem-singleton_iff {ℓu_1} α cα w a in
+  let s41 : Ω = s12 s19 w in
+  let s42 : Ω = s17 s w in
+  let s43 : ◌↔◌ {0, 0} (s13 s19 w) (s18 s w) = Finset-mem-coe {ℓu_1} α cα w s in
+  false_of_not_eq_self s34 (coe 1 0 (i. ◌≡◌ {0} {A = Ω} s35 (≡ᵖ_elim {0} Ω Ω-coded s34 s36 (coe 0 1 (i1. El
+  (iff_eq s34 s36 i1)) (↔ᵖ_intro s34 s36 (λ x1. ≡ᵖ_intro {ℓu_1} α w a (s38.0 (record { out = x1 })))
+  (λ x1. (s38.1 (≡ᵖ_elim {ℓu_1} α cα w a x1)).out))) i)) (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s35 (≡ᵖ_elim {0}
+  Ω Ω-coded s39 s36 (coe 0 1 (i1. El (iff_eq s39 s36 i1)) (↔ᵖ_intro s39 s36 (λ x1. ≡ᵖ_intro {ℓu_1}
+  α w a (s40.0 (record { out = x1 }))) (λ x1. (s40.1 (≡ᵖ_elim {ℓu_1} α cα w a x1)).out))) i)) (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s35 (s12 (≡ᵖ_elim {ℓu_1} s2 s15 s19 s6 h_1.0 i) w)) (coe 1 0 (i. ◌≡◌ {0} {A = Ω} s35 (≡ᵖ_elim {0}
+  Ω Ω-coded s41 s42 (coe 0 1 (i1. El (iff_eq s41 s42 i1)) (↔ᵖ_intro s41 s42 (λ x1. (s43.0 (record { out = x1 })).out)
+  (λ x1. (s43.1 (record { out = x1 })).out))) i)) (s9 s42 s35 (≡ᵖ_elim {0} Ω Ω-coded s42 s35 h_2))))))))
+  (λ x1.
+  let s34 : El s31 = (And-intro {a = s31} {b = s21} (¬ᵖ_intro s22 x1.0) (coe 0 1 (i. El (Lean-Grind-not_not s21
+  i)) (¬ᵖ_intro s24 x1.1))).0 in
+  ex_recᵖ {ℓu_1, 0} α s29 ⊥ (λ x2 _ _. x2) (coe 0 1 (i. El (or_false (Existsᵖ {ℓu_1} α s29) i)) (coe 0 1 (i. El
+  (Orᵖ (Existsᵖ {ℓu_1} α (λ a1. not_eq_prop (s12 s19 a1) (s12 s6 a1) i)) Falseᵖ)) (coe 0 1 (i. El (forall_imp_eq_or {ℓu_1}
+  α s30 Falseᵖ i)) (∀ᵖ_intro {0} (El (Allᵖ {ℓu_1} α s30)) (λ _. Falseᵖ) (λ x2. ∀ᵖ_elim {0} s25
+  (λ _. Falseᵖ) s34 (≡ᵖ_intro {ℓu_1} s2 s19 s6 (Set-ext {ℓu_1} α s19 s6 (λ a1.
+  let s35 : Ω = s12 s19 a1 in
+  let s36 : Ω = s12 s6 a1 in
+  let s37 = coe 1 0 (i. El (iff_eq s35 s36 i)) (∀ᵖ_elim {ℓu_1} α s30 x2 a1) in
+  (λ x3. record { out = ↔ᵖ_mp s35 s36 s37 x3.out }, λ x3. record { out = ↔ᵖ_mpr s35 s36 s37 x3.out })))))))))
+  (λ w h_2.
+  let s35 : Ω = s12 s6 w in
+  let s36 : Ω = Notᵖ s35 in
+  let s37 : Ω = Eqᵖ {ℓu_1} α w a in
+  let s38 = ◌≡◌ {ℓu_1} {A = α} w a in
+  let s39 : ◌↔◌ {0, ℓu_1} (s13 s6 w) s38 = Set-mem-singleton_iff {ℓu_1} α cα w a in
+  let s40 : Ω = s17 s7 w in
+  let s41 : ◌↔◌ {0, ℓu_1} (s18 s7 w) s38 = Finset-mem-singleton {ℓu_1} α cα a w in
+  let s42 : Ω = s12 s19 w in
+  let s43 : Ω = s17 s w in
+  let s44 : ◌↔◌ {0, 0} (s13 s19 w) (s18 s w) = Finset-mem-coe {ℓu_1} α cα w s in
+  false_of_not_eq_self s35 (coe 1 0 (i. ◌≡◌ {0} {A = Ω} s36 (≡ᵖ_elim {0} Ω Ω-coded s35 s37 (coe 0 1 (i1. El
+  (iff_eq s35 s37 i1)) (↔ᵖ_intro s35 s37 (λ x2. ≡ᵖ_intro {ℓu_1} α w a (s39.0 (record { out = x2 })))
+  (λ x2. (s39.1 (≡ᵖ_elim {ℓu_1} α cα w a x2)).out))) i)) (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s36 (≡ᵖ_elim {0}
+  Ω Ω-coded s40 s37 (coe 0 1 (i1. El (iff_eq s40 s37 i1)) (↔ᵖ_intro s40 s37 (λ x2. ≡ᵖ_intro {ℓu_1}
+  α w a (s41.0 (record { out = x2 }))) (λ x2. (s41.1 (≡ᵖ_elim {ℓu_1} α cα w a x2)).out))) i)) (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s36 (s17 (≡ᵖ_elim {ℓu_1} s3 s14 s s7 (coe 1 0 (i1. El (eq_true_of_not_eq_false s21 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s24 (eq_false {p = s22} (¬ᵖ_elim s22 s34) i2)) s33) i1)) ⊤ᵖ_intro) i) w)) (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s36 (≡ᵖ_elim {0} Ω Ω-coded s42 s43 (coe 0 1 (i1. El (iff_eq s42 s43 i1)) (↔ᵖ_intro s42 s43
+  (λ x2. (s44.0 (record { out = x2 })).out) (λ x2. (s44.1 (record { out = x2 })).out))) i)) (s9 s42 s36 (≡ᵖ_elim {0}
+  Ω Ω-coded s42 s36 h_2))))))))) in
+  let s33 : El (Iffᵖ s20 s21) = ↔ᵖ_intro s22 s21 (λ x. ≡ᵖ_intro {ℓu_1} s3 s s7 (s32.0 (≡ᵖ_elim {ℓu_1}
+  s2 s15 s19 s6 x))) (λ x. ≡ᵖ_intro {ℓu_1} s2 s19 s6 (s32.1 (≡ᵖ_elim {ℓu_1} s3 s14 s s7 x))) in
+  (λ x. ≡ᵖ_elim {ℓu_1} s3 s14 s s7 (↔ᵖ_mp s20 s21 s33 (≡ᵖ_intro {ℓu_1} s2 s5 s6 x)), λ x. ≡ᵖ_elim {ℓu_1}
+  s2 s15 s5 s6 (↔ᵖ_mpr s20 s21 s33 (≡ᵖ_intro {ℓu_1} s3 s s7 x)))
+
+abbrev pub Finset-mem-insert_self {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : DecidableEq {ℓu_1}
+    α) (a : α) (s : Finset {ℓu_1} α ⦃cα = cα⦄) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Finset {ℓu_1}
+    α ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄}
+    {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ ((Finset-inst_insert {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s) a
+Finset-mem-insert_self α cα i1 a s = record { out = (Multiset-mem-ndinsert_self {ℓu_1} α cα i1 a s.val).out }
+
+abbrev pub Finset-singleton-subset-set_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+    let s4 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s5 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ in
+    (cα : Coded {ℓu_1} α) →
+    let s6 = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (s : s2) → (a : α) →
+    let s7 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+    let s8 : s2 = s6.coe' s7 in
+    let s9 = s5 s a in
+    ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ s8 s) s9
+Finset-singleton-subset-set_iff = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+  let s4 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s5 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ in
+  λ cα.
+  let s6 = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ s. λ a.
+  let s7 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+  let s8 : s2 = s6.coe' s7 in
+  let s9 = s5 s a in
+  let s10 = λ (p : Ω). eq_true {p = p} in
+  let s11 = s3.le in
+  let s12 = s4.mem in
+  let s13 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s14 : Membership {ℓu_1, ℓu_1} α s13 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s13} {B = α} ⦃i = s6⦄ in
+  let s15 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s13} ⦃i = s14⦄ in
+  let s16 : Ω = s11 s8 s in
+  let s17 : Ω = s12 s a in
+  let s18 : s2 = s6.coe' s7 in
+  let s19 : Ω = s11 s18 s in
+  let s20 : Ω = s12 s a in
+  let s21 = ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ s18 s) s9 in
+  let s22 : Ω = Notᵖ s20 in
+  let s23 = El s19 in
+  let s24 = El s22 in
+  let s25 : Ω = s12 s18 a in
+  let s26 : α → Ω = λ x. Allᵖ {0} (El (s12 s18 x)) (λ _. s12 s x) in
+  let s27 : Ω = Allᵖ {ℓu_1} α s26 in
+  let s28 : ◌≡◌ {0} {A = Ω} s27 s19 = Eq-symm {0} {α = Ω} {a = s19} {b = s27} (Set-subset_def {ℓu_1}
+  α s18 s) in
+  let s29 : Ω = s14.mem s7 a in
+  let s30 = s15 s7 a in
+  let s31 : ◌↔◌ {0, 0} (s5 s18 a) s30 = Finset-mem-coe {ℓu_1} α cα a s7 in
+  let s32 : ◌↔◌ {0, ℓu_1} s30 (◌≡◌ {ℓu_1} {A = α} a a) = Finset-mem-singleton {ℓu_1} α cα a
+  a in
+  let s33 = eq_false {p = s19} in
+  let s34 : s21 = by_contra {0} s21 (λ x _ _. x) (λ x.
+  let h : ◌≡◌ {0} {A = Ω} s19 s22 = ≡ᵖ_elim {0} Ω Ω-coded s19 s22 (coe 0 1 (i. El (not_eq_prop s19
+  s20 i)) (∀ᵖ_intro {0} (El (Eqᵖ {0} Ω s19 s20)) (λ _. Falseᵖ) (λ x1.
+  let s35 = coe 1 0 (i. El (iff_eq s19 s20 i)) x1 in
+  ⊥ᵖ_intro (x (λ x2. record { out = ↔ᵖ_mp s19 s20 s35 x2.out }, λ x2. record { out = ↔ᵖ_mpr s19 s20
+  s35 x2.out }))))) in
+  let s35 : ◌≡◌ {0} {A = Ω} s22 s19 = Eq-symm {0} {α = Ω} {a = s19} {b = s22} h in
+  or_rec {0, 0, 0} (s23 × s24) ((s23 → ⊥) × (s24 → ⊥)) ⊥ (λ x1 _ _. x1) (of_eq-eq_true s19 s22 (s10
+  (Eqᵖ {0} Ω s19 s22) (≡ᵖ_intro {0} Ω s19 s22 h))) (λ h_1. ⊥ᵖ_elim (coe 0 1 (i. El (eq_false_of_imp_eq_true
+  s25 s20 (s10 (Allᵖ {0} (El s25) (λ _. s20)) (∀ᵖ_elim {ℓu_1} α s26 (of_eq_true {p = s27} (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s27 (s10 s19 h_1.0 i1)) s28)) a)) (eq_false_of_not_eq_true s20 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s22
+  (s10 s19 h_1.0 i1)) s35)) i)) (coe 1 0 (i. El (≡ᵖ_elim {0} Ω Ω-coded s25 s29 (coe 0 1 (i1. El (iff_eq s25
+  s29 i1)) (↔ᵖ_intro s25 s29 (λ a1. (s31.0 (record { out = a1 })).out) (λ x1. (s31.1 (record { out = x1 })).out)))
+  i)) (coe 0 1 (i. El (eq_true_eq s29 i)) (coe 0 1 (i. El (iff_eq s29 Trueᵖ i)) (coe 0 1 (i. El (Iffᵖ s29 (eq_self {ℓu_1}
+  {α = α} a i))) (↔ᵖ_intro s29 (Eqᵖ {ℓu_1} α a a) (λ x1. ≡ᵖ_intro {ℓu_1} α a a (s32.0 (record {
+  out = x1 }))) (λ x1. (s32.1 (≡ᵖ_elim {ℓu_1} α cα a a x1)).out)))))))) (λ x1.
+  let s36 = ¬ᵖ_elim s19 (And-intro {a = Notᵖ s19} {b = s20} (¬ᵖ_intro s19 x1.0) (coe 0 1 (i. El (Lean-Grind-not_not
+  s20 i)) (¬ᵖ_intro s22 x1.1))).0 in
+  ex_rec {ℓu_1, 0, 0} α (λ x2. El (Allᵖ {0} (El (s12 s18 x2)) (λ _. s12 s x2)) → ⊥) ⊥ (λ x2 _ _. x2)
+  (of_forall_eq_false {ℓu_1} α s26 (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s27 (s33 s36 i)) s28)) (λ w h_3.
+  let s37 : Ω = s12 s18 w in
+  let s38 : Ω = s12 s w in
+  let s39 : Ω = Allᵖ {0} (El s37) (λ _. s38) in
+  let s40 : Ω = s14.mem s7 w in
+  let s41 : Ω = Eqᵖ {ℓu_1} α w a in
+  let s42 = s15 s7 w in
+  let s43 : ◌↔◌ {0, ℓu_1} s42 (◌≡◌ {ℓu_1} {A = α} w a) = Finset-mem-singleton {ℓu_1} α cα a
+  w in
+  let s44 : ◌↔◌ {0, 0} (s5 s18 w) s42 = Finset-mem-coe {ℓu_1} α cα w s7 in
+  let s45 : ◌≡◌ {0} {A = Ω} s39 Falseᵖ = eq_false {p = s39} h_3 in
+  ⊥ᵖ_elim (coe 0 1 (i. El (eq_false_of_imp_eq_false s37 s38 s45 i)) (coe 1 0 (i. El (s12 s (≡ᵖ_elim {ℓu_1}
+  α cα w a (coe 0 1 (i1. El (≡ᵖ_elim {0} Ω Ω-coded s40 s41 (coe 0 1 (i2. El (iff_eq s40 s41 i2)) (↔ᵖ_intro
+  s40 s41 (λ x2. ≡ᵖ_intro {ℓu_1} α w a (s43.0 (record { out = x2 }))) (λ x2. (s43.1 (≡ᵖ_elim {ℓu_1}
+  α cα w a x2)).out))) i1)) (coe 0 1 (i1. El (≡ᵖ_elim {0} Ω Ω-coded s37 s40 (coe 0 1 (i2. El (iff_eq s37
+  s40 i2)) (↔ᵖ_intro s37 s40 (λ a1. (s44.0 (record { out = a1 })).out) (λ x2. (s44.1 (record { out = x2 })).out)))
+  i1)) (coe 1 0 (i1. El (eq_true_of_imp_eq_false s37 s38 s45 i1)) ⊤ᵖ_intro))) i))) (coe 1 0 (i. El (eq_true_of_not_eq_false
+  s20 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s22 (s33 s36 i1)) s35) i)) ⊤ᵖ_intro)))))) in
+  let s35 : El (Iffᵖ s16 s17) = ↔ᵖ_intro s19 s20 (λ x. (s34.0 (record { out = x })).out) (λ x. (s34.1 (record {
+  out = x })).out) in
+  (λ x. record { out = ↔ᵖ_mp s16 s17 s35 x.out }, λ x. record { out = ↔ᵖ_mpr s16 s17 s35 x.out })
+
+abbrev pub Finset-singleton-subset_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : SetLike {ℓu_1, ℓu_1} s2 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (s : s2) → (a : α) → ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = s2} ⦃i = (Finset-inst_partial_order {ℓu_1}
+    {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ ((Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton
+    a) s) (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+    {B = α} ⦃i = s3⦄⦄ s a)
+Finset-singleton-subset_iff = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : SetLike {ℓu_1, ℓu_1} s2 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ s. λ a.
+  let s4 : Set {ℓu_1} α = s3.coe' s in
+  (λ x. record { out = ((Finset-singleton-subset-set_iff {ℓu_1} α cα s4 a).0 (record { out = x.out })).out },
+  λ x. record { out = ((Finset-singleton-subset-set_iff {ℓu_1} α cα s4 a).1 (record { out = x.out })).out })
+
+abbrev pub Finset-coe-cons {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s4 : SetLike {ℓu_1, ℓu_1} s3 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s5 : Membership {ℓu_1, ℓu_1} α s3 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s3} {B = α} ⦃i = s4⦄ in
+    let s6 : s3 → s2 = s4.coe' in
+    (a : α) → (s : s3) →
+    let s7 : s2 = s6 s in
+    let s8 : s2 = Set-insert {ℓu_1} {α = α} a s7 in
+    (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s3} ⦃i = s5⦄ s a → ⊥) →
+    let s9 : s3 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s h in
+    let s10 : s2 = s6 s9 in
+    ◌≡◌ {ℓu_1} {A = s2} s10 s8
+Finset-coe-cons = λ α.
+  let s2 = Set {ℓu_1} α in
+  λ cα.
+  let s3 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s4 : SetLike {ℓu_1, ℓu_1} s3 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 : Membership {ℓu_1, ℓu_1} α s3 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s3} {B = α} ⦃i = s4⦄ in
+  let s6 : s3 → s2 = s4.coe' in
+  λ a. λ s.
+  let s7 : s2 = s6 s in
+  let s8 : s2 = Set-insert {ℓu_1} {α = α} a s7 in
+  λ h.
+  let s9 : s3 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s h in
+  let s10 : s2 = s6 s9 in
+  let s11 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  Set-ext {ℓu_1} α s10 s8 (λ x.
+  let s12 : Ω = s11.mem s10 x in
+  let s13 : Ω = s11.mem s8 x in
+  let s14 : Ω = Eqᵖ {ℓu_1} α x a in
+  let s15 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s12 (Finset-mem-cons-simp_1 {ℓu_1} α
+  cα s a x h i1)) (SetLike-mem-coe-simp_1 {ℓu_1, ℓu_1} s3 α s4 s9 x)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s13 (Orᵖ s14 (SetLike-mem-coe-simp_1 {ℓu_1, ℓu_1} s3 α s4 s x i1))) (Set-mem-insert_iff-simp_1 {ℓu_1}
+  α cα x a s7)) i))) (coe 1 0 (i. El (iff_self (Orᵖ s14 (s5.mem s x)) i)) ⊤ᵖ_intro) in
+  (λ x1. record { out = ↔ᵖ_mp s12 s13 s15 x1.out }, λ x1. record { out = ↔ᵖ_mpr s12 s13 s15 x1.out }))
+
+abbrev pub Finset-cons-subset-cons {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : SetLike {ℓu_1, ℓu_1} s2 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = α} ⦃i = s3⦄⦄ in
+    let s5 : LE {ℓu_1} s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s6 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s5⦄ in
+    (s : s2) → (t : s2) →
+    let s7 = s6 s t in
+    (a : α) → (hs : s4 s a → ⊥) →
+    let s8 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s hs in
+    (ht : s4 t a → ⊥) →
+    let s9 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a t ht in
+    let s10 = s6 s8 s9 in
+    ◌↔◌ {0, 0} s10 s7
+Finset-cons-subset-cons = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : SetLike {ℓu_1, ℓu_1} s2 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+  {B = α} ⦃i = s3⦄⦄ in
+  let s5 : LE {ℓu_1} s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s6 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s5⦄ in
+  λ s. λ t.
+  let s7 = s6 s t in
+  λ a. λ hs.
+  let s8 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s hs in
+  λ ht.
+  let s9 : s2 = Finset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a t ht in
+  let s10 = s6 s8 s9 in
+  let s11 = λ (a1 : Ω) (b : Ω). propext {a = a1} {b = b} in
+  let s12 = Set {ℓu_1} α in
+  let s13 : LE {ℓu_1} s12 = Set-inst_le {ℓu_1} {α = α} in
+  let s14 : s12 → s12 → Ω = s13.le in
+  let s15 = ◌≤◌ {ℓu_1} {α = s12} ⦃i = s13⦄ in
+  let s16 : s2 → s12 = s3.coe' in
+  let s17 : s12 = s16 s in
+  let s18 : Ω = s5.le s t in
+  let s19 : s12 = s16 t in
+  let s20 : Ω = s14 s17 s19 in
+  let s21 = s15 s17 s19 in
+  let s22 : ◌↔◌ {0, 0} s21 s7 = Finset-coe-subset {ℓu_1} α cα s t in
+  let s23 : s12 = Set-insert {ℓu_1} {α = α} a s17 in
+  let s24 : s12 = Set-insert {ℓu_1} {α = α} a s19 in
+  let s25 : s12 = s16 s8 in
+  let s26 : ◌↔◌ {0, 0} (s15 s23 s24) s21 = Set-insert-subset-insert_iff {ℓu_1} α cα s17 s19 a (λ x. hs
+  (record { out = x.out })) in
+  let s27 : Ω = s5.le s8 s9 in
+  let s28 : s12 = s16 s9 in
+  let s29 : ◌↔◌ {0, 0} (s15 s25 s28) s10 = Finset-coe-subset {ℓu_1} α cα s8 s9 in
+  let s30 = coe 0 1 (i. El (Iffᵖ (s11 (s14 s25 s28) s27 (λ x. (s29.0 (record { out = x })).out, λ x. (s29.1
+  (record { out = x })).out) i) s18)) (coe 1 0 (i. El (Iffᵖ (s14 (Finset-coe-cons {ℓu_1} α cα a s hs i) s28)
+  s18)) (coe 1 0 (i. El (Iffᵖ (s14 s23 (Finset-coe-cons {ℓu_1} α cα a t ht i)) s18)) (coe 1 0 (i. El (Iffᵖ
+  (s11 (s14 s23 s24) s20 (λ x. (s26.0 (record { out = x })).out, λ x. (s26.1 (record { out = x })).out) i) s18))
+  (coe 1 0 (i. El (Iffᵖ (s11 s20 s18 (λ x. (s22.0 (record { out = x })).out, λ x. (s22.1 (record { out = x })).out)
+  i) s18)) (↔ᵖ_intro s18 s18 (Iff-rfl {a = s18}).0 (Iff-rfl {a = s18}).1))))) in
+  (λ x. record { out = ↔ᵖ_mp s27 s18 s30 x.out }, λ x. record { out = ↔ᵖ_mpr s27 s18 s30 x.out })
+
+abbrev pub Finset-insert-eq_self {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (a : α) →
+    let s5 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+    let s6 = s4 s a in
+    let s7 = ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2} s5 s) s6 in
+    s7
+Finset-insert-eq_self = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1. λ s. λ a.
+  let s5 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+  let s6 = s4 s a in
+  let s7 = ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2} s5 s) s6 in
+  let s8 = s3.mem in
+  let s9 : Coded {ℓu_1} s2 = Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s10 : Ω = Eqᵖ {ℓu_1} s2 s5 s in
+  let s11 : Ω = s8 s a in
+  let s12 : Ω = s8 s a in
+  let s13 : Ω = Notᵖ s12 in
+  let s14 = El s10 in
+  let s15 = El s13 in
+  let s16 : Ω = s8 s5 a in
+  let s17 : Ω = Eqᵖ {ℓu_1} α a a in
+  let s18 : Ω = Orᵖ s17 s12 in
+  let s19 = ◌≡◌ {ℓu_1} {A = α} a a in
+  let s20 : ◌↔◌ {0, ℓu_1} (s4 s5 a) (◌∨₁◌ {ℓu_1, 0} s19 s6) = Finset-mem-insert {ℓu_1} α cα
+  i1 s a a in
+  let s21 : Ω = Notᵖ s10 in
+  let s22 : s7 = by_contra {ℓu_1} s7 (λ u v i. (u.0, λ h. path-prop {ℓu_1} s2 s9 s5 s (u.1 h) (v.1 h) i))
+  (λ x.
+  let h : ◌≡◌ {0} {A = Ω} s10 s13 = ≡ᵖ_elim {0} Ω Ω-coded s10 s13 (coe 0 1 (i. El (not_eq_prop s10
+  s12 i)) (∀ᵖ_intro {0} (El (Eqᵖ {0} Ω s10 s12)) (λ _. Falseᵖ) (λ x1.
+  let s23 = coe 1 0 (i. El (iff_eq s10 s12 i)) x1 in
+  ⊥ᵖ_intro (x (λ x2. record { out = ↔ᵖ_mp s10 s12 s23 (≡ᵖ_intro {ℓu_1} s2 s5 s x2) }, λ h1. ≡ᵖ_elim {ℓu_1}
+  s2 s9 s5 s (↔ᵖ_mpr s10 s12 s23 h1.out)))))) in
+  let s23 : ◌≡◌ {0} {A = Ω} s13 s10 = Eq-symm {0} {α = Ω} {a = s10} {b = s13} h in
+  or_rec {0, 0, 0} (s14 × s15) ((s14 → ⊥) × (s15 → ⊥)) ⊥ (λ x1 _ _. x1) (of_eq-eq_true s10 s13 (eq_true
+  {p = Eqᵖ {0} Ω s10 s13} (≡ᵖ_intro {0} Ω s10 s13 h))) (λ h_1. ⊥ᵖ_elim (coe 0 1 (i. El (eq_false_of_not_eq_true
+  s12 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s13 (eq_true {p = s10} h_1.0 i2)) s23) i)) (coe 0 1 (i. El (s8 (≡ᵖ_elim {ℓu_1}
+  s2 s9 s5 s h_1.0 i) a)) (coe 0 1 (i. El (eq_true_eq s16 i)) (coe 0 1 (i. El (iff_eq s16 Trueᵖ i)) (coe 0 1 (i. El
+  (Iffᵖ s16 ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s18 (true_or s12 i2)) (λ i2. Orᵖ (eq_self {ℓu_1} {α = α}
+  a i2) s12)) i))) (↔ᵖ_intro s16 s18 (λ x1. ∨ᵖ_intro {ℓu_1, 0} s17 s12 s19 s6 (≡ᵖ_intro {ℓu_1}
+  α a a) (λ x2. x2.out) (s20.0 (record { out = x1 }))) (λ x1. (s20.1 (∨ᵖ_elim {ℓu_1, 0} s17 s12 s19 s6
+  (≡ᵖ_elim {ℓu_1} α cα a a) (λ x2. record { out = x2 }) x1)).out)))))))) (λ x1.
+  let s24 : El s21 = (And-intro {a = s21} {b = s12} (¬ᵖ_intro s10 x1.0) (coe 0 1 (i. El (Lean-Grind-not_not s12
+  i)) (¬ᵖ_intro s13 x1.1))).0 in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} s14 (λ _. Falseᵖ) s24 (coe 0 1 (i. El (imp_eq_of_eq_true_left s12 s10 (eq_true_of_not_eq_false
+  s12 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s13 (eq_false {p = s10} (¬ᵖ_elim s10 s24) i2)) s23)) i)) (∀ᵖ_intro {0}
+  (El s12) (λ _. s10) (λ x2. ≡ᵖ_intro {ℓu_1} s2 s5 s (Finset-insert-eq_of_mem {ℓu_1} α cα i1 s a (record {
+  out = x2 })))))))) in
+  let s23 : El (Iffᵖ s10 s11) = ↔ᵖ_intro s10 s12 (λ x. (s22.0 (≡ᵖ_elim {ℓu_1} s2 s9 s5 s x)).out) (λ h. ≡ᵖ_intro {ℓu_1}
+  s2 s5 s (s22.1 (record { out = h }))) in
+  (λ x. record { out = ↔ᵖ_mp s10 s11 s23 (≡ᵖ_intro {ℓu_1} s2 s5 s x) }, λ h. ≡ᵖ_elim {ℓu_1} s2
+  s9 s5 s (↔ᵖ_mpr s10 s11 s23 h.out))
+
+abbrev pub Finset-insert-eq_self-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (a : α) →
+    let s3 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+    let s4 : Ω = Eqᵖ {ℓu_1} s2 s3 s in
+    let s5 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄).mem s a in
+    ◌≡◌ {0} {A = Ω} s4 s5
+Finset-insert-eq_self-simp_1 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ s. λ a.
+  let s3 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+  let s4 : Ω = Eqᵖ {ℓu_1} s2 s3 s in
+  let s5 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄).mem s a in
+  propext {a = s4} {b = s5} (λ x. ((Finset-insert-eq_self {ℓu_1} α cα i1 s a).0 (≡ᵖ_elim {ℓu_1} s2 (Finset-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄) s3 s x)).out, λ h. ≡ᵖ_intro {ℓu_1} s2 s3 s ((Finset-insert-eq_self {ℓu_1}
+  α cα i1 s a).1 (record { out = h })))
+
+abbrev pub Finset-mem-singleton_self {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a : α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = Finset {ℓu_1} α ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1}
+    α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ ((Finset-inst_singleton {ℓu_1}
+    {α = α} ⦃cα = cα⦄).singleton a) a
+Finset-mem-singleton_self α cα a = (Finset-mem-singleton {ℓu_1} α cα a a).1 (λ _. a)
+
+abbrev pub Finset-singleton_nonempty {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (a : α) →
+    let s2 : s1 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+    Finset-Nonempty {ℓu_1} {α = α} ⦃cα = cα⦄ s2
+Finset-singleton_nonempty = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ a.
+  let s2 : s1 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+  record { out = ∃ᵖ_of {ℓu_1} α ((SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄).mem s2) a (Finset-mem-singleton_self {ℓu_1} α cα a).out }
+
+abbrev pub Finset-singleton-subset_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (s : s2) → (a : α) →
+    let s3 : Ω = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le ((Finset-inst_singleton {ℓu_1}
+    {α = α} ⦃cα = cα⦄).singleton a) s in
+    let s4 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄).mem s a in
+    ◌≡◌ {0} {A = Ω} s3 s4
+Finset-singleton-subset_iff-simp_1 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ s. λ a.
+  let s3 : Ω = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le ((Finset-inst_singleton {ℓu_1}
+  {α = α} ⦃cα = cα⦄).singleton a) s in
+  let s4 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄).mem s a in
+  propext {a = s3} {b = s4} (λ x. ((Finset-singleton-subset_iff {ℓu_1} α cα s a).0 (record { out = x })).out,
+  λ x. ((Finset-singleton-subset_iff {ℓu_1} α cα s a).1 (record { out = x })).out)
+
+abbrev pub Finset-Nontrivialᵖ {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (s : Finset {ℓu_1}
+    α ⦃cα = cα⦄) → Ω
+Finset-Nontrivialᵖ {α} ⦃cα⦄ s = Set-Nontrivialᵖ {ℓu_1} {α = α} ((Finset-inst_set_like {ℓu_1} {α = α}
+  ⦃cα = cα⦄).coe' s)
+
+pub record Finset-Nontrivial {ℓu_1} {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (s : Finset {ℓu_1} α ⦃cα = cα⦄) : Type 0 where
+  pub out : El (Finset-Nontrivialᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ s)
+
+abbrev pub Finset-eq-singleton_or_nontrivial {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : SetLike {ℓu_1, ℓu_1} s2 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (s : s2) →
+    let s4 = Finset-Nontrivial {ℓu_1} {α = α} ⦃cα = cα⦄ s in
+    (a : α) →
+    let s5 : s2 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+    let s6 = ◌≡◌ {ℓu_1} {A = s2} s s5 in
+    (ha : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+    {B = α} ⦃i = s3⦄⦄ s a) → ◌∨₁◌ {ℓu_1, 0} s6 s4
+Finset-eq-singleton_or_nontrivial = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : SetLike {ℓu_1, ℓu_1} s2 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ s.
+  let s4 = Finset-Nontrivial {ℓu_1} {α = α} ⦃cα = cα⦄ s in
+  λ a.
+  let s5 : s2 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+  let s6 = ◌≡◌ {ℓu_1} {A = s2} s s5 in
+  λ ha.
+  let s7 = Set {ℓu_1} α in
+  let s8 : Coded {ℓu_1} s2 = Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s9 : Ω = Finset-Nontrivialᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ s in
+  let s10 : s7 = s3.coe' s in
+  let s11 : Ω = Eqᵖ {ℓu_1} s2 s s5 in
+  let s12 : s7 = Set-singleton {ℓu_1} {α = α} a in
+  let s13 : Ω = Eqᵖ {ℓu_1} s7 s10 s12 in
+  ∨ᵖ_elim {ℓu_1, 0} s11 s9 s6 s4 (≡ᵖ_elim {ℓu_1} s2 s8 s s5) (λ x. record { out = x }) (coe 0 1 (i. El
+  (Orᵖ (propext {a = s13} {b = s11} (λ x. ≡ᵖ_intro {ℓu_1} s2 s s5 ((Finset-coe-eq-singleton {ℓu_1} α
+  cα s a).0 (≡ᵖ_elim {ℓu_1} s7 (Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s10 s12 x)), λ x. ≡ᵖ_intro {ℓu_1}
+  s7 s10 s12 ((Finset-coe-eq-singleton {ℓu_1} α cα s a).1 (≡ᵖ_elim {ℓu_1} s2 s8 s s5 x))) i) s9)) (∨ᵖ_intro {ℓu_1, 0}
+  s13 (Set-Nontrivialᵖ {ℓu_1} {α = α} s10) (◌≡◌ {ℓu_1} {A = s7} s10 s12) (Set-Nontrivial {ℓu_1}
+  {α = α} s10) (≡ᵖ_intro {ℓu_1} s7 s10 s12) (λ x. x.out) (Set-eq-singleton_or_nontrivial {ℓu_1} α cα
+  a s10 (record { out = ha.out }))))
+
+abbrev pub Finset-coe-singleton {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (a : α) →
+    let s3 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+    let s4 : s1 = s2.coe' s3 in
+    let s5 : s1 = Set-singleton {ℓu_1} {α = α} a in
+    ◌≡◌ {ℓu_1} {A = s1} s4 s5
+Finset-coe-singleton = λ α.
+  let s1 = Set {ℓu_1} α in
+  λ cα.
+  let s2 = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ a.
+  let s3 = (Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a in
+  let s4 : s1 = s2.coe' s3 in
+  let s5 : s1 = Set-singleton {ℓu_1} {α = α} a in
+  let s6 : Membership {ℓu_1, ℓu_1} α s1 = Set-inst_membership {ℓu_1} {α = α} in
+  let s7 : s1 → α → Ω = s6.mem in
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s6⦄ in
+  let s9 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s10 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s11 : Membership {ℓu_1, ℓu_1} α s10 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s10} {B = α} ⦃i = s2⦄ in
+  let s12 : s1 = s2.coe' s3 in
+  let s13 : α → Ω = λ x. Eqᵖ {0} Ω (s7 s12 x) (Notᵖ (s7 s5 x)) in
+  let s14 : α → Ω = λ x. Eqᵖ {0} Ω (s7 s12 x) (s7 s5 x) in
+  ≡ᵖ_elim {ℓu_1} s1 s9 s4 s5 (≡ᵖ_intro {ℓu_1} s1 s12 s5 (by_contra {ℓu_1} (◌≡◌ {ℓu_1} {A = s1}
+  s12 s5) (path-prop {ℓu_1} s1 s9 s12 s5) (λ h. ex_recᵖ {ℓu_1, 0} α s13 ⊥ (λ x _ _. x) (coe 0 1 (i. El
+  (or_false (Existsᵖ {ℓu_1} α s13) i)) (coe 0 1 (i. El (Orᵖ (Existsᵖ {ℓu_1} α (λ x. not_eq_prop (s7
+  s12 x) (s7 s5 x) i)) Falseᵖ)) (coe 0 1 (i. El (forall_imp_eq_or {ℓu_1} α s14 Falseᵖ i)) (∀ᵖ_intro {0}
+  (El (Allᵖ {ℓu_1} α s14)) (λ _. Falseᵖ) (λ x. ⊥ᵖ_intro (h (Set-ext {ℓu_1} α s12 s5 (λ x1.
+  let s15 : Ω = s7 s12 x1 in
+  let s16 : Ω = s7 s5 x1 in
+  let s17 = coe 1 0 (i. El (iff_eq s15 s16 i)) (∀ᵖ_elim {ℓu_1} α s14 x x1) in
+  (λ x2. record { out = ↔ᵖ_mp s15 s16 s17 x2.out }, λ x2. record { out = ↔ᵖ_mpr s15 s16 s17 x2.out })))))))))
+  (λ w h_1.
+  let s15 : Ω = s7 s5 w in
+  let s16 : Ω = Notᵖ s15 in
+  let s17 : Ω = Eqᵖ {ℓu_1} α w a in
+  let s18 = ◌≡◌ {ℓu_1} {A = α} w a in
+  let s19 : ◌↔◌ {0, ℓu_1} (s8 s5 w) s18 = Set-mem-singleton_iff {ℓu_1} α cα w a in
+  let s20 : Ω = s11.mem s3 w in
+  let s21 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s10} ⦃i = s11⦄ s3 w in
+  let s22 : ◌↔◌ {0, ℓu_1} s21 s18 = Finset-mem-singleton {ℓu_1} α cα a w in
+  let s23 : Ω = s7 s12 w in
+  let s24 : ◌↔◌ {0, 0} (s8 s12 w) s21 = Finset-mem-coe {ℓu_1} α cα w s3 in
+  false_of_not_eq_self s15 (coe 1 0 (i. ◌≡◌ {0} {A = Ω} s16 (≡ᵖ_elim {0} Ω Ω-coded s15 s17 (coe 0 1 (i1. El
+  (iff_eq s15 s17 i1)) (↔ᵖ_intro s15 s17 (λ x. ≡ᵖ_intro {ℓu_1} α w a (s19.0 (record { out = x }))) (λ x. (s19.1
+  (≡ᵖ_elim {ℓu_1} α cα w a x)).out))) i)) (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s16 (≡ᵖ_elim {0} Ω Ω-coded
+  s20 s17 (coe 0 1 (i1. El (iff_eq s20 s17 i1)) (↔ᵖ_intro s20 s17 (λ x. ≡ᵖ_intro {ℓu_1} α w a (s22.0
+  (record { out = x }))) (λ x. (s22.1 (≡ᵖ_elim {ℓu_1} α cα w a x)).out))) i)) (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s16 (≡ᵖ_elim {0} Ω Ω-coded s23 s20 (coe 0 1 (i1. El (iff_eq s23 s20 i1)) (↔ᵖ_intro s23 s20
+  (λ x. (s24.0 (record { out = x })).out) (λ x. (s24.1 (record { out = x })).out))) i)) (Eq-symm {0} {α = Ω}
+  {a = s23} {b = s16} (≡ᵖ_elim {0} Ω Ω-coded s23 s16 h_1)))))))))
+
+abbrev pub Finset-mem-singleton-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) →
+    (b : α) →
+    let s1 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄).mem ((Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a) b in
+    let s2 : Ω = Eqᵖ {ℓu_1} α b a in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Finset-mem-singleton-simp_1 = λ α. λ cα. λ a. λ b.
+  let s1 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄).mem ((Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a) b in
+  let s2 : Ω = Eqᵖ {ℓu_1} α b a in
+  propext {a = s1} {b = s2} (λ x. ≡ᵖ_intro {ℓu_1} α b a ((Finset-mem-singleton {ℓu_1} α cα a b).0 (record {
+  out = x })), λ x. ((Finset-mem-singleton {ℓu_1} α cα a b).1 (≡ᵖ_elim {ℓu_1} α cα b a x)).out)
+
+abbrev pub Finset-insert-subset_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : LE {ℓu_1} s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+    let s5 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s5⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) → (a : α) →
+    let s7 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+    let s8 = ◌↔◌ {0, 0} (s4 s7 t) ((s6 t a) × s4 s t) in
+    s8
+Finset-insert-subset_iff = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : LE {ℓu_1} s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  let s5 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s5⦄ in
+  λ i1. λ s. λ t. λ a.
+  let s7 : s2 = (Finset-inst_insert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s in
+  let s8 = ◌↔◌ {0, 0} (s4 s7 t) ((s6 t a) × s4 s t) in
+  let s9 = λ (a1 : Ω). eq_true {p = a1} in
+  let s10 = λ (a1 : Ω) (b : Ω). Eq-symm {0} {α = Ω} {a = a1} {b = b} in
+  let s11 = λ (a1 : Ω). eq_false {p = a1} in
+  let s12 = s5.mem in
+  let s13 : Ω = s3.le s t in
+  let s14 : Ω = Notᵖ s13 in
+  let s15 : α → Ω = λ a1. Allᵖ {0} (El (s12 s a1)) (λ _. s12 t a1) in
+  let s16 : Ω = Allᵖ {ℓu_1} α s15 in
+  let s17 : ◌≡◌ {0} {A = Ω} s16 s13 = s10 s13 s16 (≡ᵖ_elim {0} Ω Ω-coded s13 s16 (coe 0 1 (i. El (iff_eq
+  s13 s16 i)) (↔ᵖ_intro s13 s16 (λ x. ∀ᵖ_intro {ℓu_1} α s15 (λ x1. ∀ᵖ_intro {0} (El (s12 s x1))
+  (λ _. s12 t x1) (λ a1. ((Finset-subset_iff {ℓu_1} α cα s t).0 (record { out = x }) x1 (record { out = a1 })).out)))
+  (λ x. ((Finset-subset_iff {ℓu_1} α cα s t).1 (λ x1 a1. record { out = ∀ᵖ_elim {0} (El (s12 s x1)) (λ _. s12
+  t x1) (∀ᵖ_elim {ℓu_1} α s15 x x1) a1.out })).out)))) in
+  let s18 : Ω = Notᵖ s14 in
+  let s19 : Ω = s12 t a in
+  let s20 : Ω = s3.le s7 t in
+  let s21 : Ω = Andᵖ s19 s13 in
+  let s22 : Ω = s12 t a in
+  let s23 : Ω = Andᵖ s22 s13 in
+  let s24 : Ω = Notᵖ s22 in
+  let s25 : Ω = Orᵖ s24 s14 in
+  let s26 = El s20 in
+  let s27 = El s25 in
+  let s28 : Ω = s12 s7 a in
+  let s29 : Ω = Allᵖ {0} (El s28) (λ _. s22) in
+  let s30 : α → Ω = λ x. Allᵖ {0} (El (s12 s7 x)) (λ _. s12 t x) in
+  let s31 : Ω = Allᵖ {ℓu_1} α s30 in
+  let s32 : ◌≡◌ {0} {A = Ω} s31 s20 = s10 s20 s31 (≡ᵖ_elim {0} Ω Ω-coded s20 s31 (coe 0 1 (i. El (iff_eq
+  s20 s31 i)) (↔ᵖ_intro s20 s31 (λ x. ∀ᵖ_intro {ℓu_1} α s30 (λ x1. ∀ᵖ_intro {0} (El (s12 s7 x1))
+  (λ _. s12 t x1) (λ a1. ((Finset-subset_iff {ℓu_1} α cα s7 t).0 (record { out = x }) x1 (record { out = a1 })).out)))
+  (λ x. ((Finset-subset_iff {ℓu_1} α cα s7 t).1 (λ x1 a1. record { out = ∀ᵖ_elim {0} (El (s12 s7 x1))
+  (λ _. s12 t x1) (∀ᵖ_elim {ℓu_1} α s30 x x1) a1.out })).out)))) in
+  let s33 : Ω = Eqᵖ {ℓu_1} α a a in
+  let s34 : Ω = s12 s a in
+  let s35 : Ω = Orᵖ s33 s34 in
+  let s36 = ◌≡◌ {ℓu_1} {A = α} a a in
+  let s37 = s6 s a in
+  let s38 : ◌↔◌ {0, ℓu_1} (s6 s7 a) (◌∨₁◌ {ℓu_1, 0} s36 s37) = Finset-mem-insert {ℓu_1} α cα
+  i1 s a a in
+  let s39 : Ω = Notᵖ s24 in
+  let s40 : s8 = by_contra {0} s8 (λ x _ _. x) (λ x.
+  let h : ◌≡◌ {0} {A = Ω} s20 s25 = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s20 (Lean-Grind-not_and s22 s13 i))
+  (≡ᵖ_elim {0} Ω Ω-coded s20 (Notᵖ s23) (coe 0 1 (i. El (not_eq_prop s20 s23 i)) (∀ᵖ_intro {0} (El (Eqᵖ {0}
+  Ω s20 s23)) (λ _. Falseᵖ) (λ x1.
+  let s41 = coe 1 0 (i. El (iff_eq s20 s23 i)) x1 in
+  ⊥ᵖ_intro (x (λ x2.
+  let s42 = ↔ᵖ_mp s20 s23 s41 x2.out in
+  (record { out = ∧ᵖ_left s22 s13 s42 }, record { out = ∧ᵖ_right s22 s13 s42 }), λ x2. record { out = ↔ᵖ_mpr
+  s20 s23 s41 (∧ᵖ_intro s22 s13 x2.0.out x2.1.out) })))))) in or_rec {0, 0, 0} (s26 × s27) ((s26 → ⊥) ×
+  (s27 → ⊥)) ⊥ (λ x1 _ _. x1) (of_eq-eq_true s20 s25 (s9 (Eqᵖ {0} Ω s20 s25) (≡ᵖ_intro {0} Ω s20
+  s25 h))) (λ h_1.
+  let s41 = of_eq_true {p = s31} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s31 (s9 s20 h_1.0 i)) s32) in
+  ex_rec {ℓu_1, 0, 0} α (λ a1. El (Allᵖ {0} (El (s12 s a1)) (λ _. s12 t a1)) → ⊥) ⊥ (λ x1 _ _. x1)
+  (of_forall_eq_false {ℓu_1} α s15 (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s16 (eq_false_of_not_eq_true s13 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s14 (s9 s20 h_1.0 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s14 (h i2)) (s10 s25 s14 (or_eq_of_eq_false_left
+  s24 s14 (not_eq_of_eq_true s22 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s22 (s9 s29 (∀ᵖ_elim {ℓu_1} α s30 s41
+  a) i2)) (s10 s29 s22 (imp_eq_of_eq_true_left s28 s22 (s9 s28 (coe 0 1 (i2. El (eq_true_eq s28 i2)) (coe 0 1 (i2. El
+  (iff_eq s28 Trueᵖ i2)) (coe 0 1 (i2. El (Iffᵖ s28 ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s35 (true_or s34 i3))
+  (λ i3. Orᵖ (eq_self {ℓu_1} {α = α} a i3) s34)) i2))) (↔ᵖ_intro s28 s35 (λ a1. ∨ᵖ_intro {ℓu_1, 0}
+  s33 s34 s36 s37 (≡ᵖ_intro {ℓu_1} α a a) (λ x1. x1.out) (s38.0 (record { out = a1 }))) (λ x1. (s38.1 (∨ᵖ_elim {ℓu_1, 0}
+  s33 s34 s36 s37 (≡ᵖ_elim {ℓu_1} α cα a a) (λ a1. record { out = a1 }) x1)).out)))))))))))))) i)) s17))
+  (λ w h_3.
+  let s42 : Ω = Eqᵖ {ℓu_1} α w a in
+  let s43 : Ω = s12 s w in
+  let s44 : Ω = Orᵖ s42 s43 in
+  let s45 : Ω = s12 s7 w in
+  let s46 : Ω = s12 t w in
+  let s47 : Ω = Allᵖ {0} (El s43) (λ _. s46) in
+  let s48 = ◌≡◌ {ℓu_1} {A = α} w a in
+  let s49 = s6 s w in
+  let s50 : ◌↔◌ {0, ℓu_1} (s6 s7 w) (◌∨₁◌ {ℓu_1, 0} s48 s49) = Finset-mem-insert {ℓu_1} α cα
+  i1 s w a in
+  let s51 : ◌≡◌ {0} {A = Ω} s47 Falseᵖ = s11 s47 h_3 in
+  ⊥ᵖ_elim (coe 0 1 (i. El (eq_false_of_or_eq_false_right s42 s43 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s44 (eq_false_of_imp_eq_true
+  s45 s46 (s9 (Allᵖ {0} (El s45) (λ _. s46)) (∀ᵖ_elim {ℓu_1} α s30 s41 w)) (eq_false_of_imp_eq_false s43
+  s46 s51) i2)) (s10 s45 s44 (≡ᵖ_elim {0} Ω Ω-coded s45 s44 (coe 0 1 (i2. El (iff_eq s45 s44 i2)) (↔ᵖ_intro
+  s45 s44 (λ a1. ∨ᵖ_intro {ℓu_1, 0} s42 s43 s48 s49 (≡ᵖ_intro {ℓu_1} α w a) (λ x1. x1.out) (s50.0
+  (record { out = a1 }))) (λ x1. (s50.1 (∨ᵖ_elim {ℓu_1, 0} s42 s43 s48 s49 (≡ᵖ_elim {ℓu_1} α cα w
+  a) (λ a1. record { out = a1 }) x1)).out)))))) i)) (coe 1 0 (i. El (eq_true_of_imp_eq_false s43 s46 s51 i)) ⊤ᵖ_intro))))
+  (λ x1.
+  let s41 : El (Andᵖ s39 s18) = coe 0 1 (i. El (Lean-Grind-not_or s24 s14 i)) (¬ᵖ_intro s25 x1.1) in
+  let s42 = ¬ᵖ_elim s20 (And-intro {a = Notᵖ s20} {b = s23} (¬ᵖ_intro s20 x1.0) (∧ᵖ_intro s22 s13 (coe 0 1 (i. El
+  (Lean-Grind-not_not s22 i)) (∧ᵖ_left s39 s18 s41)) (coe 0 1 (i. El (Lean-Grind-not_not s13 i)) (∧ᵖ_right
+  s39 s18 s41)))).0 in
+  let s43 : ◌≡◌ {0} {A = Ω} s14 Falseᵖ = eq_false_of_or_eq_false_right s24 s14 (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s25 (s11 s20 s42 i)) (s10 s20 s25 h)) in
+  ex_rec {ℓu_1, 0, 0} α (λ x2. El (Allᵖ {0} (El (s12 s7 x2)) (λ _. s12 t x2)) → ⊥) ⊥ (λ x2 _ _. x2)
+  (of_forall_eq_false {ℓu_1} α s30 (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s31 (s11 s20 s42 i)) s32)) (λ w h_3.
+  let s44 : Ω = s12 s7 w in
+  let s45 : Ω = s12 t w in
+  let s46 = eq_false_of_imp_eq_false s44 s45 in
+  let s47 : Ω = Allᵖ {0} (El s44) (λ _. s45) in
+  let s48 : Ω = Eqᵖ {ℓu_1} α w a in
+  let s49 : Ω = s12 s w in
+  let s50 : Ω = Orᵖ s48 s49 in
+  let s51 = ◌≡◌ {ℓu_1} {A = α} w a in
+  let s52 = s6 s w in
+  let s53 : ◌↔◌ {0, ℓu_1} (s6 s7 w) (◌∨₁◌ {ℓu_1, 0} s51 s52) = Finset-mem-insert {ℓu_1} α cα
+  i1 s w a in
+  let s54 : ◌≡◌ {0} {A = Ω} s47 Falseᵖ = s11 s47 h_3 in
+  ⊥ᵖ_elim (coe 0 1 (i. El (s46 s54 i)) (coe 1 0 (i. El (s12 t (≡ᵖ_elim {ℓu_1} α cα w a (coe 0 1 (i2. El
+  (or_eq_of_eq_false_right s48 s49 (eq_false_of_imp_eq_true s49 s45 (s9 (Allᵖ {0} (El s49) (λ _. s45)) (∀ᵖ_elim {ℓu_1}
+  α s15 (of_eq_true {p = s16} (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s16 (eq_true_of_not_eq_false s13 s43 i3)) s17))
+  w)) (s46 s54)) i2)) (coe 0 1 (i2. El (≡ᵖ_elim {0} Ω Ω-coded s44 s50 (coe 0 1 (i3. El (iff_eq s44 s50 i3))
+  (↔ᵖ_intro s44 s50 (λ a1. ∨ᵖ_intro {ℓu_1, 0} s48 s49 s51 s52 (≡ᵖ_intro {ℓu_1} α w a) (λ x2. x2.out)
+  (s53.0 (record { out = a1 }))) (λ x2. (s53.1 (∨ᵖ_elim {ℓu_1, 0} s48 s49 s51 s52 (≡ᵖ_elim {ℓu_1} α
+  cα w a) (λ a1. record { out = a1 }) x2)).out))) i2)) (coe 1 0 (i2. El (eq_true_of_imp_eq_false s44 s45 s54 i2))
+  ⊤ᵖ_intro))) i))) (coe 1 0 (i. El (eq_true_of_not_eq_false s22 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s24 (s11
+  s20 s42 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s24 (h i2)) (s10 s25 s24 (or_eq_of_eq_false_right s24 s14 s43))))
+  i)) ⊤ᵖ_intro)))))) in
+  let s41 : El (Iffᵖ s20 s21) = ↔ᵖ_intro s20 s23 (λ x.
+  let s42 = s40.0 (record { out = x }) in
+  ∧ᵖ_intro s22 s13 s42.0.out s42.1.out) (λ x. (s40.1 (record { out = ∧ᵖ_left s22 s13 x }, record { out = ∧ᵖ_right
+  s22 s13 x })).out) in
+  (λ x.
+  let s42 = ↔ᵖ_mp s20 s21 s41 x.out in
+  (record { out = ∧ᵖ_left s19 s13 s42 }, record { out = ∧ᵖ_right s19 s13 s42 }), λ x. record { out = ↔ᵖ_mpr
+  s20 s21 s41 (∧ᵖ_intro s19 s13 x.0.out x.1.out) })
+
+abbrev pub Finset-induction_on {ℓu_3} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (motive : Finset {ℓu_3}
+    α ⦃cα = cα⦄ → Ω) (i1 : DecidableEq {ℓu_3} α) (s : Finset {ℓu_3} α ⦃cα = cα⦄) (empty : El
+    (motive (Finset-empty {ℓu_3} {α = α} ⦃cα = cα⦄))) (insert' : (a : α) → (s1 : Finset {ℓu_3} α
+    ⦃cα = cα⦄) → (Membership-mem {ℓu_3, ℓu_3} {α = α} {γ = Finset {ℓu_3} α ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_3, ℓu_3}
+    {A = Finset {ℓu_3} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α} ⦃cα = cα⦄⦄⦄
+    s1 a → ⊥) → El (motive s1) → El (motive ((Finset-inst_insert {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert
+    a s1))) → El (motive s)
+Finset-induction_on α cα motive i1 s empty insert' = Finset-induction {ℓu_3} α cα motive i1 empty insert'
+  s

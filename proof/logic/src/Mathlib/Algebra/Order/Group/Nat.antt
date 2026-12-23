@@ -1,0 +1,90 @@
+from ml.Base.Data use suc, ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∃ᵖ_intro, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Nat use Nat-add, Nat-pred, Nat-sub
+from ml.Base.Notation use ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Nat.Basic use Nat-add-le-add_right, Nat-le-add_left, Nat-le-add_right, Nat-le_of_add-le-add_left, Nat-pred-le_iff, Nat-rec_aux, Nat-succ-add
+from ml.Init.Data.Nat.Lemmas use Nat-exists_eq-add_of_le
+from ml.Init.Prelude use inst_add_nat, inst_le_nat, inst_sub_nat
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Algebra.Group.Monoid use add-zero
+from ml.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_comm_monoid, closed-de8c9de834d6
+from ml.Mathlib.Algebra.Order.Monoid.Canonical.Defs use CanonicallyOrderedAdd, CanonicallyOrderedAdd-mk
+from ml.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid, IsOrderedAddMonoid-mk, IsOrderedAddMonoid-proof_1, IsOrderedAddMonoid-to_add_left_mono, IsOrderedAddMonoid-to_add_right_mono, IsOrderedCancelAddMonoid, IsOrderedCancelAddMonoid-mk, IsOrderedCancelAddMonoid-proof_1
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono, AddRightMono
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE use ExistsAddOfLE-mk
+from ml.Mathlib.Algebra.Order.Sub.Defs use OrderedSub, OrderedSub-mk
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_preorder
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-inst_ordered_sub-simp_1 : (n : ℕ) → (m : ℕ) →
+    let s1 : Ω = (inst_le_nat).le (Nat-pred n) m in
+    let s2 : Ω = (inst_le_nat).le n (suc m) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Nat-inst_ordered_sub-simp_1 = λ n. λ m.
+  let s1 : Ω = (inst_le_nat).le (Nat-pred n) m in
+  let s2 : Ω = (inst_le_nat).le n (suc m) in
+  propext {a = s1} {b = s2} (λ x. ((Nat-pred-le_iff n m).0 (record { out = x })).out, λ x. ((Nat-pred-le_iff n
+  m).1 (record { out = x })).out)
+
+abbrev pub Nat-inst_ordered_sub : OrderedSub {0} ℕ ⦃i1 = inst_le_nat⦄ ⦃i2 = inst_add_nat⦄ ⦃i3 = inst_sub_nat⦄
+Nat-inst_ordered_sub =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  OrderedSub-mk {0} {α = ℕ} ⦃i1 = inst_le_nat⦄ ⦃i2 = inst_add_nat⦄ ⦃i3 = inst_sub_nat⦄ (λ m b k.
+  let s3 = Nat-rec_aux {0} {motive = λ n. (k1 : ℕ) → ◌↔◌ {0, 0} (s2 (Nat-sub m n) k1) (s2 m (Nat-add
+  k1 n))} (λ n.
+  let s4 : Ω = s1 m n in
+  let s5 = coe 1 0 (i. El (iff_self s4 i)) ⊤ᵖ_intro in
+  coe 1 0 (i. ◌↔◌ {0, 0} (s2 m n) (s2 m (add-zero {0} ℕ ℕ_coded closed-de8c9de834d6 n i))) (λ x. record {
+  out = ↔ᵖ_mp s4 s4 s5 x.out }, λ x. record { out = ↔ᵖ_mpr s4 s4 s5 x.out })) (λ n ih x.
+  let s4 : Ω = s1 (Nat-sub m (Nat-add n 1)) x in
+  let s5 : Ω = s1 m (Nat-add x (Nat-add n 1)) in
+  let s6 : Ω = s1 m (suc (Nat-add x n)) in
+  let s7 : Ω = s1 (Nat-sub m n) (suc x) in
+  let s8 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (Nat-inst_ordered_sub-simp_1 (Nat-sub m
+  n) x i1) s6) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s7 (s1 m (Nat-succ-add x n i1))) (propext {a = s7} {b = s1 m
+  (Nat-add (suc x) n)} (λ x1. ((ih (suc x)).0 (record { out = x1 })).out, λ x1. ((ih (suc x)).1 (record { out = x1 })).out))))
+  i) s6)) (coe 1 0 (i. El (iff_self s6 i)) ⊤ᵖ_intro) in
+  (λ x1. record { out = ↔ᵖ_mp s4 s5 s8 x1.out }, λ x1. record { out = ↔ᵖ_mpr s4 s5 s8 x1.out })) b k in
+  ↔ᵖ_intro (s1 (Nat-sub m b) k) (s1 m (Nat-add k b)) (λ x. (s3.0 (record { out = x })).out) (λ x. (s3.1 (record {
+  out = x })).out))
+
+abbrev pub Nat-inst_is_ordered_cancel_add_monoid : IsOrderedCancelAddMonoid {0} ℕ ⦃i1 = Nat-inst_add_comm_monoid⦄
+    ⦃i2 = Nat-inst_preorder⦄
+Nat-inst_is_ordered_cancel_add_monoid =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s2 : (n : ℕ) → (m : ℕ) → s1 n m → (k : ℕ) → s1 (Nat-add n k) (Nat-add m k) = λ n m. Nat-add-le-add_right
+  n m in
+  let s3 : (n : ℕ) → (m : ℕ) → (k : ℕ) → s1 (Nat-add n m) (Nat-add n k) → s1 m k = λ n m k. Nat-le_of_add-le-add_left
+  n m k in
+  IsOrderedCancelAddMonoid-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_comm_monoid⦄ ⦃i2 = Nat-inst_preorder⦄ ⦃toIsOrderedAddMonoid = IsOrderedAddMonoid-mk {0}
+  {α = ℕ} ⦃i1 = Nat-inst_add_comm_monoid⦄ ⦃i2 = Nat-inst_preorder⦄ s2 (IsOrderedAddMonoid-proof_1 {0}
+  ℕ ℕ_coded Nat-inst_add_comm_monoid Nat-inst_preorder s2)⦄ s3 (IsOrderedCancelAddMonoid-proof_1 {0} ℕ ℕ_coded
+  Nat-inst_add_comm_monoid Nat-inst_preorder s3)
+
+abbrev pub Nat-inst_is_ordered_add_monoid : IsOrderedAddMonoid {0} ℕ ⦃i1 = Nat-inst_add_comm_monoid⦄ ⦃i2 = Nat-inst_preorder⦄
+Nat-inst_is_ordered_add_monoid =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s2 : (n : ℕ) → (m : ℕ) → s1 n m → (k : ℕ) → s1 (Nat-add n k) (Nat-add m k) = λ n m. Nat-add-le-add_right
+  n m in
+  IsOrderedAddMonoid-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_comm_monoid⦄ ⦃i2 = Nat-inst_preorder⦄ s2 (IsOrderedAddMonoid-proof_1 {0}
+  ℕ ℕ_coded Nat-inst_add_comm_monoid Nat-inst_preorder s2)
+
+abbrev pub closed-4081ef57706e : AddLeftMono {0} ℕ ⦃i1 = (Nat-inst_add_comm_monoid).to_add_monoid.to_add⦄
+    ⦃i2 = (Nat-inst_preorder).to_le⦄
+closed-4081ef57706e = IsOrderedAddMonoid-to_add_left_mono {0} ℕ Nat-inst_add_comm_monoid Nat-inst_preorder Nat-inst_is_ordered_add_monoid
+
+abbrev pub closed-601fa1e4cf79 : AddRightMono {0} ℕ ⦃i1 = (Nat-inst_add_comm_monoid).to_add_monoid.to_add⦄
+    ⦃i2 = (Nat-inst_preorder).to_le⦄
+closed-601fa1e4cf79 = IsOrderedAddMonoid-to_add_right_mono {0} ℕ Nat-inst_add_comm_monoid Nat-inst_preorder Nat-inst_is_ordered_add_monoid
+
+abbrev pub Nat-inst_canonically_ordered_add : CanonicallyOrderedAdd {0} ℕ ⦃i1 = inst_add_nat⦄ ⦃i2 = inst_le_nat⦄
+Nat-inst_canonically_ordered_add = CanonicallyOrderedAdd-mk {0} {α = ℕ} ⦃i1 = inst_add_nat⦄ ⦃i2 = inst_le_nat⦄
+  ⦃toExistsAddOfLE = ExistsAddOfLE-mk {0} {α = ℕ} ⦃i1 = inst_add_nat⦄ ⦃i2 = inst_le_nat⦄ (λ a b a1. ∃ᵖ_intro {0, 0}
+  ℕ (λ c. Eqᵖ {0} ℕ b (Nat-add a c)) (λ c. ◌≡◌ {0} {A = ℕ} b (Nat-add a c)) (λ c. ≡ᵖ_intro {0}
+  ℕ b (Nat-add a c)) ((let a2 : (a3 : ℕ) → (b1 : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ a3
+  b1 → ∥◌∥₁ {0} ((c : ℕ) × ◌≡◌ {0} {A = ℕ} b1 (Nat-add a3 c)) = λ a3 b1. Nat-exists_eq-add_of_le
+  a3 b1 in a2) a b a1))⦄ Nat-le-add_left Nat-le-add_right

@@ -1,0 +1,135 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use ≡ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Init.Core use Associative, Commutative
+from ml.Init.Prelude use DecidableEq
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_set_like
+from ml.Mathlib.Data.Finset.Insert use Finset-insert_val, Finset-inst_insert, Finset-inst_singleton
+from ml.Mathlib.Data.Finset.Lattice.Basic use Finset-inst_inter, Finset-inst_union, Finset-inter_val, Finset-union_val
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-add
+from ml.Mathlib.Data.Multiset.Defs use Multiset
+from ml.Mathlib.Data.Multiset.FinsetOps use Multiset-ndinsert_of_not_mem, Multiset-ndinter, Multiset-ndunion
+from ml.Mathlib.Data.Multiset.Fold use Multiset-fold, Multiset-fold-add, Multiset-fold-cons_left, Multiset-fold-distrib
+from ml.Mathlib.Data.Multiset.MapFold use Multiset-map, Multiset-map-add, Multiset-map-cons, Multiset-map_congr
+from ml.Mathlib.Data.Multiset.UnionInter use Multiset-union, Multiset-union-add-inter
+from std.Path use ◌≡◌
+
+abbrev pub Finset-fold {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2}
+    β⦄ (op : β → β → β) ⦃hc : Commutative {ℓu_2} {α = β} op⦄ ⦃ha : Associative {ℓu_2} {α = β}
+    op⦄ (b : β) (f : α → β) (s : Finset {ℓu_1} α ⦃cα = cα⦄) → β
+Finset-fold {α} ⦃cα⦄ {β} ⦃cβ⦄ op ⦃hc⦄ ⦃ha⦄ b f s = Multiset-fold {ℓu_2} {α = β} ⦃cα = cβ⦄
+  op ⦃hc = hc⦄ ⦃ha = ha⦄ b (Multiset-map {ℓu_2, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f s.val)
+
+abbrev pub Finset-fold-eq_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2) (cβ : Coded {ℓu_2}
+    β) (op : β → β → β) (hc : Commutative {ℓu_2} {α = β} op) (ha : Associative {ℓu_2} {α = β} op)
+    (b : β) (f : α → β) (s : Finset {ℓu_1} α ⦃cα = cα⦄) → ◌≡◌ {ℓu_2} {A = β} (Finset-fold {ℓu_1, ℓu_2}
+    {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ b f s) (Multiset-fold {ℓu_2}
+    {α = β} ⦃cα = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ b (Multiset-map {ℓu_2, ℓu_1} {α = α} {β = β}
+    ⦃cβ = cβ⦄ f s.val))
+Finset-fold-eq_1 α cα β cβ op hc ha b f s = λ _. Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ b f s
+
+abbrev pub Finset-fold_congr {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (op : β → β → β) → (hc : Commutative {ℓu_2}
+    {α = β} op) → (ha : Associative {ℓu_2} {α = β} op) →
+    let s3 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (f : α → β) → (b : β) → (s : s2) → (g : α → β) →
+    let s4 : β = s3 b g s in
+    (H' : (x : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ s x → ◌≡◌ {ℓu_2}
+    {A = β} (f x) (g x)) → ◌≡◌ {ℓu_2} {A = β} (s3 b f s) s4
+Finset-fold_congr = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ β. λ cβ. λ op. λ hc. λ ha.
+  let s3 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ f. λ b. λ s. λ g.
+  let s4 : β = s3 b g s in
+  λ H'.
+  let s5 = Multiset-fold {ℓu_2} {α = β} ⦃cα = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (Finset-fold-eq_1 {ℓu_1, ℓu_2} α cα β cβ op hc ha b f s i) s4)
+  (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (s5 b (Multiset-map {ℓu_2, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄
+  f s.val)) (Finset-fold-eq_1 {ℓu_1, ℓu_2} α cα β cβ op hc ha b g s i)) (λ i. s5 b (Multiset-map_congr {ℓu_2, ℓu_1}
+  α cα β cβ f g s.val s.val (λ _. s.val) (λ x a. H' x (record { out = a.out })) i)))
+
+abbrev pub Finset-fold-singleton {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (op : β → β → β) → (hc : Commutative {ℓu_2} {α = β} op) → (ha : Associative {ℓu_2}
+    {α = β} op) → (f : α → β) → (b : β) → (a : α) →
+    let s1 : β = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄
+    ⦃ha = ha⦄ b f ((Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a) in
+    ◌≡◌ {ℓu_2} {A = β} s1 (op (f a) b)
+Finset-fold-singleton = λ α. λ cα. λ β. λ cβ. λ op. λ hc. λ ha. λ f. λ b. λ a.
+  let s1 : β = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄
+  ⦃ha = ha⦄ b f ((Finset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a) in
+  λ _. s1
+
+abbrev pub Finset-fold-insert {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (op : β → β → β) → (hc : Commutative {ℓu_2}
+    {α = β} op) → (ha : Associative {ℓu_2} {α = β} op) →
+    let s3 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (f : α → β) → (b : β) → (s : s2) → (a : α) → (i1 : DecidableEq {ℓu_1} α) → (h : Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄⦄ s a → ⊥) → ◌≡◌ {ℓu_2} {A = β} (s3 b f ((Finset-inst_insert {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).insert a s)) (op (f a) (s3 b f s))
+Finset-fold-insert = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ β. λ cβ. λ op. λ hc. λ ha.
+  let s3 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ f. λ b. λ s. λ a. λ i1. λ h.
+  let s4 = Multiset-map {ℓu_2, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ in
+  let s5 = Multiset-fold {ℓu_2} {α = β} ⦃cα = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  let s6 : Multiset {ℓu_2} β = s4 f s.val in
+  let s7 : β = op (f a) (s5 b s6) in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (s5 b (s4 f (Finset-insert_val {ℓu_1} α cα i1 a s i))) s7) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = β} (s5 b (s4 f (Multiset-ndinsert_of_not_mem {ℓu_1} α cα i1 a s.val (λ x. h (record { out = x.out }))
+  i))) s7) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (s5 b (Multiset-map-cons {ℓu_2, ℓu_1} α cα β cβ f a
+  s.val i)) s7) (Multiset-fold-cons_left {ℓu_2} β cβ op hc ha b (f a) s6)))
+
+abbrev pub Finset-fold-union-inter {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (op : β → β → β) → (hc : Commutative {ℓu_2}
+    {α = β} op) → (ha : Associative {ℓu_2} {α = β} op) →
+    let s2 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (f : α → β) → (i1 : DecidableEq {ℓu_1} α) → (s₁ : s1) → (s₂ : s1) → (b₁ : β) → (b₂ : β) →
+    ◌≡◌ {ℓu_2} {A = β} (op (s2 b₁ f ((Finset-inst_union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).union
+    s₁ s₂)) (s2 b₂ f ((Finset-inst_inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).inter s₁ s₂)))
+    (op (s2 b₂ f s₁) (s2 b₁ f s₂))
+Finset-fold-union-inter = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ β. λ cβ. λ op. λ hc. λ ha.
+  let s2 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ f. λ i1. λ s₁. λ s₂. λ b₁. λ b₂.
+  let s3 = Multiset-map {ℓu_2, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ in
+  let s4 = Multiset-fold {ℓu_2} {α = β} ⦃cα = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  let s5 : Multiset {ℓu_2} β = s3 f s₁.val in
+  let s6 : Multiset {ℓu_1} α = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s₁.val s₂.val in
+  let s7 : Multiset {ℓu_1} α = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s₁.val s₂.val in
+  let s8 : Multiset {ℓu_2} β = s3 f s₂.val in
+  let s9 : β = op (s4 b₂ s5) (s4 b₁ s8) in
+  coe 0 1 (i. ◌≡◌ {ℓu_2} {A = β} (Multiset-fold-add {ℓu_2} β cβ op hc ha b₁ b₂ (s3 f s6) (s3 f
+  s7) i) s9) (coe 0 1 (i. ◌≡◌ {ℓu_2} {A = β} (s4 (op b₁ b₂) (Multiset-map-add {ℓu_2, ℓu_1} α cα
+  β cβ f s6 s7 i)) s9) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (s4 (op b₁ b₂) (s3 f (Multiset-add {ℓu_1}
+  {α = α} ⦃cα = cα⦄ (Finset-union_val {ℓu_1} α cα i1 s₁ s₂ i) s7))) s9) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = β} (s4 (op b₁ b₂) (s3 f (Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ (Multiset-union {ℓu_1} {α = α}
+  ⦃cα = cα⦄ ⦃i1 = i1⦄ s₁.val s₂.val) (Finset-inter_val {ℓu_1} α cα i1 s₁ s₂ i)))) s9) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = β} (s4 (op b₁ b₂) (s3 f (Multiset-union-add-inter {ℓu_1} α cα i1 s₁.val s₂.val i))) s9) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = β} (s4 (op b₁ b₂) (Multiset-map-add {ℓu_2, ℓu_1} α cα β cβ f s₁.val s₂.val i)) s9) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = β} (s4 (≡ᵖ_elim {ℓu_2} β cβ (op b₁ b₂) (op b₂ b₁) (hc.comm b₁ b₂) i) (Multiset-add {ℓu_2}
+  {α = β} ⦃cα = cβ⦄ s5 s8)) s9) (Multiset-fold-add {ℓu_2} β cβ op hc ha b₂ b₁ s5 s8)))))))
+
+abbrev pub Finset-fold-op-distrib {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (op : β → β → β) → (hc : Commutative {ℓu_2} {α = β} op) → (ha : Associative {ℓu_2}
+    {α = β} op) →
+    let s2 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (s : Finset {ℓu_1} α ⦃cα = cα⦄) → (f : α → β) → (g : α → β) → (b₁ : β) → (b₂ : β) →
+    ◌≡◌ {ℓu_2} {A = β} (s2 (op b₁ b₂) (λ x. op (f x) (g x)) s) (op (s2 b₁ f s) (s2 b₂ g s))
+Finset-fold-op-distrib = λ α. λ cα. λ β. λ cβ. λ op. λ hc. λ ha.
+  let s2 = Finset-fold {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ s. λ f. λ g. λ b₁. λ b₂.
+  let s3 = Multiset-fold {ℓu_2} {α = β} ⦃cα = cβ⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  let s4 : β = op (s3 b₁ (Multiset-map {ℓu_2, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f s.val)) (s3 b₂
+  (Multiset-map {ℓu_2, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ g s.val)) in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (Multiset-fold-distrib {ℓu_2, ℓu_1} β cβ α cα op hc ha f g b₁
+  b₂ s.val i) s4) (λ _. s4)

@@ -1,0 +1,333 @@
+//! Splits a tree by what a list of partial matches selects.
+
+use crate::bits::Bits;
+use crate::color::Color;
+use crate::ctree;
+use crate::ctree::{Ctree, Kids};
+use crate::gtree;
+use crate::gtree::{Branches, Gtree};
+use std::marker::Model;
+
+/// A tree of chromograms, and the stack that its brackets close.
+#[derive(Clone, Copy)]
+pub struct Grams<'a> {
+    pub stack: Bits,
+    pub tree: &'a Gtree,
+}
+
+/// A tree of colorings, and the stack of the chords that are open.
+#[derive(Clone, Copy)]
+pub struct Colorings<'a> {
+    pub stack: Bits,
+    pub tree: &'a Ctree,
+}
+
+impl<'a> Model for Grams<'a> {
+    ghost Value = { specs.Grams };
+    ghost Grams = { λ stack tree. (stack, tree.now) };
+}
+
+impl<'a> Model for Colorings<'a> {
+    ghost Value = { specs.Colorings };
+    ghost Colorings = { λ stack tree. (stack, tree.now) };
+}
+
+fn add_grams<'a>(list: &mut Vec<Grams<'a>>, stack: Bits, tree: &'a Gtree)
+    ensures { list.new ≡ list.old ++ specs.add_grams stack tree.now }
+{
+    if !gtree::is_empty(tree) {
+        list.push(Grams { stack, tree });
+    }
+}
+
+/// Adds what is left of a match after an edge of this color.
+#[partial]
+fn split_gram<'a>(kept: &mut Vec<Grams<'a>>, item: Grams<'a>, color: Color)
+    ensures { kept.new ≡ kept.old ++ specs.split_gram color item.0 item.1 }
+{
+    let stack = item.stack;
+    match item.tree {
+        Gtree::Node(kids) => {
+            let kids: &'a Branches = &**kids;
+            match color {
+                Color::C0 => {}
+                Color::C1 => add_grams(kept, stack, &kids.skip),
+                Color::C2 => {
+                    add_grams(kept, stack.push(false), &kids.push);
+                    if !stack.is_empty() {
+                        add_grams(kept, stack.pop(), if stack.top() { &kids.pop1 } else { &kids.pop0 });
+                    }
+                }
+                Color::C3 => {
+                    add_grams(kept, stack.push(true), &kids.push);
+                    if !stack.is_empty() {
+                        add_grams(kept, stack.pop(), if stack.top() { &kids.pop0 } else { &kids.pop1 });
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+/// What is left of each match after an edge of this color.
+#[partial]
+fn split_grams<'a>(list: &[Grams<'a>], color: Color) -> Vec<Grams<'a>>
+    ensures { result ≡ specs.split_grams color list.now }
+{
+    let mut kept = Vec::new();
+    for item in list {
+        split_gram(&mut kept, *item, color);
+    }
+    kept
+}
+
+fn less(leaf: &Ctree) -> &Ctree
+    ensures { result.now ≡ specs.less leaf.now }
+{
+    match leaf {
+        Ctree::Leaf(rest) => &**rest,
+        _ => leaf,
+    }
+}
+
+fn less_if(leaf: &Ctree, test: bool) -> &Ctree
+    ensures { result.now ≡ specs.less_if leaf.now test }
+{
+    if test { less(leaf) } else { leaf }
+}
+
+/// Whether the bracket on top of the stack closes the third color, or else the second.
+fn top_pop(third: bool, stack: Bits, tree: &Gtree) -> bool
+    ensures { result ≡ specs.top_pop third stack tree.now }
+{
+    if stack.is_empty() {
+        return false;
+    }
+    let top = stack.top();
+    if (if third { !top } else { top }) { gtree::has_pop1(tree) } else { gtree::has_pop0(tree) }
+}
+
+fn restrict_leaves(kids: &Kids, list: &[Grams<'_>]) -> (Ctree, Ctree)
+    ensures { result ≡ specs.restrict_leaves kids.now.one kids.now.two kids.now.three list.now }
+{
+    let mut one = &kids.one;
+    let mut two = &kids.two;
+    let mut three = &kids.three;
+    for item in list {
+        one = less_if(one, gtree::has_skip(item.tree));
+        two = less_if(less_if(two, gtree::has_push(item.tree)), top_pop(false, item.stack, item.tree));
+        three = less_if(less_if(three, gtree::has_push(item.tree)), top_pop(true, item.stack, item.tree));
+    }
+    let gone = ctree::cons(lost(&kids.one, one), lost(&kids.two, two), lost(&kids.three, three));
+    (ctree::cons(one.clone(), two.clone(), three.clone()), gone)
+}
+
+fn lost(before: &Ctree, after: &Ctree) -> Ctree
+    ensures { result ≡ specs.lost before.now after.now }
+{
+    if ctree::is_empty(after) { before.clone() } else { Ctree::Empty }
+}
+
+/// The colorings that keep a match when those in the list are gone, and the ones that don't.
+#[partial]
+pub fn restrict(height: usize, tree: &Ctree, list: &[Grams<'_>]) -> (Ctree, Ctree)
+    ensures { result ≡ specs.restrict height tree.now list.now }
+{
+    if list.len() == 0 {
+        return (tree.clone(), Ctree::Empty);
+    }
+    match tree {
+        Ctree::Node(kids) => {
+            if height == 0 {
+                restrict_leaves(kids, list)
+            } else {
+                let one = restrict(height - 1, &kids.one, &split_grams(list, Color::C1));
+                let two = restrict(height - 1, &kids.two, &split_grams(list, Color::C2));
+                let three = restrict(height - 1, &kids.three, &split_grams(list, Color::C3));
+                (ctree::cons(one.0, two.0, three.0), ctree::cons(one.1, two.1, three.1))
+            }
+        }
+        _ => (Ctree::Empty, Ctree::Empty),
+    }
+}
+
+fn add_colorings<'a>(list: &mut Vec<Colorings<'a>>, stack: Bits, tree: &'a Ctree)
+    ensures { list.new ≡ list.old ++ specs.add_colorings stack tree.now }
+{
+    if !ctree::is_empty(tree) {
+        list.push(Colorings { stack, tree });
+    }
+}
+
+#[partial]
+fn push_all<'a>(list: &[Colorings<'a>]) -> Vec<Colorings<'a>>
+    ensures { result ≡ specs.push_all list.now }
+{
+    let mut kept = Vec::new();
+    for item in list {
+        match item.tree {
+            Ctree::Node(kids) => {
+                let kids: &'a Kids = &**kids;
+                add_colorings(&mut kept, item.stack.push(false), &kids.two);
+                add_colorings(&mut kept, item.stack.push(true), &kids.three);
+            }
+            _ => {}
+        }
+    }
+    kept
+}
+
+fn skip_all<'a>(list: &[Colorings<'a>]) -> Vec<Colorings<'a>>
+    ensures { result ≡ specs.skip_all list.now }
+{
+    let mut kept = Vec::new();
+    for item in list {
+        match item.tree {
+            Ctree::Node(kids) => {
+                let kids: &'a Kids = &**kids;
+                add_colorings(&mut kept, item.stack, &kids.one);
+            }
+            _ => {}
+        }
+    }
+    kept
+}
+
+fn pop0_all<'a>(list: &[Colorings<'a>]) -> Vec<Colorings<'a>>
+    ensures { result ≡ specs.pop0_all list.now }
+{
+    let mut kept = Vec::new();
+    for item in list {
+        match item.tree {
+            Ctree::Node(kids) => {
+                let kids: &'a Kids = &**kids;
+                if !item.stack.is_empty() {
+                    add_colorings(&mut kept, item.stack.pop(), if item.stack.top() { &kids.three } else { &kids.two });
+                }
+            }
+            _ => {}
+        }
+    }
+    kept
+}
+
+fn pop1_all<'a>(list: &[Colorings<'a>]) -> Vec<Colorings<'a>>
+    ensures { result ≡ specs.pop1_all list.now }
+{
+    let mut kept = Vec::new();
+    for item in list {
+        match item.tree {
+            Ctree::Node(kids) => {
+                let kids: &'a Kids = &**kids;
+                if !item.stack.is_empty() {
+                    add_colorings(&mut kept, item.stack.pop(), if item.stack.top() { &kids.two } else { &kids.three });
+                }
+            }
+            _ => {}
+        }
+    }
+    kept
+}
+
+fn push_leaf(tree: &Ctree) -> bool
+    ensures { result ≡ specs.push_leaf tree.now }
+{
+    match tree {
+        Ctree::Node(kids) => ctree::is_leaf(&kids.two) || ctree::is_leaf(&kids.three),
+        _ => false,
+    }
+}
+
+fn skip_leaf(tree: &Ctree) -> bool
+    ensures { result ≡ specs.skip_leaf tree.now }
+{
+    match tree {
+        Ctree::Node(kids) => ctree::is_leaf(&kids.one),
+        _ => false,
+    }
+}
+
+fn pop0_leaf(stack: Bits, tree: &Ctree) -> bool
+    ensures { result ≡ specs.pop0_leaf stack tree.now }
+{
+    if stack.is_empty() {
+        return false;
+    }
+    match tree {
+        Ctree::Node(kids) => if stack.top() { ctree::is_leaf(&kids.three) } else { ctree::is_leaf(&kids.two) },
+        _ => false,
+    }
+}
+
+fn pop1_leaf(stack: Bits, tree: &Ctree) -> bool
+    ensures { result ≡ specs.pop1_leaf stack tree.now }
+{
+    if stack.is_empty() {
+        return false;
+    }
+    match tree {
+        Ctree::Node(kids) => if stack.top() { ctree::is_leaf(&kids.two) } else { ctree::is_leaf(&kids.three) },
+        _ => false,
+    }
+}
+
+fn restrict_gram_leaf(tree: &Gtree, list: &[Colorings<'_>]) -> (Gtree, Gtree)
+    ensures { result ≡ specs.restrict_gram_leaf tree.now list.now }
+{
+    let mut push = false;
+    let mut skip = false;
+    let mut pop0 = false;
+    let mut pop1 = false;
+    for item in list {
+        push = push || push_leaf(item.tree);
+        skip = skip || skip_leaf(item.tree);
+        pop0 = pop0 || pop0_leaf(item.stack, item.tree);
+        pop1 = pop1 || pop1_leaf(item.stack, item.tree);
+    }
+    (gtree::filter(tree, push, skip, pop0, pop1), gtree::filter(tree, !push, !skip, !pop0, !pop1))
+}
+
+/// The chromograms that match a coloring in the list, and those that don't.
+#[partial]
+pub fn restrict_grams(tree: &Gtree, list: &[Colorings<'_>]) -> (Gtree, Gtree)
+    ensures { result ≡ specs.restrict_grams tree.now list.now }
+{
+    match tree {
+        Gtree::Node(kids) => {
+            if list.len() == 0 {
+                return (Gtree::Empty, tree.clone());
+            }
+            let push = restrict_grams(&kids.push, &push_all(list));
+            let skip = restrict_grams(&kids.skip, &skip_all(list));
+            let pop0 = restrict_grams(&kids.pop0, &pop0_all(list));
+            let pop1 = restrict_grams(&kids.pop1, &pop1_all(list));
+            if gtree::is_empty(&push.0) && gtree::is_empty(&skip.0) && gtree::is_empty(&pop0.0) && gtree::is_empty(&pop1.0) {
+                (Gtree::Empty, tree.clone())
+            } else if gtree::is_empty(&push.1) && gtree::is_empty(&skip.1) && gtree::is_empty(&pop0.1) && gtree::is_empty(&pop1.1) {
+                (tree.clone(), Gtree::Empty)
+            } else {
+                (gtree::node(push.0, skip.0, pop0.0, pop1.0), gtree::node(push.1, skip.1, pop0.1, pop1.1))
+            }
+        }
+        _ => restrict_gram_leaf(tree, list),
+    }
+}
+
+/// The first list for `restrict`.
+pub fn all_grams(tree: &Gtree) -> Vec<Grams<'_>>
+    ensures { result ≡ specs.add_grams [] tree.now }
+{
+    let mut list = Vec::new();
+    add_grams(&mut list, Bits::new(), tree);
+    list
+}
+
+/// The first list for `restrict_grams`.
+pub fn all_colorings(tree: &Ctree) -> Vec<Colorings<'_>>
+    ensures { result ≡ specs.add_colorings [] tree.now }
+{
+    let mut list = Vec::new();
+    add_colorings(&mut list, Bits::new(), tree);
+    list
+}

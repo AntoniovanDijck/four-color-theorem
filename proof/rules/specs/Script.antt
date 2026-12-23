@@ -1,0 +1,55 @@
+-- Proof scripts that no map around a face of some arity is a smallest one that needs five colors.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, length, not, true, ℕ, ◌&&◌, ◌+◌, ◌∷◌
+from Rattle.rules.specs.Range use is_subset
+from Rattle.rules.specs.Part use Part, Place, compare, free, is_split, mirrored, rotated, split
+from Rattle.rules.specs.Quiz use Table
+from Rattle.rules.specs.Find use is_reducible
+from Rattle.rules.specs.Discharge use Rules, rules
+from Rattle.rules.specs.Hubcap use Cap, holds, source_at_most
+
+pub data Script : Type 0 where
+  Split : Place → ℕ → ℕ → Bool → Script → Script → Script
+  Similar : ℕ → ℕ → Bool → Script
+  Reducible : Script
+  Capped : List Cap → Script
+
+abbrev pub size : Script → ℕ
+size (Split _ _ _ _ first second) = size first + size second + 1
+size (Similar _ _ _) = 0
+size Reducible = 0
+size (Capped _) = 0
+
+abbrev pub turned : Part → ℕ → Bool → Part
+turned p turn mirror = rotated turn (cond mirror (mirrored p) p)
+
+abbrev pub is_similar : Part → Part → ℕ → Bool → Bool
+is_similar settled p turn mirror =
+  leb turn (length p) && eqb (length settled) (length p) && is_subset (compare (turned p turn mirror) settled)
+
+abbrev pub is_like : List Part → ℕ → Part → ℕ → Bool → Bool
+is_like [] _ _ _ _ = false
+is_like (s ∷ _) zero p turn mirror = is_similar s p turn mirror
+is_like (_ ∷ r) (suc back) p turn mirror = is_like r back p turn mirror
+
+-- What the first half of a split settles, for parts that fit `whole`.
+abbrev pub goal : Part → Part → Place → ℕ → ℕ → Bool → Part
+goal whole p place j k low = cond (is_split whole place j k) (split whole place j k low) (split p place j k low)
+
+-- Whether the script settles a part, given the parts that are settled. What it settles fits `whole`.
+abbrev pub settles : Table → Rules → Script → List Part → Part → Part → Bool
+settles t r (Split place j k low first second) settled whole p =
+  is_split p place j k
+    && (settles t r first settled (goal whole p place j k low) (split p place j k low)
+    && settles t r second (goal whole p place j k low ∷ settled) whole (split p place j k (not low)))
+settles _ _ (Similar back turn mirror) settled _ p = is_like settled back p turn mirror
+settles t _ Reducible _ _ p = is_reducible t p
+settles t r (Capped caps) _ _ p = holds t r p caps
+
+-- Whether the script settles every face of this arity.
+abbrev pub excludes : Table → ℕ → Script → Bool
+excludes t arity script = settles t (rules arity) script [] (free arity) (free arity)
+
+-- Whether a face of this arity gives at most 5 by the rules.
+abbrev pub gives_five : Table → ℕ → Bool
+gives_five t arity = source_at_most t (rules arity) (free arity) 5

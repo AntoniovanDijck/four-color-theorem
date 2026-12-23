@@ -1,0 +1,211 @@
+from ml.Base.Cases use ex_rec, heq-any
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Notation use ◌≤◌
+from ml.Base.Primitives use Exists-intro
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-inst_add, Int-inst_le_int, Int-neg, inst_nat_cast_int
+from ml.Init.Data.Int.Order use Int-Le-dest
+from ml.Init.Prelude use And-cases_on, DecidablePred, Subtype, Subtype-mk
+from ml.Mathlib.Algebra.Group.DivInvMonoid use neg-neg
+from ml.Mathlib.Algebra.Group.Int.Defs use Int-inst_add_comm_semigroup, Int-inst_add_group
+from ml.Mathlib.Algebra.Order.Group.OrderIso use le-neg, neg-le
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use Int-inst_add_left_mono, add-le-add
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use CovariantClass-dec, CovariantClass-enc, covariant_swap-add_of_covariant_add
+from ml.Mathlib.Algebra.Ring.Defs use CommRing-to_non_unital_comm_ring, NonUnitalNonAssocRing-to_has_distrib_neg
+from ml.Mathlib.Algebra.Ring.Int.Defs use Int-inst_comm_ring
+from ml.Mathlib.Data.Int.Basic use Int-of_nat-le-gcongr_1
+from ml.Mathlib.Data.Int.Order.Basic use Int-inst_preorder
+from ml.Mathlib.Data.Nat.Find use Nat-find, Nat-find-min', Nat-find_spec
+from ml.Mathlib.Logic.Function.Defs use Function-swap
+from ml.Mathlib.Order.Basic use le_imp_le_of_le_of_le
+from ml.Mathlib.Order.Defs.PartialOrder use le_refl
+from std.Path use ◌≡◌
+
+abbrev pub Int-least_of_bdd-match_3 : (P : ℤ → Ω) → (motive : El (Existsᵖ {0} ℤ (λ x. P x)) → Ω) →
+    (Hinh : ∥◌∥₁ {0} ((x : ℤ) × El (P x))) →
+    let s1 = El (motive (∃ᵖ_intro {0, 0} ℤ (λ x. P x) (λ x. El (P x)) (λ _ x. x) Hinh)) in
+    (h_1 : (elt : ℤ) → (Helt : El (P elt)) → El (motive (∃ᵖ_intro {0, 0} ℤ (λ x. P x) (λ x. El (P
+    x)) (λ _ x. x) (Exists-intro {0} {α = ℤ} {p = λ x. P x} elt Helt)))) → s1
+Int-least_of_bdd-match_3 = λ P. λ motive. λ Hinh.
+  let s1 = El (motive (∃ᵖ_intro {0, 0} ℤ (λ x. P x) (λ x. El (P x)) (λ _ x. x) Hinh)) in
+  λ h_1. ex_rec {0, 0, 0} ℤ (λ x. El (P x)) s1 (λ x _ _. x) Hinh h_1
+
+abbrev pub Int-greatest_of_bdd-proof_2 : (P : ℤ → Ω) →
+    let s1 : Ω = Existsᵖ {0} ℤ (λ x. P (Int-neg x)) in
+    (Hinh : El (Existsᵖ {0} ℤ (λ x. P x))) → El s1
+Int-greatest_of_bdd-proof_2 = λ P.
+  let s1 : Ω = Existsᵖ {0} ℤ (λ x. P (Int-neg x)) in
+  λ Hinh. Int-least_of_bdd-match_3 P (λ _. s1) (∃ᵖ_elim {0, 0} ℤ P (λ x. El (P x)) (λ _ x. x) Hinh) (λ x x1. ∃ᵖ_of {0}
+  ℤ (λ x2. P (Int-neg x2)) (Int-neg x) (coe 1 0 (i. El (P (neg-neg {0} ℤ ℤ_coded (NonUnitalNonAssocRing-to_has_distrib_neg {0}
+  {α = ℤ} ⦃cα = ℤ_coded⦄ ⦃i1 = (CommRing-to_non_unital_comm_ring {0} {α = ℤ} ⦃s = Int-inst_comm_ring⦄).to_non_unital_ring.to_non_unital_non_assoc_ring⦄).to_involutive_neg
+  x i))) x1))
+
+abbrev pub Int-least_of_bdd-proof_5 :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (P : ℤ → Ω) → (i1 : DecidablePred {0} {α = ℤ} P) → (b : ℤ) →
+    let s3 : ℕ → Ω = λ n. P (Int-add b (s2 n)) in
+    let s4 : DecidablePred {0} {α = ℕ} s3 = λ n. i1 (Int-add b (s2 n)) in
+    (Hb : (z1 : ℤ) → El (P z1) → s1 b z1) → (EX : El (Existsᵖ {0} ℕ s3)) →
+    let s5 : ℕ = Nat-find {p = s3} ⦃i1 = s4⦄ EX in
+    let s6 : ℤ = s2 s5 in
+    let s7 : ℤ = Int-add b s6 in
+    (z : ℤ) →
+    let s8 = s1 s7 z in
+    (h : El (P z)) → s8
+Int-least_of_bdd-proof_5 =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ P. λ i1. λ b.
+  let s3 : ℕ → Ω = λ n. P (Int-add b (s2 n)) in
+  let s4 : DecidablePred {0} {α = ℕ} s3 = λ n. i1 (Int-add b (s2 n)) in
+  λ Hb. λ EX.
+  let s5 : ℕ = Nat-find {p = s3} ⦃i1 = s4⦄ EX in
+  let s6 : ℤ = s2 s5 in
+  let s7 : ℤ = Int-add b s6 in
+  λ z.
+  let s8 = s1 s7 z in
+  λ h.
+  let s9 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s2 n)) z) s8 (λ x _ _. x) (Int-Le-dest b z (Hb
+  z h)) (λ n h1.
+  let s10 : ℤ = s2 n in
+  let s11 : ℤ = Int-add b s10 in
+  let s12 : s1 s11 s11 = le_refl {0} ℤ Int-inst_preorder s11 in
+  (coe 0 1 (i. El (P (h1 i)) → s1 s7 (h1 i)) (λ h2. le_imp_le_of_le_of_le {0} ℤ Int-inst_preorder s11 s11 s7
+  s11 (add-le-add {0} ℤ b b s6 s10 Int-inst_add Int-inst_preorder Int-inst_add_left_mono (record { out = CovariantClass-enc {0, 0}
+  ℤ ℤ (Function-swap {0, 0, 0} {α = ℤ} {β = ℤ} {φ = λ _ _. ℤ} Int-add) s9 (covariant_swap-add_of_covariant_add {0}
+  ℤ ℤ_coded s9 Int-inst_add_comm_semigroup (CovariantClass-dec {0, 0} ℤ ℤ Int-add s9 (Int-inst_add_left_mono).out)) })
+  (le_refl {0} ℤ Int-inst_preorder b) (Int-of_nat-le-gcongr_1 s5 n (Nat-find-min' s3 s4 (∃ᵖ_elim {0, 0} ℕ
+  s3 (λ n1. El (P (Int-add b (s2 n1)))) (λ _ x. x) EX) n h2))) s12 s12)) h)
+
+abbrev pub Int-least_of_bdd-proof_2 :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (P : ℤ → Ω) → (i1 : DecidablePred {0} {α = ℤ} P) → (b : ℤ) →
+    let s3 : ℕ → Ω = λ n. P (Int-add b (s2 n)) in
+    let s4 : DecidablePred {0} {α = ℕ} s3 = λ n. i1 (Int-add b (s2 n)) in
+    (Hb : (z : ℤ) → El (P z) → s1 b z) → (EX : El (Existsᵖ {0} ℕ s3)) →
+    let s5 : ℤ = Int-add b (s2 (Nat-find {p = s3} ⦃i1 = s4⦄ EX)) in
+    (El (P s5)) × ((z : ℤ) → El (P z) → s1 s5 z)
+Int-least_of_bdd-proof_2 =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ P. λ i1. λ b.
+  let s3 : ℕ → Ω = λ n. P (Int-add b (s2 n)) in
+  let s4 : DecidablePred {0} {α = ℕ} s3 = λ n. i1 (Int-add b (s2 n)) in
+  λ Hb. λ EX.
+  let s5 : ℤ = Int-add b (s2 (Nat-find {p = s3} ⦃i1 = s4⦄ EX)) in
+  (Nat-find_spec s3 s4 (∃ᵖ_elim {0, 0} ℕ s3 (λ n. El (P (Int-add b (s2 n)))) (λ _ x. x) EX), Int-least_of_bdd-proof_5
+  P i1 b Hb EX)
+
+abbrev pub Int-least_of_bdd-match_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (P : ℤ → Ω) → (b : ℤ) → (motive : (elt1 : ℤ) → El (Existsᵖ {0} ℕ (λ n. Eqᵖ {0} ℤ (Int-add
+    b (s1 n)) elt1)) → El (P elt1) → Ω) → (elt : ℤ) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0}
+    {A = ℤ} (Int-add b (s1 n)) elt)) → (Helt : El (P elt)) →
+    let s2 = El (motive elt (∃ᵖ_intro {0, 0} ℕ (λ n. Eqᵖ {0} ℤ (Int-add b (s1 n)) elt) (λ n. ◌≡◌ {0}
+    {A = ℤ} (Int-add b (s1 n)) elt) (λ n x1. ≡ᵖ_intro {0} ℤ (Int-add b (s1 n)) elt x1) x) Helt) in
+    (h_1 : (n : ℕ) →
+    let s3 : ℤ = Int-add b (s1 n) in
+    (Hn : El (P s3)) → El (motive s3 (∃ᵖ_intro {0, 0} ℕ (λ n1. Eqᵖ {0} ℤ (Int-add b (s1 n1)) s3) (λ n1. El
+    (Eqᵖ {0} ℤ (Int-add b (s1 n1)) s3)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = λ n1. Eqᵖ {0} ℤ
+    (Int-add b (s1 n1)) s3} n (≡ᵖ_intro {0} ℤ s3 s3 (λ _. s3)))) Hn)) → s2
+Int-least_of_bdd-match_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ P. λ b. λ motive. λ elt. λ x. λ Helt.
+  let s2 = El (motive elt (∃ᵖ_intro {0, 0} ℕ (λ n. Eqᵖ {0} ℤ (Int-add b (s1 n)) elt) (λ n. ◌≡◌ {0}
+  {A = ℤ} (Int-add b (s1 n)) elt) (λ n x1. ≡ᵖ_intro {0} ℤ (Int-add b (s1 n)) elt x1) x) Helt) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s1 n)) elt) s2 (λ x1 _ _. x1) x (λ w h.
+  let s3 : ℤ = Int-add b (s1 w) in
+  let s4 : Ω = Eqᵖ {0} ℤ s3 elt in
+  let s5 = El s4 in
+  let s6 : Ω = Eqᵖ {0} ℤ s3 s3 in
+  let s7 = El s6 in
+  let s8 : Coded {0} s7 = El-coded' s6 in
+  let s9 : s7 = ≡ᵖ_intro {0} ℤ s3 s3 (λ _. s3) in
+  let s10 : s5 = ≡ᵖ_intro {0} ℤ s3 elt h in
+  let h1 : El (HEqᵖ {0} {α = s5} ⦃c = El-coded' s4⦄ s10 {β = s7} ⦃d = s8⦄ s9) = heq-any s4 s10 s6 s9 in
+  (coe 0 1 (i.
+  let s11 = Eqᵖ {0} ℤ s3 (h i) in
+  (Helt1 : El (P (h i))) → (h2 : ◌≡◌ {0} {A = ℤ} s3 (h i)) →
+  let s12 = ≡ᵖ_intro {0} ℤ s3 (h i) h2 in
+  El (HEqᵖ {0} {α = El s11} ⦃c = El-coded' s11⦄ s12 {β = s7} ⦃d = s8⦄ s9) → El (motive (h i) (∃ᵖ_of {0}
+  ℕ (λ n. Eqᵖ {0} ℤ (Int-add b (s1 n)) (h i)) w s12) Helt1)) (λ Helt1 _ _. h_1 w Helt1)) Helt h h1)
+
+abbrev pub Int-least_of_bdd : {P : ℤ → Ω} ⦃i1 : DecidablePred {0} {α = ℤ} P⦄ (b : ℤ) (Hb : (z : ℤ) →
+    El (P z) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ b z) (Hinh : El (Existsᵖ {0} ℤ (λ x. P
+    x))) → Subtype {0} {α = ℤ} (λ x. Andᵖ (P x) (Allᵖ {0} ℤ (λ b1. Allᵖ {0} (El (P b1)) (λ _. (Int-inst_le_int).le
+    x b1))))
+Int-least_of_bdd {P} ⦃i1⦄ b Hb Hinh =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 : ℕ → Ω = λ n. P (Int-add b (s1 n)) in
+  let s3 : ℕ → Ω = λ a. P (Int-add b (s1 a)) in
+  let s4 : Ω = Existsᵖ {0} ℕ s3 in
+  let s5 : El (Existsᵖ {0} ℕ s2) = Int-least_of_bdd-match_3 P (λ _. s4) (∃ᵖ_elim {0, 0} ℤ P (λ b1. El
+  (P b1)) (λ _ x. x) Hinh) (λ elt Helt. Int-least_of_bdd-match_1 P b (λ _ _ _. s4) elt (Int-Le-dest b elt (Hb
+  elt Helt)) Helt (λ n Hn. ∃ᵖ_intro {0, 0} ℕ s3 (λ a. El (P (Int-add b (s1 a)))) (λ _ x. x) (Exists-intro {0}
+  {α = ℕ} {p = s3} n Hn))) in
+  let s6 : ℤ = Int-add b (s1 (Nat-find {p = s2} ⦃i1 = λ n. i1 (Int-add b (s1 n))⦄ s5)) in
+  Subtype-mk {0} {α = ℤ} {p = λ x. Andᵖ (P x) (Allᵖ {0} ℤ (λ b1. Allᵖ {0} (El (P b1)) (λ _. (Int-inst_le_int).le
+  x b1)))} s6 (∧ᵖ_intro (P s6) (Allᵖ {0} ℤ (λ z. Allᵖ {0} (El (P z)) (λ _. (Int-inst_le_int).le s6 z)))
+  (Int-least_of_bdd-proof_2 P i1 b Hb s5).0 (∀ᵖ_intro {0} ℤ (λ z. Allᵖ {0} (El (P z)) (λ _. (Int-inst_le_int).le
+  s6 z)) (λ z. ∀ᵖ_intro {0} (El (P z)) (λ _. (Int-inst_le_int).le s6 z) (λ a. ((Int-least_of_bdd-proof_2
+  P i1 b Hb s5).1 z a).out))))
+
+abbrev pub Int-greatest_of_bdd-proof_1 :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (P : ℤ → Ω) → (b : ℤ) → (Hb : (z : ℤ) → El (P z) → s1 z b) → (z : ℤ) → El (P (Int-neg
+    z)) → s1 (Int-neg b) z
+Int-greatest_of_bdd-proof_1 =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ P. λ b. λ Hb.
+  let s2 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  λ x h. (neg-le {0} ℤ ℤ_coded Int-inst_add_group Int-inst_le_int Int-inst_add_left_mono (record { out = CovariantClass-enc {0, 0}
+  ℤ ℤ (Function-swap {0, 0, 0} {α = ℤ} {β = ℤ} {φ = λ _ _. ℤ} Int-add) s2 (covariant_swap-add_of_covariant_add {0}
+  ℤ ℤ_coded s2 Int-inst_add_comm_semigroup (CovariantClass-dec {0, 0} ℤ ℤ Int-add s2 (Int-inst_add_left_mono).out)) })
+  x b).0 (Hb (Int-neg x) h)
+
+abbrev pub Int-greatest_of_bdd-proof_5 :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (P : ℤ → Ω) → (lb : ℤ) → (Plb : El (P (Int-neg lb))) → (al : (z : ℤ) → El (P (Int-neg z)) →
+    s1 lb z) → (El (P (Int-neg lb))) × ((z : ℤ) → El (P z) → s1 z (Int-neg lb))
+Int-greatest_of_bdd-proof_5 =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ P. λ lb. λ Plb. λ al.
+  let s2 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  (Plb, λ z h. (le-neg {0} ℤ ℤ_coded Int-inst_add_group Int-inst_le_int Int-inst_add_left_mono (record { out = CovariantClass-enc {0, 0}
+  ℤ ℤ (Function-swap {0, 0, 0} {α = ℤ} {β = ℤ} {φ = λ _ _. ℤ} Int-add) s2 (covariant_swap-add_of_covariant_add {0}
+  ℤ ℤ_coded s2 Int-inst_add_comm_semigroup (CovariantClass-dec {0, 0} ℤ ℤ Int-add s2 (Int-inst_add_left_mono).out)) })
+  lb z).0 (al (Int-neg z) (coe 1 0 (i. El (P (neg-neg {0} ℤ ℤ_coded (NonUnitalNonAssocRing-to_has_distrib_neg {0}
+  {α = ℤ} ⦃cα = ℤ_coded⦄ ⦃i1 = (CommRing-to_non_unital_comm_ring {0} {α = ℤ} ⦃s = Int-inst_comm_ring⦄).to_non_unital_ring.to_non_unital_non_assoc_ring⦄).to_involutive_neg
+  z i))) h)))
+
+abbrev pub Int-greatest_of_bdd : {P : ℤ → Ω} ⦃i1 : DecidablePred {0} {α = ℤ} P⦄ (b : ℤ) (Hb : (z : ℤ) →
+    El (P z) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ z b) (Hinh : El (Existsᵖ {0} ℤ (λ x. P
+    x))) → Subtype {0} {α = ℤ} (λ x. Andᵖ (P x) (Allᵖ {0} ℤ (λ b1. Allᵖ {0} (El (P b1)) (λ _. (Int-inst_le_int).le
+    b1 x))))
+Int-greatest_of_bdd {P} ⦃i1⦄ b Hb Hinh =
+  let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s2 : Subtype {0} {α = ℤ} (λ x. Andᵖ (P (Int-neg x)) (Allᵖ {0} ℤ (λ b1. Allᵖ {0} (El (P (Int-neg
+  b1))) (λ _. s1 x b1)))) = Int-least_of_bdd {P = λ x. P (Int-neg x)} ⦃i1 = λ b1. i1 (Int-neg b1)⦄ (Int-neg
+  b) (Int-greatest_of_bdd-proof_1 P b Hb) (Int-greatest_of_bdd-proof_2 P Hinh) in
+  let s3 : ℤ = s2.val in
+  let s4 : ℤ = Int-neg s3 in
+  let s5 : Ω = P s4 in
+  let s6 : Ω = Allᵖ {0} ℤ (λ z. Allᵖ {0} (El (P (Int-neg z))) (λ _. s1 s3 z)) in
+  And-cases_on {0} {a = s5} {b = s6} {motive = λ _. Subtype {0} {α = ℤ} (λ x. Andᵖ (P x) (Allᵖ {0} ℤ
+  (λ b1. Allᵖ {0} (El (P b1)) (λ _. s1 b1 x))))} (∧ᵖ_left s5 s6 s2.property, ∧ᵖ_right s5 s6 s2.property)
+  (λ Plb al.
+  let s7 : (El s5) × ((z : ℤ) → El (P z) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ z s4) = Int-greatest_of_bdd-proof_5
+  P s3 Plb (λ z a. record { out = ∀ᵖ_elim {0} (El (P (Int-neg z))) (λ _. s1 s3 z) (∀ᵖ_elim {0} ℤ (λ z1. Allᵖ {0}
+  (El (P (Int-neg z1))) (λ _. s1 s3 z1)) al z) a }) in
+  record { val = s4; property = ∧ᵖ_intro s5 (Allᵖ {0} ℤ (λ z. Allᵖ {0} (El (P z)) (λ _. s1 z s4))) s7.0
+  (∀ᵖ_intro {0} ℤ (λ z. Allᵖ {0} (El (P z)) (λ _. s1 z s4)) (λ z. ∀ᵖ_intro {0} (El (P z)) (λ _. s1
+  z s4) (λ a. (s7.1 z a).out))) })

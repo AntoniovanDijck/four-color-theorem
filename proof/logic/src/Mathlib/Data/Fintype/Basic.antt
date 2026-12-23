@@ -1,0 +1,42 @@
+from ml.Base.Cases use ex_rec, some_rec
+from ml.Base.Data use ℕ
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Nonemptyᵖ
+from ml.Base.Primitives use Nonempty-intro
+from ml.Base.Prop use El
+from ml.Init.Core use inst_subsingleton_p_unit
+from ml.Init.Data.List.FinRange use List-fin_range, List-mem-fin_range
+from ml.Init.Data.List.Nat.Pairwise use List-nodup_fin_range
+from ml.Init.Prelude use Fin, Fin-coded, PUnit, PUnit-coded, PUnit-unit, ULift, ULift-coded
+from ml.Mathlib.Basic.Finite.Defs use Finite, Finite-exists_equiv_fin
+from ml.Mathlib.Data.Fintype.Defs use Fintype
+from ml.Mathlib.Data.Fintype.OfMap use Fintype-of_equiv, Fintype-of_subsingleton
+from ml.Mathlib.Data.Multiset.Defs use Multiset-of_list
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-symm, Equiv-ulift
+
+abbrev pub Fin-fintype : (n : ℕ) → Fintype {0} (Fin n) ⦃cα = Fin-coded {n = n}⦄
+Fin-fintype n = record { elems = record { val = Multiset-of_list {0} {α = Fin n} (List-fin_range n); nodup = record {
+  out = (List-nodup_fin_range n).out } }; complete = λ x. record { out = (List-mem-fin_range n x).out } }
+
+abbrev pub ULift-fintype {ℓu_3 ℓu_4} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Fintype {ℓu_3}
+    α ⦃cα = cα⦄⦄ → Fintype {ℓu_3 ⊔ ℓu_4} (ULift {ℓu_4, ℓu_3} α) ⦃cα = ULift-coded {ℓu_4, ℓu_3}
+    {α = α} ⦃cα = cα⦄⦄
+ULift-fintype α ⦃cα⦄ ⦃i1⦄ = Fintype-of_equiv {ℓu_3 ⊔ ℓu_4, ℓu_3} {β = ULift {ℓu_4, ℓu_3}
+  α} ⦃cβ = ULift-coded {ℓu_4, ℓu_3} {α = α} ⦃cα = cα⦄⦄ α ⦃cα = cα⦄ ⦃i1 = i1⦄ (Equiv-symm {ℓu_3 ⊔ ℓu_4, ℓu_3}
+  {α = ULift {ℓu_4, ℓu_3} α} {β = α} (Equiv-ulift {ℓu_4, ℓu_3} {α = α}))
+
+abbrev pub PUnit-fintype {ℓu_3} : Fintype {ℓu_3} (PUnit {ℓu_3}) ⦃cα = PUnit-coded {ℓu_3}⦄
+PUnit-fintype = Fintype-of_subsingleton {ℓu_3} {α = PUnit {ℓu_3}} ⦃cα = PUnit-coded {ℓu_3}⦄ (PUnit-unit {ℓu_3})
+  ⦃i1 = inst_subsingleton_p_unit {ℓu_3}⦄
+
+abbrev pub nonempty_fintype {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) →
+    let s1 = Fintype {ℓu_3} α ⦃cα = cα⦄ in
+    let s2 = El (Nonemptyᵖ {ℓu_3} s1) in
+    (i1 : Finite {ℓu_3} α) → s2
+nonempty_fintype = λ α. λ cα.
+  let s1 = Fintype {ℓu_3} α ⦃cα = cα⦄ in
+  let s2 = El (Nonemptyᵖ {ℓu_3} s1) in
+  λ i1. ex_rec {0, 0, 0} ℕ (λ n. El (Nonemptyᵖ {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n)))) s2 (λ x _ _. x)
+  (Finite-exists_equiv_fin {ℓu_3} α i1) (λ n h. some_rec {ℓu_3, 0} (Equiv {ℓu_3, 0} α (Fin n)) s2 (λ x _ _. x)
+  h (λ e. Nonempty-intro {ℓu_3} {α = s1} (Fintype-of_equiv {ℓu_3, 0} {β = α} ⦃cβ = cα⦄ (Fin n) ⦃cα = Fin-coded
+  {n = n}⦄ ⦃i1 = Fin-fintype n⦄ (Equiv-symm {ℓu_3, 0} {α = α} {β = Fin n} e))))

@@ -1,0 +1,135 @@
+-- The data of our discharging rules, as that of the translated proof.
+from RattleGenerated.Prelude use Bool, List, Option, ℕ, ◌≡◌, refl
+from Rattle.bridge.specs.Base use to_list, to_option
+from Rattle.rules.specs.Range use Range, Relation, Disjoint, Straddle, Subset
+from Rattle.rules.specs.Part use Sector, Plain, Six, Seven, Eight, Place, Spoke, Hat, Fan1, Fan2, Fan3
+from Rattle.rules.specs.Quiz use Question, Ask0, Ask1, AskL, AskR, AskLR, AskLL, AskRR, Quiz, Entries, End, More, Normal
+from Rattle.rules.specs.Compile use Edge
+from Rattle.rules.specs.Discharge use Rules
+use Rattle.rules.specs.Find as f
+from Rattle.rules.specs.Hubcap use Side, Cap, One, Two
+from Rattle.rules.specs.Script use Script, Split, Similar, Reducible, Capped
+from ml.Base.Iter use Coded
+use ml.Init.Prelude as prelude
+use ml.FourColor.Part as mpart
+use ml.FourColor.RedPart as mred
+use ml.FourColor.Twin.Parts as wParts
+use ml.FourColor.Twin.Quizzes as wQuizzes
+use ml.FourColor.Twin.Search as wSearch
+use ml.FourColor.Twin.Rules as wRules
+
+abbrev pub mk_range : ℕ → ℕ → wParts.Range
+mk_range l h = record { low = l; high = h }
+
+abbrev pub to_range : Range → wParts.Range
+to_range r = mk_range r.low r.high
+
+abbrev pub to_relation : Relation → wParts.Relation
+to_relation Disjoint = wParts.Relation-disjoint-con
+to_relation Straddle = wParts.Relation-straddle-con
+to_relation Subset = wParts.Relation-subset-con
+
+abbrev pub to_sector : Sector → wParts.Sector
+to_sector (Plain s h) = wParts.Sector-plain-con (to_range s) (to_range h)
+to_sector (Six h a) = wParts.Sector-six-con (to_range h) (to_range a)
+to_sector (Seven h a b) = wParts.Sector-seven-con (to_range h) (to_range a) (to_range b)
+to_sector (Eight h a b c) = wParts.Sector-eight-con (to_range h) (to_range a) (to_range b) (to_range c)
+
+abbrev pub to_place : Place → mpart.SubpartLoc
+to_place Spoke = mpart.SubpartLoc-spoke-con
+to_place Hat = mpart.SubpartLoc-hat-con
+to_place Fan1 = mpart.SubpartLoc-fan1-con
+to_place Fan2 = mpart.SubpartLoc-fan2-con
+to_place Fan3 = mpart.SubpartLoc-fan3-con
+
+abbrev pub to_question : Question → wQuizzes.FourColor-Twin-Ask
+to_question Ask0 = wQuizzes.Ask-ask0-con
+to_question (Ask1 a) = wQuizzes.Ask-ask1-con a
+to_question (AskL a q) = wQuizzes.Ask-ask_l-con a (to_question q)
+to_question (AskR a q) = wQuizzes.Ask-ask_r-con a (to_question q)
+to_question (AskLR a l r) = wQuizzes.Ask-ask_lr-con a (to_question l) (to_question r)
+to_question (AskLL a q) = wQuizzes.Ask-ask_ll-con a (to_question q)
+to_question (AskRR a q) = wQuizzes.Ask-ask_rr-con a (to_question q)
+
+abbrev pub mk_quiz : wQuizzes.FourColor-Twin-Ask → wQuizzes.FourColor-Twin-Ask → wQuizzes.FourColor-Twin-Asks
+mk_quiz a b = record { first = a; second = b }
+
+abbrev pub to_quiz : Quiz → wQuizzes.FourColor-Twin-Asks
+to_quiz q = mk_quiz (to_question q.first) (to_question q.second)
+
+abbrev pub to_entries : Entries → wQuizzes.Entries
+to_entries End = wQuizzes.Entries-done-con
+to_entries (More p q r rest) = wQuizzes.Entries-more-con (to_question p) (to_question q) (to_question r) (to_entries rest)
+
+abbrev pub mk_normal : ℕ → wQuizzes.FourColor-Twin-Ask → wQuizzes.FourColor-Twin-Ask → wQuizzes.Normal
+mk_normal a l r = record { arity = a; left = l; right = r }
+
+abbrev pub to_normal : Normal → wQuizzes.Normal
+to_normal n = mk_normal n.arity (to_question n.left) (to_question n.right)
+
+abbrev pub mk_edge : Bool → ℕ → wQuizzes.FourColor-Twin-Ask → wQuizzes.FourColor-Twin-Edge
+mk_edge i a q = record { inside = i; arity = a; question = q }
+
+abbrev pub to_edge : Edge → wQuizzes.FourColor-Twin-Edge
+to_edge e = mk_edge e.inside e.arity (to_question e.question)
+
+abbrev pub mk_rules : prelude.List (prelude.List wParts.Sector) → prelude.List (prelude.List wParts.Sector) → wRules.Rules
+mk_rules s t = record { source = s; target = t }
+
+abbrev pub to_rules : Rules → wRules.Rules
+to_rules r = mk_rules (to_list (to_list to_sector) r.source) (to_list (to_list to_sector) r.target)
+
+abbrev pub to_spot : f.Spot → mred.ZpartLoc
+to_spot f.Nowhere = mred.ZpartLoc-nil-con
+to_spot f.Hub = mred.ZpartLoc-hub-con
+to_spot f.HubL = mred.ZpartLoc-hubl-con
+to_spot f.HubR = mred.ZpartLoc-hubr-con
+to_spot f.Top = mred.ZpartLoc-hat-con
+to_spot f.HatL = mred.ZpartLoc-hatl-con
+to_spot f.HatR = mred.ZpartLoc-hatr-con
+to_spot f.Fan0L = mred.ZpartLoc-fan0l-con
+to_spot f.Fan1L = mred.ZpartLoc-fan1l-con
+to_spot f.Fan2L = mred.ZpartLoc-fan2l-con
+to_spot f.Fan3L = mred.ZpartLoc-fan3l-con
+to_spot f.Fan0R = mred.ZpartLoc-fan0r-con
+to_spot f.Fan1R = mred.ZpartLoc-fan1r-con
+to_spot f.Fan2R = mred.ZpartLoc-fan2r-con
+to_spot f.Fan3R = mred.ZpartLoc-fan3r-con
+
+abbrev pub mk_dart : mred.ZpartLoc → ℕ → wSearch.FourColor-Twin-Dart
+mk_dart s i = record { spot = s; position = i }
+
+abbrev pub to_dart : f.Dart → wSearch.FourColor-Twin-Dart
+to_dart d = mk_dart (to_spot d.spot) d.position
+
+abbrev pub mk_slot : ℕ → mpart.SubpartLoc → wSearch.FourColor-Twin-Slot
+mk_slot i p = record { sector = i; place = p }
+
+abbrev pub to_slot : f.Slot → wSearch.FourColor-Twin-Slot
+to_slot s = mk_slot s.sector (to_place s.place)
+
+abbrev pub Parts : Type 0
+Parts = prelude.List (prelude.List wParts.Sector)
+
+abbrev pub mk_side : prelude.List wParts.Sector → Parts → Parts → Parts → wRules.FourColor-Twin-Side
+mk_side p t s e = record { part = p; target = t; source = s; excluded = e }
+
+abbrev pub to_side : Side → wRules.FourColor-Twin-Side
+to_side s = mk_side (to_list to_sector s.part) (to_list (to_list to_sector) s.target) (to_list (to_list to_sector) s.source)
+  (to_list (to_list to_sector) s.excluded)
+
+abbrev pub to_cap : Cap → wRules.FourColor-Twin-Cap
+to_cap (One j a b) = wRules.Cap-one-con j a b
+to_cap (Two j k a b) = wRules.Cap-two-con j k a b
+
+abbrev pub to_plan : Script → wRules.FourColor-Twin-Plan
+to_plan (Split i j k low a b) = wRules.Plan-split-con (to_place i) j k low (to_plan a) (to_plan b)
+to_plan (Similar n j m) = wRules.Plan-similar-con n j m
+to_plan Reducible = wRules.Plan-reducible-con
+to_plan (Capped caps) = wRules.Plan-capped-con (to_list to_cap caps)
+
+instance abbrev pub coded_sector : Coded wParts.Sector
+coded_sector = wParts.Sector-coded
+
+instance abbrev pub coded_edge : Coded wQuizzes.FourColor-Twin-Edge
+coded_edge = wQuizzes.FourColor-Twin-Edge-coded

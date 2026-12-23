@@ -1,0 +1,31 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Contract ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, Option, Some, None, refl, ℕ, ◌<◌, ◌≡◌
+from RattleGenerated.Prelude use false, ◌+◌, ◌++◌, [], ◌∷◌
+from native.List use replicate, replicate-append-replicate
+from Rattle.trees.specs.Contract use Steps, backwards, kept, left_of
+from Rattle.trees.specs.Program use Step, first_colorings
+from Rattle.trees.specs.Tree use Ctree, cons_rotated, empty
+from std.List use reverse, reverse-reverse
+from std.Path use ap, sym, ◌∙◌
+
+pub left_small : (n size : ℕ) (t : Ctree) → size < 2 → left_of n size t ≡ empty
+left_small n zero t small = refl
+left_small n (suc zero) t small = refl
+left_small n (suc (suc size)) t small = absurd omega
+
+pub kept_none : (valid : Bool) (steps : Steps) → backwards None ≡ steps → kept valid steps ≡ None
+kept_none valid steps is = ap (kept valid) (sym is)
+
+pub kept_some : (valid : Bool) (steps : Steps) (list : List Step) → backwards (Some list) ≡ steps
+    → kept valid steps ≡ kept valid (Some (reverse list))
+kept_some valid steps list is = ap (kept valid) (sym is)
+
+pub back_again : (list : List Step) → cons_rotated (first_colorings (reverse (reverse list))) ≡ cons_rotated (first_colorings list)
+back_again list = ap (λ l. cons_rotated (first_colorings l)) (reverse-reverse list)
+
+pub one_more : (n : ℕ) → replicate n false ++ [ false ] ≡ replicate (n + 1) false
+unfolding replicate
+one_more n = replicate-append-replicate n 1 false

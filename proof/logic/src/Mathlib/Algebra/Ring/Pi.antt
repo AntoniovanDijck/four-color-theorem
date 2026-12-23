@@ -1,0 +1,175 @@
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use inst_nat_cast_int
+from ml.Mathlib.Algebra.Group.Pi.Basic use add_comm_monoid, add_group, add_monoid, monoid, semigroup, sub_neg_monoid
+from ml.Mathlib.Algebra.GroupWithZero.Pi use mul_zero_class, mul_zero_one_class
+from ml.Mathlib.Algebra.Notation.Pi.Defs use inst_add, inst_mul, inst_neg, inst_one, inst_sub, inst_zero
+from ml.Mathlib.Algebra.Ring.Defs use Distrib, Distrib-LeftDistribClass, Distrib-RightDistribClass, NonAssocSemiring, NonAssocSemiring-to_add_comm_monoid_with_one, NonAssocSemiring-to_mul_zero_one_class, NonUnitalNonAssocSemiring, NonUnitalNonAssocSemiring-to_distrib, NonUnitalNonAssocSemiring-to_mul_zero_class, NonUnitalSemiring, NonUnitalSemiring-to_semigroup_with_zero, Ring, Ring-to_add_comm_group, Ring-to_add_group_with_one, Semiring, Semiring-to_non_assoc_semiring, Semiring-to_non_unital_semiring, add-mul, mul-add
+from ml.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne, AddGroupWithOne-to_add_group
+from ml.Mathlib.Data.Int.Cast.Pi use inst_int_cast
+from ml.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from ml.Mathlib.Data.Nat.Cast.Pi use inst_nat_cast
+
+abbrev pub add_monoid_with_one {ℓu ℓv} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv} ⦃cf : (a : I) →
+    Coded {ℓv} (f a)⦄ ⦃i1 : (a : I) → AddMonoidWithOne {ℓv} (f a)⦄ → AddMonoidWithOne {ℓu ⊔ ℓv}
+    ((a : I) → f a)
+add_monoid_with_one {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (inst_nat_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1 x).to_nat_cast⦄).nat_cast in
+  let s2 : (a : I) → f a = (inst_zero {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ x. (i1 x).to_add_monoid.to_zero⦄).zero in
+  let s3 : ℕ → (a : I) → f a = (inst_nat_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1 x).to_nat_cast⦄).nat_cast in
+  let s4 = (inst_add {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ x. (i1 x).to_add_monoid.to_add⦄).add in
+  let s5 = (inst_one {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ x. (i1 x).to_one⦄).one in
+  record { to_nat_cast = inst_nat_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1 x).to_nat_cast⦄; to_add_monoid = add_monoid {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. (i1 x).to_add_monoid⦄; to_one = inst_one {ℓu, ℓv}
+  {ι = I} {M = f} ⦃i1 = λ x. (i1 x).to_one⦄; nat_cast_zero = ≡ᵖ_intro {ℓu ⊔ ℓv} ((a : I) → f a)
+  (s1 0) s2 (λ i x. ≡ᵖ_elim {ℓv} (f x) (cf x) (s1 0 x) (s2 x) (i1 x).nat_cast_zero i); nat_cast_succ = λ n.
+  let s6 = s3 n in
+  ≡ᵖ_intro {ℓu ⊔ ℓv} ((a : I) → f a) (s3 (Nat-add n 1)) (s4 s6 s5) (λ i x. ≡ᵖ_elim {ℓv} (f x)
+  (cf x) (s3 (Nat-add n 1) x) (s4 s6 s5 x) ((i1 x).nat_cast_succ n) i) }
+
+abbrev pub distrib {ℓu ℓv} : {I : Type ℓu} {f : I → Type ℓv} ⦃cf : (a : I) → Coded {ℓv} (f a)⦄
+    ⦃i1 : (a : I) → Distrib {ℓv} (f a)⦄ → Distrib {ℓu ⊔ ℓv} ((a : I) → f a)
+distrib {I} {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 = s1 → s1 → s1 in
+  let s3 : s2 = (inst_mul {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄).mul in
+  let s4 : s2 = (inst_add {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add in
+  let s5 = (a : I) → f a in
+  let s6 = s5 → s5 → s5 in
+  let s7 : s6 = (inst_mul {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄).mul in
+  let s8 : s6 = (inst_add {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add in
+  record { to_mul = inst_mul {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄; to_add = inst_add {ℓu, ℓv}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄; left_distrib = λ a b c. ≡ᵖ_intro {ℓu ⊔ ℓv} s1 (s3
+  a (s4 b c)) (s4 (s3 a b) (s3 a c)) (λ i x. mul-add {ℓv} (f x) (cf x) (i1 x).to_mul (i1 x).to_add (Distrib-LeftDistribClass {ℓv}
+  (f x) (i1 x)) (a x) (b x) (c x) i); right_distrib = λ a b c. ≡ᵖ_intro {ℓu ⊔ ℓv} s5 (s7 (s8 a b) c)
+  (s8 (s7 a c) (s7 b c)) (λ i x. add-mul {ℓv} (f x) (cf x) (i1 x).to_mul (i1 x).to_add (Distrib-RightDistribClass {ℓv}
+  (f x) (i1 x)) (a x) (b x) (c x) i) }
+
+abbrev pub non_unital_non_assoc_semiring {ℓu ℓv} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv}
+    ⦃cf : (a : I) → Coded {ℓv} (f a)⦄ ⦃i1 : (a : I) → NonUnitalNonAssocSemiring {ℓv} (f a)⦄ →
+    NonUnitalNonAssocSemiring {ℓu ⊔ ℓv} ((a : I) → f a)
+non_unital_non_assoc_semiring {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ = record { to_add_comm_monoid = record { to_add_monoid = record {
+  to_zero = inst_zero {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid.to_zero⦄;
+  to_add = inst_add {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid.to_add⦄;
+  add_assoc = (add_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid⦄).add_assoc;
+  zero_add = (add_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid⦄).zero_add;
+  add_zero = (add_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid⦄).add_zero;
+  to_ns_mul = (add_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid⦄).to_ns_mul;
+  nsmul_zero = (add_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid⦄).nsmul_zero;
+  nsmul_succ = (add_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_comm_monoid.to_add_monoid⦄).nsmul_succ };
+  add_comm = (add_comm_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_comm_monoid⦄).add_comm };
+  to_mul = inst_mul {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄; left_distrib = (distrib {ℓu, ℓv}
+  {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. NonUnitalNonAssocSemiring-to_distrib {ℓv} {α = f i} ⦃self = i1
+  i⦄⦄).left_distrib; right_distrib = (distrib {ℓu, ℓv} {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. NonUnitalNonAssocSemiring-to_distrib {ℓv}
+  {α = f i} ⦃self = i1 i⦄⦄).right_distrib; zero_mul = (mul_zero_class {ℓu, ℓv} {ι = I} {α = f} ⦃cα = cf⦄
+  ⦃i1 = λ i. NonUnitalNonAssocSemiring-to_mul_zero_class {ℓv} {α = f i} ⦃self = i1 i⦄⦄).zero_mul; mul_zero = (mul_zero_class {ℓu, ℓv}
+  {ι = I} {α = f} ⦃cα = cf⦄ ⦃i1 = λ i. NonUnitalNonAssocSemiring-to_mul_zero_class {ℓv} {α = f i} ⦃self = i1
+  i⦄⦄).mul_zero }
+
+abbrev pub non_unital_semiring {ℓu ℓv} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv} ⦃cf : (a : I) →
+    Coded {ℓv} (f a)⦄ ⦃i1 : (a : I) → NonUnitalSemiring {ℓv} (f a)⦄ → NonUnitalSemiring {ℓu ⊔ ℓv}
+    ((a : I) → f a)
+non_unital_semiring {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ = record { to_non_unital_non_assoc_semiring = non_unital_non_assoc_semiring {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_non_unital_non_assoc_semiring⦄; mul_assoc = (semigroup {ℓu, ℓv}
+  {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (NonUnitalSemiring-to_semigroup_with_zero {ℓv} {α = f i} ⦃self = i1
+  i⦄).to_semigroup⦄).mul_assoc }
+
+abbrev pub non_assoc_semiring {ℓu ℓv} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv} ⦃cf : (a : I) →
+    Coded {ℓv} (f a)⦄ ⦃i1 : (a : I) → NonAssocSemiring {ℓv} (f a)⦄ → NonAssocSemiring {ℓu ⊔ ℓv}
+    ((a : I) → f a)
+non_assoc_semiring {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ = record { to_non_unital_non_assoc_semiring = non_unital_non_assoc_semiring {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_non_unital_non_assoc_semiring⦄; to_one = inst_one {ℓu, ℓv}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_one⦄; one_mul = (mul_zero_one_class {ℓu, ℓv} {ι = I} {α = f}
+  ⦃cα = cf⦄ ⦃i1 = λ i. NonAssocSemiring-to_mul_zero_one_class {ℓv} {α = f i} ⦃self = i1 i⦄⦄).to_mul_one_class.one_mul;
+  mul_one = (mul_zero_one_class {ℓu, ℓv} {ι = I} {α = f} ⦃cα = cf⦄ ⦃i1 = λ i. NonAssocSemiring-to_mul_zero_one_class {ℓv}
+  {α = f i} ⦃self = i1 i⦄⦄).to_mul_one_class.mul_one; to_nat_cast = inst_nat_cast {ℓu, ℓv} {ι = I} {π = f}
+  ⦃i1 = λ i. (i1 i).to_nat_cast⦄; nat_cast_zero = (add_monoid_with_one {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f}
+  ⦃cf = cf⦄ ⦃i1 = λ x. (NonAssocSemiring-to_add_comm_monoid_with_one {ℓv} {α = f x} ⦃self = i1 x⦄).to_add_monoid_with_one⦄).nat_cast_zero;
+  nat_cast_succ = (add_monoid_with_one {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. (NonAssocSemiring-to_add_comm_monoid_with_one {ℓv}
+  {α = f x} ⦃self = i1 x⦄).to_add_monoid_with_one⦄).nat_cast_succ }
+
+abbrev pub semiring {ℓu ℓv} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv} ⦃cf : (a : I) →
+    Coded {ℓv} (f a)⦄ ⦃i1 : (a : I) → Semiring {ℓv} (f a)⦄ → Semiring {ℓu ⊔ ℓv} ((a : I) →
+    f a)
+semiring {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ = record { to_add_comm_monoid = (non_unital_non_assoc_semiring {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Semiring-to_non_unital_semiring {ℓv} {α = f i} ⦃self = i1
+  i⦄).to_non_unital_non_assoc_semiring⦄).to_add_comm_monoid; to_monoid = record { to_one = inst_one {ℓu, ℓv}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_monoid.to_one⦄; to_mul = inst_mul {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ i. (i1
+  i).to_monoid.to_mul⦄; mul_assoc = (non_unital_semiring {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄
+  ⦃i1 = λ i. Semiring-to_non_unital_semiring {ℓv} {α = f i} ⦃self = i1 i⦄⦄).mul_assoc; one_mul = (non_assoc_semiring {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. Semiring-to_non_assoc_semiring {ℓv} {α = f i} ⦃self = i1
+  i⦄⦄).one_mul; mul_one = (non_assoc_semiring {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. Semiring-to_non_assoc_semiring {ℓv}
+  {α = f i} ⦃self = i1 i⦄⦄).mul_one; to_n_pow = (monoid {ℓu, ℓv} {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1
+  i).to_monoid⦄).to_n_pow; npow_zero = (monoid {ℓu, ℓv} {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_monoid⦄).npow_zero;
+  npow_succ = (monoid {ℓu, ℓv} {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_monoid⦄).npow_succ };
+  zero_mul = (non_unital_non_assoc_semiring {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Semiring-to_non_unital_semiring {ℓv}
+  {α = f i} ⦃self = i1 i⦄).to_non_unital_non_assoc_semiring⦄).zero_mul; mul_zero = (non_unital_non_assoc_semiring {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Semiring-to_non_unital_semiring {ℓv} {α = f i} ⦃self = i1
+  i⦄).to_non_unital_non_assoc_semiring⦄).mul_zero; left_distrib = (non_unital_non_assoc_semiring {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Semiring-to_non_unital_semiring {ℓv} {α = f i} ⦃self = i1
+  i⦄).to_non_unital_non_assoc_semiring⦄).left_distrib; right_distrib = (non_unital_non_assoc_semiring {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Semiring-to_non_unital_semiring {ℓv} {α = f i} ⦃self = i1
+  i⦄).to_non_unital_non_assoc_semiring⦄).right_distrib; to_nat_cast = inst_nat_cast {ℓu, ℓv} {ι = I} {π = f}
+  ⦃i1 = λ i. (i1 i).to_nat_cast⦄; nat_cast_zero = (non_assoc_semiring {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f}
+  ⦃cf = cf⦄ ⦃i1 = λ x. Semiring-to_non_assoc_semiring {ℓv} {α = f x} ⦃self = i1 x⦄⦄).nat_cast_zero;
+  nat_cast_succ = (non_assoc_semiring {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. Semiring-to_non_assoc_semiring {ℓv}
+  {α = f x} ⦃self = i1 x⦄⦄).nat_cast_succ }
+
+abbrev pub add_group_with_one {ℓu ℓv} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv} ⦃cf : (a : I) →
+    Coded {ℓv} (f a)⦄ ⦃i1 : (a : I) → AddGroupWithOne {ℓv} (f a)⦄ → AddGroupWithOne {ℓu ⊔ ℓv}
+    ((a : I) → f a)
+add_group_with_one {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (inst_int_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1 x).to_int_cast⦄).int_cast in
+  let s2 = Nat-cast {ℓu ⊔ ℓv} {R = (a : I) → f a} ⦃i1 = inst_nat_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1
+  x).to_add_monoid_with_one.to_nat_cast⦄⦄ in
+  let s3 = (inst_int_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1 x).to_int_cast⦄).int_cast in
+  let s4 = (inst_neg {ℓu, ℓv} {ι = I} {G = f} ⦃i1 = λ x. (i1 x).to_neg⦄).neg in
+  record { to_int_cast = inst_int_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1 x).to_int_cast⦄; to_add_monoid_with_one = record {
+  to_nat_cast = inst_nat_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1 x).to_add_monoid_with_one.to_nat_cast⦄;
+  to_add_monoid = add_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. (i1 x).to_add_monoid_with_one.to_add_monoid⦄;
+  to_one = inst_one {ℓu, ℓv} {ι = I} {M = f} ⦃i1 = λ x. (i1 x).to_add_monoid_with_one.to_one⦄; nat_cast_zero = (add_monoid_with_one {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. (i1 x).to_add_monoid_with_one⦄).nat_cast_zero; nat_cast_succ = (add_monoid_with_one {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. (i1 x).to_add_monoid_with_one⦄).nat_cast_succ }; to_neg = inst_neg {ℓu, ℓv}
+  {ι = I} {G = f} ⦃i1 = λ x. (i1 x).to_neg⦄; to_sub = inst_sub {ℓu, ℓv} {ι = I} {G = f} ⦃i1 = λ x. (i1
+  x).to_sub⦄; to_zs_mul = (sub_neg_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. (AddGroupWithOne-to_add_group {ℓv}
+  {R = f x} ⦃self = i1 x⦄).to_sub_neg_monoid⦄).to_zs_mul; sub_eq_add_neg = (sub_neg_monoid {ℓu, ℓv} {I = I}
+  ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (AddGroupWithOne-to_add_group {ℓv} {R = f i} ⦃self = i1
+  i⦄).to_sub_neg_monoid⦄).sub_eq_add_neg; zsmul_zero' = (sub_neg_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f}
+  ⦃cf = cf⦄ ⦃i1 = λ i. (AddGroupWithOne-to_add_group {ℓv} {R = f i} ⦃self = i1 i⦄).to_sub_neg_monoid⦄).zsmul_zero';
+  zsmul_succ' = (sub_neg_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (AddGroupWithOne-to_add_group {ℓv}
+  {R = f i} ⦃self = i1 i⦄).to_sub_neg_monoid⦄).zsmul_succ'; zsmul_neg' = (sub_neg_monoid {ℓu, ℓv} {I = I}
+  ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (AddGroupWithOne-to_add_group {ℓv} {R = f i} ⦃self = i1
+  i⦄).to_sub_neg_monoid⦄).zsmul_neg'; neg_add_cancel = (add_group {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f}
+  ⦃cf = cf⦄ ⦃i1 = λ i. AddGroupWithOne-to_add_group {ℓv} {R = f i} ⦃self = i1 i⦄⦄).neg_add_cancel;
+  int_cast_of_nat = λ n.
+  let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  ≡ᵖ_intro {ℓu ⊔ ℓv} ((a : I) → f a) (s1 s5) (s2 n) (λ i x. ≡ᵖ_elim {ℓv} (f x) (cf x) (s1 s5
+  x) (s2 n x) ((i1 x).int_cast_of_nat n) i); int_cast_neg_succ = λ n.
+  let s5 = Nat-cast {ℓu ⊔ ℓv} {R = (a : I) → f a} ⦃i1 = inst_nat_cast {ℓu, ℓv} {ι = I} {π = f} ⦃i1 = λ x. (i1
+  x).to_add_monoid_with_one.to_nat_cast⦄⦄ (Nat-add n 1) in
+  ≡ᵖ_intro {ℓu ⊔ ℓv} ((a : I) → f a) (s3 (ℤ.neg_succ n)) (s4 s5) (λ i x. ≡ᵖ_elim {ℓv} (f x)
+  (cf x) (s3 (ℤ.neg_succ n) x) (s4 s5 x) ((i1 x).int_cast_neg_succ n) i) }
+
+abbrev pub Pi-ring {ℓu ℓv} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv} ⦃cf : (a : I) →
+    Coded {ℓv} (f a)⦄ ⦃i1 : (a : I) → Ring {ℓv} (f a)⦄ → Ring {ℓu ⊔ ℓv} ((a : I) → f a)
+Pi-ring {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ = record { to_semiring = semiring {ℓu, ℓv} {I = I} ⦃cI = cI⦄
+  {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_semiring⦄; to_neg = inst_neg {ℓu, ℓv} {ι = I} {G = f} ⦃i1 = λ i. (i1
+  i).to_neg⦄; to_sub = inst_sub {ℓu, ℓv} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_sub⦄; to_zs_mul = (sub_neg_monoid {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Ring-to_add_comm_group {ℓv} {R = f i} ⦃self = i1
+  i⦄).to_add_group.to_sub_neg_monoid⦄).to_zs_mul; sub_eq_add_neg = (sub_neg_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄
+  {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Ring-to_add_comm_group {ℓv} {R = f i} ⦃self = i1 i⦄).to_add_group.to_sub_neg_monoid⦄).sub_eq_add_neg;
+  zsmul_zero' = (sub_neg_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Ring-to_add_comm_group {ℓv}
+  {R = f i} ⦃self = i1 i⦄).to_add_group.to_sub_neg_monoid⦄).zsmul_zero'; zsmul_succ' = (sub_neg_monoid {ℓu, ℓv}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Ring-to_add_comm_group {ℓv} {R = f i} ⦃self = i1
+  i⦄).to_add_group.to_sub_neg_monoid⦄).zsmul_succ'; zsmul_neg' = (sub_neg_monoid {ℓu, ℓv} {I = I} ⦃cI = cI⦄
+  {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Ring-to_add_comm_group {ℓv} {R = f i} ⦃self = i1 i⦄).to_add_group.to_sub_neg_monoid⦄).zsmul_neg';
+  neg_add_cancel = (add_group {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (Ring-to_add_comm_group {ℓv}
+  {R = f i} ⦃self = i1 i⦄).to_add_group⦄).neg_add_cancel; to_int_cast = inst_int_cast {ℓu, ℓv} {ι = I}
+  {π = f} ⦃i1 = λ i. (i1 i).to_int_cast⦄; int_cast_of_nat = (add_group_with_one {ℓu, ℓv} {I = I} ⦃cI = cI⦄
+  {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. Ring-to_add_group_with_one {ℓv} {R = f x} ⦃self = i1 x⦄⦄).int_cast_of_nat;
+  int_cast_neg_succ = (add_group_with_one {ℓu, ℓv} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ x. Ring-to_add_group_with_one {ℓv}
+  {R = f x} ⦃self = i1 x⦄⦄).int_cast_neg_succ }

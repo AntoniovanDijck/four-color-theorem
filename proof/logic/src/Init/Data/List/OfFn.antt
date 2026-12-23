@@ -1,0 +1,182 @@
+from ml.Base.Cases use ex_rec, trunc-prop, void
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use suc, ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, ∃ᵖ_elim, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use ◌<◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Fin.Basic use Fin-of_nat, Fin-succ
+from ml.Init.Data.Fin.Fold use Fin-foldr, Fin-foldr-succ, Fin-foldr-zero
+from ml.Init.Data.Fin.Lemmas use Fin-is_lt'-simp_1
+from ml.Init.Data.List.Basic use List-inst_membership
+from ml.Init.Data.List.Lemmas use List-get_elem_of_mem, List-mem_of_get_elem
+from ml.Init.Data.Nat.Basic use Nat-inst_ne_zero_succ, Nat-not_lt-zero-simp_1, Nat-rec_aux
+from ml.Init.Data.Nat.Lemmas use Nat-add-lt-add_iff_right-simp_1, Nat-add_left_cancel_iff-simp_1
+from ml.Init.Data.NeZero use inst_ne_zero_nat_h_add_1
+from ml.Init.GetElem use GetElem, GetElem-get_elem-congr_simp, List-inst_get_elem_nat_lt_length
+from ml.Init.Prelude use Fin, List, List-coded, List-cons, List-cons-con, List-length, List-nil-con, Nat-cases_on, inst_lt_nat
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub List-of_fn {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {n : ℕ} (f : Fin n → α) →
+    List {ℓu_1} α
+List-of_fn {α} ⦃cα⦄ {n} f = Fin-foldr {ℓu_1} {α = List {ℓu_1} α} ⦃cα = List-coded {ℓu_1} {α = α}
+  ⦃cα = cα⦄⦄ n (λ x1. List-cons {ℓu_1} {α = α} (f x1)) List-nil-con
+
+abbrev pub List-length-of_fn {ℓu_1} : (n : ℕ) → (α : Type ℓu_1) →
+    let s1 = List-length {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (f : Fin n → α) → ◌≡◌ {0} {A = ℕ} (s1 (List-of_fn {ℓu_1} {α = α}
+    ⦃cα = cα⦄ {n = n} f)) n
+List-length-of_fn = λ n. λ α.
+  let s1 = List-length {ℓu_1} {α = α} in
+  λ cα. λ f.
+  let s2 = List {ℓu_1} α in
+  let s3 : Coded {ℓu_1} s2 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  Nat-rec_aux {ℓu_1} {motive = λ n1. (f1 : Fin n1 → α) → ◌≡◌ {0} {A = ℕ} (s1 (Fin-foldr {ℓu_1}
+  {α = s2} ⦃cα = s3⦄ n1 (λ x1. List-cons {ℓu_1} {α = α} (f1 x1)) List-nil-con)) n1} (λ f1. coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (s1 (Fin-foldr-zero {ℓu_1} s2 s3 (λ x1. List-cons {ℓu_1} {α = α} (f1 x1)) List-nil-con i)) 0)
+  (λ _. 0)) (λ n1 ih f1.
+  let s4 : ℕ = Nat-add n1 1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (s1 (Fin-foldr {ℓu_1} {α = s2} ⦃cα = s3⦄
+  s4 (λ x1. List-cons {ℓu_1} {α = α} (f1 x1)) List-nil-con)) (Nat-add (ih (λ x1. f1 (Fin-succ {n = n1} x1))
+  i1) 1)) (λ i1. s1 (Fin-foldr-succ {ℓu_1} n1 s2 s3 (λ x1. List-cons {ℓu_1} {α = α} (f1 x1)) List-nil-con
+  i1))) i) s4) (≡ᵖ_elim {0} ℕ ℕ_coded s4 s4 (coe 1 0 (i. El (Nat-add_left_cancel_iff-simp_1 1 1 n1 i)) (≡ᵖ_intro {0}
+  ℕ 1 1 (λ _. 1))))) n f
+
+abbrev pub List-get_elem-of_fn-proof_1 {ℓu_1} : (n : ℕ) (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i : ℕ)
+    (f : Fin n → α) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i (List-length {ℓu_1} {α = α} (List-of_fn {ℓu_1}
+    {α = α} ⦃cα = cα⦄ {n = n} f))) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i n
+List-get_elem-of_fn-proof_1 n α cα i f h = coe 0 1 (i1. ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i (List-length-of_fn {ℓu_1}
+  n α cα f i1)) h
+
+abbrev pub List-get_elem-of_fn-match_1_2 {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (n : ℕ) → (f : Fin (Nat-add n 1) → α) →
+    let s2 : ℕ = List-length {ℓu_1} {α = α} (List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = Nat-add n
+    1} f) in
+    (motive : (i1 : ℕ) → El ((inst_lt_nat).lt i1 s2) → Ω) → (i : ℕ) → (h : s1 i s2) → (h_1 : (h1 : s1
+    0 s2) → El (motive 0 h1.out)) → (h_2 : (i1 : ℕ) → (h1 : s1 (Nat-add i1 1) s2) → El (motive (suc i1)
+    h1.out)) → El (motive i h.out)
+List-get_elem-of_fn-match_1_2 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ cα. λ n. λ f.
+  let s2 : ℕ = List-length {ℓu_1} {α = α} (List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = Nat-add n 1}
+  f) in
+  λ motive. λ i. λ h. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ i1. (h1 : s1 i1 s2) → El (motive i1 h1.out)}
+  i h_1 h_2 h
+
+abbrev pub List-get_elem-of_fn {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    (n : ℕ) → (α : Type ℓu_1) →
+    let s3 = List-length {ℓu_1} {α = α} in
+    let s4 = List {ℓu_1} α in
+    let s5 : s4 → ℕ → Ω = λ as' i1. s2 i1 (s3 as') in
+    (cα : Coded {ℓu_1} α) →
+    let s6 : GetElem {ℓu_1, 0, ℓu_1} s4 ℕ α s5 = List-inst_get_elem_nat_lt_length {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s7 : (as' : s4) → (i1 : ℕ) → El (s2 i1 (s3 as')) → α = s6.get_elem in
+    (i : ℕ) → (f : Fin n → α) →
+    let s8 : s4 = List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = n} f in
+    (h : s1 i (s3 s8)) → ◌≡◌ {ℓu_1} {A = α} (s7 s8 i h.out) (f (record { val = i; is_lt = List-get_elem-of_fn-proof_1 {ℓu_1}
+    n α cα i f h }))
+List-get_elem-of_fn =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  λ n. λ α.
+  let s3 = List-length {ℓu_1} {α = α} in
+  let s4 = List {ℓu_1} α in
+  let s5 : s4 → ℕ → Ω = λ as' i1. s2 i1 (s3 as') in
+  λ cα.
+  let s6 : GetElem {ℓu_1, 0, ℓu_1} s4 ℕ α s5 = List-inst_get_elem_nat_lt_length {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 : (as' : s4) → (i1 : ℕ) → El (s2 i1 (s3 as')) → α = s6.get_elem in
+  λ i. λ f.
+  let s8 : s4 = List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = n} f in
+  λ h.
+  let s9 = List-cons {ℓu_1} {α = α} in
+  let s10 : Coded {ℓu_1} s4 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s11 = Fin-foldr {ℓu_1} {α = s4} ⦃cα = s10⦄ in
+  Nat-rec_aux {ℓu_1} {motive = λ i1. (i2 : ℕ) → (f1 : Fin i1 → α) → (h1 : s1 i2 (s3 (List-of_fn {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {n = i1} f1))) → ◌≡◌ {ℓu_1} {A = α} (s7 (s11 i1 (λ x1. s9 (f1 x1)) List-nil-con)
+  i2 h1.out) (f1 (record { val = i2; is_lt = List-get_elem-of_fn-proof_1 {ℓu_1} i1 α cα i2 f1 h1 }))} (λ i1 f1 h1. void {ℓu_1}
+  (◌≡◌ {ℓu_1} {A = α} (s7 (s11 0 (λ x1. s9 (f1 x1)) List-nil-con) i1 h1.out) (f1 (record { val = i1; is_lt = List-get_elem-of_fn-proof_1 {ℓu_1}
+  0 α cα i1 f1 h1 }))) (⊥ᵖ_elim (coe 0 1 (i2. El (Nat-not_lt-zero-simp_1 i1 i2)) (coe 0 1 (i2. El (s2 i1 (List-length-of_fn {ℓu_1}
+  0 α cα f1 i2))) h1.out)))) (λ i1 ih i2 f1 h1.
+  let s12 : ℕ = Nat-add i1 1 in
+  let s13 = λ (i3 : ℕ) (f2 : Fin s12 → α). List-get_elem-of_fn-proof_1 {ℓu_1} s12 α cα i3 f2 in
+  let s14 = Fin-foldr-succ {ℓu_1} i1 s4 s10 in
+  let s15 : s4 = s11 s12 (λ x1. s9 (f1 x1)) List-nil-con in
+  let s16 : α = f1 (Fin-of_nat s12 ⦃i1 = inst_ne_zero_nat_h_add_1 i1 1 (Nat-inst_ne_zero_succ 0)⦄ 0) in
+  let s17 : s4 = s11 i1 (λ i3. s9 (f1 (Fin-succ {n = i1} i3))) List-nil-con in
+  let s18 : s4 = List-cons-con s16 s17 in
+  let s19 : ◌≡◌ {ℓu_1} {A = s4} s15 s18 = s14 (λ x1. s9 (f1 x1)) List-nil-con in
+  ≡ᵖ_elim {ℓu_1} α cα (s7 s15 i2 h1.out) (f1 (record { val = i2; is_lt = s13 i2 f1 h1 })) (List-get_elem-of_fn-match_1_2 {ℓu_1}
+  α cα i1 f1 (λ x h2. Eqᵖ {ℓu_1} α (s7 s15 x h2) (f1 (record { val = x; is_lt = s13 x f1 (record { out = h2 }) })))
+  i2 h1 (λ h2. coe 1 0 (i3. El (Eqᵖ {ℓu_1} α (GetElem-get_elem-congr_simp {ℓu_1, 0, ℓu_1} s4 s10 ℕ ℕ_coded
+  α s5 s6 s15 s18 s19 0 0 (λ _. 0) h2.out i3) s16)) (≡ᵖ_intro {ℓu_1} α (s7 s18 0 (coe 0 1 (i3. El (s2 0
+  (s3 (s14 (λ x1. s9 (f1 x1)) List-nil-con i3)))) h2.out)) s16 (λ _. s16))) (λ x h2.
+  let s20 : ℕ = Nat-add x 1 in
+  let s21 : El (s2 x i1) = coe 0 1 (i3. El (Nat-add-lt-add_iff_right-simp_1 1 x i1 i3)) (coe 0 1 (i3. El (s2 s20
+  (List-length-of_fn {ℓu_1} s12 α cα f1 i3))) h2.out) in
+  let s22 : s1 x (s3 (List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = i1} (λ i3. f1 (Fin-succ {n = i1} i3)))) = coe 1 0 (i3. s1
+  x (List-length-of_fn {ℓu_1} i1 α cα (λ i4. f1 (Fin-succ {n = i1} i4)) i3)) (record { out = s21 }) in
+  coe 1 0 (i3. El (Eqᵖ {ℓu_1} α (GetElem-get_elem-congr_simp {ℓu_1, 0, ℓu_1} s4 s10 ℕ ℕ_coded α s5
+  s6 s15 s18 s19 s20 s20 (λ _. s20) h2.out i3) (f1 (record { val = s20; is_lt = s13 s20 f1 h2 })))) (≡ᵖ_intro {ℓu_1}
+  α (s7 s17 x (coe 1 0 (i3. El (s2 x (List-length-of_fn {ℓu_1} i1 α cα (λ i4. f1 (Fin-succ {n = i1} i4)) i3)))
+  s21)) (f1 (Fin-succ {n = i1} (record { val = x; is_lt = List-get_elem-of_fn-proof_1 {ℓu_1} i1 α cα x (λ i3. f1
+  (Fin-succ {n = i1} i3)) s22 }))) (ih x (λ i3. f1 (Fin-succ {n = i1} i3)) s22))))) n i f h
+
+abbrev pub List-mem-of_fn {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) → (n : ℕ) → (f : Fin n → α) →
+    let s3 : s1 = List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = n} f in
+    (a : α) →
+    let s4 = s2 s3 a in
+    let s5 = (i : Fin n) × ◌≡◌ {ℓu_1} {A = α} (f i) a in
+    let s6 = ∥◌∥₁ {ℓu_1} s5 in
+    ◌↔◌ {0, ℓu_1} s4 s6
+List-mem-of_fn = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ in
+  λ cα. λ n. λ f.
+  let s3 : s1 = List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = n} f in
+  λ a.
+  let s4 = s2 s3 a in
+  let s5 = (i : Fin n) × ◌≡◌ {ℓu_1} {A = α} (f i) a in
+  let s6 = ∥◌∥₁ {ℓu_1} s5 in
+  let s7 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s8 : (xs : s1) → (i : ℕ) → El ((inst_lt_nat).lt i (List-length {ℓu_1} {α = α} xs)) → α = (List-inst_get_elem_nat_lt_length {ℓu_1}
+  {α = α} ⦃cα = cα⦄).get_elem in
+  let s9 : ℕ = List-length {ℓu_1} {α = α} s3 in
+  let s10 : ◌≡◌ {0} {A = ℕ} s9 n = List-length-of_fn {ℓu_1} n α cα f in
+  let s11 = trunc-prop {ℓu_1} s5 in
+  (λ w. ex_rec {0, ℓu_1, ℓu_1} ℕ (λ i. ∥◌∥₁ {ℓu_1} ((h : El ((inst_lt_nat).lt i s9)) × ◌≡◌ {ℓu_1}
+  {A = α} (s8 s3 i h) a)) s6 s11 (List-get_elem_of_mem {ℓu_1} α cα a s3 w) (λ i h. ex_rec {0, ℓu_1, ℓu_1}
+  (El ((inst_lt_nat).lt i s9)) (λ h1. ◌≡◌ {ℓu_1} {A = α} (s8 s3 i h1) a) s6 s11 h (λ h1 h2.
+  let s12 : Fin n = record { val = i; is_lt = coe 0 1 (i1. s7 i (s10 i1)) (record { out = h1 }) } in
+  let s13 : α = f s12 in
+  coe 0 1 (i1. ∥◌∥₁ {ℓu_1} ((i2 : Fin n) × ◌≡◌ {ℓu_1} {A = α} (f i2) (h2 i1))) (∣◌∣₁
+  (s12, coe 1 0 (i1. ◌≡◌ {ℓu_1} {A = α} s13 (List-get_elem-of_fn {ℓu_1} n α cα i f (record { out = h1 })
+  i1)) (λ _. s13))))), λ a1. ex_rec {0, ℓu_1, 0} (Fin n) (λ i. ◌≡◌ {ℓu_1} {A = α} (f i) a) s4 (λ x _ _. x)
+  a1 (λ i h.
+  let s12 : s7 i.val s9 = coe 1 0 (i1. s7 i.val (s10 i1)) (record { out = coe 1 0 (i1. El (Fin-is_lt'-simp_1 n i
+  i1)) ⊤ᵖ_intro }) in
+  coe 0 1 (i1. s2 s3 (h i1)) (List-mem_of_get_elem {ℓu_1} α cα s3 i.val s12 (f i) (coe 1 0 (i1. ◌≡◌ {ℓu_1}
+  {A = α} (List-get_elem-of_fn {ℓu_1} n α cα i.val f s12 i1) (f i)) (λ _. f i)))))
+
+abbrev pub List-mem-of_fn-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (n : ℕ) → (f : Fin
+    n → α) → (a : α) →
+    let s1 : Ω = (List-inst_membership {ℓu_1} {α = α}).mem (List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = n}
+    f) a in
+    let s2 : Ω = Existsᵖ {0} (Fin n) (λ i. Eqᵖ {ℓu_1} α (f i) a) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+List-mem-of_fn-simp_1 = λ α. λ cα. λ n. λ f. λ a.
+  let s1 : Ω = (List-inst_membership {ℓu_1} {α = α}).mem (List-of_fn {ℓu_1} {α = α} ⦃cα = cα⦄ {n = n}
+  f) a in
+  let s2 : Ω = Existsᵖ {0} (Fin n) (λ i. Eqᵖ {ℓu_1} α (f i) a) in
+  propext {a = s1} {b = s2} (λ x. ∃ᵖ_intro {0, ℓu_1} (Fin n) (λ i. Eqᵖ {ℓu_1} α (f i) a) (λ i. ◌≡◌ {ℓu_1}
+  {A = α} (f i) a) (λ i. ≡ᵖ_intro {ℓu_1} α (f i) a) ((List-mem-of_fn {ℓu_1} α cα n f a).0 (record {
+  out = x })), λ x. ((List-mem-of_fn {ℓu_1} α cα n f a).1 (∃ᵖ_elim {0, ℓu_1} (Fin n) (λ i. Eqᵖ {ℓu_1}
+  α (f i) a) (λ i. ◌≡◌ {ℓu_1} {A = α} (f i) a) (λ i. ≡ᵖ_elim {ℓu_1} α cα (f i) a) x)).out)

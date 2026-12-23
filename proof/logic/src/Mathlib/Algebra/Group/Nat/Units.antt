@@ -1,0 +1,35 @@
+from ml.Base.Data use suc, zero, ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Nat use Nat-mul
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Nat.Dvd use Nat-eq-one_of_dvd-one
+from ml.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_monoid
+from ml.Mathlib.Algebra.Group.Units.Defs use IsUnit, IsUnit_iff_eq-one, Units, Units-coded, Units-ext, Units-inst_one
+from ml.Mathlib.Basic.Unique use Unique, Unique-inst_subsingleton
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-units_eq-one :
+    let s1 = Units {0} ℕ ⦃i1 = Nat-inst_monoid⦄ in
+    let s2 : s1 = (Units-inst_one {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-inst_monoid⦄).one in
+    (u : s1) → ◌≡◌ {0} {A = s1} u s2
+Nat-units_eq-one =
+  let s1 = Units {0} ℕ ⦃i1 = Nat-inst_monoid⦄ in
+  let s2 : s1 = (Units-inst_one {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-inst_monoid⦄).one in
+  λ u.
+  let s3 : ℕ = Nat-mul u.val u.inv in
+  Units-ext {0} ℕ ℕ_coded Nat-inst_monoid u s2 (Nat-eq-one_of_dvd-one u.val (record { out = ∃ᵖ_of {0} ℕ
+  (λ c. Eqᵖ {0} ℕ 1 (Nat-mul u.val c)) u.inv (≡ᵖ_intro {0} ℕ (suc zero) s3 (Eq-symm {0} {α = ℕ} {a = s3}
+  {b = suc zero} (≡ᵖ_elim {0} ℕ ℕ_coded s3 (suc zero) u.val_inv))) }))
+
+abbrev pub Nat-unique_units : Unique {0} (Units {0} ℕ ⦃i1 = Nat-inst_monoid⦄)
+Nat-unique_units = record { to_inhabited = record { default = (Units-inst_one {0} {α = ℕ} ⦃cα = ℕ_coded⦄
+  ⦃i1 = Nat-inst_monoid⦄).one }; uniq = λ u. ≡ᵖ_intro {0} (Units {0} ℕ ⦃i1 = Nat-inst_monoid⦄) u
+  (Units-inst_one {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-inst_monoid⦄).one (Nat-units_eq-one u) }
+
+abbrev pub Nat-IsUnit_iff : (n : ℕ) → ◌↔◌ {0, 0} (IsUnit {0} {M = ℕ} ⦃i1 = Nat-inst_monoid⦄ n) (◌≡◌ {0}
+    {A = ℕ} n 1)
+Nat-IsUnit_iff = λ n. IsUnit_iff_eq-one {0} ℕ ℕ_coded Nat-inst_monoid n (Unique-inst_subsingleton {0} (Units {0}
+  ℕ ⦃i1 = Nat-inst_monoid⦄) (Units-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-inst_monoid⦄)
+  Nat-unique_units)

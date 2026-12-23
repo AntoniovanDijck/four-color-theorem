@@ -1,0 +1,52 @@
+//! A stack of bits in one word.
+
+use std::marker::Model;
+
+/// The word is the stack's bits, below a one. The top is the lowest bit.
+#[derive(Clone, Copy)]
+pub struct Bits {
+    word: u64,
+    ghost ends: { 1 ≤ word },
+}
+
+impl Model for Bits {
+    ghost Value = { List Bool };
+    ghost Bits = { λ word. specs.stack word };
+}
+
+impl Bits {
+    pub fn new() -> Bits
+        ensures { result ≡ [] }
+    {
+        Bits { word: 1 }
+    }
+
+    /// Panics if the stack has 62 bits.
+    #[partial]
+    pub fn push(self, bit: bool) -> Bits
+        ensures { result ≡ bit ∷ self }
+    {
+        assert!(self.word < 0x4000_0000_0000_0000);
+        Bits { word: self.word * 2 + (if bit { 1 } else { 0 }) }
+    }
+
+    pub fn is_empty(self) -> bool
+        ensures { result ≡ specs.no_bits self }
+    {
+        self.word <= 1
+    }
+
+    pub fn top(self) -> bool
+        requires { self ≢ [] }
+        ensures { result ∷ specs.rest self ≡ self }
+    {
+        self.word % 2 == 1
+    }
+
+    pub fn pop(self) -> Bits
+        requires { self ≢ [] }
+        ensures { result ≡ specs.rest self }
+    {
+        Bits { word: self.word / 2 }
+    }
+}

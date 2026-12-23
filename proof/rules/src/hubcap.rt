@@ -1,0 +1,480 @@
+//! Bounds on the charge that a face gives and gets under the discharging rules.
+
+use crate::discharge::Rules;
+use crate::find::is_reducible;
+use crate::part;
+use crate::part::{Part, Sector};
+use crate::quiz::Table;
+use crate::range::Relation;
+use std::marker::Model;
+
+/// How many of the rules a part forces.
+fn forced(part: &[Sector], rules: &[Part]) -> usize
+    ensures { result ≡ specs.hubcap.forced part.now rules.now }
+{
+    match rules.split_first() {
+        None => 0,
+        Some((rule, rest)) => {
+            let others = forced(part, rest);
+            assert!(others < 1000);
+            if part::compare(part, rule).is_subset() { 1 + others } else { others }
+        }
+    }
+}
+
+fn is_open(relation: Relation) -> bool
+    ensures { result ≡ specs.hubcap.is_open relation }
+{
+    match relation {
+        Relation::Straddle => true,
+        _ => false,
+    }
+}
+
+fn add_undecided(new: &mut Vec<Part>, part: &[Sector], rules: &[Part])
+    ensures { new.new ≡ new.old ++ specs.hubcap.undecided part.now rules.now }
+{
+    match rules.split_first() {
+        None => {}
+        Some((rule, rest)) => {
+            add_undecided(new, part, rest);
+            if is_open(part::compare(part, rule)) {
+                new.push(part::copy(rule));
+            }
+        }
+    }
+}
+
+/// The rules that a part neither forces nor rules out, from last to first.
+fn undecided(part: &[Sector], rules: &[Part]) -> Vec<Part>
+    ensures { result ≡ specs.hubcap.undecided part.now rules.now }
+{
+    let mut new = Vec::new();
+    add_undecided(&mut new, part, rules);
+    new
+}
+
+/// The same as `at_most` for the rules after one that applies.
+fn at_most_after(table: &Table, fuel: usize, both: &[Sector], rest: &[Part], bound: usize) -> bool
+    ensures {
+        result ≡ specs.hubcap.at_most_after table.now (specs.hubcap.at_most table.now fuel) both.now rest.now bound
+    }
+{
+    let sure = forced(both, rest);
+    if bound <= sure {
+        return is_reducible(table, both);
+    }
+    at_most(table, fuel, both, &undecided(both, rest), bound - sure - 1)
+}
+
+/// Whether at most `bound` of the rules apply to any map that fits `part`.
+fn at_most(table: &Table, fuel: usize, part: &[Sector], rules: &[Part], bound: usize) -> bool
+    ensures { result ≡ specs.hubcap.at_most table.now fuel part.now rules.now bound }
+{
+    if fuel == 0 {
+        return false;
+    }
+    let Some((rule, rest)) = rules.split_first() else { return true; };
+    rest.len() < bound
+        || (at_most_after(table, fuel - 1, &part::meet(part, rule), rest, bound)
+            && at_most(table, fuel - 1, part, rest, bound))
+}
+
+pub fn source_at_most(table: &Table, rules: &Rules, part: &[Sector], bound: usize) -> bool
+    ensures { result ≡ specs.hubcap.source_at_most table.now rules.now part.now bound }
+{
+    assert!(rules.source.len() < 1000);
+    at_most(table, rules.source.len() + 1, part, &rules.source, bound)
+}
+
+/// Leaves out the rules that `part` rules out. There is no result if it forces one.
+fn prune(part: &[Sector], rules: &[Part]) -> Option<Vec<Part>>
+    ensures { result ≡ specs.hubcap.prune part.now rules.now }
+{
+    match rules.split_first() {
+        None => Some(Vec::new()),
+        Some((rule, rest)) => match part::compare(part, rule) {
+            Relation::Disjoint => prune(part, rest),
+            Relation::Subset => None,
+            Relation::Straddle => match prune(part, rest) {
+                None => None,
+                Some(kept) => Some(with_first(rule, &kept)),
+            },
+        },
+    }
+}
+
+fn add_all(new: &mut Vec<Part>, parts: &[Part])
+    ensures { new.new ≡ new.old ++ parts.now }
+{
+    match parts.split_first() {
+        None => {}
+        Some((part, rest)) => {
+            new.push(part::copy(part));
+            add_all(new, rest);
+        }
+    }
+}
+
+pub fn with_first(first: &[Sector], parts: &[Part]) -> Vec<Part>
+    ensures { result ≡ first.now ∷ parts.now }
+{
+    let mut new = Vec::new();
+    new.push(part::copy(first));
+    add_all(&mut new, parts);
+    new
+}
+
+/// The same as `one_side` for the target rules after one that applies.
+fn one_side_after(
+    table: &Table,
+    fuel: usize,
+    both: &[Sector],
+    rest: &[Part],
+    source: &[Part],
+    excluded: &[Part],
+    bound: usize,
+) -> bool
+    ensures {
+        result ≡ specs.hubcap.one_side_after table.now (specs.hubcap.one_side table.now fuel) both.now rest.now source.now
+          (specs.hubcap.prune both.now excluded.now) bound
+    }
+{
+    let Some(excluded) = prune(both, excluded) else { return true; };
+    let given = forced(both, source);
+    let taken = forced(both, rest);
+    assert!(bound < 1000 && given < 10000);
+    if given + bound <= taken {
+        return is_reducible(table, both);
+    }
+    let target = undecided(both, rest);
+    let source = undecided(both, source);
+    one_side(table, fuel, both, &target, &source, &excluded, given + bound - taken - 1)
+}
+
+/// Whether the target rules that apply are at most `bound` more than the source rules, when none of `excluded` does.
+fn one_side(
+    table: &Table,
+    fuel: usize,
+    part: &[Sector],
+    target: &[Part],
+    source: &[Part],
+    excluded: &[Part],
+    bound: usize,
+) -> bool
+    ensures { result ≡ specs.hubcap.one_side table.now fuel part.now target.now source.now excluded.now bound }
+{
+    if fuel == 0 {
+        return false;
+    }
+    let Some((rule, rest)) = target.split_first() else { return true; };
+    rest.len() < bound
+        || (one_side_after(table, fuel - 1, &part::meet(part, rule), rest, source, excluded, bound)
+            && one_side(table, fuel - 1, part, rest, source, &with_first(rule, excluded), bound))
+}
+
+/// The same at one spoke, for a bound that is the difference of two numbers.
+fn bounds_one(table: &Table, rules: &Rules, part: &[Sector], plus: usize, minus: usize) -> bool
+    ensures { result ≡ specs.hubcap.bounds_one table.now rules.now part.now plus minus }
+{
+    let given = forced(part, &rules.source);
+    let taken = forced(part, &rules.target);
+    assert!(plus < 1000 && minus < 1000 && given < 10000 && taken < 10000);
+    if given + plus < taken + minus {
+        return false;
+    }
+    let target = undecided(part, &rules.target);
+    let source = undecided(part, &rules.source);
+    assert!(target.len() < 1000);
+    one_side(table, target.len() + 2, part, &target, &source, &[], given + plus - (taken + minus))
+}
+
+/// One side of a bound: a part, the target rules left, the source rules, and the target rules that don't apply.
+#[derive(Drop)]
+struct Side {
+    part: Part,
+    target: Vec<Part>,
+    source: Vec<Part>,
+    excluded: Vec<Part>,
+}
+
+impl Model for Side {
+    ghost Value = { specs.hubcap.Side };
+    ghost Side = { λ part target source excluded. specs.hubcap.side part target source excluded };
+}
+
+fn side(part: &[Sector], target: &[Part], source: &[Part], excluded: &[Part]) -> Side
+    ensures { result ≡ specs.hubcap.side part.now target.now source.now excluded.now }
+{
+    let mut new = Side { part: part::copy(part), target: Vec::new(), source: Vec::new(), excluded: Vec::new() };
+    add_all(&mut new.target, target);
+    add_all(&mut new.source, source);
+    add_all(&mut new.excluded, excluded);
+    new
+}
+
+fn refined(part: &[Sector], target: &[Part], source: &[Part], excluded: Vec<Part>) -> Side
+    ensures { result ≡ specs.hubcap.refined part.now target.now source.now excluded }
+{
+    Side { part: part::copy(part), target: undecided(part, target), source: undecided(part, source), excluded }
+}
+
+/// How many rules two parts force, each of its own list.
+fn given(part: &[Sector], rules: &[Part], other: &[Sector], others: &[Part]) -> usize
+    ensures { result ≡ specs.hubcap.given part.now rules.now other.now others.now }
+{
+    let one = forced(part, rules);
+    let two = forced(other, others);
+    assert!(one < 10000 && two < 10000);
+    one + two
+}
+
+/// The same as `two_sides` for the target rules after one that applies on the first side.
+fn two_sides_after(
+    table: &Table,
+    hub: usize,
+    fuel: usize,
+    both: &[Sector],
+    rest: &[Part],
+    source: &[Part],
+    excluded: &[Part],
+    two: &Side,
+    turn: usize,
+    bound: usize,
+) -> bool
+    ensures {
+        result ≡ specs.hubcap.two_sides_after table.now (specs.hubcap.two_sides table.now hub fuel) both.now rest.now
+          source.now (specs.hubcap.prune both.now excluded.now) (specs.part.rotated turn both.now) two.now
+          (specs.hubcap.prune (specs.part.rotated turn both.now) two.now.excluded) turn bound
+    }
+{
+    let turned = part::rotated(both, turn);
+    let Some(excluded) = prune(both, excluded) else { return true; };
+    let Some(others) = prune(&turned, &two.excluded) else { return true; };
+    let gives = given(both, source, &turned, &two.source);
+    let takes = given(both, rest, &turned, &two.target);
+    assert!(gives < 100000 && bound < 100000);
+    if gives + bound <= takes {
+        return is_reducible(table, both);
+    }
+    let other = refined(&turned, &two.target, &two.source, others);
+    let target = undecided(both, rest);
+    let source = undecided(both, source);
+    two_sides(table, hub, fuel, both, &target, &source, &excluded, &other, turn, gives + bound - takes - 1)
+}
+
+fn less(a: usize, b: usize) -> usize
+    ensures { result ≡ a - b }
+{
+    if a < b { 0 } else { a - b }
+}
+
+/// The same as `one_side` for the sum over two spokes, `turn` apart. The sides take turns.
+fn two_sides(
+    table: &Table,
+    hub: usize,
+    fuel: usize,
+    part: &[Sector],
+    target: &[Part],
+    source: &[Part],
+    excluded: &[Part],
+    two: &Side,
+    turn: usize,
+    bound: usize,
+) -> bool
+    ensures {
+        result ≡ specs.hubcap.two_sides table.now hub fuel part.now target.now source.now excluded.now two.now turn bound
+    }
+{
+    if fuel == 0 {
+        return false;
+    }
+    let Some((rule, rest)) = target.split_first() else {
+        let one = side(part, &[], source, excluded);
+        let turn = less(hub, turn);
+        return two.target.len() == 0
+            || two_sides(
+                table, hub, fuel - 1, &two.part, &two.target, &two.source, &two.excluded, &one, turn, bound,
+            );
+    };
+    assert!(rest.len() < 1000 && two.target.len() < 1000);
+    rest.len() + two.target.len() < bound
+        || (two_sides_after(
+            table, hub, fuel - 1, &part::meet(part, rule), rest, source, excluded, two, turn, bound,
+        ) && two_sides(table, hub, fuel - 1, part, rest, source, &with_first(rule, excluded), two, turn, bound))
+}
+
+/// The same for the sum over two spokes, `turn` apart.
+fn bounds_two(table: &Table, rules: &Rules, part: &[Sector], turn: usize, plus: usize, minus: usize) -> bool
+    ensures { result ≡ specs.hubcap.bounds_two table.now rules.now part.now turn plus minus }
+{
+    let turned = part::rotated(part, turn);
+    let gives = given(part, &rules.source, &turned, &rules.source);
+    let takes = given(part, &rules.target, &turned, &rules.target);
+    assert!(plus < 1000 && minus < 1000 && gives < 100000 && takes < 100000);
+    if gives + plus < takes + minus {
+        return false;
+    }
+    let target = undecided(part, &rules.target);
+    let source = undecided(part, &rules.source);
+    let two = refined(&turned, &rules.target, &rules.source, Vec::new());
+    assert!(target.len() < 1000 && two.target.len() < 1000);
+    let fuel = target.len() + two.target.len() + 3;
+    two_sides(table, part.len(), fuel, part, &target, &source, &[], &two, turn, gives + plus - (takes + minus))
+}
+
+/// A bound for one spoke, or for the sum over two, as the difference of two numbers.
+#[derive(Clone, Copy)]
+pub enum Cap {
+    One(usize, usize, usize),
+    Two(usize, usize, usize, usize),
+}
+
+impl Model for Cap {
+    ghost Value = { specs.hubcap.Cap };
+    ghost One = { specs.hubcap.One };
+    ghost Two = { specs.hubcap.Two };
+}
+
+/// How many caps speak of a spoke.
+fn times(i: usize, caps: &[Cap]) -> usize
+    ensures { result ≡ specs.hubcap.times i caps.now }
+{
+    let Some((cap, rest)) = caps.split_first() else { return 0; };
+    let others = times(i, rest);
+    assert!(others < 1000);
+    match cap {
+        Cap::One(j, _, _) => (if i == *j { 1 } else { 0 }) + others,
+        Cap::Two(j, k, _, _) => (if i == *j { 1 } else { 0 }) + (if i == *k { 1 } else { 0 }) + others,
+    }
+}
+
+fn all_below(hub: usize, caps: &[Cap]) -> bool
+    ensures { result ≡ specs.hubcap.all_below hub caps.now }
+{
+    let Some((cap, rest)) = caps.split_first() else { return true; };
+    match cap {
+        Cap::One(j, _, _) => *j < hub && all_below(hub, rest),
+        Cap::Two(j, k, _, _) => *j < hub && *k < hub && all_below(hub, rest),
+    }
+}
+
+/// Whether the caps speak of each of the first `n` spokes.
+fn all_capped(n: usize, caps: &[Cap]) -> bool
+    ensures { result ≡ specs.hubcap.all_capped n caps.now }
+{
+    n == 0 || (0 < times(n - 1, caps) && all_capped(n - 1, caps))
+}
+
+/// Whether each spoke is in one cap, or in two caps for two spokes. Those count for half.
+fn all_fair(all: &[Cap], caps: &[Cap]) -> bool
+    ensures { result ≡ specs.hubcap.all_fair all.now caps.now }
+{
+    let Some((cap, rest)) = caps.split_first() else { return true; };
+    let good = match cap {
+        Cap::One(j, _, _) => times(*j, all) == 1,
+        Cap::Two(j, k, _, _) => times(*j, all) == times(*k, all) && times(*j, all) <= 2,
+    };
+    good && all_fair(all, rest)
+}
+
+fn weighted(all: &[Cap], j: usize, n: usize) -> usize
+    ensures { result ≡ specs.hubcap.weight all.now j * n }
+{
+    assert!(n < 1000);
+    if times(j, all) == 1 { 2 * n } else { n }
+}
+
+fn plus_sum(all: &[Cap], caps: &[Cap]) -> usize
+    ensures { result ≡ specs.hubcap.plus_sum all.now caps.now }
+{
+    let Some((cap, rest)) = caps.split_first() else { return 0; };
+    let others = plus_sum(all, rest);
+    assert!(others < 100000);
+    match cap {
+        Cap::One(_, plus, _) => {
+            assert!(*plus < 1000);
+            2 * *plus + others
+        }
+        Cap::Two(j, _, plus, _) => {
+            let more = weighted(all, *j, *plus);
+            assert!(more < 10000);
+            more + others
+        }
+    }
+}
+
+fn minus_sum(all: &[Cap], caps: &[Cap]) -> usize
+    ensures { result ≡ specs.hubcap.minus_sum all.now caps.now }
+{
+    let Some((cap, rest)) = caps.split_first() else { return 0; };
+    let others = minus_sum(all, rest);
+    assert!(others < 100000);
+    match cap {
+        Cap::One(_, _, minus) => {
+            assert!(*minus < 1000);
+            2 * *minus + others
+        }
+        Cap::Two(j, _, _, minus) => {
+            let more = weighted(all, *j, *minus);
+            assert!(more < 10000);
+            more + others
+        }
+    }
+}
+
+/// Whether the caps together keep the hub's charge, 60 less 10 for each side, from being positive.
+fn covers(hub: usize, caps: &[Cap]) -> bool
+    ensures { result ≡ specs.hubcap.covers hub caps.now }
+{
+    let plus = plus_sum(caps, caps);
+    let minus = minus_sum(caps, caps);
+    assert!(hub < 1000 && plus < 1000000 && minus < 1000000);
+    all_below(hub, caps) && all_capped(hub, caps) && all_fair(caps, caps) && 119 + plus <= 20 * hub + minus
+}
+
+/// How far to rotate for the rules to speak of a spoke.
+fn to_spoke(hub: usize, j: usize) -> usize
+    ensures { result ≡ specs.hubcap.to_spoke hub j }
+{
+    assert!(2 <= hub && hub < 1000);
+    if 2 <= j { j - 2 } else { hub + j - 2 }
+}
+
+fn distance(hub: usize, i: usize, j: usize) -> usize
+    ensures { result ≡ specs.hubcap.distance hub i j }
+{
+    assert!(i < hub && j < hub && hub < 1000);
+    if j <= i { i - j } else { i + hub - j }
+}
+
+fn cap_holds(table: &Table, rules: &Rules, part: &[Sector], cap: Cap) -> bool
+    ensures { result ≡ specs.hubcap.cap_holds table.now rules.now part.now cap }
+{
+    let hub = part.len();
+    match cap {
+        Cap::One(j, plus, minus) => {
+            bounds_one(table, rules, &part::rotated(part, to_spoke(hub, j)), plus, minus)
+        }
+        Cap::Two(j, k, plus, minus) => {
+            let turned = part::rotated(part, to_spoke(hub, j));
+            bounds_two(table, rules, &turned, distance(hub, k, j), plus, minus)
+        }
+    }
+}
+
+fn caps_hold(table: &Table, rules: &Rules, part: &[Sector], caps: &[Cap]) -> bool
+    ensures { result ≡ specs.hubcap.caps_hold table.now rules.now part.now caps.now }
+{
+    match caps.split_first() {
+        None => true,
+        Some((cap, rest)) => cap_holds(table, rules, part, *cap) && caps_hold(table, rules, part, rest),
+    }
+}
+
+/// Whether the caps hold for `part`, and show that a face that fits it has no charge left.
+pub fn holds(table: &Table, rules: &Rules, part: &[Sector], caps: &[Cap]) -> bool
+    ensures { result ≡ specs.hubcap.holds table.now rules.now part.now caps.now }
+{
+    2 <= part.len() && covers(part.len(), caps) && caps_hold(table, rules, part, caps)
+}

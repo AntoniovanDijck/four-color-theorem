@@ -1,0 +1,61 @@
+from ml.Base.Cases use ex_recᵖ, trunc-prop
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Notation use Add, LE, ◌<◌, ◌≤◌
+from ml.Base.Prop use El
+from ml.Base.Short use ∃ᵖ_of
+from ml.Mathlib.Algebra.Group.Defs use AddGroup, add-neg_cancel_left
+from ml.Mathlib.Algebra.Group.Monoid use AddZeroClass
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use pos_of_lt-add_right
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftReflectLT
+from ml.Mathlib.Order.Basic use LT-Lt-le
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from std.Path use ◌≡◌
+
+pub record ExistsAddOfLE {ℓu} (α : Type ℓu) ⦃i1 : Add {ℓu} α⦄ ⦃i2 : LE {ℓu} α⦄ : Type ℓu where
+  pub exists_add_of_le : (a : α) → (b : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ a b → El (Existsᵖ {ℓu}
+      α (λ c. Eqᵖ {ℓu} α b (i1.add a c)))
+
+abbrev pub ExistsAddOfLE-mk {ℓu} : {α : Type ℓu} ⦃i1 : Add {ℓu} α⦄ ⦃i2 : LE {ℓu} α⦄ (exists_add_of_le : (a : α) →
+    (b : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ a b → El (Existsᵖ {ℓu} α (λ c. Eqᵖ {ℓu} α
+    b (i1.add a c)))) → ExistsAddOfLE {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+ExistsAddOfLE-mk {α} ⦃i1⦄ ⦃i2⦄ exists_add_of_le = record { exists_add_of_le = exists_add_of_le }
+
+abbrev pub AddGroup-ExistsAddOfLE {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : AddGroup {ℓu}
+    α) →
+    let s1 : Add {ℓu} α = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+    (i2 : LE {ℓu} α) → ExistsAddOfLE {ℓu} α ⦃i1 = s1⦄ ⦃i2 = i2⦄
+AddGroup-ExistsAddOfLE = λ α. λ cα. λ i1.
+  let s1 : Add {ℓu} α = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+  λ i2.
+  let s2 : α → α → α = s1.add in
+  ExistsAddOfLE-mk {ℓu} {α = α} ⦃i1 = s1⦄ ⦃i2 = i2⦄ (λ a b _.
+  let s3 : α = s2 (i1.to_sub_neg_monoid.to_neg.neg a) b in
+  let s4 : α = s2 a s3 in
+  ∃ᵖ_of {ℓu} α (λ c. Eqᵖ {ℓu} α b (s2 a c)) s3 (≡ᵖ_intro {ℓu} α b s4 (Eq-symm {ℓu} {α = α}
+  {a = s4} {b = b} (add-neg_cancel_left {ℓu} α cα i1 a b))))
+
+abbrev pub exists_pos_add_of_lt' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : AddZeroClass {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_add.add in
+    (i2 : Preorder {ℓu} α) →
+    let s2 = ◌<◌ {ℓu} {α = α} ⦃i = i2.to_lt⦄ in
+    (i3 : ExistsAddOfLE {ℓu} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_le⦄) → (a : α) → (b : α) →
+    let s3 = (c : α) × ((s2 i1.to_zero.zero c) × ◌≡◌ {ℓu} {A = α} (s1 a c) b) in
+    let s4 = ∥◌∥₁ {ℓu} s3 in
+    (i4 : AddLeftReflectLT {ℓu} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄) → (h : s2 a b) → s4
+exists_pos_add_of_lt' = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_add.add in
+  λ i2.
+  let s2 = ◌<◌ {ℓu} {α = α} ⦃i = i2.to_lt⦄ in
+  λ i3. λ a. λ b.
+  let s3 = (c : α) × ((s2 i1.to_zero.zero c) × ◌≡◌ {ℓu} {A = α} (s1 a c) b) in
+  let s4 = ∥◌∥₁ {ℓu} s3 in
+  λ i4. λ h. ex_recᵖ {ℓu, ℓu} α (λ c. Eqᵖ {ℓu} α b (s1 a c)) s4 (trunc-prop {ℓu} s3) (i3.exists_add_of_le
+  a b (LT-Lt-le {ℓu} α i2 a b h)) (λ c h1.
+  let s5 : α = s1 a c in
+  (coe 1 0 (i.
+  let s6 = ≡ᵖ_elim {ℓu} α cα b s5 h1 i in
+  s2 a s6 → ∥◌∥₁ {ℓu} ((c1 : α) × ((s2 i1.to_zero.zero c1) × ◌≡◌ {ℓu} {A = α} (s1 a c1)
+  s6))) (λ h2. ∣◌∣₁ (c, (pos_of_lt-add_right {ℓu} α cα a c i1 i2.to_lt i4 h2, λ _. s5)))) h)

@@ -1,0 +1,221 @@
+-- What is assumed of the faces around one face, a sector at a time.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ, ◌&&◌, ◌++◌, ◌+◌, ◌∷◌, ◌||◌
+from native.List use get_or, set
+from std.List use reverse
+from Rattle.rules.specs.Range use Disjoint, Range, Relation, Straddle, Subset, any, both, compare as compare_range, exactly, half, meet as meet_range, not_subset, splits_at
+
+pub data Sector : Type 0 where
+  Plain : Range → Range → Sector
+  Six : Range → Range → Sector
+  Seven : Range → Range → Range → Sector
+  Eight : Range → Range → Range → Range → Sector
+
+pub data Place : Type 0 where
+  Spoke : Place
+  Hat : Place
+  Fan1 : Place
+  Fan2 : Place
+  Fan3 : Place
+
+abbrev pub Part : Type 0
+Part = List Sector
+
+abbrev pub spoke : Sector → Range
+spoke (Plain s _) = s
+spoke (Six _ _) = exactly 6
+spoke (Seven _ _ _) = exactly 7
+spoke (Eight _ _ _ _) = exactly 8
+
+abbrev pub hat : Sector → Range
+hat (Plain _ h) = h
+hat (Six h _) = h
+hat (Seven h _ _) = h
+hat (Eight h _ _ _) = h
+
+abbrev pub fan1 : Sector → Range
+fan1 (Plain _ _) = any
+fan1 (Six _ a) = a
+fan1 (Seven _ a _) = a
+fan1 (Eight _ a _ _) = a
+
+abbrev pub fan2 : Sector → Range
+fan2 (Plain _ _) = any
+fan2 (Six _ _) = any
+fan2 (Seven _ _ b) = b
+fan2 (Eight _ _ b _) = b
+
+abbrev pub fan3 : Sector → Range
+fan3 (Plain _ _) = any
+fan3 (Six _ _) = any
+fan3 (Seven _ _ _) = any
+fan3 (Eight _ _ _ c) = c
+
+abbrev pub at : Sector → Place → Range
+at x Spoke = spoke x
+at x Hat = hat x
+at x Fan1 = fan1 x
+at x Fan2 = fan2 x
+at x Fan3 = fan3 x
+
+abbrev pub «with» : Sector → Place → Range → Sector
+«with» (Plain _ h) Spoke r = Plain r h
+«with» (Plain s _) Hat r = Plain s r
+«with» (Plain s h) Fan1 _ = Plain s h
+«with» (Plain s h) Fan2 _ = Plain s h
+«with» (Plain s h) Fan3 _ = Plain s h
+«with» (Six h a) Spoke _ = Six h a
+«with» (Six _ a) Hat r = Six r a
+«with» (Six h _) Fan1 r = Six h r
+«with» (Six h a) Fan2 _ = Six h a
+«with» (Six h a) Fan3 _ = Six h a
+«with» (Seven h a b) Spoke _ = Seven h a b
+«with» (Seven _ a b) Hat r = Seven r a b
+«with» (Seven h _ b) Fan1 r = Seven h r b
+«with» (Seven h a _) Fan2 r = Seven h a r
+«with» (Seven h a b) Fan3 _ = Seven h a b
+«with» (Eight h a b c) Spoke _ = Eight h a b c
+«with» (Eight _ a b c) Hat r = Eight r a b c
+«with» (Eight h _ b c) Fan1 r = Eight h r b c
+«with» (Eight h a _ c) Fan2 r = Eight h a r c
+«with» (Eight h a b _) Fan3 r = Eight h a b r
+
+-- The smallest neighbor that has this place among its fans, less one if it is none.
+abbrev pub least : Place → ℕ
+least Spoke = 9
+least Hat = 9
+least Fan1 = 6
+least Fan2 = 7
+least Fan3 = 8
+
+abbrev pub fans : Range → Range → Sector
+fans s h =
+  cond (eqb s.low 6) (Six h any) (cond (eqb s.low 7) (Seven h any any) (cond (eqb s.low 8) (Eight h any any any) (Plain s h)))
+
+-- Gives a plain sector with a small neighbor its fans, if the place is one of them.
+abbrev pub opened : Sector → Place → Sector
+opened (Plain s h) p = cond (not (eqb s.low s.high) || ltb s.low (least p)) (Plain s h) (fans s h)
+opened (Six h a) _ = Six h a
+opened (Seven h a b) _ = Seven h a b
+opened (Eight h a b c) _ = Eight h a b c
+
+abbrev pub has : Sector → Place → Bool
+has (Plain _ _) Spoke = true
+has (Plain _ _) Hat = true
+has (Plain _ _) Fan1 = false
+has (Plain _ _) Fan2 = false
+has (Plain _ _) Fan3 = false
+has (Six _ _) Spoke = false
+has (Six _ _) Hat = true
+has (Six _ _) Fan1 = true
+has (Six _ _) Fan2 = false
+has (Six _ _) Fan3 = false
+has (Seven _ _ _) Spoke = false
+has (Seven _ _ _) Hat = true
+has (Seven _ _ _) Fan1 = true
+has (Seven _ _ _) Fan2 = true
+has (Seven _ _ _) Fan3 = false
+has (Eight _ _ _ _) Spoke = false
+has (Eight _ _ _ _) Hat = true
+has (Eight _ _ _ _) Fan1 = true
+has (Eight _ _ _ _) Fan2 = true
+has (Eight _ _ _ _) Fan3 = true
+
+abbrev pub mirrored_sector : Sector → Range → Sector
+mirrored_sector (Plain s _) h = Plain s h
+mirrored_sector (Six _ a) h = Six h a
+mirrored_sector (Seven _ a b) h = Seven h b a
+mirrored_sector (Eight _ a b c) h = Eight h c b a
+
+abbrev pub compare_sector : Sector → Sector → Relation
+compare_sector (Plain s h) (Plain t g) = both (compare_range s t) (compare_range h g)
+compare_sector (Plain s h) (Six g _) = both (not_subset (compare_range s (exactly 6))) (compare_range h g)
+compare_sector (Plain s h) (Seven g _ _) = both (not_subset (compare_range s (exactly 7))) (compare_range h g)
+compare_sector (Plain s h) (Eight g _ _ _) = both (not_subset (compare_range s (exactly 8))) (compare_range h g)
+compare_sector (Six h _) (Plain t g) = both (compare_range (exactly 6) t) (compare_range h g)
+compare_sector (Six h a) (Six g d) = both (compare_range h g) (compare_range a d)
+compare_sector (Six _ _) (Seven _ _ _) = Disjoint
+compare_sector (Six _ _) (Eight _ _ _ _) = Disjoint
+compare_sector (Seven h _ _) (Plain t g) = both (compare_range (exactly 7) t) (compare_range h g)
+compare_sector (Seven _ _ _) (Six _ _) = Disjoint
+compare_sector (Seven h a b) (Seven g d e) = both (both (compare_range h g) (compare_range a d)) (compare_range b e)
+compare_sector (Seven _ _ _) (Eight _ _ _ _) = Disjoint
+compare_sector (Eight h _ _ _) (Plain t g) = both (compare_range (exactly 8) t) (compare_range h g)
+compare_sector (Eight _ _ _ _) (Six _ _) = Disjoint
+compare_sector (Eight _ _ _ _) (Seven _ _ _) = Disjoint
+compare_sector (Eight h a b c) (Eight g d e f) =
+  both (both (both (compare_range h g) (compare_range a d)) (compare_range b e)) (compare_range c f)
+
+abbrev pub meet_sector : Sector → Sector → Option Sector
+meet_sector (Plain s h) (Plain t g) = Some (Plain (meet_range s t) (meet_range h g))
+meet_sector (Plain _ h) (Six g d) = Some (Six (meet_range h g) d)
+meet_sector (Plain _ h) (Seven g d e) = Some (Seven (meet_range h g) d e)
+meet_sector (Plain _ h) (Eight g d e f) = Some (Eight (meet_range h g) d e f)
+meet_sector (Six h a) (Plain _ g) = Some (Six (meet_range h g) a)
+meet_sector (Six h a) (Six g d) = Some (Six (meet_range h g) (meet_range a d))
+meet_sector (Six _ _) (Seven _ _ _) = None
+meet_sector (Six _ _) (Eight _ _ _ _) = None
+meet_sector (Seven h a b) (Plain _ g) = Some (Seven (meet_range h g) a b)
+meet_sector (Seven _ _ _) (Six _ _) = None
+meet_sector (Seven h a b) (Seven g d e) = Some (Seven (meet_range h g) (meet_range a d) (meet_range b e))
+meet_sector (Seven _ _ _) (Eight _ _ _ _) = None
+meet_sector (Eight h a b c) (Plain _ g) = Some (Eight (meet_range h g) a b c)
+meet_sector (Eight _ _ _ _) (Six _ _) = None
+meet_sector (Eight _ _ _ _) (Seven _ _ _) = None
+meet_sector (Eight h a b c) (Eight g d e f) =
+  Some (Eight (meet_range h g) (meet_range a d) (meet_range b e) (meet_range c f))
+
+abbrev pub nothing : Sector
+nothing = Plain any any
+
+abbrev pub sector_at : Part → ℕ → Sector
+sector_at p i = get_or p i nothing
+
+abbrev pub free : ℕ → Part
+free zero = []
+free (suc n) = nothing ∷ free n
+
+abbrev pub rotated : ℕ → Part → Part
+rotated n p = drop n p ++ take n p
+
+abbrev pub first_hat : Range → Part → Range
+first_hat h [] = h
+first_hat _ (x ∷ _) = hat x
+
+abbrev pub mirror_from : Range → Part → Part → Part
+mirror_from _ done [] = done
+mirror_from h done (x ∷ p) = mirror_from h (mirrored_sector x (first_hat h p) ∷ done) p
+
+abbrev pub mirrored : Part → Part
+mirrored p = mirror_from (first_hat any p) [] p
+
+abbrev pub compare : Part → Part → Relation
+compare _ [] = Subset
+compare [] (_ ∷ _) = Straddle
+compare (x ∷ p) (y ∷ q) = both (compare_sector x y) (compare p q)
+
+abbrev pub meet_first : Option Sector → Part → Part → Part
+meet_first None p _ = p
+meet_first (Some x) _ rest = x ∷ rest
+
+abbrev pub meet : Part → Part → Part
+meet [] _ = []
+meet (x ∷ p) [] = x ∷ p
+meet (x ∷ p) (y ∷ q) = meet_first (meet_sector x y) (x ∷ p) (meet p q)
+
+abbrev pub is_split_sector : Sector → Place → ℕ → Bool
+is_split_sector x p k = has (opened x p) p && splits_at (at (opened x p) p) k
+
+abbrev pub split_sector : Sector → Place → ℕ → Bool → Sector
+split_sector x p k low =
+  cond (has (opened x p) p) («with» (opened x p) p (half (at (opened x p) p) k low)) x
+
+abbrev pub is_split : Part → Place → ℕ → ℕ → Bool
+is_split [] _ _ _ = false
+is_split (x ∷ _) p zero k = is_split_sector x p k
+is_split (_ ∷ r) p (suc j) k = is_split r p j k
+
+abbrev pub split : Part → Place → ℕ → ℕ → Bool → Part
+split [] _ _ _ _ = []
+split (x ∷ r) p zero k low = split_sector x p k low ∷ r
+split (x ∷ r) p (suc j) k low = x ∷ split r p j k low

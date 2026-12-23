@@ -1,0 +1,147 @@
+from ml.Base.Cases use or-prop, or_rec, some_rec
+from ml.Base.Explicit use Existsᵖ, Falseᵖ, Iffᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∨ᵖ_elim, ∨ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_intro
+from ml.Base.Lemmas use Eq-symm, eq_false
+from ml.Base.Logic use Allᵖ, Nonemptyᵖ
+from ml.Base.Primitives use Nonempty-intro, Or-inl, Or-inr, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Prelude use Function-comp, Subtype
+from ml.Init.PropLemmas use nonempty_prop, not_exists
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty, IsEmpty-dec, IsEmpty-elim, IsEmpty-enc, IsEmpty-mk, IsEmptyᵖ
+from ml.Mathlib.Basic.Logic.Basic use em, not_iff_comm
+from ml.Mathlib.Basic.Nonempty use nonempty_subtype
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub is_empty-subtype-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 : Ω = Allᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ (Existsᵖ {ℓu_1} α (λ x. p x))) s1
+is_empty-subtype-simp_1_3 = λ α. λ p.
+  let s1 : Ω = Allᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+  let s2 : Ω = Existsᵖ {ℓu_1} α p in
+  propext {a = Notᵖ s2} {b = s1} (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Notᵖ (p x1)) (λ x1. ¬ᵖ_intro (p
+  x1) ((not_exists {ℓu_1} α p).0 (λ x2. ¬ᵖ_elim s2 x (∃ᵖ_intro {ℓu_1, 0} α p (λ x3. El (p x3)) (λ _ x3. x3)
+  x2)) x1)), λ x. ¬ᵖ_intro s2 (λ x1. (not_exists {ℓu_1} α p).1 (λ x2. ¬ᵖ_elim (p x2) (∀ᵖ_elim {ℓu_1}
+  α (λ x3. Notᵖ (p x3)) x x2)) (∃ᵖ_elim {ℓu_1, 0} α p (λ x2. El (p x2)) (λ _ x2. x2) x1)))
+
+abbrev pub not_nonempty_iff {ℓu_1} : (α : Type ℓu_1) → ◌↔◌ {0, ℓu_1} (El (Nonemptyᵖ {ℓu_1} α) →
+    ⊥) (IsEmpty {ℓu_1} α)
+not_nonempty_iff = λ α. (λ h. IsEmpty-mk {ℓu_1} {α = α} (λ x. ⊥ᵖ_intro (h (Nonempty-intro {ℓu_1} {α = α}
+  x))), λ h1 h2. some_rec {ℓu_1, 0} α ⊥ (λ x _ _. x) h2 (IsEmpty-elim {ℓu_1, 0} {α = α} h1 {p = λ _. ⊥}))
+
+abbrev pub is_empty_prop-simp_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = IsEmptyᵖ {ℓu_1} α in
+    let s2 : Ω = Nonemptyᵖ {ℓu_1} α in
+    let s3 : Ω = Notᵖ s2 in
+    ◌≡◌ {0} {A = Ω} s1 s3
+is_empty_prop-simp_1_1 = λ α.
+  let s1 : Ω = IsEmptyᵖ {ℓu_1} α in
+  let s2 : Ω = Nonemptyᵖ {ℓu_1} α in
+  let s3 : Ω = Notᵖ s2 in
+  Eq-symm {0} {α = Ω} {a = s3} {b = s1} (propext {a = s3} {b = s1} (λ x. IsEmpty-enc {ℓu_1} α ((not_nonempty_iff {ℓu_1}
+  α).0 (¬ᵖ_elim s2 x)), λ x. ¬ᵖ_intro s2 ((not_nonempty_iff {ℓu_1} α).1 (IsEmpty-dec {ℓu_1} α x))))
+
+abbrev pub not_is_empty_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = Nonemptyᵖ {ℓu_1} α in
+    let s2 = El s1 in
+    ◌↔◌ {ℓu_1, 0} (IsEmpty {ℓu_1} α → ⊥) s2
+not_is_empty_iff = λ α.
+  let s1 : Ω = Nonemptyᵖ {ℓu_1} α in
+  let s2 = El s1 in
+  let s3 : Ω = IsEmptyᵖ {ℓu_1} α in
+  let s4 : ◌↔◌ {0, 0} (El s3 → ⊥) s2 = (not_iff_comm s1 s3).0 (λ x. IsEmpty-enc {ℓu_1} α ((not_nonempty_iff {ℓu_1}
+  α).0 x), λ x. (not_nonempty_iff {ℓu_1} α).1 (IsEmpty-dec {ℓu_1} α x)) in
+  (λ x. s4.0 (λ x1. x (IsEmpty-dec {ℓu_1} α x1)), λ x x1. s4.1 x (IsEmpty-enc {ℓu_1} α x1))
+
+abbrev pub not_is_empty_of_nonempty {ℓu_1} : (α : Type ℓu_1) (h : El (Nonemptyᵖ {ℓu_1} α)) → IsEmpty {ℓu_1}
+    α → ⊥
+not_is_empty_of_nonempty α h = (not_is_empty_iff {ℓu_1} α).1 h
+
+abbrev pub not_is_empty_of_nonempty-simp_1 {ℓu_1} : (α : Type ℓu_1) (h : El (Nonemptyᵖ {ℓu_1} α)) →
+    ◌≡◌ {0} {A = Ω} (IsEmptyᵖ {ℓu_1} α) Falseᵖ
+not_is_empty_of_nonempty-simp_1 α h = eq_false {p = IsEmptyᵖ {ℓu_1} α} (λ x. not_is_empty_of_nonempty {ℓu_1}
+  α h (IsEmpty-dec {ℓu_1} α x))
+
+abbrev pub is_empty_prop-simp_1_2 : (p : Ω) → ◌≡◌ {0} {A = Ω} (Nonemptyᵖ {0} (El p)) p
+is_empty_prop-simp_1_2 p = propext {a = Nonemptyᵖ {0} (El p)} {b = p} (nonempty_prop p)
+
+abbrev pub is_empty_prop : (p : Ω) → ◌↔◌ {0, 0} (IsEmpty {0} (El p)) (El p → ⊥)
+is_empty_prop = λ p.
+  let s1 : Ω = IsEmptyᵖ {0} (El p) in
+  let s2 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s1 (Notᵖ (is_empty_prop-simp_1_2 p i1)))
+  (is_empty_prop-simp_1_1 {0} (El p))) i) (Notᵖ p))) (coe 1 0 (i. El (iff_self (Notᵖ p) i)) ⊤ᵖ_intro) in
+  (λ x. ¬ᵖ_elim p (↔ᵖ_mp s1 (Notᵖ p) s2 (IsEmpty-enc {0} (El p) x)), λ x. IsEmpty-dec {0} (El p) (↔ᵖ_mpr
+  s1 (Notᵖ p) s2 (¬ᵖ_intro p x)))
+
+abbrev pub is_empty_prop-simp_1 : (p : Ω) → ◌≡◌ {0} {A = Ω} (IsEmptyᵖ {0} (El p)) (Notᵖ p)
+is_empty_prop-simp_1 = λ p. propext {a = IsEmptyᵖ {0} (El p)} {b = Notᵖ p} (λ x. ¬ᵖ_intro p ((is_empty_prop
+  p).0 (IsEmpty-dec {0} (El p) x)), λ x. IsEmpty-enc {0} (El p) ((is_empty_prop p).1 (¬ᵖ_elim p x)))
+
+abbrev pub is_empty-subtype-simp_1_2 {ℓu_3} : (α : Type ℓu_3) → (p : α → Ω) →
+    let s1 : Ω = Nonemptyᵖ {ℓu_3} (Subtype {ℓu_3} {α = α} p) in
+    ◌≡◌ {0} {A = Ω} s1 (Existsᵖ {ℓu_3} α (λ x. p x))
+is_empty-subtype-simp_1_2 = λ α. λ p.
+  let s1 : Ω = Nonemptyᵖ {ℓu_3} (Subtype {ℓu_3} {α = α} p) in
+  let s2 : ◌↔◌ {0, ℓu_3} (El s1) (∥◌∥₁ {ℓu_3} ((x : α) × El (p x))) = nonempty_subtype {ℓu_3}
+  α p in
+  propext {a = s1} {b = Existsᵖ {ℓu_3} α p} (λ x. ∃ᵖ_intro {ℓu_3, 0} α p (λ x1. El (p x1)) (λ _ x1. x1)
+  (s2.0 x), λ x. s2.1 (∃ᵖ_elim {ℓu_3, 0} α p (λ x1. El (p x1)) (λ _ x1. x1) x))
+
+abbrev pub is_empty-subtype-simp_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = IsEmptyᵖ {ℓu_1} α in
+    let s2 : Ω = Nonemptyᵖ {ℓu_1} α in
+    let s3 : Ω = Notᵖ s2 in
+    ◌≡◌ {0} {A = Ω} s1 s3
+is_empty-subtype-simp_1_1 = λ α.
+  let s1 : Ω = IsEmptyᵖ {ℓu_1} α in
+  let s2 : Ω = Nonemptyᵖ {ℓu_1} α in
+  let s3 : Ω = Notᵖ s2 in
+  Eq-symm {0} {α = Ω} {a = s3} {b = s1} (propext {a = s3} {b = s1} (λ x. IsEmpty-enc {ℓu_1} α ((not_nonempty_iff {ℓu_1}
+  α).0 (¬ᵖ_elim s2 x)), λ x. ¬ᵖ_intro s2 ((not_nonempty_iff {ℓu_1} α).1 (IsEmpty-dec {ℓu_1} α x))))
+
+abbrev pub is_empty-subtype {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 = Subtype {ℓu_1} {α = α} p in
+    ◌↔◌ {ℓu_1, ℓu_1} (IsEmpty {ℓu_1} s1) ((x : α) → El (p x) → ⊥)
+is_empty-subtype = λ α. λ p.
+  let s1 = Subtype {ℓu_1} {α = α} p in
+  let s2 : Ω = IsEmptyᵖ {ℓu_1} s1 in
+  let s3 : Ω = Allᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+  let s4 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (is_empty-subtype-simp_1_1 {ℓu_1} s1 i1)
+  s3) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ (Nonemptyᵖ {ℓu_1} s1)) (is_empty-subtype-simp_1_3 {ℓu_1}
+  α p i1)) (λ i1. Notᵖ (is_empty-subtype-simp_1_2 {ℓu_1} α p i1)))) i) s3)) (coe 1 0 (i. El (iff_self s3
+  i)) ⊤ᵖ_intro) in
+  (λ x x1. ¬ᵖ_elim (p x1) (∀ᵖ_elim {ℓu_1} α (λ x2. Notᵖ (p x2)) (↔ᵖ_mp s2 s3 s4 (IsEmpty-enc {ℓu_1}
+  s1 x)) x1), λ x. IsEmpty-dec {ℓu_1} s1 (↔ᵖ_mpr s2 s3 s4 (∀ᵖ_intro {ℓu_1} α (λ x1. Notᵖ (p x1))
+  (λ x1. ¬ᵖ_intro (p x1) (x x1)))))
+
+abbrev pub not_is_empty_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = IsEmptyᵖ {ℓu_1} α in
+    let s2 : Ω = Notᵖ s1 in
+    let s3 : Ω = Nonemptyᵖ {ℓu_1} α in
+    ◌≡◌ {0} {A = Ω} s2 s3
+not_is_empty_iff-simp_1 = λ α.
+  let s1 : Ω = IsEmptyᵖ {ℓu_1} α in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 : Ω = Nonemptyᵖ {ℓu_1} α in
+  propext {a = s2} {b = s3} (λ x. (not_is_empty_iff {ℓu_1} α).0 (λ x1. ¬ᵖ_elim s1 x (IsEmpty-enc {ℓu_1}
+  α x1)), λ a. ¬ᵖ_intro s1 (λ x. (not_is_empty_iff {ℓu_1} α).1 a (IsEmpty-dec {ℓu_1} α x)))
+
+abbrev pub is_empty_or_nonempty {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = IsEmpty {ℓu_1} α in
+    let s2 : Ω = Nonemptyᵖ {ℓu_1} α in
+    let s3 = El s2 in
+    let s4 = ◌∨₁◌ {ℓu_1, 0} s1 s3 in
+    s4
+is_empty_or_nonempty = λ α.
+  let s1 = IsEmpty {ℓu_1} α in
+  let s2 : Ω = Nonemptyᵖ {ℓu_1} α in
+  let s3 = El s2 in
+  let s4 = ◌∨₁◌ {ℓu_1, 0} s1 s3 in
+  let s5 : Ω = IsEmptyᵖ {ℓu_1} α in
+  let s6 = El s5 in
+  let s7 = IsEmpty-dec {ℓu_1} α in
+  or_rec {0, 0, ℓu_1} s6 (s6 → ⊥) s4 (or-prop {ℓu_1, 0} s1 s3) (em s5) (λ x. ∨ᵖ_elim {ℓu_1, 0} s5
+  s2 s1 s3 s7 (λ x1. x1) (∨ᵖ_intro {0, 0} s5 s2 s6 s3 (λ x1. x1) (λ x1. x1) (Or-inl {a = s5} {b = s2} x)))
+  (λ x. Function-comp {ℓu_1, 0, ℓu_1} {α = s1 → ⊥} {β = s3} {δ = s4} (λ x1. ∨ᵖ_elim {ℓu_1, 0}
+  s5 s2 s1 s3 s7 (λ x2. x2) (∨ᵖ_intro {0, 0} s5 s2 s6 s3 (λ x2. x2) (λ x2. x2) (Or-inr {a = s5} {b = s2}
+  x1))) (not_is_empty_iff {ℓu_1} α).0 (λ x1. x (IsEmpty-enc {ℓu_1} α x1)))

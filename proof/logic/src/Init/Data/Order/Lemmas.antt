@@ -1,0 +1,963 @@
+from ml.Base.Cases use by_cases, or-prop, or_recᵖ, void
+from ml.Base.Data use Bool, Bool-coded, true
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl, eq_false, eq_self, eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, LT, Max, Min, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Classical use Classical-not_not, not_and_iff_not_or_not, prop_decidable
+from ml.Init.Core use Antisymm, Antisymm-mk, LawfulBEq, LawfulBEq-mk, Not-elim, Refl-mk, ReflBEq-mk, Std-Refl, Std-Symm, Symm-mk, Total, Total-mk, Trichotomous, Trichotomous-mk, imp_not_comm, ite-eq_left, ite-eq_right
+from ml.Init.Data.BEq use EquivBEq, EquivBEq-mk, PartialEquivBEq-mk
+from ml.Init.Data.Order.Classes use IsLinearOrder, IsLinearOrder-to_is_linear_preorder, IsLinearPreorder, IsPartialOrder, LawfulOrderBEq, LawfulOrderInf, LawfulOrderInf-mk, LawfulOrderLT, LawfulOrderLeftLeaningMax, LawfulOrderLeftLeaningMax-mk, LawfulOrderLeftLeaningMin, LawfulOrderLeftLeaningMin-mk, LawfulOrderMax, LawfulOrderMax-mk, LawfulOrderMin, LawfulOrderMin-mk, LawfulOrderSup, LawfulOrderSup-mk, MaxEqOr, MaxEqOr-mk, MinEqOr, MinEqOr-mk, Std-IsPreorder
+from ml.Init.Prelude use BEq, Decidable, DecidableRel, Trans-ˢˢ⁰ˢˢˢ, inst_decidable_and, inst_decidable_or, ite, max_of_le, min_of_le
+from ml.Init.PropLemmas use Decidable-not_iff_not, not_or
+from ml.Init.SimpLemmas use and_imp, and_self, false_or, iff_and_self, iff_and_self-simp_1, iff_or_self-simp_1, iff_self, iff_self_and, iff_self_or-simp_1, implies_congr_ctx, implies_true, ite-eq_left_of_eq_true, ite-eq_right_of_eq_false, or_iff_right_iff_imp-simp_1, or_true, true_or
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Std-le-min_iff {ℓu} : (α : Type ℓu) → (i1 : Min {ℓu} α) → (i2 : LE {ℓu} α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+    (i3 : LawfulOrderInf {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) → (c : α) → ◌↔◌ {0, 0}
+    (s1 a (i1.min b c)) ((s1 a b) × s1 a c)
+Std-le-min_iff = λ α. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a. λ b. λ c.
+  let s2 : Ω = i2.le a b in
+  let s3 : Ω = i2.le a c in
+  let s4 : Ω = i2.le a (i1.min b c) in
+  let s5 : Ω = Andᵖ s2 s3 in
+  let s6 : El (Iffᵖ s4 s5) = i3.le_min_iff a b c in
+  (λ x.
+  let s7 = ↔ᵖ_mp s4 s5 s6 x.out in
+  (record { out = ∧ᵖ_left s2 s3 s7 }, record { out = ∧ᵖ_right s2 s3 s7 }), λ x. record { out = ↔ᵖ_mpr
+  s4 s5 s6 (∧ᵖ_intro s2 s3 x.0.out x.1.out) })
+
+abbrev pub inst_refl_le_of_is_preorder {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-IsPreorder {ℓu}
+    α ⦃i1 = i1⦄) → Std-Refl {ℓu} {α = α} i1.le
+inst_refl_le_of_is_preorder α i1 i2 = Refl-mk {ℓu} {α = α} {r = i1.le} (λ a. (i2.le_refl a).out)
+
+abbrev pub lt_iff_le_and_not_ge {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu} α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+    (i3 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) → ◌↔◌ {0, 0} (◌<◌ {ℓu}
+    {α = α} ⦃i = i1⦄ a b) ((s1 a b) × (s1 b a → ⊥))
+lt_iff_le_and_not_ge = λ α. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a. λ b.
+  let s2 : Ω = i2.le a b in
+  let s3 : Ω = i2.le b a in
+  let s4 : Ω = Notᵖ s3 in
+  let s5 : Ω = Andᵖ s2 s4 in
+  (λ x.
+  let s6 = ↔ᵖ_mp (i1.lt a b) s5 (i3.lt_iff a b) x.out in
+  (record { out = ∧ᵖ_left s2 s4 s6 }, λ x1. ¬ᵖ_elim s3 (∧ᵖ_right s2 s4 s6) x1.out), λ x. record { out = ↔ᵖ_mpr
+  (i1.lt a b) s5 (i3.lt_iff a b) (∧ᵖ_intro s2 s4 x.0.out (¬ᵖ_intro s3 (λ x1. x.1 (record { out = x1 })))) })
+
+abbrev pub not_lt_iff_not_le_or_ge-simp_1_1 {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu}
+    α) → (i3 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : Ω = i2.le a b in
+    let s2 : Ω = i2.le b a in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Andᵖ s1 s3 in
+    ◌≡◌ {0} {A = Ω} (i1.lt a b) s4
+not_lt_iff_not_le_or_ge-simp_1_1 = λ α. λ i1. λ i2. λ i3. λ a. λ b.
+  let s1 : Ω = i2.le a b in
+  let s2 : Ω = i2.le b a in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Andᵖ s1 s3 in
+  let s5 : ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b) ((◌≤◌ {ℓu} {α = α} ⦃i = i2⦄
+  a b) × (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ b a → ⊥)) = lt_iff_le_and_not_ge {ℓu} α i1 i2 i3 a b in
+  propext {a = i1.lt a b} {b = s4} (λ x.
+  let s6 = s5.0 (record { out = x }) in
+  ∧ᵖ_intro s1 s3 s6.0.out (¬ᵖ_intro s2 (λ x1. s6.1 (record { out = x1 }))), λ x. (s5.1 (record { out = ∧ᵖ_left
+  s1 s3 x }, λ x1. ¬ᵖ_elim s2 (∧ᵖ_right s1 s3 x) x1.out)).out)
+
+abbrev pub not_lt_iff_not_le_or_ge-simp_1_2 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Andᵖ a b in
+    let s2 : Ω = Orᵖ (Notᵖ a) (Notᵖ b) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) s2
+not_lt_iff_not_le_or_ge-simp_1_2 = λ a. λ b.
+  let s1 : Ω = Andᵖ a b in
+  let s2 : Ω = Orᵖ (Notᵖ a) (Notᵖ b) in
+  propext {a = Notᵖ s1} {b = s2} (λ x. ∨ᵖ_intro {0, 0} (Notᵖ a) (Notᵖ b) (El a → ⊥) (El b → ⊥)
+  (¬ᵖ_intro a) (¬ᵖ_intro b) ((not_and_iff_not_or_not a b).0 (λ x1. ¬ᵖ_elim s1 x (∧ᵖ_intro a b x1.0
+  x1.1))), λ x. ¬ᵖ_intro s1 (λ x1. (not_and_iff_not_or_not a b).1 (∨ᵖ_elim {0, 0} (Notᵖ a) (Notᵖ b)
+  (El a → ⊥) (El b → ⊥) (¬ᵖ_elim a) (¬ᵖ_elim b) x) (∧ᵖ_left a b x1, ∧ᵖ_right a b x1)))
+
+abbrev pub not_lt_iff_not_le_or_ge-simp_1_3 : (a : Ω) → ◌≡◌ {0} {A = Ω} (Notᵖ (Notᵖ a)) a
+not_lt_iff_not_le_or_ge-simp_1_3 = λ a. propext {a = Notᵖ (Notᵖ a)} {b = a} (λ x. (Classical-not_not a).0
+  (λ x1. ¬ᵖ_elim (Notᵖ a) x (¬ᵖ_intro a x1)), λ x. ¬ᵖ_intro (Notᵖ a) (λ x1. (Classical-not_not a).1
+  x (¬ᵖ_elim a x1)))
+
+abbrev pub not_lt_iff_not_le_or_ge {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu} α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+    (i3 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s2 = s1 a b → ⊥ in
+    let s3 = s1 b a in
+    ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b → ⊥) (◌∨₁◌ {0, 0} s2 s3)
+not_lt_iff_not_le_or_ge = λ α. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a. λ b.
+  let s2 = s1 a b → ⊥ in
+  let s3 = s1 b a in
+  let s4 : Ω = i2.le a b in
+  let s5 : Ω = Notᵖ s4 in
+  let s6 : Ω = i2.le b a in
+  let s7 : Ω = i1.lt a b in
+  let s8 : Ω = Notᵖ s7 in
+  let s9 : Ω = Orᵖ s5 s6 in
+  let s10 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s8 (Orᵖ s5 (not_lt_iff_not_le_or_ge-simp_1_3
+  s6 i4))) (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s8 (not_lt_iff_not_le_or_ge-simp_1_2 s4 (Notᵖ s6) i4)) (λ i4. Notᵖ
+  (not_lt_iff_not_le_or_ge-simp_1_1 {ℓu} α i1 i2 i3 a b i4)))) i) s9)) (coe 1 0 (i. El (iff_self s9 i)) ⊤ᵖ_intro) in
+  (λ x. ∨ᵖ_elim {0, 0} s5 s6 s2 s3 (λ x1 x2. ¬ᵖ_elim s4 x1 x2.out) (λ x1. record { out = x1 }) (↔ᵖ_mp
+  s8 s9 s10 (¬ᵖ_intro s7 (λ x1. x (record { out = x1 })))), λ x x1. ¬ᵖ_elim s7 (↔ᵖ_mpr s8 s9 s10 (∨ᵖ_intro {0, 0}
+  s5 s6 s2 s3 (λ x2. ¬ᵖ_intro s4 (λ x3. x2 (record { out = x3 }))) (λ x2. x2.out) x)) x1.out)
+
+abbrev pub Total-rel_of_not_rel-swap {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Total {ℓu_1} {α = α}
+    r) (a b : α) (h : El (r a b) → ⊥) → El (r b a)
+Total-rel_of_not_rel-swap α r i1 a b h = or_recᵖ {0} (r a b) (r b a) (El (r b a)) (λ x _ _. x) (i1.total a b)
+  (λ h'. void {0} (El (r b a)) (h h')) (λ x. x)
+
+abbrev pub Std-instAsymmLtOfLawfulOrderLT-simp_1 {ℓu} : (α : Type ℓu) → (a : LT {ℓu} α) → (a' : LE {ℓu}
+    α) → (self : LawfulOrderLT {ℓu} α ⦃i1 = a⦄ ⦃i2 = a'⦄) → (a'' : α) → (b : α) →
+    let s1 : Ω = a.lt a'' b in
+    let s2 : Ω = Andᵖ (a'.le a'' b) (Notᵖ (a'.le b a'')) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Std-instAsymmLtOfLawfulOrderLT-simp_1 = λ α. λ a. λ a'. λ self. λ a''. λ b.
+  let s1 : Ω = a.lt a'' b in
+  let s2 : Ω = Andᵖ (a'.le a'' b) (Notᵖ (a'.le b a'')) in
+  propext {a = s1} {b = s2} (↔ᵖ_mp s1 s2 (self.lt_iff a'' b), ↔ᵖ_mpr s1 s2 (self.lt_iff a'' b))
+
+abbrev pub Std-le_of_not_ge {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Total {ℓu} {α = α} i1.le) (a b : α)
+    (a' : ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ b a → ⊥) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a b
+Std-le_of_not_ge α i1 i2 a b a' = record { out = Total-rel_of_not_rel-swap {ℓu} α i1.le i2 b a (λ x. a' (record {
+  out = x })) }
+
+abbrev pub beq_iff_le_and_ge-simp_1_1 {ℓu} : (α : Type ℓu) → (a : BEq {ℓu} α) → (a' : LE {ℓu} α) →
+    (self : LawfulOrderBEq {ℓu} α ⦃i1 = a⦄ ⦃i2 = a'⦄) → (a'' : α) → (b : α) →
+    let s1 : Ω = Eqᵖ {0} Bool (a.beq a'' b) true in
+    let s2 : Ω = Andᵖ (a'.le a'' b) (a'.le b a'') in
+    ◌≡◌ {0} {A = Ω} s1 s2
+beq_iff_le_and_ge-simp_1_1 = λ α. λ a. λ a'. λ self. λ a''. λ b.
+  let s1 : Ω = Eqᵖ {0} Bool (a.beq a'' b) true in
+  let s2 : Ω = Andᵖ (a'.le a'' b) (a'.le b a'') in
+  let s3 : El (Iffᵖ s1 s2) = self.beq_iff_le_and_ge a'' b in
+  propext {a = s1} {b = s2} (↔ᵖ_mp s1 s2 s3, ↔ᵖ_mpr s1 s2 s3)
+
+abbrev pub inst_lawful_b_eq_of_lawful_order_b_eq_of_is_partial_order-simp_1 : (a : Ω) → (b : Ω) →
+    let s1 = El (Andᵖ a b) in
+    (c : Ω) →
+    let s2 : Ω = Allᵖ {0} s1 (λ _. c) in
+    let s3 : Ω = Allᵖ {0} (El b) (λ _. c) in
+    let s4 : Ω = Allᵖ {0} (El a) (λ _. s3) in
+    ◌≡◌ {0} {A = Ω} s2 s4
+inst_lawful_b_eq_of_lawful_order_b_eq_of_is_partial_order-simp_1 = λ a. λ b.
+  let s1 = El (Andᵖ a b) in
+  λ c.
+  let s2 : Ω = Allᵖ {0} s1 (λ _. c) in
+  let s3 : Ω = Allᵖ {0} (El b) (λ _. c) in
+  let s4 : Ω = Allᵖ {0} (El a) (λ _. s3) in
+  propext {a = s2} {b = s4} (λ x. ∀ᵖ_intro {0} (El a) (λ _. s3) (λ a1. ∀ᵖ_intro {0} (El b) (λ _. c)
+  ((and_imp a b c).0 (λ a2. ∀ᵖ_elim {0} s1 (λ _. c) x (∧ᵖ_intro a b a2.0 a2.1)) a1)), λ x. ∀ᵖ_intro {0}
+  s1 (λ _. c) (λ a1. (and_imp a b c).1 (λ a2. ∀ᵖ_elim {0} (El b) (λ _. c) (∀ᵖ_elim {0} (El a) (λ _. s3)
+  x a2)) (∧ᵖ_left a b a1, ∧ᵖ_right a b a1)))
+
+abbrev pub Std-le_antisymm {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : LE {ℓu} α) (i2 : Antisymm {ℓu}
+    {α = α} i1.le) (a b : α) (hab : ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a b) (hba : ◌≤◌ {ℓu} {α = α}
+    ⦃i = i1⦄ b a) → ◌≡◌ {ℓu} {A = α} a b
+Std-le_antisymm α cα i1 i2 a b hab hba = ≡ᵖ_elim {ℓu} α cα a b (i2.antisymm a b hab.out hba.out)
+
+abbrev pub inst_antisymm_le_of_is_partial_order {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : IsPartialOrder {ℓu}
+    α ⦃i1 = i1⦄) → Antisymm {ℓu} {α = α} i1.le
+inst_antisymm_le_of_is_partial_order α i1 i2 = Antisymm-mk {ℓu} {α = α} {r = i1.le} (λ a b a1 a2. i2.le_antisymm
+  a b (record { out = a1 }) (record { out = a2 }))
+
+abbrev pub Std-max-le_iff {ℓu} : (α : Type ℓu) → (i1 : Max {ℓu} α) → (i2 : LE {ℓu} α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+    (i3 : LawfulOrderSup {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) → (c : α) → ◌↔◌ {0, 0}
+    (s1 (i1.max a b) c) ((s1 a c) × s1 b c)
+Std-max-le_iff = λ α. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a. λ b. λ c.
+  let s2 : Ω = i2.le a c in
+  let s3 : Ω = i2.le b c in
+  let s4 : Ω = i2.le (i1.max a b) c in
+  let s5 : Ω = Andᵖ s2 s3 in
+  let s6 : El (Iffᵖ s4 s5) = i3.max_le_iff a b c in
+  (λ x.
+  let s7 = ↔ᵖ_mp s4 s5 s6 x.out in
+  (record { out = ∧ᵖ_left s2 s3 s7 }, record { out = ∧ᵖ_right s2 s3 s7 }), λ x. record { out = ↔ᵖ_mpr
+  s4 s5 s6 (∧ᵖ_intro s2 s3 x.0.out x.1.out) })
+
+abbrev pub Std-instAssociativeMaxOfIsLinearOrderOfLawfulOrderMax-simp_1 {ℓu} : (α : Type ℓu) → (i1 : Max {ℓu}
+    α) → (i2 : LE {ℓu} α) → (i3 : LawfulOrderSup {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) →
+    (b : α) → (c : α) →
+    let s1 : Ω = i2.le (i1.max a b) c in
+    let s2 : Ω = i2.le a c in
+    let s3 : Ω = i2.le b c in
+    let s4 : Ω = Andᵖ s2 s3 in
+    ◌≡◌ {0} {A = Ω} s1 s4
+Std-instAssociativeMaxOfIsLinearOrderOfLawfulOrderMax-simp_1 = λ α. λ i1. λ i2. λ i3. λ a. λ b. λ c.
+  let s1 : Ω = i2.le (i1.max a b) c in
+  let s2 : Ω = i2.le a c in
+  let s3 : Ω = i2.le b c in
+  let s4 : Ω = Andᵖ s2 s3 in
+  let s5 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  let s6 : ◌↔◌ {0, 0} (s5 (i1.max a b) c) ((s5 a c) × s5 b c) = Std-max-le_iff {ℓu} α i1 i2 i3 a b c in
+  propext {a = s1} {b = s4} (λ x.
+  let s7 = s6.0 (record { out = x }) in
+  ∧ᵖ_intro s2 s3 s7.0.out s7.1.out, λ x. (s6.1 (record { out = ∧ᵖ_left s2 s3 x }, record { out = ∧ᵖ_right
+  s2 s3 x })).out)
+
+abbrev pub Std-le_refl-simp_1_1 {ℓu} : (α : Type ℓu) (r : α → α → Ω) (self : Std-Refl {ℓu} {α = α}
+    r) (a : α) → ◌≡◌ {0} {A = Ω} (r a a) Trueᵖ
+Std-le_refl-simp_1_1 α r self a = eq_true {p = r a a} (self.refl a)
+
+abbrev pub Std-le_refl {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-Refl {ℓu} {α = α} i1.le) (a : α) →
+    ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a a
+Std-le_refl α i1 i2 a = record { out = coe 1 0 (i. El (Std-le_refl-simp_1_1 {ℓu} α i1.le i2 a i)) ⊤ᵖ_intro }
+
+abbrev pub Std-le_refl-simp_1 {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-Refl {ℓu} {α = α} i1.le)
+    (a : α) → ◌≡◌ {0} {A = Ω} (i1.le a a) Trueᵖ
+Std-le_refl-simp_1 α i1 i2 a = eq_true {p = i1.le a a} (Std-le_refl {ℓu} α i1 i2 a).out
+
+abbrev pub left_le-max {ℓu} : (α : Type ℓu) → (i1 : Max {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : Std-Refl {ℓu}
+    {α = α} i2.le) → (i4 : LawfulOrderSup {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : α = i1.max a b in
+    ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ a s1
+left_le-max = λ α. λ i1. λ i2. λ i3. λ i4. λ a. λ b.
+  let s1 : α = i1.max a b in
+  ((Std-max-le_iff {ℓu} α i1 i2 i4 a b s1).0 (Std-le_refl {ℓu} α i2 i3 s1)).0
+
+abbrev pub inst_total_le_of_is_linear_preorder {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : IsLinearPreorder {ℓu}
+    α ⦃i1 = i1⦄) → Total {ℓu} {α = α} i1.le
+inst_total_le_of_is_linear_preorder α i1 i2 = Total-mk {ℓu} {α = α} {r = i1.le} i2.le_total
+
+abbrev pub right_le-max {ℓu} : (α : Type ℓu) → (i1 : Max {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : Std-Refl {ℓu}
+    {α = α} i2.le) → (i4 : LawfulOrderSup {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : α = i1.max a b in
+    ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ b s1
+right_le-max = λ α. λ i1. λ i2. λ i3. λ i4. λ a. λ b.
+  let s1 : α = i1.max a b in
+  ((Std-max-le_iff {ℓu} α i1 i2 i4 a b s1).0 (Std-le_refl {ℓu} α i2 i3 s1)).1
+
+abbrev pub inst_lawful_order_left_leaning_max_of_is_linear_order_of_lawful_order_sup {ℓu} : (α : Type ℓu) →
+    (cα : Coded {ℓu} α) → (i1 : LE {ℓu} α) → (i2 : Max {ℓu} α) → (i3 : IsLinearOrder {ℓu} α ⦃i1 = i1⦄) →
+    (i4 : LawfulOrderSup {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) → LawfulOrderLeftLeaningMax {ℓu} α ⦃i1 = i2⦄
+    ⦃i2 = i1⦄
+inst_lawful_order_left_leaning_max_of_is_linear_order_of_lawful_order_sup = λ α. λ cα. λ i1. λ i2. λ i3.
+  λ i4.
+  let s1 : Antisymm {ℓu} {α = α} i1.le = inst_antisymm_le_of_is_partial_order {ℓu} α i1 i3.to_is_partial_order in
+  let s2 : IsLinearPreorder {ℓu} α ⦃i1 = i1⦄ = IsLinearOrder-to_is_linear_preorder {ℓu} α i1 i3 in
+  let s3 : Std-Refl {ℓu} {α = α} i1.le = inst_refl_le_of_is_preorder {ℓu} α i1 s2.to_is_preorder in
+  LawfulOrderLeftLeaningMax-mk {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ (λ a b hab. ≡ᵖ_intro {ℓu} α
+  (i2.max a b) a (Std-le_antisymm {ℓu} α cα i1 s1 (i2.max a b) a (record { out = coe 1 0 (i. El (Std-instAssociativeMaxOfIsLinearOrderOfLawfulOrderMax-simp_1 {ℓu}
+  α i2 i1 i4 a b a i)) (∧ᵖ_intro (i1.le a a) (i1.le b a) (coe 1 0 (i. El (Std-le_refl-simp_1 {ℓu} α i1 s3
+  a i)) ⊤ᵖ_intro) hab.out) }) (left_le-max {ℓu} α i2 i1 s3 i4 a b))) (λ a b hab. ≡ᵖ_intro {ℓu} α
+  (i2.max a b) b (Std-le_antisymm {ℓu} α cα i1 s1 (i2.max a b) b (record { out = coe 1 0 (i. El (Std-instAssociativeMaxOfIsLinearOrderOfLawfulOrderMax-simp_1 {ℓu}
+  α i2 i1 i4 a b b i)) (∧ᵖ_intro (i1.le a b) (i1.le b b) (Std-le_of_not_ge {ℓu} α i1 (inst_total_le_of_is_linear_preorder {ℓu}
+  α i1 s2) a b hab).out (coe 1 0 (i. El (Std-le_refl-simp_1 {ℓu} α i1 s3 b i)) ⊤ᵖ_intro)) }) (right_le-max {ℓu}
+  α i2 i1 s3 i4 a b)))
+
+abbrev pub Std-not_lt-simp_1_1 {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : LawfulOrderLT {ℓu}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : Ω = i1.lt a b in
+    let s2 : Ω = i2.le a b in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = i2.le b a in
+    let s5 : Ω = Orᵖ s3 s4 in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) s5
+Std-not_lt-simp_1_1 = λ α. λ i1. λ i2. λ i3. λ a. λ b.
+  let s1 : Ω = i1.lt a b in
+  let s2 : Ω = i2.le a b in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = i2.le b a in
+  let s5 : Ω = Orᵖ s3 s4 in
+  let s6 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  let s7 = s6 a b → ⊥ in
+  let s8 = s6 b a in
+  propext {a = Notᵖ s1} {b = s5} (λ x. ∨ᵖ_intro {0, 0} s3 s4 s7 s8 (λ x1. ¬ᵖ_intro s2 (λ x2. x1 (record {
+  out = x2 }))) (λ x1. x1.out) ((not_lt_iff_not_le_or_ge {ℓu} α i1 i2 i3 a b).0 (λ x1. ¬ᵖ_elim s1 x x1.out)),
+  λ x. ¬ᵖ_intro s1 (λ x1. (not_lt_iff_not_le_or_ge {ℓu} α i1 i2 i3 a b).1 (∨ᵖ_elim {0, 0} s3 s4 s7 s8
+  (λ x2 x3. ¬ᵖ_elim s2 x2 x3.out) (λ x2. record { out = x2 }) x) (record { out = x1 })))
+
+abbrev pub Std-not_lt {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : Total {ℓu}
+    {α = α} i2.le) → (i4 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b → ⊥) (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄
+    b a)
+Std-not_lt = λ α. λ i1. λ i2. λ i3. λ i4. λ a. λ b.
+  let s1 : Ω = i1.lt a b in
+  let s2 : Ω = i2.le b a in
+  let s3 : Ω = i2.le a b in
+  let s4 = coe 1 0 (i. El (Iffᵖ (Std-not_lt-simp_1_1 {ℓu} α i1 i2 i4 a b i) s2)) (coe 1 0 (i. El (or_iff_right_iff_imp-simp_1
+  (Notᵖ s3) s2 i)) (∀ᵖ_intro {0} (El (Notᵖ s3)) (λ _. s2) (λ a1. (Std-le_of_not_ge {ℓu} α i2 i3 b a
+  (λ x. ¬ᵖ_elim s3 a1 x.out)).out))) in
+  (λ x. record { out = ↔ᵖ_mp (Notᵖ s1) s2 s4 (¬ᵖ_intro s1 (λ x1. x (record { out = x1 }))) }, λ x x1. ¬ᵖ_elim
+  s1 (↔ᵖ_mpr (Notᵖ s1) s2 s4 x.out) x1.out)
+
+abbrev pub inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le-simp_1 {ℓu} : (α : Type ℓu) →
+    (i1 : LT {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : Total {ℓu} {α = α} i2.le) → (i4 : LawfulOrderLT {ℓu}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : Ω = i1.lt a b in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) (i2.le b a)
+inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le-simp_1 = λ α. λ i1. λ i2. λ i3. λ i4. λ a.
+  λ b.
+  let s1 : Ω = i1.lt a b in
+  let s2 : ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b → ⊥) (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄
+  b a) = Std-not_lt {ℓu} α i1 i2 i3 i4 a b in
+  propext {a = Notᵖ s1} {b = i2.le b a} (λ x. (s2.0 (λ x1. ¬ᵖ_elim s1 x x1.out)).out, λ x. ¬ᵖ_intro s1
+  (λ x1. s2.1 (record { out = x }) (record { out = x1 })))
+
+abbrev pub inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_2 : (p : Ω) → (q : Ω) →
+    let s1 : Ω = Andᵖ q p in
+    let s2 : Ω = Iffᵖ p s1 in
+    let s3 : Ω = Allᵖ {0} (El p) (λ _. q) in
+    ◌≡◌ {0} {A = Ω} s2 s3
+inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_2 = λ p. λ q.
+  let s1 : Ω = Andᵖ q p in
+  let s2 : Ω = Iffᵖ p s1 in
+  let s3 : Ω = Allᵖ {0} (El p) (λ _. q) in
+  let s4 : ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El p) ((El q) × El p)) (El p → El q) = iff_and_self p q in
+  propext {a = s2} {b = s3} (λ x. ∀ᵖ_intro {0} (El p) (λ _. q) (s4.0 (λ x1.
+  let s5 = ↔ᵖ_mp p s1 x x1 in
+  (∧ᵖ_left q p s5, ∧ᵖ_right q p s5), λ x1. ↔ᵖ_mpr p s1 x (∧ᵖ_intro q p x1.0 x1.1))), λ x.
+  let s5 = s4.1 (∀ᵖ_elim {0} (El p) (λ _. q) x) in
+  ↔ᵖ_intro p s1 (λ x1.
+  let s6 = s5.0 x1 in
+  ∧ᵖ_intro q p s6.0 s6.1) (λ x1. s5.1 (∧ᵖ_left q p x1, ∧ᵖ_right q p x1)))
+
+abbrev pub min-lt_iff {ℓu} : (α : Type ℓu) → (i1 : Min {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : LT {ℓu}
+    α) →
+    let s1 = ◌<◌ {ℓu} {α = α} ⦃i = i3⦄ in
+    (i4 : Total {ℓu} {α = α} i2.le) → (i5 : LawfulOrderInf {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i6 : LawfulOrderLT {ℓu}
+    α ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s2 : α = i1.min a b in
+    (c : α) →
+    let s3 = s1 s2 c in
+    let s4 = s1 a c in
+    let s5 = s1 b c in
+    ◌↔◌ {0, 0} s3 (◌∨₁◌ {0, 0} s4 s5)
+min-lt_iff = λ α. λ i1. λ i2. λ i3.
+  let s1 = ◌<◌ {ℓu} {α = α} ⦃i = i3⦄ in
+  λ i4. λ i5. λ i6. λ a. λ b.
+  let s2 : α = i1.min a b in
+  λ c.
+  let s3 = s1 s2 c in
+  let s4 = s1 a c in
+  let s5 = s1 b c in
+  let s6 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s7 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  let s8 = λ (a1 : α) (b1 : α). Std-not_lt {ℓu} α i3 i2 i4 i6 a1 b1 in
+  let s9 : Ω = i3.lt a c in
+  let s10 : Ω = i3.lt b c in
+  let s11 : Ω = i3.lt s2 c in
+  let s12 : Ω = Orᵖ s9 s10 in
+  let s13 : Ω = Notᵖ s11 in
+  let s14 : Ω = Notᵖ s12 in
+  let s15 = El s11 in
+  let s16 = El s12 in
+  let s17 : ◌↔◌ {0, 0} (◌↔◌ {0, 0} (s15 → ⊥) (s16 → ⊥)) (◌↔◌ {0, 0} s15 s16) = Decidable-not_iff_not
+  s11 s12 (prop_decidable s11) (inst_decidable_or {p = s9} {q = s10} ⦃dp = prop_decidable s9⦄ ⦃dq = prop_decidable
+  s10⦄) in
+  let s18 : Ω = i2.le c s2 in
+  let s19 = s7 c s2 in
+  let s20 : ◌↔◌ {0, 0} (s3 → ⊥) s19 = s8 s2 c in
+  let s21 : Ω = Notᵖ s9 in
+  let s22 : Ω = Notᵖ s10 in
+  let s23 : Ω = Andᵖ s21 s22 in
+  let s24 : Ω = i2.le c a in
+  let s25 : Ω = i2.le c b in
+  let s26 : Ω = Andᵖ s24 s25 in
+  let s27 = s7 c a in
+  let s28 = s7 c b in
+  let s29 : ◌↔◌ {0, 0} s19 (s27 × s28) = Std-le-min_iff {ℓu} α i1 i2 i5 c a b in
+  let s30 : ◌↔◌ {0, 0} (s4 → ⊥) s27 = s8 a c in
+  let s31 : ◌↔◌ {0, 0} (s5 → ⊥) s28 = s8 b c in
+  let s32 = coe 0 1 (i. El (s6 (Iffᵖ s13 s14) (Iffᵖ s11 s12) (λ x.
+  let s33 = s17.0 (λ x1. ¬ᵖ_elim s12 (↔ᵖ_mp s13 s14 x (¬ᵖ_intro s11 x1)), λ x1. ¬ᵖ_elim s11 (↔ᵖ_mpr
+  s13 s14 x (¬ᵖ_intro s12 x1))) in
+  ↔ᵖ_intro s11 s12 s33.0 s33.1, λ x.
+  let s33 = s17.1 (↔ᵖ_mp s11 s12 x, ↔ᵖ_mpr s11 s12 x) in
+  ↔ᵖ_intro s13 s14 (λ x1. ¬ᵖ_intro s12 (s33.0 (¬ᵖ_elim s11 x1))) (λ x1. ¬ᵖ_intro s11 (s33.1 (¬ᵖ_elim
+  s12 x1)))) i)) (coe 1 0 (i. El (Iffᵖ (s6 s13 s18 (λ x. (s20.0 (λ x1. ¬ᵖ_elim s11 x x1.out)).out, λ x. ¬ᵖ_intro
+  s11 (λ x1. s20.1 (record { out = x }) (record { out = x1 }))) i) s14)) (coe 1 0 (i. El (Iffᵖ s18 (s6 s14 s23
+  (λ x.
+  let s33 = (not_or s9 s10).0 (λ x1. ¬ᵖ_elim s12 x (∨ᵖ_intro {0, 0} s9 s10 (El s9) (El s10) (λ x2. x2)
+  (λ x2. x2) x1)) in
+  ∧ᵖ_intro s21 s22 (¬ᵖ_intro s9 s33.0) (¬ᵖ_intro s10 s33.1), λ x. ¬ᵖ_intro s12 (λ x1. (not_or s9
+  s10).1 (¬ᵖ_elim s9 (∧ᵖ_left s21 s22 x), ¬ᵖ_elim s10 (∧ᵖ_right s21 s22 x)) (∨ᵖ_elim {0, 0} s9
+  s10 (El s9) (El s10) (λ x2. x2) (λ x2. x2) x1))) i))) (coe 1 0 (i. El (Iffᵖ (s6 s18 s26 (λ x.
+  let s33 = s29.0 (record { out = x }) in
+  ∧ᵖ_intro s24 s25 s33.0.out s33.1.out, λ x. (s29.1 (record { out = ∧ᵖ_left s24 s25 x }, record { out = ∧ᵖ_right
+  s24 s25 x })).out) i) s23)) (coe 1 0 (i. El (Iffᵖ s26 (Andᵖ (s6 s21 s24 (λ x. (s30.0 (λ x1. ¬ᵖ_elim s9
+  x x1.out)).out, λ x. ¬ᵖ_intro s9 (λ x1. s30.1 (record { out = x }) (record { out = x1 }))) i) s22))) (coe 1 0 (i. El
+  (Iffᵖ s26 (Andᵖ s24 (s6 s22 s25 (λ x. (s31.0 (λ x1. ¬ᵖ_elim s10 x x1.out)).out, λ x. ¬ᵖ_intro s10
+  (λ x1. s31.1 (record { out = x }) (record { out = x1 }))) i)))) (↔ᵖ_intro s26 s26 (Iff-rfl {a = s26}).0 (Iff-rfl
+  {a = s26}).1)))))) in
+  (λ x. ∨ᵖ_elim {0, 0} s9 s10 s4 s5 (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) (↔ᵖ_mp s11
+  s12 s32 x.out), λ x. record { out = ↔ᵖ_mpr s11 s12 s32 (∨ᵖ_intro {0, 0} s9 s10 s4 s5 (λ x1. x1.out)
+  (λ x1. x1.out) x) })
+
+abbrev pub Std-le_trans {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu, ℓu, ℓu}
+    {α = α} {β = α} {γ = α} (λ a a1. El (i1.le a a1)) (λ a a1. El (i1.le a a1)) i1.le) (a b c : α) (hab : ◌≤◌ {ℓu}
+    {α = α} ⦃i = i1⦄ a b) (hbc : ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ b c) → ◌≤◌ {ℓu} {α = α}
+    ⦃i = i1⦄ a c
+Std-le_trans α i1 i2 a b c hab hbc = record { out = i2.trans a b c hab.out hbc.out }
+
+abbrev pub Std-lt_of_lt_of_le {ℓu} : (α : Type ℓu) → (i1 : LE {ℓu} α) → (i2 : LT {ℓu} α) →
+    let s1 = ◌<◌ {ℓu} {α = α} ⦃i = i2⦄ in
+    (i3 : Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} (λ a1 a2. El (i1.le a1 a2))
+    (λ a1 a2. El (i1.le a1 a2)) i1.le) → (i4 : LawfulOrderLT {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) → (a : α) →
+    (b : α) → (c : α) → (hab : s1 a b) → (hbc : ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ b c) → s1 a c
+Std-lt_of_lt_of_le = λ α. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  λ i3. λ i4. λ a. λ b. λ c. λ hab. λ hbc.
+  let s2 : Ω = i1.le a b in
+  let s3 : Ω = i1.le b a in
+  let s4 : Ω = Notᵖ s3 in
+  let s5 : El (Andᵖ s2 s4) = coe 0 1 (i. El (Std-instAsymmLtOfLawfulOrderLT-simp_1 {ℓu} α i2 i1 i4 a b i))
+  hab.out in
+  record { out = coe 1 0 (i. El (Std-instAsymmLtOfLawfulOrderLT-simp_1 {ℓu} α i2 i1 i4 a c i)) (∧ᵖ_intro
+  (i1.le a c) (Notᵖ (i1.le c a)) (Std-le_trans {ℓu} α i1 i3 a b c (record { out = ∧ᵖ_left s2 s4 s5 }) hbc).out
+  (∀ᵖ_intro {0} (El (i1.le c a)) (λ _. Falseᵖ) (λ hca. ⊥ᵖ_intro (Not-elim {0} {a = s3} {α = ⊥} (¬ᵖ_elim
+  s3 (∧ᵖ_right s2 s4 s5)) (Std-le_trans {ℓu} α i1 i3 b c a hbc (record { out = hca })).out)))) }
+
+abbrev pub inst_min_eq_or_of_lawful_order_left_leaning_min {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    (i1 : LE {ℓu} α) → (i2 : Min {ℓu} α) → (i3 : LawfulOrderLeftLeaningMin {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) →
+    MinEqOr {ℓu} α ⦃i1 = i2⦄
+inst_min_eq_or_of_lawful_order_left_leaning_min = λ α. λ cα. λ i1. λ i2. λ i3. MinEqOr-mk {ℓu} {α = α}
+  ⦃i1 = i2⦄ (λ a b.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a b in
+  let s2 : α = i2.min a b in
+  let s3 : Ω = i1.le a b in
+  let s4 : Decidable s3 = prop_decidable s3 in
+  let s5 : α = ite {ℓu} {α = α} s3 ⦃h = s4⦄ a b in
+  let s6 : Ω = Eqᵖ {ℓu} α a b in
+  let s7 : Ω = Eqᵖ {ℓu} α b a in
+  coe 1 0 (i.
+  let s8 = by_cases {0, ℓu} s1 (λ x _ _. x) (◌≡◌ {ℓu} {A = α} s2 s5) (λ h. coe 1 0 (i4. ◌≡◌ {ℓu}
+  {A = α} s2 (ite-eq_left {ℓu} s3 s4 h.out α cα a b i4)) (coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s2 a (i3.min_eq_left a b h) i4) a) (λ _. a))) (λ h. coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} s2 (ite-eq_right {ℓu}
+  s3 s4 (λ x. h (record { out = x })) α cα a b i4)) (coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s2 b (i3.min_eq_right a b h) i4) b) (λ _. b))) i in
+  El (Orᵖ (Eqᵖ {ℓu} α s8 a) (Eqᵖ {ℓu} α s8 b))) (by_cases {0, 0} s1 (λ x _ _. x) (El (Orᵖ (Eqᵖ {ℓu}
+  α s5 a) (Eqᵖ {ℓu} α s5 b))) (λ h. coe 1 0 (i.
+  let s8 = ite-eq_left {ℓu} s3 s4 h.out α cα a b i in
+  El (Orᵖ (Eqᵖ {ℓu} α s8 a) (Eqᵖ {ℓu} α s8 b))) (coe 1 0 (i. El (Orᵖ (eq_self {ℓu} {α = α} a i)
+  s6)) (coe 1 0 (i. El (true_or s6 i)) ⊤ᵖ_intro))) (λ h. coe 1 0 (i.
+  let s8 = ite-eq_right {ℓu} s3 s4 (λ x. h (record { out = x })) α cα a b i in
+  El (Orᵖ (Eqᵖ {ℓu} α s8 a) (Eqᵖ {ℓu} α s8 b))) (coe 1 0 (i. El (Orᵖ s7 (eq_self {ℓu} {α = α}
+  b i))) (coe 1 0 (i. El (or_true s7 i)) ⊤ᵖ_intro)))))
+
+abbrev pub beq_iff_le_and_ge {ℓu} : (α : Type ℓu) → (i1 : BEq {ℓu} α) → (i2 : LE {ℓu} α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+    (i3 : LawfulOrderBEq {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s2 : Bool = i1.beq a b in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = Bool} s2 true) ((s1 a b) × s1 b a)
+beq_iff_le_and_ge = λ α. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a. λ b.
+  let s2 : Bool = i1.beq a b in
+  let s3 : Ω = i2.le a b in
+  let s4 : Ω = i2.le b a in
+  let s5 : Ω = Eqᵖ {0} Bool s2 true in
+  let s6 : Ω = Andᵖ s3 s4 in
+  let s7 = coe 1 0 (i. El (Iffᵖ (beq_iff_le_and_ge-simp_1_1 {ℓu} α i1 i2 i3 a b i) s6)) (coe 1 0 (i. El (iff_self
+  s6 i)) ⊤ᵖ_intro) in
+  (λ x.
+  let s8 = ↔ᵖ_mp s5 s6 s7 (≡ᵖ_intro {0} Bool s2 true x) in
+  (record { out = ∧ᵖ_left s3 s4 s8 }, record { out = ∧ᵖ_right s3 s4 s8 }), λ x. ≡ᵖ_elim {0} Bool Bool-coded
+  s2 true (↔ᵖ_mpr s5 s6 s7 (∧ᵖ_intro s3 s4 x.0.out x.1.out)))
+
+abbrev pub inst_symm_eq_bool_beq_true_of_lawful_order_b_eq-simp_1 {ℓu} : (α : Type ℓu) → (i1 : BEq {ℓu}
+    α) → (i2 : LE {ℓu} α) → (i3 : LawfulOrderBEq {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) →
+    (b : α) →
+    let s1 : Bool = i1.beq a b in
+    let s2 : Ω = Eqᵖ {0} Bool s1 true in
+    let s3 : Ω = i2.le a b in
+    let s4 : Ω = i2.le b a in
+    let s5 : Ω = Andᵖ s3 s4 in
+    ◌≡◌ {0} {A = Ω} s2 s5
+inst_symm_eq_bool_beq_true_of_lawful_order_b_eq-simp_1 = λ α. λ i1. λ i2. λ i3. λ a. λ b.
+  let s1 : Bool = i1.beq a b in
+  let s2 : Ω = Eqᵖ {0} Bool s1 true in
+  let s3 : Ω = i2.le a b in
+  let s4 : Ω = i2.le b a in
+  let s5 : Ω = Andᵖ s3 s4 in
+  let s6 : ◌↔◌ {0, 0} (◌≡◌ {0} {A = Bool} s1 true) ((◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ a b) ×
+  ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ b a) = beq_iff_le_and_ge {ℓu} α i1 i2 i3 a b in
+  propext {a = s2} {b = s5} (λ x.
+  let s7 = s6.0 (≡ᵖ_elim {0} Bool Bool-coded s1 true x) in
+  ∧ᵖ_intro s3 s4 s7.0.out s7.1.out, λ x. ≡ᵖ_intro {0} Bool s1 true (s6.1 (record { out = ∧ᵖ_left s3
+  s4 x }, record { out = ∧ᵖ_right s3 s4 x })))
+
+abbrev pub inst_symm_eq_bool_beq_true_of_lawful_order_b_eq {ℓu} : (α : Type ℓu) → (i1 : BEq {ℓu} α) →
+    (i2 : LE {ℓu} α) → (i3 : LawfulOrderBEq {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → Std-Symm {ℓu} {α = α}
+    (λ x1 x2. Eqᵖ {0} Bool (i1.beq x1 x2) true)
+inst_symm_eq_bool_beq_true_of_lawful_order_b_eq = λ α. λ i1. λ i2. λ i3. Symm-mk {ℓu} {α = α} {r = λ x1 x2. Eqᵖ {0}
+  Bool (i1.beq x1 x2) true} (λ a b.
+  let s1 : Ω = Eqᵖ {0} Bool (i1.beq a b) true in
+  let s2 : Ω = Eqᵖ {0} Bool (i1.beq b a) true in
+  let s3 : Ω = i2.le a b in
+  let s4 : Ω = i2.le b a in
+  let s5 : Ω = Andᵖ s3 s4 in
+  ∀ᵖ_elim {0} (El s1) (λ _. s2) (coe 1 0 (i. El (implies_congr_ctx s1 s5 s2 Trueᵖ (inst_symm_eq_bool_beq_true_of_lawful_order_b_eq-simp_1 {ℓu}
+  α i1 i2 i3 a b) (λ a1. coe 1 0 (i4. ◌≡◌ {0} {A = Ω} (inst_symm_eq_bool_beq_true_of_lawful_order_b_eq-simp_1 {ℓu}
+  α i1 i2 i3 b a i4) Trueᵖ) (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Andᵖ s4 s3) (and_self Trueᵖ i4)) (λ i4. Andᵖ
+  (eq_true {p = s4} (∧ᵖ_right s3 s4 a1) i4) (eq_true {p = s3} (∧ᵖ_left s3 s4 a1) i4)))) i)) (coe 1 0 (i. El
+  (implies_true {0} (El s5) i)) (∀ᵖ_elim {ℓu} α (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu} α i))
+  ⊤ᵖ_intro) b))))
+
+abbrev pub inst_trans_le_of_is_preorder {ℓu} : {α : Type ℓu} ⦃i1 : LE {ℓu} α⦄ ⦃i2 : Std-IsPreorder {ℓu}
+    α ⦃i1 = i1⦄⦄ → Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} (λ a a1. El
+    (i1.le a a1)) (λ a a1. El (i1.le a a1)) i1.le
+inst_trans_le_of_is_preorder {α} ⦃i1⦄ ⦃i2⦄ = record { trans = λ a b c a1 a2. (i2.le_trans a b c (record {
+  out = a1 }) (record { out = a2 })).out }
+
+abbrev pub inst_equiv_b_eq_of_lawful_order_b_eq_of_is_preorder {ℓu} : (α : Type ℓu) → (i1 : BEq {ℓu} α) →
+    (i2 : LE {ℓu} α) → (i3 : LawfulOrderBEq {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : Std-IsPreorder {ℓu}
+    α ⦃i1 = i2⦄) → EquivBEq {ℓu} α ⦃i1 = i1⦄
+inst_equiv_b_eq_of_lawful_order_b_eq_of_is_preorder = λ α. λ i1. λ i2. λ i3. λ i4.
+  let s1 = λ (a : α) (a1 : α). inst_symm_eq_bool_beq_true_of_lawful_order_b_eq-simp_1 {ℓu} α i1 i2 i3 a a1 in
+  EquivBEq-mk {ℓu} {α = α} ⦃i1 = i1⦄ ⦃toPartialEquivBEq = PartialEquivBEq-mk {ℓu} {α = α} ⦃i1 = i1⦄
+  (λ a a1 a2. (inst_symm_eq_bool_beq_true_of_lawful_order_b_eq {ℓu} α i1 i2 i3).symm a a1 (≡ᵖ_intro {0}
+  Bool (i1.beq a a1) true a2)) (λ a b c hab hbc.
+  let s2 : Ω = i2.le a b in
+  let s3 : Ω = i2.le b a in
+  let s4 : Ω = i2.le b c in
+  let s5 : Ω = i2.le c b in
+  let s6 : El (Andᵖ s2 s3) = coe 0 1 (i. El (s1 a b i)) (≡ᵖ_intro {0} Bool (i1.beq a b) true hab) in
+  let s7 : El (Andᵖ s4 s5) = coe 0 1 (i. El (s1 b c i)) (≡ᵖ_intro {0} Bool (i1.beq b c) true hbc) in
+  coe 1 0 (i. El (s1 a c i)) (∧ᵖ_intro (i2.le a c) (i2.le c a) (Std-le_trans {ℓu} α i2 (inst_trans_le_of_is_preorder {ℓu}
+  {α = α} ⦃i1 = i2⦄ ⦃i2 = i4⦄) a b c (record { out = ∧ᵖ_left s2 s3 s6 }) (record { out = ∧ᵖ_left
+  s4 s5 s7 })).out (Std-le_trans {ℓu} α i2 (inst_trans_le_of_is_preorder {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i4⦄)
+  c b a (record { out = ∧ᵖ_right s4 s5 s7 }) (record { out = ∧ᵖ_right s2 s3 s6 })).out))⦄ ⦃toReflBEq = ReflBEq-mk {ℓu}
+  {α = α} ⦃i1 = i1⦄ (λ a.
+  let s2 : Ω = i2.le a a in
+  let s3 : El s2 = coe 1 0 (i. El (Std-le_refl-simp_1 {ℓu} α i2 (inst_refl_le_of_is_preorder {ℓu} α i2 i4)
+  a i)) ⊤ᵖ_intro in
+  coe 1 0 (i. El (s1 a a i)) (∧ᵖ_intro s2 s2 s3 s3))⦄
+
+abbrev pub inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_1 : (p : Ω) → (q : Ω) →
+    let s1 : Ω = Andᵖ p q in
+    let s2 : Ω = Iffᵖ p s1 in
+    let s3 : Ω = Allᵖ {0} (El p) (λ _. q) in
+    ◌≡◌ {0} {A = Ω} s2 s3
+inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_1 = λ p. λ q.
+  let s1 : Ω = Andᵖ p q in
+  let s2 : Ω = Iffᵖ p s1 in
+  let s3 : Ω = Allᵖ {0} (El p) (λ _. q) in
+  let s4 : ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El p) ((El p) × El q)) (El p → El q) = iff_self_and p q in
+  propext {a = s2} {b = s3} (λ x. ∀ᵖ_intro {0} (El p) (λ _. q) (s4.0 (λ x1.
+  let s5 = ↔ᵖ_mp p s1 x x1 in
+  (∧ᵖ_left p q s5, ∧ᵖ_right p q s5), λ x1. ↔ᵖ_mpr p s1 x (∧ᵖ_intro p q x1.0 x1.1))), λ x.
+  let s5 = s4.1 (∀ᵖ_elim {0} (El p) (λ _. q) x) in
+  ↔ᵖ_intro p s1 (λ x1.
+  let s6 = s5.0 x1 in
+  ∧ᵖ_intro p q s6.0 s6.1) (λ x1. s5.1 (∧ᵖ_left p q x1, ∧ᵖ_right p q x1)))
+
+abbrev pub max-eq_of_max_of_le {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : DecidableRel {ℓu, ℓu} {α = α}
+    {β = α} i1.le) (a b : α) → ◌≡◌ {ℓu} {A = α} ((max_of_le {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄).max
+    a b) (ite {ℓu} {α = α} (i1.le a b) ⦃h = i2 a b⦄ b a)
+max-eq_of_max_of_le α i1 i2 a b = λ _. (max_of_le {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄).max a b
+
+abbrev pub LawfulOrderSup-max_of_le {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LE {ℓu} α) →
+    (i2 : DecidableRel {ℓu, ℓu} {α = α} {β = α} i1.le) →
+    let s1 : Max {ℓu} α = max_of_le {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} (λ a a1. El (i1.le a a1))
+    (λ a a1. El (i1.le a a1)) i1.le) → (i4 : Total {ℓu} {α = α} i1.le) → LawfulOrderSup {ℓu} α ⦃i1 = s1⦄
+    ⦃i2 = i1⦄
+LawfulOrderSup-max_of_le = λ α. λ cα. λ i1. λ i2.
+  let s1 : Max {ℓu} α = max_of_le {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3. λ i4.
+  let s2 = ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ in
+  LawfulOrderSup-mk {ℓu} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1⦄ (λ a b c.
+  let s3 : Ω = i1.le a b in
+  let s4 : Ω = i1.le a c in
+  let s5 : Ω = i1.le b c in
+  let s6 : Ω = Andᵖ s4 s5 in
+  let s7 = s2 b c in
+  let s8 = s2 a c in
+  let s9 = s8 × s7 in
+  coe 1 0 (i. El (Iffᵖ (i1.le (max-eq_of_max_of_le {ℓu} α i1 i2 a b i) c) s6)) (by_cases {0, 0} (s2 a b) (λ x _ _. x)
+  (El (Iffᵖ (i1.le (ite {ℓu} {α = α} s3 ⦃h = i2 a b⦄ b a) c) s6)) (λ h. coe 1 0 (i. El (Iffᵖ (i1.le
+  (ite-eq_left {ℓu} s3 (i2 a b) h.out α cα b a i) c) s6)) (↔ᵖ_intro s5 s6 (λ h'. ∧ᵖ_intro s4 s5 (Std-le_trans {ℓu}
+  α i1 i3 a b c h (record { out = h' })).out h') (λ self. ((let a1 : s9 → s7 = λ self1. self1.1 in a1) (record {
+  out = ∧ᵖ_left s4 s5 self }, record { out = ∧ᵖ_right s4 s5 self })).out))) (λ h. coe 1 0 (i. El (Iffᵖ
+  (i1.le (ite-eq_right {ℓu} s3 (i2 a b) (λ x. h (record { out = x })) α cα b a i) c) s6)) (↔ᵖ_intro s4
+  s6 (λ h'. ∧ᵖ_intro s4 s5 h' (Std-le_trans {ℓu} α i1 i3 b a c (Std-le_of_not_ge {ℓu} α i1 i4 b a h)
+  (record { out = h' })).out) (λ self. ((let a1 : s9 → s8 = λ self1. self1.0 in a1) (record { out = ∧ᵖ_left
+  s4 s5 self }, record { out = ∧ᵖ_right s4 s5 self })).out)))))
+
+abbrev pub inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le {ℓu} : (α : Type ℓu) → (x : LT {ℓu}
+    α) → (i1 : LE {ℓu} α) → (i2 : LawfulOrderLT {ℓu} α ⦃i1 = x⦄ ⦃i2 = i1⦄) → (i3 : Total {ℓu}
+    {α = α} i1.le) → (i4 : Antisymm {ℓu} {α = α} i1.le) → Trichotomous {ℓu} {α = α} x.lt
+inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le = λ α. λ x. λ i1. λ i2. λ i3. λ i4. Trichotomous-mk {ℓu}
+  {α = α} {r = x.lt} (λ a b hab hba. i4.antisymm a b (coe 0 1 (i. El (inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le-simp_1 {ℓu}
+  α x i1 i3 i2 b a i)) (¬ᵖ_intro (x.lt b a) hba)) (coe 0 1 (i. El (inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le-simp_1 {ℓu}
+  α x i1 i3 i2 a b i)) (¬ᵖ_intro (x.lt a b) hab)))
+
+abbrev pub Std-not_le_of_gt {ℓu} : (α : Type ℓu) (i1 : LT {ℓu} α) (i2 : LE {ℓu} α) (i3 : LawfulOrderLT {ℓu}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) (a b : α) (h : ◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b) → ◌≤◌ {ℓu}
+    {α = α} ⦃i = i2⦄ b a → ⊥
+Std-not_le_of_gt α i1 i2 i3 a b h = ((lt_iff_le_and_not_ge {ℓu} α i1 i2 i3 a b).0 h).1
+
+abbrev pub Std-not_lt_of_ge {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : LawfulOrderLT {ℓu}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) → (h : ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ a
+    b) → ◌<◌ {ℓu} {α = α} ⦃i = i1⦄ b a → ⊥
+Std-not_lt_of_ge = λ α. λ i1. λ i2. λ i3. λ a. λ b. λ h. λ x. (imp_not_comm (i1.lt b a) (i2.le a b)).0
+  (λ a1 x1. Std-not_le_of_gt {ℓu} α i1 i2 i3 b a (record { out = a1 }) (record { out = x1 })) h.out x.out
+
+abbrev pub inst_max_eq_or_of_lawful_order_left_leaning_max {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    (i1 : LE {ℓu} α) → (i2 : Max {ℓu} α) → (i3 : LawfulOrderLeftLeaningMax {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) →
+    MaxEqOr {ℓu} α ⦃i1 = i2⦄
+inst_max_eq_or_of_lawful_order_left_leaning_max = λ α. λ cα. λ i1. λ i2. λ i3. MaxEqOr-mk {ℓu} {α = α}
+  ⦃i1 = i2⦄ (λ a b.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ b a in
+  let s2 : α = i2.max a b in
+  let s3 : Ω = i1.le b a in
+  let s4 : Decidable s3 = prop_decidable s3 in
+  let s5 : α = ite {ℓu} {α = α} s3 ⦃h = s4⦄ a b in
+  let s6 : Ω = Eqᵖ {ℓu} α a b in
+  let s7 : Ω = Eqᵖ {ℓu} α b a in
+  coe 1 0 (i.
+  let s8 = by_cases {0, ℓu} s1 (λ x _ _. x) (◌≡◌ {ℓu} {A = α} s2 s5) (λ h. coe 1 0 (i4. ◌≡◌ {ℓu}
+  {A = α} s2 (ite-eq_left {ℓu} s3 s4 h.out α cα a b i4)) (coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s2 a (i3.max_eq_left a b h) i4) a) (λ _. a))) (λ h. coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} s2 (ite-eq_right {ℓu}
+  s3 s4 (λ x. h (record { out = x })) α cα a b i4)) (coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s2 b (i3.max_eq_right a b h) i4) b) (λ _. b))) i in
+  El (Orᵖ (Eqᵖ {ℓu} α s8 a) (Eqᵖ {ℓu} α s8 b))) (by_cases {0, 0} s1 (λ x _ _. x) (El (Orᵖ (Eqᵖ {ℓu}
+  α s5 a) (Eqᵖ {ℓu} α s5 b))) (λ h. coe 1 0 (i.
+  let s8 = ite-eq_left {ℓu} s3 s4 h.out α cα a b i in
+  El (Orᵖ (Eqᵖ {ℓu} α s8 a) (Eqᵖ {ℓu} α s8 b))) (coe 1 0 (i. El (Orᵖ (eq_self {ℓu} {α = α} a i)
+  s6)) (coe 1 0 (i. El (true_or s6 i)) ⊤ᵖ_intro))) (λ h. coe 1 0 (i.
+  let s8 = ite-eq_right {ℓu} s3 s4 (λ x. h (record { out = x })) α cα a b i in
+  El (Orᵖ (Eqᵖ {ℓu} α s8 a) (Eqᵖ {ℓu} α s8 b))) (coe 1 0 (i. El (Orᵖ s7 (eq_self {ℓu} {α = α}
+  b i))) (coe 1 0 (i. El (or_true s7 i)) ⊤ᵖ_intro)))))
+
+abbrev pub Std-le_total {ℓu} : (α : Type ℓu) → (i1 : LE {ℓu} α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ in
+    (i2 : Total {ℓu} {α = α} i1.le) → (a : α) → (b : α) →
+    let s2 = s1 a b in
+    let s3 = s1 b a in
+    ◌∨₁◌ {0, 0} s2 s3
+Std-le_total = λ α. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ in
+  λ i2. λ a. λ b.
+  let s2 = s1 a b in
+  let s3 = s1 b a in
+  ∨ᵖ_elim {0, 0} (i1.le a b) (i1.le b a) s2 s3 (λ x. record { out = x }) (λ x. record { out = x }) (i2.total
+  a b)
+
+abbrev pub inst_lawful_order_max_of_is_linear_preorder_of_lawful_order_left_leaning_max {ℓu} : (α : Type ℓu) →
+    (cα : Coded {ℓu} α) → (i1 : LE {ℓu} α) → (i2 : Max {ℓu} α) → (i3 : IsLinearPreorder {ℓu} α
+    ⦃i1 = i1⦄) → (i4 : LawfulOrderLeftLeaningMax {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) → LawfulOrderMax {ℓu}
+    α ⦃i1 = i2⦄ ⦃i2 = i1⦄
+inst_lawful_order_max_of_is_linear_preorder_of_lawful_order_left_leaning_max = λ α. λ cα. λ i1. λ i2. λ i3.
+  λ i4.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ in
+  LawfulOrderMax-mk {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ ⦃toMaxEqOr = inst_max_eq_or_of_lawful_order_left_leaning_max {ℓu}
+  α cα i1 i2 i4⦄ ⦃toLawfulOrderSup = LawfulOrderSup-mk {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ (λ a b c.
+  let s2 = s1 b a in
+  let s3 : α = i2.max a b in
+  let s4 : Ω = i1.le b a in
+  let s5 : Decidable s4 = prop_decidable s4 in
+  let s6 : α = ite {ℓu} {α = α} s4 ⦃h = s5⦄ a b in
+  let s7 : Ω = i1.le a b in
+  let s8 : Ω = i1.le a c in
+  let s9 : Ω = i1.le b c in
+  let s10 : Ω = Andᵖ s8 s9 in
+  coe 1 0 (i. El (Iffᵖ (i1.le (by_cases {0, ℓu} s2 (λ x _ _. x) (◌≡◌ {ℓu} {A = α} s3 s6) (λ h. coe 1 0 (i5. ◌≡◌ {ℓu}
+  {A = α} s3 (ite-eq_left {ℓu} s4 s5 h.out α cα a b i5)) (coe 1 0 (i5. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s3 a (i4.max_eq_left a b h) i5) a) (λ _. a))) (λ h. coe 1 0 (i5. ◌≡◌ {ℓu} {A = α} s3 (ite-eq_right {ℓu}
+  s4 s5 (λ x. h (record { out = x })) α cα a b i5)) (coe 1 0 (i5. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s3 b (i4.max_eq_right a b h) i5) b) (λ _. b))) i) c) s10)) (by_cases {0, 0} s2 (λ x _ _. x) (El (Iffᵖ
+  (i1.le s6 c) s10)) (λ x. coe 1 0 (i. El (Iffᵖ (i1.le (ite-eq_left {ℓu} s4 s5 x.out α cα a b i) c) s10))
+  (coe 1 0 (i. El (inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_1 s8 s9 i))
+  (∀ᵖ_intro {0} (El s8) (λ _. s9) (λ a1. (Std-le_trans {ℓu} α i1 (inst_trans_le_of_is_preorder {ℓu} {α = α}
+  ⦃i1 = i1⦄ ⦃i2 = i3.to_is_preorder⦄) b a c x (record { out = a1 })).out)))) (λ h. coe 1 0 (i. El (Iffᵖ
+  (i1.le (ite-eq_right {ℓu} s4 s5 (λ x. h (record { out = x })) α cα a b i) c) s10)) (coe 1 0 (i. El (inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_2
+  s9 s8 i)) (∀ᵖ_intro {0} (El s9) (λ _. s8) (λ a1. (Std-le_trans {ℓu} α i1 (inst_trans_le_of_is_preorder {ℓu}
+  {α = α} ⦃i1 = i1⦄ ⦃i2 = i3.to_is_preorder⦄) a b c (record { out = coe 0 1 (i. El (false_or s7 i)) (coe 0 1 (i. El
+  (Orᵖ (eq_false {p = s4} (λ x. h (record { out = x })) i) s7)) (∨ᵖ_intro {0, 0} s4 s7 s2 (s1 a b) (λ h1. h1.out)
+  (λ x. x.out) (Std-le_total {ℓu} α i1 (inst_total_le_of_is_linear_preorder {ℓu} α i1 i3) b a))) }) (record {
+  out = a1 })).out))))))⦄
+
+abbrev pub Std-le_of_lt {ℓu} : (α : Type ℓu) (i1 : LT {ℓu} α) (i2 : LE {ℓu} α) (i3 : LawfulOrderLT {ℓu}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) (a b : α) (h : ◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b) → ◌≤◌ {ℓu}
+    {α = α} ⦃i = i2⦄ a b
+Std-le_of_lt α i1 i2 i3 a b h = ((lt_iff_le_and_not_ge {ℓu} α i1 i2 i3 a b).0 h).0
+
+abbrev pub Std-not_le {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : Total {ℓu}
+    {α = α} i2.le) → (i4 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    ◌↔◌ {0, 0} (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ a b → ⊥) (◌<◌ {ℓu} {α = α} ⦃i = i1⦄
+    b a)
+Std-not_le = λ α. λ i1. λ i2. λ i3. λ i4. λ a. λ b.
+  let s1 : Ω = i2.le a b in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 = coe 1 0 (i. El (Iffᵖ s2 (Std-instAsymmLtOfLawfulOrderLT-simp_1 {ℓu} α i1 i2 i4 b a i))) (coe 1 0 (i. El
+  (iff_and_self-simp_1 s2 (i2.le b a) i)) (∀ᵖ_intro {0} (El s2) (λ _. i2.le b a) (λ a1. (Std-le_of_not_ge {ℓu}
+  α i2 i3 b a (λ x. ¬ᵖ_elim s1 a1 x.out)).out))) in
+  (λ x. record { out = ↔ᵖ_mp s2 (i1.lt b a) s3 (¬ᵖ_intro s1 (λ x1. x (record { out = x1 }))) }, λ x x1. ¬ᵖ_elim
+  s1 (↔ᵖ_mpr s2 (i1.lt b a) s3 x.out) x1.out)
+
+abbrev pub LawfulOrderLeftLeaningMax-of_eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LE {ℓu}
+    α) → (i2 : Max {ℓu} α) → (i3 : DecidableRel {ℓu, ℓu} {α = α} {β = α} i1.le) → (min_eq : (a : α) →
+    (b : α) → ◌≡◌ {ℓu} {A = α} (i2.max a b) (ite {ℓu} {α = α} (i1.le b a) ⦃h = i3 b a⦄ a b)) →
+    LawfulOrderLeftLeaningMax {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄
+LawfulOrderLeftLeaningMax-of_eq = λ α. λ cα. λ i1. λ i2. λ i3. λ min_eq. LawfulOrderLeftLeaningMax-mk {ℓu}
+  {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ (λ b b1 a.
+  let s1 : Ω = i1.le b1 b in
+  let s2 : Ω = Eqᵖ {ℓu} α (i2.max b b1) b in
+  ∀ᵖ_elim {0} (El s1) (λ _. s2) (coe 1 0 (i. El (implies_congr_ctx s1 s1 s2 Trueᵖ (λ _. s1) (λ a1. coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s2 (eq_self {ℓu} {α = α} b i4)) (λ i4. Eqᵖ {ℓu} α ((coe 0 1 (i5. ◌≡◌ {ℓu} {A = α}
+  (i2.max b b1) (ite-eq_left_of_eq_true {ℓu} α cα s1 (i3 b1 b) b b1 (eq_true {p = s1} a1) i5)) (min_eq b b1))
+  i4) b)) i)) (∀ᵖ_intro {0} (El s1) (λ _. Trueᵖ) (λ _. ⊤ᵖ_intro))) a.out) (λ b b1 a.
+  let s1 : Ω = i1.le b1 b in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 = El s2 in
+  let s4 : Ω = Eqᵖ {ℓu} α (i2.max b b1) b1 in
+  ∀ᵖ_elim {0} s3 (λ _. s4) (coe 1 0 (i. El (implies_congr_ctx s2 s2 s4 Trueᵖ (λ _. s2) (λ a1. coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s4 (eq_self {ℓu} {α = α} b1 i4)) (λ i4. Eqᵖ {ℓu} α ((coe 0 1 (i5. ◌≡◌ {ℓu} {A = α}
+  (i2.max b b1) (ite-eq_right_of_eq_false {ℓu} α cα s1 (i3 b1 b) b b1 (eq_false {p = s1} (¬ᵖ_elim s1 a1))
+  i5)) (min_eq b b1)) i4) b1)) i)) (∀ᵖ_intro {0} s3 (λ _. Trueᵖ) (λ _. ⊤ᵖ_intro))) (¬ᵖ_intro s1 (λ x. a
+  (record { out = x }))))
+
+abbrev pub inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min {ℓu} : (α : Type ℓu) →
+    (cα : Coded {ℓu} α) → (i1 : LE {ℓu} α) → (i2 : Min {ℓu} α) → (i3 : IsLinearPreorder {ℓu} α
+    ⦃i1 = i1⦄) → (i4 : LawfulOrderLeftLeaningMin {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) → LawfulOrderMin {ℓu}
+    α ⦃i1 = i2⦄ ⦃i2 = i1⦄
+inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min = λ α. λ cα. λ i1. λ i2. λ i3.
+  λ i4.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ in
+  LawfulOrderMin-mk {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ ⦃toMinEqOr = inst_min_eq_or_of_lawful_order_left_leaning_min {ℓu}
+  α cα i1 i2 i4⦄ ⦃toLawfulOrderInf = LawfulOrderInf-mk {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ (λ a b c.
+  let s2 : Ω = i1.le a b in
+  let s3 = s1 b c in
+  let s4 : α = i2.min b c in
+  let s5 : Ω = i1.le b c in
+  let s6 : Decidable s5 = prop_decidable s5 in
+  let s7 : α = ite {ℓu} {α = α} s5 ⦃h = s6⦄ b c in
+  let s8 : Ω = i1.le a c in
+  let s9 : Ω = Andᵖ s2 s8 in
+  let s10 : Ω = i1.le c b in
+  coe 1 0 (i. El (Iffᵖ (i1.le a (by_cases {0, ℓu} s3 (λ x _ _. x) (◌≡◌ {ℓu} {A = α} s4 s7) (λ h. coe 1 0 (i5. ◌≡◌ {ℓu}
+  {A = α} s4 (ite-eq_left {ℓu} s5 s6 h.out α cα b c i5)) (coe 1 0 (i5. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s4 b (i4.min_eq_left b c h) i5) b) (λ _. b))) (λ h. coe 1 0 (i5. ◌≡◌ {ℓu} {A = α} s4 (ite-eq_right {ℓu}
+  s5 s6 (λ x. h (record { out = x })) α cα b c i5)) (coe 1 0 (i5. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s4 c (i4.min_eq_right b c h) i5) c) (λ _. c))) i)) s9)) (by_cases {0, 0} s3 (λ x _ _. x) (El (Iffᵖ
+  (i1.le a s7) s9)) (λ h. coe 1 0 (i. El (Iffᵖ (i1.le a (ite-eq_left {ℓu} s5 s6 h.out α cα b c i)) s9)) (coe 1 0 (i. El
+  (inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_1 s2 s8 i)) (∀ᵖ_intro {0}
+  (El s2) (λ _. s8) (λ hab. (Std-le_trans {ℓu} α i1 (inst_trans_le_of_is_preorder {ℓu} {α = α} ⦃i1 = i1⦄
+  ⦃i2 = i3.to_is_preorder⦄) a b c (record { out = hab }) h).out)))) (λ h. coe 1 0 (i. El (Iffᵖ (i1.le a (ite-eq_right {ℓu}
+  s5 s6 (λ x. h (record { out = x })) α cα b c i)) s9)) (coe 1 0 (i. El (inst_lawful_order_min_of_is_linear_preorder_of_lawful_order_left_leaning_min-simp_2
+  s8 s2 i)) (∀ᵖ_intro {0} (El s8) (λ _. s2) (λ hac. (Std-le_trans {ℓu} α i1 (inst_trans_le_of_is_preorder {ℓu}
+  {α = α} ⦃i1 = i1⦄ ⦃i2 = i3.to_is_preorder⦄) a c b (record { out = hac }) (record { out = coe 0 1 (i. El
+  (false_or s10 i)) (coe 0 1 (i. El (Orᵖ (eq_false {p = s5} (λ x. h (record { out = x })) i) s10)) (∨ᵖ_intro {0, 0}
+  s5 s10 s3 (s1 c b) (λ h1. h1.out) (λ x. x.out) (Std-le_total {ℓu} α i1 (inst_total_le_of_is_linear_preorder {ℓu}
+  α i1 i3) b c))) })).out))))))⦄
+
+abbrev pub min-eq-ite {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LE {ℓu} α) → (i2 : DecidableRel {ℓu, ℓu}
+    {α = α} {β = α} i1.le) → (x : Min {ℓu} α) → (i3 : LawfulOrderLeftLeaningMin {ℓu} α ⦃i1 = x⦄
+    ⦃i2 = i1⦄) → (a : α) → (b : α) →
+    let s1 : α = x.min a b in
+    let s2 : Ω = i1.le a b in
+    let s3 = ◌≡◌ {ℓu} {A = α} s1 (ite {ℓu} {α = α} s2 ⦃h = i2 a b⦄ a b) in
+    s3
+min-eq-ite = λ α. λ cα. λ i1. λ i2. λ x. λ i3. λ a. λ b.
+  let s1 : α = x.min a b in
+  let s2 : Ω = i1.le a b in
+  let s3 = ◌≡◌ {ℓu} {A = α} s1 (ite {ℓu} {α = α} s2 ⦃h = i2 a b⦄ a b) in
+  by_cases {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a b) (λ x1 _ _. x1) s3 (λ h. coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = α} s1 (ite-eq_left {ℓu} s2 (i2 a b) h.out α cα a b i)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s1 a (i3.min_eq_left a b h) i) a) (λ _. a))) (λ h. coe 1 0 (i. ◌≡◌ {ℓu} {A = α} s1 (ite-eq_right {ℓu}
+  s2 (i2 a b) (λ x1. h (record { out = x1 })) α cα a b i)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s1 b (i3.min_eq_right a b h) i) b) (λ _. b)))
+
+abbrev pub max-eq-ite {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LE {ℓu} α) → (i2 : DecidableRel {ℓu, ℓu}
+    {α = α} {β = α} i1.le) → (x : Max {ℓu} α) → (i3 : LawfulOrderLeftLeaningMax {ℓu} α ⦃i1 = x⦄
+    ⦃i2 = i1⦄) → (a : α) → (b : α) →
+    let s1 : α = x.max a b in
+    let s2 : Ω = i1.le b a in
+    let s3 = ◌≡◌ {ℓu} {A = α} s1 (ite {ℓu} {α = α} s2 ⦃h = i2 b a⦄ a b) in
+    s3
+max-eq-ite = λ α. λ cα. λ i1. λ i2. λ x. λ i3. λ a. λ b.
+  let s1 : α = x.max a b in
+  let s2 : Ω = i1.le b a in
+  let s3 = ◌≡◌ {ℓu} {A = α} s1 (ite {ℓu} {α = α} s2 ⦃h = i2 b a⦄ a b) in
+  by_cases {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ b a) (λ x1 _ _. x1) s3 (λ h. coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = α} s1 (ite-eq_left {ℓu} s2 (i2 b a) h.out α cα a b i)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s1 a (i3.max_eq_left a b h) i) a) (λ _. a))) (λ h. coe 1 0 (i. ◌≡◌ {ℓu} {A = α} s1 (ite-eq_right {ℓu}
+  s2 (i2 b a) (λ x1. h (record { out = x1 })) α cα a b i)) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu}
+  α cα s1 b (i3.max_eq_right a b h) i) b) (λ _. b)))
+
+abbrev pub inst_lawful_b_eq_of_lawful_order_b_eq_of_is_partial_order {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu}
+    α) → (i1 : BEq {ℓu} α) → (i2 : LE {ℓu} α) → (i3 : LawfulOrderBEq {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    (i4 : IsPartialOrder {ℓu} α ⦃i1 = i2⦄) → LawfulBEq {ℓu} α ⦃i1 = i1⦄
+inst_lawful_b_eq_of_lawful_order_b_eq_of_is_partial_order = λ α. λ cα. λ i1. λ i2. λ i3. λ i4. LawfulBEq-mk {ℓu}
+  {α = α} ⦃i1 = i1⦄ ⦃toReflBEq = (inst_equiv_b_eq_of_lawful_order_b_eq_of_is_preorder {ℓu} α i1 i2 i3
+  i4.to_is_preorder).to_refl_b_eq⦄ (λ a b x.
+  let s1 : Ω = i2.le a b in
+  let s2 : Ω = i2.le b a in
+  let s3 : Ω = Eqᵖ {ℓu} α a b in
+  ∀ᵖ_elim {0} (El (Andᵖ s1 s2)) (λ _. s3) (coe 1 0 (i. El (inst_lawful_b_eq_of_lawful_order_b_eq_of_is_partial_order-simp_1
+  s1 s2 s3 i)) (∀ᵖ_intro {0} (El s1) (λ _. Allᵖ {0} (El s2) (λ _. s3)) (λ a1. ∀ᵖ_intro {0} (El s2)
+  (λ _. s3) (λ a2. ≡ᵖ_intro {ℓu} α a b (Std-le_antisymm {ℓu} α cα i2 (inst_antisymm_le_of_is_partial_order {ℓu}
+  α i2 i4) a b (record { out = a1 }) (record { out = a2 })))))) (coe 0 1 (i. El (inst_symm_eq_bool_beq_true_of_lawful_order_b_eq-simp_1 {ℓu}
+  α i1 i2 i3 a b i)) (≡ᵖ_intro {0} Bool (i1.beq a b) true x)))
+
+abbrev pub le-max {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Max {ℓu} α) → (i2 : LE {ℓu}
+    α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+    (i3 : Std-IsPreorder {ℓu} α ⦃i1 = i2⦄) → (i4 : LawfulOrderMax {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    (a : α) → (b : α) →
+    let s2 = s1 a b in
+    (c : α) →
+    let s3 : α = i1.max b c in
+    let s4 = s1 a c in
+    let s5 = ◌∨₁◌ {0, 0} s2 s4 in
+    let s6 = ◌↔◌ {0, 0} (s1 a s3) s5 in
+    s6
+le-max = λ α. λ cα. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  λ i3. λ i4. λ a. λ b.
+  let s2 = s1 a b in
+  λ c.
+  let s3 : α = i1.max b c in
+  let s4 = s1 a c in
+  let s5 = ◌∨₁◌ {0, 0} s2 s4 in
+  let s6 = ◌↔◌ {0, 0} (s1 a s3) s5 in
+  let s7 : Std-Refl {ℓu} {α = α} i2.le = inst_refl_le_of_is_preorder {ℓu} α i2 i3 in
+  let s8 : Ω = i2.le a b in
+  let s9 : Ω = i2.le a c in
+  let s10 : Ω = Orᵖ s8 s9 in
+  or_recᵖ {0} (Eqᵖ {ℓu} α s3 b) (Eqᵖ {ℓu} α s3 c) s6 (λ u v i. (λ x. or-prop {0, 0} s2 s4 (u.0 x)
+  (v.0 x) i, u.1)) (i4.to_max_eq_or.max_eq_or b c) (λ h.
+  let s11 = coe 1 0 (i. El (iff_self_or-simp_1 s8 s9 i)) (∀ᵖ_intro {0} (El s9) (λ _. s8) (λ x. (Std-le_trans {ℓu}
+  α i2 (inst_trans_le_of_is_preorder {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i3⦄) a c b (record { out = x }) (coe 0 1 (i. s1
+  c (≡ᵖ_elim {ℓu} α cα s3 b h i)) (right_le-max {ℓu} α i1 i2 s7 i4.to_lawful_order_sup b c))).out)) in
+  coe 1 0 (i. ◌↔◌ {0, 0} (s1 a (≡ᵖ_elim {ℓu} α cα s3 b h i)) s5) (λ x. ∨ᵖ_elim {0, 0} s8 s9 s2
+  s4 (λ x1. record { out = x1 }) (λ a1. record { out = a1 }) (↔ᵖ_mp s8 s10 s11 x.out), λ x. record { out = ↔ᵖ_mpr
+  s8 s10 s11 (∨ᵖ_intro {0, 0} s8 s9 s2 s4 (λ x1. x1.out) (λ x1. x1.out) x) })) (λ h.
+  let s11 = coe 1 0 (i. El (iff_or_self-simp_1 s8 s9 i)) (∀ᵖ_intro {0} (El s8) (λ _. s9) (λ x. (Std-le_trans {ℓu}
+  α i2 (inst_trans_le_of_is_preorder {ℓu} {α = α} ⦃i1 = i2⦄ ⦃i2 = i3⦄) a b c (record { out = x }) (coe 0 1 (i. s1
+  b (≡ᵖ_elim {ℓu} α cα s3 c h i)) (left_le-max {ℓu} α i1 i2 s7 i4.to_lawful_order_sup b c))).out)) in
+  coe 1 0 (i. ◌↔◌ {0, 0} (s1 a (≡ᵖ_elim {ℓu} α cα s3 c h i)) s5) (λ x. ∨ᵖ_elim {0, 0} s8 s9 s2
+  s4 (λ x1. record { out = x1 }) (λ a1. record { out = a1 }) (↔ᵖ_mp s9 s10 s11 x.out), λ x. record { out = ↔ᵖ_mpr
+  s9 s10 s11 (∨ᵖ_intro {0, 0} s8 s9 s2 s4 (λ x1. x1.out) (λ x1. x1.out) x) }))
+
+abbrev pub Std-max-lt_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Max {ℓu} α) → (i2 : LE {ℓu}
+    α) → (i3 : LT {ℓu} α) →
+    let s1 = ◌<◌ {ℓu} {α = α} ⦃i = i3⦄ in
+    (i4 : IsLinearPreorder {ℓu} α ⦃i1 = i2⦄) → (i5 : LawfulOrderMax {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    (i6 : LawfulOrderLT {ℓu} α ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s2 : α = i1.max a b in
+    (c : α) →
+    let s3 = s1 s2 c in
+    let s4 = s1 a c in
+    let s5 = s1 b c in
+    ◌↔◌ {0, 0} s3 (s4 × s5)
+Std-max-lt_iff = λ α. λ cα. λ i1. λ i2. λ i3.
+  let s1 = ◌<◌ {ℓu} {α = α} ⦃i = i3⦄ in
+  λ i4. λ i5. λ i6. λ a. λ b.
+  let s2 : α = i1.max a b in
+  λ c.
+  let s3 = s1 s2 c in
+  let s4 = s1 a c in
+  let s5 = s1 b c in
+  let s6 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s7 = ◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ in
+  let s8 = λ (a1 : α) (b1 : α). Std-not_lt {ℓu} α i3 i2 (inst_total_le_of_is_linear_preorder {ℓu} α i2
+  i4) i6 a1 b1 in
+  let s9 : Ω = i3.lt a c in
+  let s10 : Ω = i3.lt b c in
+  let s11 : Ω = i3.lt s2 c in
+  let s12 : Ω = Andᵖ s9 s10 in
+  let s13 : Ω = Notᵖ s11 in
+  let s14 : Ω = Notᵖ s12 in
+  let s15 = El s11 in
+  let s16 = El s12 in
+  let s17 : ◌↔◌ {0, 0} (◌↔◌ {0, 0} (s15 → ⊥) (s16 → ⊥)) (◌↔◌ {0, 0} s15 s16) = Decidable-not_iff_not
+  s11 s12 (prop_decidable s11) (inst_decidable_and {p = s9} {q = s10} ⦃dp = prop_decidable s9⦄ ⦃dq = prop_decidable
+  s10⦄) in
+  let s18 : Ω = i2.le c s2 in
+  let s19 = s7 c s2 in
+  let s20 : ◌↔◌ {0, 0} (s3 → ⊥) s19 = s8 s2 c in
+  let s21 : Ω = Notᵖ s9 in
+  let s22 : Ω = Notᵖ s10 in
+  let s23 = El s9 → ⊥ in
+  let s24 = El s10 → ⊥ in
+  let s25 : Ω = i2.le c a in
+  let s26 = s7 c a in
+  let s27 : ◌↔◌ {0, 0} (s4 → ⊥) s26 = s8 a c in
+  let s28 : Ω = i2.le c b in
+  let s29 = s7 c b in
+  let s30 : ◌↔◌ {0, 0} (s5 → ⊥) s29 = s8 b c in
+  let s31 : Ω = Orᵖ s25 s28 in
+  let s32 : ◌↔◌ {0, 0} s19 (◌∨₁◌ {0, 0} s26 s29) = le-max {ℓu} α cα i1 i2 i4.to_is_preorder i5
+  c a b in
+  let s33 = coe 0 1 (i. El (s6 (Iffᵖ s13 s14) (Iffᵖ s11 s12) (λ x.
+  let s34 = s17.0 (λ x1. ¬ᵖ_elim s12 (↔ᵖ_mp s13 s14 x (¬ᵖ_intro s11 x1)), λ x1. ¬ᵖ_elim s11 (↔ᵖ_mpr
+  s13 s14 x (¬ᵖ_intro s12 x1))) in
+  ↔ᵖ_intro s11 s12 s34.0 s34.1, λ x.
+  let s34 = s17.1 (↔ᵖ_mp s11 s12 x, ↔ᵖ_mpr s11 s12 x) in
+  ↔ᵖ_intro s13 s14 (λ x1. ¬ᵖ_intro s12 (s34.0 (¬ᵖ_elim s11 x1))) (λ x1. ¬ᵖ_intro s11 (s34.1 (¬ᵖ_elim
+  s12 x1)))) i)) (coe 1 0 (i. El (Iffᵖ (s6 s13 s18 (λ x. (s20.0 (λ x1. ¬ᵖ_elim s11 x x1.out)).out, λ x. ¬ᵖ_intro
+  s11 (λ x1. s20.1 (record { out = x }) (record { out = x1 }))) i) s14)) (coe 1 0 (i. El (Iffᵖ s18 (s6 s14 (Orᵖ
+  s21 s22) (λ x. ∨ᵖ_intro {0, 0} s21 s22 s23 s24 (¬ᵖ_intro s9) (¬ᵖ_intro s10) ((not_and_iff_not_or_not
+  s9 s10).0 (λ x1. ¬ᵖ_elim s12 x (∧ᵖ_intro s9 s10 x1.0 x1.1))), λ x. ¬ᵖ_intro s12 (λ x1. (not_and_iff_not_or_not
+  s9 s10).1 (∨ᵖ_elim {0, 0} s21 s22 s23 s24 (¬ᵖ_elim s9) (¬ᵖ_elim s10) x) (∧ᵖ_left s9 s10 x1, ∧ᵖ_right
+  s9 s10 x1))) i))) (coe 1 0 (i. El (Iffᵖ s18 (Orᵖ (s6 s21 s25 (λ x. (s27.0 (λ x1. ¬ᵖ_elim s9 x x1.out)).out,
+  λ x. ¬ᵖ_intro s9 (λ x1. s27.1 (record { out = x }) (record { out = x1 }))) i) s22))) (coe 1 0 (i. El (Iffᵖ
+  s18 (Orᵖ s25 (s6 s22 s28 (λ x. (s30.0 (λ x1. ¬ᵖ_elim s10 x x1.out)).out, λ x. ¬ᵖ_intro s10 (λ x1. s30.1
+  (record { out = x }) (record { out = x1 }))) i)))) (coe 1 0 (i. El (Iffᵖ (s6 s18 s31 (λ x. ∨ᵖ_intro {0, 0}
+  s25 s28 s26 s29 (λ x1. x1.out) (λ x1. x1.out) (s32.0 (record { out = x })), λ x. (s32.1 (∨ᵖ_elim {0, 0}
+  s25 s28 s26 s29 (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) x)).out) i) s31)) (↔ᵖ_intro s31
+  s31 (Iff-rfl {a = s31}).0 (Iff-rfl {a = s31}).1)))))) in
+  (λ x.
+  let s34 = ↔ᵖ_mp s11 s12 s33 x.out in
+  (record { out = ∧ᵖ_left s9 s10 s34 }, record { out = ∧ᵖ_right s9 s10 s34 }), λ x. record { out = ↔ᵖ_mpr
+  s11 s12 s33 (∧ᵖ_intro s9 s10 x.0.out x.1.out) })
+
+abbrev pub LawfulOrderLeftLeaningMin-of_eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LE {ℓu}
+    α) → (i2 : Min {ℓu} α) → (i3 : DecidableRel {ℓu, ℓu} {α = α} {β = α} i1.le) → (min_eq : (a : α) →
+    (b : α) → ◌≡◌ {ℓu} {A = α} (i2.min a b) (ite {ℓu} {α = α} (i1.le a b) ⦃h = i3 a b⦄ a b)) →
+    LawfulOrderLeftLeaningMin {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄
+LawfulOrderLeftLeaningMin-of_eq = λ α. λ cα. λ i1. λ i2. λ i3. λ min_eq. LawfulOrderLeftLeaningMin-mk {ℓu}
+  {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ (λ b b1 a.
+  let s1 : Ω = i1.le b b1 in
+  let s2 : Ω = Eqᵖ {ℓu} α (i2.min b b1) b in
+  ∀ᵖ_elim {0} (El s1) (λ _. s2) (coe 1 0 (i. El (implies_congr_ctx s1 s1 s2 Trueᵖ (λ _. s1) (λ a1. coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s2 (eq_self {ℓu} {α = α} b i4)) (λ i4. Eqᵖ {ℓu} α ((coe 0 1 (i5. ◌≡◌ {ℓu} {A = α}
+  (i2.min b b1) (ite-eq_left_of_eq_true {ℓu} α cα s1 (i3 b b1) b b1 (eq_true {p = s1} a1) i5)) (min_eq b b1))
+  i4) b)) i)) (∀ᵖ_intro {0} (El s1) (λ _. Trueᵖ) (λ _. ⊤ᵖ_intro))) a.out) (λ b b1 a.
+  let s1 : Ω = i1.le b b1 in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 = El s2 in
+  let s4 : Ω = Eqᵖ {ℓu} α (i2.min b b1) b1 in
+  ∀ᵖ_elim {0} s3 (λ _. s4) (coe 1 0 (i. El (implies_congr_ctx s2 s2 s4 Trueᵖ (λ _. s2) (λ a1. coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s4 (eq_self {ℓu} {α = α} b1 i4)) (λ i4. Eqᵖ {ℓu} α ((coe 0 1 (i5. ◌≡◌ {ℓu} {A = α}
+  (i2.min b b1) (ite-eq_right_of_eq_false {ℓu} α cα s1 (i3 b b1) b b1 (eq_false {p = s1} (¬ᵖ_elim s1 a1))
+  i5)) (min_eq b b1)) i4) b1)) i)) (∀ᵖ_intro {0} s3 (λ _. Trueᵖ) (λ _. ⊤ᵖ_intro))) (¬ᵖ_intro s1 (λ x. a
+  (record { out = x }))))
+
+abbrev pub inst_antisymm_le_of_lawful_order_lt_of_trichotomous_lt {ℓu} : (α : Type ℓu) → (x : LE {ℓu} α) →
+    (i1 : LT {ℓu} α) → (i2 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = x⦄) → (i3 : Trichotomous {ℓu}
+    {α = α} i1.lt) → Antisymm {ℓu} {α = α} x.le
+inst_antisymm_le_of_lawful_order_lt_of_trichotomous_lt = λ α. λ x. λ i1. λ i2. λ i3. Antisymm-mk {ℓu} {α = α}
+  {r = x.le} (λ x1 x2 hab hba. i3.trichotomous x1 x2 (λ x3. Std-not_lt_of_ge {ℓu} α i1 x i2 x2 x1 (record {
+  out = hba }) (record { out = x3 })) (λ x3. Std-not_lt_of_ge {ℓu} α i1 x i2 x1 x2 (record { out = hab }) (record {
+  out = x3 })))
+
+abbrev pub LawfulOrderLeftLeaningMin-min_of_le {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LE {ℓu}
+    α) → (i2 : DecidableRel {ℓu, ℓu} {α = α} {β = α} i1.le) →
+    let s1 : Min {ℓu} α = min_of_le {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    LawfulOrderLeftLeaningMin {ℓu} α ⦃i1 = s1⦄ ⦃i2 = i1⦄
+LawfulOrderLeftLeaningMin-min_of_le = λ α. λ cα. λ i1. λ i2.
+  let s1 : Min {ℓu} α = min_of_le {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  LawfulOrderLeftLeaningMin-mk {ℓu} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1⦄ (λ x x1 h. coe 1 0 (i. El (Eqᵖ {ℓu}
+  α (ite-eq_left_of_eq_true {ℓu} α cα (i1.le x x1) (i2 x x1) x x1 (eq_true {p = i1.le x x1} h.out) i) x)) (≡ᵖ_intro {ℓu}
+  α x x (λ _. x))) (λ x x1 h. coe 1 0 (i. El (Eqᵖ {ℓu} α (ite-eq_right_of_eq_false {ℓu} α cα (i1.le
+  x x1) (i2 x x1) x x1 (eq_false {p = i1.le x x1} (λ x2. h (record { out = x2 }))) i) x1)) (≡ᵖ_intro {ℓu}
+  α x1 x1 (λ _. x1)))

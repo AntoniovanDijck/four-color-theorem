@@ -1,0 +1,39 @@
+from ml.Base.Explicit use ∀ᵖ_elim, ∧ᵖ_right
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Data.Set.Basic use Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_le
+from ml.Mathlib.Order.Basic use LE-Le-antisymm'
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder
+from ml.Mathlib.Order.Defs.Unbundled use Maximal
+from std.Path use ◌≡◌
+
+abbrev pub Maximal-eq_of_le {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (P : α → Ω) →
+    (x : α) → (y : α) → (i1 : PartialOrder {ℓu_2} α) →
+    let s1 : LE {ℓu_2} α = i1.to_preorder.to_le in
+    (hx : Maximal {ℓu_2} {α = α} ⦃i1 = s1⦄ P x) → (hy : El (P y)) → (hle : ◌≤◌ {ℓu_2} {α = α}
+    ⦃i = s1⦄ x y) → ◌≡◌ {ℓu_2} {A = α} x y
+Maximal-eq_of_le = λ α. λ cα. λ P. λ x. λ y. λ i1.
+  let s1 : LE {ℓu_2} α = i1.to_preorder.to_le in
+  λ hx. λ hy. λ hle.
+  let s2 : α → α → Ω = s1.le in
+  let s3 = El (s2 x y) in
+  let s4 : Ω = s2 y x in
+  LE-Le-antisymm' {ℓu_2} α cα i1 x y (record { out = ∀ᵖ_elim {0} s3 (λ _. s4) (∀ᵖ_elim {0} (El (P y))
+  (λ _. Allᵖ {0} s3 (λ _. s4)) (∀ᵖ_elim {ℓu_2} α (λ y1. Allᵖ {0} (El (P y1)) (λ _. Allᵖ {0} (El
+  (s2 x y1)) (λ _. s2 y1 x))) (∧ᵖ_right (P x) (Allᵖ {ℓu_2} α (λ y1. Allᵖ {0} (El (P y1)) (λ _. Allᵖ {0}
+  (El (s2 x y1)) (λ _. s2 y1 x)))) hx.out) y) hy) hle.out }) hle
+
+abbrev pub Maximal-eq_of_subset {ℓu_2} : (α : Type ℓu_2) →
+    let s2 = Set {ℓu_2} α in
+    let s3 : LE {ℓu_2} s2 = Set-inst_le {ℓu_2} {α = α} in
+    (cα : Coded {ℓu_2} α) → (P : s2 → Ω) → (s : s2) → (t : s2) → (h : Maximal {ℓu_2} {α = s2}
+    ⦃i1 = s3⦄ P s) → (ht : El (P t)) → (hst : ◌≤◌ {ℓu_2} {α = s2} ⦃i = s3⦄ s t) → ◌≡◌ {ℓu_2}
+    {A = s2} s t
+Maximal-eq_of_subset = λ α.
+  let s2 = Set {ℓu_2} α in
+  let s3 : LE {ℓu_2} s2 = Set-inst_le {ℓu_2} {α = α} in
+  λ cα. λ P. λ s. λ t. λ h. λ ht. λ hst. Maximal-eq_of_le {ℓu_2} s2 (Set-coded {ℓu_2} {α = α} ⦃cα = cα⦄)
+  P s t (Set-inst_distrib_lattice {ℓu_2} {α = α}).to_lattice.to_semilattice_sup.to_partial_order h ht hst

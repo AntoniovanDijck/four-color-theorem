@@ -1,0 +1,175 @@
+from ml.Base.Cases use ex_recᵖ
+from ml.Base.Data use Prod
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, congr_arg
+from ml.Base.Logic use Allᵖ
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Core use mt
+from ml.Init.Prelude use Function-comp, id
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub LeftInverseᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (g : β → α) (f : α → β) →
+    Ω
+LeftInverseᵖ {α} {β} g f = Allᵖ {ℓu_1} α (λ x. Eqᵖ {ℓu_1} α (g (f x)) x)
+
+pub record LeftInverse {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (g : β → α) (f : α → β) : Type 0 where
+  pub out : El (LeftInverseᵖ {ℓu_1, ℓu_2} {α = α} {β = β} g f)
+
+abbrev pub RightInverseᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (g : β → α) (f : α → β) →
+    Ω
+RightInverseᵖ {α} {β} g f = LeftInverseᵖ {ℓu_2, ℓu_1} {α = β} {β = α} f g
+
+pub record RightInverse {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (g : β → α) (f : α → β) : Type 0 where
+  pub out : El (RightInverseᵖ {ℓu_1, ℓu_2} {α = α} {β = β} g f)
+
+abbrev pub Surjectiveᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) → Ω
+Surjectiveᵖ {α} {β} f = Allᵖ {ℓu_2} β (λ b. Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) b))
+
+pub record Surjective {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) : Type 0 where
+  pub out : El (Surjectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} f)
+
+abbrev pub Injectiveᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) → Ω
+Injectiveᵖ {α} {β} f = Allᵖ {ℓu_1} α (λ a₁. Allᵖ {ℓu_1} α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2}
+  β (f a₁) (f a₂))) (λ _. Eqᵖ {ℓu_1} α a₁ a₂)))
+
+pub record Injective {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) : Type 0 where
+  pub out : El (Injectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} f)
+
+abbrev pub Injective-ne {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (f : α → β) → (hf : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (a₁ : α) → (a₂ : α) →
+    (a : ◌≡◌ {ℓu_1} {A = α} a₁ a₂ → ⊥) → ◌≡◌ {ℓu_2} {A = β} (f a₁) (f a₂) → ⊥
+Injective-ne = λ α. λ cα. λ β. λ f. λ hf. λ a₁. λ a₂. λ a.
+  let s1 : Ω = Eqᵖ {ℓu_2} β (f a₁) (f a₂) in
+  let s2 : Ω = Eqᵖ {ℓu_1} α a₁ a₂ in
+  λ x. mt s1 s2 (∀ᵖ_elim {0} (El s1) (λ _. s2) (∀ᵖ_elim {ℓu_1} α (λ a₂1. Allᵖ {0} (El (Eqᵖ {ℓu_2}
+  β (f a₁) (f a₂1))) (λ _. Eqᵖ {ℓu_1} α a₁ a₂1)) (∀ᵖ_elim {ℓu_1} α (λ a₁1. Allᵖ {ℓu_1}
+  α (λ a₁2. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a₁1) (f a₁2))) (λ _. Eqᵖ {ℓu_1} α a₁1 a₁2)))
+  hf.out a₁) a₂)) (λ x1. a (≡ᵖ_elim {ℓu_1} α cα a₁ a₂ x1)) (≡ᵖ_intro {ℓu_2} β (f a₁) (f
+  a₂) x)
+
+abbrev pub Injective-eq_iff {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (f : α → β) → (I : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (a : α) → (b : α) → ◌↔◌ {ℓu_2, ℓu_1}
+    (◌≡◌ {ℓu_2} {A = β} (f a) (f b)) (◌≡◌ {ℓu_1} {A = α} a b)
+Injective-eq_iff = λ α. λ cα. λ β. λ f. λ I. λ a. λ b. (λ a1. ≡ᵖ_elim {ℓu_1} α cα a b (∀ᵖ_elim {0}
+  (El (Eqᵖ {ℓu_2} β (f a) (f b))) (λ _. Eqᵖ {ℓu_1} α a b) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_2} β (f a) (f b1))) (λ _. Eqᵖ {ℓu_1} α a b1)) (∀ᵖ_elim {ℓu_1} α (λ a₁. Allᵖ {ℓu_1}
+  α (λ a2. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a₁) (f a2))) (λ _. Eqᵖ {ℓu_1} α a₁ a2))) I.out a) b)
+  (≡ᵖ_intro {ℓu_2} β (f a) (f b) a1)), congr_arg {ℓu_1, ℓu_2} {α = α} {β = β} {a₁ = a} {a₂ = b}
+  f)
+
+abbrev pub RightInverse-surjective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (f : α → β) →
+    (g : β → α) → (h : RightInverse {ℓu_1, ℓu_2} {α = α} {β = β} g f) → Surjective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f
+RightInverse-surjective = λ α. λ β. λ f. λ g. λ h. record { out = ∀ᵖ_intro {ℓu_2} β (λ b. Existsᵖ {ℓu_1}
+  α (λ a. Eqᵖ {ℓu_2} β (f a) b)) (λ y. ∃ᵖ_of {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) y) (g y) (∀ᵖ_elim {ℓu_2}
+  β (λ x. Eqᵖ {ℓu_2} β (f (g x)) x) h.out y)) }
+
+abbrev pub HasLeftInverseᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) → Ω
+HasLeftInverseᵖ {α} {β} f = Existsᵖ {ℓu_1 ⊔ ℓu_2} (β → α) (λ finv. LeftInverseᵖ {ℓu_1, ℓu_2}
+  {α = α} {β = β} finv f)
+
+pub record HasLeftInverse {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) : Type 0 where
+  pub out : El (HasLeftInverseᵖ {ℓu_1, ℓu_2} {α = α} {β = β} f)
+
+abbrev pub LeftInverse-injective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (g : β → α) → (f : α → β) → (a : LeftInverse {ℓu_1, ℓu_2} {α = α}
+    {β = β} g f) → Injective {ℓu_1, ℓu_2} {α = α} {β = β} f
+LeftInverse-injective = λ α. λ cα. λ β. λ cβ. λ g. λ f. λ a. record { out = ∀ᵖ_intro {ℓu_1} α
+  (λ x. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f a1))) (λ _. Eqᵖ {ℓu_1} α x
+  a1))) (λ a1. ∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a1) (f b))) (λ _. Eqᵖ {ℓu_1}
+  α a1 b)) (λ b. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_2} β (f a1) (f b))) (λ _. Eqᵖ {ℓu_1} α a1 b) (λ faeqfb. coe 0 1 (i. El
+  (Eqᵖ {ℓu_1} α a1 (≡ᵖ_elim {ℓu_1} α cα (g (f b)) b (∀ᵖ_elim {ℓu_1} α (λ x. Eqᵖ {ℓu_1}
+  α (g (f x)) x) a.out b) i))) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α a1 (g (≡ᵖ_elim {ℓu_2} β cβ (f a1) (f
+  b) faeqfb i)))) (≡ᵖ_intro {ℓu_1} α a1 (g (f a1)) (Eq-symm {ℓu_1} {α = α} {a = g (f a1)} {b = a1} (≡ᵖ_elim {ℓu_1}
+  α cα (g (f a1)) a1 (∀ᵖ_elim {ℓu_1} α (λ x. Eqᵖ {ℓu_1} α (g (f x)) x) a.out a1)))))))) }
+
+abbrev pub HasLeftInverse-injective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (f : α → β) →
+    let s1 = Injective {ℓu_1, ℓu_2} {α = α} {β = β} f in
+    (a : HasLeftInverse {ℓu_1, ℓu_2} {α = α} {β = β} f) → s1
+HasLeftInverse-injective = λ α. λ cα. λ β. λ cβ. λ f.
+  let s1 = Injective {ℓu_1, ℓu_2} {α = α} {β = β} f in
+  λ a. ex_recᵖ {ℓu_1 ⊔ ℓu_2, 0} (β → α) (λ finv. LeftInverseᵖ {ℓu_1, ℓu_2} {α = α} {β = β}
+  finv f) s1 (λ x _ _. x) a.out (λ x inv. LeftInverse-injective {ℓu_1, ℓu_2} α cα β cβ x f (record { out = inv }))
+
+abbrev pub uncurry {ℓu_1 ℓu_2 ℓu_3} : {α : Type ℓu_1} {β : Type ℓu_2} {φ : Type ℓu_3} (a : α →
+    β → φ) (a' : Prod {ℓu_1, ℓu_2} α β) → φ
+uncurry {α} {β} {φ} a a' = a a'.0 a'.1
+
+abbrev pub Injective-eq_iff' {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (f : α → β) → (I : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (a : α) → (b : α) →
+    let s1 = ◌≡◌ {ℓu_1} {A = α} a b in
+    (c : β) → (h : ◌≡◌ {ℓu_2} {A = β} (f b) c) → ◌↔◌ {ℓu_2, ℓu_1} (◌≡◌ {ℓu_2} {A = β}
+    (f a) c) s1
+Injective-eq_iff' = λ α. λ cα. λ β. λ f. λ I. λ a. λ b.
+  let s1 = ◌≡◌ {ℓu_1} {A = α} a b in
+  λ c. λ h. coe 0 1 (i. ◌↔◌ {ℓu_2, ℓu_1} (◌≡◌ {ℓu_2} {A = β} (f a) (h i)) s1) (Injective-eq_iff {ℓu_1, ℓu_2}
+  α cα β f I a b)
+
+abbrev pub Injective-comp {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (β : Type ℓu_2) → (γ : Type ℓu_3) →
+    let s1 = Function-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {δ = γ} in
+    (g : β → γ) → (f : α → β) → (hg : Injective {ℓu_2, ℓu_3} {α = β} {β = γ} g) → (hf : Injective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → Injective {ℓu_1, ℓu_3} {α = α} {β = γ} (s1 g f)
+Injective-comp = λ α. λ β. λ γ.
+  let s1 = Function-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {δ = γ} in
+  λ g. λ f. λ hg. λ hf. record { out = ∀ᵖ_intro {ℓu_1} α (λ a₁. Allᵖ {ℓu_1} α (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_3} γ (s1 g f a₁) (s1 g f a₂))) (λ _. Eqᵖ {ℓu_1} α a₁ a₂))) (λ x.
+  let s2 = s1 g f x in
+  ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_3} γ s2 (s1 g f x1))) (λ _. Eqᵖ {ℓu_1} α x
+  x1)) (λ x1.
+  let s3 : Ω = Eqᵖ {ℓu_1} α x x1 in
+  let s4 : Ω = Eqᵖ {ℓu_2} β (f x) (f x1) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_3} γ s2 (s1 g f x1))) (λ _. s3) (λ h. ∀ᵖ_elim {0} (El s4) (λ _. s3)
+  (∀ᵖ_elim {ℓu_1} α (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f x2))) (λ _. Eqᵖ {ℓu_1} α x x2))
+  (∀ᵖ_elim {ℓu_1} α (λ a₁. Allᵖ {ℓu_1} α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a₁) (f
+  a₂))) (λ _. Eqᵖ {ℓu_1} α a₁ a₂))) hf.out x) x1) (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_3} γ (g (f x))
+  (g (f x1)))) (λ _. s4) (∀ᵖ_elim {ℓu_2} β (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_3} γ (g (f x)) (g a₂)))
+  (λ _. Eqᵖ {ℓu_2} β (f x) a₂)) (∀ᵖ_elim {ℓu_2} β (λ a₁. Allᵖ {ℓu_2} β (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_3} γ (g a₁) (g a₂))) (λ _. Eqᵖ {ℓu_2} β a₁ a₂))) hg.out (f x)) (f x1)) h)))) }
+
+abbrev pub LeftInverse_of_surjective_of_RightInverse {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (f : α → β) → (g : β → α) → (surjf : Surjective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → (rfg : RightInverse {ℓu_2, ℓu_1} {α = β} {β = α} f g) → LeftInverse {ℓu_2, ℓu_1}
+    {α = β} {β = α} f g
+LeftInverse_of_surjective_of_RightInverse = λ α. λ cα. λ β. λ cβ. λ f. λ g. λ surjf. λ rfg. record {
+  out = ∀ᵖ_intro {ℓu_2} β (λ x. Eqᵖ {ℓu_2} β (f (g x)) x) (λ y. ex_recᵖ {ℓu_1, 0} α (λ x. Eqᵖ {ℓu_2}
+  β (f x) y) (El (Eqᵖ {ℓu_2} β (f (g y)) y)) (λ x _ _. x) (∀ᵖ_elim {ℓu_2} β (λ b. Existsᵖ {ℓu_1}
+  α (λ a. Eqᵖ {ℓu_2} β (f a) b)) surjf.out y) (λ x hx.
+  let s1 : β = f (g (f x)) in
+  coe 0 1 (i. El (Eqᵖ {ℓu_2} β (f (g y)) (≡ᵖ_elim {ℓu_2} β cβ (f x) y hx i))) (coe 0 1 (i. El (Eqᵖ {ℓu_2}
+  β (f (g y)) ((coe 1 0 (i1. ◌≡◌ {ℓu_2} {A = β} (f (≡ᵖ_elim {ℓu_1} α cα (g (f x)) x (∀ᵖ_elim {ℓu_1}
+  α (λ a. Eqᵖ {ℓu_1} α (g (f a)) a) rfg.out x) i1)) (f x)) (λ _. f x)) i))) (coe 0 1 (i. El (Eqᵖ {ℓu_2}
+  β (f (g (≡ᵖ_elim {ℓu_2} β cβ (f x) y hx i))) s1)) (≡ᵖ_intro {ℓu_2} β s1 s1 (λ _. s1)))))) }
+
+abbrev pub Injective-ne_iff {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (hf : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) →
+    (x : α) → (y : α) → ◌↔◌ {ℓu_2, ℓu_1} (◌≡◌ {ℓu_2} {A = β} (f x) (f y) → ⊥) (◌≡◌ {ℓu_1}
+    {A = α} x y → ⊥)
+Injective-ne_iff = λ α. λ cα. λ β. λ cβ. λ f. λ hf. λ x. λ y. (λ x1 x2. mt (Eqᵖ {ℓu_1} α x y)
+  (Eqᵖ {ℓu_2} β (f x) (f y)) (λ h. ≡ᵖ_intro {ℓu_2} β (f x) (f y) (congr_arg {ℓu_1, ℓu_2} {α = α}
+  {β = β} {a₁ = x} {a₂ = y} f (≡ᵖ_elim {ℓu_1} α cα x y h))) (λ x3. x1 (≡ᵖ_elim {ℓu_2} β cβ
+  (f x) (f y) x3)) (≡ᵖ_intro {ℓu_1} α x y x2), Injective-ne {ℓu_1, ℓu_2} α cα β f hf x y)
+
+abbrev pub RightInverse_of_injective_of_LeftInverse {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    (f : α → β) → (g : β → α) → (injf : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (lfg : LeftInverse {ℓu_2, ℓu_1}
+    {α = β} {β = α} f g) → RightInverse {ℓu_2, ℓu_1} {α = β} {β = α} f g
+RightInverse_of_injective_of_LeftInverse = λ α. λ β. λ f. λ g. λ injf. λ lfg. record { out = ∀ᵖ_intro {ℓu_1}
+  α (λ a₂. Eqᵖ {ℓu_1} α (g (f a₂)) a₂) (λ x. ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_2} β (f (g (f x)))
+  (f x))) (λ _. Eqᵖ {ℓu_1} α (g (f x)) x) (∀ᵖ_elim {ℓu_1} α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2}
+  β (f (g (f x))) (f a₂))) (λ _. Eqᵖ {ℓu_1} α (g (f x)) a₂)) (∀ᵖ_elim {ℓu_1} α (λ a₁. Allᵖ {ℓu_1}
+  α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a₁) (f a₂))) (λ _. Eqᵖ {ℓu_1} α a₁ a₂))) injf.out
+  (g (f x))) x) (∀ᵖ_elim {ℓu_2} β (λ x1. Eqᵖ {ℓu_2} β (f (g x1)) x1) lfg.out (f x))) }
+
+abbrev pub injective_id {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : α → α = id {ℓu_1} {α = α} in
+    Injective {ℓu_1, ℓu_1} {α = α} {β = α} s1
+injective_id = λ α.
+  let s1 : α → α = id {ℓu_1} {α = α} in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (s1
+  x) (s1 x1))) (λ _. Eqᵖ {ℓu_1} α x x1))) (λ x.
+  let s2 = s1 x in
+  ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} α s2 (s1 x1))) (λ _. Eqᵖ {ℓu_1} α x x1))
+  (λ x1. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} α s2 (s1 x1))) (λ _. Eqᵖ {ℓu_1} α x x1) (λ h. h))) }

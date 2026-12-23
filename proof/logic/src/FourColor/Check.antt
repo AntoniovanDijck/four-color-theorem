@@ -1,0 +1,567 @@
+from ml.Base.Cases use or_rec, void
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use U
+from ml.Base.Data use Bool, Bool-coded, false, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Falseᵖ, Notᵖ, Π_coded', Σ_coded', ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Inductive use ind_field, ind_nil, ind_pair, ind_tag, same_apart, same_field, same_fst, same_refl, same_snd, same_untag
+from ml.Base.Iter use Coded, V⁰
+from ml.Base.Lemmas use of_eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-beq, Nat-ble
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use And-intro
+from ml.Base.Prop use El, Prf, Ω
+from ml.FourColor.CfMap use Config, Config-coded
+from ml.FourColor.CfReducible use check_reducible-valid-num, check_reducible_num
+from ml.FourColor.Coloring use Hypermap-MinimalCounterExampleᵖ
+from ml.FourColor.Discharge use drule_fork
+from ml.FourColor.FourColorTheorem use FourColorTheorem_of_unavoidability
+from ml.FourColor.HubCap use Hubcap, Hubcap-coded, check_dbound1, hubcap_cover, hubcap_fit
+from ml.FourColor.Hypermap use Hypermap
+from ml.FourColor.Part use FourColor-Part, FourColor-Part-coded, Hypermap-ExactFitpᵖ, Part-GoodSplitᵖ, Part-cmp, Part-converse_part, Part-free, Part-mirror, Part-rot, Part-size, Part-split_part, PartRel, PartRel-coded, PartRel-subset-con, SubpartLoc, SubpartLoc-coded, inst_decidable_eq_part_rel
+from ml.FourColor.Present use ExcludedArity, RedpartSound, RedpartSoundᵖ, SucceedsIn, SucceedsInᵖ, Successful, Successfulᵖ, ValidHubᵖ, exclude_arity, inst_decidable_good_split, succeed_by_hubcap, succeed_by_reducibility, succeed_by_similarity, succeed_by_split
+from ml.FourColor.RealPlane use FourColor-FourColorTheorem
+from ml.FourColor.RedPart use redpart
+from ml.FourColor.TheQuizTreeGen use Hypermap-not_MinimalCounterExample_gen, RedpartSound-cfquiz_tree, cfquiz_tree
+from ml.Init.Data.Bool use Bool-false_eq_true
+from ml.Init.Data.List.Basic use List-all, List-inst_membership
+from ml.Init.Data.List.Lemmas use List-all-eq_true, List-mem-cons, List-mem_of_get_elem?, List-not_mem-nil-simp_1
+from ml.Init.GetElem use List-get?internal
+from ml.Init.Prelude use Bool-and, Bool-not, Decidable, List, List-coded, List-cons-con, List-nil-con, Nat-dec_le, Option, Option-cases_on, Option-none-con, Option-some-con, PProd, PProd-coded, PUnit, PUnit-coded, PUnit-unit, Unit-unit, inst_decidable_eq_bool, inst_decidable_eq_nat, inst_le_nat, ite
+from ml.Init.SimpLemmas use Bool-and_eq_true, decide-eq_true_eq, not_false_eq_true
+from ml.Mathlib.Basic.Finite.Defs use Finite-dec, Finiteᵖ
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty-forall_iff-simp_1, inst_is_empty_false
+from std.Path use ◌≡◌
+
+pub data Script : Type 0 where
+  Script-split-con : SubpartLoc → ℕ → ℕ → Bool → Script → Script → Script
+  Script-similar-con : ℕ → ℕ → Bool → Script
+  Script-reducible-con : Script
+  Script-hubcap-con : Hubcap → Script
+
+abbrev pub Script-vcode : Script → V⁰ {0}
+Script-vcode =
+  let s1 = ℕ × (ℕ × Bool) in
+  λ x. elim x as (λ _. V⁰ {0}) [ Script-split-con i j k lo (_ → ih) (_ → ih1) ↦ ind_tag {0} 0 (ind_pair {0}
+  (ind_field {0, 0} (SubpartLoc × s1) (Σ_coded' {0, 0} SubpartLoc (λ _. s1) SubpartLoc-coded (λ _. Σ_coded' {0, 0}
+  ℕ (λ _. ℕ × Bool) ℕ_coded (λ _. Σ_coded' {0, 0} ℕ (λ _. Bool) ℕ_coded (λ _. Bool-coded)))) (i,
+  (j, (k, lo)))) (ind_pair {0} ih ih1)) | Script-similar-con n j mir ↦ ind_tag {0} 1 (ind_field {0, 0} (ℕ ×
+  (ℕ × Bool)) (Σ_coded' {0, 0} ℕ (λ _. ℕ × Bool) ℕ_coded (λ _. Σ_coded' {0, 0} ℕ (λ _. Bool) ℕ_coded
+  (λ _. Bool-coded))) (n, (j, mir))) | Script-reducible-con ↦ ind_tag {0} 2 (ind_nil {0}) | Script-hubcap-con hc ↦ ind_tag {0}
+  3 (ind_field {0, 0} Hubcap Hubcap-coded hc) ]
+
+abbrev pub Script-vinj : (x : Script) → (x1 : Script) → Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Script-vcode
+    x) (Script-vcode x1)) → Id {0} Script x x1
+Script-vinj =
+  let s1 = ℕ × (ℕ × Bool) in
+  let s2 = SubpartLoc × s1 in
+  let s3 = ℕ × (ℕ × Bool) in
+  λ x. elim x as (λ x1. (x2 : Script) → Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Script-vcode x1) (Script-vcode
+  x2)) → Id {0} Script x1 x2) [ Script-split-con i j k lo (l → ih) (r → ih1) ↦ λ x1. elim x1 as (λ x2. Prf {1}
+  (◌≡◌ {1} {A = V⁰ {0}} (Script-vcode (Script-split-con i j k lo l r)) (Script-vcode x2)) → Id {0} Script
+  (Script-split-con i j k lo l r) x2) [ Script-split-con i1 j1 k1 lo1 l1 r1 ↦ λ p.
+  let p1 = same_untag {0} _ _ _ p in
+  let p2 = same_snd {0} _ _ _ _ p1 in J {0, 0} s2 (i, (j, (k, lo))) (λ w _. Id {0} Script (Script-split-con i j
+  k lo l r) (Script-split-con w.0 w.1.0 w.1.1.0 w.1.1.1 l1 r1)) (J {0, 0} Script l (λ u _. Id {0} Script (Script-split-con
+  i j k lo l r) (Script-split-con i j k lo u r1)) (J {0, 0} Script r (λ u _. Id {0} Script (Script-split-con i
+  j k lo l r) (Script-split-con i j k lo l u)) (same_refl {0} Script (Script-split-con i j k lo l r)) r1 (ih1 r1
+  (same_snd {0} _ _ _ _ p2))) l1 (ih l1 (same_fst {0} _ _ _ _ p2))) (i1, (j1, (k1, lo1))) (same_field {0, 0} s2
+  (Σ_coded' {0, 0} SubpartLoc (λ _. s1) SubpartLoc-coded (λ _. Σ_coded' {0, 0} ℕ (λ _. ℕ × Bool) ℕ_coded
+  (λ _. Σ_coded' {0, 0} ℕ (λ _. Bool) ℕ_coded (λ _. Bool-coded)))) (i, (j, (k, lo))) (i1, (j1, (k1, lo1)))
+  (same_fst {0} _ _ _ _ p1)) | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] | Script-similar-con n j mir ↦ λ x1. elim x1 as
+  (λ x2. Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Script-vcode (Script-similar-con n j mir)) (Script-vcode x2)) →
+  Id {0} Script (Script-similar-con n j mir) x2) [ Script-similar-con n1 j1 mir1 ↦ λ p.
+  let p1 = same_untag {0} _ _ _ p in J {0, 0} s3 (n, (j, mir)) (λ w _. Id {0} Script (Script-similar-con n j mir)
+  (Script-similar-con w.0 w.1.0 w.1.1)) (same_refl {0} Script (Script-similar-con n j mir)) (n1, (j1, mir1)) (same_field {0, 0}
+  s3 (Σ_coded' {0, 0} ℕ (λ _. ℕ × Bool) ℕ_coded (λ _. Σ_coded' {0, 0} ℕ (λ _. Bool) ℕ_coded (λ _. Bool-coded)))
+  (n, (j, mir)) (n1, (j1, mir1)) p1) | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] | Script-reducible-con ↦ λ x1. elim x1 as
+  (λ x2. Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Script-vcode Script-reducible-con) (Script-vcode x2)) → Id {0}
+  Script Script-reducible-con x2) [ Script-reducible-con ↦ λ _. same_refl {0} Script Script-reducible-con | _ ↦ λ p. same_apart
+  _ _ _ _ _ p tt ] | Script-hubcap-con hc ↦ λ x1. elim x1 as (λ x2. Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Script-vcode
+  (Script-hubcap-con hc)) (Script-vcode x2)) → Id {0} Script (Script-hubcap-con hc) x2) [ Script-hubcap-con hc1 ↦ λ p. J {0, 0}
+  Hubcap hc (λ w _. Id {0} Script (Script-hubcap-con hc) (Script-hubcap-con w)) (same_refl {0} Script (Script-hubcap-con
+  hc)) hc1 (same_field {0, 0} Hubcap Hubcap-coded hc hc1 (same_untag {0} _ _ _ p)) | _ ↦ λ p. same_apart _ _
+  _ _ _ p tt ] ]
+
+abbrev pub Script-coded : Coded {0} Script
+Script-coded = record { code = Script-vcode; inj = Script-vinj }
+
+abbrev pub Script-rec {ℓu} : {motive : Script → Type ℓu} (split' : (i : SubpartLoc) → (j : ℕ) → (k : ℕ) →
+    (lo : Bool) → (t : Script) → (r : Script) → motive t → motive r → motive (Script-split-con i j k lo
+    t r)) (similar : (n : ℕ) → (j : ℕ) → (mir : Bool) → motive (Script-similar-con n j mir)) (reducible : motive
+    Script-reducible-con) (hubcap : (hc : Hubcap) → motive (Script-hubcap-con hc)) (t : Script) → motive t
+Script-rec {motive} split' similar reducible hubcap t = elim t as (λ t1. motive t1) [ Script-split-con i j k lo (l → l_ih) (r → r_ih) ↦ split'
+  i j k lo l r l_ih r_ih | Script-similar-con n j mir ↦ similar n j mir | Script-reducible-con ↦ reducible | Script-hubcap-con hc ↦ hubcap
+  hc ]
+
+abbrev pub check_rules : (redp : FourColor-Part → Bool) (n : ℕ) → Bool
+check_rules redp n = check_dbound1 {conv = Part-converse_part} {nhub = n} redp (drule_fork Part-converse_part n)
+  (Part-free n) 5
+
+abbrev pub Script-Below {ℓu} : {motive : Script → Type ℓu} ⦃cmotive : (t : Script) → Coded {ℓu} (motive
+    t)⦄ (t : Script) → Type ℓu
+Script-Below {motive} ⦃cmotive⦄ t =
+  let s1 : U {ℓu} = record { carrier = PUnit {ℓu}; coded = PUnit-coded {ℓu} } in
+  (Script-rec {ℓu + 1} {motive = λ _. U {ℓu}} (λ _ _ _ _ t1 r l_ih r_ih.
+  let s2 = PProd {ℓu, ℓu} (motive t1) l_ih.carrier in
+  let s3 = PProd {ℓu, ℓu} (motive r) r_ih.carrier in
+  record { carrier = PProd {ℓu, ℓu} s2 s3; coded = PProd-coded {ℓu, ℓu} {α = s2} ⦃cα = PProd-coded {ℓu, ℓu}
+  {α = motive t1} ⦃cα = cmotive t1⦄ {β = l_ih.carrier} ⦃cβ = l_ih.coded⦄⦄ {β = s3} ⦃cβ = PProd-coded {ℓu, ℓu}
+  {α = motive r} ⦃cα = cmotive r⦄ {β = r_ih.carrier} ⦃cβ = r_ih.coded⦄⦄ }) (λ _ _ _. s1) s1 (λ _. s1)
+  t).carrier
+
+abbrev pub Script-brec_on-go {ℓu} : {motive : Script → Type ℓu} ⦃cmotive : (t : Script) → Coded {ℓu}
+    (motive t)⦄ (t : Script) (F_1 : (t1 : Script) → Script-Below {ℓu} {motive = motive} ⦃cmotive = cmotive⦄
+    t1 → motive t1) → PProd {ℓu, ℓu} (motive t) (Script-Below {ℓu} {motive = motive} ⦃cmotive = cmotive⦄
+    t)
+Script-brec_on-go {motive} ⦃cmotive⦄ t F_1 = elim t as (λ t1. PProd {ℓu, ℓu} (motive t1) (Script-Below {ℓu}
+  {motive = motive} ⦃cmotive = cmotive⦄ t1)) [ Script-split-con i j k lo (l → l_ih) (r → r_ih) ↦ record {
+  fst = F_1 (Script-split-con i j k lo l r) (record { fst = l_ih; snd = r_ih }); snd = record { fst = l_ih; snd = r_ih } }
+  | Script-similar-con n j mir ↦ record { fst = F_1 (Script-similar-con n j mir) (PUnit-unit {ℓu}); snd = PUnit-unit {ℓu} }
+  | Script-reducible-con ↦ record { fst = F_1 Script-reducible-con (PUnit-unit {ℓu}); snd = PUnit-unit {ℓu} }
+  | Script-hubcap-con hc ↦ record { fst = F_1 (Script-hubcap-con hc) (PUnit-unit {ℓu}); snd = PUnit-unit {ℓu} } ]
+
+abbrev pub Script-brec_on {ℓu} : {motive : Script → Type ℓu} ⦃cmotive : (t : Script) → Coded {ℓu} (motive
+    t)⦄ (t : Script) (F_1 : (t1 : Script) → Script-Below {ℓu} {motive = motive} ⦃cmotive = cmotive⦄ t1 →
+    motive t1) → motive t
+Script-brec_on {motive} ⦃cmotive⦄ t F_1 = (Script-brec_on-go {ℓu} {motive = motive} ⦃cmotive = cmotive⦄
+  t F_1).fst
+
+abbrev pub Script-cases_on {ℓu} : {motive : Script → Type ℓu} (t : Script) (split' : (i : SubpartLoc) →
+    (j : ℕ) → (k : ℕ) → (lo : Bool) → (l : Script) → (r : Script) → motive (Script-split-con i j k
+    lo l r)) (similar : (n : ℕ) → (j : ℕ) → (mir : Bool) → motive (Script-similar-con n j mir)) (reducible : motive
+    Script-reducible-con) (hubcap : (hc : Hubcap) → motive (Script-hubcap-con hc)) → motive t
+Script-cases_on {motive} t split' similar reducible hubcap = elim t as (λ t1. motive t1) [ Script-split-con i j k lo l r ↦ split'
+  i j k lo l r | Script-similar-con n j mir ↦ similar n j mir | Script-reducible-con ↦ reducible | Script-hubcap-con hc ↦ hubcap
+  hc ]
+
+abbrev pub split_goal : (i : SubpartLoc) (j k : ℕ) (lo : Bool) (p₀ p : FourColor-Part) → FourColor-Part
+split_goal i j k lo p₀ p = ite {0} {α = FourColor-Part} (Part-GoodSplitᵖ i j k p₀) ⦃h = inst_decidable_good_split
+  i j k p₀⦄ (Part-split_part i j k lo p₀) (Part-split_part i j k lo p)
+
+abbrev pub check_script-match_1 {ℓu_1} : (motive : Option {0} FourColor-Part → Type ℓu_1) (x : Option {0}
+    FourColor-Part) (h_1 : (ps : FourColor-Part) → motive (Option-some-con ps)) (h_2 : PUnit {0} → motive Option-none-con) →
+    motive x
+check_script-match_1 motive x h_1 h_2 = Option-cases_on {ℓu_1, 0} {α = FourColor-Part} {motive = motive} x (h_2
+  Unit-unit) h_1
+
+abbrev pub similar_part : (j : ℕ) (mir : Bool) (p : FourColor-Part) → FourColor-Part
+similar_part j mir p = Part-rot j (ite {0} {α = FourColor-Part} (Eqᵖ {0} Bool mir true) ⦃h = inst_decidable_eq_bool
+  mir true⦄ (Part-mirror p) p)
+
+abbrev pub check_similar : (j : ℕ) (mir : Bool) (ps p : FourColor-Part) → Bool
+check_similar j mir ps p = elim (elim (Nat-ble j (Part-size p)) as (λ _. Bool) [ false ↦ false | true ↦ Nat-beq
+  (Part-size ps) (Part-size (similar_part j mir p)) ]) as (λ _. Bool) [ false ↦ false | true ↦ (inst_decidable_eq_part_rel
+  (Part-cmp (similar_part j mir p) ps) PartRel-subset-con).decide ]
+
+abbrev pub check_hubcap : (redp : FourColor-Part → Bool) (hc : Hubcap) (p : FourColor-Part) → Bool
+check_hubcap redp hc p = elim (elim (Nat-ble 2 (Part-size p)) as (λ _. Bool) [ false ↦ false | true ↦ hubcap_cover
+  (Part-size p) hc ]) as (λ _. Bool) [ false ↦ false | true ↦ hubcap_fit {conv = Part-converse_part} {nhub = Part-size
+  p} redp (drule_fork Part-converse_part (Part-size p)) p hc ]
+
+abbrev pub check_script : (redp : FourColor-Part → Bool) (a : Script) (a' : List {0} FourColor-Part) (a'' a''' : FourColor-Part) →
+    Bool
+check_script redp a a' a'' a''' =
+  let s1 = List {0} FourColor-Part in
+  let s2 = FourColor-Part → Bool in
+  let s3 = FourColor-Part → s2 in
+  let s4 = s1 → s3 in
+  (elim a as (λ t. PProd {0, 0} s4 (Script-Below {0} {motive = λ _. s4} ⦃cmotive = λ _. Π_coded' {0, 0} s1
+  (λ _. s3) (List-coded {0} {α = FourColor-Part} ⦃cα = FourColor-Part-coded⦄) (λ _. Π_coded' {0, 0} FourColor-Part
+  (λ _. s2) FourColor-Part-coded (λ _. Π_coded' {0, 0} FourColor-Part (λ _. Bool) FourColor-Part-coded (λ _. Bool-coded)))⦄
+  t)) [ Script-split-con i j k lo (l → l_ih) (r → r_ih) ↦ record { fst = λ x x1 x2.
+  let s5 : FourColor-Part = split_goal i j k lo x1 x2 in
+  elim (elim (inst_decidable_good_split i j k x2).decide as (λ _. Bool) [ false ↦ false | true ↦ l_ih.fst x
+  s5 (Part-split_part i j k lo x2) ]) as (λ _. Bool) [ false ↦ false | true ↦ r_ih.fst (List-cons-con s5 x)
+  x1 (Part-split_part i j k (elim lo as (λ _. Bool) [ false ↦ true | true ↦ false ]) x2) ]; snd = record {
+  fst = l_ih; snd = r_ih } } | Script-similar-con n j mir ↦ record { fst = λ x _ x1. elim (List-get?internal {0}
+  {α = FourColor-Part} ⦃cα = FourColor-Part-coded⦄ x n) as (λ _. Bool) [ Option-none-con ↦ false | Option-some-con a1 ↦ check_similar
+  j mir a1 x1 ]; snd = PUnit-unit {0} } | Script-reducible-con ↦ record { fst = λ _ _ x. redp x; snd = PUnit-unit {0} }
+  | Script-hubcap-con hc ↦ record { fst = λ _ _ x. check_hubcap redp hc x; snd = PUnit-unit {0} } ]).fst a' a''
+  a'''
+
+abbrev pub check_arity : (redp : FourColor-Part → Bool) (n : ℕ) (s : Script) → Bool
+check_arity redp n s = check_script redp s List-nil-con (Part-free n) (Part-free n)
+
+abbrev pub check_discharge : (redp : FourColor-Part → Bool) (s5 s6 s7 s8 s9 s10 s11 : Script) → Bool
+check_discharge redp s5 s6 s7 s8 s9 s10 s11 = elim (elim (elim (elim (check_rules redp 5) as (λ _. Bool) [ false ↦ false
+  | true ↦ check_rules redp 6 ]) as (λ _. Bool) [ false ↦ false | true ↦ check_rules redp 7 ]) as (λ _. Bool)
+  [ false ↦ false | true ↦ check_rules redp 8 ]) as (λ _. Bool) [ false ↦ false | true ↦ elim (elim (elim (elim (elim (elim (check_arity
+  redp 5 s5) as (λ _. Bool) [ false ↦ false | true ↦ check_arity redp 6 s6 ]) as (λ _. Bool) [ false ↦ false
+  | true ↦ check_arity redp 7 s7 ]) as (λ _. Bool) [ false ↦ false | true ↦ check_arity redp 8 s8 ]) as (λ _. Bool)
+  [ false ↦ false | true ↦ check_arity redp 9 s9 ]) as (λ _. Bool) [ false ↦ false | true ↦ check_arity
+  redp 10 s10 ]) as (λ _. Bool) [ false ↦ false | true ↦ check_arity redp 11 s11 ] ]
+
+abbrev pub full_check : (cycles' : ℕ) (cfs : List {0} Config) (s5 s6 s7 s8 s9 s10 s11 : Script) → Bool
+full_check cycles' cfs s5 s6 s7 s8 s9 s10 s11 = elim (List-all {0} {α = Config} ⦃cα = Config-coded⦄ cfs (check_reducible_num
+  cycles')) as (λ _. Bool) [ false ↦ false | true ↦ check_discharge (redpart (cfquiz_tree cfs)) s5 s6 s7 s8
+  s9 s10 s11 ]
+
+abbrev pub check_script-eq_1 : (redp : FourColor-Part → Bool) (x : List {0} FourColor-Part) (x' x'' : FourColor-Part)
+    (i : SubpartLoc) (j k : ℕ) (lo : Bool) (l r : Script) → ◌≡◌ {0} {A = Bool} (check_script redp (Script-split-con
+    i j k lo l r) x x' x'') (Bool-and (Bool-and (inst_decidable_good_split i j k x'').decide (check_script redp
+    l x (split_goal i j k lo x' x'') (Part-split_part i j k lo x''))) (check_script redp r (List-cons-con (split_goal
+    i j k lo x' x'') x) x' (Part-split_part i j k (Bool-not lo) x'')))
+check_script-eq_1 redp x x' x'' i j k lo l r = λ _. check_script redp (Script-split-con i j k lo l r) x x' x''
+
+abbrev pub check_script-eq_2 : (redp : FourColor-Part → Bool) (x : List {0} FourColor-Part) (x' x'' : FourColor-Part)
+    (n j : ℕ) (mir : Bool) → ◌≡◌ {0} {A = Bool} (check_script redp (Script-similar-con n j mir) x x' x'')
+    (check_script-match_1 {0} (λ _. Bool) (List-get?internal {0} {α = FourColor-Part} ⦃cα = FourColor-Part-coded⦄
+    x n) (λ ps. check_similar j mir ps x'') (λ _. false))
+check_script-eq_2 redp x x' x'' n j mir = λ _. check_script redp (Script-similar-con n j mir) x x' x''
+
+abbrev pub check_hubcap-eq_1 : (redp : FourColor-Part → Bool) (hc : Hubcap) (p : FourColor-Part) → ◌≡◌ {0}
+    {A = Bool} (check_hubcap redp hc p) (Bool-and (Bool-and (Nat-ble 2 (Part-size p)) (hubcap_cover (Part-size p)
+    hc)) (hubcap_fit {conv = Part-converse_part} {nhub = Part-size p} redp (drule_fork Part-converse_part (Part-size
+    p)) p hc))
+check_hubcap-eq_1 redp hc p = λ _. check_hubcap redp hc p
+
+abbrev pub check_script-eq_4 : (redp : FourColor-Part → Bool) (x : List {0} FourColor-Part) (x' x'' : FourColor-Part)
+    (hc : Hubcap) → ◌≡◌ {0} {A = Bool} (check_script redp (Script-hubcap-con hc) x x' x'') (check_hubcap
+    redp hc x'')
+check_script-eq_4 redp x x' x'' hc = λ _. check_script redp (Script-hubcap-con hc) x x' x''
+
+abbrev pub check_script-sound-f :
+    let s1 = List {0} FourColor-Part in
+    let s2 : Membership {0, 0} FourColor-Part s1 = List-inst_membership {0} {α = FourColor-Part} in
+    let s3 : s1 → FourColor-Part → Ω = s2.mem in
+    let s4 = Membership-mem {0, 0} {α = FourColor-Part} {γ = s1} ⦃i = s2⦄ in
+    (redp : FourColor-Part → Bool) → (hred : RedpartSound redp) → (x : Script) → (f : Script-Below {0} {motive = λ x1. El
+    (Allᵖ {0} s1 (λ x2. Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0} FourColor-Part (λ x4. Allᵖ {0} (El (Allᵖ {0}
+    FourColor-Part (λ x5. Allᵖ {0} (El (s3 x2 x5)) (λ _. Successfulᵖ x5)))) (λ _. Allᵖ {0} (El (Eqᵖ {0}
+    Bool (check_script redp x1 x2 x3 x4) true)) (λ _. SucceedsInᵖ x3 x4))))))} ⦃cmotive = λ x1. El-coded'
+    (Allᵖ {0} s1 (λ x2. Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0} FourColor-Part (λ x4. Allᵖ {0} (El (Allᵖ {0}
+    FourColor-Part (λ x5. Allᵖ {0} (El (s3 x2 x5)) (λ _. Successfulᵖ x5)))) (λ _. Allᵖ {0} (El (Eqᵖ {0}
+    Bool (check_script redp x1 x2 x3 x4) true)) (λ _. SucceedsInᵖ x3 x4))))))⦄ x) → (x' : s1) → (x'' : FourColor-Part) →
+    (x''' : FourColor-Part) →
+    let s5 = SucceedsIn x'' x''' in
+    (x'''' : (x''1 : FourColor-Part) → s4 x' x''1 → Successful x''1) → (x''''' : ◌≡◌ {0} {A = Bool}
+    (check_script redp x x' x'' x''') true) → s5
+check_script-sound-f =
+  let s1 = List {0} FourColor-Part in
+  let s2 : Membership {0, 0} FourColor-Part s1 = List-inst_membership {0} {α = FourColor-Part} in
+  let s3 : s1 → FourColor-Part → Ω = s2.mem in
+  let s4 = Membership-mem {0, 0} {α = FourColor-Part} {γ = s1} ⦃i = s2⦄ in
+  λ redp. λ hred. λ x. λ f. λ x'. λ x''. λ x'''.
+  let s5 = SucceedsIn x'' x''' in
+  λ x''''. λ x'''''.
+  let s6 = Option {0} FourColor-Part in
+  let s7 = El (Allᵖ {0} FourColor-Part (λ x''1. Allᵖ {0} (El (s3 x' x''1)) (λ _. Successfulᵖ x''1))) in
+  let s8 : ℕ = Part-size x''' in
+  let s9 : Ω = (inst_le_nat).le 2 s8 in
+  let s10 : Bool = Nat-ble 2 s8 in
+  let s11 : Ω = Eqᵖ {0} Bool s10 true in
+  Script-cases_on {0} {motive = λ x1. ◌≡◌ {0} {A = Bool} (check_script redp x1 x' x'' x''') true → Script-Below {0}
+  {motive = λ x2. El (Allᵖ {0} s1 (λ x3. Allᵖ {0} FourColor-Part (λ x4. Allᵖ {0} FourColor-Part (λ x5. Allᵖ {0}
+  (El (Allᵖ {0} FourColor-Part (λ x6. Allᵖ {0} (El (s3 x3 x6)) (λ _. Successfulᵖ x6)))) (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (check_script redp x2 x3 x4 x5) true)) (λ _. SucceedsInᵖ x4 x5))))))} ⦃cmotive = λ x2. El-coded'
+  (Allᵖ {0} s1 (λ x3. Allᵖ {0} FourColor-Part (λ x4. Allᵖ {0} FourColor-Part (λ x5. Allᵖ {0} (El (Allᵖ {0}
+  FourColor-Part (λ x6. Allᵖ {0} (El (s3 x3 x6)) (λ _. Successfulᵖ x6)))) (λ _. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (check_script redp x2 x3 x4 x5) true)) (λ _. SucceedsInᵖ x4 x5))))))⦄ x1 → s5} x (λ i j k lo l r h x1.
+  let s12 : Ω = Part-GoodSplitᵖ i j k x''' in
+  let s13 : Decidable s12 = inst_decidable_good_split i j k x''' in
+  let s14 : Bool = s13.decide in
+  let s15 : Ω = Eqᵖ {0} Bool s14 true in
+  let s16 : FourColor-Part = split_goal i j k lo x'' x''' in
+  let s17 : FourColor-Part = Part-split_part i j k lo x''' in
+  let s18 : FourColor-Part = Part-split_part i j k (Bool-not lo) x''' in
+  let s19 : FourColor-Part = ite {0} {α = FourColor-Part} (Part-GoodSplitᵖ i j k x'') ⦃h = inst_decidable_good_split
+  i j k x''⦄ (Part-split_part i j k lo x'') s17 in
+  let s20 : Ω = SucceedsInᵖ s19 s17 in
+  let s21 : Ω = SucceedsInᵖ x'' s18 in
+  let s22 = El (Allᵖ {0} FourColor-Part (λ q. Allᵖ {0} (El (s3 (List-cons-con s16 x') q)) (λ _. Successfulᵖ
+  q))) in
+  let s23 : Bool = check_script redp l x' s16 s17 in
+  let s24 = ◌≡◌ {0} {A = Bool} s23 true in
+  let s25 : Ω = Eqᵖ {0} Bool s23 true in
+  let s26 : Bool = Bool-and s14 s23 in
+  let s27 : Ω = Eqᵖ {0} Bool s26 true in
+  let s28 = El (Eqᵖ {0} Bool (check_script redp l x' s19 s17) true) in
+  let s29 : Bool = check_script redp r (List-cons-con s16 x') x'' s18 in
+  let s30 = ◌≡◌ {0} {A = Bool} s29 true in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 = El s31 in
+  let s33 : El (Andᵖ s27 s31) = coe 0 1 (i1. El (Bool-and_eq_true s26 s29 i1)) (coe 0 1 (i1. El (Eqᵖ {0} Bool
+  (check_script-eq_1 redp x' x'' x''' i j k lo l r i1) true)) (≡ᵖ_intro {0} Bool (check_script redp (Script-split-con
+  i j k lo l r) x' x'' x''') true h)) in
+  let s34 = coe 0 1 (i1. El (Bool-and_eq_true s14 s23 i1)) (∧ᵖ_left s27 s31 s33) in
+  let s35 : ((El s12) × s24) × s30 = coe 0 1 (i1. ((El (decide-eq_true_eq s12 s13 i1)) × s24) × s30) ((∧ᵖ_left
+  s15 s25 s34, ≡ᵖ_elim {0} Bool Bool-coded s23 true (∧ᵖ_right s15 s25 s34)), ≡ᵖ_elim {0} Bool Bool-coded
+  s29 true (∧ᵖ_right s27 s31 s33)) in
+  succeed_by_split i j k lo x'' x''' (record { out = s35.0.0 }) (record { out = ∀ᵖ_elim {0} s28 (λ _. s20)
+  (∀ᵖ_elim {0} s7 (λ _. Allᵖ {0} s28 (λ _. s20)) (∀ᵖ_elim {0} FourColor-Part (λ x2. Allᵖ {0} s7 (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (check_script redp l x' s19 x2) true)) (λ _. SucceedsInᵖ s19 x2))) (∀ᵖ_elim {0} FourColor-Part
+  (λ x2. Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0} s7 (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp
+  l x' x2 x3) true)) (λ _. SucceedsInᵖ x2 x3)))) (∀ᵖ_elim {0} s1 (λ x2. Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0}
+  FourColor-Part (λ x4. Allᵖ {0} (El (Allᵖ {0} FourColor-Part (λ x5. Allᵖ {0} (El (s3 x2 x5)) (λ _. Successfulᵖ
+  x5)))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp l x2 x3 x4) true)) (λ _. SucceedsInᵖ x3 x4)))))
+  x1.fst.fst x') s19) s17) (∀ᵖ_intro {0} FourColor-Part (λ x''1. Allᵖ {0} (El (s3 x' x''1)) (λ _. Successfulᵖ
+  x''1)) (λ q. ∀ᵖ_intro {0} (El (s3 x' q)) (λ _. Successfulᵖ q) (λ a. (x'''' q (record { out = a })).out))))
+  (≡ᵖ_intro {0} Bool s23 true s35.0.1) }) (λ hs. record { out = ∀ᵖ_elim {0} s32 (λ _. s21) (∀ᵖ_elim {0}
+  s22 (λ _. Allᵖ {0} s32 (λ _. s21)) (∀ᵖ_elim {0} FourColor-Part (λ x2. Allᵖ {0} s22 (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (check_script redp r (List-cons-con s16 x') x'' x2) true)) (λ _. SucceedsInᵖ x'' x2)))
+  (∀ᵖ_elim {0} FourColor-Part (λ x2. Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0} s22 (λ _. Allᵖ {0} (El
+  (Eqᵖ {0} Bool (check_script redp r (List-cons-con s16 x') x2 x3) true)) (λ _. SucceedsInᵖ x2 x3)))) (∀ᵖ_elim {0}
+  s1 (λ x2. Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0} FourColor-Part (λ x4. Allᵖ {0} (El (Allᵖ {0} FourColor-Part
+  (λ x5. Allᵖ {0} (El (s3 x2 x5)) (λ _. Successfulᵖ x5)))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script
+  redp r x2 x3 x4) true)) (λ _. SucceedsInᵖ x3 x4))))) x1.snd.fst (List-cons-con s16 x')) x'') s18) (∀ᵖ_intro {0}
+  FourColor-Part (λ q. Allᵖ {0} (El (s3 (List-cons-con s16 x') q)) (λ _. Successfulᵖ q)) (λ q. ∀ᵖ_intro {0}
+  (El (s3 (List-cons-con s16 x') q)) (λ _. Successfulᵖ q) (λ hq. or_rec {0, 0, 0} (◌≡◌ {0} {A = FourColor-Part}
+  q s16) (s4 x' q) (El (Successfulᵖ q)) (λ x2 _ _. x2) ((List-mem-cons {0} FourColor-Part FourColor-Part-coded
+  s16 x' q).0 (record { out = hq })) (λ h1. coe 1 0 (i1. El (Successfulᵖ (h1 i1))) (∀ᵖ_intro {1} (U {0})
+  (λ D. Allᵖ {0} (El (Finiteᵖ {0} D.carrier)) (λ inst. Allᵖ {0} (Hypermap {0} D.carrier ⦃cD = D.coded⦄)
+  (λ G. Allᵖ {0} D.carrier (λ x2. Allᵖ {0} (El (ValidHubᵖ {D = D.carrier} ⦃cD = D.coded⦄ ⦃i1 = Finite-dec {0}
+  D.carrier inst⦄ G x2)) (λ _. Notᵖ (Hypermap-ExactFitpᵖ {0} {D = D.carrier} ⦃cD = D.coded⦄ G x2 s16))))))
+  (λ D.
+  let s36 = El (Finiteᵖ {0} D.carrier) in
+  let s37 = Hypermap {0} D.carrier ⦃cD = D.coded⦄ in
+  ∀ᵖ_intro {0} s36 (λ inst. Allᵖ {0} s37 (λ G. Allᵖ {0} D.carrier (λ x2. Allᵖ {0} (El (ValidHubᵖ
+  {D = D.carrier} ⦃cD = D.coded⦄ ⦃i1 = Finite-dec {0} D.carrier inst⦄ G x2)) (λ _. Notᵖ (Hypermap-ExactFitpᵖ {0}
+  {D = D.carrier} ⦃cD = D.coded⦄ G x2 s16))))) (λ inst. ∀ᵖ_elim {0} s36 (λ inst1. Allᵖ {0} s37 (λ G. Allᵖ {0}
+  D.carrier (λ x2. Allᵖ {0} (El (ValidHubᵖ {D = D.carrier} ⦃cD = D.coded⦄ ⦃i1 = Finite-dec {0} D.carrier
+  inst1⦄ G x2)) (λ _. Notᵖ (Hypermap-ExactFitpᵖ {0} {D = D.carrier} ⦃cD = D.coded⦄ G x2 s19))))) (∀ᵖ_elim {1}
+  (U {0}) (λ D1. Allᵖ {0} (El (Finiteᵖ {0} D1.carrier)) (λ inst1. Allᵖ {0} (Hypermap {0} D1.carrier ⦃cD = D1.coded⦄)
+  (λ G. Allᵖ {0} D1.carrier (λ x2. Allᵖ {0} (El (ValidHubᵖ {D = D1.carrier} ⦃cD = D1.coded⦄ ⦃i1 = Finite-dec {0}
+  D1.carrier inst1⦄ G x2)) (λ _. Notᵖ (Hypermap-ExactFitpᵖ {0} {D = D1.carrier} ⦃cD = D1.coded⦄ G x2
+  s19)))))) hs.out D) inst)))) (λ x2. (x'''' q x2).out))))) (≡ᵖ_intro {0} Bool s29 true s35.1) })) (λ n j mir h _.
+  let s12 : s6 = List-get?internal {0} {α = FourColor-Part} ⦃cα = FourColor-Part-coded⦄ x' n in
+  let s13 : ◌≡◌ {0} {A = s6} s12 s12 = λ _. s12 in
+  let s14 : Ω = (inst_le_nat).le j s8 in
+  let s15 : Bool = Nat-ble j s8 in
+  let s16 : Ω = Eqᵖ {0} Bool s15 true in
+  let s17 : Ω = Eqᵖ {0} Bool (check_script-match_1 {0} (λ _. Bool) Option-none-con (λ ps. check_similar j mir
+  ps x''') (λ _. false)) true in
+  let s18 : Ω = Notᵖ s17 in
+  let s19 : FourColor-Part = similar_part j mir x''' in
+  let s20 : ℕ = Part-size s19 in
+  let s21 : FourColor-Part = Part-rot j (ite {0} {α = FourColor-Part} (Eqᵖ {0} Bool mir true) ⦃h = inst_decidable_eq_bool
+  mir true⦄ (Part-mirror x''') x''') in
+  let s22 : El (Eqᵖ {0} Bool (check_script-match_1 {0} (λ _. Bool) s12 (λ ps. check_similar j mir ps x''') (λ _. false))
+  true) = coe 0 1 (i. El (Eqᵖ {0} Bool (check_script-eq_2 redp x' x'' x''' n j mir i) true)) (≡ᵖ_intro {0}
+  Bool (check_script redp (Script-similar-con n j mir) x' x'' x''') true h) in
+  Option-cases_on {0, 0} {α = FourColor-Part} {motive = λ t. ◌≡◌ {0} {A = s6} s12 t → s5} s12 (λ h1. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s6} s12 (h1 i) → s5) (λ h2. void {0} s5 (⊥ᵖ_elim (∀ᵖ_elim {0} (El s17) (λ _. Falseᵖ) (of_eq_true
+  {p = s18} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s18 (not_false_eq_true i)) (λ i. Notᵖ (Bool-false_eq_true i))))
+  (coe 0 1 (i. El (Eqᵖ {0} Bool (check_script-match_1 {0} (λ _. Bool) (h2 i) (λ ps. check_similar j mir ps x''')
+  (λ _. false)) true)) s22))))) s13) (λ q h1.
+  let s23 : ℕ = Part-size q in
+  let s24 : Ω = Eqᵖ {0} ℕ s23 s20 in
+  let s25 : Ω = Andᵖ s14 s24 in
+  let s26 : PartRel = Part-cmp s19 q in
+  let s27 : Ω = Eqᵖ {0} PartRel s26 PartRel-subset-con in
+  let s28 : Bool = Nat-beq s23 s20 in
+  let s29 : Ω = Eqᵖ {0} Bool s28 true in
+  let s30 : Bool = Bool-and s15 s28 in
+  let s31 : Ω = Eqᵖ {0} Bool s30 true in
+  let s32 : Decidable s27 = inst_decidable_eq_part_rel s26 PartRel-subset-con in
+  let s33 : Bool = s32.decide in
+  let s34 : Ω = Eqᵖ {0} Bool s33 true in
+  (coe 1 0 (i. ◌≡◌ {0} {A = s6} s12 (h1 i) → s5) (λ h2.
+  let s35 : El (Andᵖ s31 s34) = coe 0 1 (i. El (Bool-and_eq_true s30 s33 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (check_script-match_1 {0}
+  (λ _. Bool) (h2 i) (λ ps. check_similar j mir ps x''') (λ _. false)) true)) s22) in
+  let s36 : El (Andᵖ s16 s29) = coe 0 1 (i. El (Bool-and_eq_true s15 s28 i)) (∧ᵖ_left s31 s34 s35) in
+  let s37 : (El s25) × El s27 = And-intro {a = s25} {b = s27} (∧ᵖ_intro s14 s24 (coe 0 1 (i. El (decide-eq_true_eq
+  s14 (Nat-dec_le j s8) i)) (∧ᵖ_left s16 s29 s36)) (coe 0 1 (i. El (decide-eq_true_eq s24 (inst_decidable_eq_nat
+  s23 s20) i)) (∧ᵖ_right s16 s29 s36))) (coe 0 1 (i. El (decide-eq_true_eq s27 s32 i)) (∧ᵖ_right s31 s34
+  s35)) in
+  succeed_by_similarity j mir q (x'''' q (List-mem_of_get_elem? {0} FourColor-Part FourColor-Part-coded x' n q h2))
+  x'' x''' (record { out = ∧ᵖ_left s14 s24 s37.0 }) (≡ᵖ_elim {0} ℕ ℕ_coded s23 (Part-size s21) (∧ᵖ_right
+  s14 s24 s37.0)) (≡ᵖ_elim {0} PartRel PartRel-coded (Part-cmp s21 q) PartRel-subset-con s37.1))) s13) s13)
+  (λ h _. succeed_by_reducibility redp hred x'' x''' h) (λ hc h _.
+  let s12 : Bool = hubcap_cover s8 hc in
+  let s13 = ◌≡◌ {0} {A = Bool} s12 true in
+  let s14 : Bool = hubcap_fit {conv = Part-converse_part} {nhub = s8} redp (drule_fork Part-converse_part s8) x'''
+  hc in
+  let s15 = ◌≡◌ {0} {A = Bool} s14 true in
+  let s16 : Ω = Eqᵖ {0} Bool s12 true in
+  let s17 : Bool = Bool-and s10 s12 in
+  let s18 : Ω = Eqᵖ {0} Bool s17 true in
+  let s19 : Ω = Eqᵖ {0} Bool s14 true in
+  let s20 : El (Andᵖ s18 s19) = coe 0 1 (i. El (Bool-and_eq_true s17 s14 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (check_hubcap-eq_1
+  redp hc x''' i) true)) (coe 0 1 (i. El (Eqᵖ {0} Bool (check_script-eq_4 redp x' x'' x''' hc i) true)) (≡ᵖ_intro {0}
+  Bool (check_script redp (Script-hubcap-con hc) x' x'' x''') true h))) in
+  let s21 = coe 0 1 (i. El (Bool-and_eq_true s10 s12 i)) (∧ᵖ_left s18 s19 s20) in
+  let s22 : ((El s9) × s13) × s15 = coe 0 1 (i. ((El (decide-eq_true_eq s9 (Nat-dec_le 2 s8) i)) × s13) × s15)
+  ((∧ᵖ_left s11 s16 s21, ≡ᵖ_elim {0} Bool Bool-coded s12 true (∧ᵖ_right s11 s16 s21)), ≡ᵖ_elim {0}
+  Bool Bool-coded s14 true (∧ᵖ_right s18 s19 s20)) in
+  succeed_by_hubcap redp hred hc x'' x''' (record { out = s22.0.0 }) s22.0.1 s22.1) x''''' f
+
+abbrev pub check_script-sound :
+    let s2 = List {0} FourColor-Part in
+    let s3 : Membership {0, 0} FourColor-Part s2 = List-inst_membership {0} {α = FourColor-Part} in
+    (redp : FourColor-Part → Bool) → (hred : RedpartSound redp) → (s : Script) → (ctx : s2) → (p₀ : FourColor-Part) →
+    (p : FourColor-Part) →
+    let s4 : Bool = check_script redp s ctx p₀ p in
+    (a : (p₀1 : FourColor-Part) → Membership-mem {0, 0} {α = FourColor-Part} {γ = s2} ⦃i = s3⦄ ctx p₀1 →
+    Successful p₀1) → (a' : ◌≡◌ {0} {A = Bool} s4 true) → SucceedsIn p₀ p
+check_script-sound =
+  let s2 = List {0} FourColor-Part in
+  let s3 : Membership {0, 0} FourColor-Part s2 = List-inst_membership {0} {α = FourColor-Part} in
+  λ redp. λ hred. λ s. λ ctx. λ p₀. λ p.
+  let s4 : Bool = check_script redp s ctx p₀ p in
+  λ a. λ a'.
+  let s5 : s2 → FourColor-Part → Ω = s3.mem in
+  let s6 = El (Allᵖ {0} FourColor-Part (λ p₀1. Allᵖ {0} (El (s5 ctx p₀1)) (λ _. Successfulᵖ p₀1))) in
+  let s7 = El (Eqᵖ {0} Bool s4 true) in
+  record { out = ∀ᵖ_elim {0} s7 (λ _. SucceedsInᵖ p₀ p) (∀ᵖ_elim {0} s6 (λ _. Allᵖ {0} s7 (λ _. SucceedsInᵖ
+  p₀ p)) (∀ᵖ_elim {0} FourColor-Part (λ p1. Allᵖ {0} s6 (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script
+  redp s ctx p₀ p1) true)) (λ _. SucceedsInᵖ p₀ p1))) (∀ᵖ_elim {0} FourColor-Part (λ p₀1. Allᵖ {0}
+  FourColor-Part (λ p1. Allᵖ {0} s6 (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp s ctx p₀1 p1)
+  true)) (λ _. SucceedsInᵖ p₀1 p1)))) (∀ᵖ_elim {0} s2 (λ ctx1. Allᵖ {0} FourColor-Part (λ p₀1. Allᵖ {0}
+  FourColor-Part (λ p1. Allᵖ {0} (El (Allᵖ {0} FourColor-Part (λ p₀2. Allᵖ {0} (El (s5 ctx1 p₀2)) (λ _. Successfulᵖ
+  p₀2)))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp s ctx1 p₀1 p1) true)) (λ _. SucceedsInᵖ
+  p₀1 p1))))) (Script-brec_on {0} {motive = λ x. El (Allᵖ {0} s2 (λ x1. Allᵖ {0} FourColor-Part (λ x2. Allᵖ {0}
+  FourColor-Part (λ p₀1. Allᵖ {0} (El (Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0} (El (s5 x1 x3)) (λ _. Successfulᵖ
+  x3)))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp x x1 x2 p₀1) true)) (λ _. SucceedsInᵖ x2
+  p₀1))))))} ⦃cmotive = λ x. El-coded' (Allᵖ {0} s2 (λ x1. Allᵖ {0} FourColor-Part (λ x2. Allᵖ {0}
+  FourColor-Part (λ p₀1. Allᵖ {0} (El (Allᵖ {0} FourColor-Part (λ x3. Allᵖ {0} (El (s5 x1 x3)) (λ _. Successfulᵖ
+  x3)))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp x x1 x2 p₀1) true)) (λ _. SucceedsInᵖ x2
+  p₀1))))))⦄ s (λ s8 f. ∀ᵖ_intro {0} s2 (λ ctx1. Allᵖ {0} FourColor-Part (λ p₀1. Allᵖ {0} FourColor-Part
+  (λ p1. Allᵖ {0} (El (Allᵖ {0} FourColor-Part (λ p₀2. Allᵖ {0} (El (s5 ctx1 p₀2)) (λ _. Successfulᵖ
+  p₀2)))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp s8 ctx1 p₀1 p1) true)) (λ _. SucceedsInᵖ
+  p₀1 p1))))) (λ x.
+  let s9 = El (Allᵖ {0} FourColor-Part (λ p1. Allᵖ {0} (El (s5 x p1)) (λ _. Successfulᵖ p1))) in
+  ∀ᵖ_intro {0} FourColor-Part (λ p1. Allᵖ {0} FourColor-Part (λ x1. Allᵖ {0} s9 (λ _. Allᵖ {0} (El
+  (Eqᵖ {0} Bool (check_script redp s8 x p1 x1) true)) (λ _. SucceedsInᵖ p1 x1)))) (λ p1. ∀ᵖ_intro {0}
+  FourColor-Part (λ x1. Allᵖ {0} s9 (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (check_script redp s8 x p1 x1) true))
+  (λ _. SucceedsInᵖ p1 x1))) (λ x1.
+  let s10 : Bool = check_script redp s8 x p1 x1 in
+  let s11 = El (Eqᵖ {0} Bool s10 true) in
+  ∀ᵖ_intro {0} s9 (λ _. Allᵖ {0} s11 (λ _. SucceedsInᵖ p1 x1)) (λ x2. ∀ᵖ_intro {0} s11 (λ _. SucceedsInᵖ
+  p1 x1) (λ x3. (check_script-sound-f redp hred s8 f x p1 x1 (λ q a1. record { out = ∀ᵖ_elim {0} (El (s5 x
+  q)) (λ _. Successfulᵖ q) (∀ᵖ_elim {0} FourColor-Part (λ p2. Allᵖ {0} (El (s5 x p2)) (λ _. Successfulᵖ
+  p2)) x2 q) a1.out }) (≡ᵖ_elim {0} Bool Bool-coded s10 true x3)).out))))))) ctx) p₀) p) (∀ᵖ_intro {0}
+  FourColor-Part (λ p₀1. Allᵖ {0} (El (s5 ctx p₀1)) (λ _. Successfulᵖ p₀1)) (λ q. ∀ᵖ_intro {0}
+  (El (s5 ctx q)) (λ _. Successfulᵖ q) (λ a1. (a q (record { out = a1 })).out)))) (≡ᵖ_intro {0} Bool s4
+  true a') }
+
+abbrev pub ExcludedArity_of_check : (redp : FourColor-Part → Bool) → (n : ℕ) → (s : Script) → (h : ◌≡◌ {0}
+    {A = Bool} (check_arity redp n s) true) → ExcludedArity (RedpartSoundᵖ redp) n
+ExcludedArity_of_check = λ redp. λ n. λ s. λ h. exclude_arity (RedpartSoundᵖ redp) n (λ hred. check_script-sound
+  redp (record { out = hred }) s List-nil-con (Part-free n) (Part-free n) (λ a x. record { out = ∀ᵖ_elim {0}
+  (El Falseᵖ) (λ _. Successfulᵖ a) (coe 1 0 (i. El (IsEmpty-forall_iff-simp_1 {0} (El Falseᵖ) inst_is_empty_false
+  (λ _. Successfulᵖ a) i)) ⊤ᵖ_intro) (coe 0 1 (i. El (List-not_mem-nil-simp_1 {0} FourColor-Part FourColor-Part-coded
+  a i)) x.out) }) h)
+
+abbrev pub FourColorTheorem_of_full_check : (cycles' : ℕ) → (cfs : List {0} Config) → (s5 : Script) → (s6 : Script) →
+    (s7 : Script) → (s8 : Script) → (s9 : Script) → (s10 : Script) → (s11 : Script) →
+    let s1 : Bool = full_check cycles' cfs s5 s6 s7 s8 s9 s10 s11 in
+    (h : ◌≡◌ {0} {A = Bool} s1 true) → FourColor-FourColorTheorem
+FourColorTheorem_of_full_check = λ cycles'. λ cfs. λ s5. λ s6. λ s7. λ s8. λ s9. λ s10. λ s11.
+  let s1 : Bool = full_check cycles' cfs s5 s6 s7 s8 s9 s10 s11 in
+  λ h.
+  let s2 : Config → Bool = check_reducible_num cycles' in
+  let s3 = cfquiz_tree cfs in
+  let s4 : FourColor-Part → Bool = redpart s3 in
+  let s12 : Bool = List-all {0} {α = Config} ⦃cα = Config-coded⦄ cfs s2 in
+  let s13 : Ω = Eqᵖ {0} Bool s12 true in
+  let s14 : Bool = check_rules s4 5 in
+  let s15 : Ω = Eqᵖ {0} Bool s14 true in
+  let s16 : Bool = check_rules s4 6 in
+  let s17 : Ω = Eqᵖ {0} Bool s16 true in
+  let s18 : Ω = Andᵖ s15 s17 in
+  let s19 : Bool = check_rules s4 7 in
+  let s20 : Ω = Eqᵖ {0} Bool s19 true in
+  let s21 : Ω = Andᵖ s18 s20 in
+  let s22 : Bool = check_rules s4 8 in
+  let s23 : Ω = Eqᵖ {0} Bool s22 true in
+  let s24 : Ω = Andᵖ s21 s23 in
+  let s25 : Bool = Bool-and s14 s16 in
+  let s26 : Bool = Bool-and s25 s19 in
+  let s27 : Bool = Bool-and s26 s22 in
+  let s28 : Ω = Eqᵖ {0} Bool s25 true in
+  let s29 : Ω = Eqᵖ {0} Bool s26 true in
+  let s30 : Ω = Eqᵖ {0} Bool s27 true in
+  let s31 : Bool = check_arity s4 5 s5 in
+  let s32 : Ω = Eqᵖ {0} Bool s31 true in
+  let s33 : Bool = check_arity s4 6 s6 in
+  let s34 : Ω = Eqᵖ {0} Bool s33 true in
+  let s35 : Ω = Andᵖ s32 s34 in
+  let s36 : Bool = Bool-and s31 s33 in
+  let s37 : Ω = Eqᵖ {0} Bool s36 true in
+  let s38 : Bool = check_arity s4 7 s7 in
+  let s39 : Ω = Eqᵖ {0} Bool s38 true in
+  let s40 : Ω = Andᵖ s35 s39 in
+  let s41 : Bool = Bool-and s36 s38 in
+  let s42 : Ω = Eqᵖ {0} Bool s41 true in
+  let s43 : Bool = check_arity s4 8 s8 in
+  let s44 : Ω = Eqᵖ {0} Bool s43 true in
+  let s45 : Ω = Andᵖ s40 s44 in
+  let s46 : Bool = Bool-and s41 s43 in
+  let s47 : Ω = Eqᵖ {0} Bool s46 true in
+  let s48 : Bool = check_arity s4 9 s9 in
+  let s49 : Ω = Eqᵖ {0} Bool s48 true in
+  let s50 : Ω = Andᵖ s45 s49 in
+  let s51 : Bool = Bool-and s46 s48 in
+  let s52 : Ω = Eqᵖ {0} Bool s51 true in
+  let s53 : Bool = check_arity s4 10 s10 in
+  let s54 : Ω = Eqᵖ {0} Bool s53 true in
+  let s55 : Ω = Andᵖ s50 s54 in
+  let s56 : Bool = Bool-and s51 s53 in
+  let s57 : Ω = Eqᵖ {0} Bool s56 true in
+  let s58 : Bool = check_arity s4 11 s11 in
+  let s59 : Ω = Eqᵖ {0} Bool s58 true in
+  let s60 : Ω = Andᵖ s55 s59 in
+  let s61 : Ω = Andᵖ s24 s60 in
+  let s62 : Bool = Bool-and s56 s58 in
+  let s63 : Bool = Bool-and s27 s62 in
+  let s64 : Ω = Eqᵖ {0} Bool s63 true in
+  let s65 : Ω = Eqᵖ {0} Bool s62 true in
+  let s66 : El (Andᵖ s13 s64) = coe 0 1 (i. El (Bool-and_eq_true s12 s63 i)) (≡ᵖ_intro {0} Bool s1 true h) in
+  let s67 : El (Andᵖ s30 s65) = coe 0 1 (i. El (Bool-and_eq_true s27 s62 i)) (∧ᵖ_right s13 s64 s66) in
+  let s68 : El (Andᵖ s29 s23) = coe 0 1 (i. El (Bool-and_eq_true s26 s22 i)) (∧ᵖ_left s30 s65 s67) in
+  let s69 : El (Andᵖ s28 s20) = coe 0 1 (i. El (Bool-and_eq_true s25 s19 i)) (∧ᵖ_left s29 s23 s68) in
+  let s70 : El (Andᵖ s57 s59) = coe 0 1 (i. El (Bool-and_eq_true s56 s58 i)) (∧ᵖ_right s30 s65 s67) in
+  let s71 : El (Andᵖ s52 s54) = coe 0 1 (i. El (Bool-and_eq_true s51 s53 i)) (∧ᵖ_left s57 s59 s70) in
+  let s72 : El (Andᵖ s47 s49) = coe 0 1 (i. El (Bool-and_eq_true s46 s48 i)) (∧ᵖ_left s52 s54 s71) in
+  let s73 : El (Andᵖ s42 s44) = coe 0 1 (i. El (Bool-and_eq_true s41 s43 i)) (∧ᵖ_left s47 s49 s72) in
+  let s74 : El (Andᵖ s37 s39) = coe 0 1 (i. El (Bool-and_eq_true s36 s38 i)) (∧ᵖ_left s42 s44 s73) in
+  let s75 : (El s13) × El s61 = And-intro {a = s13} {b = s61} (∧ᵖ_left s13 s64 s66) (∧ᵖ_intro s24 s60 (∧ᵖ_intro
+  s21 s23 (∧ᵖ_intro s18 s20 (coe 0 1 (i. El (Bool-and_eq_true s14 s16 i)) (∧ᵖ_left s28 s20 s69)) (∧ᵖ_right
+  s28 s20 s69)) (∧ᵖ_right s29 s23 s68)) (∧ᵖ_intro s55 s59 (∧ᵖ_intro s50 s54 (∧ᵖ_intro s45 s49 (∧ᵖ_intro
+  s40 s44 (∧ᵖ_intro s35 s39 (coe 0 1 (i. El (Bool-and_eq_true s31 s33 i)) (∧ᵖ_left s37 s39 s74)) (∧ᵖ_right
+  s37 s39 s74)) (∧ᵖ_right s42 s44 s73)) (∧ᵖ_right s47 s49 s72)) (∧ᵖ_right s52 s54 s71)) (∧ᵖ_right
+  s57 s59 s70))) in
+  let s76 : El s24 = ∧ᵖ_left s24 s60 s75.1 in
+  let s77 : El s21 = ∧ᵖ_left s21 s23 s76 in
+  let s78 : El s18 = ∧ᵖ_left s18 s20 s77 in
+  let s79 : El s60 = ∧ᵖ_right s24 s60 s75.1 in
+  let s80 : El s55 = ∧ᵖ_left s55 s59 s79 in
+  let s81 : El s50 = ∧ᵖ_left s50 s54 s80 in
+  let s82 : El s45 = ∧ᵖ_left s45 s49 s81 in
+  let s83 : El s40 = ∧ᵖ_left s40 s44 s82 in
+  let s84 : El s35 = ∧ᵖ_left s35 s39 s83 in
+  FourColorTheorem_of_unavoidability (λ E inst H'. Hypermap-not_MinimalCounterExample_gen E.carrier E.coded inst
+  H' s4 (record { out = ∀ᵖ_intro {1} (U {0}) (λ D. Allᵖ {0} (El (Finiteᵖ {0} D.carrier)) (λ inst1. Allᵖ {0}
+  (Hypermap {0} D.carrier ⦃cD = D.coded⦄) (λ G. Allᵖ {0} (El (Hypermap-MinimalCounterExampleᵖ {0} {E = D.carrier}
+  ⦃cE = D.coded⦄ ⦃i1 = Finite-dec {0} D.carrier inst1⦄ G)) (λ _. Allᵖ {0} D.carrier (λ y. Allᵖ {0}
+  FourColor-Part (λ q. Allᵖ {0} (El (Eqᵖ {0} Bool (redpart s3 q) true)) (λ _. Notᵖ (Hypermap-ExactFitpᵖ {0}
+  {D = D.carrier} ⦃cD = D.coded⦄ G y q)))))))) (λ E1.
+  let s85 = El (Finiteᵖ {0} E1.carrier) in
+  let s86 = Hypermap {0} E1.carrier ⦃cD = E1.coded⦄ in
+  let s87 = Hypermap-ExactFitpᵖ {0} {D = E1.carrier} ⦃cD = E1.coded⦄ in
+  ∀ᵖ_intro {0} s85 (λ inst1. Allᵖ {0} s86 (λ H'1. Allᵖ {0} (El (Hypermap-MinimalCounterExampleᵖ {0}
+  {E = E1.carrier} ⦃cE = E1.coded⦄ ⦃i1 = Finite-dec {0} E1.carrier inst1⦄ H'1)) (λ _. Allᵖ {0} E1.carrier
+  (λ y. Allᵖ {0} FourColor-Part (λ q. Allᵖ {0} (El (Eqᵖ {0} Bool (redpart s3 q) true)) (λ _. Notᵖ (s87
+  H'1 y q))))))) (λ inst1. ∀ᵖ_elim {0} s85 (λ inst2. Allᵖ {0} s86 (λ H'1. Allᵖ {0} (El (Hypermap-MinimalCounterExampleᵖ {0}
+  {E = E1.carrier} ⦃cE = E1.coded⦄ ⦃i1 = Finite-dec {0} E1.carrier inst2⦄ H'1)) (λ _. Allᵖ {0} E1.carrier
+  (λ y. Allᵖ {0} FourColor-Part (λ q. Allᵖ {0} (El (Eqᵖ {0} Bool (redpart s3 q) true)) (λ _. Notᵖ (s87
+  H'1 y q))))))) (∀ᵖ_elim {1} (U {0}) (λ D. Allᵖ {0} (El (Finiteᵖ {0} D.carrier)) (λ inst2. Allᵖ {0}
+  (Hypermap {0} D.carrier ⦃cD = D.coded⦄) (λ G. Allᵖ {0} (El (Hypermap-MinimalCounterExampleᵖ {0} {E = D.carrier}
+  ⦃cE = D.coded⦄ ⦃i1 = Finite-dec {0} D.carrier inst2⦄ G)) (λ _. Allᵖ {0} D.carrier (λ y. Allᵖ {0}
+  FourColor-Part (λ q. Allᵖ {0} (El (Eqᵖ {0} Bool (redpart s3 q) true)) (λ _. Notᵖ (Hypermap-ExactFitpᵖ {0}
+  {D = D.carrier} ⦃cD = D.coded⦄ G y q)))))))) (RedpartSound-cfquiz_tree cfs (λ cf hm. check_reducible-valid-num
+  cycles' cf ((List-all-eq_true {0} Config Config-coded s2 cfs).0 (≡ᵖ_elim {0} Bool Bool-coded s12 true s75.0)
+  cf hm))).out E1) inst1)) }) (≡ᵖ_elim {0} Bool Bool-coded (check_dbound1 {conv = Part-converse_part} {nhub = 5}
+  s4 (drule_fork Part-converse_part 5) (Part-free 5) 5) true (∧ᵖ_left s15 s17 s78)) (≡ᵖ_elim {0} Bool Bool-coded
+  (check_dbound1 {conv = Part-converse_part} {nhub = 6} s4 (drule_fork Part-converse_part 6) (Part-free 6) 5) true
+  (∧ᵖ_right s15 s17 s78)) (≡ᵖ_elim {0} Bool Bool-coded (check_dbound1 {conv = Part-converse_part} {nhub = 7}
+  s4 (drule_fork Part-converse_part 7) (Part-free 7) 5) true (∧ᵖ_right s18 s20 s77)) (≡ᵖ_elim {0} Bool Bool-coded
+  (check_dbound1 {conv = Part-converse_part} {nhub = 8} s4 (drule_fork Part-converse_part 8) (Part-free 8) 5) true
+  (∧ᵖ_right s21 s23 s76)) (ExcludedArity_of_check s4 5 s5 (≡ᵖ_elim {0} Bool Bool-coded s31 true (∧ᵖ_left
+  s32 s34 s84))) (ExcludedArity_of_check s4 6 s6 (≡ᵖ_elim {0} Bool Bool-coded s33 true (∧ᵖ_right s32 s34
+  s84))) (ExcludedArity_of_check s4 7 s7 (≡ᵖ_elim {0} Bool Bool-coded s38 true (∧ᵖ_right s35 s39 s83)))
+  (ExcludedArity_of_check s4 8 s8 (≡ᵖ_elim {0} Bool Bool-coded s43 true (∧ᵖ_right s40 s44 s82))) (ExcludedArity_of_check
+  s4 9 s9 (≡ᵖ_elim {0} Bool Bool-coded s48 true (∧ᵖ_right s45 s49 s81))) (ExcludedArity_of_check s4 10 s10
+  (≡ᵖ_elim {0} Bool Bool-coded s53 true (∧ᵖ_right s50 s54 s80))) (ExcludedArity_of_check s4 11 s11 (≡ᵖ_elim {0}
+  Bool Bool-coded s58 true (∧ᵖ_right s55 s59 s79))))

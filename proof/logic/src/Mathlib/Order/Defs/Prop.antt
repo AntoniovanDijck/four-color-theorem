@@ -1,0 +1,29 @@
+from ml.Base.Explicit use ∀ᵖ_elim, ∀ᵖ_intro
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, ◌≤◌
+from ml.Base.Prop use El, Ω
+from std.Logic use ◌↔◌
+
+abbrev pub has_le {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {π : ι → Type ℓu_2} ⦃i1 : (a : ι) → LE {ℓu_2}
+    (π a)⦄ → LE {ℓu_1 ⊔ ℓu_2} ((a : ι) → π a)
+has_le {ι} {π} ⦃i1⦄ = record { le = λ x y. Allᵖ {ℓu_1} ι (λ i. (i1 i).le (x i) (y i)) }
+
+abbrev pub le_def {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (π : ι → Type ℓu_2) →
+    let s1 = (a : ι) → π a in
+    (i1 : (a : ι) → LE {ℓu_2} (π a)) →
+    let s2 : LE {ℓu_1 ⊔ ℓu_2} s1 = has_le {ℓu_1, ℓu_2} {ι = ι} {π = π} ⦃i1 = i1⦄ in
+    (x : s1) → (y : s1) → ◌↔◌ {0, ℓu_1} (◌≤◌ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i = s2⦄ x y) ((i : ι) →
+    ◌≤◌ {ℓu_2} {α = π i} ⦃i = i1 i⦄ (x i) (y i))
+le_def = λ ι. λ π.
+  let s1 = (a : ι) → π a in
+  λ i1.
+  let s2 : LE {ℓu_1 ⊔ ℓu_2} s1 = has_le {ℓu_1, ℓu_2} {ι = ι} {π = π} ⦃i1 = i1⦄ in
+  λ x. λ y.
+  let s3 : Ω = s2.le x y in
+  (λ x1 i. record { out = ∀ᵖ_elim {ℓu_1} ι (λ i2. (i1 i2).le (x i2) (y i2)) ((Iff-rfl {a = s3}).0 x1.out)
+  i }, λ x1. record { out = (Iff-rfl {a = s3}).1 (∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).le (x i) (y i)) (λ i. (x1
+  i).out)) })
+
+abbrev pub Prop-le : LE {0} Ω
+Prop-le = record { le = λ x1 x2. Allᵖ {0} (El x1) (λ _. x2) }

@@ -1,0 +1,98 @@
+-- Our lists and numbers, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], Option, None, Some, cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌/◌, ◌≡◌, ◌∷◌, ◌&&◌, ◌||◌, refl
+from std.Path use ap, sym, ◌∙◌
+use std.List as sl
+use native.List as nl
+use ml.Init.Prelude as p
+use ml.Init.Data.List.Basic as b
+use ml.Base.Nat as n
+use ml.Base.NatLaws as laws
+from ml.Base.Iter use Coded
+
+abbrev pub to_list : {A B : Type 0} → (A → B) → List A → p.List B
+to_list f [] = p.List-nil-con
+to_list f (x ∷ l) = p.List-cons-con (f x) (to_list f l)
+
+abbrev pub to_option : {A B : Type 0} → (A → B) → Option A → p.Option B
+to_option f None = p.Option-none-con
+to_option f (Some x) = p.Option-some-con (f x)
+
+pub add-is : (a b : ℕ) → n.Nat-add a b ≡ a + b
+add-is a b = laws.Nat-add_native a b ∙ omega
+
+pub mul-is : (a b : ℕ) → n.Nat-mul a b ≡ a * b
+mul-is a b = laws.Nat-mul_native a b ∙ omega
+
+pub sub-is : (a b : ℕ) → n.Nat-sub a b ≡ a - b
+sub-is a b = laws.Nat-sub_native a b
+
+pub ble-is : (a b : ℕ) → n.Nat-ble a b ≡ leb a b
+ble-is a b = laws.Nat-ble_native a b
+
+pub beq-is : (a b : ℕ) → n.Nat-beq a b ≡ eqb a b
+beq-is a b = laws.Nat-beq_native a b
+
+pub append-to : {A B : Type 0} ⦃c : Coded B⦄ (f : A → B) (l m : List A) → to_list f (l ++ m) ≡ p.List-append (to_list f l) (to_list f m)
+append-to f [] m = refl
+append-to f (x ∷ l) m = simp (append-to f l m)
+
+pub length-to : {A B : Type 0} (f : A → B) (l : List A) → p.List-length (to_list f l) ≡ length l
+length-to f [] = refl
+length-to f (x ∷ l) = simp (add-is, length-to f l) omega
+
+pub drop-to : {A B : Type 0} ⦃c : Coded B⦄ (f : A → B) (n : ℕ) (l : List A) → to_list f (drop n l) ≡ b.List-drop n (to_list f l)
+drop-to f zero l = refl
+drop-to f (suc n) [] = refl
+drop-to f (suc n) (x ∷ l) = drop-to f n l
+
+pub take-to : {A B : Type 0} ⦃c : Coded B⦄ (f : A → B) (n : ℕ) (l : List A) → to_list f (take n l) ≡ b.List-take n (to_list f l)
+take-to f zero l = refl
+take-to f (suc n) [] = refl
+take-to f (suc n) (x ∷ l) = simp (take-to f n l)
+
+pub replicate-to : {A B : Type 0} ⦃c : Coded B⦄ (f : A → B) (n : ℕ) (x : A) → to_list f (nl.replicate n x) ≡ b.List-replicate n (f x)
+unfolding nl.replicate
+replicate-to f zero x = refl
+replicate-to f (suc n) x = simp (replicate-to f n x)
+
+abbrev pub choose : {A : Type 0} → Bool → A → A → A
+choose {A} b x y = elim b as (λ _. A) [ false ↦ y | true ↦ x ]
+
+pub cond-out : {A B : Type 0} (f : A → B) (b : Bool) (x y : A) → f (cond b x y) ≡ choose b (f x) (f y)
+cond-out f true x y = refl
+cond-out f false x y = refl
+
+pub or-is : (a b : Bool) → (a || b) ≡ p.Bool-or a b
+or-is true b = refl
+or-is false b = refl
+
+pub and-is : (a b : Bool) → (a && b) ≡ p.Bool-and a b
+and-is true b = refl
+and-is false b = refl
+
+pub and-assoc : (a b c : Bool) → (a && b && c) ≡ (a && (b && c))
+and-assoc true b c = refl
+and-assoc false b c = refl
+
+pub not-is : (a : Bool) → not a ≡ p.Bool-not a
+not-is true = refl
+not-is false = refl
+
+pub reverse_aux-to : {A B : Type 0} ⦃c : Coded B⦄ (f : A → B) (l m : List A) → to_list f (sl.reverse_aux l m) ≡ b.List-reverse_aux (to_list f l) (to_list f m)
+reverse_aux-to f [] m = refl
+reverse_aux-to f (x ∷ l) m = reverse_aux-to f l (x ∷ m)
+
+pub reverse-to : {A B : Type 0} ⦃c : Coded B⦄ (f : A → B) (l : List A) → to_list f (sl.reverse l) ≡ b.List-reverse (to_list f l)
+unfolding sl.reverse
+reverse-to f l = reverse_aux-to f l []
+
+pub mod-is : (a b : ℕ) → p.Nat-mod a b ≡ a % b
+mod-is zero b = omega
+mod-is (suc a) b = grind (ble-is)
+
+pub last-is : {A : Type 0} (x : A) (f : ℕ → A) (m : ℕ) → cond (ltb m 2) x (f (m - 1)) ≡ choose (n.Nat-ble (suc m) 2) x (f (n.Nat-sub m 1))
+last-is x f m = cond-out (λ x. x) (ltb m 2) x (f (m - 1)) ∙ ap (λ b. choose b x (f (m - 1))) (sym (ble-is (suc m) 2)) ∙ ap (λ k. choose (n.Nat-ble (suc m) 2) x (f k)) (sym (sub-is m 1))
+
+pub plus-assoc : (a b c : ℕ) → a + b + c ≡ a + (b + c)
+plus-assoc a b c = omega

@@ -1,0 +1,149 @@
+//! Sets of colorings, as trees that branch on the color of each edge.
+
+use std::marker::Model;
+use std::rc::Rc;
+
+/// A tree of colorings. A leaf's nesting counts how often its coloring occurs.
+#[derive(Clone, Drop)]
+pub enum Ctree {
+    Node(Rc<Kids>),
+    Leaf(Rc<Ctree>),
+    Empty,
+}
+
+/// The subtrees for the three colors that aren't zero.
+#[derive(Clone, Drop)]
+pub struct Kids {
+    pub one: Ctree,
+    pub two: Ctree,
+    pub three: Ctree,
+}
+
+impl Model for Ctree {
+    ghost Value = { specs.Ctree };
+    ghost Node = { specs.Node };
+    ghost Leaf = { specs.leaf };
+    ghost Empty = { specs.empty };
+}
+
+impl Model for Kids {
+    ghost Value = { specs.Kids };
+    ghost any = { record { one = specs.empty; two = specs.empty; three = specs.empty } };
+    ghost Kids = { λ one two three. record { one = one; two = two; three = three } };
+}
+
+pub fn is_empty(t: &Ctree) -> bool
+    ensures { result ≡ specs.is_empty t.now }
+{
+    match t {
+        Ctree::Empty => true,
+        _ => false,
+    }
+}
+
+pub fn is_leaf(t: &Ctree) -> bool
+    ensures { result ≡ specs.is_leaf t.now }
+{
+    match t {
+        Ctree::Leaf(_) => true,
+        _ => false,
+    }
+}
+
+pub fn cons(one: Ctree, two: Ctree, three: Ctree) -> Ctree
+    ensures { result ≡ specs.cons one two three }
+{
+    if is_empty(&one) && is_empty(&two) && is_empty(&three) {
+        Ctree::Empty
+    } else {
+        Ctree::Node(Rc::new(Kids { one, two, three }))
+    }
+}
+
+pub fn simple_leaf() -> Ctree
+    ensures { result ≡ specs.simple_leaf }
+{
+    Ctree::Leaf(Rc::new(Ctree::Empty))
+}
+
+pub fn union(left: &Ctree, right: &Ctree) -> Ctree
+    ensures { result ≡ specs.union left.now right.now }
+{
+    match left {
+        Ctree::Empty => right.clone(),
+        Ctree::Leaf(_) => match right {
+            Ctree::Empty => left.clone(),
+            _ => simple_leaf(),
+        },
+        Ctree::Node(l) => match right {
+            Ctree::Empty => left.clone(),
+            Ctree::Leaf(_) => simple_leaf(),
+            Ctree::Node(r) => cons(union(&l.one, &r.one), union(&l.two, &r.two), union(&l.three, &r.three)),
+        },
+    }
+}
+
+pub fn rotate_left(t: &Ctree) -> Ctree
+    ensures { result ≡ specs.rotate_left t.now }
+{
+    match t {
+        Ctree::Node(k) => cons(rotate_left(&k.three), rotate_left(&k.one), rotate_left(&k.two)),
+        _ => t.clone(),
+    }
+}
+
+pub fn rotate_right(t: &Ctree) -> Ctree
+    ensures { result ≡ specs.rotate_right t.now }
+{
+    match t {
+        Ctree::Node(k) => cons(rotate_right(&k.two), rotate_right(&k.three), rotate_right(&k.one)),
+        _ => t.clone(),
+    }
+}
+
+pub fn cons_rotated(t: Ctree) -> Ctree
+    ensures { result ≡ specs.cons_rotated t }
+{
+    let left = rotate_left(&t);
+    let right = rotate_right(&t);
+    cons(t, left, right)
+}
+
+/// The union of `left` rotated one way and `right` rotated the other.
+pub fn union_rotated(left: &Ctree, right: &Ctree) -> Ctree
+    ensures { result ≡ specs.union_rotated left.now right.now }
+{
+    match left {
+        Ctree::Empty => rotate_right(right),
+        Ctree::Leaf(_) => match right {
+            Ctree::Empty => left.clone(),
+            Ctree::Leaf(_) => simple_leaf(),
+            Ctree::Node(_) => union(left, &rotate_right(right)),
+        },
+        Ctree::Node(l) => match right {
+            Ctree::Empty => rotate_left(left),
+            Ctree::Leaf(_) => union(&rotate_left(left), right),
+            Ctree::Node(r) => cons(
+                union_rotated(&l.three, &r.two),
+                union_rotated(&l.one, &r.three),
+                union_rotated(&l.two, &r.one),
+            ),
+        },
+    }
+}
+
+pub fn disjoint(left: &Ctree, right: &Ctree) -> bool
+    ensures { result ≡ specs.disjoint left.now right.now }
+{
+    match left {
+        Ctree::Empty => true,
+        Ctree::Leaf(_) => match right {
+            Ctree::Leaf(_) => false,
+            _ => true,
+        },
+        Ctree::Node(l) => match right {
+            Ctree::Node(r) => disjoint(&l.one, &r.one) && disjoint(&l.two, &r.two) && disjoint(&l.three, &r.three),
+            _ => true,
+        },
+    }
+}

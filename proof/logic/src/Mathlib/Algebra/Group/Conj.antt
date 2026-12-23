@@ -1,0 +1,316 @@
+from ml.Base.Cases use ex_rec, ex_recᵖ
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, ∃ᵖ_elim, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Mul
+from ml.Base.Primitives use Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-cases_on, inst_nat_cast_int
+from ml.Init.Data.Nat.Basic use Nat-rec_aux
+from ml.Mathlib.Algebra.Group.Basic use mul-inv-eq_iff_eq-mul
+from ml.Mathlib.Algebra.Group.Defs use Group, Group-to_division_monoid, inv-mul_cancel, inv-mul_cancel_left, mul-inv_cancel
+from ml.Mathlib.Algebra.Group.DivInvMonoid use DivInvMonoid, DivisionMonoid, DivisionMonoid-to_involutive_inv, inv-inv, mul-inv_rev, zpow-nat_cast, zpow-neg_succ
+from ml.Mathlib.Algebra.Group.Hom.Defs use MonoidHom, MonoidHom-map-mul
+from ml.Mathlib.Algebra.Group.Monoid use CommMonoid, CommMonoid-to_comm_semigroup, Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, MulOne, MulOneClass-to_mul_one, mul-one, pow-succ, pow-zero
+from ml.Mathlib.Algebra.Group.Semiconj.Defs use SemiconjBy-one_left
+from ml.Mathlib.Algebra.Group.Semigroup use CommSemigroup-to_comm_magma, SemiconjBy, SemiconjBy-eq, SemiconjBy-eq_1, SemiconjByᵖ, mul_assoc, mul_comm
+from ml.Mathlib.Algebra.Group.Units.Basic use Units-mul-inv-eq_iff_eq-mul
+from ml.Mathlib.Algebra.Group.Units.Defs use Units, Units-inst_one, Units-mul-inv
+from ml.Mathlib.Algebra.Group.Units.Hom use Units-coe-map, Units-map
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub IsConjᵖ {ℓu} : {α : Type ℓu} ⦃i1 : Monoid {ℓu} α⦄ (a b : α) → Ω
+IsConjᵖ {α} ⦃i1⦄ a b = Existsᵖ {ℓu} (Units {ℓu} α ⦃i1 = i1⦄) (λ c. SemiconjByᵖ {ℓu} {M = α}
+  ⦃i1 = i1.to_mul⦄ c.val a b)
+
+pub record IsConj {ℓu} {α : Type ℓu} ⦃i1 : Monoid {ℓu} α⦄ (a b : α) : Type 0 where
+  pub out : El (IsConjᵖ {ℓu} {α = α} ⦃i1 = i1⦄ a b)
+
+abbrev pub IsConj_iff_eq-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : CommMonoid {ℓu_1} α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+    let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+    let s3 = SemiconjByᵖ {ℓu_1} {M = α} ⦃i1 = s1.to_mul⦄ in
+    (a : α) → (b : α) →
+    let s4 : s2 → Ω = λ c. s3 c.val a b in
+    (motive : El (IsConjᵖ {ℓu_1} {α = α} ⦃i1 = s1⦄ a b) → Ω) → (x : IsConj {ℓu_1} {α = α} ⦃i1 = s1⦄
+    a b) → (h_1 : (c : s2) → (hc : SemiconjBy {ℓu_1} {M = α} ⦃i1 = s1.to_mul⦄ c.val a b) → El (motive
+    (∃ᵖ_intro {ℓu_1, 0} s2 s4 (λ c1. El (s3 c1.val a b)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = s2} {p = s4}
+    c hc.out)))) → El (motive x.out)
+IsConj_iff_eq-match_1_1 = λ α. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+  let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+  let s3 = SemiconjByᵖ {ℓu_1} {M = α} ⦃i1 = s1.to_mul⦄ in
+  λ a. λ b.
+  let s4 : s2 → Ω = λ c. s3 c.val a b in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_1, 0} s2 s4 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h. h_1 w
+  (record { out = h }))
+
+abbrev pub IsConj-refl {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu} α) → (a : α) →
+    IsConj {ℓu} {α = α} ⦃i1 = i1⦄ a a
+IsConj-refl = λ α. λ cα. λ i1. λ a. record { out = ∃ᵖ_of {ℓu} (Units {ℓu} α ⦃i1 = i1⦄) (λ c. SemiconjByᵖ {ℓu}
+  {M = α} ⦃i1 = i1.to_mul⦄ c.val a a) (Units-inst_one {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).one (SemiconjBy-one_left {ℓu}
+  α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄) a).out }
+
+abbrev pub IsConj_iff_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoid {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+    (a : α) → (b : α) → ◌↔◌ {0, ℓu_1} (IsConj {ℓu_1} {α = α} ⦃i1 = s1⦄ a b) (◌≡◌ {ℓu_1}
+    {A = α} a b)
+IsConj_iff_eq = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+  λ a. λ b.
+  let s2 : α → α → α = s1.to_mul.mul in
+  (λ x. ≡ᵖ_elim {ℓu_1} α cα a b (IsConj_iff_eq-match_1_1 {ℓu_1} α i1 a b (λ _. Eqᵖ {ℓu_1} α a
+  b) x (λ c hc.
+  let s3 : α = s2 a c.val in
+  let s4 : α = s2 s3 c.inv in
+  let s5 : α = s2 b c.val in
+  let s6 : ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α} s4 b) (◌≡◌ {ℓu_1} {A = α} s3 s5) = Units-mul-inv-eq_iff_eq-mul {ℓu_1}
+  α cα s1 c s3 b in
+  coe 0 1 (i. El (Eqᵖ {ℓu_1} α (mul-one {ℓu_1} α cα (Monoid-to_mul_one_class {ℓu_1} {M = α} ⦃self = s1⦄)
+  a i) b)) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α (s2 a (Units-mul-inv {ℓu_1} α cα s1 c i)) b)) (coe 0 1 (i. El
+  (Eqᵖ {ℓu_1} α (mul_assoc {ℓu_1} α cα (Monoid-to_semigroup {ℓu_1} {M = α} ⦃self = s1⦄) a c.val
+  c.inv i) b)) (coe 1 0 (i. El (propext {a = Eqᵖ {ℓu_1} α s4 b} {b = Eqᵖ {ℓu_1} α s3 s5} (λ x1. ≡ᵖ_intro {ℓu_1}
+  α s3 s5 (s6.0 (≡ᵖ_elim {ℓu_1} α cα s4 b x1)), λ x1. ≡ᵖ_intro {ℓu_1} α s4 b (s6.1 (≡ᵖ_elim {ℓu_1}
+  α cα s3 s5 x1))) i)) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α (mul_comm {ℓu_1} α cα (CommSemigroup-to_comm_magma {ℓu_1}
+  {G = α} ⦃self = CommMonoid-to_comm_semigroup {ℓu_1} {M = α} ⦃self = i1⦄⦄) c.val a i) s5)) (coe 0 1 (i. El
+  (SemiconjBy-eq_1 {ℓu_1} α s1.to_mul c.val a b i)) hc.out))))))), λ h. coe 1 0 (i. IsConj {ℓu_1} {α = α}
+  ⦃i1 = s1⦄ (h i) b) (IsConj-refl {ℓu_1} α cα s1 b))
+
+abbrev pub MonoidHom-map-IsConj-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : Monoid {ℓu_1} α) →
+    let s1 = Units {ℓu_1} α ⦃i1 = i1⦄ in
+    let s2 = SemiconjByᵖ {ℓu_1} {M = α} ⦃i1 = i1.to_mul⦄ in
+    (a : α) → (b : α) →
+    let s3 : s1 → Ω = λ c. s2 c.val a b in
+    (motive : El (IsConjᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ a b) → Ω) → (x : IsConj {ℓu_1} {α = α} ⦃i1 = i1⦄
+    a b) → (h_1 : (c : s1) → (hc : SemiconjBy {ℓu_1} {M = α} ⦃i1 = i1.to_mul⦄ c.val a b) → El (motive
+    (∃ᵖ_intro {ℓu_1, 0} s1 s3 (λ c1. El (s2 c1.val a b)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = s1} {p = s3}
+    c hc.out)))) → El (motive x.out)
+MonoidHom-map-IsConj-match_1_1 = λ α. λ i1.
+  let s1 = Units {ℓu_1} α ⦃i1 = i1⦄ in
+  let s2 = SemiconjByᵖ {ℓu_1} {M = α} ⦃i1 = i1.to_mul⦄ in
+  λ a. λ b.
+  let s3 : s1 → Ω = λ c. s2 c.val a b in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_1, 0} s1 s3 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h. h_1 w
+  (record { out = h }))
+
+abbrev pub MonoidHom-map-IsConj {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    (cβ : Coded {ℓv} β) → (i1 : Monoid {ℓu} α) →
+    let s1 : MulOne {ℓu} α = MulOneClass-to_mul_one {ℓu} {M = α} ⦃self = Monoid-to_mul_one_class {ℓu}
+    {M = α} ⦃self = i1⦄⦄ in
+    (i2 : Monoid {ℓv} β) →
+    let s2 : MulOne {ℓv} β = MulOneClass-to_mul_one {ℓv} {M = β} ⦃self = Monoid-to_mul_one_class {ℓv}
+    {M = β} ⦃self = i2⦄⦄ in
+    (f : MonoidHom {ℓu, ℓv} α β ⦃i1 = s1⦄ ⦃i2 = s2⦄) →
+    let s3 : α → β = f.to_one_hom.to_fun in
+    (a : α) →
+    let s4 : β = s3 a in
+    (b : α) →
+    let s5 : β = s3 b in
+    (a' : IsConj {ℓu} {α = α} ⦃i1 = i1⦄ a b) → IsConj {ℓv} {α = β} ⦃i1 = i2⦄ s4 s5
+MonoidHom-map-IsConj = λ α. λ cα. λ β. λ cβ. λ i1.
+  let s1 : MulOne {ℓu} α = MulOneClass-to_mul_one {ℓu} {M = α} ⦃self = Monoid-to_mul_one_class {ℓu} {M = α}
+  ⦃self = i1⦄⦄ in
+  λ i2.
+  let s2 : MulOne {ℓv} β = MulOneClass-to_mul_one {ℓv} {M = β} ⦃self = Monoid-to_mul_one_class {ℓv} {M = β}
+  ⦃self = i2⦄⦄ in
+  λ f.
+  let s3 : α → β = f.to_one_hom.to_fun in
+  λ a.
+  let s4 : β = s3 a in
+  λ b.
+  let s5 : β = s3 b in
+  λ a'. record { out = MonoidHom-map-IsConj-match_1_1 {ℓu} α i1 a b (λ _. IsConjᵖ {ℓv} {α = β} ⦃i1 = i2⦄
+  s4 s5) a' (λ c hc.
+  let s6 : β = s3 c.val in
+  let s7 : β = i2.to_mul.mul s5 s6 in
+  ∃ᵖ_of {ℓv} (Units {ℓv} β ⦃i1 = i2⦄) (λ c1. SemiconjByᵖ {ℓv} {M = β} ⦃i1 = i2.to_mul⦄ c1.val
+  s4 s5) ((Units-map {ℓu, ℓv} {M = α} ⦃cM = cα⦄ {N = β} ⦃cN = cβ⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ f).to_one_hom.to_fun
+  c) (coe 1 0 (i. El (SemiconjByᵖ {ℓv} {M = β} ⦃i1 = i2.to_mul⦄ (Units-coe-map {ℓu, ℓv} α cα β cβ
+  i1 i2 f c i) s4 s5)) (coe 1 0 (i. El (SemiconjBy-eq_1 {ℓv} β i2.to_mul s6 s4 s5 i)) (coe 0 1 (i. El (Eqᵖ {ℓv}
+  β (MonoidHom-map-mul {ℓu, ℓv} α β cβ s1 s2 f c.val a i) s7)) (coe 1 0 (i. El (Eqᵖ {ℓv} β (s3 (SemiconjBy-eq {ℓu}
+  α cα i1.to_mul c.val a b hc i)) s7)) (≡ᵖ_intro {ℓv} β (s3 (i1.to_mul.mul b c.val)) s7 (MonoidHom-map-mul {ℓu, ℓv}
+  α β cβ s1 s2 f b c.val))))))) }
+
+abbrev pub IsConj_iff-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : Group {ℓu_1} α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_div_inv_monoid.to_monoid in
+    let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+    let s3 : Mul {ℓu_1} α = s1.to_mul in
+    let s4 = SemiconjByᵖ {ℓu_1} {M = α} ⦃i1 = s3⦄ in
+    (a : α) → (b : α) →
+    let s5 : s2 → Ω = λ c. s4 c.val a b in
+    (motive : El (IsConjᵖ {ℓu_1} {α = α} ⦃i1 = s1⦄ a b) → Ω) → (x : IsConj {ℓu_1} {α = α} ⦃i1 = s1⦄
+    a b) → (h_1 : (c : s2) → (hc : SemiconjBy {ℓu_1} {M = α} ⦃i1 = s3⦄ c.val a b) → El (motive (∃ᵖ_intro {ℓu_1, 0}
+    s2 s5 (λ c1. El (s4 c1.val a b)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = s2} {p = s5} c hc.out)))) → El
+    (motive x.out)
+IsConj_iff-match_1_1 = λ α. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+  let s3 : Mul {ℓu_1} α = s1.to_mul in
+  let s4 = SemiconjByᵖ {ℓu_1} {M = α} ⦃i1 = s3⦄ in
+  λ a. λ b.
+  let s5 : s2 → Ω = λ c. s4 c.val a b in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_1, 0} s2 s5 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h. h_1 w
+  (record { out = h }))
+
+abbrev pub conj_mul {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Group {ℓu} α) →
+    let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+    let s2 : α → α → α = s1.to_mul.mul in
+    (a : α) → (b : α) →
+    let s3 : α = i1.to_div_inv_monoid.to_inv.inv b in
+    (c : α) →
+    let s4 : α = s2 (s2 (s2 b a) s3) (s2 (s2 b c) s3) in
+    let s5 : α = s2 a c in
+    let s6 : α = s2 (s2 b s5) s3 in
+    ◌≡◌ {ℓu} {A = α} s4 s6
+conj_mul = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 : α → α → α = s1.to_mul.mul in
+  λ a. λ b.
+  let s3 : α = i1.to_div_inv_monoid.to_inv.inv b in
+  λ c.
+  let s4 : α = s2 (s2 (s2 b a) s3) (s2 (s2 b c) s3) in
+  let s5 : α = s2 a c in
+  let s6 : α = s2 (s2 b s5) s3 in
+  let s7 = mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu} {M = α} ⦃self = s1⦄) in
+  let s8 : α = s2 a s3 in
+  let s9 : α = s2 c s3 in
+  let s10 : α = s2 b s9 in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} s4 (s2 b ((coe 0 1 (i3. ◌≡◌ {ℓu}
+  {A = α} (s2 s8 s10) (s2 a (inv-mul_cancel_left {ℓu} α cα i1 b s9 i3))) (s7 a s3 s10)) i2))) (coe 0 1 (i2. ◌≡◌ {ℓu}
+  {A = α} s4 (s7 b s8 s10 i2)) (λ i2. s2 (s7 b a s3 i2) (s7 b c s3 i2)))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α}
+  s6 (s2 b (s7 a c s3 i2))) (s7 b s5 s3)) i)) (λ _. s2 b (s2 a s9))
+
+abbrev pub conj_pow {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Group {ℓu} α) →
+    let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+    let s2 : ℕ → α → α = s1.to_n_pow.npow in
+    let s3 : α → α → α = s1.to_mul.mul in
+    (i : ℕ) → (a : α) →
+    let s4 : α = i1.to_div_inv_monoid.to_inv.inv a in
+    (b : α) →
+    let s5 : α = s3 (s3 a b) s4 in
+    ◌≡◌ {ℓu} {A = α} (s2 i s5) (s3 (s3 a (s2 i b)) s4)
+conj_pow = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 : ℕ → α → α = s1.to_n_pow.npow in
+  let s3 : α → α → α = s1.to_mul.mul in
+  λ i. λ a.
+  let s4 : α = i1.to_div_inv_monoid.to_inv.inv a in
+  λ b.
+  let s5 : α = s3 (s3 a b) s4 in
+  let s6 : α = s3 a (s2 0 b) in
+  Nat-rec_aux {ℓu} {motive = λ i2. ◌≡◌ {ℓu} {A = α} (s2 i2 s5) (s3 (s3 a (s2 i2 b)) s4)} (coe 1 0 (i2. ◌≡◌ {ℓu}
+  {A = α} (pow-zero {ℓu} α cα s1 s5 i2) ((coe 0 1 (i3. ◌≡◌ {ℓu} {A = α} (s3 s6 s4) (mul-inv_cancel {ℓu}
+  α cα i1 a i3)) (λ i3. s3 ((coe 0 1 (i4. ◌≡◌ {ℓu} {A = α} s6 (mul-one {ℓu} α cα (Monoid-to_mul_one_class {ℓu}
+  {M = α} ⦃self = s1⦄) a i4)) (λ i4. s3 a (pow-zero {ℓu} α cα s1 b i4))) i3) s4)) i2)) (λ _. s1.to_one.one))
+  (λ i2 hi.
+  let s7 : α = s2 i2 b in
+  let s8 : α = s3 (s3 a (s3 s7 b)) s4 in
+  coe 1 0 (i3. ◌≡◌ {ℓu} {A = α} ((coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} (pow-succ {ℓu} α cα s1 s5
+  i2 i4) s8) (coe 0 1 (i4. ◌≡◌ {ℓu} {A = α} (s3 (s2 i2 s5) s5) (conj_mul {ℓu} α cα i1 s7 a b i4)) (λ i4. s3
+  (hi i4) s5))) i3) (s3 (s3 a (pow-succ {ℓu} α cα s1 b i2 i3)) s4)) (λ _. s8)) i
+
+abbrev pub conj_zpow {ℓu} : (α : Type ℓu) →
+    let s1 = α → α in
+    (cα : Coded {ℓu} α) → (i1 : Group {ℓu} α) →
+    let s2 : DivInvMonoid {ℓu} α = i1.to_div_inv_monoid in
+    let s3 : ℤ → s1 = s2.to_z_pow.zpow in
+    let s4 : Monoid {ℓu} α = s2.to_monoid in
+    let s5 : α → s1 = s4.to_mul.mul in
+    let s6 : s1 = s2.to_inv.inv in
+    (i : ℤ) → (a : α) →
+    let s7 : α = s6 a in
+    (b : α) →
+    let s8 : α = s5 (s5 a b) s7 in
+    let s9 = ◌≡◌ {ℓu} {A = α} (s3 i s8) (s5 (s5 a (s3 i b)) s7) in
+    s9
+conj_zpow = λ α.
+  let s1 = α → α in
+  λ cα. λ i1.
+  let s2 : DivInvMonoid {ℓu} α = i1.to_div_inv_monoid in
+  let s3 : ℤ → s1 = s2.to_z_pow.zpow in
+  let s4 : Monoid {ℓu} α = s2.to_monoid in
+  let s5 : α → s1 = s4.to_mul.mul in
+  let s6 : s1 = s2.to_inv.inv in
+  λ i. λ a.
+  let s7 : α = s6 a in
+  λ b.
+  let s8 : α = s5 (s5 a b) s7 in
+  let s9 = ◌≡◌ {ℓu} {A = α} (s3 i s8) (s5 (s5 a (s3 i b)) s7) in
+  let s10 : ℕ → s1 = s4.to_n_pow.npow in
+  let s11 : DivisionMonoid {ℓu} α = Group-to_division_monoid {ℓu} {G = α} ⦃cG = cα⦄ ⦃i1 = i1⦄ in
+  Int-cases_on {ℓu} {motive = λ t. ◌≡◌ {0} {A = ℤ} i t → s9} i (λ a1 h. coe 1 0 (i2. ◌≡◌ {ℓu}
+  {A = α} (s3 (h i2) s8) (s5 (s5 a (s3 (h i2) b)) s7)) (coe 1 0 (i2. ◌≡◌ {ℓu} {A = α} ((coe 0 1 (i3. ◌≡◌ {ℓu}
+  {A = α} (s3 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a1) s8) (conj_pow {ℓu} α cα i1 a1 a b i3))
+  (zpow-nat_cast {ℓu} α cα s2 s8 a1)) i2) (s5 (s5 a (zpow-nat_cast {ℓu} α cα s2 b a1 i2)) s7)) (λ _. s5
+  (s5 a (s10 a1 b)) s7))) (λ a1 h.
+  let s12 : ℕ = Nat-add a1 1 in
+  let s13 : α = s10 s12 b in
+  let s14 : α = s6 s13 in
+  let s15 : α = s5 a (s5 s14 s7) in
+  let s16 : α = s6 (s10 s12 s8) in
+  coe 1 0 (i2. ◌≡◌ {ℓu} {A = α} (s3 (h i2) s8) (s5 (s5 a (s3 (h i2) b)) s7)) (coe 1 0 (i2. ◌≡◌ {ℓu}
+  {A = α} ((coe 1 0 (i3. ◌≡◌ {ℓu} {A = α} (zpow-neg_succ {ℓu} α cα s2 s8 a1 i3) s15) (coe 0 1 (i3. ◌≡◌ {ℓu}
+  {A = α} s16 (s5 (inv-inv {ℓu} α cα (DivisionMonoid-to_involutive_inv {ℓu} {G = α} ⦃self = s11⦄) a
+  i3) (mul-inv_rev {ℓu} α cα s11 a s13 i3))) (coe 0 1 (i3. ◌≡◌ {ℓu} {A = α} s16 (mul-inv_rev {ℓu}
+  α cα s11 (s5 a s13) s7 i3)) (λ i3. s6 (conj_pow {ℓu} α cα i1 s12 a b i3))))) i2) (s5 (s5 a (zpow-neg_succ {ℓu}
+  α cα s2 b a1 i2)) s7)) (coe 1 0 (i2. ◌≡◌ {ℓu} {A = α} s15 (mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu}
+  {M = α} ⦃self = s4⦄) a s14 s7 i2)) (λ _. s15)))) (λ _. i)
+
+abbrev pub IsConj_iff-match_1_3 {ℓu_1} : (α : Type ℓu_1) → (i1 : Group {ℓu_1} α) →
+    let s1 : α → α → α = i1.to_div_inv_monoid.to_monoid.to_mul.mul in
+    let s2 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+    (a : α) → (b : α) →
+    let s3 : α → Ω = λ c. Eqᵖ {ℓu_1} α (s1 (s1 c a) (s2 c)) b in
+    (motive : El (Existsᵖ {ℓu_1} α s3) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((c : α) × ◌≡◌ {ℓu_1}
+    {A = α} (s1 (s1 c a) (s2 c)) b)) →
+    let s4 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_1} α s3 (λ c. ◌≡◌ {ℓu_1} {A = α} (s1 (s1 c a) (s2
+    c)) b) (λ c x1. ≡ᵖ_intro {ℓu_1} α (s1 (s1 c a) (s2 c)) b x1) x)) in
+    (h_1 : (c : α) →
+    let s5 : α = s1 (s1 c a) (s2 c) in
+    (hc : ◌≡◌ {ℓu_1} {A = α} s5 b) → El (motive (∃ᵖ_intro {ℓu_1, 0} α s3 (λ c1. El (Eqᵖ {ℓu_1}
+    α (s1 (s1 c1 a) (s2 c1)) b)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = s3} c (≡ᵖ_intro {ℓu_1}
+    α s5 b hc))))) → s4
+IsConj_iff-match_1_3 = λ α. λ i1.
+  let s1 : α → α → α = i1.to_div_inv_monoid.to_monoid.to_mul.mul in
+  let s2 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+  λ a. λ b.
+  let s3 : α → Ω = λ c. Eqᵖ {ℓu_1} α (s1 (s1 c a) (s2 c)) b in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_1} α s3 (λ c. ◌≡◌ {ℓu_1} {A = α} (s1 (s1 c a) (s2 c))
+  b) (λ c x1. ≡ᵖ_intro {ℓu_1} α (s1 (s1 c a) (s2 c)) b x1) x)) in
+  λ h_1. ex_rec {ℓu_1, ℓu_1, 0} α (λ c. ◌≡◌ {ℓu_1} {A = α} (s1 (s1 c a) (s2 c)) b) s4 (λ x1 _ _. x1)
+  x h_1
+
+abbrev pub IsConj_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Group {ℓu} α) →
+    let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+    let s2 : Mul {ℓu} α = s1.to_mul in
+    let s3 : α → α → α = s2.mul in
+    let s4 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+    (a : α) → (b : α) → ◌↔◌ {0, ℓu} (IsConj {ℓu} {α = α} ⦃i1 = s1⦄ a b) (∥◌∥₁ {ℓu}
+    ((c : α) × ◌≡◌ {ℓu} {A = α} (s3 (s3 c a) (s4 c)) b))
+IsConj_iff = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu} α = i1.to_div_inv_monoid.to_monoid in
+  let s2 : Mul {ℓu} α = s1.to_mul in
+  let s3 : α → α → α = s2.mul in
+  let s4 : α → α = i1.to_div_inv_monoid.to_inv.inv in
+  λ a. λ b.
+  let s5 : α = s1.to_one.one in
+  let s6 : α → Ω = λ c. Eqᵖ {ℓu} α (s3 (s3 c a) (s4 c)) b in
+  (λ x. ∃ᵖ_elim {ℓu, ℓu} α s6 (λ c. ◌≡◌ {ℓu} {A = α} (s3 (s3 c a) (s4 c)) b) (λ c. ≡ᵖ_elim {ℓu}
+  α cα (s3 (s3 c a) (s4 c)) b) (IsConj_iff-match_1_1 {ℓu} α i1 a b (λ _. Existsᵖ {ℓu} α s6) x (λ c hc.
+  let s7 : α = s3 c.val a in
+  ∃ᵖ_of {ℓu} α s6 c.val (≡ᵖ_intro {ℓu} α (s3 s7 (s4 c.val)) b ((mul-inv-eq_iff_eq-mul {ℓu} α cα
+  i1 s7 c.val b).1 (≡ᵖ_elim {ℓu} α cα s7 (s3 b c.val) hc.out))))), λ x. record { out = IsConj_iff-match_1_3 {ℓu}
+  α i1 a b (λ _. IsConjᵖ {ℓu} {α = α} ⦃i1 = s1⦄ a b) x (λ c hc.
+  let s7 : α = s4 c in
+  let s8 : α = s3 c a in
+  ∃ᵖ_of {ℓu} (Units {ℓu} α ⦃i1 = s1⦄) (λ c1. SemiconjByᵖ {ℓu} {M = α} ⦃i1 = s2⦄ c1.val a
+  b) (record { val = c; inv = s7; val_inv = ≡ᵖ_intro {ℓu} α (s3 c s7) s5 (mul-inv_cancel {ℓu} α cα i1
+  c); inv_val = ≡ᵖ_intro {ℓu} α (s3 s7 c) s5 (inv-mul_cancel {ℓu} α cα i1 c) }) (≡ᵖ_intro {ℓu}
+  α s8 (s3 b c) ((mul-inv-eq_iff_eq-mul {ℓu} α cα i1 s8 c b).0 hc))) })

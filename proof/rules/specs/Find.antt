@@ -1,0 +1,338 @@
+-- Looks for a reducible configuration in every map that fits a part.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌∷◌, ◌||◌
+from native.List use get_or
+from Rattle.rules.specs.Range use Range, any, exactly, is_five, lower
+from Rattle.rules.specs.Part use Eight, Fan1, Fan2, Fan3, Hat, Part, Place, Plain, Sector, Seven, Six, Spoke, at, hat, sector_at, spoke, «with»
+from Rattle.rules.specs.Quiz use Ask0, Ask1, AskL, AskLL, AskLR, AskR, AskRR, End, Entries, More, Question, Table, place
+
+-- Where a dart is, seen from the spoke before a sector.
+pub data Spot : Type 0 where
+  Nowhere : Spot
+  Hub : Spot
+  HubL : Spot
+  HubR : Spot
+  Top : Spot
+  HatL : Spot
+  HatR : Spot
+  Fan0L : Spot
+  Fan1L : Spot
+  Fan2L : Spot
+  Fan3L : Spot
+  Fan0R : Spot
+  Fan1R : Spot
+  Fan2R : Spot
+  Fan3R : Spot
+
+-- A dart by its spot and the number of sectors before it, which goes twice around.
+pub record Dart : Type 0 where
+  pub spot : Spot
+  pub position : ℕ
+
+abbrev pub dart : Spot → ℕ → Dart
+dart s n = record { spot = s; position = n }
+
+-- One range of a part.
+pub record Slot : Type 0 where
+  pub sector : ℕ
+  pub place : Place
+
+abbrev pub slot : ℕ → Place → Slot
+slot i p = record { sector = i; place = p }
+
+abbrev pub index : ℕ → ℕ → ℕ
+index size n = cond (ltb n size) n (n - size)
+
+-- The sector after a position, and the one before it.
+abbrev pub after : ℕ → ℕ → Option ℕ
+after size n = cond (ltb n (2 * size)) (Some (index size n)) None
+
+abbrev pub before : ℕ → ℕ → Option ℕ
+before size n = cond (eqb n 0) None (after size (n - 1))
+
+abbrev pub slot_in : Option ℕ → Place → Option Slot
+slot_in None _ = None
+slot_in (Some i) p = Some (slot i p)
+
+-- The fan of a sector by its place from the end.
+abbrev pub last_fan : Sector → Option Place
+last_fan (Plain _ _) = None
+last_fan (Six _ _) = Some Fan1
+last_fan (Seven _ _ _) = Some Fan2
+last_fan (Eight _ _ _ _) = Some Fan3
+
+abbrev pub second_last_fan : Sector → Option Place
+second_last_fan (Plain _ _) = None
+second_last_fan (Six _ _) = None
+second_last_fan (Seven _ _ _) = Some Fan1
+second_last_fan (Eight _ _ _ _) = Some Fan2
+
+abbrev pub third_last_fan : Sector → Option Place
+third_last_fan (Plain _ _) = None
+third_last_fan (Six _ _) = None
+third_last_fan (Seven _ _ _) = None
+third_last_fan (Eight _ _ _ _) = Some Fan1
+
+abbrev pub slot_of : ℕ → Option Place → Option Slot
+slot_of _ None = None
+slot_of i (Some p) = Some (slot i p)
+
+abbrev pub last_slot : Part → Option ℕ → Option Slot
+last_slot _ None = None
+last_slot p (Some i) = slot_of i (last_fan (sector_at p i))
+
+abbrev pub second_last_slot : Part → Option ℕ → Option Slot
+second_last_slot _ None = None
+second_last_slot p (Some i) = slot_of i (second_last_fan (sector_at p i))
+
+abbrev pub third_last_slot : Part → Option ℕ → Option Slot
+third_last_slot _ None = None
+third_last_slot p (Some i) = slot_of i (third_last_fan (sector_at p i))
+
+-- The range that says how many sides the dart's face has. There is none for the hub and for no dart.
+abbrev pub slot_at : Part → Spot → ℕ → Option Slot
+slot_at p Nowhere n = None
+slot_at p Hub n = None
+slot_at p HubL n = slot_in (before (length p) n) Spoke
+slot_at p HubR n = slot_in (after (length p) n) Spoke
+slot_at p Top n = slot_in (after (length p) n) Hat
+slot_at p HatL n = slot_in (before (length p) n) Spoke
+slot_at p HatR n = slot_in (after (length p) n) Spoke
+slot_at p Fan0L n = slot_in (after (length p) n) Hat
+slot_at p Fan1L n = last_slot p (before (length p) n)
+slot_at p Fan2L n = second_last_slot p (before (length p) n)
+slot_at p Fan3L n = third_last_slot p (before (length p) n)
+slot_at p Fan0R n = slot_in (before (length p) n) Hat
+slot_at p Fan1R n = slot_in (before (length p) n) Fan1
+slot_at p Fan2R n = slot_in (before (length p) n) Fan2
+slot_at p Fan3R n = slot_in (before (length p) n) Fan3
+
+abbrev pub hub_arity : ℕ → ℕ
+hub_arity size = cond (leb size 8) size 9
+
+abbrev pub range_in : Part → Option Slot → Range
+range_in _ None = any
+range_in p (Some s) = at (sector_at p s.sector) s.place
+
+abbrev pub is_hub : Spot → Bool
+is_hub Hub = true
+is_hub Nowhere = false
+is_hub HubL = false
+is_hub HubR = false
+is_hub Top = false
+is_hub HatL = false
+is_hub HatR = false
+is_hub Fan0L = false
+is_hub Fan1L = false
+is_hub Fan2L = false
+is_hub Fan3L = false
+is_hub Fan0R = false
+is_hub Fan1R = false
+is_hub Fan2R = false
+is_hub Fan3R = false
+
+abbrev pub range_at : Part → Dart → Range
+range_at p d = cond (is_hub d.spot) (exactly (hub_arity (length p))) (range_in p (slot_at p d.spot d.position))
+
+abbrev pub back : ℕ → ℕ → ℕ
+back size n = cond (eqb n 0) (size - 1) (cond (eqb n 1) size (n - 1))
+
+abbrev pub on : ℕ → ℕ → ℕ
+on size n = cond (eqb n (2 * size)) (size + 1) (cond (eqb (n + 1) (2 * size)) size (n + 1))
+
+-- The first fan's spot from the left of a sector, and from its right. A loose one may end a range that goes to 6.
+abbrev pub fan_left : Bool → Sector → Spot
+fan_left loose (Plain s _) = cond (is_five s) Fan0L (cond (loose && eqb s.high 6) Fan1L Nowhere)
+fan_left _ (Six _ _) = Fan1L
+fan_left _ (Seven _ _ _) = Fan2L
+fan_left _ (Eight _ _ _ _) = Fan3L
+
+abbrev pub fan_right : Bool → Sector → Spot
+fan_right loose (Plain s _) = cond (is_five s) Fan0R (cond (loose && eqb s.high 6) Fan1R Nowhere)
+fan_right _ (Six _ _) = Fan1R
+fan_right _ (Seven _ _ _) = Fan2R
+fan_right _ (Eight _ _ _ _) = Fan3R
+
+abbrev pub left_spot : Bool → Part → Option ℕ → Spot
+left_spot _ _ None = Nowhere
+left_spot loose p (Some i) = fan_left loose (sector_at p i)
+
+abbrev pub right_spot : Bool → Part → Option ℕ → Spot
+right_spot _ _ None = Nowhere
+right_spot loose p (Some i) = fan_right loose (sector_at p i)
+
+abbrev pub fan_after : Bool → Part → ℕ → Spot
+fan_after loose p n = left_spot loose p (after (length p) n)
+
+abbrev pub fan_before : Bool → Part → ℕ → Spot
+fan_before loose p n = right_spot loose p (before (length p) n)
+
+abbrev pub to_left : Bool → Part → Spot → ℕ → Dart
+to_left _ p Nowhere n = dart Nowhere n
+to_left _ p Hub n = dart HubL (back (length p) n)
+to_left _ p HubL n = dart Top n
+to_left _ p HubR n = dart HubR (on (length p) n)
+to_left _ p Top n = dart (fan_after false p n) (on (length p) n)
+to_left loose p HatL n = dart (fan_before loose p n) n
+to_left _ p HatR n = dart Hub n
+to_left _ p Fan0L n = dart HatR n
+to_left _ p Fan1L n = dart Fan0L n
+to_left _ p Fan2L n = dart Fan1L n
+to_left _ p Fan3L n = dart Fan2L n
+to_left _ p Fan0R n = dart Nowhere n
+to_left _ p Fan1R n = dart Nowhere n
+to_left _ p Fan2R n = dart Nowhere n
+to_left _ p Fan3R n = dart Nowhere n
+
+abbrev pub to_right : Bool → Part → Spot → ℕ → Dart
+to_right _ p Nowhere n = dart Nowhere n
+to_right _ p Hub n = dart HubR (on (length p) n)
+to_right _ p HubL n = dart HubL (back (length p) n)
+to_right _ p HubR n = dart Top n
+to_right _ p Top n = dart (fan_before false p n) n
+to_right _ p HatL n = dart Hub n
+to_right loose p HatR n = dart (fan_after loose p n) (on (length p) n)
+to_right _ p Fan0L n = dart Nowhere n
+to_right _ p Fan1L n = dart Nowhere n
+to_right _ p Fan2L n = dart Nowhere n
+to_right _ p Fan3L n = dart Nowhere n
+to_right _ p Fan0R n = dart HatL (back (length p) n)
+to_right _ p Fan1R n = dart Fan0R n
+to_right _ p Fan2R n = dart Fan1R n
+to_right _ p Fan3R n = dart Fan2R n
+
+-- One step around a face, and the same when the dart's face has the highest arity of its range.
+abbrev pub step_left : Part → Dart → Dart
+step_left p d = to_left false p d.spot d.position
+
+abbrev pub step_right : Part → Dart → Dart
+step_right p d = to_right false p d.spot d.position
+
+abbrev pub top_left : Part → Dart → Dart
+top_left p d = to_left true p d.spot d.position
+
+abbrev pub top_right : Part → Dart → Dart
+top_right p d = to_right true p d.spot d.position
+
+abbrev pub has_top : Part → Dart → ℕ → Bool
+has_top p d a = leb a 8 && eqb (range_at p d).high a
+
+-- Whether the question's answers are the highest arities of the ranges.
+abbrev pub fits : Part → Dart → Question → Bool
+fits p d Ask0 = true
+fits p d (Ask1 a) = has_top p d a
+fits p d (AskL a q) = has_top p d a && fits p (top_left p d) q
+fits p d (AskR a q) = has_top p d a && fits p (top_right p d) q
+fits p d (AskLR a l r) = has_top p d a && (fits p (step_left p d) l && fits p (step_right p d) r)
+fits p d (AskLL a q) = has_top p (step_left p d) a && fits p (step_left p (step_left p d)) q
+fits p d (AskRR a q) = has_top p (step_right p d) a && fits p (step_right p (step_right p d)) q
+
+-- The part that starts at sector `i`, with another range at a place of it.
+abbrev pub changed : Part → ℕ → Place → Range → Part
+changed p i at_place r = «with» (sector_at p i) at_place r ∷ drop (i + 1) p ++ take i p
+
+-- Whether a range that lost its top is none, or leaves a part that also holds a configuration.
+abbrev pub cut_to : (Part → Bool) → Part → ℕ → Place → Option Range → Bool
+cut_to _ _ _ _ None = true
+cut_to finds p i at_place (Some r) = finds (changed p i at_place r)
+
+abbrev pub cut : (Part → Bool) → Part → ℕ → Place → Bool
+cut finds p i at_place = cut_to finds p i at_place (lower (at (sector_at p i) at_place))
+
+abbrev pub cut_slot : (Part → Bool) → Part → Option Slot → Bool
+cut_slot _ _ None = true
+cut_slot finds p (Some s) = cut finds p s.sector s.place
+
+abbrev pub cut_dart : (Part → Bool) → Part → Dart → Bool
+cut_dart finds p d = cut_slot finds p (slot_at p d.spot d.position)
+
+abbrev pub cut_all : (Part → Bool) → Part → Dart → Question → Bool
+cut_all f p d Ask0 = true
+cut_all f p d (Ask1 _) = cut_dart f p d
+cut_all f p d (AskL _ q) = cut_dart f p d && cut_all f p (top_left p d) q
+cut_all f p d (AskR _ q) = cut_dart f p d && cut_all f p (top_right p d) q
+cut_all f p d (AskLR _ l r) = cut_dart f p d && (cut_all f p (step_left p d) l && cut_all f p (step_right p d) r)
+cut_all f p d (AskLL _ q) = cut_dart f p (step_left p d) && cut_all f p (step_left p (step_left p d)) q
+cut_all f p d (AskRR _ q) = cut_dart f p (step_right p d) && cut_all f p (step_right p (step_right p d)) q
+
+abbrev pub all_fit : Part → Dart → Dart → Dart → Question → Question → Question → Bool
+all_fit p d1 d2 d3 q1 q2 q3 = fits p d3 q3 && (fits p d2 q2 && fits p d1 q1)
+
+abbrev pub all_cut : (Part → Bool) → Part → Dart → Dart → Dart → Question → Question → Question → Bool
+all_cut f p d1 d2 d3 q1 q2 q3 = cut_all f p d1 q1 && (cut_all f p d2 q2 && cut_all f p d3 q3)
+
+-- Whether the first entry that fits is reducible.
+abbrev pub first_fit : (Part → Bool) → Part → Dart → Dart → Dart → Entries → Bool
+first_fit _ _ _ _ _ End = false
+first_fit f p d1 d2 d3 (More q1 q2 q3 rest) =
+  cond (all_fit p d1 d2 d3 q1 q2 q3) (all_cut f p d1 d2 d3 q1 q2 q3) (first_fit f p d1 d2 d3 rest)
+
+abbrev pub is_listed : ℕ → ℕ → ℕ → Bool
+is_listed a b c = leb 5 a && leb a 11 && leb b 8 && leb c 8
+
+abbrev pub look : Table → (Part → Bool) → Part → ℕ → ℕ → ℕ → Dart → Dart → Dart → Bool
+look t f p a b c d1 d2 d3 =
+  cond (is_listed a b c) (first_fit f p d1 d2 d3 (get_or t (place a b c) End)) false
+
+-- The same around a face that is not the hub.
+abbrev pub look_small : Table → (Part → Bool) → Part → ℕ → ℕ → ℕ → Dart → Dart → Dart → Bool
+look_small t f p a b c d1 d2 d3 = leb a 8 && look t f p a b c d1 d2 d3
+
+-- The triangles behind the sector after position `n`, which is `here`. The next is `next`.
+abbrev pub finds_behind : Table → (Part → Bool) → Part → ℕ → Sector → Sector → Bool
+finds_behind t f p n (Plain s h) next =
+  is_five s
+    && (look_small t f p 5 h.high (hat next).high (dart HatR (n + 1)) (dart HatL n) (dart Nowhere (n + 1))
+    && (cut f p (index (length p) (n + 1)) Hat && cut f p (index (length p) n) Hat))
+finds_behind t f p n (Six h a) next =
+  cond (look_small t f p 6 h.high a.high (dart Fan0L (n + 1)) (dart HatL n) (dart Nowhere (n + 1)))
+    (cut f p (index (length p) n) Fan1 && cut f p (index (length p) n) Hat)
+  (look_small t f p 6 a.high (hat next).high (dart HatR (n + 1)) (dart Fan0R (n + 1)) (dart Nowhere (n + 1))
+    && (cut f p (index (length p) (n + 1)) Hat && cut f p (index (length p) n) Fan1))
+finds_behind t f p n (Seven h a b) next =
+  cond (look_small t f p 7 h.high a.high (dart Fan1L (n + 1)) (dart HatL n) (dart Nowhere (n + 1)))
+    (cut f p (index (length p) n) Fan1 && cut f p (index (length p) n) Hat)
+  (cond (look_small t f p 7 a.high b.high (dart Fan0L (n + 1)) (dart Fan0R (n + 1)) (dart Nowhere (n + 1)))
+    (cut f p (index (length p) n) Fan2 && cut f p (index (length p) n) Fan1)
+  (look_small t f p 7 b.high (hat next).high (dart HatR (n + 1)) (dart Fan1R (n + 1)) (dart Nowhere (n + 1))
+    && (cut f p (index (length p) (n + 1)) Hat && cut f p (index (length p) n) Fan2)))
+finds_behind t f p n (Eight h a b c) next =
+  cond (look_small t f p 8 h.high a.high (dart Fan2L (n + 1)) (dart HatL n) (dart Nowhere (n + 1)))
+    (cut f p (index (length p) n) Fan1 && cut f p (index (length p) n) Hat)
+  (cond (look_small t f p 8 a.high b.high (dart Fan1L (n + 1)) (dart Fan0R (n + 1)) (dart Nowhere (n + 1)))
+    (cut f p (index (length p) n) Fan2 && cut f p (index (length p) n) Fan1)
+  (cond (look_small t f p 8 b.high c.high (dart Fan0L (n + 1)) (dart Fan1R (n + 1)) (dart Nowhere (n + 1)))
+    (cut f p (index (length p) n) Fan3 && cut f p (index (length p) n) Fan2)
+  (look_small t f p 8 c.high (hat next).high (dart HatR (n + 1)) (dart Fan2R (n + 1)) (dart Nowhere (n + 1))
+    && (cut f p (index (length p) (n + 1)) Hat && cut f p (index (length p) n) Fan3))))
+
+-- The same with the two triangles at the hub first.
+abbrev pub finds_around : Table → (Part → Bool) → Part → ℕ → Sector → Sector → Sector → Bool
+finds_around t f p n last here next =
+  leb (spoke here).high 8
+    && cond (look t f p (length p) (spoke last).high (spoke here).high
+         (dart HubR (n + 1)) (dart HubL (back (length p) n)) (dart Top n))
+      (cut f p (index (length p) n) Spoke && cut f p (index (length p) (n - 1)) Spoke)
+    (cond (look_small t f p (spoke here).high (spoke last).high (hat here).high
+         (dart (fan_after true p n) (n + 1)) (dart Hub n) (dart (fan_before true p n) n))
+      (cut f p (index (length p) n) Hat
+        && (cut f p (index (length p) (n - 1)) Spoke && cut f p (index (length p) n) Spoke))
+    (finds_behind t f p n here next))
+
+abbrev pub finds_at : Table → (Part → Bool) → Part → ℕ → Bool
+finds_at t f p n =
+  finds_around t f p n (sector_at p (index (length p) (n - 1))) (sector_at p (index (length p) n))
+    (sector_at p (index (length p) (n + 1)))
+
+-- From position `n` on, for `left` more.
+abbrev pub finds_from : Table → (Part → Bool) → Part → ℕ → ℕ → Bool
+finds_from _ _ _ _ zero = false
+finds_from t f p n (suc left) = finds_at t f p n || finds_from t f p (suc n) left
+
+-- Whether every map that fits the part holds a configuration, when at most `fuel` ranges are cut on the way.
+abbrev pub finds : Table → ℕ → Part → Bool
+finds _ zero _ = false
+finds t (suc fuel) p = finds_from t (finds t fuel) p (length p - 1) (length p)
+
+abbrev pub is_reducible : Table → Part → Bool
+is_reducible t p = leb 5 (length p) && leb (length p) 11 && finds t (length p * 12) p

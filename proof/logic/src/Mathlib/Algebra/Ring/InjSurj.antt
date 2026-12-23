@@ -1,0 +1,735 @@
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, IntCast, Mul, NatCast, Neg, One, Pow, SMul, Sub, Zero
+from ml.Base.Prop use El
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Function use Injective, Surjective
+from ml.Init.Data.Int.Basic use Int-cast, inst_nat_cast_int
+from ml.Mathlib.Algebra.Group.Defs use AddGroup
+from ml.Mathlib.Algebra.Group.InjSurj use Injective-add_comm_monoid, Injective-add_group, Injective-add_monoid, Injective-involutive_neg, Injective-monoid, Injective-sub_neg_monoid, Surjective-add_comm_monoid, Surjective-add_group, Surjective-add_monoid, Surjective-monoid, Surjective-sub_neg_monoid
+from ml.Mathlib.Algebra.Group.Monoid use AddMonoid, Monoid
+from ml.Mathlib.Algebra.GroupWithZero.Defs use MulZeroClass
+from ml.Mathlib.Algebra.GroupWithZero.InjSurj use Injective-mul_zero_class, Injective-mul_zero_one_class, Surjective-mul_zero_class, Surjective-mul_zero_one_class, Surjective-semigroup_with_zero
+from ml.Mathlib.Algebra.Ring.Defs use Distrib, Distrib-LeftDistribClass, Distrib-RightDistribClass, Distrib-mk, HasDistribNeg, LeftDistribClass, LeftDistribClass-mk, NonAssocSemiring, NonAssocSemiring-to_add_comm_monoid_with_one, NonAssocSemiring-to_mul_zero_one_class, NonUnitalNonAssocSemiring, NonUnitalNonAssocSemiring-to_distrib, NonUnitalNonAssocSemiring-to_mul_zero_class, NonUnitalSemiring, NonUnitalSemiring-to_semigroup_with_zero, RightDistribClass, RightDistribClass-mk, Ring, Ring-to_add_group_with_one, Semiring, Semiring-to_non_assoc_semiring, Semiring-to_non_unital_semiring, left_distrib, mul-neg, neg-mul, right_distrib
+from ml.Mathlib.Data.Int.Cast.Basic use Int-cast-nat_cast, Int-cast-neg_succ
+from ml.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne, AddGroupWithOne-to_add_group
+from ml.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-succ, Nat-cast-zero
+from ml.Mathlib.Logic.Function.Basic use Surjective-forall₃
+from ml.Mathlib.Logic.Function.Defs use Function-swap
+from std.Path use ◌≡◌
+
+abbrev pub Injective-add_monoid_with_one {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ ⦃i1 : Add {ℓu_2} S⦄ ⦃i2 : Zero {ℓu_2} S⦄ ⦃i3 : One {ℓu_2} S⦄ ⦃i4 : SMul {0, ℓu_2}
+    ℕ S⦄ ⦃i5 : NatCast {ℓu_2} S⦄ ⦃i6 : AddMonoidWithOne {ℓu_1} R⦄ (f : S → R) (hf : Injective {ℓu_2, ℓu_1}
+    {α = S} {β = R} f) (zero' : El (Eqᵖ {ℓu_1} R (f i2.zero) i6.to_add_monoid.to_zero.zero)) (one : El (Eqᵖ {ℓu_1}
+    R (f i3.one) i6.to_one.one)) (add : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i1.add x y)) (i6.to_add_monoid.to_add.add
+    (f x) (f y)))) (nsmul : (n : ℕ) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i4.smul n y)) (i6.to_add_monoid.to_ns_mul.nsmul
+    n (f y)))) (natCast : (n : ℕ) → El (Eqᵖ {ℓu_1} R (f (Nat-cast {ℓu_2} {R = S} ⦃i1 = i5⦄ n)) (Nat-cast {ℓu_1}
+    {R = R} ⦃i1 = i6.to_nat_cast⦄ n))) → AddMonoidWithOne {ℓu_2} S
+Injective-add_monoid_with_one {R} ⦃cR⦄ {S} ⦃cS⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ f hf zero' one add nsmul natCast =
+  let s1 = Nat-cast {ℓu_2} {R = S} ⦃i1 = i5⦄ in
+  let s2 = i6.to_add_monoid in
+  let s3 : ℕ → R → R = s2.to_ns_mul.nsmul in
+  let s4 : S = s1 0 in
+  let s5 : R = f s4 in
+  let s6 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i6.to_nat_cast⦄ in
+  let s7 : R = s2.to_zero.zero in
+  let s8 : R → R → R = s2.to_add.add in
+  let s9 : R = i6.to_one.one in
+  record { to_nat_cast = record { nat_cast = s1 }; to_add_monoid = Injective-add_monoid {ℓu_2, ℓu_1} {M₁ = S}
+  ⦃cM₁ = cS⦄ {M₂ = R} ⦃cM₂ = cR⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i4⦄ ⦃i4 = s2⦄ f hf zero'
+  add (λ y x. ≡ᵖ_intro {ℓu_1} R (f (i4.smul x y)) (s3 x (f y)) (Function-swap {0, ℓu_2, ℓu_1} {α = ℕ}
+  {β = S} {φ = λ n x1. ◌≡◌ {ℓu_1} {A = R} (f (i4.smul n x1)) (s3 n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1}
+  R cR (f (i4.smul x1 x2)) (s3 x1 (f x2)) (nsmul x1 x2)) y x)); to_one = i3; nat_cast_zero = ∀ᵖ_elim {0} (El
+  (Eqᵖ {ℓu_1} R s5 (f i2.zero))) (λ _. Eqᵖ {ℓu_2} S s4 i2.zero) (∀ᵖ_elim {ℓu_2} S (λ x. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s5 (f x))) (λ _. Eqᵖ {ℓu_2} S s4 x)) (∀ᵖ_elim {ℓu_2} S (λ x. Allᵖ {ℓu_2}
+  S (λ y. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f x) (f y))) (λ _. Eqᵖ {ℓu_2} S x y))) hf.out s4) i2.zero) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (≡ᵖ_elim {ℓu_1} R cR (f s4) (s6 0) (natCast 0) i) (f i2.zero))) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  R (Nat-cast-zero {ℓu_1} R cR i6 i) (f i2.zero))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s7 (≡ᵖ_elim {ℓu_1}
+  R cR (f i2.zero) s7 zero' i))) (≡ᵖ_intro {ℓu_1} R s7 s7 (λ _. s7))))); nat_cast_succ = λ n.
+  let s10 = Nat-add n 1 in
+  let s11 : S = s1 s10 in
+  let s12 : R = f s11 in
+  let s13 = s1 n in
+  let s14 : S = i1.add s13 i3.one in
+  let s15 : R = f (i1.add s13 i3.one) in
+  let s16 : R = s6 n in
+  let s17 : R = s8 s16 s9 in
+  let s18 : R = f s13 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} R s12 (f s14))) (λ _. Eqᵖ {ℓu_2} S s11 s14) (∀ᵖ_elim {ℓu_2} S (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s12 (f a₂))) (λ _. Eqᵖ {ℓu_2} S s11 a₂)) (∀ᵖ_elim {ℓu_2} S (λ x. Allᵖ {ℓu_2}
+  S (λ y. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f x) (f y))) (λ _. Eqᵖ {ℓu_2} S x y))) hf.out s11) s14) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (≡ᵖ_elim {ℓu_1} R cR (f (s1 s10)) (s6 s10) (natCast s10) i) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  R (Nat-cast-succ {ℓu_1} R cR i6 n i) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s17 (≡ᵖ_elim {ℓu_1} R cR
+  s15 (s8 s18 (f i3.one)) (add s13 i3.one) i))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s17 (s8 s18 (≡ᵖ_elim {ℓu_1}
+  R cR (f i3.one) s9 one i)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s17 (s8 (≡ᵖ_elim {ℓu_1} R cR s18 s16 (natCast
+  n) i) s9))) (≡ᵖ_intro {ℓu_1} R s17 s17 (λ _. s17))))))) }
+
+abbrev pub Injective-LeftDistribClass {ℓu_1 ℓu_2} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (S : Type ℓu_2) →
+    (f : S → R) → (hf : Injective {ℓu_2, ℓu_1} {α = S} {β = R} f) → (i1 : Add {ℓu_2} S) → (i2 : Mul {ℓu_2}
+    S) → (i3 : Mul {ℓu_1} R) → (i4 : Add {ℓu_1} R) → (i5 : LeftDistribClass {ℓu_1} R ⦃i1 = i3⦄ ⦃i2 = i4⦄) →
+    (add : (x : S) → (y : S) → ◌≡◌ {ℓu_1} {A = R} (f (i1.add x y)) (i4.add (f x) (f y))) → (mul : (x : S) →
+    (x1 : S) → ◌≡◌ {ℓu_1} {A = R} (f (i2.mul x x1)) (i3.mul (f x) (f x1))) → LeftDistribClass {ℓu_2}
+    S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Injective-LeftDistribClass = λ R. λ cR. λ S. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5. λ add. λ mul.
+  LeftDistribClass-mk {ℓu_2} {R = S} ⦃i1 = i2⦄ ⦃i2 = i1⦄ (λ x y z.
+  let s1 : S = i1.add y z in
+  let s2 : S = i2.mul x s1 in
+  let s3 : R = f s2 in
+  let s4 : S = i1.add (i2.mul x y) (i2.mul x z) in
+  let s5 : R = f s4 in
+  let s6 : R = i4.add (i3.mul (f x) (f y)) (i3.mul (f x) (f z)) in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} R s3 s5)) (λ _. Eqᵖ {ℓu_2} S s2 s4) (∀ᵖ_elim {ℓu_2} S (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s3 (f a₂))) (λ _. Eqᵖ {ℓu_2} S s2 a₂)) (∀ᵖ_elim {ℓu_2} S (λ a₁. Allᵖ {ℓu_2}
+  S (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f a₁) (f a₂))) (λ _. Eqᵖ {ℓu_2} S a₁ a₂))) hf.out s2)
+  s4) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R ((coe 1 0 (i6. ◌≡◌ {ℓu_1} {A = R} (mul x s1 i6) s6) (coe 0 1 (i6. ◌≡◌ {ℓu_1}
+  {A = R} (i3.mul (f x) (f s1)) (left_distrib {ℓu_1} R cR i3 i4 i5 (f x) (f y) (f z) i6)) (λ i6. i3.mul (f x)
+  (add y z i6)))) i) ((coe 0 1 (i6. ◌≡◌ {ℓu_1} {A = R} s5 (i4.add (mul x y i6) (mul x z i6))) (add (i2.mul
+  x y) (i2.mul x z))) i))) (≡ᵖ_intro {ℓu_1} R s6 s6 (λ _. s6))))
+
+abbrev pub Injective-distrib-proof_1 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (f : S → R) → (hf : Injective {ℓu_1, ℓu_2} {α = S} {β = R} f) → (i1 : Add {ℓu_1} S) → (i2 : Mul {ℓu_1}
+    S) → (i3 : Distrib {ℓu_2} R) → (add : (x : S) → (y : S) → El (Eqᵖ {ℓu_2} R (f (i1.add x y)) (i3.to_add.add
+    (f x) (f y)))) → (mul : (x : S) → (y : S) → El (Eqᵖ {ℓu_2} R (f (i2.mul x y)) (i3.to_mul.mul (f x)
+    (f y)))) → LeftDistribClass {ℓu_1} S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Injective-distrib-proof_1 = λ R. λ cR. λ S. λ f. λ hf. λ i1. λ i2. λ i3. λ add. λ mul. Injective-LeftDistribClass {ℓu_2, ℓu_1}
+  R cR S f hf i1 i2 i3.to_mul i3.to_add (Distrib-LeftDistribClass {ℓu_2} R i3) (λ y y1. ≡ᵖ_elim {ℓu_2}
+  R cR (f (i1.add y y1)) (i3.to_add.add (f y) (f y1)) (add y y1)) (λ y y1. ≡ᵖ_elim {ℓu_2} R cR (f (i2.mul
+  y y1)) (i3.to_mul.mul (f y) (f y1)) (mul y y1))
+
+abbrev pub Injective-RightDistribClass {ℓu_1 ℓu_2} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (S : Type ℓu_2) →
+    (f : S → R) → (hf : Injective {ℓu_2, ℓu_1} {α = S} {β = R} f) → (i1 : Add {ℓu_2} S) → (i2 : Mul {ℓu_2}
+    S) → (i3 : Mul {ℓu_1} R) → (i4 : Add {ℓu_1} R) → (i5 : RightDistribClass {ℓu_1} R ⦃i1 = i3⦄
+    ⦃i2 = i4⦄) → (add : (x : S) → (y : S) → ◌≡◌ {ℓu_1} {A = R} (f (i1.add x y)) (i4.add (f x)
+    (f y))) → (mul : (x : S) → (x1 : S) → ◌≡◌ {ℓu_1} {A = R} (f (i2.mul x x1)) (i3.mul (f x) (f x1))) →
+    RightDistribClass {ℓu_2} S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Injective-RightDistribClass = λ R. λ cR. λ S. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5. λ add. λ mul.
+  RightDistribClass-mk {ℓu_2} {R = S} ⦃i1 = i2⦄ ⦃i2 = i1⦄ (λ x y z.
+  let s1 : S = i1.add x y in
+  let s2 : S = i2.mul s1 z in
+  let s3 : R = f s2 in
+  let s4 : S = i1.add (i2.mul x z) (i2.mul y z) in
+  let s5 : R = f s4 in
+  let s6 : R = i4.add (i3.mul (f x) (f z)) (i3.mul (f y) (f z)) in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} R s3 s5)) (λ _. Eqᵖ {ℓu_2} S s2 s4) (∀ᵖ_elim {ℓu_2} S (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s3 (f a₂))) (λ _. Eqᵖ {ℓu_2} S s2 a₂)) (∀ᵖ_elim {ℓu_2} S (λ a₁. Allᵖ {ℓu_2}
+  S (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f a₁) (f a₂))) (λ _. Eqᵖ {ℓu_2} S a₁ a₂))) hf.out s2)
+  s4) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R ((coe 1 0 (i6. ◌≡◌ {ℓu_1} {A = R} (mul s1 z i6) s6) (coe 0 1 (i6. ◌≡◌ {ℓu_1}
+  {A = R} (i3.mul (f s1) (f z)) (right_distrib {ℓu_1} R cR i3 i4 i5 (f x) (f y) (f z) i6)) (λ i6. i3.mul (add
+  x y i6) (f z)))) i) ((coe 0 1 (i6. ◌≡◌ {ℓu_1} {A = R} s5 (i4.add (mul x z i6) (mul y z i6))) (add (i2.mul
+  x z) (i2.mul y z))) i))) (≡ᵖ_intro {ℓu_1} R s6 s6 (λ _. s6))))
+
+abbrev pub Injective-distrib-proof_2 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (f : S → R) → (hf : Injective {ℓu_1, ℓu_2} {α = S} {β = R} f) → (i1 : Add {ℓu_1} S) → (i2 : Mul {ℓu_1}
+    S) → (i3 : Distrib {ℓu_2} R) → (add : (x : S) → (y : S) → El (Eqᵖ {ℓu_2} R (f (i1.add x y)) (i3.to_add.add
+    (f x) (f y)))) → (mul : (x : S) → (y : S) → El (Eqᵖ {ℓu_2} R (f (i2.mul x y)) (i3.to_mul.mul (f x)
+    (f y)))) → RightDistribClass {ℓu_1} S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Injective-distrib-proof_2 = λ R. λ cR. λ S. λ f. λ hf. λ i1. λ i2. λ i3. λ add. λ mul. Injective-RightDistribClass {ℓu_2, ℓu_1}
+  R cR S f hf i1 i2 i3.to_mul i3.to_add (Distrib-RightDistribClass {ℓu_2} R i3) (λ y y1. ≡ᵖ_elim {ℓu_2}
+  R cR (f (i1.add y y1)) (i3.to_add.add (f y) (f y1)) (add y y1)) (λ y y1. ≡ᵖ_elim {ℓu_2} R cR (f (i2.mul
+  y y1)) (i3.to_mul.mul (f y) (f y1)) (mul y y1))
+
+abbrev pub Injective-distrib {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2} (f : S →
+    R) (hf : Injective {ℓu_2, ℓu_1} {α = S} {β = R} f) ⦃i1 : Add {ℓu_2} S⦄ ⦃i2 : Mul {ℓu_2} S⦄
+    ⦃i3 : Distrib {ℓu_1} R⦄ (add : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i1.add x y)) (i3.to_add.add
+    (f x) (f y)))) (mul : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i2.mul x y)) (i3.to_mul.mul (f x) (f
+    y)))) → Distrib {ℓu_2} S
+Injective-distrib {R} ⦃cR⦄ {S} f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ add mul = Distrib-mk {ℓu_2} {R = S} ⦃toMul = i2⦄
+  ⦃toAdd = i1⦄ (Injective-distrib-proof_1 {ℓu_2, ℓu_1} R cR S f hf i1 i2 i3 add mul).left_distrib (Injective-distrib-proof_2 {ℓu_2, ℓu_1}
+  R cR S f hf i1 i2 i3 add mul).right_distrib
+
+abbrev pub Injective-non_unital_non_assoc_semiring {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄
+    {S : Type ℓu_2} ⦃cS : Coded {ℓu_2} S⦄ (f : S → R) (hf : Injective {ℓu_2, ℓu_1} {α = S} {β = R}
+    f) ⦃i1 : Add {ℓu_2} S⦄ ⦃i2 : Mul {ℓu_2} S⦄ ⦃i3 : Zero {ℓu_2} S⦄ ⦃i4 : SMul {0, ℓu_2} ℕ
+    S⦄ ⦃i5 : NonUnitalNonAssocSemiring {ℓu_1} R⦄ (zero' : El (Eqᵖ {ℓu_1} R (f i3.zero) i5.to_add_comm_monoid.to_add_monoid.to_zero.zero))
+    (add : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i1.add x y)) (i5.to_add_comm_monoid.to_add_monoid.to_add.add
+    (f x) (f y)))) (mul : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i2.mul x y)) (i5.to_mul.mul (f x) (f
+    y)))) (nsmul : (n : ℕ) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i4.smul n y)) (i5.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul
+    n (f y)))) → NonUnitalNonAssocSemiring {ℓu_2} S
+Injective-non_unital_non_assoc_semiring {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ zero' add mul nsmul =
+  let s1 : ℕ → R → R = i5.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul in
+  let s2 : Distrib {ℓu_2} S = Injective-distrib {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S} f hf ⦃i1 = i1⦄
+  ⦃i2 = i2⦄ ⦃i3 = NonUnitalNonAssocSemiring-to_distrib {ℓu_1} {α = R} ⦃self = i5⦄⦄ add mul in
+  let s3 : MulZeroClass {ℓu_2} S = Injective-mul_zero_class {ℓu_1, ℓu_2} {M₀ = R} ⦃cM₀ = cR⦄ {M₀' = S}
+  ⦃i1 = NonUnitalNonAssocSemiring-to_mul_zero_class {ℓu_1} {α = R} ⦃self = i5⦄⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+  f hf zero' mul in
+  record { to_add_comm_monoid = Injective-add_comm_monoid {ℓu_2, ℓu_1} {M₁ = S} ⦃cM₁ = cS⦄ {M₂ = R}
+  ⦃cM₂ = cR⦄ ⦃i1 = i1⦄ ⦃i2 = i3⦄ ⦃i3 = i4⦄ ⦃i4 = i5.to_add_comm_monoid⦄ f hf zero' add (λ y x. ≡ᵖ_intro {ℓu_1}
+  R (f (i4.smul x y)) (s1 x (f y)) (Function-swap {0, ℓu_2, ℓu_1} {α = ℕ} {β = S} {φ = λ n x1. ◌≡◌ {ℓu_1}
+  {A = R} (f (i4.smul n x1)) (s1 n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1} R cR (f (i4.smul x1 x2)) (s1 x1 (f x2))
+  (nsmul x1 x2)) y x)); to_mul = i2; left_distrib = s2.left_distrib; right_distrib = s2.right_distrib; zero_mul = s3.zero_mul;
+  mul_zero = s3.mul_zero }
+
+abbrev pub Injective-non_assoc_semiring {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ (f : S → R) (hf : Injective {ℓu_2, ℓu_1} {α = S} {β = R} f) ⦃i1 : Add {ℓu_2}
+    S⦄ ⦃i2 : Mul {ℓu_2} S⦄ ⦃i3 : Zero {ℓu_2} S⦄ ⦃i4 : One {ℓu_2} S⦄ ⦃i5 : SMul {0, ℓu_2}
+    ℕ S⦄ ⦃i6 : NatCast {ℓu_2} S⦄ ⦃i7 : NonAssocSemiring {ℓu_1} R⦄ (zero' : El (Eqᵖ {ℓu_1} R
+    (f i3.zero) i7.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero)) (one : El (Eqᵖ {ℓu_1}
+    R (f i4.one) i7.to_one.one)) (add : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i1.add x y)) (i7.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_add.add
+    (f x) (f y)))) (mul : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i2.mul x y)) (i7.to_non_unital_non_assoc_semiring.to_mul.mul
+    (f x) (f y)))) (nsmul : (n : ℕ) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i5.smul n y)) (i7.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul
+    n (f y)))) (natCast : (n : ℕ) → El (Eqᵖ {ℓu_1} R (f (Nat-cast {ℓu_2} {R = S} ⦃i1 = i6⦄ n)) (Nat-cast {ℓu_1}
+    {R = R} ⦃i1 = i7.to_nat_cast⦄ n))) → NonAssocSemiring {ℓu_2} S
+Injective-non_assoc_semiring {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ ⦃i7⦄ zero' one add mul nsmul natCast =
+  let s1 = (Injective-mul_zero_one_class {ℓu_1, ℓu_2} {M₀ = R} ⦃cM₀ = cR⦄ {M₀' = S} ⦃i1 = NonAssocSemiring-to_mul_zero_one_class {ℓu_1}
+  {α = R} ⦃self = i7⦄⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ f hf zero' one mul).to_mul_one_class in
+  let s2 : AddMonoidWithOne {ℓu_2} S = Injective-add_monoid_with_one {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S}
+  ⦃cS = cS⦄ ⦃i1 = i1⦄ ⦃i2 = i3⦄ ⦃i3 = i4⦄ ⦃i4 = i5⦄ ⦃i5 = i6⦄ ⦃i6 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1}
+  {α = R} ⦃self = i7⦄).to_add_monoid_with_one⦄ f hf zero' one add nsmul natCast in
+  record { to_non_unital_non_assoc_semiring = Injective-non_unital_non_assoc_semiring {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄
+  {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄ ⦃i5 = i7.to_non_unital_non_assoc_semiring⦄
+  zero' add mul nsmul; to_one = i4; one_mul = s1.one_mul; mul_one = s1.mul_one; to_nat_cast = s2.to_nat_cast; nat_cast_zero = s2.nat_cast_zero;
+  nat_cast_succ = s2.nat_cast_succ }
+
+abbrev pub Injective-add_group_with_one-proof_3 {ℓu_1 ℓu_2} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) →
+    (S : Type ℓu_2) → (i1 : SMul {0, ℓu_2} ℕ S) → (i2 : AddGroupWithOne {ℓu_1} R) →
+    let s1 : ℕ → R → R = i2.to_add_monoid_with_one.to_add_monoid.to_ns_mul.nsmul in
+    (f : S → R) → (nsmul : (n : ℕ) → (x : S) → El (Eqᵖ {ℓu_1} R (f (i1.smul n x)) (s1 n (f x)))) →
+    (y : S) → (x : ℕ) → El (Eqᵖ {ℓu_1} R (f (i1.smul x y)) (s1 x (f y)))
+Injective-add_group_with_one-proof_3 = λ R. λ cR. λ S. λ i1. λ i2.
+  let s1 : ℕ → R → R = i2.to_add_monoid_with_one.to_add_monoid.to_ns_mul.nsmul in
+  λ f. λ nsmul. λ y x. ≡ᵖ_intro {ℓu_1} R (f (i1.smul x y)) (s1 x (f y)) (Function-swap {0, ℓu_2, ℓu_1}
+  {α = ℕ} {β = S} {φ = λ n x1. ◌≡◌ {ℓu_1} {A = R} (f (i1.smul n x1)) (s1 n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1}
+  R cR (f (i1.smul x1 x2)) (s1 x1 (f x2)) (nsmul x1 x2)) y x)
+
+abbrev pub Surjective-LeftDistribClass {ℓu_1 ℓu_2} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (S : Type ℓu_2) →
+    (cS : Coded {ℓu_2} S) → (f : R → S) → (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S} f) → (i1 : Add {ℓu_2}
+    S) → (i2 : Mul {ℓu_2} S) → (i3 : Mul {ℓu_1} R) → (i4 : Add {ℓu_1} R) → (i5 : LeftDistribClass {ℓu_1}
+    R ⦃i1 = i3⦄ ⦃i2 = i4⦄) → (add : (x : R) → (y : R) → ◌≡◌ {ℓu_2} {A = S} (f (i4.add x y))
+    (i1.add (f x) (f y))) → (mul : (x : R) → (x1 : R) → ◌≡◌ {ℓu_2} {A = S} (f (i3.mul x x1)) (i2.mul
+    (f x) (f x1))) → LeftDistribClass {ℓu_2} S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Surjective-LeftDistribClass = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5. λ add.
+  λ mul.
+  let s1 = λ (a : S) (b : S). Eq-symm {ℓu_2} {α = S} {a = a} {b = b} in
+  LeftDistribClass-mk {ℓu_2} {R = S} ⦃i1 = i2⦄ ⦃i2 = i1⦄ ((Surjective-forall₃ {ℓu_1, ℓu_2} R S cS
+  f hf (λ a b c. Eqᵖ {ℓu_2} S (i2.mul a (i1.add b c)) (i1.add (i2.mul a b) (i2.mul a c)))).1 (λ x y z.
+  let s2 : S = i2.mul (f x) (f y) in
+  let s3 : R = i3.mul x y in
+  let s4 : S = i1.add (f y) (f z) in
+  let s5 : S = i2.mul (f x) s4 in
+  let s6 : R = i4.add y z in
+  let s7 : S = i2.mul (f x) (f z) in
+  let s8 : R = i3.mul x z in
+  let s9 : S = f (i4.add s3 s8) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_2} S ((coe 0 1 (i6. ◌≡◌ {ℓu_2} {A = S} s5 (f (left_distrib {ℓu_1} R cR i3
+  i4 i5 x y z i6))) (coe 0 1 (i6. ◌≡◌ {ℓu_2} {A = S} s5 (s1 (f (i3.mul x s6)) (i2.mul (f x) (f s6)) (mul
+  x s6) i6)) (λ i6. i2.mul (f x) (s1 (f s6) s4 (add y z) i6)))) i) ((coe 0 1 (i6. ◌≡◌ {ℓu_2} {A = S} (i1.add
+  s2 s7) (s1 s9 (i1.add (f s3) (f s8)) (add s3 s8) i6)) (λ i6. i1.add (s1 (f s3) s2 (mul x y) i6) (s1 (f s8) s7
+  (mul x z) i6))) i))) (≡ᵖ_intro {ℓu_2} S s9 s9 (λ _. s9))))
+
+abbrev pub Surjective-distrib-proof_1 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Add {ℓu_1}
+    S) → (i2 : Mul {ℓu_1} S) → (i3 : Distrib {ℓu_2} R) → (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (i3.to_add.add x y)) (i1.add (f x) (f y)))) → (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f
+    (i3.to_mul.mul x y)) (i2.mul (f x) (f y)))) → LeftDistribClass {ℓu_1} S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Surjective-distrib-proof_1 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ add. λ mul. Surjective-LeftDistribClass {ℓu_2, ℓu_1}
+  R cR S cS f hf i1 i2 i3.to_mul i3.to_add (Distrib-LeftDistribClass {ℓu_2} R i3) (λ y y1. ≡ᵖ_elim {ℓu_1}
+  S cS (f (i3.to_add.add y y1)) (i1.add (f y) (f y1)) (add y y1)) (λ y y1. ≡ᵖ_elim {ℓu_1} S cS (f (i3.to_mul.mul
+  y y1)) (i2.mul (f y) (f y1)) (mul y y1))
+
+abbrev pub Surjective-RightDistribClass {ℓu_1 ℓu_2} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (S : Type ℓu_2) →
+    (cS : Coded {ℓu_2} S) → (f : R → S) → (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S} f) → (i1 : Add {ℓu_2}
+    S) → (i2 : Mul {ℓu_2} S) → (i3 : Mul {ℓu_1} R) → (i4 : Add {ℓu_1} R) → (i5 : RightDistribClass {ℓu_1}
+    R ⦃i1 = i3⦄ ⦃i2 = i4⦄) → (add : (x : R) → (y : R) → ◌≡◌ {ℓu_2} {A = S} (f (i4.add x y))
+    (i1.add (f x) (f y))) → (mul : (x : R) → (x1 : R) → ◌≡◌ {ℓu_2} {A = S} (f (i3.mul x x1)) (i2.mul
+    (f x) (f x1))) → RightDistribClass {ℓu_2} S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Surjective-RightDistribClass = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5. λ add.
+  λ mul.
+  let s1 = λ (a : S) (b : S). Eq-symm {ℓu_2} {α = S} {a = a} {b = b} in
+  RightDistribClass-mk {ℓu_2} {R = S} ⦃i1 = i2⦄ ⦃i2 = i1⦄ ((Surjective-forall₃ {ℓu_1, ℓu_2} R S
+  cS f hf (λ a b c. Eqᵖ {ℓu_2} S (i2.mul (i1.add a b) c) (i1.add (i2.mul a c) (i2.mul b c)))).1 (λ x y z.
+  let s2 : S = i1.add (f x) (f y) in
+  let s3 : R = i4.add x y in
+  let s4 : S = i2.mul s2 (f z) in
+  let s5 : S = i2.mul (f x) (f z) in
+  let s6 : S = i2.mul (f y) (f z) in
+  let s7 : R = i3.mul x z in
+  let s8 : R = i3.mul y z in
+  let s9 : S = f (i4.add s7 s8) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_2} S ((coe 0 1 (i6. ◌≡◌ {ℓu_2} {A = S} s4 (f (right_distrib {ℓu_1} R cR
+  i3 i4 i5 x y z i6))) (coe 0 1 (i6. ◌≡◌ {ℓu_2} {A = S} s4 (s1 (f (i3.mul s3 z)) (i2.mul (f s3) (f z)) (mul
+  s3 z) i6)) (λ i6. i2.mul (s1 (f s3) s2 (add x y) i6) (f z)))) i) ((coe 0 1 (i6. ◌≡◌ {ℓu_2} {A = S} (i1.add
+  s5 s6) (s1 s9 (i1.add (f s7) (f s8)) (add s7 s8) i6)) (λ i6. i1.add (s1 (f s7) s5 (mul x z) i6) (s1 (f s8) s6
+  (mul y z) i6))) i))) (≡ᵖ_intro {ℓu_2} S s9 s9 (λ _. s9))))
+
+abbrev pub Surjective-distrib-proof_2 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Add {ℓu_1}
+    S) → (i2 : Mul {ℓu_1} S) → (i3 : Distrib {ℓu_2} R) → (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (i3.to_add.add x y)) (i1.add (f x) (f y)))) → (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f
+    (i3.to_mul.mul x y)) (i2.mul (f x) (f y)))) → RightDistribClass {ℓu_1} S ⦃i1 = i2⦄ ⦃i2 = i1⦄
+Surjective-distrib-proof_2 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ add. λ mul. Surjective-RightDistribClass {ℓu_2, ℓu_1}
+  R cR S cS f hf i1 i2 i3.to_mul i3.to_add (Distrib-RightDistribClass {ℓu_2} R i3) (λ y y1. ≡ᵖ_elim {ℓu_1}
+  S cS (f (i3.to_add.add y y1)) (i1.add (f y) (f y1)) (add y y1)) (λ y y1. ≡ᵖ_elim {ℓu_1} S cS (f (i3.to_mul.mul
+  y y1)) (i2.mul (f y) (f y1)) (mul y y1))
+
+abbrev pub Surjective-distrib {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ (f : R → S) (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S} f) ⦃i1 : Add {ℓu_2}
+    S⦄ ⦃i2 : Mul {ℓu_2} S⦄ ⦃i3 : Distrib {ℓu_1} R⦄ (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_2}
+    S (f (i3.to_add.add x y)) (i1.add (f x) (f y)))) (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i3.to_mul.mul
+    x y)) (i2.mul (f x) (f y)))) → Distrib {ℓu_2} S
+Surjective-distrib {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ add mul = Distrib-mk {ℓu_2} {R = S}
+  ⦃toMul = i2⦄ ⦃toAdd = i1⦄ (Surjective-distrib-proof_1 {ℓu_2, ℓu_1} R cR S cS f hf i1 i2 i3 add mul).left_distrib
+  (Surjective-distrib-proof_2 {ℓu_2, ℓu_1} R cR S cS f hf i1 i2 i3 add mul).right_distrib
+
+abbrev pub Surjective-non_unital_non_assoc_semiring-proof_1 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (i1 : SMul {0, ℓu_1} ℕ S) → (i2 : NonUnitalNonAssocSemiring {ℓu_2}
+    R) →
+    let s1 : ℕ → R → R = i2.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul in
+    (nsmul : (n : ℕ) → (x : R) → El (Eqᵖ {ℓu_1} S (f (s1 n x)) (i1.smul n (f x)))) → (y : R) → (x : ℕ) →
+    El (Eqᵖ {ℓu_1} S (f (s1 x y)) (i1.smul x (f y)))
+Surjective-non_unital_non_assoc_semiring-proof_1 = λ R. λ S. λ cS. λ f. λ i1. λ i2.
+  let s1 : ℕ → R → R = i2.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul in
+  λ nsmul. λ y x. ≡ᵖ_intro {ℓu_1} S (f (s1 x y)) (i1.smul x (f y)) (Function-swap {0, ℓu_2, ℓu_1} {α = ℕ}
+  {β = R} {φ = λ n x1. ◌≡◌ {ℓu_1} {A = S} (f (s1 n x1)) (i1.smul n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1}
+  S cS (f (s1 x1 x2)) (i1.smul x1 (f x2)) (nsmul x1 x2)) y x)
+
+abbrev pub Surjective-non_unital_non_assoc_semiring {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄
+    {S : Type ℓu_2} ⦃cS : Coded {ℓu_2} S⦄ (f : R → S) (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S}
+    f) ⦃i1 : Add {ℓu_2} S⦄ ⦃i2 : Mul {ℓu_2} S⦄ ⦃i3 : Zero {ℓu_2} S⦄ ⦃i4 : SMul {0, ℓu_2} ℕ
+    S⦄ ⦃i5 : NonUnitalNonAssocSemiring {ℓu_1} R⦄ (zero' : El (Eqᵖ {ℓu_2} S (f i5.to_add_comm_monoid.to_add_monoid.to_zero.zero)
+    i3.zero)) (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i5.to_add_comm_monoid.to_add_monoid.to_add.add
+    x y)) (i1.add (f x) (f y)))) (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i5.to_mul.mul x y)) (i2.mul
+    (f x) (f y)))) (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i5.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul
+    n y)) (i4.smul n (f y)))) → NonUnitalNonAssocSemiring {ℓu_2} S
+Surjective-non_unital_non_assoc_semiring {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ zero' add mul nsmul =
+  let s1 : Distrib {ℓu_2} S = Surjective-distrib {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S} ⦃cS = cS⦄
+  f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = NonUnitalNonAssocSemiring-to_distrib {ℓu_1} {α = R} ⦃self = i5⦄⦄
+  add mul in
+  let s2 : MulZeroClass {ℓu_2} S = Surjective-mul_zero_class {ℓu_1, ℓu_2} {M₀ = R} ⦃cM₀ = cR⦄ {M₀' = S}
+  ⦃cM₀' = cS⦄ ⦃i1 = NonUnitalNonAssocSemiring-to_mul_zero_class {ℓu_1} {α = R} ⦃self = i5⦄⦄ ⦃i2 = i2⦄
+  ⦃i3 = i3⦄ f hf zero' mul in
+  record { to_add_comm_monoid = Surjective-add_comm_monoid {ℓu_1, ℓu_2} {M₁ = R} ⦃cM₁ = cR⦄ {M₂ = S}
+  ⦃cM₂ = cS⦄ ⦃i1 = i1⦄ ⦃i2 = i3⦄ ⦃i3 = i4⦄ ⦃i4 = i5.to_add_comm_monoid⦄ f hf zero' add (Surjective-non_unital_non_assoc_semiring-proof_1 {ℓu_2, ℓu_1}
+  R S cS f i4 i5 nsmul); to_mul = i2; left_distrib = s1.left_distrib; right_distrib = s1.right_distrib; zero_mul = s2.zero_mul;
+  mul_zero = s2.mul_zero }
+
+abbrev pub Surjective-add_monoid_with_one {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ (f : R → S) (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S} f) ⦃i1 : Add {ℓu_2}
+    S⦄ ⦃i2 : Zero {ℓu_2} S⦄ ⦃i3 : One {ℓu_2} S⦄ ⦃i4 : SMul {0, ℓu_2} ℕ S⦄ ⦃i5 : NatCast {ℓu_2}
+    S⦄ ⦃i6 : AddMonoidWithOne {ℓu_1} R⦄ (zero' : El (Eqᵖ {ℓu_2} S (f i6.to_add_monoid.to_zero.zero)
+    i2.zero)) (one : El (Eqᵖ {ℓu_2} S (f i6.to_one.one) i3.one)) (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_2}
+    S (f (i6.to_add_monoid.to_add.add x y)) (i1.add (f x) (f y)))) (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_2}
+    S (f (i6.to_add_monoid.to_ns_mul.nsmul n y)) (i4.smul n (f y)))) (natCast : (n : ℕ) → El (Eqᵖ {ℓu_2}
+    S (f (Nat-cast {ℓu_1} {R = R} ⦃i1 = i6.to_nat_cast⦄ n)) (Nat-cast {ℓu_2} {R = S} ⦃i1 = i5⦄ n))) →
+    AddMonoidWithOne {ℓu_2} S
+Surjective-add_monoid_with_one {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ zero' one add nsmul natCast =
+  let s1 = Nat-cast {ℓu_2} {R = S} ⦃i1 = i5⦄ in
+  let s2 = i6.to_add_monoid in
+  let s3 : ℕ → R → R = s2.to_ns_mul.nsmul in
+  let s4 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i6.to_nat_cast⦄ in
+  let s5 : S = f s2.to_zero.zero in
+  let s6 : R = i6.to_one.one in
+  record { to_nat_cast = record { nat_cast = s1 }; to_add_monoid = Surjective-add_monoid {ℓu_1, ℓu_2} {M₁ = R}
+  ⦃cM₁ = cR⦄ {M₂ = S} ⦃cM₂ = cS⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i4⦄ ⦃i4 = s2⦄ f hf zero'
+  add (λ y x. ≡ᵖ_intro {ℓu_2} S (f (s3 x y)) (i4.smul x (f y)) (Function-swap {0, ℓu_1, ℓu_2} {α = ℕ}
+  {β = R} {φ = λ n x1. ◌≡◌ {ℓu_2} {A = S} (f (s3 n x1)) (i4.smul n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_2}
+  S cS (f (s3 x1 x2)) (i4.smul x1 (f x2)) (nsmul x1 x2)) y x)); to_one = i3; nat_cast_zero = coe 0 1 (i. El (Eqᵖ {ℓu_2}
+  S (≡ᵖ_elim {ℓu_2} S cS (f (s4 0)) (s1 0) (natCast 0) i) i2.zero)) (coe 1 0 (i. El (Eqᵖ {ℓu_2} S (f (Nat-cast-zero {ℓu_1}
+  R cR i6 i)) i2.zero)) (≡ᵖ_intro {ℓu_2} S s5 i2.zero (≡ᵖ_elim {ℓu_2} S cS s5 i2.zero zero'))); nat_cast_succ = λ n.
+  let s7 : ℕ = Nat-add n 1 in
+  let s8 : S = s1 n in
+  let s9 : S = i1.add s8 i3.one in
+  let s10 : R = s4 n in
+  let s11 : S = f s10 in
+  coe 0 1 (i. El (Eqᵖ {ℓu_2} S (≡ᵖ_elim {ℓu_2} S cS (f (s4 s7)) (s1 s7) (natCast s7) i) s9)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_2} S (f (Nat-cast-succ {ℓu_1} R cR i6 n i)) s9)) (coe 1 0 (i. El (Eqᵖ {ℓu_2} S (≡ᵖ_elim {ℓu_2}
+  S cS (f (s2.to_add.add s10 s6)) (i1.add s11 (f s6)) (add s10 s6) i) s9)) (coe 1 0 (i. El (Eqᵖ {ℓu_2} S (i1.add
+  s11 (≡ᵖ_elim {ℓu_2} S cS (f s6) i3.one one i)) s9)) (≡ᵖ_intro {ℓu_2} S (i1.add s11 i3.one) s9 (λ i. i1.add
+  (≡ᵖ_elim {ℓu_2} S cS s11 s8 (natCast n) i) i3.one))))) }
+
+abbrev pub Surjective-add_group_with_one-proof_3 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (S : Type ℓu_1) → (cS : Coded {ℓu_1}
+    S) → (f : R → S) → (i1 : SMul {0, ℓu_1} ℕ S) → (i2 : AddGroupWithOne {ℓu_2} R) →
+    let s1 : ℕ → R → R = i2.to_add_monoid_with_one.to_add_monoid.to_ns_mul.nsmul in
+    (nsmul : (n : ℕ) → (x : R) → El (Eqᵖ {ℓu_1} S (f (s1 n x)) (i1.smul n (f x)))) → (y : R) → (x : ℕ) →
+    El (Eqᵖ {ℓu_1} S (f (s1 x y)) (i1.smul x (f y)))
+Surjective-add_group_with_one-proof_3 = λ R. λ S. λ cS. λ f. λ i1. λ i2.
+  let s1 : ℕ → R → R = i2.to_add_monoid_with_one.to_add_monoid.to_ns_mul.nsmul in
+  λ nsmul. λ y x. ≡ᵖ_intro {ℓu_1} S (f (s1 x y)) (i1.smul x (f y)) (Function-swap {0, ℓu_2, ℓu_1} {α = ℕ}
+  {β = R} {φ = λ n x1. ◌≡◌ {ℓu_1} {A = S} (f (s1 n x1)) (i1.smul n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1}
+  S cS (f (s1 x1 x2)) (i1.smul x1 (f x2)) (nsmul x1 x2)) y x)
+
+abbrev pub Surjective-add_group_with_one-proof_4 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (S : Type ℓu_1) → (cS : Coded {ℓu_1}
+    S) → (f : R → S) → (i1 : SMul {0, ℓu_1} ℤ S) → (i2 : AddGroupWithOne {ℓu_2} R) →
+    let s1 : ℤ → R → R = i2.to_zs_mul.zsmul in
+    (zsmul : (n : ℤ) → (x : R) → El (Eqᵖ {ℓu_1} S (f (s1 n x)) (i1.smul n (f x)))) → (y : R) → (x : ℤ) →
+    El (Eqᵖ {ℓu_1} S (f (s1 x y)) (i1.smul x (f y)))
+Surjective-add_group_with_one-proof_4 = λ R. λ S. λ cS. λ f. λ i1. λ i2.
+  let s1 : ℤ → R → R = i2.to_zs_mul.zsmul in
+  λ zsmul. λ y x. ≡ᵖ_intro {ℓu_1} S (f (s1 x y)) (i1.smul x (f y)) (Function-swap {0, ℓu_2, ℓu_1} {α = ℤ}
+  {β = R} {φ = λ n x1. ◌≡◌ {ℓu_1} {A = S} (f (s1 n x1)) (i1.smul n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1}
+  S cS (f (s1 x1 x2)) (i1.smul x1 (f x2)) (zsmul x1 x2)) y x)
+
+abbrev pub Surjective-add_group_with_one {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ (f : R → S) (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S} f) ⦃i1 : Add {ℓu_2}
+    S⦄ ⦃i2 : Zero {ℓu_2} S⦄ ⦃i3 : One {ℓu_2} S⦄ ⦃i4 : Neg {ℓu_2} S⦄ ⦃i5 : Sub {ℓu_2} S⦄
+    ⦃i6 : SMul {0, ℓu_2} ℕ S⦄ ⦃i7 : SMul {0, ℓu_2} ℤ S⦄ ⦃i8 : NatCast {ℓu_2} S⦄ ⦃i9 : IntCast {ℓu_2}
+    S⦄ ⦃i10 : AddGroupWithOne {ℓu_1} R⦄ (zero' : El (Eqᵖ {ℓu_2} S (f i10.to_add_monoid_with_one.to_add_monoid.to_zero.zero)
+    i2.zero)) (one : El (Eqᵖ {ℓu_2} S (f i10.to_add_monoid_with_one.to_one.one) i3.one)) (add : (x : R) →
+    (y : R) → El (Eqᵖ {ℓu_2} S (f (i10.to_add_monoid_with_one.to_add_monoid.to_add.add x y)) (i1.add (f x)
+    (f y)))) (neg : (x : R) → El (Eqᵖ {ℓu_2} S (f (i10.to_neg.neg x)) (i4.neg (f x)))) (sub : (x : R) →
+    (y : R) → El (Eqᵖ {ℓu_2} S (f (i10.to_sub.sub x y)) (i5.sub (f x) (f y)))) (nsmul : (n : ℕ) → (y : R) →
+    El (Eqᵖ {ℓu_2} S (f (i10.to_add_monoid_with_one.to_add_monoid.to_ns_mul.nsmul n y)) (i6.smul n (f y))))
+    (zsmul : (n : ℤ) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i10.to_zs_mul.zsmul n y)) (i7.smul n (f y)))) (natCast : (n : ℕ) →
+    El (Eqᵖ {ℓu_2} S (f (Nat-cast {ℓu_1} {R = R} ⦃i1 = i10.to_add_monoid_with_one.to_nat_cast⦄ n)) (Nat-cast {ℓu_2}
+    {R = S} ⦃i1 = i8⦄ n))) (intCast : (n : ℤ) → El (Eqᵖ {ℓu_2} S (f (Int-cast {ℓu_1} {R = R} ⦃i1 = i10.to_int_cast⦄
+    n)) (Int-cast {ℓu_2} {R = S} ⦃i1 = i9⦄ n))) → AddGroupWithOne {ℓu_2} S
+Surjective-add_group_with_one {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ ⦃i7⦄ ⦃i8⦄ ⦃i9⦄ ⦃i10⦄ zero' one add neg sub nsmul zsmul natCast intCast =
+  let s1 = Int-cast {ℓu_2} {R = S} ⦃i1 = i9⦄ in
+  let s2 = i10.to_add_monoid_with_one in
+  let s3 : AddGroup {ℓu_1} R = AddGroupWithOne-to_add_group {ℓu_1} {R = R} ⦃self = i10⦄ in
+  let s4 = Surjective-sub_neg_monoid {ℓu_1, ℓu_2} {M₁ = R} ⦃cM₁ = cR⦄ {M₂ = S} ⦃cM₂ = cS⦄ ⦃i1 = i1⦄
+  ⦃i2 = i2⦄ ⦃i3 = i6⦄ ⦃i4 = i4⦄ ⦃i5 = i5⦄ ⦃i6 = i7⦄ ⦃i7 = s3.to_sub_neg_monoid⦄ f hf zero'
+  add neg sub (Surjective-add_group_with_one-proof_3 {ℓu_2, ℓu_1} R S cS f i6 i10 nsmul) (Surjective-add_group_with_one-proof_4 {ℓu_2, ℓu_1}
+  R S cS f i7 i10 zsmul) in
+  let s5 = Nat-cast {ℓu_2} {R = S} ⦃i1 = (Surjective-add_monoid_with_one {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄
+  {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i6⦄ ⦃i5 = i8⦄ ⦃i6 = s2⦄
+  zero' one add nsmul natCast).to_nat_cast⦄ in
+  let s6 = Int-cast {ℓu_1} {R = R} ⦃i1 = i10.to_int_cast⦄ in
+  let s7 = Nat-cast {ℓu_1} {R = R} ⦃i1 = s2.to_nat_cast⦄ in
+  let s8 = Nat-cast {ℓu_2} {R = S} ⦃i1 = i8⦄ in
+  record { to_int_cast = record { int_cast = s1 }; to_add_monoid_with_one = Surjective-add_monoid_with_one {ℓu_1, ℓu_2}
+  {R = R} ⦃cR = cR⦄ {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i6⦄ ⦃i5 = i8⦄
+  ⦃i6 = s2⦄ zero' one add nsmul natCast; to_neg = i4; to_sub = i5; to_zs_mul = (Surjective-sub_neg_monoid {ℓu_1, ℓu_2}
+  {M₁ = R} ⦃cM₁ = cR⦄ {M₂ = S} ⦃cM₂ = cS⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i6⦄ ⦃i4 = i4⦄
+  ⦃i5 = i5⦄ ⦃i6 = i7⦄ ⦃i7 = s3.to_sub_neg_monoid⦄ f hf zero' add neg sub (Surjective-add_group_with_one-proof_3 {ℓu_2, ℓu_1}
+  R S cS f i6 i10 nsmul) (Surjective-add_group_with_one-proof_4 {ℓu_2, ℓu_1} R S cS f i7 i10 zsmul)).to_zs_mul;
+  sub_eq_add_neg = s4.sub_eq_add_neg; zsmul_zero' = s4.zsmul_zero'; zsmul_succ' = s4.zsmul_succ'; zsmul_neg' = s4.zsmul_neg';
+  neg_add_cancel = (Surjective-add_group {ℓu_1, ℓu_2} {M₁ = R} ⦃cM₁ = cR⦄ {M₂ = S} ⦃cM₂ = cS⦄
+  ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i6⦄ ⦃i4 = i4⦄ ⦃i5 = i5⦄ ⦃i6 = i7⦄ ⦃i7 = s3⦄ f hf zero' add
+  neg sub (Surjective-add_group_with_one-proof_3 {ℓu_2, ℓu_1} R S cS f i6 i10 nsmul) (Surjective-add_group_with_one-proof_4 {ℓu_2, ℓu_1}
+  R S cS f i7 i10 zsmul)).neg_add_cancel; int_cast_of_nat = λ n.
+  let s9 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s10 : S = s5 n in
+  let s11 : S = f (s7 n) in
+  coe 0 1 (i. El (Eqᵖ {ℓu_2} S (≡ᵖ_elim {ℓu_2} S cS (f (s6 s9)) (s1 s9) (intCast s9) i) s10)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_2} S (f (Int-cast-nat_cast {ℓu_1} R cR i10 n i)) s10)) (≡ᵖ_intro {ℓu_2} S s11 s10 (≡ᵖ_elim {ℓu_2}
+  S cS s11 (s8 n) (natCast n)))); int_cast_neg_succ = λ n.
+  let s9 = ℤ.neg_succ n in
+  let s10 : ℕ = Nat-add n 1 in
+  let s11 : S = i4.neg (s5 s10) in
+  let s12 : R = s7 s10 in
+  let s13 : S = f s12 in
+  let s14 : S = i4.neg s13 in
+  coe 0 1 (i. El (Eqᵖ {ℓu_2} S (≡ᵖ_elim {ℓu_2} S cS (f (s6 s9)) (s1 s9) (intCast s9) i) s11)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_2} S (f (Int-cast-neg_succ {ℓu_1} R cR i10 n i)) s11)) (coe 1 0 (i. El (Eqᵖ {ℓu_2} S (≡ᵖ_elim {ℓu_2}
+  S cS (f (i10.to_neg.neg s12)) s14 (neg s12) i) s11)) (≡ᵖ_intro {ℓu_2} S s14 s11 (λ i. i4.neg (≡ᵖ_elim {ℓu_2}
+  S cS s13 (s8 s10) (natCast s10) i))))) }
+
+abbrev pub Injective-add_group_with_one-proof_4 {ℓu_1 ℓu_2} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) →
+    (S : Type ℓu_2) → (i1 : SMul {0, ℓu_2} ℤ S) → (i2 : AddGroupWithOne {ℓu_1} R) →
+    let s1 : ℤ → R → R = i2.to_zs_mul.zsmul in
+    (f : S → R) → (zsmul : (n : ℤ) → (x : S) → El (Eqᵖ {ℓu_1} R (f (i1.smul n x)) (s1 n (f x)))) →
+    (y : S) → (x : ℤ) → El (Eqᵖ {ℓu_1} R (f (i1.smul x y)) (s1 x (f y)))
+Injective-add_group_with_one-proof_4 = λ R. λ cR. λ S. λ i1. λ i2.
+  let s1 : ℤ → R → R = i2.to_zs_mul.zsmul in
+  λ f. λ zsmul. λ y x. ≡ᵖ_intro {ℓu_1} R (f (i1.smul x y)) (s1 x (f y)) (Function-swap {0, ℓu_2, ℓu_1}
+  {α = ℤ} {β = S} {φ = λ n x1. ◌≡◌ {ℓu_1} {A = R} (f (i1.smul n x1)) (s1 n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1}
+  R cR (f (i1.smul x1 x2)) (s1 x1 (f x2)) (zsmul x1 x2)) y x)
+
+abbrev pub Surjective-non_unital_semiring {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ (f : R → S) (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S} f) ⦃i1 : Add {ℓu_2}
+    S⦄ ⦃i2 : Mul {ℓu_2} S⦄ ⦃i3 : Zero {ℓu_2} S⦄ ⦃i4 : SMul {0, ℓu_2} ℕ S⦄ ⦃i5 : NonUnitalSemiring {ℓu_1}
+    R⦄ (zero' : El (Eqᵖ {ℓu_2} S (f i5.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero)
+    i3.zero)) (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i5.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_add.add
+    x y)) (i1.add (f x) (f y)))) (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i5.to_non_unital_non_assoc_semiring.to_mul.mul
+    x y)) (i2.mul (f x) (f y)))) (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i5.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul
+    n y)) (i4.smul n (f y)))) → NonUnitalSemiring {ℓu_2} S
+Surjective-non_unital_semiring {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ zero' add mul nsmul = record {
+  to_non_unital_non_assoc_semiring = Surjective-non_unital_non_assoc_semiring {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄
+  {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ ⦃i5 = i5.to_non_unital_non_assoc_semiring⦄
+  zero' add mul nsmul; mul_assoc = (Surjective-semigroup_with_zero {ℓu_1, ℓu_2} {M₀ = R} ⦃cM₀ = cR⦄
+  {M₀' = S} ⦃cM₀' = cS⦄ ⦃i1 = NonUnitalSemiring-to_semigroup_with_zero {ℓu_1} {α = R} ⦃self = i5⦄⦄
+  ⦃i2 = i3⦄ ⦃i3 = i2⦄ f hf zero' mul).to_semigroup.mul_assoc }
+
+abbrev pub Surjective-semiring-proof_6 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Add {ℓu_1}
+    S) → (i2 : Mul {ℓu_1} S) → (i3 : Zero {ℓu_1} S) → (i4 : SMul {0, ℓu_1} ℕ S) → (i5 : Semiring {ℓu_2}
+    R) →
+    let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+    (zero' : El (Eqᵖ {ℓu_1} S (f s1.to_zero.zero) i3.zero)) → (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_add.add x y)) (i1.add (f x) (f y)))) → (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f
+    (i5.to_monoid.to_mul.mul x y)) (i2.mul (f x) (f y)))) → (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_ns_mul.nsmul n y)) (i4.smul n (f y)))) → (a : S) → (b : S) → (c : S) → El (Eqᵖ {ℓu_1}
+    S (i2.mul (i1.add a b) c) (i1.add (i2.mul a c) (i2.mul b c)))
+Surjective-semiring-proof_6 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+  λ zero'. λ add. λ mul. λ nsmul. λ a. λ b. λ c. (Surjective-non_unital_non_assoc_semiring {ℓu_2, ℓu_1}
+  {R = R} ⦃cR = cR⦄ {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ ⦃i5 = (Semiring-to_non_unital_semiring {ℓu_2}
+  {α = R} ⦃self = i5⦄).to_non_unital_non_assoc_semiring⦄ zero' add mul nsmul).right_distrib a b c
+
+abbrev pub Surjective-semiring-proof_2 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Mul {ℓu_1}
+    S) → (i2 : Zero {ℓu_1} S) → (i3 : One {ℓu_1} S) → (i4 : Pow {ℓu_1, 0} S ℕ) → (i5 : Semiring {ℓu_2}
+    R) →
+    let s1 : Monoid {ℓu_2} R = i5.to_monoid in
+    (zero' : El (Eqᵖ {ℓu_1} S (f i5.to_add_comm_monoid.to_add_monoid.to_zero.zero) i2.zero)) → (one : El (Eqᵖ {ℓu_1}
+    S (f s1.to_one.one) i3.one)) → (mul : (x1 : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f (s1.to_mul.mul x1 y))
+    (i1.mul (f x1) (f y)))) → (npow : (x1 : R) → (n1 : ℕ) → El (Eqᵖ {ℓu_1} S (f (s1.to_n_pow.npow n1
+    x1)) (i4.pow (f x1) n1))) → (n : ℕ) → (x : S) → El (Eqᵖ {ℓu_1} S (i4.pow x (Nat-add n 1)) (i1.mul
+    (i4.pow x n) x))
+Surjective-semiring-proof_2 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 : Monoid {ℓu_2} R = i5.to_monoid in
+  λ zero'. λ one. λ mul. λ npow. λ n. λ x. (Surjective-monoid {ℓu_2, ℓu_1} {M₁ = R} ⦃cM₁ = cR⦄
+  {M₂ = S} ⦃cM₂ = cS⦄ ⦃i1 = i1⦄ ⦃i2 = i3⦄ ⦃i3 = i4⦄ ⦃i4 = s1⦄ f hf one mul npow).npow_succ
+  n x
+
+abbrev pub Surjective-semiring-proof_3 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Add {ℓu_1}
+    S) → (i2 : Mul {ℓu_1} S) → (i3 : Zero {ℓu_1} S) → (i4 : SMul {0, ℓu_1} ℕ S) → (i5 : Semiring {ℓu_2}
+    R) →
+    let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+    (zero' : El (Eqᵖ {ℓu_1} S (f s1.to_zero.zero) i3.zero)) → (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_add.add x y)) (i1.add (f x) (f y)))) → (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f
+    (i5.to_monoid.to_mul.mul x y)) (i2.mul (f x) (f y)))) → (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_ns_mul.nsmul n y)) (i4.smul n (f y)))) → (a : S) → El (Eqᵖ {ℓu_1} S (i2.mul i3.zero a) i3.zero)
+Surjective-semiring-proof_3 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+  λ zero'. λ add. λ mul. λ nsmul. λ a. (Surjective-non_unital_non_assoc_semiring {ℓu_2, ℓu_1} {R = R} ⦃cR = cR⦄
+  {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ ⦃i5 = (Semiring-to_non_unital_semiring {ℓu_2}
+  {α = R} ⦃self = i5⦄).to_non_unital_non_assoc_semiring⦄ zero' add mul nsmul).zero_mul a
+
+abbrev pub Injective-add_group_with_one {ℓu_1 ℓu_3} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_3}
+    ⦃cS : Coded {ℓu_3} S⦄ ⦃i1 : Zero {ℓu_3} S⦄ ⦃i2 : One {ℓu_3} S⦄ ⦃i3 : Add {ℓu_3} S⦄ ⦃i4 : SMul {0, ℓu_3}
+    ℕ S⦄ ⦃i5 : Neg {ℓu_3} S⦄ ⦃i6 : Sub {ℓu_3} S⦄ ⦃i7 : SMul {0, ℓu_3} ℤ S⦄ ⦃i8 : NatCast {ℓu_3}
+    S⦄ ⦃i9 : IntCast {ℓu_3} S⦄ ⦃i10 : AddGroupWithOne {ℓu_1} R⦄ (f : S → R) (hf : Injective {ℓu_3, ℓu_1}
+    {α = S} {β = R} f) (zero' : El (Eqᵖ {ℓu_1} R (f i1.zero) i10.to_add_monoid_with_one.to_add_monoid.to_zero.zero))
+    (one : El (Eqᵖ {ℓu_1} R (f i2.one) i10.to_add_monoid_with_one.to_one.one)) (add : (x : S) → (y : S) →
+    El (Eqᵖ {ℓu_1} R (f (i3.add x y)) (i10.to_add_monoid_with_one.to_add_monoid.to_add.add (f x) (f y)))) (neg : (x : S) →
+    El (Eqᵖ {ℓu_1} R (f (i5.neg x)) (i10.to_neg.neg (f x)))) (sub : (x : S) → (y : S) → El (Eqᵖ {ℓu_1}
+    R (f (i6.sub x y)) (i10.to_sub.sub (f x) (f y)))) (nsmul : (n : ℕ) → (y : S) → El (Eqᵖ {ℓu_1} R (f
+    (i4.smul n y)) (i10.to_add_monoid_with_one.to_add_monoid.to_ns_mul.nsmul n (f y)))) (zsmul : (n : ℤ) → (y : S) →
+    El (Eqᵖ {ℓu_1} R (f (i7.smul n y)) (i10.to_zs_mul.zsmul n (f y)))) (natCast : (n : ℕ) → El (Eqᵖ {ℓu_1}
+    R (f (Nat-cast {ℓu_3} {R = S} ⦃i1 = i8⦄ n)) (Nat-cast {ℓu_1} {R = R} ⦃i1 = i10.to_add_monoid_with_one.to_nat_cast⦄
+    n))) (intCast : (n : ℤ) → El (Eqᵖ {ℓu_1} R (f (Int-cast {ℓu_3} {R = S} ⦃i1 = i9⦄ n)) (Int-cast {ℓu_1}
+    {R = R} ⦃i1 = i10.to_int_cast⦄ n))) → AddGroupWithOne {ℓu_3} S
+Injective-add_group_with_one {R} ⦃cR⦄ {S} ⦃cS⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ ⦃i7⦄ ⦃i8⦄ ⦃i9⦄ ⦃i10⦄ f hf zero' one add neg sub nsmul zsmul natCast intCast =
+  let s1 = Int-cast {ℓu_3} {R = S} ⦃i1 = i9⦄ in
+  let s2 : AddMonoidWithOne {ℓu_1} R = i10.to_add_monoid_with_one in
+  let s3 : AddMonoidWithOne {ℓu_3} S = Injective-add_monoid_with_one {ℓu_1, ℓu_3} {R = R} ⦃cR = cR⦄ {S = S}
+  ⦃cS = cS⦄ ⦃i1 = i3⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄ ⦃i4 = i4⦄ ⦃i5 = i8⦄ ⦃i6 = s2⦄ f hf zero' one
+  add nsmul natCast in
+  let s4 : AddMonoid {ℓu_1} R = s2.to_add_monoid in
+  let s5 : (x : S) → (n : ℕ) → El (Eqᵖ {ℓu_1} R (f (i4.smul n x)) (s4.to_ns_mul.nsmul n (f x))) = Injective-add_group_with_one-proof_3 {ℓu_1, ℓu_3}
+  R cR S i4 i10 f nsmul in
+  let s6 : AddGroup {ℓu_1} R = AddGroupWithOne-to_add_group {ℓu_1} {R = R} ⦃self = i10⦄ in
+  let s7 = Injective-sub_neg_monoid {ℓu_3, ℓu_1} {M₁ = S} ⦃cM₁ = cS⦄ {M₂ = R} ⦃cM₂ = cR⦄ ⦃i1 = i3⦄
+  ⦃i2 = i1⦄ ⦃i3 = i4⦄ ⦃i4 = i5⦄ ⦃i5 = i6⦄ ⦃i6 = i7⦄ ⦃i7 = s6.to_sub_neg_monoid⦄ f hf zero'
+  add neg sub s5 (Injective-add_group_with_one-proof_4 {ℓu_1, ℓu_3} R cR S i7 i10 f zsmul) in
+  let s8 = Nat-cast {ℓu_3} {R = S} ⦃i1 = s3.to_nat_cast⦄ in
+  let s9 = Nat-cast {ℓu_3} {R = S} ⦃i1 = i8⦄ in
+  let s10 = Nat-cast {ℓu_1} {R = R} ⦃i1 = s2.to_nat_cast⦄ in
+  let s11 = Int-cast {ℓu_1} {R = R} ⦃i1 = i10.to_int_cast⦄ in
+  let s12 : R → R = i10.to_neg.neg in
+  record { to_int_cast = record { int_cast = s1 }; to_add_monoid_with_one = record { to_nat_cast = s3.to_nat_cast;
+  to_add_monoid = Injective-add_monoid {ℓu_3, ℓu_1} {M₁ = S} ⦃cM₁ = cS⦄ {M₂ = R} ⦃cM₂ = cR⦄
+  ⦃i1 = i3⦄ ⦃i2 = i1⦄ ⦃i3 = i4⦄ ⦃i4 = s4⦄ f hf zero' add s5; to_one = i2; nat_cast_zero = s3.nat_cast_zero;
+  nat_cast_succ = s3.nat_cast_succ }; to_neg = i5; to_sub = i6; to_zs_mul = (Injective-sub_neg_monoid {ℓu_3, ℓu_1}
+  {M₁ = S} ⦃cM₁ = cS⦄ {M₂ = R} ⦃cM₂ = cR⦄ ⦃i1 = i3⦄ ⦃i2 = i1⦄ ⦃i3 = i4⦄ ⦃i4 = i5⦄
+  ⦃i5 = i6⦄ ⦃i6 = i7⦄ ⦃i7 = s6.to_sub_neg_monoid⦄ f hf zero' add neg sub s5 (Injective-add_group_with_one-proof_4 {ℓu_1, ℓu_3}
+  R cR S i7 i10 f zsmul)).to_zs_mul; sub_eq_add_neg = s7.sub_eq_add_neg; zsmul_zero' = s7.zsmul_zero'; zsmul_succ' = s7.zsmul_succ';
+  zsmul_neg' = s7.zsmul_neg'; neg_add_cancel = (Injective-add_group {ℓu_3, ℓu_1} {M₁ = S} ⦃cM₁ = cS⦄
+  {M₂ = R} ⦃cM₂ = cR⦄ ⦃i1 = i3⦄ ⦃i2 = i1⦄ ⦃i3 = i4⦄ ⦃i4 = i5⦄ ⦃i5 = i6⦄ ⦃i6 = i7⦄
+  ⦃i7 = s6⦄ f hf zero' add neg sub s5 (Injective-add_group_with_one-proof_4 {ℓu_1, ℓu_3} R cR S i7 i10 f
+  zsmul)).neg_add_cancel; int_cast_of_nat = λ n.
+  let s13 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s14 : S = s1 s13 in
+  let s15 : R = f s14 in
+  let s16 : S = s8 n in
+  let s17 : R = f (s1 s13) in
+  let s18 : R = s10 n in
+  let s19 : R = s11 s13 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} R s15 (f s16))) (λ _. Eqᵖ {ℓu_3} S s14 s16) (∀ᵖ_elim {ℓu_3} S (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s15 (f a₂))) (λ _. Eqᵖ {ℓu_3} S s14 a₂)) (∀ᵖ_elim {ℓu_3} S (λ x. Allᵖ {ℓu_3}
+  S (λ y. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f x) (f y))) (λ _. Eqᵖ {ℓu_3} S x y))) hf.out s14) s16) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R s17 (≡ᵖ_elim {ℓu_1} R cR (f (s9 n)) s18 (natCast n) i))) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  R (≡ᵖ_elim {ℓu_1} R cR s17 s19 (intCast s13) i) s18)) (≡ᵖ_intro {ℓu_1} R s19 s18 (Int-cast-nat_cast {ℓu_1}
+  R cR i10 n)))); int_cast_neg_succ = λ n.
+  let s13 = ℤ.neg_succ n in
+  let s14 : S = s1 s13 in
+  let s15 : R = f s14 in
+  let s16 = Nat-add n 1 in
+  let s17 : S = i5.neg (s8 s16) in
+  let s18 : R = s11 s13 in
+  let s19 : S = s8 s16 in
+  let s20 : R = f (i5.neg s19) in
+  let s21 : R = s10 s16 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} R s15 (f s17))) (λ _. Eqᵖ {ℓu_3} S s14 s17) (∀ᵖ_elim {ℓu_3} S (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s15 (f a₂))) (λ _. Eqᵖ {ℓu_3} S s14 a₂)) (∀ᵖ_elim {ℓu_3} S (λ x. Allᵖ {ℓu_3}
+  S (λ y. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f x) (f y))) (λ _. Eqᵖ {ℓu_3} S x y))) hf.out s14) s17) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (≡ᵖ_elim {ℓu_1} R cR (f s14) s18 (intCast s13) i) s20)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  R s18 (≡ᵖ_elim {ℓu_1} R cR s20 (s12 (f s19)) (neg s19) i))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s18 (s12 (≡ᵖ_elim {ℓu_1}
+  R cR (f (s9 s16)) s21 (natCast s16) i)))) (≡ᵖ_intro {ℓu_1} R s18 (s12 s21) (Int-cast-neg_succ {ℓu_1} R
+  cR i10 n))))) }
+
+abbrev pub Injective-has_distrib_neg {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ ⦃i1 : Mul {ℓu_2} S⦄ ⦃i2 : Neg {ℓu_2} S⦄ (f : S → R) (hf : Injective {ℓu_2, ℓu_1}
+    {α = S} {β = R} f) ⦃i3 : Mul {ℓu_1} R⦄ ⦃i4 : HasDistribNeg {ℓu_1} R ⦃i1 = i3⦄⦄ (neg : (a : S) →
+    El (Eqᵖ {ℓu_1} R (f (i2.neg a)) (i4.to_involutive_neg.to_neg.neg (f a)))) (mul : (a : S) → (a1 : S) →
+    El (Eqᵖ {ℓu_1} R (f (i1.mul a a1)) (i3.mul (f a) (f a1)))) → HasDistribNeg {ℓu_2} S ⦃i1 = i1⦄
+Injective-has_distrib_neg {R} ⦃cR⦄ {S} ⦃cS⦄ ⦃i1⦄ ⦃i2⦄ f hf ⦃i3⦄ ⦃i4⦄ neg mul =
+  let s1 : R → R = i4.to_involutive_neg.to_neg.neg in
+  record { to_involutive_neg = Injective-involutive_neg {ℓu_1, ℓu_2} {M₂ = R} ⦃cM₂ = cR⦄ {M₁ = S}
+  ⦃cM₁ = cS⦄ ⦃i1 = i2⦄ ⦃i2 = i4.to_involutive_neg⦄ f hf neg; neg_mul = λ x y.
+  let s2 : S = i1.mul (i2.neg x) y in
+  let s3 : R = f s2 in
+  let s4 : S = i2.neg (i1.mul x y) in
+  let s5 : R = f (i1.mul (i2.neg x) y) in
+  let s6 : S = i1.mul x y in
+  let s7 : R = s1 (f s6) in
+  let s8 : R = i3.mul (f x) (f y) in
+  let s9 : R = s1 s8 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} R s3 (f s4))) (λ _. Eqᵖ {ℓu_2} S s2 s4) (∀ᵖ_elim {ℓu_2} S (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s3 (f a₂))) (λ _. Eqᵖ {ℓu_2} S s2 a₂)) (∀ᵖ_elim {ℓu_2} S (λ y1. Allᵖ {ℓu_2}
+  S (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f y1) (f a₂))) (λ _. Eqᵖ {ℓu_2} S y1 a₂))) hf.out s2) s4)
+  (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s5 (≡ᵖ_elim {ℓu_1} R cR (f (i2.neg s6)) s7 (neg s6) i))) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (≡ᵖ_elim {ℓu_1} R cR s5 (i3.mul (f (i2.neg x)) (f y)) (mul (i2.neg x) y) i) s7)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (i3.mul (≡ᵖ_elim {ℓu_1} R cR (f (i2.neg x)) (s1 (f x)) (neg x) i) (f y)) s7)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (neg-mul {ℓu_1} R cR i3 i4 (f x) (f y) i) s7)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s9 (s1 (≡ᵖ_elim {ℓu_1}
+  R cR (f s6) s8 (mul x y) i)))) (≡ᵖ_intro {ℓu_1} R s9 s9 (λ _. s9))))))); mul_neg = λ x y.
+  let s2 : S = i1.mul x (i2.neg y) in
+  let s3 : R = f s2 in
+  let s4 : S = i2.neg (i1.mul x y) in
+  let s5 : R = f (i1.mul x (i2.neg y)) in
+  let s6 : S = i1.mul x y in
+  let s7 : R = s1 (f s6) in
+  let s8 : R = i3.mul (f x) (f y) in
+  let s9 : R = s1 s8 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} R s3 (f s4))) (λ _. Eqᵖ {ℓu_2} S s2 s4) (∀ᵖ_elim {ℓu_2} S (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} R s3 (f a₂))) (λ _. Eqᵖ {ℓu_2} S s2 a₂)) (∀ᵖ_elim {ℓu_2} S (λ y1. Allᵖ {ℓu_2}
+  S (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1} R (f y1) (f a₂))) (λ _. Eqᵖ {ℓu_2} S y1 a₂))) hf.out s2) s4)
+  (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s5 (≡ᵖ_elim {ℓu_1} R cR (f (i2.neg s6)) s7 (neg s6) i))) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (≡ᵖ_elim {ℓu_1} R cR s5 (i3.mul (f x) (f (i2.neg y))) (mul x (i2.neg y)) i) s7)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (i3.mul (f x) (≡ᵖ_elim {ℓu_1} R cR (f (i2.neg y)) (s1 (f y)) (neg y) i)) s7)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} R (mul-neg {ℓu_1} R cR i3 i4 (f x) (f y) i) s7)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} R s9 (s1 (≡ᵖ_elim {ℓu_1}
+  R cR (f s6) s8 (mul x y) i)))) (≡ᵖ_intro {ℓu_1} R s9 s9 (λ _. s9))))))) }
+
+abbrev pub Surjective-non_assoc_semiring {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ (f : R → S) (hf : Surjective {ℓu_1, ℓu_2} {α = R} {β = S} f) ⦃i1 : Add {ℓu_2}
+    S⦄ ⦃i2 : Mul {ℓu_2} S⦄ ⦃i3 : Zero {ℓu_2} S⦄ ⦃i4 : One {ℓu_2} S⦄ ⦃i5 : SMul {0, ℓu_2}
+    ℕ S⦄ ⦃i6 : NatCast {ℓu_2} S⦄ ⦃i7 : NonAssocSemiring {ℓu_1} R⦄ (zero' : El (Eqᵖ {ℓu_2} S
+    (f i7.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero) i3.zero)) (one : El (Eqᵖ {ℓu_2}
+    S (f i7.to_one.one) i4.one)) (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i7.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_add.add
+    x y)) (i1.add (f x) (f y)))) (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i7.to_non_unital_non_assoc_semiring.to_mul.mul
+    x y)) (i2.mul (f x) (f y)))) (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_2} S (f (i7.to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul
+    n y)) (i5.smul n (f y)))) (natCast : (n : ℕ) → El (Eqᵖ {ℓu_2} S (f (Nat-cast {ℓu_1} {R = R} ⦃i1 = i7.to_nat_cast⦄
+    n)) (Nat-cast {ℓu_2} {R = S} ⦃i1 = i6⦄ n))) → NonAssocSemiring {ℓu_2} S
+Surjective-non_assoc_semiring {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ ⦃i7⦄ zero' one add mul nsmul natCast =
+  let s1 = (Surjective-mul_zero_one_class {ℓu_1, ℓu_2} {M₀ = R} ⦃cM₀ = cR⦄ {M₀' = S} ⦃cM₀' = cS⦄
+  ⦃i1 = NonAssocSemiring-to_mul_zero_one_class {ℓu_1} {α = R} ⦃self = i7⦄⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+  ⦃i4 = i4⦄ f hf zero' one mul).to_mul_one_class in
+  let s2 : AddMonoidWithOne {ℓu_2} S = Surjective-add_monoid_with_one {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S}
+  ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i3⦄ ⦃i3 = i4⦄ ⦃i4 = i5⦄ ⦃i5 = i6⦄ ⦃i6 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1}
+  {α = R} ⦃self = i7⦄).to_add_monoid_with_one⦄ zero' one add nsmul natCast in
+  record { to_non_unital_non_assoc_semiring = Surjective-non_unital_non_assoc_semiring {ℓu_1, ℓu_2} {R = R}
+  ⦃cR = cR⦄ {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄ ⦃i5 = i7.to_non_unital_non_assoc_semiring⦄
+  zero' add mul nsmul; to_one = i4; one_mul = s1.one_mul; mul_one = s1.mul_one; to_nat_cast = s2.to_nat_cast; nat_cast_zero = s2.nat_cast_zero;
+  nat_cast_succ = s2.nat_cast_succ }
+
+abbrev pub Surjective-semiring-proof_5 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Add {ℓu_1}
+    S) → (i2 : Mul {ℓu_1} S) → (i3 : Zero {ℓu_1} S) → (i4 : SMul {0, ℓu_1} ℕ S) → (i5 : Semiring {ℓu_2}
+    R) →
+    let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+    (zero' : El (Eqᵖ {ℓu_1} S (f s1.to_zero.zero) i3.zero)) → (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_add.add x y)) (i1.add (f x) (f y)))) → (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f
+    (i5.to_monoid.to_mul.mul x y)) (i2.mul (f x) (f y)))) → (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_ns_mul.nsmul n y)) (i4.smul n (f y)))) → (a : S) → (b : S) → (c : S) → El (Eqᵖ {ℓu_1}
+    S (i2.mul a (i1.add b c)) (i1.add (i2.mul a b) (i2.mul a c)))
+Surjective-semiring-proof_5 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+  λ zero'. λ add. λ mul. λ nsmul. λ a. λ b. λ c. (Surjective-non_unital_non_assoc_semiring {ℓu_2, ℓu_1}
+  {R = R} ⦃cR = cR⦄ {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ ⦃i5 = (Semiring-to_non_unital_semiring {ℓu_2}
+  {α = R} ⦃self = i5⦄).to_non_unital_non_assoc_semiring⦄ zero' add mul nsmul).left_distrib a b c
+
+abbrev pub Surjective-semiring-proof_1 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Mul {ℓu_1}
+    S) → (i2 : Zero {ℓu_1} S) → (i3 : One {ℓu_1} S) → (i4 : Pow {ℓu_1, 0} S ℕ) → (i5 : Semiring {ℓu_2}
+    R) →
+    let s1 : Monoid {ℓu_2} R = i5.to_monoid in
+    (zero' : El (Eqᵖ {ℓu_1} S (f i5.to_add_comm_monoid.to_add_monoid.to_zero.zero) i2.zero)) → (one : El (Eqᵖ {ℓu_1}
+    S (f s1.to_one.one) i3.one)) → (mul : (x1 : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f (s1.to_mul.mul x1 y))
+    (i1.mul (f x1) (f y)))) → (npow : (x1 : R) → (n : ℕ) → El (Eqᵖ {ℓu_1} S (f (s1.to_n_pow.npow n x1))
+    (i4.pow (f x1) n))) → (x : S) → El (Eqᵖ {ℓu_1} S (i4.pow x 0) i3.one)
+Surjective-semiring-proof_1 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 : Monoid {ℓu_2} R = i5.to_monoid in
+  λ zero'. λ one. λ mul. λ npow. λ x. (Surjective-monoid {ℓu_2, ℓu_1} {M₁ = R} ⦃cM₁ = cR⦄ {M₂ = S}
+  ⦃cM₂ = cS⦄ ⦃i1 = i1⦄ ⦃i2 = i3⦄ ⦃i3 = i4⦄ ⦃i4 = s1⦄ f hf one mul npow).npow_zero x
+
+abbrev pub Surjective-semiring-proof_4 {ℓu_1 ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (S : Type ℓu_1) →
+    (cS : Coded {ℓu_1} S) → (f : R → S) → (hf : Surjective {ℓu_2, ℓu_1} {α = R} {β = S} f) → (i1 : Add {ℓu_1}
+    S) → (i2 : Mul {ℓu_1} S) → (i3 : Zero {ℓu_1} S) → (i4 : SMul {0, ℓu_1} ℕ S) → (i5 : Semiring {ℓu_2}
+    R) →
+    let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+    (zero' : El (Eqᵖ {ℓu_1} S (f s1.to_zero.zero) i3.zero)) → (add : (x : R) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_add.add x y)) (i1.add (f x) (f y)))) → (mul : (x : R) → (y : R) → El (Eqᵖ {ℓu_1} S (f
+    (i5.to_monoid.to_mul.mul x y)) (i2.mul (f x) (f y)))) → (nsmul : (n : ℕ) → (y : R) → El (Eqᵖ {ℓu_1}
+    S (f (s1.to_ns_mul.nsmul n y)) (i4.smul n (f y)))) → (a : S) → El (Eqᵖ {ℓu_1} S (i2.mul a i3.zero) i3.zero)
+Surjective-semiring-proof_4 = λ R. λ cR. λ S. λ cS. λ f. λ hf. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 : AddMonoid {ℓu_2} R = i5.to_add_comm_monoid.to_add_monoid in
+  λ zero'. λ add. λ mul. λ nsmul. λ a. (Surjective-non_unital_non_assoc_semiring {ℓu_2, ℓu_1} {R = R} ⦃cR = cR⦄
+  {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ ⦃i5 = (Semiring-to_non_unital_semiring {ℓu_2}
+  {α = R} ⦃self = i5⦄).to_non_unital_non_assoc_semiring⦄ zero' add mul nsmul).mul_zero a
+
+abbrev pub Injective-semiring {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2}
+    ⦃cS : Coded {ℓu_2} S⦄ (f : S → R) (hf : Injective {ℓu_2, ℓu_1} {α = S} {β = R} f) ⦃i1 : Add {ℓu_2}
+    S⦄ ⦃i2 : Mul {ℓu_2} S⦄ ⦃i3 : Zero {ℓu_2} S⦄ ⦃i4 : One {ℓu_2} S⦄ ⦃i5 : SMul {0, ℓu_2}
+    ℕ S⦄ ⦃i6 : Pow {ℓu_2, 0} S ℕ⦄ ⦃i7 : NatCast {ℓu_2} S⦄ ⦃i8 : Semiring {ℓu_1} R⦄ (zero' : El
+    (Eqᵖ {ℓu_1} R (f i3.zero) i8.to_add_comm_monoid.to_add_monoid.to_zero.zero)) (one : El (Eqᵖ {ℓu_1} R
+    (f i4.one) i8.to_monoid.to_one.one)) (add : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i1.add x y)) (i8.to_add_comm_monoid.to_add_monoid.to_add.add
+    (f x) (f y)))) (mul : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i2.mul x y)) (i8.to_monoid.to_mul.mul
+    (f x) (f y)))) (nsmul : (n : ℕ) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i5.smul n y)) (i8.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul
+    n (f y)))) (npow : (x : S) → (n : ℕ) → El (Eqᵖ {ℓu_1} R (f (i6.pow x n)) (i8.to_monoid.to_n_pow.npow
+    n (f x)))) (natCast : (n : ℕ) → El (Eqᵖ {ℓu_1} R (f (Nat-cast {ℓu_2} {R = S} ⦃i1 = i7⦄ n)) (Nat-cast {ℓu_1}
+    {R = R} ⦃i1 = i8.to_nat_cast⦄ n))) → Semiring {ℓu_2} S
+Injective-semiring {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ ⦃i7⦄ ⦃i8⦄ zero' one add mul nsmul npow natCast =
+  let s1 : ℕ → R → R = i8.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul in
+  let s2 = Injective-monoid {ℓu_2, ℓu_1} {M₁ = S} {M₂ = R} ⦃cM₂ = cR⦄ ⦃i1 = i2⦄ ⦃i2 = i4⦄
+  ⦃i3 = i6⦄ ⦃i4 = i8.to_monoid⦄ f hf one mul npow in
+  let s3 = Semiring-to_non_assoc_semiring {ℓu_1} {α = R} ⦃self = i8⦄ in
+  let s4 : NonAssocSemiring {ℓu_2} S = Injective-non_assoc_semiring {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S}
+  ⦃cS = cS⦄ f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ ⦃i5 = i5⦄ ⦃i6 = i7⦄ ⦃i7 = s3⦄
+  zero' one add mul nsmul natCast in
+  let s5 = Injective-non_unital_non_assoc_semiring {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S} ⦃cS = cS⦄
+  f hf ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄ ⦃i5 = s3.to_non_unital_non_assoc_semiring⦄ zero'
+  add mul nsmul in
+  record { to_add_comm_monoid = Injective-add_comm_monoid {ℓu_2, ℓu_1} {M₁ = S} ⦃cM₁ = cS⦄ {M₂ = R}
+  ⦃cM₂ = cR⦄ ⦃i1 = i1⦄ ⦃i2 = i3⦄ ⦃i3 = i5⦄ ⦃i4 = i8.to_add_comm_monoid⦄ f hf zero' add (λ y x. ≡ᵖ_intro {ℓu_1}
+  R (f (i5.smul x y)) (s1 x (f y)) (Function-swap {0, ℓu_2, ℓu_1} {α = ℕ} {β = S} {φ = λ n x1. ◌≡◌ {ℓu_1}
+  {A = R} (f (i5.smul n x1)) (s1 n (f x1))} (λ x1 x2. ≡ᵖ_elim {ℓu_1} R cR (f (i5.smul x1 x2)) (s1 x1 (f x2))
+  (nsmul x1 x2)) y x)); to_monoid = record { to_one = i4; to_mul = i2; mul_assoc = s2.mul_assoc; one_mul = s4.one_mul;
+  mul_one = s4.mul_one; to_n_pow = (Injective-monoid {ℓu_2, ℓu_1} {M₁ = S} {M₂ = R} ⦃cM₂ = cR⦄ ⦃i1 = i2⦄
+  ⦃i2 = i4⦄ ⦃i3 = i6⦄ ⦃i4 = i8.to_monoid⦄ f hf one mul npow).to_n_pow; npow_zero = s2.npow_zero; npow_succ = s2.npow_succ };
+  zero_mul = s5.zero_mul; mul_zero = s5.mul_zero; left_distrib = s5.left_distrib; right_distrib = s5.right_distrib;
+  to_nat_cast = s4.to_nat_cast; nat_cast_zero = s4.nat_cast_zero; nat_cast_succ = s4.nat_cast_succ }
+
+abbrev pub Injective-ring {ℓu_1 ℓu_2} : {R : Type ℓu_1} ⦃cR : Coded {ℓu_1} R⦄ {S : Type ℓu_2} ⦃cS : Coded {ℓu_2}
+    S⦄ (f : S → R) (hf : Injective {ℓu_2, ℓu_1} {α = S} {β = R} f) ⦃i1 : Add {ℓu_2} S⦄ ⦃i2 : Mul {ℓu_2}
+    S⦄ ⦃i3 : Zero {ℓu_2} S⦄ ⦃i4 : One {ℓu_2} S⦄ ⦃i5 : Neg {ℓu_2} S⦄ ⦃i6 : Sub {ℓu_2} S⦄
+    ⦃i7 : SMul {0, ℓu_2} ℕ S⦄ ⦃i8 : SMul {0, ℓu_2} ℤ S⦄ ⦃i9 : Pow {ℓu_2, 0} S ℕ⦄ ⦃i10 : NatCast {ℓu_2}
+    S⦄ ⦃i11 : IntCast {ℓu_2} S⦄ ⦃i12 : Ring {ℓu_1} R⦄ (zero' : El (Eqᵖ {ℓu_1} R (f i3.zero) i12.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero))
+    (one : El (Eqᵖ {ℓu_1} R (f i4.one) i12.to_semiring.to_monoid.to_one.one)) (add : (x : S) → (y : S) →
+    El (Eqᵖ {ℓu_1} R (f (i1.add x y)) (i12.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add (f x) (f
+    y)))) (mul : (x : S) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i2.mul x y)) (i12.to_semiring.to_monoid.to_mul.mul
+    (f x) (f y)))) (neg : (x : S) → El (Eqᵖ {ℓu_1} R (f (i5.neg x)) (i12.to_neg.neg (f x)))) (sub : (x : S) →
+    (y : S) → El (Eqᵖ {ℓu_1} R (f (i6.sub x y)) (i12.to_sub.sub (f x) (f y)))) (nsmul : (n : ℕ) → (y : S) →
+    El (Eqᵖ {ℓu_1} R (f (i7.smul n y)) (i12.to_semiring.to_add_comm_monoid.to_add_monoid.to_ns_mul.nsmul n (f
+    y)))) (zsmul : (n : ℤ) → (y : S) → El (Eqᵖ {ℓu_1} R (f (i8.smul n y)) (i12.to_zs_mul.zsmul n (f y))))
+    (npow : (x : S) → (n : ℕ) → El (Eqᵖ {ℓu_1} R (f (i9.pow x n)) (i12.to_semiring.to_monoid.to_n_pow.npow
+    n (f x)))) (natCast : (n : ℕ) → El (Eqᵖ {ℓu_1} R (f (Nat-cast {ℓu_2} {R = S} ⦃i1 = i10⦄ n)) (Nat-cast {ℓu_1}
+    {R = R} ⦃i1 = i12.to_semiring.to_nat_cast⦄ n))) (intCast : (n : ℤ) → El (Eqᵖ {ℓu_1} R (f (Int-cast {ℓu_2}
+    {R = S} ⦃i1 = i11⦄ n)) (Int-cast {ℓu_1} {R = R} ⦃i1 = i12.to_int_cast⦄ n))) → Ring {ℓu_2} S
+Injective-ring {R} ⦃cR⦄ {S} ⦃cS⦄ f hf ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ ⦃i6⦄ ⦃i7⦄ ⦃i8⦄ ⦃i9⦄ ⦃i10⦄ ⦃i11⦄ ⦃i12⦄ zero' one add mul neg sub nsmul zsmul npow natCast intCast =
+  let s1 : AddGroupWithOne {ℓu_2} S = Injective-add_group_with_one {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S}
+  ⦃cS = cS⦄ ⦃i1 = i3⦄ ⦃i2 = i4⦄ ⦃i3 = i1⦄ ⦃i4 = i7⦄ ⦃i5 = i5⦄ ⦃i6 = i6⦄ ⦃i7 = i8⦄
+  ⦃i8 = i10⦄ ⦃i9 = i11⦄ ⦃i10 = Ring-to_add_group_with_one {ℓu_1} {R = R} ⦃self = i12⦄⦄ f hf zero'
+  one add neg sub nsmul zsmul natCast intCast in
+  record { to_semiring = Injective-semiring {ℓu_1, ℓu_2} {R = R} ⦃cR = cR⦄ {S = S} ⦃cS = cS⦄ f hf ⦃i1 = i1⦄
+  ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄ ⦃i5 = i7⦄ ⦃i6 = i9⦄ ⦃i7 = i10⦄ ⦃i8 = i12.to_semiring⦄
+  zero' one add mul nsmul npow natCast; to_neg = i5; to_sub = i6; to_zs_mul = record { zsmul = i8.smul }; sub_eq_add_neg = s1.sub_eq_add_neg;
+  zsmul_zero' = s1.zsmul_zero'; zsmul_succ' = s1.zsmul_succ'; zsmul_neg' = s1.zsmul_neg'; neg_add_cancel = s1.neg_add_cancel;
+  to_int_cast = s1.to_int_cast; int_cast_of_nat = s1.int_cast_of_nat; int_cast_neg_succ = s1.int_cast_neg_succ }

@@ -1,0 +1,281 @@
+-- The functions of specs/Find.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, None, Option, Some, cond, drop, eqb, false, leb, length, ltb, take, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌-◌
+from native.List use get_or
+from Rattle.rules.specs.Range use Range
+from Rattle.rules.specs.Part use Eight, Fan1, Fan2, Fan3, Hat, Part, Place, Plain, Sector, Seven, Six, Spoke
+from Rattle.rules.specs.Quiz use Ask0, Ask1, AskL, AskLL, AskLR, AskR, AskRR, End, Entries, More, Question, Table
+from std.Path use sym, ◌∙◌
+from Rattle.rules.specs.Find use Nowhere, Hub, HubL, HubR, Top, HatL, HatR, Fan0L, Fan1L, Fan2L, Fan3L, Fan0R, Fan1R, Fan2R, Fan3R, Spot, Dart, Slot
+from Rattle.bridge.specs.Base use to_list, to_option, add-is, mul-is, sub-is, ble-is, beq-is, append-to, length-to, drop-to, take-to, choose, cond-out, or-is, and-is, and-assoc
+from Rattle.bridge.specs.Maps use coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+from Rattle.bridge.specs.RuleMaps use to_range, to_sector, to_place, to_question, to_entries, to_spot, mk_dart, to_dart, mk_slot, to_slot, coded_sector, coded_edge
+use Rattle.rules.specs.Find as our
+use Rattle.rules.specs.Part as specPart
+use Rattle.rules.specs.Quiz as specQuiz
+use Rattle.rules.specs.Range as specRange
+use Rattle.bridge.specs.Part as bPart
+use Rattle.bridge.specs.Quiz as bQuiz
+use Rattle.bridge.specs.Range as bRange
+use ml.FourColor.Twin.Parts as wParts
+use ml.FourColor.Twin.Quizzes as wQuizzes
+use ml.FourColor.Twin.Search as wSearch
+use ml.Init.Prelude as prelude
+use ml.Init.Data.List.Basic as lists
+use ml.Base.Nat as numbers
+
+pub dart-to : (x0 : Spot) (x1 : ℕ) → to_dart (our.dart x0 x1) ≡ mk_dart (to_spot x0) x1
+dart-to s n = refl
+
+pub slot-to : (x0 : ℕ) (x1 : Place) → to_slot (our.slot x0 x1) ≡ mk_slot x0 (to_place x1)
+slot-to i p = refl
+
+pub index-to : (x0 : ℕ) (x1 : ℕ) → (our.index x0 x1) ≡ wSearch.FourColor-Twin-index x0 x1
+index-to size n = cond-out (λ x. x) (ltb n size) n (n - size) ∙ (λ i0. choose ((sym (ble-is (suc n) size)) i0) n ((sym (sub-is n size)) i0))
+
+pub after-to : (x0 : ℕ) (x1 : ℕ) → (to_option (λ x. x)) (our.after x0 x1) ≡ wSearch.after x0 x1
+after-to size n = cond-out (to_option (λ x. x)) (ltb n (2 * size)) (Some (our.index size n)) None ∙ (λ i8. choose ((sym (ble-is (suc n) (2 * size)) ∙ (λ i9. numbers.Nat-ble (suc n) ((sym (mul-is 2 size)) i9))) i8) (prelude.Option-some-con ((index-to size n) i8)) (to_option (λ x. x) None))
+
+pub before-to : (x0 : ℕ) (x1 : ℕ) → (to_option (λ x. x)) (our.before x0 x1) ≡ wSearch.before x0 x1
+before-to size n = cond-out (to_option (λ x. x)) (eqb n 0) None (our.after size (n - 1)) ∙ (λ i19. choose ((sym (beq-is n 0)) i19) (to_option (λ x. x) None) ((after-to size (n - 1) ∙ (λ i24. wSearch.after size ((sym (sub-is n 1)) i24))) i19))
+
+pub slot_in-to : (x0 : Option ℕ) (x1 : Place) → (to_option to_slot) (our.slot_in x0 x1) ≡ wSearch.slot_in (to_option (λ x. x) x0) (to_place x1)
+slot_in-to None u1 = refl
+slot_in-to (Some i) p = λ i30. prelude.Option-some-con ((slot-to i p) i30)
+
+pub last_fan-to : (x0 : Sector) → (to_option to_place) (our.last_fan x0) ≡ wSearch.last_fan (to_sector x0)
+last_fan-to (Plain u1 u2) = refl
+last_fan-to (Six u1 u2) = refl
+last_fan-to (Seven u1 u2 u3) = refl
+last_fan-to (Eight u1 u2 u3 u4) = refl
+
+pub second_last_fan-to : (x0 : Sector) → (to_option to_place) (our.second_last_fan x0) ≡ wSearch.second_last_fan (to_sector x0)
+second_last_fan-to (Plain u1 u2) = refl
+second_last_fan-to (Six u1 u2) = refl
+second_last_fan-to (Seven u1 u2 u3) = refl
+second_last_fan-to (Eight u1 u2 u3 u4) = refl
+
+pub third_last_fan-to : (x0 : Sector) → (to_option to_place) (our.third_last_fan x0) ≡ wSearch.third_last_fan (to_sector x0)
+third_last_fan-to (Plain u1 u2) = refl
+third_last_fan-to (Six u1 u2) = refl
+third_last_fan-to (Seven u1 u2 u3) = refl
+third_last_fan-to (Eight u1 u2 u3 u4) = refl
+
+pub slot_of-to : (x0 : ℕ) (x1 : Option Place) → (to_option to_slot) (our.slot_of x0 x1) ≡ wSearch.slot_of x0 (to_option to_place x1)
+slot_of-to u1 None = refl
+slot_of-to i (Some p) = λ i53. prelude.Option-some-con ((slot-to i p) i53)
+
+pub last_slot-to : (x0 : Part) (x1 : Option ℕ) → (to_option to_slot) (our.last_slot x0 x1) ≡ wSearch.last_slot (to_list to_sector x0) (to_option (λ x. x) x1)
+last_slot-to u1 None = refl
+last_slot-to p (Some i) = slot_of-to i (our.last_fan (specPart.sector_at p i)) ∙ (λ i58. wSearch.slot_of i ((last_fan-to (specPart.sector_at p i) ∙ (λ i60. wSearch.last_fan ((bPart.sector_at-to p i) i60))) i58))
+
+pub second_last_slot-to : (x0 : Part) (x1 : Option ℕ) → (to_option to_slot) (our.second_last_slot x0 x1) ≡ wSearch.second_last_slot (to_list to_sector x0) (to_option (λ x. x) x1)
+second_last_slot-to u1 None = refl
+second_last_slot-to p (Some i) = slot_of-to i (our.second_last_fan (specPart.sector_at p i)) ∙ (λ i65. wSearch.slot_of i ((second_last_fan-to (specPart.sector_at p i) ∙ (λ i67. wSearch.second_last_fan ((bPart.sector_at-to p i) i67))) i65))
+
+pub third_last_slot-to : (x0 : Part) (x1 : Option ℕ) → (to_option to_slot) (our.third_last_slot x0 x1) ≡ wSearch.third_last_slot (to_list to_sector x0) (to_option (λ x. x) x1)
+third_last_slot-to u1 None = refl
+third_last_slot-to p (Some i) = slot_of-to i (our.third_last_fan (specPart.sector_at p i)) ∙ (λ i72. wSearch.slot_of i ((third_last_fan-to (specPart.sector_at p i) ∙ (λ i74. wSearch.third_last_fan ((bPart.sector_at-to p i) i74))) i72))
+
+pub slot_at-to : (x0 : Part) (x1 : Spot) (x2 : ℕ) → (to_option to_slot) (our.slot_at x0 x1 x2) ≡ wSearch.slot_at (to_list to_sector x0) (to_spot x1) x2
+slot_at-to p Nowhere n = refl
+slot_at-to p Hub n = refl
+slot_at-to p HubL n = slot_in-to (our.before (length p) n) Spoke ∙ (λ i80. wSearch.slot_in ((before-to (length p) n ∙ (λ i81. wSearch.before ((sym (length-to to_sector p)) i81) n)) i80) (to_place Spoke))
+slot_at-to p HubR n = slot_in-to (our.after (length p) n) Spoke ∙ (λ i86. wSearch.slot_in ((after-to (length p) n ∙ (λ i87. wSearch.after ((sym (length-to to_sector p)) i87) n)) i86) (to_place Spoke))
+slot_at-to p Top n = slot_in-to (our.after (length p) n) Hat ∙ (λ i92. wSearch.slot_in ((after-to (length p) n ∙ (λ i93. wSearch.after ((sym (length-to to_sector p)) i93) n)) i92) (to_place Hat))
+slot_at-to p HatL n = slot_in-to (our.before (length p) n) Spoke ∙ (λ i98. wSearch.slot_in ((before-to (length p) n ∙ (λ i99. wSearch.before ((sym (length-to to_sector p)) i99) n)) i98) (to_place Spoke))
+slot_at-to p HatR n = slot_in-to (our.after (length p) n) Spoke ∙ (λ i104. wSearch.slot_in ((after-to (length p) n ∙ (λ i105. wSearch.after ((sym (length-to to_sector p)) i105) n)) i104) (to_place Spoke))
+slot_at-to p Fan0L n = slot_in-to (our.after (length p) n) Hat ∙ (λ i110. wSearch.slot_in ((after-to (length p) n ∙ (λ i111. wSearch.after ((sym (length-to to_sector p)) i111) n)) i110) (to_place Hat))
+slot_at-to p Fan1L n = last_slot-to p (our.before (length p) n) ∙ (λ i116. wSearch.last_slot (to_list to_sector p) ((before-to (length p) n ∙ (λ i118. wSearch.before ((sym (length-to to_sector p)) i118) n)) i116))
+slot_at-to p Fan2L n = second_last_slot-to p (our.before (length p) n) ∙ (λ i122. wSearch.second_last_slot (to_list to_sector p) ((before-to (length p) n ∙ (λ i124. wSearch.before ((sym (length-to to_sector p)) i124) n)) i122))
+slot_at-to p Fan3L n = third_last_slot-to p (our.before (length p) n) ∙ (λ i128. wSearch.third_last_slot (to_list to_sector p) ((before-to (length p) n ∙ (λ i130. wSearch.before ((sym (length-to to_sector p)) i130) n)) i128))
+slot_at-to p Fan0R n = slot_in-to (our.before (length p) n) Hat ∙ (λ i134. wSearch.slot_in ((before-to (length p) n ∙ (λ i135. wSearch.before ((sym (length-to to_sector p)) i135) n)) i134) (to_place Hat))
+slot_at-to p Fan1R n = slot_in-to (our.before (length p) n) Fan1 ∙ (λ i140. wSearch.slot_in ((before-to (length p) n ∙ (λ i141. wSearch.before ((sym (length-to to_sector p)) i141) n)) i140) (to_place Fan1))
+slot_at-to p Fan2R n = slot_in-to (our.before (length p) n) Fan2 ∙ (λ i146. wSearch.slot_in ((before-to (length p) n ∙ (λ i147. wSearch.before ((sym (length-to to_sector p)) i147) n)) i146) (to_place Fan2))
+slot_at-to p Fan3R n = slot_in-to (our.before (length p) n) Fan3 ∙ (λ i152. wSearch.slot_in ((before-to (length p) n ∙ (λ i153. wSearch.before ((sym (length-to to_sector p)) i153) n)) i152) (to_place Fan3))
+
+pub hub_arity-to : (x0 : ℕ) → (our.hub_arity x0) ≡ wSearch.hub_arity x0
+hub_arity-to size = cond-out (λ x. x) (leb size 8) size 9 ∙ (λ i158. choose ((sym (ble-is size 8)) i158) size 9)
+
+pub range_in-to : (x0 : Part) (x1 : Option Slot) → to_range (our.range_in x0 x1) ≡ wSearch.range_in (to_list to_sector x0) (to_option to_slot x1)
+range_in-to u1 None = bRange.any-to
+range_in-to p (Some s) = bPart.at-to (specPart.sector_at p s.sector) s.place ∙ (λ i165. wParts.range_of ((bPart.sector_at-to p s.sector) i165) (to_place s.place))
+
+pub is_hub-to : (x0 : Spot) → (our.is_hub x0) ≡ wSearch.is_hub (to_spot x0)
+is_hub-to Hub = refl
+is_hub-to Nowhere = refl
+is_hub-to HubL = refl
+is_hub-to HubR = refl
+is_hub-to Top = refl
+is_hub-to HatL = refl
+is_hub-to HatR = refl
+is_hub-to Fan0L = refl
+is_hub-to Fan1L = refl
+is_hub-to Fan2L = refl
+is_hub-to Fan3L = refl
+is_hub-to Fan0R = refl
+is_hub-to Fan1R = refl
+is_hub-to Fan2R = refl
+is_hub-to Fan3R = refl
+
+pub range_at-to : (x0 : Part) (x1 : Dart) → to_range (our.range_at x0 x1) ≡ wSearch.range_at (to_list to_sector x0) (to_dart x1)
+range_at-to p d = cond-out to_range (our.is_hub d.spot) (specRange.exactly (our.hub_arity (length p))) (our.range_in p (our.slot_at p d.spot d.position)) ∙ (λ i185. choose ((is_hub-to d.spot) i185) ((bRange.exactly-to (our.hub_arity (length p)) ∙ (λ i188. wParts.exactly ((hub_arity-to (length p) ∙ (λ i189. wSearch.hub_arity ((sym (length-to to_sector p)) i189))) i188))) i185) ((range_in-to p (our.slot_at p d.spot d.position) ∙ (λ i192. wSearch.range_in (to_list to_sector p) ((slot_at-to p d.spot d.position) i192))) i185))
+
+pub back-to : (x0 : ℕ) (x1 : ℕ) → (our.back x0 x1) ≡ wSearch.FourColor-Twin-back x0 x1
+back-to size n = cond-out (λ x. x) (eqb n 0) (size - 1) (cond (eqb n 1) size (n - 1)) ∙ (λ i198. choose ((sym (beq-is n 0)) i198) ((sym (sub-is size 1)) i198) ((cond-out (λ x. x) (eqb n 1) size (n - 1) ∙ (λ i205. choose ((sym (beq-is n 1)) i205) size ((sym (sub-is n 1)) i205))) i198))
+
+pub on-to : (x0 : ℕ) (x1 : ℕ) → (our.on x0 x1) ≡ wSearch.FourColor-Twin-on x0 x1
+on-to size n = cond-out (λ x. x) (eqb n (2 * size)) (size + 1) (cond (eqb (n + 1) (2 * size)) size (n + 1)) ∙ (λ i213. choose ((sym (beq-is n (2 * size)) ∙ (λ i214. numbers.Nat-beq n ((sym (mul-is 2 size)) i214))) i213) ((sym (add-is size 1)) i213) ((cond-out (λ x. x) (eqb (n + 1) (2 * size)) size (n + 1) ∙ (λ i222. choose ((sym (beq-is (n + 1) (2 * size)) ∙ (λ i223. numbers.Nat-beq ((sym (add-is n 1)) i223) ((sym (mul-is 2 size)) i223))) i222) size ((sym (add-is n 1)) i222))) i213))
+
+pub fan_left-to : (x0 : Bool) (x1 : Sector) → to_spot (our.fan_left x0 x1) ≡ wSearch.fan_left x0 (to_sector x1)
+fan_left-to loose (Plain s u1) = cond-out to_spot (specRange.is_five s) Fan0L (cond (loose && eqb s.high 6) Fan1L Nowhere) ∙ (λ i234. choose ((bRange.is_five-to s) i234) (to_spot Fan0L) ((cond-out to_spot (loose && eqb s.high 6) Fan1L Nowhere ∙ (λ i238. choose ((and-is loose (eqb s.high 6) ∙ (λ i239. prelude.Bool-and loose ((sym (beq-is s.high 6)) i239))) i238) (to_spot Fan1L) (to_spot Nowhere))) i234))
+fan_left-to u1 (Six u2 u3) = refl
+fan_left-to u1 (Seven u2 u3 u4) = refl
+fan_left-to u1 (Eight u2 u3 u4 u5) = refl
+
+pub fan_right-to : (x0 : Bool) (x1 : Sector) → to_spot (our.fan_right x0 x1) ≡ wSearch.fan_right x0 (to_sector x1)
+fan_right-to loose (Plain s u1) = cond-out to_spot (specRange.is_five s) Fan0R (cond (loose && eqb s.high 6) Fan1R Nowhere) ∙ (λ i249. choose ((bRange.is_five-to s) i249) (to_spot Fan0R) ((cond-out to_spot (loose && eqb s.high 6) Fan1R Nowhere ∙ (λ i253. choose ((and-is loose (eqb s.high 6) ∙ (λ i254. prelude.Bool-and loose ((sym (beq-is s.high 6)) i254))) i253) (to_spot Fan1R) (to_spot Nowhere))) i249))
+fan_right-to u1 (Six u2 u3) = refl
+fan_right-to u1 (Seven u2 u3 u4) = refl
+fan_right-to u1 (Eight u2 u3 u4 u5) = refl
+
+pub left_spot-to : (x0 : Bool) (x1 : Part) (x2 : Option ℕ) → to_spot (our.left_spot x0 x1 x2) ≡ wSearch.left_spot x0 (to_list to_sector x1) (to_option (λ x. x) x2)
+left_spot-to u1 u2 None = refl
+left_spot-to loose p (Some i) = fan_left-to loose (specPart.sector_at p i) ∙ (λ i265. wSearch.fan_left loose ((bPart.sector_at-to p i) i265))
+
+pub right_spot-to : (x0 : Bool) (x1 : Part) (x2 : Option ℕ) → to_spot (our.right_spot x0 x1 x2) ≡ wSearch.right_spot x0 (to_list to_sector x1) (to_option (λ x. x) x2)
+right_spot-to u1 u2 None = refl
+right_spot-to loose p (Some i) = fan_right-to loose (specPart.sector_at p i) ∙ (λ i271. wSearch.fan_right loose ((bPart.sector_at-to p i) i271))
+
+pub fan_after-to : (x0 : Bool) (x1 : Part) (x2 : ℕ) → to_spot (our.fan_after x0 x1 x2) ≡ wSearch.fan_after x0 (to_list to_sector x1) x2
+fan_after-to loose p n = left_spot-to loose p (our.after (length p) n) ∙ (λ i276. wSearch.left_spot loose (to_list to_sector p) ((after-to (length p) n ∙ (λ i279. wSearch.after ((sym (length-to to_sector p)) i279) n)) i276))
+
+pub fan_before-to : (x0 : Bool) (x1 : Part) (x2 : ℕ) → to_spot (our.fan_before x0 x1 x2) ≡ wSearch.fan_before x0 (to_list to_sector x1) x2
+fan_before-to loose p n = right_spot-to loose p (our.before (length p) n) ∙ (λ i283. wSearch.right_spot loose (to_list to_sector p) ((before-to (length p) n ∙ (λ i286. wSearch.before ((sym (length-to to_sector p)) i286) n)) i283))
+
+pub to_left-to : (x0 : Bool) (x1 : Part) (x2 : Spot) (x3 : ℕ) → to_dart (our.to_left x0 x1 x2 x3) ≡ wSearch.to_left x0 (to_list to_sector x1) (to_spot x2) x3
+to_left-to u1 p Nowhere n = dart-to Nowhere n
+to_left-to u1 p Hub n = dart-to HubL (our.back (length p) n) ∙ (λ i293. mk_dart (to_spot HubL) ((back-to (length p) n ∙ (λ i295. wSearch.FourColor-Twin-back ((sym (length-to to_sector p)) i295) n)) i293))
+to_left-to u1 p HubL n = dart-to Top n
+to_left-to u1 p HubR n = dart-to HubR (our.on (length p) n) ∙ (λ i302. mk_dart (to_spot HubR) ((on-to (length p) n ∙ (λ i304. wSearch.FourColor-Twin-on ((sym (length-to to_sector p)) i304) n)) i302))
+to_left-to u1 p Top n = dart-to (our.fan_after false p n) (our.on (length p) n) ∙ (λ i308. mk_dart ((fan_after-to false p n) i308) ((on-to (length p) n ∙ (λ i313. wSearch.FourColor-Twin-on ((sym (length-to to_sector p)) i313) n)) i308))
+to_left-to loose p HatL n = dart-to (our.fan_before loose p n) n ∙ (λ i317. mk_dart ((fan_before-to loose p n) i317) n)
+to_left-to u1 p HatR n = dart-to Hub n
+to_left-to u1 p Fan0L n = dart-to HatR n
+to_left-to u1 p Fan1L n = dart-to Fan0L n
+to_left-to u1 p Fan2L n = dart-to Fan1L n
+to_left-to u1 p Fan3L n = dart-to Fan2L n
+to_left-to u1 p Fan0R n = dart-to Nowhere n
+to_left-to u1 p Fan1R n = dart-to Nowhere n
+to_left-to u1 p Fan2R n = dart-to Nowhere n
+to_left-to u1 p Fan3R n = dart-to Nowhere n
+
+pub to_right-to : (x0 : Bool) (x1 : Part) (x2 : Spot) (x3 : ℕ) → to_dart (our.to_right x0 x1 x2 x3) ≡ wSearch.to_right x0 (to_list to_sector x1) (to_spot x2) x3
+to_right-to u1 p Nowhere n = dart-to Nowhere n
+to_right-to u1 p Hub n = dart-to HubR (our.on (length p) n) ∙ (λ i353. mk_dart (to_spot HubR) ((on-to (length p) n ∙ (λ i355. wSearch.FourColor-Twin-on ((sym (length-to to_sector p)) i355) n)) i353))
+to_right-to u1 p HubL n = dart-to HubL (our.back (length p) n) ∙ (λ i359. mk_dart (to_spot HubL) ((back-to (length p) n ∙ (λ i361. wSearch.FourColor-Twin-back ((sym (length-to to_sector p)) i361) n)) i359))
+to_right-to u1 p HubR n = dart-to Top n
+to_right-to u1 p Top n = dart-to (our.fan_before false p n) n ∙ (λ i368. mk_dart ((fan_before-to false p n) i368) n)
+to_right-to u1 p HatL n = dart-to Hub n
+to_right-to loose p HatR n = dart-to (our.fan_after loose p n) (our.on (length p) n) ∙ (λ i377. mk_dart ((fan_after-to loose p n) i377) ((on-to (length p) n ∙ (λ i382. wSearch.FourColor-Twin-on ((sym (length-to to_sector p)) i382) n)) i377))
+to_right-to u1 p Fan0L n = dart-to Nowhere n
+to_right-to u1 p Fan1L n = dart-to Nowhere n
+to_right-to u1 p Fan2L n = dart-to Nowhere n
+to_right-to u1 p Fan3L n = dart-to Nowhere n
+to_right-to u1 p Fan0R n = dart-to HatL (our.back (length p) n) ∙ (λ i398. mk_dart (to_spot HatL) ((back-to (length p) n ∙ (λ i400. wSearch.FourColor-Twin-back ((sym (length-to to_sector p)) i400) n)) i398))
+to_right-to u1 p Fan1R n = dart-to Fan0R n
+to_right-to u1 p Fan2R n = dart-to Fan1R n
+to_right-to u1 p Fan3R n = dart-to Fan2R n
+
+pub step_left-to : (x0 : Part) (x1 : Dart) → to_dart (our.step_left x0 x1) ≡ wSearch.step_left (to_list to_sector x0) (to_dart x1)
+step_left-to p d = to_left-to false p d.spot d.position
+
+pub step_right-to : (x0 : Part) (x1 : Dart) → to_dart (our.step_right x0 x1) ≡ wSearch.step_right (to_list to_sector x0) (to_dart x1)
+step_right-to p d = to_right-to false p d.spot d.position
+
+pub top_left-to : (x0 : Part) (x1 : Dart) → to_dart (our.top_left x0 x1) ≡ wSearch.top_left (to_list to_sector x0) (to_dart x1)
+top_left-to p d = to_left-to true p d.spot d.position
+
+pub top_right-to : (x0 : Part) (x1 : Dart) → to_dart (our.top_right x0 x1) ≡ wSearch.top_right (to_list to_sector x0) (to_dart x1)
+top_right-to p d = to_right-to true p d.spot d.position
+
+pub has_top-to : (x0 : Part) (x1 : Dart) (x2 : ℕ) → (our.has_top x0 x1 x2) ≡ wSearch.has_top (to_list to_sector x0) (to_dart x1) x2
+has_top-to p d a = and-is (leb a 8) (eqb (our.range_at p d).high a) ∙ (λ i433. prelude.Bool-and ((sym (ble-is a 8)) i433) ((sym (beq-is ((our.range_at p d).high) a) ∙ (λ i437. numbers.Nat-beq (((range_at-to p d) i437).high) a)) i433))
+
+pub fits-to : (x0 : Part) (x1 : Dart) (x2 : Question) → (our.fits x0 x1 x2) ≡ wSearch.FourColor-Twin-fits (to_list to_sector x0) (to_dart x1) (to_question x2)
+fits-to p d Ask0 = refl
+fits-to p d (Ask1 a) = has_top-to p d a
+fits-to p d (AskL a q) = and-is (our.has_top p d a) (our.fits p (our.top_left p d) q) ∙ (λ i448. prelude.Bool-and ((has_top-to p d a) i448) ((fits-to p (our.top_left p d) q ∙ (λ i453. wSearch.FourColor-Twin-fits (to_list to_sector p) ((top_left-to p d) i453) (to_question q))) i448))
+fits-to p d (AskR a q) = and-is (our.has_top p d a) (our.fits p (our.top_right p d) q) ∙ (λ i459. prelude.Bool-and ((has_top-to p d a) i459) ((fits-to p (our.top_right p d) q ∙ (λ i464. wSearch.FourColor-Twin-fits (to_list to_sector p) ((top_right-to p d) i464) (to_question q))) i459))
+fits-to p d (AskLR a l r) = and-is (our.has_top p d a) (our.fits p (our.step_left p d) l && our.fits p (our.step_right p d) r) ∙ (λ i470. prelude.Bool-and ((has_top-to p d a) i470) ((and-is (our.fits p (our.step_left p d) l) (our.fits p (our.step_right p d) r) ∙ (λ i475. prelude.Bool-and ((fits-to p (our.step_left p d) l ∙ (λ i476. wSearch.FourColor-Twin-fits (to_list to_sector p) ((step_left-to p d) i476) (to_question l))) i475) ((fits-to p (our.step_right p d) r ∙ (λ i482. wSearch.FourColor-Twin-fits (to_list to_sector p) ((step_right-to p d) i482) (to_question r))) i475))) i470))
+fits-to p d (AskLL a q) = and-is (our.has_top p (our.step_left p d) a) (our.fits p (our.step_left p (our.step_left p d)) q) ∙ (λ i488. prelude.Bool-and ((has_top-to p (our.step_left p d) a ∙ (λ i489. wSearch.has_top (to_list to_sector p) ((step_left-to p d) i489) a)) i488) ((fits-to p (our.step_left p (our.step_left p d)) q ∙ (λ i495. wSearch.FourColor-Twin-fits (to_list to_sector p) ((step_left-to p (our.step_left p d) ∙ (λ i497. wSearch.step_left (to_list to_sector p) ((step_left-to p d) i497))) i495) (to_question q))) i488))
+fits-to p d (AskRR a q) = and-is (our.has_top p (our.step_right p d) a) (our.fits p (our.step_right p (our.step_right p d)) q) ∙ (λ i503. prelude.Bool-and ((has_top-to p (our.step_right p d) a ∙ (λ i504. wSearch.has_top (to_list to_sector p) ((step_right-to p d) i504) a)) i503) ((fits-to p (our.step_right p (our.step_right p d)) q ∙ (λ i510. wSearch.FourColor-Twin-fits (to_list to_sector p) ((step_right-to p (our.step_right p d) ∙ (λ i512. wSearch.step_right (to_list to_sector p) ((step_right-to p d) i512))) i510) (to_question q))) i503))
+
+pub changed-to : (x0 : Part) (x1 : ℕ) (x2 : Place) (x3 : Range) → (to_list to_sector) (our.changed x0 x1 x2 x3) ≡ wSearch.changed (to_list to_sector x0) x1 (to_place x2) (to_range x3)
+changed-to p i at_place r = λ i518. prelude.List-cons-con ((bPart.with-to (specPart.sector_at p i) at_place r ∙ (λ i519. wParts.with_range ((bPart.sector_at-to p i) i519) (to_place at_place) (to_range r))) i518) ((append-to to_sector (drop (i + 1) p) (take i p) ∙ (λ i525. prelude.List-append ((drop-to to_sector (i + 1) p ∙ (λ i526. lists.List-drop ((sym (add-is i 1)) i526) (to_list to_sector p))) i525) ((take-to to_sector i p) i525))) i518)
+
+pub cut_to-to : (x0 : Part → Bool) (g_x0 : prelude.List wParts.Sector → Bool) (h_x0 : (y0 : Part) → x0 y0 ≡ g_x0 (to_list to_sector y0)) (x1 : Part) (x2 : ℕ) (x3 : Place) (x4 : Option Range) → (our.cut_to x0 x1 x2 x3 x4) ≡ wSearch.cut_to g_x0 (to_list to_sector x1) x2 (to_place x3) (to_option to_range x4)
+cut_to-to u1 g_u1 h_u1 u2 u3 u4 None = refl
+cut_to-to finds g_finds h_finds p i at_place (Some r) = h_finds (our.changed p i at_place r) ∙ (λ i535. g_finds ((changed-to p i at_place r) i535))
+
+pub cut-to : (x0 : Part → Bool) (g_x0 : prelude.List wParts.Sector → Bool) (h_x0 : (y0 : Part) → x0 y0 ≡ g_x0 (to_list to_sector y0)) (x1 : Part) (x2 : ℕ) (x3 : Place) → (our.cut x0 x1 x2 x3) ≡ wSearch.FourColor-Twin-cut g_x0 (to_list to_sector x1) x2 (to_place x3)
+cut-to finds g_finds h_finds p i at_place = cut_to-to finds g_finds h_finds p i at_place (specRange.lower (specPart.at (specPart.sector_at p i) at_place)) ∙ (λ i541. wSearch.cut_to g_finds (to_list to_sector p) i (to_place at_place) ((bRange.lower-to (specPart.at (specPart.sector_at p i) at_place) ∙ (λ i545. wParts.lower ((bPart.at-to (specPart.sector_at p i) at_place ∙ (λ i546. wParts.range_of ((bPart.sector_at-to p i) i546) (to_place at_place))) i545))) i541))
+
+pub cut_slot-to : (x0 : Part → Bool) (g_x0 : prelude.List wParts.Sector → Bool) (h_x0 : (y0 : Part) → x0 y0 ≡ g_x0 (to_list to_sector y0)) (x1 : Part) (x2 : Option Slot) → (our.cut_slot x0 x1 x2) ≡ wSearch.cut_slot g_x0 (to_list to_sector x1) (to_option to_slot x2)
+cut_slot-to u1 g_u1 h_u1 u2 None = refl
+cut_slot-to finds g_finds h_finds p (Some s) = cut-to finds g_finds h_finds p s.sector s.place
+
+pub cut_dart-to : (x0 : Part → Bool) (g_x0 : prelude.List wParts.Sector → Bool) (h_x0 : (y0 : Part) → x0 y0 ≡ g_x0 (to_list to_sector y0)) (x1 : Part) (x2 : Dart) → (our.cut_dart x0 x1 x2) ≡ wSearch.cut_dart g_x0 (to_list to_sector x1) (to_dart x2)
+cut_dart-to finds g_finds h_finds p d = cut_slot-to finds g_finds h_finds p (our.slot_at p d.spot d.position) ∙ (λ i556. wSearch.cut_slot g_finds (to_list to_sector p) ((slot_at-to p d.spot d.position) i556))
+
+pub cut_all-to : (x0 : Part → Bool) (g_x0 : prelude.List wParts.Sector → Bool) (h_x0 : (y0 : Part) → x0 y0 ≡ g_x0 (to_list to_sector y0)) (x1 : Part) (x2 : Dart) (x3 : Question) → (our.cut_all x0 x1 x2 x3) ≡ wSearch.cut_all g_x0 (to_list to_sector x1) (to_dart x2) (to_question x3)
+cut_all-to f g_f h_f p d Ask0 = refl
+cut_all-to f g_f h_f p d (Ask1 u1) = cut_dart-to f g_f h_f p d
+cut_all-to f g_f h_f p d (AskL u1 q) = and-is (our.cut_dart f p d) (our.cut_all f p (our.top_left p d) q) ∙ (λ i566. prelude.Bool-and ((cut_dart-to f g_f h_f p d) i566) ((cut_all-to f g_f h_f p (our.top_left p d) q ∙ (λ i570. wSearch.cut_all g_f (to_list to_sector p) ((top_left-to p d) i570) (to_question q))) i566))
+cut_all-to f g_f h_f p d (AskR u1 q) = and-is (our.cut_dart f p d) (our.cut_all f p (our.top_right p d) q) ∙ (λ i576. prelude.Bool-and ((cut_dart-to f g_f h_f p d) i576) ((cut_all-to f g_f h_f p (our.top_right p d) q ∙ (λ i580. wSearch.cut_all g_f (to_list to_sector p) ((top_right-to p d) i580) (to_question q))) i576))
+cut_all-to f g_f h_f p d (AskLR u1 l r) = and-is (our.cut_dart f p d) (our.cut_all f p (our.step_left p d) l && our.cut_all f p (our.step_right p d) r) ∙ (λ i586. prelude.Bool-and ((cut_dart-to f g_f h_f p d) i586) ((and-is (our.cut_all f p (our.step_left p d) l) (our.cut_all f p (our.step_right p d) r) ∙ (λ i590. prelude.Bool-and ((cut_all-to f g_f h_f p (our.step_left p d) l ∙ (λ i591. wSearch.cut_all g_f (to_list to_sector p) ((step_left-to p d) i591) (to_question l))) i590) ((cut_all-to f g_f h_f p (our.step_right p d) r ∙ (λ i597. wSearch.cut_all g_f (to_list to_sector p) ((step_right-to p d) i597) (to_question r))) i590))) i586))
+cut_all-to f g_f h_f p d (AskLL u1 q) = and-is (our.cut_dart f p (our.step_left p d)) (our.cut_all f p (our.step_left p (our.step_left p d)) q) ∙ (λ i603. prelude.Bool-and ((cut_dart-to f g_f h_f p (our.step_left p d) ∙ (λ i604. wSearch.cut_dart g_f (to_list to_sector p) ((step_left-to p d) i604))) i603) ((cut_all-to f g_f h_f p (our.step_left p (our.step_left p d)) q ∙ (λ i609. wSearch.cut_all g_f (to_list to_sector p) ((step_left-to p (our.step_left p d) ∙ (λ i611. wSearch.step_left (to_list to_sector p) ((step_left-to p d) i611))) i609) (to_question q))) i603))
+cut_all-to f g_f h_f p d (AskRR u1 q) = and-is (our.cut_dart f p (our.step_right p d)) (our.cut_all f p (our.step_right p (our.step_right p d)) q) ∙ (λ i617. prelude.Bool-and ((cut_dart-to f g_f h_f p (our.step_right p d) ∙ (λ i618. wSearch.cut_dart g_f (to_list to_sector p) ((step_right-to p d) i618))) i617) ((cut_all-to f g_f h_f p (our.step_right p (our.step_right p d)) q ∙ (λ i623. wSearch.cut_all g_f (to_list to_sector p) ((step_right-to p (our.step_right p d) ∙ (λ i625. wSearch.step_right (to_list to_sector p) ((step_right-to p d) i625))) i623) (to_question q))) i617))
+
+pub all_fit-to : (x0 : Part) (x1 : Dart) (x2 : Dart) (x3 : Dart) (x4 : Question) (x5 : Question) (x6 : Question) → (our.all_fit x0 x1 x2 x3 x4 x5 x6) ≡ wSearch.all_fit (to_list to_sector x0) (to_dart x1) (to_dart x2) (to_dart x3) (to_question x4) (to_question x5) (to_question x6)
+all_fit-to p d1 d2 d3 q1 q2 q3 = and-is (our.fits p d3 q3) (our.fits p d2 q2 && our.fits p d1 q1) ∙ (λ i631. prelude.Bool-and ((fits-to p d3 q3) i631) ((and-is (our.fits p d2 q2) (our.fits p d1 q1) ∙ (λ i636. prelude.Bool-and ((fits-to p d2 q2) i636) ((fits-to p d1 q1) i636))) i631))
+
+pub all_cut-to : (x0 : Part → Bool) (g_x0 : prelude.List wParts.Sector → Bool) (h_x0 : (y0 : Part) → x0 y0 ≡ g_x0 (to_list to_sector y0)) (x1 : Part) (x2 : Dart) (x3 : Dart) (x4 : Dart) (x5 : Question) (x6 : Question) (x7 : Question) → (our.all_cut x0 x1 x2 x3 x4 x5 x6 x7) ≡ wSearch.all_cut g_x0 (to_list to_sector x1) (to_dart x2) (to_dart x3) (to_dart x4) (to_question x5) (to_question x6) (to_question x7)
+all_cut-to f g_f h_f p d1 d2 d3 q1 q2 q3 = and-is (our.cut_all f p d1 q1) (our.cut_all f p d2 q2 && our.cut_all f p d3 q3) ∙ (λ i645. prelude.Bool-and ((cut_all-to f g_f h_f p d1 q1) i645) ((and-is (our.cut_all f p d2 q2) (our.cut_all f p d3 q3) ∙ (λ i650. prelude.Bool-and ((cut_all-to f g_f h_f p d2 q2) i650) ((cut_all-to f g_f h_f p d3 q3) i650))) i645))
+
+pub first_fit-to : (x0 : Part → Bool) (g_x0 : prelude.List wParts.Sector → Bool) (h_x0 : (y0 : Part) → x0 y0 ≡ g_x0 (to_list to_sector y0)) (x1 : Part) (x2 : Dart) (x3 : Dart) (x4 : Dart) (x5 : Entries) → (our.first_fit x0 x1 x2 x3 x4 x5) ≡ wSearch.first_fit g_x0 (to_list to_sector x1) (to_dart x2) (to_dart x3) (to_dart x4) (to_entries x5)
+first_fit-to u1 g_u1 h_u1 u2 u3 u4 u5 End = refl
+first_fit-to f g_f h_f p d1 d2 d3 (More q1 q2 q3 rest) = cond-out (λ x. x) (our.all_fit p d1 d2 d3 q1 q2 q3) (our.all_cut f p d1 d2 d3 q1 q2 q3) (our.first_fit f p d1 d2 d3 rest) ∙ (λ i660. choose ((all_fit-to p d1 d2 d3 q1 q2 q3) i660) ((all_cut-to f g_f h_f p d1 d2 d3 q1 q2 q3) i660) ((first_fit-to f g_f h_f p d1 d2 d3 rest) i660))
+
+pub is_listed-to : (x0 : ℕ) (x1 : ℕ) (x2 : ℕ) → (our.is_listed x0 x1 x2) ≡ wSearch.is_listed x0 x1 x2
+is_listed-to a b c = and-assoc (leb 5 a && leb a 11) (leb b 8) (leb c 8) ∙ and-assoc (leb 5 a) (leb a 11) (leb b 8 && leb c 8) ∙ (and-is (leb 5 a) (leb a 11 && (leb b 8 && leb c 8)) ∙ (λ i684. prelude.Bool-and ((sym (ble-is 5 a)) i684) ((and-is (leb a 11) (leb b 8 && leb c 8) ∙ (λ i688. prelude.Bool-and ((sym (ble-is a 11)) i688) ((and-is (leb b 8) (leb c 8) ∙ (λ i692. prelude.Bool-and ((sym (ble-is b 8)) i692) ((sym (ble-is c 8)) i692))) i688))) i684)))
+
+pub look-to : (x0 : Table) (x1 : Part → Bool) (g_x1 : prelude.List wParts.Sector → Bool) (h_x1 : (y0 : Part) → x1 y0 ≡ g_x1 (to_list to_sector y0)) (x2 : Part) (x3 : ℕ) (x4 : ℕ) (x5 : ℕ) (x6 : Dart) (x7 : Dart) (x8 : Dart) → (our.look x0 x1 x2 x3 x4 x5 x6 x7 x8) ≡ wSearch.FourColor-Twin-look (to_list to_entries x0) g_x1 (to_list to_sector x2) x3 x4 x5 (to_dart x6) (to_dart x7) (to_dart x8)
+look-to t f g_f h_f p a b c d1 d2 d3 = cond-out (λ x. x) (our.is_listed a b c) (our.first_fit f p d1 d2 d3 (get_or t (specQuiz.place a b c) End)) false ∙ (λ i699. choose ((is_listed-to a b c) i699) ((first_fit-to f g_f h_f p d1 d2 d3 (get_or t (specQuiz.place a b c) End) ∙ (λ i704. wSearch.first_fit g_f (to_list to_sector p) (to_dart d1) (to_dart d2) (to_dart d3) ((bQuiz.entries_at-to t (specQuiz.place a b c) ∙ (λ i709. wQuizzes.entries_at (to_list to_entries t) ((bQuiz.place-to a b c) i709))) i704))) i699) false)
+
+pub look_small-to : (x0 : Table) (x1 : Part → Bool) (g_x1 : prelude.List wParts.Sector → Bool) (h_x1 : (y0 : Part) → x1 y0 ≡ g_x1 (to_list to_sector y0)) (x2 : Part) (x3 : ℕ) (x4 : ℕ) (x5 : ℕ) (x6 : Dart) (x7 : Dart) (x8 : Dart) → (our.look_small x0 x1 x2 x3 x4 x5 x6 x7 x8) ≡ wSearch.look_small (to_list to_entries x0) g_x1 (to_list to_sector x2) x3 x4 x5 (to_dart x6) (to_dart x7) (to_dart x8)
+look_small-to t f g_f h_f p a b c d1 d2 d3 = and-is (leb a 8) (our.look t f p a b c d1 d2 d3) ∙ (λ i715. prelude.Bool-and ((sym (ble-is a 8)) i715) ((look-to t f g_f h_f p a b c d1 d2 d3) i715))
+
+pub finds_behind-to : (x0 : Table) (x1 : Part → Bool) (g_x1 : prelude.List wParts.Sector → Bool) (h_x1 : (y0 : Part) → x1 y0 ≡ g_x1 (to_list to_sector y0)) (x2 : Part) (x3 : ℕ) (x4 : Sector) (x5 : Sector) → (our.finds_behind x0 x1 x2 x3 x4 x5) ≡ wSearch.finds_behind (to_list to_entries x0) g_x1 (to_list to_sector x2) x3 (to_sector x4) (to_sector x5)
+finds_behind-to t f g_f h_f p n (Plain s h) next = and-is (specRange.is_five s) (our.look_small t f p 5 h.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1)) && (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Hat)) ∙ (λ i728. prelude.Bool-and ((bRange.is_five-to s) i728) ((and-is (our.look_small t f p 5 h.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Hat) ∙ (λ i731. prelude.Bool-and ((look_small-to t f g_f h_f p 5 h.high ((specPart.hat next).high) (our.dart HatR (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1)) ∙ (λ i732. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 5 h.high (((bPart.hat-to next) i732).high) ((dart-to HatR (n + 1) ∙ (λ i740. mk_dart (to_spot HatR) ((sym (add-is n 1)) i740))) i732) ((dart-to HatL n) i732) ((dart-to Nowhere (n + 1) ∙ (λ i748. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i748))) i732))) i731) ((and-is (our.cut f p (our.index (length p) (n + 1)) Hat) (our.cut f p (our.index (length p) n) Hat) ∙ (λ i753. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) (n + 1)) Hat ∙ (λ i754. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) (n + 1) ∙ (λ i756. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i756) ((sym (add-is n 1)) i756))) i754) (to_place Hat))) i753) ((cut-to f g_f h_f p (our.index (length p) n) Hat ∙ (λ i763. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i765. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i765) n)) i763) (to_place Hat))) i753))) i731))) i728))
+finds_behind-to t f g_f h_f p n (Six h a) next = cond-out (λ x. x) (our.look_small t f p 6 h.high a.high (our.dart Fan0L (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan1 && our.cut f p (our.index (length p) n) Hat) (our.look_small t f p 6 a.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1)) && (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan1)) ∙ (λ i770. choose ((look_small-to t f g_f h_f p 6 h.high a.high (our.dart Fan0L (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1)) ∙ (λ i771. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 6 h.high a.high ((dart-to Fan0L (n + 1) ∙ (λ i777. mk_dart (to_spot Fan0L) ((sym (add-is n 1)) i777))) i771) ((dart-to HatL n) i771) ((dart-to Nowhere (n + 1) ∙ (λ i785. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i785))) i771))) i770) ((and-is (our.cut f p (our.index (length p) n) Fan1) (our.cut f p (our.index (length p) n) Hat) ∙ (λ i790. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Fan1 ∙ (λ i791. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i793. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i793) n)) i791) (to_place Fan1))) i790) ((cut-to f g_f h_f p (our.index (length p) n) Hat ∙ (λ i798. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i800. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i800) n)) i798) (to_place Hat))) i790))) i770) ((and-is (our.look_small t f p 6 a.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan1) ∙ (λ i805. prelude.Bool-and ((look_small-to t f g_f h_f p 6 a.high ((specPart.hat next).high) (our.dart HatR (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1)) ∙ (λ i806. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 6 a.high (((bPart.hat-to next) i806).high) ((dart-to HatR (n + 1) ∙ (λ i814. mk_dart (to_spot HatR) ((sym (add-is n 1)) i814))) i806) ((dart-to Fan0R (n + 1) ∙ (λ i819. mk_dart (to_spot Fan0R) ((sym (add-is n 1)) i819))) i806) ((dart-to Nowhere (n + 1) ∙ (λ i824. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i824))) i806))) i805) ((and-is (our.cut f p (our.index (length p) (n + 1)) Hat) (our.cut f p (our.index (length p) n) Fan1) ∙ (λ i829. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) (n + 1)) Hat ∙ (λ i830. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) (n + 1) ∙ (λ i832. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i832) ((sym (add-is n 1)) i832))) i830) (to_place Hat))) i829) ((cut-to f g_f h_f p (our.index (length p) n) Fan1 ∙ (λ i839. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i841. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i841) n)) i839) (to_place Fan1))) i829))) i805))) i770))
+finds_behind-to t f g_f h_f p n (Seven h a b) next = cond-out (λ x. x) (our.look_small t f p 7 h.high a.high (our.dart Fan1L (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan1 && our.cut f p (our.index (length p) n) Hat) (cond (our.look_small t f p 7 a.high b.high (our.dart Fan0L (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan2 && our.cut f p (our.index (length p) n) Fan1) (our.look_small t f p 7 b.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1)) && (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan2))) ∙ (λ i846. choose ((look_small-to t f g_f h_f p 7 h.high a.high (our.dart Fan1L (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1)) ∙ (λ i847. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 7 h.high a.high ((dart-to Fan1L (n + 1) ∙ (λ i853. mk_dart (to_spot Fan1L) ((sym (add-is n 1)) i853))) i847) ((dart-to HatL n) i847) ((dart-to Nowhere (n + 1) ∙ (λ i861. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i861))) i847))) i846) ((and-is (our.cut f p (our.index (length p) n) Fan1) (our.cut f p (our.index (length p) n) Hat) ∙ (λ i866. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Fan1 ∙ (λ i867. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i869. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i869) n)) i867) (to_place Fan1))) i866) ((cut-to f g_f h_f p (our.index (length p) n) Hat ∙ (λ i874. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i876. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i876) n)) i874) (to_place Hat))) i866))) i846) ((cond-out (λ x. x) (our.look_small t f p 7 a.high b.high (our.dart Fan0L (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan2 && our.cut f p (our.index (length p) n) Fan1) (our.look_small t f p 7 b.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1)) && (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan2)) ∙ (λ i881. choose ((look_small-to t f g_f h_f p 7 a.high b.high (our.dart Fan0L (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1)) ∙ (λ i882. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 7 a.high b.high ((dart-to Fan0L (n + 1) ∙ (λ i888. mk_dart (to_spot Fan0L) ((sym (add-is n 1)) i888))) i882) ((dart-to Fan0R (n + 1) ∙ (λ i893. mk_dart (to_spot Fan0R) ((sym (add-is n 1)) i893))) i882) ((dart-to Nowhere (n + 1) ∙ (λ i898. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i898))) i882))) i881) ((and-is (our.cut f p (our.index (length p) n) Fan2) (our.cut f p (our.index (length p) n) Fan1) ∙ (λ i903. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Fan2 ∙ (λ i904. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i906. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i906) n)) i904) (to_place Fan2))) i903) ((cut-to f g_f h_f p (our.index (length p) n) Fan1 ∙ (λ i911. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i913. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i913) n)) i911) (to_place Fan1))) i903))) i881) ((and-is (our.look_small t f p 7 b.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan2) ∙ (λ i918. prelude.Bool-and ((look_small-to t f g_f h_f p 7 b.high ((specPart.hat next).high) (our.dart HatR (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1)) ∙ (λ i919. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 7 b.high (((bPart.hat-to next) i919).high) ((dart-to HatR (n + 1) ∙ (λ i927. mk_dart (to_spot HatR) ((sym (add-is n 1)) i927))) i919) ((dart-to Fan1R (n + 1) ∙ (λ i932. mk_dart (to_spot Fan1R) ((sym (add-is n 1)) i932))) i919) ((dart-to Nowhere (n + 1) ∙ (λ i937. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i937))) i919))) i918) ((and-is (our.cut f p (our.index (length p) (n + 1)) Hat) (our.cut f p (our.index (length p) n) Fan2) ∙ (λ i942. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) (n + 1)) Hat ∙ (λ i943. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) (n + 1) ∙ (λ i945. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i945) ((sym (add-is n 1)) i945))) i943) (to_place Hat))) i942) ((cut-to f g_f h_f p (our.index (length p) n) Fan2 ∙ (λ i952. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i954. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i954) n)) i952) (to_place Fan2))) i942))) i918))) i881))) i846))
+finds_behind-to t f g_f h_f p n (Eight h a b c) next = cond-out (λ x. x) (our.look_small t f p 8 h.high a.high (our.dart Fan2L (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan1 && our.cut f p (our.index (length p) n) Hat) (cond (our.look_small t f p 8 a.high b.high (our.dart Fan1L (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan2 && our.cut f p (our.index (length p) n) Fan1) (cond (our.look_small t f p 8 b.high c.high (our.dart Fan0L (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan3 && our.cut f p (our.index (length p) n) Fan2) (our.look_small t f p 8 c.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan2R (n + 1)) (our.dart Nowhere (n + 1)) && (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan3)))) ∙ (λ i959. choose ((look_small-to t f g_f h_f p 8 h.high a.high (our.dart Fan2L (n + 1)) (our.dart HatL n) (our.dart Nowhere (n + 1)) ∙ (λ i960. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 8 h.high a.high ((dart-to Fan2L (n + 1) ∙ (λ i966. mk_dart (to_spot Fan2L) ((sym (add-is n 1)) i966))) i960) ((dart-to HatL n) i960) ((dart-to Nowhere (n + 1) ∙ (λ i974. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i974))) i960))) i959) ((and-is (our.cut f p (our.index (length p) n) Fan1) (our.cut f p (our.index (length p) n) Hat) ∙ (λ i979. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Fan1 ∙ (λ i980. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i982. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i982) n)) i980) (to_place Fan1))) i979) ((cut-to f g_f h_f p (our.index (length p) n) Hat ∙ (λ i987. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i989. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i989) n)) i987) (to_place Hat))) i979))) i959) ((cond-out (λ x. x) (our.look_small t f p 8 a.high b.high (our.dart Fan1L (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan2 && our.cut f p (our.index (length p) n) Fan1) (cond (our.look_small t f p 8 b.high c.high (our.dart Fan0L (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan3 && our.cut f p (our.index (length p) n) Fan2) (our.look_small t f p 8 c.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan2R (n + 1)) (our.dart Nowhere (n + 1)) && (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan3))) ∙ (λ i994. choose ((look_small-to t f g_f h_f p 8 a.high b.high (our.dart Fan1L (n + 1)) (our.dart Fan0R (n + 1)) (our.dart Nowhere (n + 1)) ∙ (λ i995. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 8 a.high b.high ((dart-to Fan1L (n + 1) ∙ (λ i1001. mk_dart (to_spot Fan1L) ((sym (add-is n 1)) i1001))) i995) ((dart-to Fan0R (n + 1) ∙ (λ i1006. mk_dart (to_spot Fan0R) ((sym (add-is n 1)) i1006))) i995) ((dart-to Nowhere (n + 1) ∙ (λ i1011. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i1011))) i995))) i994) ((and-is (our.cut f p (our.index (length p) n) Fan2) (our.cut f p (our.index (length p) n) Fan1) ∙ (λ i1016. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Fan2 ∙ (λ i1017. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1019. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1019) n)) i1017) (to_place Fan2))) i1016) ((cut-to f g_f h_f p (our.index (length p) n) Fan1 ∙ (λ i1024. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1026. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1026) n)) i1024) (to_place Fan1))) i1016))) i994) ((cond-out (λ x. x) (our.look_small t f p 8 b.high c.high (our.dart Fan0L (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) n) Fan3 && our.cut f p (our.index (length p) n) Fan2) (our.look_small t f p 8 c.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan2R (n + 1)) (our.dart Nowhere (n + 1)) && (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan3)) ∙ (λ i1031. choose ((look_small-to t f g_f h_f p 8 b.high c.high (our.dart Fan0L (n + 1)) (our.dart Fan1R (n + 1)) (our.dart Nowhere (n + 1)) ∙ (λ i1032. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 8 b.high c.high ((dart-to Fan0L (n + 1) ∙ (λ i1038. mk_dart (to_spot Fan0L) ((sym (add-is n 1)) i1038))) i1032) ((dart-to Fan1R (n + 1) ∙ (λ i1043. mk_dart (to_spot Fan1R) ((sym (add-is n 1)) i1043))) i1032) ((dart-to Nowhere (n + 1) ∙ (λ i1048. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i1048))) i1032))) i1031) ((and-is (our.cut f p (our.index (length p) n) Fan3) (our.cut f p (our.index (length p) n) Fan2) ∙ (λ i1053. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Fan3 ∙ (λ i1054. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1056. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1056) n)) i1054) (to_place Fan3))) i1053) ((cut-to f g_f h_f p (our.index (length p) n) Fan2 ∙ (λ i1061. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1063. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1063) n)) i1061) (to_place Fan2))) i1053))) i1031) ((and-is (our.look_small t f p 8 c.high (specPart.hat next).high (our.dart HatR (n + 1)) (our.dart Fan2R (n + 1)) (our.dart Nowhere (n + 1))) (our.cut f p (our.index (length p) (n + 1)) Hat && our.cut f p (our.index (length p) n) Fan3) ∙ (λ i1068. prelude.Bool-and ((look_small-to t f g_f h_f p 8 c.high ((specPart.hat next).high) (our.dart HatR (n + 1)) (our.dart Fan2R (n + 1)) (our.dart Nowhere (n + 1)) ∙ (λ i1069. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) 8 c.high (((bPart.hat-to next) i1069).high) ((dart-to HatR (n + 1) ∙ (λ i1077. mk_dart (to_spot HatR) ((sym (add-is n 1)) i1077))) i1069) ((dart-to Fan2R (n + 1) ∙ (λ i1082. mk_dart (to_spot Fan2R) ((sym (add-is n 1)) i1082))) i1069) ((dart-to Nowhere (n + 1) ∙ (λ i1087. mk_dart (to_spot Nowhere) ((sym (add-is n 1)) i1087))) i1069))) i1068) ((and-is (our.cut f p (our.index (length p) (n + 1)) Hat) (our.cut f p (our.index (length p) n) Fan3) ∙ (λ i1092. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) (n + 1)) Hat ∙ (λ i1093. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) (n + 1) ∙ (λ i1095. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1095) ((sym (add-is n 1)) i1095))) i1093) (to_place Hat))) i1092) ((cut-to f g_f h_f p (our.index (length p) n) Fan3 ∙ (λ i1102. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1104. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1104) n)) i1102) (to_place Fan3))) i1092))) i1068))) i1031))) i994))) i959))
+
+pub finds_around-to : (x0 : Table) (x1 : Part → Bool) (g_x1 : prelude.List wParts.Sector → Bool) (h_x1 : (y0 : Part) → x1 y0 ≡ g_x1 (to_list to_sector y0)) (x2 : Part) (x3 : ℕ) (x4 : Sector) (x5 : Sector) (x6 : Sector) → (our.finds_around x0 x1 x2 x3 x4 x5 x6) ≡ wSearch.finds_around (to_list to_entries x0) g_x1 (to_list to_sector x2) x3 (to_sector x4) (to_sector x5) (to_sector x6)
+finds_around-to t f g_f h_f p n last here next = and-is (leb (specPart.spoke here).high 8) (cond (our.look t f p (length p) (specPart.spoke last).high (specPart.spoke here).high (our.dart HubR (n + 1)) (our.dart HubL (our.back (length p) n)) (our.dart Top n)) (our.cut f p (our.index (length p) n) Spoke && our.cut f p (our.index (length p) (n - 1)) Spoke) (cond (our.look_small t f p (specPart.spoke here).high (specPart.spoke last).high (specPart.hat here).high (our.dart (our.fan_after true p n) (n + 1)) (our.dart Hub n) (our.dart (our.fan_before true p n) n)) (our.cut f p (our.index (length p) n) Hat && (our.cut f p (our.index (length p) (n - 1)) Spoke && our.cut f p (our.index (length p) n) Spoke)) (our.finds_behind t f p n here next))) ∙ (λ i1109. prelude.Bool-and ((sym (ble-is ((specPart.spoke here).high) 8) ∙ (λ i1110. numbers.Nat-ble (((bPart.spoke-to here) i1110).high) 8)) i1109) ((cond-out (λ x. x) (our.look t f p (length p) (specPart.spoke last).high (specPart.spoke here).high (our.dart HubR (n + 1)) (our.dart HubL (our.back (length p) n)) (our.dart Top n)) (our.cut f p (our.index (length p) n) Spoke && our.cut f p (our.index (length p) (n - 1)) Spoke) (cond (our.look_small t f p (specPart.spoke here).high (specPart.spoke last).high (specPart.hat here).high (our.dart (our.fan_after true p n) (n + 1)) (our.dart Hub n) (our.dart (our.fan_before true p n) n)) (our.cut f p (our.index (length p) n) Hat && (our.cut f p (our.index (length p) (n - 1)) Spoke && our.cut f p (our.index (length p) n) Spoke)) (our.finds_behind t f p n here next)) ∙ (λ i1115. choose ((look-to t f g_f h_f p (length p) ((specPart.spoke last).high) ((specPart.spoke here).high) (our.dart HubR (n + 1)) (our.dart HubL (our.back (length p) n)) (our.dart Top n) ∙ (λ i1116. wSearch.FourColor-Twin-look (to_list to_entries t) g_f (to_list to_sector p) ((sym (length-to to_sector p)) i1116) (((bPart.spoke-to last) i1116).high) (((bPart.spoke-to here) i1116).high) ((dart-to HubR (n + 1) ∙ (λ i1127. mk_dart (to_spot HubR) ((sym (add-is n 1)) i1127))) i1116) ((dart-to HubL (our.back (length p) n) ∙ (λ i1132. mk_dart (to_spot HubL) ((back-to (length p) n ∙ (λ i1134. wSearch.FourColor-Twin-back ((sym (length-to to_sector p)) i1134) n)) i1132))) i1116) ((dart-to Top n) i1116))) i1115) ((and-is (our.cut f p (our.index (length p) n) Spoke) (our.cut f p (our.index (length p) (n - 1)) Spoke) ∙ (λ i1141. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Spoke ∙ (λ i1142. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1144. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1144) n)) i1142) (to_place Spoke))) i1141) ((cut-to f g_f h_f p (our.index (length p) (n - 1)) Spoke ∙ (λ i1149. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) (n - 1) ∙ (λ i1151. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1151) ((sym (sub-is n 1)) i1151))) i1149) (to_place Spoke))) i1141))) i1115) ((cond-out (λ x. x) (our.look_small t f p (specPart.spoke here).high (specPart.spoke last).high (specPart.hat here).high (our.dart (our.fan_after true p n) (n + 1)) (our.dart Hub n) (our.dart (our.fan_before true p n) n)) (our.cut f p (our.index (length p) n) Hat && (our.cut f p (our.index (length p) (n - 1)) Spoke && our.cut f p (our.index (length p) n) Spoke)) (our.finds_behind t f p n here next) ∙ (λ i1158. choose ((look_small-to t f g_f h_f p ((specPart.spoke here).high) ((specPart.spoke last).high) ((specPart.hat here).high) (our.dart (our.fan_after true p n) (n + 1)) (our.dart Hub n) (our.dart (our.fan_before true p n) n) ∙ (λ i1159. wSearch.look_small (to_list to_entries t) g_f (to_list to_sector p) (((bPart.spoke-to here) i1159).high) (((bPart.spoke-to last) i1159).high) (((bPart.hat-to here) i1159).high) ((dart-to (our.fan_after true p n) (n + 1) ∙ (λ i1171. mk_dart ((fan_after-to true p n) i1171) ((sym (add-is n 1)) i1171))) i1159) ((dart-to Hub n) i1159) ((dart-to (our.fan_before true p n) n ∙ (λ i1182. mk_dart ((fan_before-to true p n) i1182) n)) i1159))) i1158) ((and-is (our.cut f p (our.index (length p) n) Hat) (our.cut f p (our.index (length p) (n - 1)) Spoke && our.cut f p (our.index (length p) n) Spoke) ∙ (λ i1188. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) n) Hat ∙ (λ i1189. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1191. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1191) n)) i1189) (to_place Hat))) i1188) ((and-is (our.cut f p (our.index (length p) (n - 1)) Spoke) (our.cut f p (our.index (length p) n) Spoke) ∙ (λ i1196. prelude.Bool-and ((cut-to f g_f h_f p (our.index (length p) (n - 1)) Spoke ∙ (λ i1197. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) (n - 1) ∙ (λ i1199. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1199) ((sym (sub-is n 1)) i1199))) i1197) (to_place Spoke))) i1196) ((cut-to f g_f h_f p (our.index (length p) n) Spoke ∙ (λ i1206. wSearch.FourColor-Twin-cut g_f (to_list to_sector p) ((index-to (length p) n ∙ (λ i1208. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1208) n)) i1206) (to_place Spoke))) i1196))) i1188))) i1158) ((finds_behind-to t f g_f h_f p n here next) i1158))) i1115))) i1109))
+
+pub finds_at-to : (x0 : Table) (x1 : Part → Bool) (g_x1 : prelude.List wParts.Sector → Bool) (h_x1 : (y0 : Part) → x1 y0 ≡ g_x1 (to_list to_sector y0)) (x2 : Part) (x3 : ℕ) → (our.finds_at x0 x1 x2 x3) ≡ wSearch.finds_at (to_list to_entries x0) g_x1 (to_list to_sector x2) x3
+finds_at-to t f g_f h_f p n = finds_around-to t f g_f h_f p n (specPart.sector_at p (our.index (length p) (n - 1))) (specPart.sector_at p (our.index (length p) n)) (specPart.sector_at p (our.index (length p) (n + 1))) ∙ (λ i1219. wSearch.finds_around (to_list to_entries t) g_f (to_list to_sector p) n ((bPart.sector_at-to p (our.index (length p) (n - 1)) ∙ (λ i1223. wParts.sector_at (to_list to_sector p) ((index-to (length p) (n - 1) ∙ (λ i1225. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1225) ((sym (sub-is n 1)) i1225))) i1223))) i1219) ((bPart.sector_at-to p (our.index (length p) n) ∙ (λ i1231. wParts.sector_at (to_list to_sector p) ((index-to (length p) n ∙ (λ i1233. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1233) n)) i1231))) i1219) ((bPart.sector_at-to p (our.index (length p) (n + 1)) ∙ (λ i1237. wParts.sector_at (to_list to_sector p) ((index-to (length p) (n + 1) ∙ (λ i1239. wSearch.FourColor-Twin-index ((sym (length-to to_sector p)) i1239) ((sym (add-is n 1)) i1239))) i1237))) i1219))
+
+pub finds_from-to : (x0 : Table) (x1 : Part → Bool) (g_x1 : prelude.List wParts.Sector → Bool) (h_x1 : (y0 : Part) → x1 y0 ≡ g_x1 (to_list to_sector y0)) (x2 : Part) (x3 : ℕ) (x4 : ℕ) → (our.finds_from x0 x1 x2 x3 x4) ≡ wSearch.finds_from (to_list to_entries x0) g_x1 (to_list to_sector x2) x3 x4
+finds_from-to u1 u2 g_u2 h_u2 u3 u4 zero = refl
+finds_from-to t f g_f h_f p n (suc left) = or-is (our.finds_at t f p n) (our.finds_from t f p (suc n) left) ∙ (λ i1246. prelude.Bool-or ((finds_at-to t f g_f h_f p n) i1246) ((finds_from-to t f g_f h_f p (suc n) left) i1246))
+
+pub finds-to : (x0 : Table) (x1 : ℕ) (x2 : Part) → (our.finds x0 x1 x2) ≡ wSearch.finds (to_list to_entries x0) x1 (to_list to_sector x2)
+finds-to u1 zero u2 = refl
+finds-to t (suc fuel) p = finds_from-to t (our.finds t fuel) (wSearch.finds (to_list to_entries t) fuel) (finds-to t fuel) p (length p - 1) (length p) ∙ (λ i1258. wSearch.finds_from (to_list to_entries t) (wSearch.finds (to_list to_entries t) fuel) (to_list to_sector p) ((sym (sub-is (length p) 1) ∙ (λ i1261. numbers.Nat-sub ((sym (length-to to_sector p)) i1261) 1)) i1258) ((sym (length-to to_sector p)) i1258))
+
+pub is_reducible-to : (x0 : Table) (x1 : Part) → (our.is_reducible x0 x1) ≡ wSearch.is_reducible_part (to_list to_entries x0) (to_list to_sector x1)
+is_reducible-to t p = and-assoc (leb 5 (length p)) (leb (length p) 11) (our.finds t (length p * 12) p) ∙ (and-is (leb 5 (length p)) (leb (length p) 11 && our.finds t (length p * 12) p) ∙ (λ i1268. prelude.Bool-and ((sym (ble-is 5 (length p)) ∙ (λ i1269. numbers.Nat-ble 5 ((sym (length-to to_sector p)) i1269))) i1268) ((and-is (leb (length p) 11) (our.finds t (length p * 12) p) ∙ (λ i1273. prelude.Bool-and ((sym (ble-is (length p) 11) ∙ (λ i1274. numbers.Nat-ble ((sym (length-to to_sector p)) i1274) 11)) i1273) ((finds-to t (length p * 12) p ∙ (λ i1278. wSearch.finds (to_list to_entries t) ((sym (mul-is (length p) 12) ∙ (λ i1280. numbers.Nat-mul ((sym (length-to to_sector p)) i1280) 12)) i1278) (to_list to_sector p))) i1273))) i1268)))
+

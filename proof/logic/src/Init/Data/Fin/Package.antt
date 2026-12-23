@@ -1,0 +1,199 @@
+from ml.Base.Data use Bool, Bool-coded, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Iffᵖ, Orᵖ, ↔ᵖ_intro, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-beq
+from ml.Base.Notation use LE, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.ByCases use apply_ite
+from ml.Init.Core use beq_iff_eq-simp_1, inst_lawful_b_eq
+from ml.Init.Data.Fin.Basic use Fin-val_inj
+from ml.Init.Data.Fin.Lemmas use Fin-inst_is_linear_order, Fin-inst_lawful_order_lt, Fin-le_antisymm_iff, Fin-le_def
+from ml.Init.Data.Fin.MinMax use Fin-inst_max, Fin-inst_min
+from ml.Init.Data.Nat.Basic use Nat-inst_max, Nat-inst_trans_le
+from ml.Init.Data.Nat.Compare use Nat-inst_lawful_order_ord
+from ml.Init.Data.Nat.Order use Nat-inst_is_linear_order
+from ml.Init.Data.Ord.Basic use Ordering', Ordering-is_ge, Ordering-is_le, inst_ord_fin, inst_ord_nat
+from ml.Init.Data.Order.Classes use IsLinearOrder-to_is_linear_preorder
+from ml.Init.Data.Order.FactoriesExtra use is_ge-compare, is_le-compare
+from ml.Init.Data.Order.Lemmas use LawfulOrderLeftLeaningMin-min_of_le, LawfulOrderSup-max_of_le, inst_antisymm_le_of_is_partial_order, inst_antisymm_le_of_lawful_order_lt_of_trichotomous_lt, inst_lawful_order_left_leaning_max_of_is_linear_order_of_lawful_order_sup, inst_total_le_of_is_linear_preorder, inst_trans_le_of_is_preorder, inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le, max-eq-ite, min-eq-ite
+from ml.Init.Data.Order.PackageFactories use LinearOrderPackage, LinearOrderPackage-of_le, LinearPreorderOfLEArgs-proof_9
+from ml.Init.Prelude use Decidable, DecidableEq, DecidableRel, Fin, Fin-coded, Fin-dec_le, Fin-dec_lt, Nat-dec_le, infer_instance, inst_b_eq_of_decidable_eq, inst_decidable_eq_fin, inst_le_fin, inst_le_nat, inst_lt_fin, inst_min_nat, ite
+from ml.Init.SimpLemmas use ite_congr
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Fin-inst_linear_order_package-proof_2 : (n : ℕ) → (a : Fin n) → (b : Fin n) →
+    let s1 : Ω = (inst_le_fin {n = n}).le a b in
+    let s2 : Ω = (inst_le_fin {n = n}).le b a in
+    let s3 : Ω = Andᵖ s1 s2 in
+    El (Iffᵖ (Eqᵖ {0} Bool (Nat-beq a.val b.val) true) s3)
+Fin-inst_linear_order_package-proof_2 = λ n. λ a. λ b.
+  let s1 : Ω = (inst_le_fin {n = n}).le a b in
+  let s2 : Ω = (inst_le_fin {n = n}).le b a in
+  let s3 : Ω = Andᵖ s1 s2 in
+  let s4 : Coded {0} (Fin n) = Fin-coded {n = n} in
+  let s5 : DecidableEq {0} (Fin n) = inst_decidable_eq_fin n in
+  coe 1 0 (i. El (Iffᵖ (beq_iff_eq-simp_1 {0} (Fin n) s4 (inst_b_eq_of_decidable_eq {0} {α = Fin n} ⦃i1 = s5⦄)
+  (inst_lawful_b_eq {0} (Fin n) s4 s5) a b i) s3)) (↔ᵖ_intro (Eqᵖ {0} (Fin n) a b) s3 (λ x.
+  let s6 = (Fin-le_antisymm_iff n a b).0 (≡ᵖ_elim {0} (Fin n) s4 a b x) in
+  ∧ᵖ_intro s1 s2 s6.0.out s6.1.out) (λ x. ≡ᵖ_intro {0} (Fin n) a b ((Fin-le_antisymm_iff n a b).1 (record {
+  out = ∧ᵖ_left s1 s2 x }, record { out = ∧ᵖ_right s1 s2 x }))))
+
+abbrev pub Fin-inst_linear_order_package-proof_4 : (n : ℕ) →
+    let s1 : LE {0} (Fin n) = inst_le_fin {n = n} in
+    (a : Fin n) → (b : Fin n) → El (Orᵖ (s1.le a b) (s1.le b a))
+Fin-inst_linear_order_package-proof_4 = λ n.
+  let s1 : LE {0} (Fin n) = inst_le_fin {n = n} in
+  (inst_total_le_of_is_linear_preorder {0} (Fin n) s1 (IsLinearOrder-to_is_linear_preorder {0} (Fin n) s1 (Fin-inst_is_linear_order
+  n))).total
+
+abbrev pub Fin-compare_val : (n : ℕ) (a b : Fin n) → ◌≡◌ {0} {A = Ordering'} ((inst_ord_nat).compare a.val
+    b.val) ((inst_ord_fin n).compare a b)
+Fin-compare_val n a b = λ _. (inst_ord_nat).compare a.val b.val
+
+abbrev pub Fin-inst_linear_order_package-proof_5 : (n : ℕ) → (a : Fin n) → (b : Fin n) →
+    let s1 : Bool = Ordering-is_le ((inst_ord_nat).compare a.val b.val) in
+    let s2 : Ω = Eqᵖ {0} Bool s1 true in
+    let s3 : Ω = (inst_le_fin {n = n}).le a b in
+    El (Iffᵖ s2 s3)
+Fin-inst_linear_order_package-proof_5 = λ n. λ a. λ b.
+  let s1 : Bool = Ordering-is_le ((inst_ord_nat).compare a.val b.val) in
+  let s2 : Ω = Eqᵖ {0} Bool s1 true in
+  let s3 : Ω = (inst_le_fin {n = n}).le a b in
+  let s4 : Ω = (inst_le_nat).le a.val b.val in
+  let s5 : ◌↔◌ {0, 0} (◌≡◌ {0} {A = Bool} s1 true) (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ a.val
+  b.val) = is_le-compare {0} ℕ inst_ord_nat inst_le_nat Nat-inst_lawful_order_ord a.val b.val in
+  coe 1 0 (i. El (Iffᵖ s2 (propext {a = s3} {b = s4} (λ x. ((Fin-le_def n a b).0 (record { out = x })).out, λ x. ((Fin-le_def
+  n a b).1 (record { out = x })).out) i))) (coe 0 1 (i. El (Iffᵖ s2 (propext {a = s2} {b = s4} (λ x. (s5.0 (≡ᵖ_elim {0}
+  Bool Bool-coded s1 true x)).out, λ x. ≡ᵖ_intro {0} Bool s1 true (s5.1 (record { out = x }))) i))) (coe 1 0 (i. El
+  (Iffᵖ s2 (Eqᵖ {0} Bool (Ordering-is_le (Fin-compare_val n a b i)) true))) (↔ᵖ_intro s2 s2 (Iff-rfl {a = s2}).0
+  (Iff-rfl {a = s2}).1)))
+
+abbrev pub Fin-inst_linear_order_package-proof_6 : (n : ℕ) → (a : Fin n) → (b : Fin n) →
+    let s1 : Bool = Ordering-is_ge ((inst_ord_nat).compare a.val b.val) in
+    let s2 : Ω = Eqᵖ {0} Bool s1 true in
+    let s3 : Ω = (inst_le_fin {n = n}).le b a in
+    El (Iffᵖ s2 s3)
+Fin-inst_linear_order_package-proof_6 = λ n. λ a. λ b.
+  let s1 : Bool = Ordering-is_ge ((inst_ord_nat).compare a.val b.val) in
+  let s2 : Ω = Eqᵖ {0} Bool s1 true in
+  let s3 : Ω = (inst_le_fin {n = n}).le b a in
+  let s4 : Ω = (inst_le_nat).le b.val a.val in
+  let s5 : ◌↔◌ {0, 0} (◌≡◌ {0} {A = Bool} s1 true) (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ b.val
+  a.val) = is_ge-compare {0} ℕ inst_ord_nat inst_le_nat Nat-inst_lawful_order_ord a.val b.val in
+  coe 1 0 (i. El (Iffᵖ s2 (propext {a = s3} {b = s4} (λ x. ((Fin-le_def n b a).0 (record { out = x })).out, λ x. ((Fin-le_def
+  n b a).1 (record { out = x })).out) i))) (coe 0 1 (i. El (Iffᵖ s2 (propext {a = s2} {b = s4} (λ x. (s5.0 (≡ᵖ_elim {0}
+  Bool Bool-coded s1 true x)).out, λ x. ≡ᵖ_intro {0} Bool s1 true (s5.1 (record { out = x }))) i))) (coe 1 0 (i. El
+  (Iffᵖ s2 (Eqᵖ {0} Bool (Ordering-is_ge (Fin-compare_val n a b i)) true))) (↔ᵖ_intro s2 s2 (Iff-rfl {a = s2}).0
+  (Iff-rfl {a = s2}).1)))
+
+abbrev pub Fin-inst_linear_order_package-simp_9 : (n : ℕ) → (a : Fin n) → (b : Fin n) →
+    let s1 : Ω = (inst_le_fin {n = n}).le a b in
+    let s2 : Ω = (inst_le_nat).le a.val b.val in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Fin-inst_linear_order_package-simp_9 = λ n. λ a. λ b.
+  let s1 : Ω = (inst_le_fin {n = n}).le a b in
+  let s2 : Ω = (inst_le_nat).le a.val b.val in
+  propext {a = s1} {b = s2} (λ x. ((Fin-le_def n a b).0 (record { out = x })).out, λ x. ((Fin-le_def n a b).1
+  (record { out = x })).out)
+
+abbrev pub Fin-inst_linear_order_package-simp_8 : (n : ℕ) → (a : Fin n) → (b : Fin n) →
+    let s1 : Ω = Eqᵖ {0} (Fin n) a b in
+    let s2 : Ω = Eqᵖ {0} ℕ a.val b.val in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Fin-inst_linear_order_package-simp_8 = λ n. λ a. λ b.
+  let s1 : Ω = Eqᵖ {0} (Fin n) a b in
+  let s2 : Ω = Eqᵖ {0} ℕ a.val b.val in
+  Eq-symm {0} {α = Ω} {a = s2} {b = s1} (propext {a = s2} {b = s1} (λ x. ≡ᵖ_intro {0} (Fin n) a b ((Fin-val_inj
+  n a b).0 (≡ᵖ_elim {0} ℕ ℕ_coded a.val b.val x)), λ x. ≡ᵖ_intro {0} ℕ a.val b.val ((Fin-val_inj
+  n a b).1 (≡ᵖ_elim {0} (Fin n) (Fin-coded {n = n}) a b x))))
+
+abbrev pub Fin-inst_linear_order_package-proof_10 : (n : ℕ) →
+    let s1 : Fin n → Fin n → Ω = (inst_le_fin {n = n}).le in
+    (a : Fin n) → (b : Fin n) →
+    let s2 : Fin n = (Fin-inst_min {n = n}).min a b in
+    let s3 : Ω = s1 a b in
+    let s4 : Decidable s3 = infer_instance {0} {α = DecidableRel {0, 0} {α = Fin n} {β = Fin n} s1} ⦃i = Fin-dec_le
+    {n = n}⦄ a b in
+    El (Eqᵖ {0} (Fin n) s2 (ite {0} {α = Fin n} s3 ⦃h = s4⦄ a b))
+Fin-inst_linear_order_package-proof_10 = λ n.
+  let s1 : Fin n → Fin n → Ω = (inst_le_fin {n = n}).le in
+  λ a. λ b.
+  let s2 : Fin n = (Fin-inst_min {n = n}).min a b in
+  let s3 : Ω = s1 a b in
+  let s4 : Decidable s3 = infer_instance {0} {α = DecidableRel {0, 0} {α = Fin n} {β = Fin n} s1} ⦃i = Fin-dec_le
+  {n = n}⦄ a b in
+  let s5 : Ω = (inst_le_nat).le a.val b.val in
+  let s6 : Decidable s5 = Nat-dec_le a.val b.val in
+  let s7 : ℕ = ite {0} {α = ℕ} s5 ⦃h = s6⦄ a.val b.val in
+  coe 1 0 (i. El (Eqᵖ {0} (Fin n) s2 (ite_congr {0} (Fin n) (Fin-coded {n = n}) s3 s5 a b a b s4 s6 (Fin-inst_linear_order_package-simp_9
+  n a b) (λ _ _. a) (λ _ _. b) i))) (coe 1 0 (i. El (Fin-inst_linear_order_package-simp_8 n s2 (ite {0} {α = Fin
+  n} s5 ⦃h = s6⦄ a b) i)) (coe 1 0 (i. El (Eqᵖ {0} ℕ (min-eq-ite {0} ℕ ℕ_coded inst_le_nat Nat-dec_le
+  inst_min_nat (LawfulOrderLeftLeaningMin-min_of_le {0} ℕ ℕ_coded inst_le_nat Nat-dec_le) a.val b.val i) (apply_ite {0, 0}
+  (Fin n) (Fin-coded {n = n}) ℕ ℕ_coded (λ a1. a1.val) s5 s6 a b i))) (≡ᵖ_intro {0} ℕ s7 s7 (λ _. s7))))
+
+abbrev pub Fin-inst_linear_order_package-proof_11 : (n : ℕ) →
+    let s1 : Fin n → Fin n → Ω = (inst_le_fin {n = n}).le in
+    (a : Fin n) → (b : Fin n) →
+    let s2 : Fin n = (Fin-inst_max {n = n}).max a b in
+    let s3 : Ω = s1 b a in
+    let s4 : Decidable s3 = infer_instance {0} {α = DecidableRel {0, 0} {α = Fin n} {β = Fin n} s1} ⦃i = Fin-dec_le
+    {n = n}⦄ b a in
+    El (Eqᵖ {0} (Fin n) s2 (ite {0} {α = Fin n} s3 ⦃h = s4⦄ a b))
+Fin-inst_linear_order_package-proof_11 = λ n.
+  let s1 : Fin n → Fin n → Ω = (inst_le_fin {n = n}).le in
+  λ a. λ b.
+  let s2 : Fin n = (Fin-inst_max {n = n}).max a b in
+  let s3 : Ω = s1 b a in
+  let s4 : Decidable s3 = infer_instance {0} {α = DecidableRel {0, 0} {α = Fin n} {β = Fin n} s1} ⦃i = Fin-dec_le
+  {n = n}⦄ b a in
+  let s5 : Ω = (inst_le_nat).le b.val a.val in
+  let s6 : Decidable s5 = Nat-dec_le b.val a.val in
+  let s7 : ℕ = ite {0} {α = ℕ} s5 ⦃h = s6⦄ a.val b.val in
+  coe 1 0 (i. El (Eqᵖ {0} (Fin n) s2 (ite_congr {0} (Fin n) (Fin-coded {n = n}) s3 s5 a b a b s4 s6 (Fin-inst_linear_order_package-simp_9
+  n b a) (λ _ _. a) (λ _ _. b) i))) (coe 1 0 (i. El (Fin-inst_linear_order_package-simp_8 n s2 (ite {0} {α = Fin
+  n} s5 ⦃h = s6⦄ a b) i)) (coe 1 0 (i. El (Eqᵖ {0} ℕ (max-eq-ite {0} ℕ ℕ_coded inst_le_nat Nat-dec_le
+  Nat-inst_max (inst_lawful_order_left_leaning_max_of_is_linear_order_of_lawful_order_sup {0} ℕ ℕ_coded inst_le_nat
+  Nat-inst_max Nat-inst_is_linear_order (LawfulOrderSup-max_of_le {0} ℕ ℕ_coded inst_le_nat Nat-dec_le Nat-inst_trans_le
+  (inst_total_le_of_is_linear_preorder {0} ℕ inst_le_nat (IsLinearOrder-to_is_linear_preorder {0} ℕ inst_le_nat
+  Nat-inst_is_linear_order)))) a.val b.val i) (apply_ite {0, 0} (Fin n) (Fin-coded {n = n}) ℕ ℕ_coded (λ a1. a1.val)
+  s5 s6 a b i))) (≡ᵖ_intro {0} ℕ s7 s7 (λ _. s7))))
+
+abbrev pub Fin-inst_linear_order_package : {n : ℕ} → LinearOrderPackage {0} (Fin n)
+Fin-inst_linear_order_package {n} =
+  let s1 : LE {0} (Fin n) = inst_le_fin {n = n} in
+  let s2 : Fin n → Fin n → Ω = s1.le in
+  let s3 = inst_lt_fin {n = n} in
+  let s4 = Fin-inst_lawful_order_lt n in
+  let s5 = Fin-inst_linear_order_package-proof_4 n in
+  let s6 = Fin-inst_is_linear_order n in
+  let s7 = (inst_ord_nat).compare in
+  let s8 = (Fin-inst_min {n = n}).min in
+  let s9 = infer_instance {0} {α = DecidableRel {0, 0} {α = Fin n} {β = Fin n} s2} ⦃i = Fin-dec_le {n = n}⦄ in
+  let s10 = (Fin-inst_max {n = n}).max in
+  LinearOrderPackage-of_le {0} (Fin n) ⦃cα = Fin-coded {n = n}⦄ (record { to_linear_preorder_of_le_args = record {
+  to_preorder_of_le_args = record { le = s1; decidable_le = Fin-dec_le {n = n}; lt = s3; beq = inst_b_eq_of_decidable_eq {0}
+  {α = Fin n} ⦃i1 = inst_decidable_eq_fin n⦄; lt_iff = s4.lt_iff; decidable_lt = Fin-dec_lt {n = n}; beq_iff_le_and_ge = ∀ᵖ_intro {0}
+  (Fin n) (λ a. Allᵖ {0} (Fin n) (λ b. Iffᵖ (Eqᵖ {0} Bool (Nat-beq a.val b.val) true) (Andᵖ (s2 a b) (s2
+  b a)))) (λ a. ∀ᵖ_intro {0} (Fin n) (λ b. Iffᵖ (Eqᵖ {0} Bool (Nat-beq a.val b.val) true) (Andᵖ (s2
+  a b) (s2 b a))) (Fin-inst_linear_order_package-proof_2 n a)); le_refl = LinearPreorderOfLEArgs-proof_9 {0} (Fin
+  n) s1 s5; le_trans = λ a b c a1 hbc. record { out = (inst_trans_le_of_is_preorder {0} {α = Fin n} ⦃i1 = s1⦄
+  ⦃i2 = (IsLinearOrder-to_is_linear_preorder {0} (Fin n) s1 s6).to_is_preorder⦄).trans a b c a1.out hbc.out } };
+  ord = inst_ord_fin n; le_total = s5; is_le_compare = ∀ᵖ_intro {0} (Fin n) (λ a. Allᵖ {0} (Fin n) (λ b. Iffᵖ
+  (Eqᵖ {0} Bool (Ordering-is_le (s7 a.val b.val)) true) (s2 a b))) (λ a. ∀ᵖ_intro {0} (Fin n) (λ b. Iffᵖ
+  (Eqᵖ {0} Bool (Ordering-is_le (s7 a.val b.val)) true) (s2 a b)) (Fin-inst_linear_order_package-proof_5 n a));
+  is_ge_compare = ∀ᵖ_intro {0} (Fin n) (λ a. Allᵖ {0} (Fin n) (λ b. Iffᵖ (Eqᵖ {0} Bool (Ordering-is_ge
+  (s7 a.val b.val)) true) (s2 b a))) (λ a. ∀ᵖ_intro {0} (Fin n) (λ b. Iffᵖ (Eqᵖ {0} Bool (Ordering-is_ge
+  (s7 a.val b.val)) true) (s2 b a)) (Fin-inst_linear_order_package-proof_6 n a)) }; le_antisymm = λ a b a1 a2. (inst_antisymm_le_of_lawful_order_lt_of_trichotomous_lt {0}
+  (Fin n) s1 s3 s4 (inst_trichotomous_lt_of_lawful_order_lt_of_total_of_antisymm_le {0} (Fin n) s3 s1 s4 (inst_total_le_of_is_linear_preorder {0}
+  (Fin n) s1 (IsLinearOrder-to_is_linear_preorder {0} (Fin n) s1 s6)) (inst_antisymm_le_of_is_partial_order {0}
+  (Fin n) s1 s6.to_is_partial_order))).antisymm a b a1.out a2.out; min = Fin-inst_min {n = n}; max = Fin-inst_max
+  {n = n}; min_eq = ∀ᵖ_intro {0} (Fin n) (λ a. Allᵖ {0} (Fin n) (λ b. Eqᵖ {0} (Fin n) (s8 a b) (ite {0}
+  {α = Fin n} (s2 a b) ⦃h = s9 a b⦄ a b))) (λ a. ∀ᵖ_intro {0} (Fin n) (λ b. Eqᵖ {0} (Fin n) (s8 a b)
+  (ite {0} {α = Fin n} (s2 a b) ⦃h = s9 a b⦄ a b)) (Fin-inst_linear_order_package-proof_10 n a)); max_eq = ∀ᵖ_intro {0}
+  (Fin n) (λ a. Allᵖ {0} (Fin n) (λ b. Eqᵖ {0} (Fin n) (s10 a b) (ite {0} {α = Fin n} (s2 b a) ⦃h = s9
+  b a⦄ a b))) (λ a. ∀ᵖ_intro {0} (Fin n) (λ b. Eqᵖ {0} (Fin n) (s10 a b) (ite {0} {α = Fin n} (s2 b a)
+  ⦃h = s9 b a⦄ a b)) (Fin-inst_linear_order_package-proof_11 n a)) })

@@ -1,0 +1,29 @@
+from ml.Base.Notation use ◌≤◌
+from ml.Init.Core use Subtype-ext
+from ml.Init.Prelude use Subtype
+from ml.Mathlib.Basic.Real.Basic use Real, Real-coded, Real-inst_le, Real-linear_order, Real-sup, Real-zero
+from ml.Mathlib.Order.Defs.LinearOrder use le-max_right, max-eq_left
+from std.Path use ◌≡◌
+
+abbrev pub NNReal : Type 0
+NNReal = Subtype {0} {α = Real} ((Real-inst_le).le Real-zero)
+
+abbrev pub NNReal-mk : (x : Real) (hx : ◌≤◌ {0} {α = Real} ⦃i = Real-inst_le⦄ Real-zero x) → NNReal
+NNReal-mk x hx = record { val = x; property = hx.out }
+
+abbrev pub Real-to_nn_real : (r : Real) → NNReal
+Real-to_nn_real r = NNReal-mk (Real-sup r Real-zero) (le-max_right {0} Real Real-coded Real-linear_order r Real-zero)
+
+abbrev pub NNReal-to_real : (a : NNReal) → Real
+NNReal-to_real a = a.val
+
+abbrev pub NNReal-eq : (n m : NNReal) (a : ◌≡◌ {0} {A = Real} (NNReal-to_real n) (NNReal-to_real m)) → ◌≡◌ {0}
+    {A = NNReal} n m
+NNReal-eq n m a = Subtype-ext {0} Real Real-coded ((Real-inst_le).le Real-zero) n m a
+
+abbrev pub Real-to_nn_real-coe : (r : NNReal) →
+    let s1 : NNReal = Real-to_nn_real (NNReal-to_real r) in
+    ◌≡◌ {0} {A = NNReal} s1 r
+Real-to_nn_real-coe = λ r.
+  let s1 : NNReal = Real-to_nn_real (NNReal-to_real r) in
+  NNReal-eq s1 r (max-eq_left {0} Real Real-coded Real-linear_order (NNReal-to_real r) Real-zero (record { out = r.property }))

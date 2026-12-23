@@ -1,0 +1,924 @@
+from ml.Base.Cases use by_cases, ex_recᵖ, or-prop, or_rec, path-prop
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Iffᵖ, Trueᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, eq_self, eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Dvd, Mul, ◌∣◌
+from ml.Base.Primitives use And-intro, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Core use Associative, Associative-mk, Commutative, Commutative-mk, Subsingleton, Subsingleton-elim, and_comm, iff_def
+from ml.Init.PropLemmas use not_or
+from ml.Init.SimpLemmas use and_true, implies_congr_ctx
+from ml.Mathlib.Algebra.Divisibility.Basic use Dvd-Dvd-trans, dvd-mul_right, dvd_refl, dvd_rfl, mul-dvd-mul_left, semigroup_dvd
+from ml.Mathlib.Algebra.Divisibility.Units use Units-coe-dvd
+from ml.Mathlib.Algebra.Group.Defs use CommGroup-to_comm_monoid
+from ml.Mathlib.Algebra.Group.Monoid use CommMonoid-to_comm_semigroup, Monoid, Monoid-to_semigroup, mul-one
+from ml.Mathlib.Algebra.Group.Semigroup use CommSemigroup-to_comm_magma, Semigroup, mul_assoc, mul_comm
+from ml.Mathlib.Algebra.Group.Units.Defs use Units, Units-coded, Units-inst_comm_group_units, Units-inst_inv, Units-inst_mul, Units-inst_mul_one_class, Units-inst_one, Units-mul-inv_cancel_left
+from ml.Mathlib.Algebra.GroupWithZero.Associated use Associated, Associated-dvd_iff_dvd_left, Associated-dvd_iff_dvd_right, Associated-of_eq, Associated-symm, Associated-trans, Associatedᵖ, associated_of_dvd-dvd
+from ml.Mathlib.Algebra.GroupWithZero.Defs use CommMonoidWithZero, CommMonoidWithZero-to_monoid_with_zero, IsCancelMulZero, IsLeftCancelMulZero, MonoidWithZero, MonoidWithZero-to_mul_zero_one_class, MonoidWithZero-to_semigroup_with_zero, MulZeroClass, MulZeroOneClass-to_mul_zero_class, SemigroupWithZero
+from ml.Mathlib.Algebra.GroupWithZero.Divisibility use dvd-zero, mul-dvd-mul_iff_left, mul-dvd-mul_iff_right, zero-dvd_iff
+from ml.Mathlib.Algebra.GroupWithZero.Units.Basic use Units-ne-zero-simp_1
+from ml.Mathlib.Basic.Logic.Basic use eq_or_ne
+from ml.Mathlib.Basic.Nontrivial.Defs use nontrivial_of_ne
+from ml.Mathlib.Tactic.Attr.Core use eq_iff_true_of_subsingleton-simp_1
+from ml.Mathlib.Tactic.Nontriviality.Core use subsingleton_or_nontrivial_elim
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record NormalizationMonoid {ℓu_2} (α : Type ℓu_2) ⦃cα : Coded {ℓu_2} α⦄ ⦃i1 : MonoidWithZero {ℓu_2}
+    α⦄ : Type ℓu_2 where
+  pub norm_unit : α → Units {ℓu_2} α ⦃i1 = i1.to_monoid⦄
+  pub norm_unit_zero : El (Eqᵖ {ℓu_2} (Units {ℓu_2} α ⦃i1 = i1.to_monoid⦄) (norm_unit i1.to_zero.zero)
+      (Units-inst_one {ℓu_2} {α = α} ⦃cα = cα⦄ ⦃i1 = i1.to_monoid⦄).one)
+  pub norm_unit_one : El (Eqᵖ {ℓu_2} (Units {ℓu_2} α ⦃i1 = i1.to_monoid⦄) (norm_unit i1.to_monoid.to_one.one)
+      (Units-inst_one {ℓu_2} {α = α} ⦃cα = cα⦄ ⦃i1 = i1.to_monoid⦄).one)
+  pub norm_unit_mul_units : (a : α) → (u : Units {ℓu_2} α ⦃i1 = i1.to_monoid⦄) → (◌≡◌ {ℓu_2}
+      {A = α} a i1.to_zero.zero → ⊥) → El (Eqᵖ {ℓu_2} (Units {ℓu_2} α ⦃i1 = i1.to_monoid⦄) (norm_unit
+      (i1.to_monoid.to_mul.mul a u.val)) ((Units-inst_mul {ℓu_2} {α = α} ⦃cα = cα⦄ ⦃i1 = i1.to_monoid⦄).mul
+      ((Units-inst_inv {ℓu_2} {α = α} ⦃i1 = i1.to_monoid⦄).inv u) (norm_unit a)))
+
+pub record StrongNormalizationMonoid {ℓu_2} (α : Type ℓu_2) ⦃cα : Coded {ℓu_2} α⦄ ⦃i1 : CommMonoidWithZero {ℓu_2}
+    α⦄ : Type ℓu_2 where
+  pub to_normalization_monoid : NormalizationMonoid {ℓu_2} α ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_2}
+      {M₀ = α} ⦃self = i1⦄⦄
+  pub norm_unit_mul : (a : α) → (b : α) → (◌≡◌ {ℓu_2} {A = α} a i1.to_zero.zero → ⊥) → (◌≡◌ {ℓu_2}
+      {A = α} b i1.to_zero.zero → ⊥) → El (Eqᵖ {ℓu_2} (Units {ℓu_2} α ⦃i1 = i1.to_comm_monoid.to_monoid⦄)
+      (to_normalization_monoid.norm_unit (i1.to_comm_monoid.to_monoid.to_mul.mul a b)) ((Units-inst_mul {ℓu_2}
+      {α = α} ⦃cα = cα⦄ ⦃i1 = i1.to_comm_monoid.to_monoid⦄).mul (to_normalization_monoid.norm_unit a)
+      (to_normalization_monoid.norm_unit b)))
+  pub norm_unit_coe_units : (u : Units {ℓu_2} α ⦃i1 = i1.to_comm_monoid.to_monoid⦄) → El (Eqᵖ {ℓu_2}
+      (Units {ℓu_2} α ⦃i1 = i1.to_comm_monoid.to_monoid⦄) (to_normalization_monoid.norm_unit u.val) ((Units-inst_inv {ℓu_2}
+      {α = α} ⦃i1 = i1.to_comm_monoid.to_monoid⦄).inv u))
+
+abbrev pub StrongNormalizationMonoid-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+    let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+    let s3 : α = i1.to_zero.zero in
+    let s4 : α → α → α = s1.to_mul.mul in
+    let s5 = s2 → s2 in
+    let s6 : s2 → s5 = (Units-inst_mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).mul in
+    let s7 : s5 = (Units-inst_inv {ℓu_1} {α = α} ⦃i1 = s1⦄).inv in
+    (normUnit : α → s2) → (normUnit_mul : (a1 : α) → (b : α) → (◌≡◌ {ℓu_1} {A = α} a1 s3 →
+    ⊥) → (◌≡◌ {ℓu_1} {A = α} b s3 → ⊥) → El (Eqᵖ {ℓu_1} s2 (normUnit (s4 a1 b)) (s6 (normUnit
+    a1) (normUnit b)))) → (normUnit_coe_units : (u1 : s2) → El (Eqᵖ {ℓu_1} s2 (normUnit u1.val) (s7 u1))) →
+    (a : α) → (u : s2) →
+    let s8 : s2 = normUnit (s4 a u.val) in
+    let s9 : s2 = s7 u in
+    (ha : ◌≡◌ {ℓu_1} {A = α} a s3 → ⊥) → El (Eqᵖ {ℓu_1} s2 s8 (s6 s9 (normUnit a)))
+StrongNormalizationMonoid-proof_1 = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+  let s3 : α = i1.to_zero.zero in
+  let s4 : α → α → α = s1.to_mul.mul in
+  let s5 = s2 → s2 in
+  let s6 : s2 → s5 = (Units-inst_mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).mul in
+  let s7 : s5 = (Units-inst_inv {ℓu_1} {α = α} ⦃i1 = s1⦄).inv in
+  λ normUnit. λ normUnit_mul. λ normUnit_coe_units. λ a. λ u.
+  let s8 : s2 = normUnit (s4 a u.val) in
+  let s9 : s2 = s7 u in
+  λ ha.
+  let s10 : Coded {ℓu_1} s2 = Units-coded {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄ in
+  let s11 : s2 = s6 (normUnit a) s9 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} s2 ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = s2} s8 (s6 (normUnit a) (≡ᵖ_elim {ℓu_1}
+  s2 s10 (normUnit u.val) s9 (normUnit_coe_units u) i2))) (≡ᵖ_elim {ℓu_1} s2 s10 s8 (s6 (normUnit a) (normUnit
+  u.val)) (normUnit_mul a u.val ha (λ x. ⊥ᵖ_elim (coe 0 1 (i2. El (Units-ne-zero-simp_1 {ℓu_1} α cα (CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = i1⦄) (nontrivial_of_ne {ℓu_1} α cα a s3 ha) u i2)) (≡ᵖ_intro {ℓu_1} α u.val
+  s3 x)))))) i) (mul_comm {ℓu_1} s2 s10 (CommSemigroup-to_comm_magma {ℓu_1} {G = s2} ⦃self = CommMonoid-to_comm_semigroup {ℓu_1}
+  {M = s2} ⦃self = CommGroup-to_comm_monoid {ℓu_1} {G = s2} ⦃self = Units-inst_comm_group_units {ℓu_1} {α = α}
+  ⦃cα = cα⦄ ⦃i1 = i1.to_comm_monoid⦄⦄⦄⦄) s9 (normUnit a) i))) (≡ᵖ_intro {ℓu_1} s2 s11 s11
+  (λ _. s11))
+
+abbrev pub inst_strong_normalization_monoid {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : CommMonoidWithZero {ℓu_1}
+    α⦄ ⦃i2 : Subsingleton {ℓu_1} (Units {ℓu_1} α ⦃i1 = i1.to_comm_monoid.to_monoid⦄)⦄ → StrongNormalizationMonoid {ℓu_1}
+    α ⦃cα = cα⦄ ⦃i1 = i1⦄
+inst_strong_normalization_monoid {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = i1.to_comm_monoid.to_monoid in
+  let s2 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+  let s3 : s2 = (Units-inst_one {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).one in
+  let s4 = (Units-inst_inv {ℓu_1} {α = α} ⦃i1 = s1⦄).inv in
+  let s5 : s2 = s4 s3 in
+  let s6 = Units-coded {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄ in
+  let s7 = Subsingleton-elim {ℓu_1} s2 s6 i2 in
+  let s8 : s2 → s2 → s2 = (Units-inst_mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).mul in
+  let s9 : s2 = s8 s3 s3 in
+  let s10 = Units-inst_mul_one_class {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄ in
+  let s11 : s2 = s8 s3 s3 in
+  record { to_normalization_monoid = record { norm_unit = λ _. (Units-inst_one {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = s1⦄).one; norm_unit_zero = ≡ᵖ_intro {ℓu_1} s2 s3 s3 (λ _. s3); norm_unit_one = ≡ᵖ_intro {ℓu_1}
+  s2 s3 s5 (s7 s3 s5); norm_unit_mul_units = λ a u. StrongNormalizationMonoid-proof_1 {ℓu_1} α cα i1 (λ _. s3)
+  (λ _ _ _ _. ≡ᵖ_intro {ℓu_1} s2 s3 s9 (Eq-symm {ℓu_1} {α = s2} {a = s9} {b = s3} (mul-one {ℓu_1} s2
+  s6 s10 s3))) (λ u1.
+  let s12 : s2 = s4 u1 in
+  ≡ᵖ_intro {ℓu_1} s2 s3 s12 (Subsingleton-elim {ℓu_1} s2 s6 i2 s3 s12)) a u }; norm_unit_mul = λ _ _ _ _. ≡ᵖ_intro {ℓu_1}
+  s2 s3 s11 (Eq-symm {ℓu_1} {α = s2} {a = s11} {b = s3} (mul-one {ℓu_1} s2 s6 s10 s3)); norm_unit_coe_units = λ x.
+  let s12 : s2 = s4 x in
+  ≡ᵖ_intro {ℓu_1} s2 s3 s12 (s7 s3 s12) }
+
+pub record GCDMonoid {ℓu_2} (α : Type ℓu_2) ⦃i1 : CommMonoidWithZero {ℓu_2} α⦄ : Type ℓu_2 where
+  pub to_is_cancel_mul_zero : IsCancelMulZero {ℓu_2} α ⦃i1 = i1.to_comm_monoid.to_monoid.to_mul⦄ ⦃i2 = i1.to_zero⦄
+  pub gcd : α → α → α
+  pub lcm : α → α → α
+  pub gcd_dvd_left : (a : α) → (b : α) → ◌∣◌ {ℓu_2} {α = α} ⦃i = semigroup_dvd {ℓu_2} {α = α}
+      ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_2} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_2}
+      {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ (gcd a b) a
+  pub gcd_dvd_right : (a : α) → (b : α) → ◌∣◌ {ℓu_2} {α = α} ⦃i = semigroup_dvd {ℓu_2} {α = α}
+      ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_2} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_2}
+      {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ (gcd a b) b
+  pub dvd_gcd : (a : α) → (b : α) → (c : α) → ◌∣◌ {ℓu_2} {α = α} ⦃i = semigroup_dvd {ℓu_2}
+      {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_2} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_2}
+      {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ a c → ◌∣◌ {ℓu_2} {α = α} ⦃i = semigroup_dvd {ℓu_2}
+      {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_2} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_2}
+      {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ a b → ◌∣◌ {ℓu_2} {α = α} ⦃i = semigroup_dvd {ℓu_2}
+      {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_2} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_2}
+      {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ a (gcd c b)
+  pub gcd_mul_lcm : (b : α) → (c : α) → Associated {ℓu_2} {M = α} ⦃i1 = i1.to_comm_monoid.to_monoid⦄
+      (i1.to_comm_monoid.to_monoid.to_mul.mul (gcd b c) (lcm b c)) (i1.to_comm_monoid.to_monoid.to_mul.mul b c)
+  pub lcm_zero_left : (b : α) → El (Eqᵖ {ℓu_2} α (lcm i1.to_zero.zero b) i1.to_zero.zero)
+  pub lcm_zero_right : (b : α) → El (Eqᵖ {ℓu_2} α (lcm b i1.to_zero.zero) i1.to_zero.zero)
+
+abbrev pub normalize {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : MonoidWithZero {ℓu_1}
+    α⦄ ⦃i2 : NormalizationMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄⦄ (x : α) → α
+normalize {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ x = i1.to_monoid.to_mul.mul x (i2.norm_unit x).val
+
+pub record NormalizedGCDMonoid {ℓu_2} (α : Type ℓu_2) ⦃cα : Coded {ℓu_2} α⦄ ⦃i1 : CommMonoidWithZero {ℓu_2}
+    α⦄ : Type ℓu_2 where
+  pub to_normalization_monoid : NormalizationMonoid {ℓu_2} α ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_2}
+      {M₀ = α} ⦃self = i1⦄⦄
+  pub to_gcd_monoid : GCDMonoid {ℓu_2} α ⦃i1 = i1⦄
+  pub normalize_gcd : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} α (normalize {ℓu_2} {α = α} ⦃cα = cα⦄
+      ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_2} {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = to_normalization_monoid⦄
+      (to_gcd_monoid.gcd a b)) (to_gcd_monoid.gcd a b))
+  pub normalize_lcm : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} α (normalize {ℓu_2} {α = α} ⦃cα = cα⦄
+      ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_2} {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = to_normalization_monoid⦄
+      (to_gcd_monoid.lcm a b)) (to_gcd_monoid.lcm a b))
+
+abbrev pub associated_normalize {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizationMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (x : α) →
+    let s1 : α = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ x in
+    Associated {ℓu_1} {M = α} ⦃i1 = i1.to_monoid⦄ x s1
+associated_normalize = λ α. λ cα. λ i1. λ i2. λ x.
+  let s1 : α = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ x in
+  let s2 : α → α → α = i1.to_monoid.to_mul.mul in
+  let s3 : α = s2 x (i2.norm_unit x).val in
+  record { out = ∃ᵖ_of {ℓu_1} (Units {ℓu_1} α ⦃i1 = i1.to_monoid⦄) (λ u. Eqᵖ {ℓu_1} α (s2 x u.val)
+  s1) (i2.norm_unit x) (≡ᵖ_intro {ℓu_1} α s3 s1 (λ _. s3)) }
+
+abbrev pub normalize-eq-normalize_iff_associated {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (i1 : MonoidWithZero {ℓu_1} α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+    (i2 : NormalizationMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s2 = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (a : α) →
+    let s3 : α = s2 a in
+    (b : α) →
+    let s4 : α = s2 b in
+    let s5 = ◌≡◌ {ℓu_1} {A = α} s3 s4 in
+    ◌↔◌ {ℓu_1, 0} s5 (Associated {ℓu_1} {M = α} ⦃i1 = s1⦄ a b)
+normalize-eq-normalize_iff_associated = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+  λ i2.
+  let s2 = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ a.
+  let s3 : α = s2 a in
+  λ b.
+  let s4 : α = s2 b in
+  let s5 = ◌≡◌ {ℓu_1} {A = α} s3 s4 in
+  let s6 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+  let s7 : α → α → α = s1.to_mul.mul in
+  let s8 : α = i1.to_zero.zero in
+  let s9 : α = s2 s8 in
+  let s10 : α = (i2.norm_unit a).val in
+  let s11 : α = s7 a s10 in
+  (λ h. Associated-trans {ℓu_1} α cα s1 a s3 b (associated_normalize {ℓu_1} α cα i1 i2 a) (Associated-trans {ℓu_1}
+  α cα s1 s3 s4 b (Associated-of_eq {ℓu_1} α cα s1 s3 s4 h) (Associated-symm {ℓu_1} α cα s1 b s4 (associated_normalize {ℓu_1}
+  α cα i1 i2 b))), λ a1. ex_recᵖ {ℓu_1, ℓu_1} s6 (λ u. Eqᵖ {ℓu_1} α (s7 a u.val) b) s5 (path-prop {ℓu_1}
+  α cα s3 s4) a1.out (λ u h.
+  let s12 : α = s7 a u.val in
+  let s13 : α = s2 s12 in
+  let s14 : Ω = Eqᵖ {ℓu_1} α s3 s13 in
+  let s15 : s6 = i2.norm_unit s12 in
+  let s16 : α = s7 s12 s15.val in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s3 (s2 (≡ᵖ_elim {ℓu_1} α cα s12 b h i))) (≡ᵖ_elim {ℓu_1}
+  α cα s3 s13 (subsingleton_or_nontrivial_elim {ℓu_1} s14 α cα (λ a2. coe 1 0 (i. El (eq_iff_true_of_subsingleton-simp_1 {ℓu_1}
+  α cα a2 s3 s13 i)) ⊤ᵖ_intro) (λ _. by_cases {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = α} a s8) (path-prop {ℓu_1}
+  α cα a s8) (El s14) (λ a2. coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s2 (a2 i)) (s2 (s7 (a2 i) u.val)))) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} α s9 (s2 (≡ᵖ_elim {ℓu_1} α cα (s7 s8 u.val) s8 ((MulZeroOneClass-to_mul_zero_class {ℓu_1}
+  {M₀ = α} ⦃self = MonoidWithZero-to_mul_zero_one_class {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).zero_mul u.val)
+  i)))) (≡ᵖ_intro {ℓu_1} α s9 s9 (λ _. s9)))) (λ ha. coe 1 0 (i. El (Eqᵖ {ℓu_1} α s11 ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s16 (s7 a (Units-mul-inv_cancel_left {ℓu_1} α cα s1 u s10 i3))) (coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s16 (mul_assoc {ℓu_1} α cα (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄).to_semigroup
+  a u.val (s7 u.inv s10) i3)) (λ i3. s7 s12 (≡ᵖ_elim {ℓu_1} s6 (Units-coded {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = s1⦄) s15 ((Units-inst_mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).mul ((Units-inst_inv {ℓu_1}
+  {α = α} ⦃i1 = s1⦄).inv u) (i2.norm_unit a)) (i2.norm_unit_mul_units a u ha) i3).val))) i))) (≡ᵖ_intro {ℓu_1}
+  α s11 s11 (λ _. s11))))))))
+
+abbrev pub normalize-eq-normalize {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MonoidWithZero {ℓu_1}
+    α) →
+    let s1 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄).to_semigroup⦄⦄ in
+    (i2 : NormalizationMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s2 = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : IsLeftCancelMulZero {ℓu_1} α ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_zero⦄) → (a : α) →
+    (b : α) → (hab : s1 a b) → (hba : s1 b a) → ◌≡◌ {ℓu_1} {A = α} (s2 a) (s2 b)
+normalize-eq-normalize = λ α. λ cα. λ i1.
+  let s1 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = i1⦄).to_semigroup⦄⦄ in
+  λ i2.
+  let s2 = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3. λ a. λ b. λ hab. λ hba. (normalize-eq-normalize_iff_associated {ℓu_1} α cα i1 i2 a b).1 (associated_of_dvd-dvd {ℓu_1}
+  α cα i1 i3 a b hab hba)
+
+abbrev pub normalize-lcm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s1 : α = i2.to_gcd_monoid.lcm a b in
+    let s2 : α = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = i2.to_normalization_monoid⦄ s1 in
+    ◌≡◌ {ℓu_1} {A = α} s2 s1
+normalize-lcm = λ α. λ cα. λ i1. λ i2. λ a. λ b.
+  let s1 : α = i2.to_gcd_monoid.lcm a b in
+  let s2 : α = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = i2.to_normalization_monoid⦄ s1 in
+  ≡ᵖ_elim {ℓu_1} α cα s2 s1 (i2.normalize_lcm a b)
+
+abbrev pub lcm-eq-normalize {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+    let s2 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = s1⦄).to_semigroup⦄⦄ in
+    (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s3 : α = i2.to_gcd_monoid.lcm a b in
+    (c : α) →
+    let s4 : α = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄ ⦃i2 = i2.to_normalization_monoid⦄
+    c in
+    (habc : s2 s3 c) → (hcab : s2 c s3) → ◌≡◌ {ℓu_1} {A = α} s3 s4
+lcm-eq-normalize = λ α. λ cα. λ i1.
+  let s1 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+  let s2 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = s1⦄).to_semigroup⦄⦄ in
+  λ i2. λ a. λ b.
+  let s3 : α = i2.to_gcd_monoid.lcm a b in
+  λ c.
+  let s4 : α = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄ ⦃i2 = i2.to_normalization_monoid⦄
+  c in
+  λ habc. λ hcab. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (normalize-lcm {ℓu_1} α cα i1 i2 a b i) s4) (normalize-eq-normalize {ℓu_1}
+  α cα s1 i2.to_normalization_monoid i2.to_gcd_monoid.to_is_cancel_mul_zero.to_is_left_cancel_mul_zero s3 c habc
+  hcab)
+
+abbrev pub lcm-dvd_iff-simp_1_2 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SemigroupWithZero {ℓu_1}
+    α) →
+    let s1 : α = i1.to_zero.zero in
+    (a : α) →
+    let s2 : Ω = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄).dvd s1 a in
+    let s3 : Ω = Eqᵖ {ℓu_1} α a s1 in
+    ◌≡◌ {0} {A = Ω} s2 s3
+lcm-dvd_iff-simp_1_2 = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_zero.zero in
+  λ a.
+  let s2 : Ω = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄).dvd s1 a in
+  let s3 : Ω = Eqᵖ {ℓu_1} α a s1 in
+  propext {a = s2} {b = s3} (λ x. ≡ᵖ_intro {ℓu_1} α a s1 ((zero-dvd_iff {ℓu_1} α cα i1 a).0 (record {
+  out = x })), λ x. ((zero-dvd_iff {ℓu_1} α cα i1 a).1 (≡ᵖ_elim {ℓu_1} α cα a s1 x)).out)
+
+abbrev pub lcm-dvd_iff-simp_1_1 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+    let s2 : Ω = Allᵖ {0} (El b) (λ _. a) in
+    let s3 : Ω = Andᵖ s1 s2 in
+    ◌≡◌ {0} {A = Ω} (Iffᵖ a b) s3
+lcm-dvd_iff-simp_1_1 = λ a. λ b.
+  let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+  let s2 : Ω = Allᵖ {0} (El b) (λ _. a) in
+  let s3 : Ω = Andᵖ s1 s2 in
+  let s4 : ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b)) ((El a → El b) × (El b → El a)) = iff_def a b in
+  propext {a = Iffᵖ a b} {b = s3} (λ x.
+  let s5 = s4.0 (↔ᵖ_mp a b x, ↔ᵖ_mpr a b x) in
+  ∧ᵖ_intro s1 s2 (∀ᵖ_intro {0} (El a) (λ _. b) s5.0) (∀ᵖ_intro {0} (El b) (λ _. a) s5.1), λ x.
+  let s5 = s4.1 (∀ᵖ_elim {0} (El a) (λ _. b) (∧ᵖ_left s1 s2 x), ∀ᵖ_elim {0} (El b) (λ _. a) (∧ᵖ_right
+  s1 s2 x)) in
+  ↔ᵖ_intro a b s5.0 s5.1)
+
+abbrev pub lcm-dvd_iff-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SemigroupWithZero {ℓu_1}
+    α) → (a : α) →
+    let s1 : Ω = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄).dvd a i1.to_zero.zero in
+    ◌≡◌ {0} {A = Ω} s1 Trueᵖ
+lcm-dvd_iff-simp_1_3 = λ α. λ cα. λ i1. λ a.
+  let s1 : Ω = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄).dvd a i1.to_zero.zero in
+  eq_true {p = s1} (dvd-zero {ℓu_1} α cα i1 a).out
+
+abbrev pub lcm-dvd_iff-simp_1_4 {ℓu} : (α : Type ℓu) → ◌≡◌ {0} {A = Ω} (Allᵖ {ℓu} α (λ _. Trueᵖ))
+    Trueᵖ
+lcm-dvd_iff-simp_1_4 α = propext {a = Allᵖ {ℓu} α (λ _. Trueᵖ)} {b = Trueᵖ} (λ _. ⊤ᵖ_intro, λ _. ∀ᵖ_intro {ℓu}
+  α (λ _. Trueᵖ) (λ _. ⊤ᵖ_intro))
+
+abbrev pub gcd-eq-zero_iff-match_1_3 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+    let s2 : α → α → α = i1.to_comm_monoid.to_monoid.to_mul.mul in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s3 : α = i2.gcd a b in
+    let s4 : α → Ω = λ c. Eqᵖ {ℓu_1} α a (s2 s3 c) in
+    (motive : El (s1.dvd s3 a) → Ω) → (x : ◌∣◌ {ℓu_1} {α = α} ⦃i = s1⦄ s3 a) → (h_1 : (ca : α) →
+    let s5 : α = s2 s3 ca in
+    (ha : ◌≡◌ {ℓu_1} {A = α} a s5) → El (motive (∃ᵖ_intro {ℓu_1, 0} α s4 (λ c. El (Eqᵖ {ℓu_1}
+    α a (s2 s3 c))) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = s4} ca (≡ᵖ_intro {ℓu_1} α a s5 ha))))) →
+    El (motive x.out)
+gcd-eq-zero_iff-match_1_3 = λ α. λ cα. λ i1.
+  let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+  let s2 : α → α → α = i1.to_comm_monoid.to_monoid.to_mul.mul in
+  λ i2. λ a. λ b.
+  let s3 : α = i2.gcd a b in
+  let s4 : α → Ω = λ c. Eqᵖ {ℓu_1} α a (s2 s3 c) in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_1, 0} α s4 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h. h_1 w
+  (≡ᵖ_elim {ℓu_1} α cα a (s2 s3 w) h))
+
+abbrev pub gcd-eq-zero_iff-match_1_5 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+    let s2 : α → α → α = i1.to_comm_monoid.to_monoid.to_mul.mul in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s3 : α = i2.gcd a b in
+    let s4 : α → Ω = λ c. Eqᵖ {ℓu_1} α b (s2 s3 c) in
+    (motive : El (s1.dvd s3 b) → Ω) → (x : ◌∣◌ {ℓu_1} {α = α} ⦃i = s1⦄ s3 b) → (h_1 : (cb : α) →
+    let s5 : α = s2 s3 cb in
+    (hb : ◌≡◌ {ℓu_1} {A = α} b s5) → El (motive (∃ᵖ_intro {ℓu_1, 0} α s4 (λ c. El (Eqᵖ {ℓu_1}
+    α b (s2 s3 c))) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = s4} cb (≡ᵖ_intro {ℓu_1} α b s5 hb))))) →
+    El (motive x.out)
+gcd-eq-zero_iff-match_1_5 = λ α. λ cα. λ i1.
+  let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄ in
+  let s2 : α → α → α = i1.to_comm_monoid.to_monoid.to_mul.mul in
+  λ i2. λ a. λ b.
+  let s3 : α = i2.gcd a b in
+  let s4 : α → Ω = λ c. Eqᵖ {ℓu_1} α b (s2 s3 c) in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_1, 0} α s4 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h. h_1 w
+  (≡ᵖ_elim {ℓu_1} α cα b (s2 s3 w) h))
+
+abbrev pub gcd-eq-zero_iff-match_1_1 {ℓu_1} : (α : Type ℓu_1) (i1 : CommMonoidWithZero {ℓu_1} α) (a b : α)
+    (motive : El (Andᵖ (Eqᵖ {ℓu_1} α a i1.to_zero.zero) (Eqᵖ {ℓu_1} α b i1.to_zero.zero)) → Ω) (x : (◌≡◌ {ℓu_1}
+    {A = α} a i1.to_zero.zero) × ◌≡◌ {ℓu_1} {A = α} b i1.to_zero.zero) (h_1 : (ha : ◌≡◌ {ℓu_1}
+    {A = α} a i1.to_zero.zero) → (hb : ◌≡◌ {ℓu_1} {A = α} b i1.to_zero.zero) → El (motive (∧ᵖ_intro
+    (Eqᵖ {ℓu_1} α a i1.to_zero.zero) (Eqᵖ {ℓu_1} α b i1.to_zero.zero) (And-intro {a = Eqᵖ {ℓu_1} α
+    a i1.to_zero.zero} {b = Eqᵖ {ℓu_1} α b i1.to_zero.zero} (≡ᵖ_intro {ℓu_1} α a i1.to_zero.zero ha)
+    (≡ᵖ_intro {ℓu_1} α b i1.to_zero.zero hb)).0 (And-intro {a = Eqᵖ {ℓu_1} α a i1.to_zero.zero} {b = Eqᵖ {ℓu_1}
+    α b i1.to_zero.zero} (≡ᵖ_intro {ℓu_1} α a i1.to_zero.zero ha) (≡ᵖ_intro {ℓu_1} α b i1.to_zero.zero
+    hb)).1))) → El (motive (∧ᵖ_intro (Eqᵖ {ℓu_1} α a i1.to_zero.zero) (Eqᵖ {ℓu_1} α b i1.to_zero.zero)
+    (≡ᵖ_intro {ℓu_1} α a i1.to_zero.zero x.0) (≡ᵖ_intro {ℓu_1} α b i1.to_zero.zero x.1)))
+gcd-eq-zero_iff-match_1_1 α i1 a b motive x h_1 = h_1 x.0 x.1
+
+abbrev pub gcd-eq-zero_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : α = i1.to_zero.zero in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s2 : α = i2.gcd a b in
+    ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α} s2 s1) ((◌≡◌ {ℓu_1} {A = α} a s1) × ◌≡◌ {ℓu_1}
+    {A = α} b s1)
+gcd-eq-zero_iff = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_zero.zero in
+  λ i2. λ a. λ b.
+  let s2 : α = i2.gcd a b in
+  let s3 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s4 : α → α → α = s3.to_mul.mul in
+  let s5 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+  let s6 : MulZeroClass {ℓu_1} α = MulZeroOneClass-to_mul_zero_class {ℓu_1} {M₀ = α} ⦃self = MonoidWithZero-to_mul_zero_one_class {ℓu_1}
+  {M₀ = α} ⦃self = s5⦄⦄ in
+  let s7 : SemigroupWithZero {ℓu_1} α = MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = s5⦄ in
+  let s8 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s7.to_semigroup⦄ in
+  let s9 : ◌∣◌ {ℓu_1} {α = α} ⦃i = s8⦄ s1 s1 = dvd_refl {ℓu_1} α cα s3 s1 in
+  let s10 : α = i2.gcd s1 s1 in
+  let s11 : Ω = Eqᵖ {ℓu_1} α a s1 in
+  let s12 : Ω = Eqᵖ {ℓu_1} α b s1 in
+  let s13 : Ω = Andᵖ s11 s12 in
+  (λ h.
+  let s14 : El s13 = gcd-eq-zero_iff-match_1_3 {ℓu_1} α cα i1 i2 a b (λ _. s13) (i2.gcd_dvd_left a b) (λ ca ha. gcd-eq-zero_iff-match_1_5 {ℓu_1}
+  α cα i1 i2 a b (λ _. s13) (i2.gcd_dvd_right a b) (λ cb hb. ∧ᵖ_intro s11 s12 (coe 0 1 (i. El (Eqᵖ {ℓu_1}
+  α a (≡ᵖ_elim {ℓu_1} α cα (s4 s1 ca) s1 (s6.zero_mul ca) i))) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α a (s4
+  (h i) ca))) (≡ᵖ_intro {ℓu_1} α a (s4 s2 ca) ha))) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α b (≡ᵖ_elim {ℓu_1}
+  α cα (s4 s1 cb) s1 (s6.zero_mul cb) i))) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α b (s4 (h i) cb))) (≡ᵖ_intro {ℓu_1}
+  α b (s4 s2 cb) hb))))) in
+  (≡ᵖ_elim {ℓu_1} α cα a s1 (∧ᵖ_left s11 s12 s14), ≡ᵖ_elim {ℓu_1} α cα b s1 (∧ᵖ_right s11
+  s12 s14)), λ x. ≡ᵖ_elim {ℓu_1} α cα s2 s1 (gcd-eq-zero_iff-match_1_1 {ℓu_1} α i1 a b (λ _. Eqᵖ {ℓu_1}
+  α s2 s1) x (λ ha hb. coe 1 0 (i. El (Eqᵖ {ℓu_1} α (i2.gcd (ha i) b) s1)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  α (i2.gcd s1 (hb i)) s1)) (coe 0 1 (i. El (propext {a = s8.dvd s1 s10} {b = Eqᵖ {ℓu_1} α s10 s1} (λ x1. ≡ᵖ_intro {ℓu_1}
+  α s10 s1 ((zero-dvd_iff {ℓu_1} α cα s7 s10).0 (record { out = x1 })), λ x1. ((zero-dvd_iff {ℓu_1} α cα
+  s7 s10).1 (≡ᵖ_elim {ℓu_1} α cα s10 s1 x1)).out) i)) (i2.dvd_gcd s1 s1 s1 s9 s9).out)))))
+
+abbrev pub gcd-zero_left' {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+    let s2 : α = i1.to_zero.zero in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) →
+    let s3 : α = i2.gcd s2 a in
+    Associated {ℓu_1} {M = α} ⦃i1 = s1⦄ s3 a
+gcd-zero_left' = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s2 : α = i1.to_zero.zero in
+  λ i2. λ a.
+  let s3 : α = i2.gcd s2 a in
+  let s4 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+  associated_of_dvd-dvd {ℓu_1} α cα s4 i2.to_is_cancel_mul_zero.to_is_left_cancel_mul_zero s3 a (i2.gcd_dvd_right
+  s2 a) (i2.dvd_gcd a a s2 (dvd-zero {ℓu_1} α cα (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α}
+  ⦃self = s4⦄) a) (dvd_refl {ℓu_1} α cα s1 a))
+
+abbrev pub gcd-mul_left'-simp_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) →
+    let s1 : Ω = Associatedᵖ {ℓu_1} {M = α} ⦃i1 = i1.to_comm_monoid.to_monoid⦄ (i2.gcd i1.to_zero.zero
+    a) a in
+    ◌≡◌ {0} {A = Ω} s1 Trueᵖ
+gcd-mul_left'-simp_1_1 = λ α. λ cα. λ i1. λ i2. λ a.
+  let s1 : Ω = Associatedᵖ {ℓu_1} {M = α} ⦃i1 = i1.to_comm_monoid.to_monoid⦄ (i2.gcd i1.to_zero.zero a)
+  a in
+  eq_true {p = s1} (gcd-zero_left' {ℓu_1} α cα i1 i2 a).out
+
+abbrev pub gcd-mul_left' {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+    let s2 = Associated {ℓu_1} {M = α} ⦃i1 = s1⦄ in
+    let s3 : Mul {ℓu_1} α = s1.to_mul in
+    let s4 : α → α → α = s3.mul in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s5 : α = s4 a b in
+    (c : α) →
+    let s6 : α = s4 a c in
+    let s7 : α = i2.gcd s5 s6 in
+    let s8 : α = i2.gcd b c in
+    let s9 : α = s4 a s8 in
+    let s10 = s2 s7 s9 in
+    s10
+gcd-mul_left' = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s2 = Associated {ℓu_1} {M = α} ⦃i1 = s1⦄ in
+  let s3 : Mul {ℓu_1} α = s1.to_mul in
+  let s4 : α → α → α = s3.mul in
+  λ i2. λ a. λ b.
+  let s5 : α = s4 a b in
+  λ c.
+  let s6 : α = s4 a c in
+  let s7 : α = i2.gcd s5 s6 in
+  let s8 : α = i2.gcd b c in
+  let s9 : α = s4 a s8 in
+  let s10 = s2 s7 s9 in
+  let s11 : α = i1.to_zero.zero in
+  let s12 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+  let s13 : MulZeroClass {ℓu_1} α = MulZeroOneClass-to_mul_zero_class {ℓu_1} {M₀ = α} ⦃self = MonoidWithZero-to_mul_zero_one_class {ℓu_1}
+  {M₀ = α} ⦃self = s12⦄⦄ in
+  let s14 : Semigroup {ℓu_1} α = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = s12⦄).to_semigroup in
+  let s15 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s14⦄⦄ in
+  let s16 = λ (b1 : α) (a1 : α). mul-dvd-mul_left {ℓu_1} α cα s14 b1 a1 in
+  let s17 : IsLeftCancelMulZero {ℓu_1} α ⦃i1 = s3⦄ ⦃i2 = i1.to_zero⦄ = i2.to_is_cancel_mul_zero.to_is_left_cancel_mul_zero in
+  let s18 = ◌≡◌ {ℓu_1} {A = α} a s11 in
+  or_rec {ℓu_1, ℓu_1, 0} s18 (s18 → ⊥) s10 (λ x _ _. x) (eq_or_ne {ℓu_1} α cα a s11) (λ h. coe 1 0 (i. s2
+  (i2.gcd (s4 (h i) b) (s4 (h i) c)) (s4 (h i) s8)) (coe 1 0 (i. s2 (i2.gcd (≡ᵖ_elim {ℓu_1} α cα (s4 s11
+  b) s11 (s13.zero_mul b) i) (≡ᵖ_elim {ℓu_1} α cα (s4 s11 c) s11 (s13.zero_mul c) i)) (≡ᵖ_elim {ℓu_1}
+  α cα (s4 s11 s8) s11 (s13.zero_mul s8) i)) (record { out = coe 1 0 (i. El (gcd-mul_left'-simp_1_1 {ℓu_1} α
+  cα i1 i2 s11 i)) ⊤ᵖ_intro }))) (λ ha. ex_recᵖ {ℓu_1, 0} α (λ c1. Eqᵖ {ℓu_1} α s7 (s4 a c1)) s10
+  (λ x _ _. x) (i2.dvd_gcd a s6 s5 (dvd-mul_right {ℓu_1} α s14 a b) (dvd-mul_right {ℓu_1} α s14 a c)).out
+  (λ x eq'.
+  let s19 : α = s4 a x in
+  associated_of_dvd-dvd {ℓu_1} α cα s12 s17 s7 s9 (coe 1 0 (i. s15 (≡ᵖ_elim {ℓu_1} α cα s7 s19 eq' i)
+  s9) (s16 x s8 a (i2.dvd_gcd x c b ((mul-dvd-mul_iff_left {ℓu_1} α cα s12 s17 a x b ha).0 (coe 0 1 (i. s15
+  (≡ᵖ_elim {ℓu_1} α cα s7 s19 eq' i) s5) (i2.gcd_dvd_left s5 s6))) ((mul-dvd-mul_iff_left {ℓu_1} α cα
+  s12 s17 a x c ha).0 (coe 0 1 (i. s15 (≡ᵖ_elim {ℓu_1} α cα s7 s19 eq' i) s6) (i2.gcd_dvd_right s5 s6))))))
+  (i2.dvd_gcd s9 s6 s5 (s16 s8 b a (i2.gcd_dvd_left b c)) (s16 s8 c a (i2.gcd_dvd_right b c)))))
+
+abbrev pub gcd-mul_right'-simp_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+    let s2 : α → α → α = s1.to_mul.mul in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) → (c : α) →
+    let s3 : Ω = Associatedᵖ {ℓu_1} {M = α} ⦃i1 = s1⦄ (i2.gcd (s2 a b) (s2 a c)) (s2 a (i2.gcd b c)) in
+    ◌≡◌ {0} {A = Ω} s3 Trueᵖ
+gcd-mul_right'-simp_1_1 = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s2 : α → α → α = s1.to_mul.mul in
+  λ i2. λ a. λ b. λ c.
+  let s3 : Ω = Associatedᵖ {ℓu_1} {M = α} ⦃i1 = s1⦄ (i2.gcd (s2 a b) (s2 a c)) (s2 a (i2.gcd b c)) in
+  eq_true {p = s3} (gcd-mul_left' {ℓu_1} α cα i1 i2 a b c).out
+
+abbrev pub gcd-mul_right' {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+    let s2 = Associated {ℓu_1} {M = α} ⦃i1 = s1⦄ in
+    let s3 : α → α → α = s1.to_mul.mul in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) → (c : α) → s2 (i2.gcd (s3 b a) (s3
+    c a)) (s3 (i2.gcd b c) a)
+gcd-mul_right' = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s2 = Associated {ℓu_1} {M = α} ⦃i1 = s1⦄ in
+  let s3 : α → α → α = s1.to_mul.mul in
+  λ i2. λ a. λ b. λ c.
+  let s4 = mul_comm {ℓu_1} α cα (CommSemigroup-to_comm_magma {ℓu_1} {G = α} ⦃self = CommMonoid-to_comm_semigroup {ℓu_1}
+  {M = α} ⦃self = i1.to_comm_monoid⦄⦄) in
+  coe 1 0 (i. s2 (i2.gcd (s4 b a i) (s4 c a i)) (s4 (i2.gcd b c) a i)) (record { out = coe 1 0 (i. El (gcd-mul_right'-simp_1_1 {ℓu_1}
+  α cα i1 i2 a b c i)) ⊤ᵖ_intro })
+
+abbrev pub dvd-gcd_iff-match_1_1 {ℓu_1} : (α : Type ℓu_1) (i1 : CommMonoidWithZero {ℓu_1} α) (a b c : α)
+    (motive : El (Andᵖ ((semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a b) ((semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α}
+    ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a c)) → Ω) (x : (◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄
+    a b) × ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄
+    a c) (h_1 : (hab : ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄
+    a b) → (hac : ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄
+    a c) → El (motive (∧ᵖ_intro ((semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a b) ((semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α}
+    ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a c) (And-intro {a = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a b} {b = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α}
+    ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a c} hab.out hac.out).0 (And-intro {a = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a b} {b = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α}
+    ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a c} hab.out hac.out).1))) → El (motive (∧ᵖ_intro ((semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a b) ((semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α}
+    ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄).dvd
+    a c) x.0.out x.1.out))
+dvd-gcd_iff-match_1_1 α i1 a b c motive x h_1 = h_1 x.0 x.1
+
+abbrev pub dvd-gcd_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Semigroup {ℓu_1} α = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄).to_semigroup in
+    let s2 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+    let s3 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) → (c : α) →
+    let s4 : α = i2.gcd b c in
+    ◌↔◌ {0, 0} (s3 a s4) ((s3 a b) × s3 a c)
+dvd-gcd_iff = λ α. λ cα. λ i1.
+  let s1 : Semigroup {ℓu_1} α = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = i1⦄⦄).to_semigroup in
+  let s2 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+  let s3 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+  λ i2. λ a. λ b. λ c.
+  let s4 : α = i2.gcd b c in
+  (λ h. (Dvd-Dvd-trans {ℓu_1} α cα s1 a s4 b h (i2.gcd_dvd_left b c), Dvd-Dvd-trans {ℓu_1} α cα s1 a s4
+  c h (i2.gcd_dvd_right b c)), λ x. record { out = dvd-gcd_iff-match_1_1 {ℓu_1} α i1 a b c (λ _. s2.dvd a s4)
+  x (λ hab hac. (i2.dvd_gcd a c b hab hac).out) })
+
+abbrev pub lcm-dvd_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+    let s2 : SemigroupWithZero {ℓu_1} α = MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = s1⦄ in
+    let s3 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s2.to_semigroup⦄ in
+    let s4 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s5 : α = i2.lcm a b in
+    (c : α) →
+    let s6 = s4 s5 c in
+    let s7 = s4 a c in
+    let s8 = s4 b c in
+    let s9 = ◌↔◌ {0, 0} s6 (s7 × s8) in
+    s9
+lcm-dvd_iff = λ α. λ cα. λ i1.
+  let s1 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+  let s2 : SemigroupWithZero {ℓu_1} α = MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = s1⦄ in
+  let s3 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s2.to_semigroup⦄ in
+  let s4 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+  λ i2. λ a. λ b.
+  let s5 : α = i2.lcm a b in
+  λ c.
+  let s6 = s4 s5 c in
+  let s7 = s4 a c in
+  let s8 = s4 b c in
+  let s9 = ◌↔◌ {0, 0} s6 (s7 × s8) in
+  let s10 = λ (a1 : Ω) (x : Ω) (q₁ : Ω) (q₂ : Ω). implies_congr_ctx a1 x q₁ q₂ in
+  let s11 : El (Andᵖ Trueᵖ Trueᵖ) = coe 1 0 (i. El (and_true Trueᵖ i)) ⊤ᵖ_intro in
+  let s12 : El Trueᵖ = ∧ᵖ_right Trueᵖ Trueᵖ s11 in
+  let s13 = λ (a1 : Ω) (x : Ω). propext {a = a1} {b = x} in
+  let s14 = eq_self {ℓu_1} {α = α} in
+  let s15 : α = i1.to_zero.zero in
+  let s16 : α → α → Ω = s3.dvd in
+  let s17 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  let s18 : α → α → α = s17.to_mul.mul in
+  let s19 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = Monoid-to_semigroup {ℓu_1} {M = α} ⦃self = s17⦄⦄ in
+  let s20 : α → α → Ω = s19.dvd in
+  let s21 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s19⦄ in
+  let s22 = ◌≡◌ {ℓu_1} {A = α} a s15 in
+  let s23 : α = i2.lcm a s15 in
+  let s24 : Ω = Eqᵖ {ℓu_1} α a s15 in
+  let s25 = El s24 in
+  let s26 = ◌≡◌ {ℓu_1} {A = α} b s15 in
+  let s27 : α = i2.lcm s15 b in
+  let s28 : α = i2.gcd a b in
+  let s29 : α = s18 s28 s5 in
+  let s30 : Ω = Eqᵖ {ℓu_1} α b s15 in
+  let s31 = El s30 in
+  let s32 : α = s18 a b in
+  let s33 : Ω = s16 s15 c in
+  let s34 : Ω = s16 b c in
+  let s35 : Ω = s16 s27 c in
+  let s36 : Ω = Andᵖ s33 s34 in
+  let s37 : Ω = Eqᵖ {ℓu_1} α c s15 in
+  let s38 : ◌≡◌ {0} {A = Ω} s33 s37 = lcm-dvd_iff-simp_1_2 {ℓu_1} α cα s2 c in
+  let s39 : Ω = Andᵖ s37 s34 in
+  let s40 = El s37 in
+  let s41 = El s39 in
+  let s42 : El (Allᵖ {0} s40 (λ _. Trueᵖ)) = coe 1 0 (i. El (lcm-dvd_iff-simp_1_4 {0} s40 i)) (∧ᵖ_left
+  Trueᵖ Trueᵖ s11) in
+  let s43 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s35 (s38 i3)) (λ i3. s16 (≡ᵖ_elim {ℓu_1}
+  α cα s27 s15 (i2.lcm_zero_left b) i3) c)) i) (Andᵖ (s38 i) s34))) (coe 1 0 (i. El (lcm-dvd_iff-simp_1_1 s37
+  s39 i)) (∧ᵖ_intro (Allᵖ {0} s40 (λ _. s39)) (Allᵖ {0} s41 (λ _. s37)) (coe 1 0 (i. El (s10 s37 s37 s39
+  Trueᵖ (λ _. s37) (λ a1. coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s39 (and_true Trueᵖ i3)) (λ i3. Andᵖ ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s37 (s14 s15 i4)) (λ i4. Eqᵖ {ℓu_1} α (≡ᵖ_elim {ℓu_1} α cα c s15 a1 i4) s15)) i3) ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s34 (lcm-dvd_iff-simp_1_3 {ℓu_1} α cα s2 b i4)) (λ i4. s16 b (≡ᵖ_elim {ℓu_1} α cα c s15
+  a1 i4))) i3))) i)) s42) (coe 1 0 (i. El (s10 s39 s39 s37 Trueᵖ (λ _. s39) (λ a1. coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s37 (s14 s15 i3)) (λ i3. Eqᵖ {ℓu_1} α (≡ᵖ_elim {ℓu_1} α cα c s15 (∧ᵖ_left s37 s34 a1)
+  i3) s15)) i)) (coe 1 0 (i. El (lcm-dvd_iff-simp_1_4 {0} s41 i)) s12)))) in
+  let s44 : Ω = s16 a c in
+  let s45 : Ω = s16 s23 c in
+  let s46 : Ω = Andᵖ s44 s33 in
+  let s47 : Ω = Andᵖ s44 s37 in
+  let s48 = El s47 in
+  let s49 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s45 (s38 i3)) (λ i3. s16 (≡ᵖ_elim {ℓu_1}
+  α cα s23 s15 (i2.lcm_zero_right a) i3) c)) i) (Andᵖ s44 (s38 i)))) (coe 1 0 (i. El (lcm-dvd_iff-simp_1_1 s37
+  s47 i)) (∧ᵖ_intro (Allᵖ {0} s40 (λ _. s47)) (Allᵖ {0} s48 (λ _. s37)) (coe 1 0 (i. El (s10 s37 s37 s47
+  Trueᵖ (λ _. s37) (λ a1. coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s47 (and_true Trueᵖ i3)) (λ i3. Andᵖ ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s44 (lcm-dvd_iff-simp_1_3 {ℓu_1} α cα s2 a i4)) (λ i4. s16 a (≡ᵖ_elim {ℓu_1} α cα c s15
+  a1 i4))) i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s37 (s14 s15 i4)) (λ i4. Eqᵖ {ℓu_1} α (≡ᵖ_elim {ℓu_1}
+  α cα c s15 a1 i4) s15)) i3))) i)) s42) (coe 1 0 (i. El (s10 s47 s47 s37 Trueᵖ (λ _. s47) (λ a1. coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s37 (s14 s15 i3)) (λ i3. Eqᵖ {ℓu_1} α (≡ᵖ_elim {ℓu_1} α cα c s15 (∧ᵖ_right s44 s37
+  a1) i3) s15)) i)) (coe 1 0 (i. El (lcm-dvd_iff-simp_1_4 {0} s48 i)) s12)))) in
+  let s50 : Ω = s16 s5 c in
+  let s51 : Ω = Andᵖ s44 s34 in
+  let s52 : α = s18 s28 c in
+  let s53 : Ω = s20 s32 s52 in
+  let s54 = s21 s32 s52 in
+  let s55 : ◌↔◌ {0, 0} (s21 s29 s52) s54 = Associated-dvd_iff_dvd_left {ℓu_1} α cα s17 s29 s32 s52 (i2.gcd_mul_lcm
+  a b) in
+  let s56 : α = s18 a c in
+  let s57 : α = s18 b c in
+  let s58 : α = i2.gcd s56 s57 in
+  let s59 : ◌↔◌ {0, 0} (s21 s32 s58) s54 = Associated-dvd_iff_dvd_right {ℓu_1} α cα s17 s32 s58 s52 (gcd-mul_right' {ℓu_1}
+  α cα i1 i2 c a b) in
+  let s60 : Ω = s16 s32 s56 in
+  let s61 : Ω = s16 s32 s57 in
+  let s62 = s4 s32 s56 in
+  let s63 : ◌↔◌ {0, 0} (s4 s32 s58) (s62 × s4 s32 s57) = dvd-gcd_iff {ℓu_1} α cα i1 i2 s32 s56 s57 in
+  let s64 : α = s18 c b in
+  let s65 : Ω = s16 s32 s64 in
+  let s66 = El s34 in
+  let s67 = El s44 in
+  let s68 : ◌↔◌ {0, 0} (s66 × s67) (s67 × s66) = and_comm s34 s44 in
+  by_cases {ℓu_1, 0} (◌∨₁◌ {ℓu_1, ℓu_1} s22 s26) (or-prop {ℓu_1, ℓu_1} s22 s26) s9 (λ h. or_rec {ℓu_1, ℓu_1, 0}
+  s22 s26 s9 (λ x _ _. x) h (λ h1. coe 1 0 (i. ◌↔◌ {0, 0} (s4 (i2.lcm (h1 i) b) c) ((s4 (h1 i) c) × s8))
+  (λ x.
+  let s69 = ↔ᵖ_mp s35 s36 s43 x.out in
+  (record { out = ∧ᵖ_left s33 s34 s69 }, record { out = ∧ᵖ_right s33 s34 s69 }), λ x. record { out = ↔ᵖ_mpr
+  s35 s36 s43 (∧ᵖ_intro s33 s34 x.0.out x.1.out) })) (λ h1. coe 1 0 (i. ◌↔◌ {0, 0} (s4 (i2.lcm a (h1
+  i)) c) (s7 × s4 (h1 i) c)) (λ x.
+  let s69 = ↔ᵖ_mp s45 s46 s49 x.out in
+  (record { out = ∧ᵖ_left s44 s33 s69 }, record { out = ∧ᵖ_right s44 s33 s69 }), λ x. record { out = ↔ᵖ_mpr
+  s45 s46 s49 (∧ᵖ_intro s44 s33 x.0.out x.1.out) }))) (λ h.
+  let s69 : (s25 → ⊥) × (s31 → ⊥) = (not_or s24 s30).0 (λ x. h (∨ᵖ_elim {ℓu_1, ℓu_1} s24 s30 s22
+  s26 (≡ᵖ_elim {ℓu_1} α cα a s15) (≡ᵖ_elim {ℓu_1} α cα b s15) (∨ᵖ_intro {0, 0} s24 s30 s25 s31
+  (λ x1. x1) (λ x1. x1) x))) in
+  let s70 : ◌↔◌ {0, 0} (s4 s29 s52) s6 = mul-dvd-mul_iff_left {ℓu_1} α cα s1 i2.to_is_cancel_mul_zero.to_is_left_cancel_mul_zero
+  s28 s5 c (λ H'. s69.0 (≡ᵖ_intro {ℓu_1} α a s15 ((gcd-eq-zero_iff {ℓu_1} α cα i1 i2 a b).0 H').0)) in
+  let s71 : ◌↔◌ {0, 0} s62 s8 = mul-dvd-mul_iff_left {ℓu_1} α cα s1 i2.to_is_cancel_mul_zero.to_is_left_cancel_mul_zero
+  a b c (λ x. s69.0 (≡ᵖ_intro {ℓu_1} α a s15 x)) in
+  let s72 : ◌↔◌ {0, 0} (s4 s32 s64) s7 = mul-dvd-mul_iff_right {ℓu_1} α cα i1 i2.to_is_cancel_mul_zero
+  a c b (λ x. s69.1 (≡ᵖ_intro {ℓu_1} α b s15 x)) in
+  let s73 = coe 0 1 (i. El (Iffᵖ (s13 (s16 s29 s52) s50 (λ x. (s70.0 (record { out = x })).out, λ x. (s70.1
+  (record { out = x })).out) i) s51)) (coe 1 0 (i. El (Iffᵖ (s13 (s20 s29 s52) s53 (λ x. (s55.0 (record { out = x })).out,
+  λ x. (s55.1 (record { out = x })).out) i) s51)) (coe 0 1 (i. El (Iffᵖ (s13 (s20 s32 s58) s53 (λ x. (s59.0
+  (record { out = x })).out, λ x. (s59.1 (record { out = x })).out) i) s51)) (coe 1 0 (i. El (Iffᵖ (s13 (s16
+  s32 s58) (Andᵖ s60 s61) (λ x.
+  let s74 = s63.0 (record { out = x }) in
+  ∧ᵖ_intro s60 s61 s74.0.out s74.1.out, λ x. (s63.1 (record { out = ∧ᵖ_left s60 s61 x }, record { out = ∧ᵖ_right
+  s60 s61 x })).out) i) s51)) (coe 1 0 (i. El (Iffᵖ (Andᵖ s60 (s16 s32 (mul_comm {ℓu_1} α cα (CommSemigroup-to_comm_magma {ℓu_1}
+  {G = α} ⦃self = CommMonoid-to_comm_semigroup {ℓu_1} {M = α} ⦃self = i1.to_comm_monoid⦄⦄) b c i)))
+  s51)) (coe 1 0 (i. El (Iffᵖ (Andᵖ (s13 s60 s34 (λ x. (s71.0 (record { out = x })).out, λ x. (s71.1 (record {
+  out = x })).out) i) s65) s51)) (coe 1 0 (i. El (Iffᵖ (Andᵖ s34 (s13 s65 s44 (λ x. (s72.0 (record { out = x })).out,
+  λ x. (s72.1 (record { out = x })).out) i)) s51)) (coe 1 0 (i. El (Iffᵖ (s13 (Andᵖ s34 s44) s51 (λ x.
+  let s74 = s68.0 (∧ᵖ_left s34 s44 x, ∧ᵖ_right s34 s44 x) in
+  ∧ᵖ_intro s44 s34 s74.0 s74.1, λ x.
+  let s74 = s68.1 (∧ᵖ_left s44 s34 x, ∧ᵖ_right s44 s34 x) in
+  ∧ᵖ_intro s34 s44 s74.0 s74.1) i) s51)) (↔ᵖ_intro s51 s51 (Iff-rfl {a = s51}).0 (Iff-rfl {a = s51}).1)))))))) in
+  (λ x.
+  let s74 = ↔ᵖ_mp s50 s51 s73 x.out in
+  (record { out = ∧ᵖ_left s44 s34 s74 }, record { out = ∧ᵖ_right s44 s34 s74 }), λ x. record { out = ↔ᵖ_mpr
+  s50 s51 s73 (∧ᵖ_intro s44 s34 x.0.out x.1.out) }))
+
+abbrev pub lcm-dvd {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : CommMonoidWithZero {ℓu_1} α)
+    (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) (a b c : α) (hab : ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1}
+    {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ a b) (hcb : ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1}
+    {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ c b) → ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1}
+    {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1} {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄ (i2.lcm a c) b
+lcm-dvd α cα i1 i2 a b c hab hcb = (lcm-dvd_iff {ℓu_1} α cα i1 i2 a c b).1 (hab, hcb)
+
+abbrev pub dvd-lcm_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s1 : α = i2.lcm a b in
+    ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄
+    a s1
+dvd-lcm_left = λ α. λ cα. λ i1. λ i2. λ a. λ b.
+  let s1 : α = i2.lcm a b in
+  ((lcm-dvd_iff {ℓu_1} α cα i1 i2 a b s1).0 (dvd_refl {ℓu_1} α cα i1.to_comm_monoid.to_monoid s1)).0
+
+abbrev pub lcm_same {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s1 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+    (a : α) → ◌≡◌ {ℓu_1} {A = α} (s1.lcm a a) (normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = i2.to_normalization_monoid⦄ a)
+lcm_same = λ α. λ cα. λ i1. λ i2.
+  let s1 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+  λ a.
+  let s2 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  lcm-eq-normalize {ℓu_1} α cα i1 i2 a a a (lcm-dvd {ℓu_1} α cα i1 s1 a a a (dvd_rfl {ℓu_1} α cα s2
+  a) (dvd_rfl {ℓu_1} α cα s2 a)) (dvd-lcm_left {ℓu_1} α cα i1 s1 a a)
+
+abbrev pub normalize-one {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+    let s2 : α = s1.to_one.one in
+    (i2 : NormalizationMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → ◌≡◌ {ℓu_1} {A = α} (normalize {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ s2) s2
+normalize-one = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_monoid in
+  let s2 : α = s1.to_one.one in
+  λ i2.
+  let s3 : α → α → α = s1.to_mul.mul in
+  let s4 = Units {ℓu_1} α ⦃i1 = s1⦄ in
+  let s5 : s4 = i2.norm_unit s2 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} (s3 s2 s5.val) (mul-one {ℓu_1}
+  α cα (MonoidWithZero-to_mul_zero_one_class {ℓu_1} {M₀ = α} ⦃self = i1⦄).to_mul_one_class s2 i3)) (λ i3. s3
+  s2 (≡ᵖ_elim {ℓu_1} s4 (Units-coded {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄) s5 (Units-inst_one {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).one i2.norm_unit_one i3).val)) i) s2) (λ _. s2)
+
+abbrev pub dvd_antisymm_of_normalize-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MonoidWithZero {ℓu_1}
+    α) →
+    let s1 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄).to_semigroup⦄⦄ in
+    (i2 : NormalizationMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s2 = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : IsLeftCancelMulZero {ℓu_1} α ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_zero⦄) → (a : α) →
+    let s3 : α = s2 a in
+    (b : α) → (ha : ◌≡◌ {ℓu_1} {A = α} s3 a) → (hb : ◌≡◌ {ℓu_1} {A = α} (s2 b) b) → (hab : s1
+    a b) → (hba : s1 b a) → ◌≡◌ {ℓu_1} {A = α} a b
+dvd_antisymm_of_normalize-eq = λ α. λ cα. λ i1.
+  let s1 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = i1⦄).to_semigroup⦄⦄ in
+  λ i2.
+  let s2 = normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3. λ a.
+  let s3 : α = s2 a in
+  λ b. λ ha. λ hb. λ hab. λ hba. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (ha i) b) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} s3 (hb i)) (normalize-eq-normalize {ℓu_1} α cα i1 i2 i3 a b hab hba))
+
+abbrev pub dvd-lcm_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s1 : α = i2.lcm a b in
+    ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄).to_semigroup⦄⦄
+    b s1
+dvd-lcm_right = λ α. λ cα. λ i1. λ i2. λ a. λ b.
+  let s1 : α = i2.lcm a b in
+  ((lcm-dvd_iff {ℓu_1} α cα i1 i2 a b s1).0 (dvd_refl {ℓu_1} α cα i1.to_comm_monoid.to_monoid s1)).1
+
+abbrev pub lcm_comm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s1 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+    (a : α) → (b : α) →
+    let s2 : α = s1.lcm a b in
+    let s3 : α = s1.lcm b a in
+    ◌≡◌ {ℓu_1} {A = α} s2 s3
+lcm_comm = λ α. λ cα. λ i1. λ i2.
+  let s1 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+  λ a. λ b.
+  let s2 : α = s1.lcm a b in
+  let s3 : α = s1.lcm b a in
+  dvd_antisymm_of_normalize-eq {ℓu_1} α cα (CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄)
+  i2.to_normalization_monoid s1.to_is_cancel_mul_zero.to_is_left_cancel_mul_zero s2 s3 (normalize-lcm {ℓu_1} α
+  cα i1 i2 a b) (normalize-lcm {ℓu_1} α cα i1 i2 b a) (lcm-dvd {ℓu_1} α cα i1 s1 a s3 b (dvd-lcm_right {ℓu_1}
+  α cα i1 s1 b a) (dvd-lcm_left {ℓu_1} α cα i1 s1 b a)) (lcm-dvd {ℓu_1} α cα i1 s1 b s2 a (dvd-lcm_right {ℓu_1}
+  α cα i1 s1 a b) (dvd-lcm_left {ℓu_1} α cα i1 s1 a b))
+
+abbrev pub inst_commutative_lcm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s1 : α → α → α = i2.to_gcd_monoid.lcm in
+    Commutative {ℓu_1} {α = α} s1
+inst_commutative_lcm = λ α. λ cα. λ i1. λ i2.
+  let s1 : α → α → α = i2.to_gcd_monoid.lcm in
+  Commutative-mk {ℓu_1} {α = α} {op = s1} (λ a b. ≡ᵖ_intro {ℓu_1} α (s1 a b) (s1 b a) (lcm_comm {ℓu_1}
+  α cα i1 i2 a b))
+
+pub record StrongNormalizedGCDMonoid {ℓu_2} (α : Type ℓu_2) ⦃cα : Coded {ℓu_2} α⦄ ⦃i1 : CommMonoidWithZero {ℓu_2}
+    α⦄ : Type ℓu_2 where
+  pub to_strong_normalization_monoid : StrongNormalizationMonoid {ℓu_2} α ⦃cα = cα⦄ ⦃i1 = i1⦄
+  pub to_gcd_monoid : GCDMonoid {ℓu_2} α ⦃i1 = i1⦄
+  pub normalize_gcd : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} α (normalize {ℓu_2} {α = α} ⦃cα = cα⦄
+      ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_2} {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = to_strong_normalization_monoid.to_normalization_monoid⦄
+      (to_gcd_monoid.gcd a b)) (to_gcd_monoid.gcd a b))
+  pub normalize_lcm : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} α (normalize {ℓu_2} {α = α} ⦃cα = cα⦄
+      ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_2} {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = to_strong_normalization_monoid.to_normalization_monoid⦄
+      (to_gcd_monoid.lcm a b)) (to_gcd_monoid.lcm a b))
+
+abbrev pub lcm_assoc {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s1 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+    let s2 : α → α → α = s1.lcm in
+    (m : α) → (n : α) →
+    let s3 : α = s2 m n in
+    (k : α) →
+    let s4 : α = s2 s3 k in
+    let s5 : α = s2 n k in
+    let s6 : α = s2 m s5 in
+    ◌≡◌ {ℓu_1} {A = α} s4 s6
+lcm_assoc = λ α. λ cα. λ i1. λ i2.
+  let s1 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+  let s2 : α → α → α = s1.lcm in
+  λ m. λ n.
+  let s3 : α = s2 m n in
+  λ k.
+  let s4 : α = s2 s3 k in
+  let s5 : α = s2 n k in
+  let s6 : α = s2 m s5 in
+  let s7 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+  let s8 = λ (a : α) (m1 : α) (n1 : α). Dvd-Dvd-trans {ℓu_1} α cα (MonoidWithZero-to_semigroup_with_zero {ℓu_1}
+  {M₀ = α} ⦃self = s7⦄).to_semigroup a m1 n1 in
+  let s9 = λ (m1 : α) (n1 : α) (k1 : α). lcm-dvd {ℓu_1} α cα i1 s1 m1 n1 k1 in
+  let s10 = dvd-lcm_left {ℓu_1} α cα i1 s1 in
+  let s11 = dvd-lcm_right {ℓu_1} α cα i1 s1 in
+  dvd_antisymm_of_normalize-eq {ℓu_1} α cα s7 i2.to_normalization_monoid s1.to_is_cancel_mul_zero.to_is_left_cancel_mul_zero
+  s4 s6 (normalize-lcm {ℓu_1} α cα i1 i2 s3 k) (normalize-lcm {ℓu_1} α cα i1 i2 m s5) (s9 s3 s6 k (s9 m
+  s6 n (s10 m s5) (s8 n s5 s6 (s10 n k) (s11 m s5))) (s8 k s5 s6 (s11 n k) (s11 m s5))) (s9 m s4 s5 (s8 m s3 s4
+  (s10 m n) (s10 s3 k)) (s9 n s4 k (s8 n s3 s4 (s11 m n) (s10 s3 k)) (s11 s3 k)))
+
+abbrev pub inst_associative_lcm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s1 : α → α → α = i2.to_gcd_monoid.lcm in
+    Associative {ℓu_1} {α = α} s1
+inst_associative_lcm = λ α. λ cα. λ i1. λ i2.
+  let s1 : α → α → α = i2.to_gcd_monoid.lcm in
+  Associative-mk {ℓu_1} {α = α} {op = s1} (λ a b c. ≡ᵖ_intro {ℓu_1} α (s1 (s1 a b) c) (s1 a (s1 b c))
+  (lcm_assoc {ℓu_1} α cα i1 i2 a b c))
+
+abbrev pub normalize-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+    (i2 : Subsingleton {ℓu_1} (Units {ℓu_1} α ⦃i1 = i1.to_comm_monoid.to_monoid⦄)) → (x : α) → ◌≡◌ {ℓu_1}
+    {A = α} (normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄ ⦃i2 = (inst_strong_normalization_monoid {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄).to_normalization_monoid⦄ x) x
+normalize-eq = λ α. λ cα. λ i1.
+  let s1 : MonoidWithZero {ℓu_1} α = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄ in
+  λ i2. λ x. mul-one {ℓu_1} α cα (MonoidWithZero-to_mul_zero_one_class {ℓu_1} {M₀ = α} ⦃self = s1⦄).to_mul_one_class
+  x
+
+abbrev pub lcm_units_coe_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+    (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) →
+    let s2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+    (u : Units {ℓu_1} α ⦃i1 = s1⦄) → (a : α) → ◌≡◌ {ℓu_1} {A = α} (s2.lcm u.val a) (normalize {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_1} {M₀ = α} ⦃self = i1⦄⦄
+    ⦃i2 = i2.to_normalization_monoid⦄ a)
+lcm_units_coe_left = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  λ i2.
+  let s2 : GCDMonoid {ℓu_1} α ⦃i1 = i1⦄ = i2.to_gcd_monoid in
+  λ u. λ a. lcm-eq-normalize {ℓu_1} α cα i1 i2 u.val a a (lcm-dvd {ℓu_1} α cα i1 s2 u.val a a (Units-coe-dvd {ℓu_1}
+  α cα s1 a u) (dvd_rfl {ℓu_1} α cα s1 a)) (dvd-lcm_right {ℓu_1} α cα i1 s2 u.val a)
+
+abbrev pub lcm_units_coe_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) → (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (a : α) → (u : Units {ℓu_1}
+    α ⦃i1 = i1.to_comm_monoid.to_monoid⦄) →
+    let s1 : α = i2.to_gcd_monoid.lcm a u.val in
+    ◌≡◌ {ℓu_1} {A = α} s1 (normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = i2.to_normalization_monoid⦄ a)
+lcm_units_coe_right = λ α. λ cα. λ i1. λ i2. λ a. λ u.
+  let s1 : α = i2.to_gcd_monoid.lcm a u.val in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s1 (lcm_units_coe_left {ℓu_1} α cα i1 i2 u a i)) (lcm_comm {ℓu_1}
+  α cα i1 i2 a u.val)
+
+abbrev pub inst_normalized_gcd_monoid_of_strong_normalized_gcd_monoid {ℓu_2} : (α : Type ℓu_2) ⦃cα : Coded {ℓu_2}
+    α⦄ ⦃i1 : CommMonoidWithZero {ℓu_2} α⦄ ⦃i2 : StrongNormalizedGCDMonoid {ℓu_2} α ⦃cα = cα⦄
+    ⦃i1 = i1⦄⦄ → NormalizedGCDMonoid {ℓu_2} α ⦃cα = cα⦄ ⦃i1 = i1⦄
+inst_normalized_gcd_monoid_of_strong_normalized_gcd_monoid α ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ = record { to_normalization_monoid = i2.to_strong_normalization_monoid.to_normalization_monoid;
+  to_gcd_monoid = i2.to_gcd_monoid; normalize_gcd = i2.normalize_gcd; normalize_lcm = i2.normalize_lcm }
+
+abbrev pub lcm-one_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommMonoidWithZero {ℓu_1}
+    α) →
+    let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+    (i2 : NormalizedGCDMonoid {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (a : α) → ◌≡◌ {ℓu_1} {A = α}
+    (i2.to_gcd_monoid.lcm a s1.to_one.one) (normalize {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {ℓu_1}
+    {M₀ = α} ⦃self = i1⦄⦄ ⦃i2 = i2.to_normalization_monoid⦄ a)
+lcm-one_right = λ α. λ cα. λ i1.
+  let s1 : Monoid {ℓu_1} α = i1.to_comm_monoid.to_monoid in
+  λ i2. λ a. lcm_units_coe_right {ℓu_1} α cα i1 i2 a (Units-inst_one {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄).one

@@ -1,0 +1,118 @@
+-- The configurations as questions on the arities around an edge, and a table to look them up by three faces.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, false, leb, ltb, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌∷◌
+from native.List use get_or, replicate, set
+
+pub data Question : Type 0 where
+  Ask0 : Question
+  Ask1 : ℕ → Question
+  AskL : ℕ → Question → Question
+  AskR : ℕ → Question → Question
+  AskLR : ℕ → Question → Question → Question
+  AskLL : ℕ → Question → Question
+  AskRR : ℕ → Question → Question
+
+pub record Quiz : Type 0 where
+  pub first : Question
+  pub second : Question
+
+pub data Entries : Type 0 where
+  End : Entries
+  More : Question → Question → Question → Entries → Entries
+
+abbrev pub Table : Type 0
+Table = List Entries
+
+abbrev pub size : Question → ℕ
+size Ask0 = 0
+size (Ask1 _) = 0
+size (AskL _ q) = size q + 1
+size (AskR _ q) = size q + 1
+size (AskLR _ p q) = size p + size q + 1
+size (AskLL _ q) = size q + 1
+size (AskRR _ q) = size q + 1
+
+abbrev pub entries_size : Entries → ℕ
+entries_size End = 0
+entries_size (More _ _ _ rest) = entries_size rest + 1
+
+abbrev pub quiz_of : Question → Question → Quiz
+quiz_of p q = record { first = p; second = q }
+
+abbrev pub flipped : Question → Question
+flipped Ask0 = Ask0
+flipped (Ask1 a) = Ask1 a
+flipped (AskL a q) = AskR a (flipped q)
+flipped (AskR a q) = AskL a (flipped q)
+flipped (AskLR a l r) = AskLR a (flipped r) (flipped l)
+flipped (AskLL a q) = AskRR a (flipped q)
+flipped (AskRR a q) = AskLL a (flipped q)
+
+abbrev pub place : ℕ → ℕ → ℕ → ℕ
+place a b c = ((a - 5) * 4 + (b - 5)) * 4 + (c - 5)
+
+abbrev pub no_entries : Table
+no_entries = replicate 112 End
+
+abbrev pub in_table : ℕ → ℕ → ℕ → Bool
+in_table a b c = leb 5 a && leb a 11 && leb 5 b && leb b 8 && leb 5 c && leb c 8
+
+abbrev pub put : ℕ → ℕ → ℕ → Question → Question → Question → Table → Table
+put a b c p q r t = cond (in_table a b c) (set t (place a b c) (More p q r (get_or t (place a b c) End))) t
+
+abbrev pub put_rotated : ℕ → ℕ → ℕ → Question → Question → Question → Table → Table
+put_rotated a b c p q r t =
+  cond (ltb 8 a) (put a b c p q r t) (put a b c p q r (put b c a q r p (put c a b r p q t)))
+
+pub record Normal : Type 0 where
+  pub arity : ℕ
+  pub left : Question
+  pub right : Question
+
+abbrev pub asks : ℕ → Question → Question → Normal
+asks a l r = record { arity = a; left = l; right = r }
+
+abbrev pub normal : Question → Option Normal
+normal Ask0 = None
+normal (Ask1 a) = Some (asks a Ask0 Ask0)
+normal (AskL a q) = Some (asks a q Ask0)
+normal (AskR a q) = Some (asks a Ask0 q)
+normal (AskLR a l r) = Some (asks a l r)
+normal (AskLL _ _) = None
+normal (AskRR _ _) = None
+
+abbrev pub store_normal : ℕ → Question → ℕ → Question → Option Normal → Option Normal → Table → Table
+store_normal _ _ _ _ None None t = t
+store_normal a p b _ None (Some n) t = put_rotated a n.arity b p n.right n.left t
+store_normal a _ b q (Some m) None t = put_rotated a b m.arity m.left q m.right t
+store_normal a p b q (Some m) (Some n) t =
+  cond (ltb m.arity n.arity) (put_rotated a b m.arity m.left q m.right t) (put_rotated a n.arity b p n.right n.left t)
+
+abbrev pub right_of : Question → Option Normal
+right_of Ask0 = None
+right_of (Ask1 _) = None
+right_of (AskL _ _) = None
+right_of (AskR a q) = Some (asks a Ask0 q)
+right_of (AskLR _ _ _) = None
+right_of (AskLL _ _) = None
+right_of (AskRR _ _) = None
+
+abbrev pub store_right : Option Normal → Option Normal → Table → Table
+store_right None _ t = t
+store_right (Some _) None t = t
+store_right (Some m) (Some n) t =
+  store_normal m.arity m.right n.arity n.right (normal m.right) (normal n.right) t
+
+abbrev pub store : Quiz → Table → Table
+store z t = store_right (right_of z.first) (right_of z.second) t
+
+abbrev pub flip_right : Quiz → Option Normal → Option Normal → Quiz
+flip_right z None _ = z
+flip_right z (Some _) None = z
+flip_right _ (Some m) (Some n) = quiz_of (AskR m.arity (flipped n.right)) (AskR n.arity (flipped m.right))
+
+abbrev pub flipped_quiz : Quiz → Quiz
+flipped_quiz z = flip_right z (right_of z.first) (right_of z.second)
+
+abbrev pub add : Quiz → Bool → Table → Table
+add z symmetric t = store z (cond symmetric t (store (flipped_quiz z) t))

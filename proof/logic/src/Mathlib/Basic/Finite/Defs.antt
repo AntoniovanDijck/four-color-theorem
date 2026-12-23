@@ -1,0 +1,280 @@
+from ml.Base.Cases use ex_rec, some_rec
+from ml.Base.Data use Bool, ℕ
+from ml.Base.Explicit use Andᵖ, Existsᵖ, Notᵖ, Prf-elim, Prf-intro, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_right
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl, Iff-symm, Iff-trans
+from ml.Base.Logic use Allᵖ, Nonemptyᵖ
+from ml.Base.Primitives use And-intro, Exists-intro, Nonempty-intro, propext
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use Classical-not_not
+from ml.Init.Prelude use Fin, Fin-coded, PLift, PLift-coded, Subtype
+from ml.Mathlib.Basic.Logic.Basic use Iff-not, Iff-not_right
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-plift, Equiv-symm, Equiv-trans, fin_two_equiv
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+unfoldable pub Finiteᵖ {ℓu_3} : (α : Type ℓu_3) → Ω
+Finiteᵖ α = Allᵖ {0} Ω (λ x. Allᵖ {0} (El (Allᵖ {0} ℕ (λ n. Allᵖ {ℓu_3} (Equiv {ℓu_3, 0} α
+  (Fin n)) (λ _. x)))) (λ _. x))
+
+pub record Finite {ℓu_3} (α : Type ℓu_3) : Type 0 where
+  pub out : El (Finiteᵖ {ℓu_3} α)
+
+abbrev pub Finite-enc {ℓu_3} : (α : Type ℓu_3) → Finite {ℓu_3} α → El (Finiteᵖ {ℓu_3} α)
+Finite-enc α = λ h. h.out
+
+abbrev pub Finite-dec {ℓu_3} : (α : Type ℓu_3) → El (Finiteᵖ {ℓu_3} α) → Finite {ℓu_3} α
+Finite-dec α = λ h. record { out = h }
+
+pub Finite-fold {ℓu_3} : (α : Type ℓu_3) → ((x : Ω) → ((n : ℕ) → Equiv {ℓu_3, 0} α (Fin n) →
+    El x) → El x) → El (Finiteᵖ {ℓu_3} α)
+unfolding Finiteᵖ
+Finite-fold α = λ x. ∀ᵖ_intro {0} Ω (λ x1. Allᵖ {0} (El (Allᵖ {0} ℕ (λ n. Allᵖ {ℓu_3} (Equiv {ℓu_3, 0}
+  α (Fin n)) (λ _. x1)))) (λ _. x1)) (λ x1. ∀ᵖ_intro {0} (El (Allᵖ {0} ℕ (λ n. Allᵖ {ℓu_3} (Equiv {ℓu_3, 0}
+  α (Fin n)) (λ _. x1)))) (λ _. x1) (λ x2. x x1 (λ n a. ∀ᵖ_elim {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n))
+  (λ _. x1) (∀ᵖ_elim {0} ℕ (λ n1. Allᵖ {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n1)) (λ _. x1)) x2 n) a)))
+
+pub Finite-unfold {ℓu_3} : (α : Type ℓu_3) → El (Finiteᵖ {ℓu_3} α) → (x : Ω) → ((n : ℕ) → Equiv {ℓu_3, 0}
+    α (Fin n) → El x) → El x
+unfolding Finiteᵖ
+Finite-unfold α = λ x x1 x2. ∀ᵖ_elim {0} (El (Allᵖ {0} ℕ (λ n. Allᵖ {ℓu_3} (Equiv {ℓu_3, 0} α
+  (Fin n)) (λ _. x1)))) (λ _. x1) (∀ᵖ_elim {0} Ω (λ x3. Allᵖ {0} (El (Allᵖ {0} ℕ (λ n. Allᵖ {ℓu_3}
+  (Equiv {ℓu_3, 0} α (Fin n)) (λ _. x3)))) (λ _. x3)) x x1) (∀ᵖ_intro {0} ℕ (λ n. Allᵖ {ℓu_3} (Equiv {ℓu_3, 0}
+  α (Fin n)) (λ _. x1)) (λ n. ∀ᵖ_intro {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n)) (λ _. x1) (x2 n)))
+
+abbrev pub Finite-intro {ℓu_3} : {α : Type ℓu_3} {n : ℕ} (a : Equiv {ℓu_3, 0} α (Fin n)) → Finite {ℓu_3}
+    α
+Finite-intro {α} {n} a = Finite-dec {ℓu_3} α (Finite-fold {ℓu_3} α (λ _ x. x n a))
+
+abbrev pub Finite-rec {ℓu_3} : {α : Type ℓu_3} {motive : El (Finiteᵖ {ℓu_3} α) → Ω} (intro : (n : ℕ) →
+    (a : Equiv {ℓu_3, 0} α (Fin n)) → El (motive (Finite-enc {ℓu_3} α (Finite-intro {ℓu_3} {α = α} {n = n}
+    a)))) (t : Finite {ℓu_3} α) → El (motive (Finite-enc {ℓu_3} α t))
+Finite-rec {α} {motive} intro t =
+  let s1 = Finiteᵖ {ℓu_3} α in
+  let s2 = El s1 in
+  let s3 = Allᵖ {0} s2 (λ x. motive x) in
+  let s4 = Finite-enc {ℓu_3} α t in
+  ∀ᵖ_elim {0} s2 (λ x. motive x) (∧ᵖ_right s1 s3 (Finite-unfold {ℓu_3} α s4 (Andᵖ s1 s3) (λ x x1.
+  let s5 = And-intro {a = s1} {b = s3} (Finite-enc {ℓu_3} α (Finite-intro {ℓu_3} {α = α} {n = x} x1)) (∀ᵖ_intro {0}
+  s2 (λ x2. motive x2) (λ _. intro x x1)) in
+  ∧ᵖ_intro s1 s3 s5.0 s5.1))) s4
+
+abbrev pub Finite-cases_on {ℓu_3} : (α : Type ℓu_3) (motive : El (Finiteᵖ {ℓu_3} α) → Ω) (t : Finite {ℓu_3}
+    α) (intro : (n : ℕ) → (a : Equiv {ℓu_3, 0} α (Fin n)) → El (motive (Finite-enc {ℓu_3} α (Finite-intro {ℓu_3}
+    {α = α} {n = n} a)))) → El (motive (Finite-enc {ℓu_3} α t))
+Finite-cases_on α motive t intro = Finite-rec {ℓu_3} {α = α} {motive = motive} intro t
+
+pub record Infinite {ℓu_3} (α : Type ℓu_3) : Type 0 where
+  pub not_finite : Finite {ℓu_3} α → ⊥
+
+unfoldable pub Infiniteᵖ {ℓu_3} : (α : Type ℓu_3) → Ω
+Infiniteᵖ α = ⟪◌⟫ {0} (Infinite {ℓu_3} α)
+
+pub Infinite-enc {ℓu_3} : (α : Type ℓu_3) → Infinite {ℓu_3} α → El (Infiniteᵖ {ℓu_3} α)
+unfolding Infiniteᵖ
+Infinite-enc α = Prf-intro {0} (Infinite {ℓu_3} α)
+
+pub Infinite-dec {ℓu_3} : (α : Type ℓu_3) → El (Infiniteᵖ {ℓu_3} α) → Infinite {ℓu_3} α
+unfolding Infiniteᵖ
+Infinite-dec α = Prf-elim {0} (Infinite {ℓu_3} α) (λ h _ _. h)
+
+abbrev pub Infinite-mk {ℓu_3} : {α : Type ℓu_3} (not_finite' : Finite {ℓu_3} α → ⊥) → Infinite {ℓu_3}
+    α
+Infinite-mk {α} not_finite' = record { not_finite = not_finite' }
+
+abbrev pub Set-Finiteᵖ {ℓu} : {α : Type ℓu} (s : Set {ℓu} α) → Ω
+Set-Finiteᵖ {α} s = Finiteᵖ {ℓu} (Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem s))
+
+pub record Set-Finite {ℓu} {α : Type ℓu} (s : Set {ℓu} α) : Type 0 where
+  pub out : El (Set-Finiteᵖ {ℓu} {α = α} s)
+
+abbrev pub Set-Infiniteᵖ {ℓu} : {α : Type ℓu} (s : Set {ℓu} α) → Ω
+Set-Infiniteᵖ {α} s = Notᵖ (Set-Finiteᵖ {ℓu} {α = α} s)
+
+pub record Set-Infinite {ℓu} {α : Type ℓu} (s : Set {ℓu} α) : Type 0 where
+  pub out : El (Set-Infiniteᵖ {ℓu} {α = α} s)
+
+abbrev pub not_finite_iff_infinite {ℓu_1} : (α : Type ℓu_1) → ◌↔◌ {0, 0} (Finite {ℓu_1} α → ⊥)
+    (Infinite {ℓu_1} α)
+not_finite_iff_infinite α = (Infinite-mk {ℓu_1} {α = α}, let a : Infinite {ℓu_1} α → Finite {ℓu_1} α →
+  ⊥ = λ self. self.not_finite in a)
+
+abbrev pub Set-finite_coe_iff {ℓu} : (α : Type ℓu) → (s : Set {ℓu} α) →
+    let s2 = Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem s) in
+    ◌↔◌ {0, 0} (Finite {ℓu} s2) (Set-Finite {ℓu} {α = α} s)
+Set-finite_coe_iff = λ α. λ s.
+  let s2 = Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem s) in
+  let s3 : Ω = Finiteᵖ {ℓu} s2 in
+  (λ x. record { out = (Iff-rfl {a = s3}).0 (Finite-enc {ℓu} s2 x) }, λ x. Finite-dec {ℓu} s2 ((Iff-rfl {a = s3}).1
+  x.out))
+
+abbrev pub Set-infinite_coe_iff {ℓu} : (α : Type ℓu) → (s : Set {ℓu} α) →
+    let s2 = Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem s) in
+    let s3 = Infinite {ℓu} s2 in
+    ◌↔◌ {0, 0} s3 (Set-Infinite {ℓu} {α = α} s)
+Set-infinite_coe_iff = λ α. λ s.
+  let s2 = Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem s) in
+  let s3 = Infinite {ℓu} s2 in
+  let s4 : Ω = Infiniteᵖ {ℓu} s2 in
+  let s5 : Ω = Set-Infiniteᵖ {ℓu} {α = α} s in
+  let s6 : Ω = Finiteᵖ {ℓu} s2 in
+  let s7 : Ω = Notᵖ s6 in
+  let s8 = Finite {ℓu} s2 in
+  let s9 : ◌↔◌ {0, 0} (s8 → ⊥) s3 = not_finite_iff_infinite {ℓu} s2 in
+  let s10 : Ω = Set-Finiteᵖ {ℓu} {α = α} s in
+  let s11 : ◌↔◌ {0, 0} s8 (Set-Finite {ℓu} {α = α} s) = Set-finite_coe_iff {ℓu} α s in
+  let s12 : ◌↔◌ {0, 0} (El s6 → ⊥) (El s10 → ⊥) = Iff-not s6 s10 (λ x. (s11.0 (Finite-dec {ℓu}
+  s2 x)).out, λ x. Finite-enc {ℓu} s2 (s11.1 (record { out = x }))) in
+  let s13 : ◌↔◌ {0, 0} (El s4) (El s5) = Iff-trans {a = s4} {b = s7} {c = s5} (Iff-symm {a = s7} {b = s4}
+  (λ x. Infinite-enc {ℓu} s2 (s9.0 (λ x1. ¬ᵖ_elim s6 x (Finite-enc {ℓu} s2 x1))), λ x. ¬ᵖ_intro s6
+  (λ x1. s9.1 (Infinite-dec {ℓu} s2 x) (Finite-dec {ℓu} s2 x1)))) (λ x. ¬ᵖ_intro s10 (s12.0 (¬ᵖ_elim
+  s6 x)), λ x. ¬ᵖ_intro s6 (s12.1 (¬ᵖ_elim s10 x))) in
+  (λ x. record { out = s13.0 (Infinite-enc {ℓu} s2 x) }, λ x. Infinite-dec {ℓu} s2 (s13.1 x.out))
+
+abbrev pub not_finite {ℓu_3} : (α : Type ℓu_3) (i1 : Infinite {ℓu_3} α) (i2 : Finite {ℓu_3} α) → ⊥
+not_finite α i1 i2 = i1.not_finite i2
+
+abbrev pub Finite-of_equiv-match_1_1 {ℓu_1} : (α : Type ℓu_1) (motive : El (Finiteᵖ {ℓu_1} α) → Ω)
+    (h : Finite {ℓu_1} α) (h_1 : (n : ℕ) → (e : Equiv {ℓu_1, 0} α (Fin n)) → El (motive (Finite-enc {ℓu_1}
+    α (Finite-intro {ℓu_1} {α = α} {n = n} e)))) → El (motive (Finite-enc {ℓu_1} α h))
+Finite-of_equiv-match_1_1 α motive h h_1 = Finite-cases_on {ℓu_1} α motive h h_1
+
+abbrev pub Set-not_infinite {ℓu} : (α : Type ℓu) → (s : Set {ℓu} α) → ◌↔◌ {0, 0} (Set-Infinite {ℓu}
+    {α = α} s → ⊥) (Set-Finite {ℓu} {α = α} s)
+Set-not_infinite = λ α. λ s.
+  let s2 : Ω = Set-Finiteᵖ {ℓu} {α = α} s in
+  (λ x. record { out = (Classical-not_not s2).0 (λ x1. x (record { out = ¬ᵖ_intro s2 x1 })) }, λ x x1. (Classical-not_not
+  s2).1 x.out (¬ᵖ_elim s2 x1.out))
+
+abbrev pub Finite-of_equiv {ℓu_2 ℓu_3} : (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (α : Type ℓu_3) →
+    (cα : Coded {ℓu_3} α) → (h : Finite {ℓu_3} α) → (f : Equiv {ℓu_3, ℓu_2} α β) → Finite {ℓu_2}
+    β
+Finite-of_equiv = λ β. λ cβ. λ α. λ cα. λ h. λ f. Finite-dec {ℓu_2} β (Finite-of_equiv-match_1_1 {ℓu_3}
+  α (λ _. Finiteᵖ {ℓu_2} β) h (λ n e. Finite-enc {ℓu_2} β (Finite-intro {ℓu_2} {α = β} {n = n} (Equiv-trans {ℓu_2, ℓu_3, 0}
+  {α = β} ⦃cα = cβ⦄ {β = α} ⦃cβ = cα⦄ {γ = Fin n} ⦃cγ = Fin-coded {n = n}⦄ (Equiv-symm {ℓu_3, ℓu_2}
+  {α = α} {β = β} f) e))))
+
+abbrev pub inst_finite_p_lift {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = PLift {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : Finite {ℓu_1} α) → Finite {ℓu_1 + 1} s1
+inst_finite_p_lift = λ α.
+  let s1 = PLift {ℓu_1} α in
+  λ cα. λ i1. Finite-of_equiv {ℓu_1 + 1, ℓu_1} s1 (PLift-coded {ℓu_1} {α = α} ⦃cα = cα⦄) α cα
+  i1 (Equiv-symm {ℓu_1 + 1, ℓu_1} {α = s1} {β = α} (Equiv-plift {ℓu_1} {α = α}))
+
+abbrev pub Finite-false {ℓu_1} : (α : Type ℓu_1) (i1 : Infinite {ℓu_1} α) (x : Finite {ℓu_1} α) → ⊥
+Finite-false α i1 x = not_finite {ℓu_1} α i1 x
+
+abbrev pub finite_iff_exists_equiv_fin-match_1_1 {ℓu_1} : (α : Type ℓu_1) (motive : El (Finiteᵖ {ℓu_1}
+    α) → Ω) (x : Finite {ℓu_1} α) (h_1 : (n : ℕ) → (e : Equiv {ℓu_1, 0} α (Fin n)) → El (motive
+    (Finite-enc {ℓu_1} α (Finite-intro {ℓu_1} {α = α} {n = n} e)))) → El (motive (Finite-enc {ℓu_1} α
+    x))
+finite_iff_exists_equiv_fin-match_1_1 α motive x h_1 = Finite-cases_on {ℓu_1} α motive x h_1
+
+abbrev pub finite_iff_exists_equiv_fin-match_1_3 {ℓu_1} : (α : Type ℓu_1) → (motive : El (Existsᵖ {0} ℕ
+    (λ n. Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n)))) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) ×
+    El (Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n))))) →
+    let s1 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ n. Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n))) (λ n. El
+    (Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n)))) (λ _ x1. x1) x)) in
+    (h_1 : (w : ℕ) →
+    let s2 = Equiv {ℓu_1, 0} α (Fin w) in
+    (e : s2) → El (motive (∃ᵖ_intro {0, 0} ℕ (λ n. Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n)))
+    (λ n. El (Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n)))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ}
+    {p = λ n. Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n))} w (Nonempty-intro {ℓu_1} {α = s2} e))))) →
+    s1
+finite_iff_exists_equiv_fin-match_1_3 = λ α. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ n. Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n))) (λ n. El
+  (Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n)))) (λ _ x1. x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. El (Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n)))) s1 (λ x1 _ _. x1)
+  x (λ w h. some_rec {ℓu_1, 0} (Equiv {ℓu_1, 0} α (Fin w)) s1 (λ x1 _ _. x1) h (h_1 w))
+
+abbrev pub finite_iff_exists_equiv_fin {ℓu_3} : (α : Type ℓu_3) → ◌↔◌ {0, 0} (Finite {ℓu_3} α) (∥◌∥₁ {0}
+    ((n : ℕ) × El (Nonemptyᵖ {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n)))))
+finite_iff_exists_equiv_fin = λ α. (λ x. ∃ᵖ_elim {0, 0} ℕ (λ n. Nonemptyᵖ {ℓu_3} (Equiv {ℓu_3, 0}
+  α (Fin n))) (λ n. El (Nonemptyᵖ {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n)))) (λ _ x1. x1) (finite_iff_exists_equiv_fin-match_1_1 {ℓu_3}
+  α (λ _. Existsᵖ {0} ℕ (λ n. Nonemptyᵖ {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n)))) x (λ n e. ∃ᵖ_of {0}
+  ℕ (λ n1. Nonemptyᵖ {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n1))) n (Nonempty-intro {ℓu_3} {α = Equiv {ℓu_3, 0}
+  α (Fin n)} e))), λ x. Finite-dec {ℓu_3} α (finite_iff_exists_equiv_fin-match_1_3 {ℓu_3} α (λ _. Finiteᵖ {ℓu_3}
+  α) x (λ w e. Finite-enc {ℓu_3} α ((let a : (n : ℕ) → Equiv {ℓu_3, 0} α (Fin n) → Finite {ℓu_3}
+  α = λ n. Finite-intro {ℓu_3} {α = α} {n = n} in a) w e))))
+
+abbrev pub Set-to_finite {ℓu} : (α : Type ℓu) (s : Set {ℓu} α) (i1 : Finite {ℓu} (Subtype {ℓu} {α = α}
+    ((Set-inst_membership {ℓu} {α = α}).mem s))) → Set-Finite {ℓu} {α = α} s
+Set-to_finite α s i1 = record { out = Finite-enc {ℓu} (Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu}
+  {α = α}).mem s)) i1 }
+
+abbrev pub Set-not_infinite-simp_1 {ℓu} : (α : Type ℓu) → (s : Set {ℓu} α) →
+    let s2 : Ω = Set-Infiniteᵖ {ℓu} {α = α} s in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Set-Finiteᵖ {ℓu} {α = α} s in
+    ◌≡◌ {0} {A = Ω} s3 s4
+Set-not_infinite-simp_1 = λ α. λ s.
+  let s2 : Ω = Set-Infiniteᵖ {ℓu} {α = α} s in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Set-Finiteᵖ {ℓu} {α = α} s in
+  propext {a = s3} {b = s4} (λ x. ((Set-not_infinite {ℓu} α s).0 (λ x1. ¬ᵖ_elim s2 x x1.out)).out, λ x. ¬ᵖ_intro
+  s2 (λ x1. (Set-not_infinite {ℓu} α s).1 (record { out = x }) (record { out = x1 })))
+
+abbrev pub Bool-inst_finite : Finite {0} Bool
+Bool-inst_finite = Finite-intro {0} {α = Bool} {n = 2} (Equiv-symm {0, 0} {α = Fin 2} {β = Bool} fin_two_equiv)
+
+abbrev pub not_infinite_iff_finite {ℓu_1} : (α : Type ℓu_1) → ◌↔◌ {0, 0} (Infinite {ℓu_1} α →
+    ⊥) (Finite {ℓu_1} α)
+not_infinite_iff_finite = λ α.
+  let s1 : Ω = Infiniteᵖ {ℓu_1} α in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 : Ω = Finiteᵖ {ℓu_1} α in
+  let s4 = El s3 in
+  let s5 : ◌↔◌ {0, 0} s4 (El s1 → ⊥) = Iff-not_right s3 s1 (λ x. Infinite-enc {ℓu_1} α ((not_finite_iff_infinite {ℓu_1}
+  α).0 (λ x1. x (Finite-enc {ℓu_1} α x1))), λ x x1. (not_finite_iff_infinite {ℓu_1} α).1 (Infinite-dec {ℓu_1}
+  α x) (Finite-dec {ℓu_1} α x1)) in
+  let s6 : ◌↔◌ {0, 0} (El s2) s4 = Iff-symm {a = s3} {b = s2} (λ x. ¬ᵖ_intro s1 (s5.0 x), λ x. s5.1 (¬ᵖ_elim
+  s1 x)) in
+  (λ x. Finite-dec {ℓu_1} α (s6.0 (¬ᵖ_intro s1 (λ x1. x (Infinite-dec {ℓu_1} α x1)))), λ x x1. ¬ᵖ_elim
+  s1 (s6.1 (Finite-enc {ℓu_1} α x)) (Infinite-enc {ℓu_1} α x1))
+
+abbrev pub Finite-exists_equiv_fin {ℓu_3} : (α : Type ℓu_3) (h : Finite {ℓu_3} α) → ∥◌∥₁ {0} ((n : ℕ) ×
+    El (Nonemptyᵖ {ℓu_3} (Equiv {ℓu_3, 0} α (Fin n))))
+Finite-exists_equiv_fin α h = (finite_iff_exists_equiv_fin {ℓu_3} α).0 h
+
+abbrev pub Set-not_finite {ℓu} : (α : Type ℓu) → (s : Set {ℓu} α) → ◌↔◌ {0, 0} (Set-Finite {ℓu}
+    {α = α} s → ⊥) (Set-Infinite {ℓu} {α = α} s)
+Set-not_finite = λ α. λ s.
+  let s2 : Ω = Set-Finiteᵖ {ℓu} {α = α} s in
+  let s3 : Ω = Notᵖ s2 in
+  (λ x. record { out = (Iff-rfl {a = s3}).0 (¬ᵖ_intro s2 (λ x1. x (record { out = x1 }))) }, λ x x1. ¬ᵖ_elim
+  s2 ((Iff-rfl {a = s3}).1 x.out) x1.out)
+
+abbrev pub Set-not_finite-simp_1 {ℓu} : (α : Type ℓu) → (s : Set {ℓu} α) →
+    let s2 : Ω = Set-Finiteᵖ {ℓu} {α = α} s in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Set-Infiniteᵖ {ℓu} {α = α} s in
+    ◌≡◌ {0} {A = Ω} s3 s4
+Set-not_finite-simp_1 = λ α. λ s.
+  let s2 : Ω = Set-Finiteᵖ {ℓu} {α = α} s in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Set-Infiniteᵖ {ℓu} {α = α} s in
+  propext {a = s3} {b = s4} (λ x. ((Set-not_finite {ℓu} α s).0 (λ x1. ¬ᵖ_elim s2 x x1.out)).out, λ x. ¬ᵖ_intro
+  s2 (λ x1. (Set-not_finite {ℓu} α s).1 (record { out = x }) (record { out = x1 })))
+
+abbrev pub not_infinite_iff_finite-simp_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = Infiniteᵖ {ℓu_1} α in
+    let s2 : Ω = Notᵖ s1 in
+    ◌≡◌ {0} {A = Ω} s2 (Finiteᵖ {ℓu_1} α)
+not_infinite_iff_finite-simp_1 = λ α.
+  let s1 : Ω = Infiniteᵖ {ℓu_1} α in
+  let s2 : Ω = Notᵖ s1 in
+  propext {a = s2} {b = Finiteᵖ {ℓu_1} α} (λ x. Finite-enc {ℓu_1} α ((not_infinite_iff_finite {ℓu_1}
+  α).0 (λ x1. ¬ᵖ_elim s1 x (Infinite-enc {ℓu_1} α x1))), λ x. ¬ᵖ_intro s1 (λ x1. (not_infinite_iff_finite {ℓu_1}
+  α).1 (Finite-dec {ℓu_1} α x) (Infinite-dec {ℓu_1} α x1)))
+
+abbrev pub Set-Finite-to_subtype {ℓu} : (α : Type ℓu) (s : Set {ℓu} α) (h : Set-Finite {ℓu} {α = α}
+    s) → Finite {ℓu} (Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem s))
+Set-Finite-to_subtype α s h = Finite-dec {ℓu} (Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem
+  s)) h.out
+
+abbrev pub Set-Infinite-to_subtype {ℓu} : (α : Type ℓu) (s : Set {ℓu} α) (a : Set-Infinite {ℓu} {α = α}
+    s) → Infinite {ℓu} (Subtype {ℓu} {α = α} ((Set-inst_membership {ℓu} {α = α}).mem s))
+Set-Infinite-to_subtype α s a = (Set-infinite_coe_iff {ℓu} α s).1 a

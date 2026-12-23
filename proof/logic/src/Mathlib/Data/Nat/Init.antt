@@ -1,0 +1,175 @@
+from ml.Base.Codes use U, U-coded
+from ml.Base.Data use suc, zero, ℕ, ℕ_coded
+from ml.Base.Explicit use El-coded', Eqᵖ, Π_coded', ↔ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add, Nat-sub
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Primitives use Eq-ndrec
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Nat.Basic use Nat-add-le-add, Nat-eq-zero_of_le-zero, Nat-le-add_right, Nat-le_of_lt, Nat-le_of_succ-le, Nat-lt_of_succ-le, Nat-ne_of_gt
+from ml.Init.Data.Nat.Lemmas use Nat-add-sub_cancel', Nat-decidable_ball_lt, Nat-le-succ_iff, Nat-lt-sub_iff_add-lt', Nat-one-le_iff_ne-zero, Nat-sub-lt-sub_iff_right
+from ml.Init.Data.NeZero use NeZero, NeZero-mk, NeZero-ne
+from ml.Init.Data.Zero use closed-0b6aa586508d
+from ml.Init.Prelude use Decidable, DecidablePred, Nat-Below, Nat-dec_le, Nat-le-succ_of_le, Nat-le_refl, Nat-lt-succ_self, Nat-succ_pos, PProd, PUnit-unit, inst_le_nat, inst_lt_nat
+from ml.Init.PropLemmas use Or-by_cases, decidable_of_iff
+from ml.Init.WF use Nat-strong_rec_on
+from std.Path use ◌≡◌
+
+pub record Nat-AtLeastTwo (n : ℕ) : Type 0 where
+  pub prop : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 2 n
+
+abbrev pub Nat-AtLeastTwo-mk : {n : ℕ} (prop : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 2 n) → Nat-AtLeastTwo
+    n
+Nat-AtLeastTwo-mk {n} prop = record { prop = prop }
+
+abbrev pub Nat-AtLeastTwo-one-lt : (n : ℕ) (i1 : Nat-AtLeastTwo n) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    1 n
+Nat-AtLeastTwo-one-lt n i1 = record { out = i1.prop.out }
+
+abbrev pub Nat-AtLeastTwo-ne-one : (n : ℕ) (i1 : Nat-AtLeastTwo n) → ◌≡◌ {0} {A = ℕ} n 1 → ⊥
+Nat-AtLeastTwo-ne-one n i1 = Nat-ne_of_gt n 1 (Nat-AtLeastTwo-one-lt n i1)
+
+abbrev pub Nat-le_rec {ℓu_1} : {n : ℕ} {motive : (x : ℕ) → El ((inst_le_nat).le n x) → Type ℓu_1} ⦃cmotive : (x : ℕ) →
+    (x1 : El ((inst_le_nat).le n x)) → Coded {ℓu_1} (motive x x1)⦄ (refl'' : motive n (Nat-le_refl n).out)
+    (le_succ_of_le : (x : ℕ) → (x1 : El ((inst_le_nat).le n x)) → motive x x1 → motive (Nat-add x 1) (Nat-le-succ_of_le
+    n x (record { out = x1 })).out) {m : ℕ} (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m) → motive
+    m h.out
+Nat-le_rec {n} {motive} ⦃cmotive⦄ refl'' le_succ_of_le {m} h =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  (elim m as (λ t. PProd {ℓu_1, ℓu_1} ((x : El (s1 n t)) → motive t x) (Nat-Below {ℓu_1} {motive = λ x. (x1 : El
+  (s1 n x)) → motive x x1} ⦃cmotive = λ x.
+  let s2 : Ω = s1 n x in
+  Π_coded' {0, ℓu_1} (El s2) (λ x1. motive x x1) (El-coded' s2) (λ x1. cmotive x x1)⦄ t)) [ zero ↦ record {
+  fst = λ x. Eq-ndrec {ℓu_1 + 1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0} {motive = λ n1. (motive1 : (x1 : ℕ) →
+  El (s1 n1 x1) → U {ℓu_1}) → (motive1 n1 (Nat-le_refl n1).out).carrier → ((x1 : ℕ) → (x2 : El (s1 n1
+  x1)) → (motive1 x1 x2).carrier → (motive1 (Nat-add x1 1) (Nat-le-succ_of_le n1 x1 (record { out = x2 })).out).carrier) →
+  (H' : El (s1 n1 0)) → (motive1 0 H').carrier} (λ _ refl''1 _ _. refl''1) {b = n} (≡ᵖ_intro {0} ℕ 0 n
+  (Eq-symm {0} {α = ℕ} {a = n} {b = 0} (Nat-eq-zero_of_le-zero n (record { out = x })))) (λ x1 x2. record {
+  carrier = motive x1 x2; coded = cmotive x1 x2 }) refl'' le_succ_of_le x; snd = PUnit-unit {ℓu_1} } | suc (t → n_ih) ↦
+  let s2 : Ω = s1 n t in
+  let s3 : Ω = Eqᵖ {0} ℕ n (suc t) in
+  let s4 : ℕ = Nat-add t 1 in
+  record { fst = λ x. Or-by_cases {ℓu_1} {p = s2} {q = s3} ⦃i1 = Nat-dec_le n t⦄ {α = motive s4 x} (∨ᵖ_intro {0, 0}
+  s2 s3 (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n t) (◌≡◌ {0} {A = ℕ} n (suc t)) (λ x1. x1.out)
+  (λ x1. ≡ᵖ_intro {0} ℕ n (suc t) x1) ((Nat-le-succ_iff n t).0 (record { out = x }))) (λ h1. le_succ_of_le
+  t h1 (n_ih.fst h1)) (λ h1. Eq-ndrec {ℓu_1 + 1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = s4} {motive = λ n1. (motive1 : (x1 : ℕ) →
+  El (s1 n1 x1) → U {ℓu_1}) → (motive1 n1 (Nat-le_refl n1).out).carrier → ((k : ℕ) → (h2 : El (s1 n1
+  k)) → (motive1 k h2).carrier → (motive1 (Nat-add k 1) (Nat-le-succ_of_le n1 k (record { out = h2 })).out).carrier) →
+  (H' : El (s1 n1 s4)) → (motive1 s4 H').carrier} (λ _ refl''1 _ _. refl''1) {b = n} (≡ᵖ_intro {0} ℕ s4
+  n (Eq-symm {0} {α = ℕ} {a = n} {b = s4} (≡ᵖ_elim {0} ℕ ℕ_coded n s4 h1))) (λ x1 x2. record { carrier = motive
+  x1 x2; coded = cmotive x1 x2 }) refl'' le_succ_of_le x); snd = n_ih } ]).fst h.out
+
+abbrev pub Nat-decreasing_induction-proof_2 : (k i : ℕ) (hi : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i k) →
+    ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (suc i) (suc k)
+Nat-decreasing_induction-proof_2 k i hi = Nat-le-succ_of_le (suc i) k (record { out = hi.out })
+
+abbrev pub Nat-decreasing_induction {ℓu_1} : {n : ℕ} {motive : (m : ℕ) → El ((inst_le_nat).le m n) → Type ℓu_1}
+    ⦃cmotive : (m : ℕ) → (a : El ((inst_le_nat).le m n)) → Coded {ℓu_1} (motive m a)⦄ (of_succ : (m : ℕ) →
+    (h : El ((inst_lt_nat).lt m n)) → motive (Nat-add m 1) h → motive m (Nat-le_of_succ-le m n (record { out = h })).out)
+    (self : motive n (Nat-le_refl n).out) {m : ℕ} (mn : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ m n) →
+    motive m mn.out
+Nat-decreasing_induction {n} {motive} ⦃cmotive⦄ of_succ self {m} mn =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = (inst_lt_nat).lt in
+  Nat-le_rec {ℓu_1 + 1} {n = m} {motive = λ n1 mn1. (motive1 : (m1 : ℕ) → El (s1 m1 n1) → U {ℓu_1}) →
+  ((k : ℕ) → (h : El (s2 k n1)) → (motive1 (Nat-add k 1) h).carrier → (motive1 k (Nat-le_of_succ-le k n1
+  (record { out = h })).out).carrier) → (motive1 n1 (Nat-le_refl n1).out).carrier → (motive1 m mn1).carrier}
+  ⦃cmotive = λ n1 mn1. Π_coded' {ℓu_1 + 1, ℓu_1} ((m1 : ℕ) → El (s1 m1 n1) → U {ℓu_1}) (λ motive1. ((k : ℕ) →
+  (h : El (s2 k n1)) → (motive1 (Nat-add k 1) h).carrier → (motive1 k (Nat-le_of_succ-le k n1 (record { out = h })).out).carrier) →
+  (motive1 n1 (Nat-le_refl n1).out).carrier → (motive1 m mn1).carrier) (Π_coded' {0, ℓu_1 + 1} ℕ (λ m1. El
+  (s1 m1 n1) → U {ℓu_1}) ℕ_coded (λ m1.
+  let s3 : Ω = s1 m1 n1 in
+  Π_coded' {0, ℓu_1 + 1} (El s3) (λ _. U {ℓu_1}) (El-coded' s3) (λ _. U-coded {ℓu_1}))) (λ motive1.
+  let s3 = motive1 n1 (Nat-le_refl n1).out in
+  let s4 = s3.carrier in
+  Π_coded' {ℓu_1, ℓu_1} ((k : ℕ) → (h : El (s2 k n1)) → (motive1 (Nat-add k 1) h).carrier → (motive1
+  k (Nat-le_of_succ-le k n1 (record { out = h })).out).carrier) (λ _. s4 → (motive1 m mn1).carrier) (Π_coded' {0, ℓu_1}
+  ℕ (λ k. (h : El (s2 k n1)) → (motive1 (Nat-add k 1) h).carrier → (motive1 k (Nat-le_of_succ-le k n1 (record {
+  out = h })).out).carrier) ℕ_coded (λ k.
+  let s5 : Ω = s2 k n1 in
+  let s6 = Nat-le_of_succ-le k n1 in
+  Π_coded' {0, ℓu_1} (El s5) (λ h. (motive1 (Nat-add k 1) h).carrier → (motive1 k (s6 (record { out = h })).out).carrier)
+  (El-coded' s5) (λ h.
+  let s7 = motive1 (Nat-add k 1) h in
+  let s8 = motive1 k (s6 (record { out = h })).out in
+  Π_coded' {ℓu_1, ℓu_1} s7.carrier (λ _. s8.carrier) s7.coded (λ _. s8.coded)))) (λ _. Π_coded' {ℓu_1, ℓu_1}
+  s4 (λ _. (motive1 m mn1).carrier) s3.coded (λ _. (motive1 m mn1).coded)))⦄ (λ _ _ self1. self1) (λ n1 _ ih motive1 of_succ1 self1. ih
+  (λ m1 h. motive1 m1 (Nat-le-succ_of_le m1 n1 (record { out = h })).out) (λ i hi. of_succ1 i (Nat-decreasing_induction-proof_2
+  n1 i (record { out = hi })).out) (of_succ1 n1 (Nat-lt-succ_self n1).out self1)) {m = n} mn (λ m1 a. record {
+  carrier = motive m1 a; coded = cmotive m1 a }) of_succ self
+
+abbrev pub Nat-inst_at_least_two_h_add_of_nat : (n : ℕ) → (i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄
+    n) → Nat-AtLeastTwo (Nat-add n 1)
+Nat-inst_at_least_two_h_add_of_nat = λ n. λ i1. Nat-AtLeastTwo-mk {n = Nat-add n 1} (Nat-add-le-add 1 n 1 1 ((Nat-one-le_iff_ne-zero
+  n).1 (NeZero-ne {0} ℕ closed-0b6aa586508d n i1)) (Nat-le_refl 1))
+
+abbrev pub Nat-decreasing_induction' {ℓu_1} : {m n : ℕ} {P : ℕ → Type ℓu_1} ⦃cP : (x : ℕ) → Coded {ℓu_1}
+    (P x)⦄ (h : (x : ℕ) → El ((inst_lt_nat).lt x n) → El ((inst_le_nat).le m x) → P (Nat-add x 1) →
+    P x) (mn : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ m n) (hP : P n) → P m
+Nat-decreasing_induction' {m} {n} {P} ⦃cP⦄ h mn hP =
+  let s1 = (inst_lt_nat).lt in
+  let s2 = (inst_le_nat).le in
+  Nat-decreasing_induction {ℓu_1} {n = n} {motive = λ x _. ((k : ℕ) → El (s1 k n) → El (s2 x k) → P (Nat-add
+  k 1) → P k) → P x} ⦃cmotive = λ x _. Π_coded' {ℓu_1, ℓu_1} ((k : ℕ) → El (s1 k n) → El (s2 x
+  k) → P (Nat-add k 1) → P k) (λ _. P x) (Π_coded' {0, ℓu_1} ℕ (λ k. El (s1 k n) → El (s2 x k) →
+  P (Nat-add k 1) → P k) ℕ_coded (λ k.
+  let s3 : Ω = s1 k n in
+  let s4 : Ω = s2 x k in
+  let s5 = El s4 in
+  let s6 : ℕ = Nat-add k 1 in
+  let s7 = P s6 → P k in
+  Π_coded' {0, ℓu_1} (El s3) (λ _. s5 → s7) (El-coded' s3) (λ _. Π_coded' {0, ℓu_1} s5 (λ _. s7) (El-coded'
+  s4) (λ _. Π_coded' {ℓu_1, ℓu_1} (P s6) (λ _. P k) (cP s6) (λ _. cP k))))) (λ _. cP x)⦄ (λ x a ih h1. h1
+  x (Nat-lt_of_succ-le x n (record { out = a })).out (Nat-le_refl x).out (ih (λ k' hk' h''. h1 k' hk' (Nat-le_of_succ-le
+  x k' (record { out = h'' })).out))) (λ _. hP) {m = m} mn h
+
+abbrev pub Nat-strong_induction_on : (p : ℕ → Ω) (n : ℕ) (h : (n1 : ℕ) → ((m : ℕ) → ◌<◌ {0} {α = ℕ}
+    ⦃i = inst_lt_nat⦄ m n1 → El (p m)) → El (p n1)) → El (p n)
+Nat-strong_induction_on p n h = Nat-strong_rec_on {0} {motive = λ n1. El (p n1)} n (λ n1 a. h n1 (λ m a1. a m
+  a1.out))
+
+abbrev pub Nat-succ_pos' : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 (suc n)
+Nat-succ_pos' n = Nat-succ_pos n
+
+abbrev pub Nat-AtLeastTwo-to_ne_zero : (n : ℕ) → (i1 : Nat-AtLeastTwo n) → NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄
+    n
+Nat-AtLeastTwo-to_ne_zero = λ n. λ i1. NeZero-mk {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ {n = n} (Nat-ne_of_gt
+  n 0 (record { out = (Nat-le_of_lt (suc 0) n (Nat-AtLeastTwo-one-lt n i1)).out }))
+
+abbrev pub Nat-two_step_induction {ℓu_1} : {motive : ℕ → Type ℓu_1} ⦃cmotive : (x : ℕ) → Coded {ℓu_1}
+    (motive x)⦄ (zero' : motive 0) (one : motive 1) (more : (x : ℕ) → motive x → motive (Nat-add x 1) →
+    motive (Nat-add x 2)) (a : ℕ) → motive a
+Nat-two_step_induction {motive} ⦃cmotive⦄ zero' one more a =
+  let s1 = Nat-Below {ℓu_1} {motive = motive} ⦃cmotive = cmotive⦄ in
+  (elim a as (λ t. PProd {ℓu_1, ℓu_1} (motive t) (s1 t)) [ zero ↦ record { fst = zero'; snd = PUnit-unit {ℓu_1} }
+  | suc (t → n_ih) ↦ record { fst = (elim t as (λ t1. s1 (suc t1) → motive (suc t1)) [ zero ↦ λ _. one
+  | suc t1 ↦ λ x. more t1 x.snd.fst x.fst ]) n_ih; snd = n_ih } ]).fst
+
+abbrev pub Nat-decidable_lo_hi : (lo hi : ℕ) (P : ℕ → Ω) ⦃i1 : DecidablePred {0} {α = ℕ} P⦄ → Decidable
+    (Allᵖ {0} ℕ (λ x. Allᵖ {0} (El ((inst_le_nat).le lo x)) (λ _. Allᵖ {0} (El ((inst_lt_nat).lt x hi))
+    (λ _. P x))))
+Nat-decidable_lo_hi lo hi P ⦃i1⦄ =
+  let s1 = (inst_le_nat).le in
+  let s2 : ℕ = Nat-sub hi lo in
+  decidable_of_iff {b = Allᵖ {0} ℕ (λ x. Allᵖ {0} (El (s1 lo x)) (λ _. Allᵖ {0} (El ((inst_lt_nat).lt
+  x hi)) (λ _. P x)))} (Allᵖ {0} ℕ (λ x. Allᵖ {0} (El ((inst_lt_nat).lt x s2)) (λ _. P (Nat-add lo x))))
+  (↔ᵖ_intro (Allᵖ {0} ℕ (λ x. Allᵖ {0} (El ((inst_lt_nat).lt x s2)) (λ _. P (Nat-add lo x)))) (Allᵖ {0}
+  ℕ (λ x. Allᵖ {0} (El (s1 lo x)) (λ _. Allᵖ {0} (El ((inst_lt_nat).lt x hi)) (λ _. P x)))) (λ al. ∀ᵖ_intro {0}
+  ℕ (λ x. Allᵖ {0} (El (s1 lo x)) (λ _. Allᵖ {0} (El ((inst_lt_nat).lt x hi)) (λ _. P x))) (λ x.
+  let s3 = El ((inst_lt_nat).lt x hi) in
+  let s4 : ℕ = Nat-sub x lo in
+  ∀ᵖ_intro {0} (El (s1 lo x)) (λ _. Allᵖ {0} s3 (λ _. P x)) (λ hl. ∀ᵖ_intro {0} s3 (λ _. P x) (λ hh. coe 0 1 (i. El
+  (P (Nat-add-sub_cancel' x lo (record { out = hl }) i))) (∀ᵖ_elim {0} (El ((inst_lt_nat).lt s4 s2)) (λ _. P
+  (Nat-add lo s4)) (∀ᵖ_elim {0} ℕ (λ x1. Allᵖ {0} (El ((inst_lt_nat).lt x1 s2)) (λ _. P (Nat-add lo x1)))
+  al s4) ((Nat-sub-lt-sub_iff_right x hi lo (record { out = hl })).1 (record { out = hh })).out))))) (λ al. ∀ᵖ_intro {0}
+  ℕ (λ x. Allᵖ {0} (El ((inst_lt_nat).lt x s2)) (λ _. P (Nat-add lo x))) (λ x.
+  let s3 : ℕ = Nat-add lo x in
+  let s4 : Ω = P s3 in
+  let s5 = El ((inst_lt_nat).lt s3 hi) in
+  ∀ᵖ_intro {0} (El ((inst_lt_nat).lt x s2)) (λ _. s4) (λ h. ∀ᵖ_elim {0} s5 (λ _. s4) (∀ᵖ_elim {0}
+  (El (s1 lo s3)) (λ _. Allᵖ {0} s5 (λ _. s4)) (∀ᵖ_elim {0} ℕ (λ x1. Allᵖ {0} (El (s1 lo x1)) (λ _. Allᵖ {0}
+  (El ((inst_lt_nat).lt x1 hi)) (λ _. P x1))) al s3) (Nat-le-add_right lo x).out) ((Nat-lt-sub_iff_add-lt' x lo
+  hi).0 (record { out = h })).out)))) ⦃i1 = Nat-decidable_ball_lt s2 (λ x _. P (Nat-add lo x)) ⦃i1 = λ n _. i1
+  (Nat-add lo n)⦄⦄

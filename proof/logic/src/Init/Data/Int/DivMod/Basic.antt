@@ -1,0 +1,88 @@
+from ml.Base.Classes use Int-of_nat, Int-rec
+from ml.Base.Data use suc, zero, ℕ
+from ml.Base.Int use ℤ
+from ml.Base.Nat use Nat-div
+from ml.Base.Notation use Div, ◌∣◌
+from ml.Base.Paths use P-funext
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-inst_dvd, Int-nat_abs, Int-neg, Int-sub_nat_nat, Int-sub_nat_nat-nat, Int-sub_nat_nat-nat_eq, inst_nat_cast_int
+from ml.Init.Prelude use Nat-mod, Nat-mod-nat, Nat-mod-nat_eq
+from std.Path use ◌≡◌
+
+abbrev pub Int-emod : (a a' : ℤ) → ℤ
+Int-emod a a' = elim a as (λ _. ℤ) [ ℤ.of_nat a1 ↦ ℤ.of_nat (Nat-mod a1 (Int-nat_abs a')) | ℤ.neg_succ a1 ↦ Int-sub_nat_nat
+  (Int-nat_abs a') (suc (Nat-mod a1 (Int-nat_abs a'))) ]
+
+abbrev pub Int-ediv : (a a' : ℤ) → ℤ
+Int-ediv a a' = elim a as (λ _. ℤ) [ ℤ.of_nat a1 ↦ elim a' as (λ _. ℤ) [ ℤ.of_nat a2 ↦ ℤ.of_nat
+  (Nat-div a1 a2) | ℤ.neg_succ a2 ↦ Int-neg (ℤ.of_nat (Nat-div a1 (suc a2))) ] | ℤ.neg_succ a1 ↦ elim a' as
+  (λ _. ℤ) [ ℤ.of_nat a2 ↦ elim a2 as (λ _. ℤ) [ zero ↦ ℤ.of_nat 0 | suc t ↦ ℤ.neg_succ (Nat-div
+  a1 (suc t)) ] | ℤ.neg_succ a2 ↦ ℤ.of_nat (suc (Nat-div a1 (suc a2))) ] ]
+
+abbrev pub Int-inst_div : Div {0} ℤ
+Int-inst_div = record { div = Int-ediv }
+
+abbrev pub Int-div_exact : (x y : ℤ) (h : ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ y x) → ℤ
+Int-div_exact x y h = Int-ediv x y
+
+abbrev pub Int-tmod : (a a' : ℤ) → ℤ
+Int-tmod a a' = elim a as (λ _. ℤ) [ ℤ.of_nat a1 ↦ elim a' as (λ _. ℤ) [ ℤ.of_nat a2 ↦ ℤ.of_nat
+  (Nat-mod a1 a2) | ℤ.neg_succ a2 ↦ ℤ.of_nat (Nat-mod a1 (suc a2)) ] | ℤ.neg_succ a1 ↦ elim a' as (λ _. ℤ)
+  [ ℤ.of_nat a2 ↦ Int-neg (ℤ.of_nat (Nat-mod (suc a1) a2)) | ℤ.neg_succ a2 ↦ Int-neg (ℤ.of_nat (Nat-mod
+  (suc a1) (suc a2))) ] ]
+
+abbrev pub Int-nat_cast-ediv : (m n : ℕ) → ◌≡◌ {0} {A = ℤ} (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    (Nat-div m n)) (Int-ediv (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ m) (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    n))
+Int-nat_cast-ediv m n = λ _. Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (Nat-div m n)
+
+abbrev pub Int-tdiv : (a a' : ℤ) → ℤ
+Int-tdiv a a' = elim a as (λ _. ℤ) [ ℤ.of_nat a1 ↦ elim a' as (λ _. ℤ) [ ℤ.of_nat a2 ↦ ℤ.of_nat
+  (Nat-div a1 a2) | ℤ.neg_succ a2 ↦ Int-neg (ℤ.of_nat (Nat-div a1 (suc a2))) ] | ℤ.neg_succ a1 ↦ elim a' as
+  (λ _. ℤ) [ ℤ.of_nat a2 ↦ Int-neg (ℤ.of_nat (Nat-div (suc a1) a2)) | ℤ.neg_succ a2 ↦ ℤ.of_nat (Nat-div
+  (suc a1) (suc a2)) ] ]
+
+abbrev pub Int-emod-nat : (a a' : ℤ) → ℤ
+Int-emod-nat a a' = elim a as (λ _. ℤ) [ ℤ.of_nat a1 ↦ ℤ.of_nat (Nat-mod-nat a1 (Int-nat_abs a')) | ℤ.neg_succ a1 ↦ Int-sub_nat_nat-nat
+  (Int-nat_abs a') (suc (Nat-mod-nat a1 (Int-nat_abs a'))) ]
+
+abbrev pub Int-emod-nat_eq : ◌≡◌ {0} {A = ℤ → ℤ → ℤ} Int-emod Int-emod-nat
+Int-emod-nat_eq =
+  let s1 = ℕ → ℤ in
+  let s2 = ℕ → ℕ → ℕ in
+  P-funext {0, 0} ℤ (λ _. ℤ → ℤ) (λ a x.
+  let s3 : ℕ = Int-nat_abs x in
+  Int-rec {0} {motive = λ _. ℤ} (λ a1. ℤ.of_nat (Nat-mod a1 s3)) (λ a1. Int-sub_nat_nat s3 (suc (Nat-mod
+  a1 s3))) a) (λ a x.
+  let s3 : ℕ = Int-nat_abs x in
+  Int-rec {0} {motive = λ _. ℤ} (λ a1. ℤ.of_nat (Nat-mod-nat a1 s3)) (λ a1. Int-sub_nat_nat-nat s3 (suc (Nat-mod-nat
+  a1 s3))) a) (λ a. P-funext {0, 0} ℤ (λ _. ℤ) (λ x.
+  let s3 : ℕ = Int-nat_abs x in
+  Int-rec {0} {motive = λ _. ℤ} (λ a1. ℤ.of_nat (Nat-mod a1 s3)) (λ a1. Int-sub_nat_nat s3 (suc (Nat-mod
+  a1 s3))) a) (λ x.
+  let s3 : ℕ = Int-nat_abs x in
+  Int-rec {0} {motive = λ _. ℤ} (λ a1. ℤ.of_nat (Nat-mod-nat a1 s3)) (λ a1. Int-sub_nat_nat-nat s3 (suc (Nat-mod-nat
+  a1 s3))) a) (λ x.
+  let s3 : ℕ = Int-nat_abs x in
+  let s4 : s1 = λ a1. Int-sub_nat_nat s3 (suc (Nat-mod a1 s3)) in
+  let s5 : s1 = λ a1. Int-sub_nat_nat-nat s3 (suc (Nat-mod-nat a1 s3)) in
+  let a1 : ◌≡◌ {0} {A = ℤ} (Int-rec {0} {motive = λ _. ℤ} (λ a2. ℤ.of_nat (Nat-mod a2 s3)) s4 a) (Int-rec {0}
+  {motive = λ _. ℤ} (λ a2. ℤ.of_nat (Nat-mod-nat a2 s3)) s5 a) = λ i.
+  let x1 : s1 = P-funext {0, 0} ℕ (λ _. ℤ) (λ a2. Int-of_nat (Nat-mod a2 s3)) (λ a2. Int-of_nat (Nat-mod-nat
+  a2 s3)) (λ a2.
+  let s6 : ℕ = Nat-mod a2 s3 in
+  let s7 : ℕ = Nat-mod-nat a2 s3 in
+  let a3 : ◌≡◌ {0} {A = ℤ} (Int-of_nat s6) (Int-of_nat s7) = λ i1.
+  let x2 : ℕ = (let a4 : ◌≡◌ {0} {A = ℕ} s6 s7 = λ i2.
+  let x3 : s2 = Nat-mod-nat_eq i2 in x3 a2 s3 in a4) i1 in Int-of_nat x2 in a3) i in
+  let x2 : s1 = P-funext {0, 0} ℕ (λ _. ℤ) s4 s5 (λ a2.
+  let s6 : ℕ = Nat-mod a2 s3 in
+  let s7 : ℕ = suc s6 in
+  let s8 : ℕ = Nat-mod-nat a2 s3 in
+  let s9 : ℕ = suc s8 in
+  let a3 : ◌≡◌ {0} {A = ℤ} (Int-sub_nat_nat s3 s7) (Int-sub_nat_nat-nat s3 s9) = λ i1.
+  let x3 : ℕ → s1 = Int-sub_nat_nat-nat_eq i1 in
+  let x4 : ℕ = (let a4 : ◌≡◌ {0} {A = ℕ} s7 s9 = λ i2.
+  let x5 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s6 s8 = λ i3.
+  let x6 : s2 = Nat-mod-nat_eq i3 in x6 a2 s3 in a5) i2 in suc x5 in a4) i1 in x3 s3 x4 in a3) i in Int-rec {0}
+  {motive = λ _. ℤ} x1 x2 a in a1))

@@ -1,0 +1,135 @@
+-- What the program computes, and that it implies the Four Color Theorem.
+from Prim.Native.Nat use suc
+from RattleGenerated.Prelude use Bool, List, [], eqb, false, length, true, ℕ, ◌&&◌, ◌++◌, ◌∷◌, ◌≡◌, refl
+from native.List use drop, take, take-append-drop
+from std.Path use ap, sym, ◌∙◌
+from Rattle.trees.specs.Contract use Config, is_reducible
+from Rattle.rules.specs.Quiz use Table
+from Rattle.rules.specs.Compile use table
+from Rattle.rules.specs.Script use Script, excludes, gives_five
+from Rattle.bridge.specs.Base use to_list, and-assoc, and-is
+from Rattle.bridge.specs.Maps use to_config
+from Rattle.bridge.specs.RuleMaps use to_plan
+use Rattle.bridge.specs.Contract as bContract
+use Rattle.bridge.specs.Compile as bCompile
+use Rattle.bridge.specs.Script as bScript
+use ml.Init.Prelude as prelude
+use ml.FourColor.Twin.Quizzes as wQuizzes
+use ml.FourColor.Twin.Rules as wRules
+use ml.FourColor.RealPlane as plane
+from ml.Base.Explicit use ≡ᵖ_intro
+
+abbrev pub FourColorTheorem : Type 0
+FourColorTheorem = plane.FourColor-FourColorTheorem
+
+-- Whether each configuration is reducible by at most 1000 rounds.
+abbrev pub all_reducible : List Config → Bool
+all_reducible [] = true
+all_reducible (c ∷ r) = is_reducible 1000 c && all_reducible r
+
+-- Whether the scripts exclude the arities from `arity` on.
+abbrev pub all_excluded : Table → ℕ → List Script → Bool
+all_excluded _ _ [] = true
+all_excluded t arity (s ∷ r) = excludes t arity s && all_excluded t (suc arity) r
+
+-- Whether faces with 5 to 8 sides give at most 5.
+abbrev pub all_give_five : Table → Bool
+all_give_five t = gives_five t 5 && gives_five t 6 && gives_five t 7 && gives_five t 8
+
+-- What the program computes from a certificate.
+abbrev pub accepts : List Config → List Script → Bool
+accepts configs scripts =
+  eqb (length scripts) 7
+    && all_give_five (table configs)
+    && all_excluded (table configs) 5 scripts
+    && all_reducible configs
+
+pub all_reducible-to : (l : List Config) → all_reducible l ≡ wRules.all_reducible 1000 (to_list to_config l)
+all_reducible-to [] = refl
+all_reducible-to (c ∷ r) =
+  and-is (is_reducible 1000 c) (all_reducible r)
+    ∙ λ i. prelude.Bool-and (bContract.is_reducible-to 1000 c i) (all_reducible-to r i)
+
+pub both-hold : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+both-hold true b e = (refl, e)
+both-hold false b e = grind (e)
+
+five : (configs : List Config) (n : ℕ) → gives_five (table configs) n ≡ true
+    → wRules.gives_five (wQuizzes.table (to_list to_config configs)) n ≡ true
+five configs n e = sym (bScript.gives_five-to (table configs) n ∙ λ i. wRules.gives_five (bCompile.table-to configs i) n) ∙ e
+
+excluded : (configs : List Config) (n : ℕ) (s : Script) → excludes (table configs) n s ≡ true
+    → wRules.excludes (wQuizzes.table (to_list to_config configs)) n (to_plan s) ≡ true
+excluded configs n s e =
+  sym (bScript.excludes-to (table configs) n s ∙ λ i. wRules.excludes (bCompile.table-to configs i) n (to_plan s)) ∙ e
+
+conclude : (configs : List Config) (s5 s6 s7 s8 s9 s10 s11 : Script)
+    → all_give_five (table configs) ≡ true
+    → all_excluded (table configs) 5 (s5 ∷ s6 ∷ s7 ∷ s8 ∷ s9 ∷ s10 ∷ s11 ∷ []) ≡ true
+    → all_reducible configs ≡ true
+    → FourColorTheorem
+conclude configs s5 s6 s7 s8 s9 s10 s11 fives scripts reducible =
+  let t = table configs in
+  let f8 = both-hold (gives_five t 5 && gives_five t 6 && gives_five t 7) (gives_five t 8) fives in
+  let f7 = both-hold (gives_five t 5 && gives_five t 6) (gives_five t 7) f8.0 in
+  let f6 = both-hold (gives_five t 5) (gives_five t 6) f7.0 in
+  let e5 = both-hold (excludes t 5 s5) (all_excluded t 6 (s6 ∷ s7 ∷ s8 ∷ s9 ∷ s10 ∷ s11 ∷ [])) scripts in
+  let e6 = both-hold (excludes t 6 s6) (all_excluded t 7 (s7 ∷ s8 ∷ s9 ∷ s10 ∷ s11 ∷ [])) e5.1 in
+  let e7 = both-hold (excludes t 7 s7) (all_excluded t 8 (s8 ∷ s9 ∷ s10 ∷ s11 ∷ [])) e6.1 in
+  let e8 = both-hold (excludes t 8 s8) (all_excluded t 9 (s9 ∷ s10 ∷ s11 ∷ [])) e7.1 in
+  let e9 = both-hold (excludes t 9 s9) (all_excluded t 10 (s10 ∷ s11 ∷ [])) e8.1 in
+  let e10 = both-hold (excludes t 10 s10) (all_excluded t 11 (s11 ∷ [])) e9.1 in
+  let e11 = both-hold (excludes t 11 s11) (all_excluded t 12 []) e10.1 in
+  wRules.FourColor-Twin-FourColorTheorem {cycles' = 1000} {configs = to_list to_config configs}
+    {s5 = to_plan s5} {s6 = to_plan s6} {s7 = to_plan s7} {s8 = to_plan s8} {s9 = to_plan s9} {s10 = to_plan s10} {s11 = to_plan s11}
+    (record {
+      reducible = ≡ᵖ_intro Bool _ true (sym (all_reducible-to configs) ∙ reducible);
+      five5 = ≡ᵖ_intro Bool _ true (five configs 5 f6.0);
+      five6 = ≡ᵖ_intro Bool _ true (five configs 6 f6.1);
+      five7 = ≡ᵖ_intro Bool _ true (five configs 7 f7.1);
+      five8 = ≡ᵖ_intro Bool _ true (five configs 8 f8.1);
+      excludes5 = ≡ᵖ_intro Bool _ true (excluded configs 5 s5 e5.0);
+      excludes6 = ≡ᵖ_intro Bool _ true (excluded configs 6 s6 e6.0);
+      excludes7 = ≡ᵖ_intro Bool _ true (excluded configs 7 s7 e7.0);
+      excludes8 = ≡ᵖ_intro Bool _ true (excluded configs 8 s8 e8.0);
+      excludes9 = ≡ᵖ_intro Bool _ true (excluded configs 9 s9 e9.0);
+      excludes10 = ≡ᵖ_intro Bool _ true (excluded configs 10 s10 e10.0);
+      excludes11 = ≡ᵖ_intro Bool _ true (excluded configs 11 s11 e11.0);
+    })
+
+pub proved : (configs : List Config) (scripts : List Script) → length scripts ≡ 7
+    → all_give_five (table configs) ≡ true
+    → all_excluded (table configs) 5 scripts ≡ true
+    → all_reducible configs ≡ true
+    → FourColorTheorem
+proved configs (s5 ∷ s6 ∷ s7 ∷ s8 ∷ s9 ∷ s10 ∷ s11 ∷ []) _ = conclude configs s5 s6 s7 s8 s9 s10 s11
+proved configs [] n = absurd (omega n)
+proved configs (_ ∷ []) n = absurd (omega n)
+proved configs (_ ∷ _ ∷ []) n = absurd (omega n)
+proved configs (_ ∷ _ ∷ _ ∷ []) n = absurd (omega n)
+proved configs (_ ∷ _ ∷ _ ∷ _ ∷ []) n = absurd (omega n)
+proved configs (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ []) n = absurd (omega n)
+proved configs (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ []) n = absurd (omega n)
+proved configs (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) n = absurd (omega n)
+
+pub all_reducible-append : (a b : List Config) → all_reducible (a ++ b) ≡ (all_reducible a && all_reducible b)
+all_reducible-append [] b = refl
+all_reducible-append (c ∷ r) b =
+  (λ i. is_reducible 1000 c && all_reducible-append r b i) ∙ sym (and-assoc (is_reducible 1000 c) (all_reducible r) (all_reducible b))
+
+-- The two halves of a list can be checked apart.
+pub all_reducible-halves : (n : ℕ) (l : List Config)
+    → all_reducible l ≡ (all_reducible (take n l) && all_reducible (drop n l))
+all_reducible-halves n l = ap all_reducible (sym (take-append-drop n l)) ∙ all_reducible-append (take n l) (drop n l)
+
+seven : (n : ℕ) → eqb n 7 ≡ true → n ≡ 7
+seven n e = grind (e)
+
+-- A certificate that the program accepts proves the theorem.
+pub accepted : (configs : List Config) (scripts : List Script) → accepts configs scripts ≡ true → FourColorTheorem
+accepted configs scripts e =
+  let t = table configs in
+  let a = both-hold (eqb (length scripts) 7 && all_give_five t && all_excluded t 5 scripts) (all_reducible configs) e in
+  let b = both-hold (eqb (length scripts) 7 && all_give_five t) (all_excluded t 5 scripts) a.0 in
+  let c = both-hold (eqb (length scripts) 7) (all_give_five t) b.0 in
+  proved configs scripts (seven (length scripts) c.0) c.1 b.1 a.1

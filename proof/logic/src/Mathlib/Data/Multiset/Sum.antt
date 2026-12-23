@@ -1,0 +1,445 @@
+from ml.Base.Cases use ex_recᵖ
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Iffᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Ne-symm
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Sum, Sum-coded, Sum-inl, Sum-inl-con, Sum-inl-inj_eq, Sum-inr, Sum-inr-con, Sum-inr-inj_eq
+from ml.Init.Data.Sum.Lemmas use Sum-inl-ne-inr, Sum-inr-ne-inl
+from ml.Init.PropLemmas use exists_eq_right, or_iff_left, or_iff_right
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-add, Multiset-card-add, Multiset-mem-add
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-Nodup, Multiset-card, Multiset-inst_membership, Multiset-inst_partial_order
+from ml.Mathlib.Data.Multiset.MapFold use Multiset-Nodup-map, Multiset-card-map, Multiset-map, Multiset-mem-map
+from ml.Mathlib.Data.Multiset.UnionInter use Multiset-Nodup-add_iff, Multiset-disjoint-map-map
+from ml.Mathlib.Data.Multiset.ZeroCons use Multiset-inst_order_bot
+from ml.Mathlib.Data.Sum.Basic use Sum-inl_injective, Sum-inr_injective
+from ml.Mathlib.Order.Disjoint use Disjointᵖ
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-disj_sum {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ (s : Multiset {ℓu_1} α) (t : Multiset {ℓu_2} β) → Multiset {ℓu_1 ⊔ ℓu_2}
+    (Sum {ℓu_1, ℓu_2} α β)
+Multiset-disj_sum {α} ⦃cα⦄ {β} ⦃cβ⦄ s t =
+  let s2 = Sum {ℓu_1, ℓu_2} α β in
+  let s3 : Coded {ℓu_1 ⊔ ℓu_2} s2 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  Multiset-add {ℓu_1 ⊔ ℓu_2} {α = s2} ⦃cα = s3⦄ (Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α}
+  {β = s2} ⦃cβ = s3⦄ (Sum-inl {ℓu_1, ℓu_2} {α = α} {β = β}) s) (Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_2}
+  {α = β} {β = s2} ⦃cβ = s3⦄ (Sum-inr {ℓu_1, ℓu_2} {α = α} {β = β}) t)
+
+abbrev pub Multiset-mem-disj_sum-simp_1_2 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 : s2 → α → Ω = s3.mem in
+    (a : α) → (s : s2) →
+    let s5 : Ω = s4 s a in
+    (t : s2) →
+    let s6 : s2 = Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ s t in
+    let s7 : Ω = s4 s6 a in
+    let s8 : Ω = s4 t a in
+    let s9 : Ω = Orᵖ s5 s8 in
+    ◌≡◌ {0} {A = Ω} s7 s9
+Multiset-mem-disj_sum-simp_1_2 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 : s2 → α → Ω = s3.mem in
+  λ a. λ s.
+  let s5 : Ω = s4 s a in
+  λ t.
+  let s6 : s2 = Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ s t in
+  let s7 : Ω = s4 s6 a in
+  let s8 : Ω = s4 t a in
+  let s9 : Ω = Orᵖ s5 s8 in
+  let s10 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s11 = s10 s a in
+  let s12 = s10 t a in
+  let s13 : ◌↔◌ {0, 0} (s10 s6 a) (◌∨₁◌ {0, 0} s11 s12) = Multiset-mem-add {ℓu_1} α cα a s t in
+  propext {a = s7} {b = s9} (λ x. ∨ᵖ_intro {0, 0} s5 s8 s11 s12 (λ x1. x1.out) (λ x1. x1.out) (s13.0 (record {
+  out = x })), λ x. (s13.1 (∨ᵖ_elim {0, 0} s5 s8 s11 s12 (λ x1. record { out = x1 }) (λ x1. record { out = x1 })
+  x)).out)
+
+abbrev pub Multiset-mem-disj_sum-simp_1_3 {ℓv ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = s3.mem in
+    (β : Type ℓv) → (cβ : Coded {ℓv} β) → (f : α → β) → (b : β) → (s : s2) →
+    let s5 : Ω = (Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄).mem (Multiset-map {ℓv, ℓu_1} {α = α}
+    {β = β} ⦃cβ = cβ⦄ f s) b in
+    let s6 : α → Ω = λ a. Andᵖ (s4 s a) (Eqᵖ {ℓv} β (f a) b) in
+    let s7 : Ω = Existsᵖ {ℓu_1} α s6 in
+    ◌≡◌ {0} {A = Ω} s5 s7
+Multiset-mem-disj_sum-simp_1_3 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = s3.mem in
+  λ β. λ cβ. λ f. λ b. λ s.
+  let s5 : Ω = (Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄).mem (Multiset-map {ℓv, ℓu_1} {α = α}
+  {β = β} ⦃cβ = cβ⦄ f s) b in
+  let s6 : α → Ω = λ a. Andᵖ (s4 s a) (Eqᵖ {ℓv} β (f a) b) in
+  let s7 : Ω = Existsᵖ {ℓu_1} α s6 in
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  propext {a = s5} {b = s7} (λ x. ∃ᵖ_intro {ℓu_1, ℓv} α s6 (λ a. (s8 s a) × ◌≡◌ {ℓv} {A = β}
+  (f a) b) (λ a x1. ∧ᵖ_intro (s4 s a) (Eqᵖ {ℓv} β (f a) b) x1.0.out (≡ᵖ_intro {ℓv} β (f a) b x1.1))
+  ((Multiset-mem-map {ℓv, ℓu_1} α cα β cβ f b s).0 (record { out = x })), λ x. ((Multiset-mem-map {ℓv, ℓu_1}
+  α cα β cβ f b s).1 (∃ᵖ_elim {ℓu_1, ℓv} α s6 (λ a. (s8 s a) × ◌≡◌ {ℓv} {A = β} (f a) b)
+  (λ a x1.
+  let s9 : Ω = s4 s a in
+  let s10 : Ω = Eqᵖ {ℓv} β (f a) b in
+  (record { out = ∧ᵖ_left s9 s10 x1 }, ≡ᵖ_elim {ℓv} β cβ (f a) b (∧ᵖ_right s9 s10 x1))) x)).out)
+
+abbrev pub Multiset-mem-disj_sum {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (β : Type ℓu_2) →
+    let s5 = Multiset {ℓu_2} β in
+    let s6 = Sum {ℓu_1, ℓu_2} α β in
+    let s7 = Multiset {ℓu_1 ⊔ ℓu_2} s6 in
+    (cβ : Coded {ℓu_2} β) →
+    let s8 : Coded {ℓu_1 ⊔ ℓu_2} s6 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    let s9 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s6 s7 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2}
+    {α = s6} ⦃cα = s8⦄ in
+    let s10 : Membership {ℓu_2, ℓu_2} β s5 = Multiset-inst_membership {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+    let s11 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s5} ⦃i = s10⦄ in
+    (s : s2) → (t : s5) →
+    let s12 : s7 = Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+    (x : s6) →
+    let s13 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a : α) × ((s4 s a) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6}
+    (Sum-inl-con a) x)) in
+    let s14 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((b : β) × ((s11 t b) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6}
+    (Sum-inr-con b) x)) in
+    ◌↔◌ {0, ℓu_1 ⊔ ℓu_2} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s6} {γ = s7}
+    ⦃i = s9⦄ s12 x) (◌∨₁◌ {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s13 s14)
+Multiset-mem-disj_sum = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ β.
+  let s5 = Multiset {ℓu_2} β in
+  let s6 = Sum {ℓu_1, ℓu_2} α β in
+  let s7 = Multiset {ℓu_1 ⊔ ℓu_2} s6 in
+  λ cβ.
+  let s8 : Coded {ℓu_1 ⊔ ℓu_2} s6 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s9 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s6 s7 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2}
+  {α = s6} ⦃cα = s8⦄ in
+  let s10 : Membership {ℓu_2, ℓu_2} β s5 = Multiset-inst_membership {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+  let s11 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s5} ⦃i = s10⦄ in
+  λ s. λ t.
+  let s12 : s7 = Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+  λ x.
+  let s13 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a : α) × ((s4 s a) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6} (Sum-inl-con
+  a) x)) in
+  let s14 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((b : β) × ((s11 t b) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6} (Sum-inr-con
+  b) x)) in
+  let s15 = s3.mem in
+  let s16 : α → s6 = Sum-inl {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s17 : β → s6 = Sum-inr {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s18 = s10.mem in
+  let s19 : α → Ω = λ a. Andᵖ (s15 s a) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a) x) in
+  let s20 : Ω = Existsᵖ {ℓu_1} α s19 in
+  let s21 : β → Ω = λ b. Andᵖ (s18 t b) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con b) x) in
+  let s22 : Ω = Existsᵖ {ℓu_2} β s21 in
+  let s23 : Ω = s9.mem s12 x in
+  let s24 : Ω = Orᵖ s20 s22 in
+  let s25 = coe 1 0 (i. El (Iffᵖ (Multiset-mem-disj_sum-simp_1_2 {ℓu_1 ⊔ ℓu_2} s6 s8 x (Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_1}
+  {α = α} {β = s6} ⦃cβ = s8⦄ s16 s) (Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β} {β = s6} ⦃cβ = s8⦄
+  s17 t) i) s24)) (coe 1 0 (i. El (Iffᵖ (Orᵖ (Multiset-mem-disj_sum-simp_1_3 {ℓu_1 ⊔ ℓu_2, ℓu_1} α
+  cα s6 s8 s16 x s i) (Multiset-mem-disj_sum-simp_1_3 {ℓu_1 ⊔ ℓu_2, ℓu_2} β cβ s6 s8 s17 x t i)) s24))
+  (coe 1 0 (i. El (iff_self s24 i)) ⊤ᵖ_intro)) in
+  (λ x1. ∨ᵖ_elim {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s20 s22 s13 s14 (λ x2. ∃ᵖ_elim {ℓu_1, ℓu_1 ⊔ ℓu_2}
+  α s19 (λ a. (s4 s a) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6} (Sum-inl-con a) x) (λ a x3.
+  let s26 : Ω = s15 s a in
+  let s27 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a) x in
+  (record { out = ∧ᵖ_left s26 s27 x3 }, ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s6 s8 (Sum-inl-con a) x (∧ᵖ_right
+  s26 s27 x3))) x2) (λ x2. ∃ᵖ_elim {ℓu_2, ℓu_1 ⊔ ℓu_2} β s21 (λ b. (s11 t b) × ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s6} (Sum-inr-con b) x) (λ b x3.
+  let s26 : Ω = s18 t b in
+  let s27 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con b) x in
+  (record { out = ∧ᵖ_left s26 s27 x3 }, ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s6 s8 (Sum-inr-con b) x (∧ᵖ_right
+  s26 s27 x3))) x2) (↔ᵖ_mp s23 s24 s25 x1.out), λ x1. record { out = ↔ᵖ_mpr s23 s24 s25 (∨ᵖ_intro {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  s20 s22 s13 s14 (λ x2. ∃ᵖ_intro {ℓu_1, ℓu_1 ⊔ ℓu_2} α s19 (λ a. (s4 s a) × ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s6} (Sum-inl-con a) x) (λ a x3. ∧ᵖ_intro (s15 s a) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a) x)
+  x3.0.out (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a) x x3.1)) x2) (λ x2. ∃ᵖ_intro {ℓu_2, ℓu_1 ⊔ ℓu_2}
+  β s21 (λ b. (s11 t b) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6} (Sum-inr-con b) x) (λ b x3. ∧ᵖ_intro (s18
+  t b) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con b) x) x3.0.out (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con
+  b) x x3.1)) x2) x1) })
+
+abbrev pub Multiset-inl-mem-disj_sum-simp_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (p : α →
+    Ω) → (a' : α) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ a. Andᵖ (p a) (Eqᵖ {ℓu_1} α a a')) in
+    ◌≡◌ {0} {A = Ω} s1 (p a')
+Multiset-inl-mem-disj_sum-simp_1_1 = λ α. λ cα. λ p. λ a'.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ a. Andᵖ (p a) (Eqᵖ {ℓu_1} α a a')) in
+  propext {a = s1} {b = p a'} (λ x. (exists_eq_right {ℓu_1} α cα p a').0 (∃ᵖ_elim {ℓu_1, ℓu_1} α (λ a. Andᵖ
+  (p a) (Eqᵖ {ℓu_1} α a a')) (λ a. (El (p a)) × ◌≡◌ {ℓu_1} {A = α} a a') (λ a x1.
+  let s2 : Ω = Eqᵖ {ℓu_1} α a a' in
+  (∧ᵖ_left (p a) s2 x1, ≡ᵖ_elim {ℓu_1} α cα a a' (∧ᵖ_right (p a) s2 x1))) x), λ x. ∃ᵖ_intro {ℓu_1, ℓu_1}
+  α (λ a. Andᵖ (p a) (Eqᵖ {ℓu_1} α a a')) (λ a. (El (p a)) × ◌≡◌ {ℓu_1} {A = α} a a') (λ a x1. ∧ᵖ_intro
+  (p a) (Eqᵖ {ℓu_1} α a a') x1.0 (≡ᵖ_intro {ℓu_1} α a a' x1.1)) ((exists_eq_right {ℓu_1} α cα p
+  a').1 x))
+
+abbrev pub Multiset-inl-mem-disj_sum {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (β : Type ℓu_2) →
+    let s5 = Multiset {ℓu_2} β in
+    let s6 = Sum {ℓu_1, ℓu_2} α β in
+    let s7 = Multiset {ℓu_1 ⊔ ℓu_2} s6 in
+    (cβ : Coded {ℓu_2} β) →
+    let s8 : Coded {ℓu_1 ⊔ ℓu_2} s6 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    let s9 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s6 s7 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2}
+    {α = s6} ⦃cα = s8⦄ in
+    (s : s2) → (t : s5) →
+    let s10 : s7 = Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+    (a : α) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s6} {γ = s7} ⦃i = s9⦄
+    s10 (Sum-inl-con a)) (s4 s a)
+Multiset-inl-mem-disj_sum = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ β.
+  let s5 = Multiset {ℓu_2} β in
+  let s6 = Sum {ℓu_1, ℓu_2} α β in
+  let s7 = Multiset {ℓu_1 ⊔ ℓu_2} s6 in
+  λ cβ.
+  let s8 : Coded {ℓu_1 ⊔ ℓu_2} s6 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s9 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s6 s7 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2}
+  {α = s6} ⦃cα = s8⦄ in
+  λ s. λ t.
+  let s10 : s7 = Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+  λ a.
+  let s11 = s3.mem in
+  let s12 : Membership {ℓu_2, ℓu_2} β s5 = Multiset-inst_membership {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+  let s13 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s5} ⦃i = s12⦄ in
+  let s14 : Ω = s9.mem s10 (Sum-inl-con a) in
+  let s15 : Ω = s11 s a in
+  let s16 : α → Ω = λ a1. Andᵖ (s11 s a1) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a1) (Sum-inl-con a)) in
+  let s17 : Ω = Existsᵖ {ℓu_1} α s16 in
+  let s18 : β → Ω = λ b. Andᵖ (s12.mem t b) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con b) (Sum-inl-con a)) in
+  let s19 : Ω = Existsᵖ {ℓu_2} β s18 in
+  let s20 : Ω = Orᵖ s17 s19 in
+  let s21 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a1 : α) × ((s4 s a1) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6}
+  (Sum-inl-con a1) (Sum-inl-con a))) in
+  let s22 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((b : β) × ((s13 t b) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6} (Sum-inr-con
+  b) (Sum-inl-con a))) in
+  let s23 = El s17 in
+  let s24 = El s19 in
+  let s25 : ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} s23 s24) s23 = or_iff_left s19 s17 (λ x. ex_recᵖ {ℓu_2, 0}
+  β s18 ⊥ (λ x1 _ _. x1) x (λ b h. Sum-inr-ne-inl {ℓu_2, ℓu_1} β b α a (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s6 s8 (Sum-inr-con b) (Sum-inl-con a) (∧ᵖ_right (s12.mem t b) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con b)
+  (Sum-inl-con a)) h)))) in
+  let s26 = coe 1 0 (i. El (Iffᵖ (propext {a = s14} {b = s20} (λ x. ∨ᵖ_intro {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  s17 s19 s21 s22 (λ x1. ∃ᵖ_intro {ℓu_1, ℓu_1 ⊔ ℓu_2} α s16 (λ a1. (s4 s a1) × ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s6} (Sum-inl-con a1) (Sum-inl-con a)) (λ a1 x2. ∧ᵖ_intro (s11 s a1) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con
+  a1) (Sum-inl-con a)) x2.0.out (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a1) (Sum-inl-con a) x2.1)) x1)
+  (λ x1. ∃ᵖ_intro {ℓu_2, ℓu_1 ⊔ ℓu_2} β s18 (λ b. (s13 t b) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6}
+  (Sum-inr-con b) (Sum-inl-con a)) (λ b x2. ∧ᵖ_intro (s12.mem t b) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con
+  b) (Sum-inl-con a)) x2.0.out (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con b) (Sum-inl-con a) x2.1)) x1) ((Multiset-mem-disj_sum {ℓu_1, ℓu_2}
+  α cα β cβ s t (Sum-inl-con a)).0 (record { out = x })), λ x. ((Multiset-mem-disj_sum {ℓu_1, ℓu_2} α
+  cα β cβ s t (Sum-inl-con a)).1 (∨ᵖ_elim {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s17 s19 s21 s22 (λ x1. ∃ᵖ_elim {ℓu_1, ℓu_1 ⊔ ℓu_2}
+  α s16 (λ a1. (s4 s a1) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6} (Sum-inl-con a1) (Sum-inl-con a)) (λ a1 x2.
+  let s27 : Ω = s11 s a1 in
+  let s28 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a1) (Sum-inl-con a) in
+  (record { out = ∧ᵖ_left s27 s28 x2 }, ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s6 s8 (Sum-inl-con a1) (Sum-inl-con
+  a) (∧ᵖ_right s27 s28 x2))) x1) (λ x1. ∃ᵖ_elim {ℓu_2, ℓu_1 ⊔ ℓu_2} β s18 (λ b. (s13 t b) ×
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s6} (Sum-inr-con b) (Sum-inl-con a)) (λ b x2.
+  let s27 : Ω = s12.mem t b in
+  let s28 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con b) (Sum-inl-con a) in
+  (record { out = ∧ᵖ_left s27 s28 x2 }, ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s6 s8 (Sum-inr-con b) (Sum-inl-con a)
+  (∧ᵖ_right s27 s28 x2))) x1) x)).out) i) s15)) (coe 1 0 (i. El (Iffᵖ (propext {a = s20} {b = s17} (λ x. s25.0
+  (∨ᵖ_elim {0, 0} s17 s19 s23 s24 (λ x1. x1) (λ x1. x1) x), λ x. ∨ᵖ_intro {0, 0} s17 s19 s23 s24 (λ x1. x1)
+  (λ x1. x1) (s25.1 x)) i) s15)) (coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s17 (Multiset-inl-mem-disj_sum-simp_1_1 {ℓu_1}
+  α cα (s11 s) a i1)) (λ i1. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (s11 s a1) (Sum-inl-inj_eq {ℓu_1, ℓu_2}
+  α cα β cβ a1 a i1)))) i) s15)) (coe 1 0 (i. El (iff_self s15 i)) ⊤ᵖ_intro))) in
+  (λ x. record { out = ↔ᵖ_mp s14 s15 s26 x.out }, λ x. record { out = ↔ᵖ_mpr s14 s15 s26 x.out })
+
+abbrev pub Multiset-Nodup-disj_sum {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = Sum {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) →
+    let s3 : Coded {ℓu_1 ⊔ ℓu_2} s2 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    (s : Multiset {ℓu_1} α) → (t : Multiset {ℓu_2} β) → (hs : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄
+    s) → (ht : Multiset-Nodup {ℓu_2} {α = β} ⦃cα = cβ⦄ t) → Multiset-Nodup {ℓu_1 ⊔ ℓu_2} {α = s2}
+    ⦃cα = s3⦄ (Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t)
+Multiset-Nodup-disj_sum = λ α. λ cα. λ β.
+  let s2 = Sum {ℓu_1, ℓu_2} α β in
+  λ cβ.
+  let s3 : Coded {ℓu_1 ⊔ ℓu_2} s2 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  λ s. λ t. λ hs. λ ht.
+  let s4 : Membership {ℓu_1, ℓu_1} α (Multiset {ℓu_1} α) = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 = Multiset {ℓu_1 ⊔ ℓu_2} s2 in
+  let s6 : α → s2 = Sum-inl {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s7 : β → s2 = Sum-inr {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s8 = ◌≢ᵖ◌ {ℓu_1 ⊔ ℓu_2} {A = s2} in
+  let s9 : Multiset {ℓu_2} β → β → Ω = (Multiset-inst_membership {ℓu_2} {α = β} ⦃cα = cβ⦄).mem in
+  let s10 : s5 = Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α} {β = s2} ⦃cβ = s3⦄ s6 s in
+  let s11 : s5 = Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β} {β = s2} ⦃cβ = s3⦄ s7 t in
+  (Multiset-Nodup-add_iff {ℓu_1 ⊔ ℓu_2} s2 s3 s10 s11 (Multiset-Nodup-map {ℓu_1 ⊔ ℓu_2, ℓu_1} α cα
+  s2 s3 s6 s (Sum-inl_injective {ℓu_1, ℓu_2} α cα β cβ) hs) (Multiset-Nodup-map {ℓu_1 ⊔ ℓu_2, ℓu_2}
+  β cβ s2 s3 s7 t (Sum-inr_injective {ℓu_1, ℓu_2} α cα β cβ) ht)).1 (record { out = coe 1 0 (i. El (propext
+  {a = Disjointᵖ {ℓu_1 ⊔ ℓu_2} {α = s5} ⦃i1 = Multiset-inst_partial_order {ℓu_1 ⊔ ℓu_2} {α = s2}
+  ⦃cα = s3⦄⦄ ⦃i2 = Multiset-inst_order_bot {ℓu_1 ⊔ ℓu_2} {α = s2} ⦃cα = s3⦄⦄ s10 s11} {b = Allᵖ {ℓu_1}
+  α (λ a. Allᵖ {0} (El (s4.mem s a)) (λ _. Allᵖ {ℓu_2} β (λ b. Allᵖ {0} (El (s9 t b)) (λ _. s8 (Sum-inl-con
+  a) (Sum-inr-con b)))))} (λ x. ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s4.mem s a)) (λ _. Allᵖ {ℓu_2}
+  β (λ b. Allᵖ {0} (El (s9 t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b))))) (λ a. ∀ᵖ_intro {0} (El (s4.mem
+  s a)) (λ _. Allᵖ {ℓu_2} β (λ b. Allᵖ {0} (El (s9 t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b)))) (λ a1. ∀ᵖ_intro {ℓu_2}
+  β (λ b. Allᵖ {0} (El (s9 t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b))) (λ b. ∀ᵖ_intro {0} (El (s9
+  t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b)) (λ a2. ¬ᵖ_intro (Eqᵖ {ℓu_1 ⊔ ℓu_2} s2 (Sum-inl-con
+  a) (Sum-inr-con b)) (λ x1. (Multiset-disjoint-map-map {ℓu_2, ℓu_1, ℓu_1 ⊔ ℓu_2} α cα β cβ s2 s3
+  s6 s7 s t).0 (record { out = x }) a (record { out = a1 }) b (record { out = a2 }) (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s2 s3 (Sum-inl-con a) (Sum-inr-con b) x1)))))), λ x. ((Multiset-disjoint-map-map {ℓu_2, ℓu_1, ℓu_1 ⊔ ℓu_2}
+  α cα β cβ s2 s3 s6 s7 s t).1 (λ a a1 b a2 x1. ¬ᵖ_elim (Eqᵖ {ℓu_1 ⊔ ℓu_2} s2 (Sum-inl-con a) (Sum-inr-con
+  b)) (∀ᵖ_elim {0} (El (s9 t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b)) (∀ᵖ_elim {ℓu_2} β (λ b1. Allᵖ {0}
+  (El (s9 t b1)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b1))) (∀ᵖ_elim {0} (El (s4.mem s a)) (λ _. Allᵖ {ℓu_2}
+  β (λ b1. Allᵖ {0} (El (s9 t b1)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b1)))) (∀ᵖ_elim {ℓu_1} α (λ a3. Allᵖ {0}
+  (El (s4.mem s a3)) (λ _. Allᵖ {ℓu_2} β (λ b1. Allᵖ {0} (El (s9 t b1)) (λ _. s8 (Sum-inl-con a3) (Sum-inr-con
+  b1))))) x a) a1.out) b) a2.out) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s2 (Sum-inl-con a) (Sum-inr-con b) x1))).out)
+  i)) (∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s4.mem s a)) (λ _. Allᵖ {ℓu_2} β (λ b. Allᵖ {0}
+  (El (s9 t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b))))) (λ a. ∀ᵖ_intro {0} (El (s4.mem s a)) (λ _. Allᵖ {ℓu_2}
+  β (λ b. Allᵖ {0} (El (s9 t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b)))) (λ _. ∀ᵖ_intro {ℓu_2} β
+  (λ b. Allᵖ {0} (El (s9 t b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b))) (λ b. ∀ᵖ_intro {0} (El (s9 t
+  b)) (λ _. s8 (Sum-inl-con a) (Sum-inr-con b)) (λ _. ¬ᵖ_intro (Eqᵖ {ℓu_1 ⊔ ℓu_2} s2 (Sum-inl-con a)
+  (Sum-inr-con b)) (λ x. Ne-symm {ℓu_1 ⊔ ℓu_2} {α = s2} {a = Sum-inr-con b} {b = Sum-inl-con a} (Sum-inr-ne-inl {ℓu_2, ℓu_1}
+  β b α a) (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s2 s3 (Sum-inl-con a) (Sum-inr-con b) x))))))) })
+
+abbrev pub Multiset-inr-mem-disj_sum-simp_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (p : α →
+    Ω) → (a' : α) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ a. Andᵖ (p a) (Eqᵖ {ℓu_1} α a a')) in
+    ◌≡◌ {0} {A = Ω} s1 (p a')
+Multiset-inr-mem-disj_sum-simp_1_1 = λ α. λ cα. λ p. λ a'.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ a. Andᵖ (p a) (Eqᵖ {ℓu_1} α a a')) in
+  propext {a = s1} {b = p a'} (λ x. (exists_eq_right {ℓu_1} α cα p a').0 (∃ᵖ_elim {ℓu_1, ℓu_1} α (λ a. Andᵖ
+  (p a) (Eqᵖ {ℓu_1} α a a')) (λ a. (El (p a)) × ◌≡◌ {ℓu_1} {A = α} a a') (λ a x1.
+  let s2 : Ω = Eqᵖ {ℓu_1} α a a' in
+  (∧ᵖ_left (p a) s2 x1, ≡ᵖ_elim {ℓu_1} α cα a a' (∧ᵖ_right (p a) s2 x1))) x), λ x. ∃ᵖ_intro {ℓu_1, ℓu_1}
+  α (λ a. Andᵖ (p a) (Eqᵖ {ℓu_1} α a a')) (λ a. (El (p a)) × ◌≡◌ {ℓu_1} {A = α} a a') (λ a x1. ∧ᵖ_intro
+  (p a) (Eqᵖ {ℓu_1} α a a') x1.0 (≡ᵖ_intro {ℓu_1} α a a' x1.1)) ((exists_eq_right {ℓu_1} α cα p
+  a').1 x))
+
+abbrev pub Multiset-disj_sum-eq_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2)
+    (cβ : Coded {ℓu_2} β) (s : Multiset {ℓu_1} α) (t : Multiset {ℓu_2} β) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = Multiset {ℓu_1 ⊔ ℓu_2} (Sum {ℓu_1, ℓu_2} α β)} (Multiset-disj_sum {ℓu_1, ℓu_2} {α = α}
+    ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t) (Multiset-add {ℓu_1 ⊔ ℓu_2} {α = Sum {ℓu_1, ℓu_2}
+    α β} ⦃cα = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄⦄ (Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_1}
+    {α = α} {β = Sum {ℓu_1, ℓu_2} α β} ⦃cβ = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β}
+    ⦃cβ = cβ⦄⦄ (Sum-inl {ℓu_1, ℓu_2} {α = α} {β = β}) s) (Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_2}
+    {α = β} {β = Sum {ℓu_1, ℓu_2} α β} ⦃cβ = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β}
+    ⦃cβ = cβ⦄⦄ (Sum-inr {ℓu_1, ℓu_2} {α = α} {β = β}) t))
+Multiset-disj_sum-eq_1 α cα β cβ s t = λ _. Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ s t
+
+abbrev pub Multiset-card-disj_sum {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = Sum {ℓu_1, ℓu_2} α β in
+    let s3 = Multiset-card {ℓu_1 ⊔ ℓu_2} {α = s2} in
+    (cβ : Coded {ℓu_2} β) → (s : Multiset {ℓu_1} α) →
+    let s4 : ℕ = Multiset-card {ℓu_1} {α = α} s in
+    (t : Multiset {ℓu_2} β) →
+    let s5 : ℕ = Nat-add s4 (Multiset-card {ℓu_2} {α = β} t) in
+    ◌≡◌ {0} {A = ℕ} (s3 (Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+    s t)) s5
+Multiset-card-disj_sum = λ α. λ cα. λ β.
+  let s2 = Sum {ℓu_1, ℓu_2} α β in
+  let s3 = Multiset-card {ℓu_1 ⊔ ℓu_2} {α = s2} in
+  λ cβ. λ s.
+  let s4 : ℕ = Multiset-card {ℓu_1} {α = α} s in
+  λ t.
+  let s5 : ℕ = Nat-add s4 (Multiset-card {ℓu_2} {α = β} t) in
+  let s6 : α → s2 = Sum-inl {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s7 : β → s2 = Sum-inr {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s8 : Coded {ℓu_1 ⊔ ℓu_2} s2 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s9 : Multiset {ℓu_1 ⊔ ℓu_2} s2 = Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β} {β = s2} ⦃cβ = s8⦄
+  s7 t in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (s3 (Multiset-disj_sum-eq_1 {ℓu_1, ℓu_2} α cα β cβ s t i)) s5) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (Multiset-card-add {ℓu_1 ⊔ ℓu_2} s2 s8 (Multiset-map {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α} {β = s2}
+  ⦃cβ = s8⦄ s6 s) s9 i) s5) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-add (Multiset-card-map {ℓu_1 ⊔ ℓu_2, ℓu_1}
+  α s2 s8 s6 s i) (s3 s9)) s5) (λ i. Nat-add s4 (Multiset-card-map {ℓu_1 ⊔ ℓu_2, ℓu_2} β s2 s8 s7 t i))))
+
+abbrev pub Multiset-inr-mem-disj_sum {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s3 = Multiset {ℓu_2} β in
+    let s4 = Sum {ℓu_1, ℓu_2} α β in
+    let s5 = Multiset {ℓu_1 ⊔ ℓu_2} s4 in
+    (cβ : Coded {ℓu_2} β) →
+    let s6 : Coded {ℓu_1 ⊔ ℓu_2} s4 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    let s7 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s4 s5 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2}
+    {α = s4} ⦃cα = s6⦄ in
+    let s8 : Membership {ℓu_2, ℓu_2} β s3 = Multiset-inst_membership {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+    let s9 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s3} ⦃i = s8⦄ in
+    (s : s2) → (t : s3) →
+    let s10 : s5 = Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+    (b : β) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s4} {γ = s5} ⦃i = s7⦄
+    s10 (Sum-inr-con b)) (s9 t b)
+Multiset-inr-mem-disj_sum = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ β.
+  let s3 = Multiset {ℓu_2} β in
+  let s4 = Sum {ℓu_1, ℓu_2} α β in
+  let s5 = Multiset {ℓu_1 ⊔ ℓu_2} s4 in
+  λ cβ.
+  let s6 : Coded {ℓu_1 ⊔ ℓu_2} s4 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s7 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s4 s5 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2}
+  {α = s4} ⦃cα = s6⦄ in
+  let s8 : Membership {ℓu_2, ℓu_2} β s3 = Multiset-inst_membership {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+  let s9 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s3} ⦃i = s8⦄ in
+  λ s. λ t.
+  let s10 : s5 = Multiset-disj_sum {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+  λ b.
+  let s11 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s12 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s11⦄ in
+  let s13 = s8.mem in
+  let s14 : Ω = s7.mem s10 (Sum-inr-con b) in
+  let s15 : Ω = s13 t b in
+  let s16 : α → Ω = λ a. Andᵖ (s11.mem s a) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s4 (Sum-inl-con a) (Sum-inr-con b)) in
+  let s17 : Ω = Existsᵖ {ℓu_1} α s16 in
+  let s18 : β → Ω = λ b1. Andᵖ (s13 t b1) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s4 (Sum-inr-con b1) (Sum-inr-con b)) in
+  let s19 : Ω = Existsᵖ {ℓu_2} β s18 in
+  let s20 : Ω = Orᵖ s17 s19 in
+  let s21 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a : α) × ((s12 s a) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s4} (Sum-inl-con
+  a) (Sum-inr-con b))) in
+  let s22 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((b1 : β) × ((s9 t b1) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s4}
+  (Sum-inr-con b1) (Sum-inr-con b))) in
+  let s23 = El s17 in
+  let s24 = El s19 in
+  let s25 : ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} s23 s24) s24 = or_iff_right s17 s19 (λ x. ex_recᵖ {ℓu_1, 0}
+  α s16 ⊥ (λ x1 _ _. x1) x (λ a h. Sum-inl-ne-inr {ℓu_1, ℓu_2} α a β b (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s4 s6 (Sum-inl-con a) (Sum-inr-con b) (∧ᵖ_right (s11.mem s a) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s4 (Sum-inl-con a)
+  (Sum-inr-con b)) h)))) in
+  let s26 = coe 1 0 (i. El (Iffᵖ (propext {a = s14} {b = s20} (λ x. ∨ᵖ_intro {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  s17 s19 s21 s22 (λ x1. ∃ᵖ_intro {ℓu_1, ℓu_1 ⊔ ℓu_2} α s16 (λ a. (s12 s a) × ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s4} (Sum-inl-con a) (Sum-inr-con b)) (λ a x2. ∧ᵖ_intro (s11.mem s a) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s4 (Sum-inl-con
+  a) (Sum-inr-con b)) x2.0.out (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s4 (Sum-inl-con a) (Sum-inr-con b) x2.1)) x1) (λ x1. ∃ᵖ_intro {ℓu_2, ℓu_1 ⊔ ℓu_2}
+  β s18 (λ b1. (s9 t b1) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s4} (Sum-inr-con b1) (Sum-inr-con b)) (λ b1 x2. ∧ᵖ_intro
+  (s13 t b1) (Eqᵖ {ℓu_1 ⊔ ℓu_2} s4 (Sum-inr-con b1) (Sum-inr-con b)) x2.0.out (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s4 (Sum-inr-con b1) (Sum-inr-con b) x2.1)) x1) ((Multiset-mem-disj_sum {ℓu_1, ℓu_2} α cα β cβ s t (Sum-inr-con
+  b)).0 (record { out = x })), λ x. ((Multiset-mem-disj_sum {ℓu_1, ℓu_2} α cα β cβ s t (Sum-inr-con b)).1
+  (∨ᵖ_elim {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s17 s19 s21 s22 (λ x1. ∃ᵖ_elim {ℓu_1, ℓu_1 ⊔ ℓu_2}
+  α s16 (λ a. (s12 s a) × ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s4} (Sum-inl-con a) (Sum-inr-con b)) (λ a x2.
+  let s27 : Ω = s11.mem s a in
+  let s28 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s4 (Sum-inl-con a) (Sum-inr-con b) in
+  (record { out = ∧ᵖ_left s27 s28 x2 }, ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s4 s6 (Sum-inl-con a) (Sum-inr-con b)
+  (∧ᵖ_right s27 s28 x2))) x1) (λ x1. ∃ᵖ_elim {ℓu_2, ℓu_1 ⊔ ℓu_2} β s18 (λ b1. (s9 t b1) × ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s4} (Sum-inr-con b1) (Sum-inr-con b)) (λ b1 x2.
+  let s27 : Ω = s13 t b1 in
+  let s28 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s4 (Sum-inr-con b1) (Sum-inr-con b) in
+  (record { out = ∧ᵖ_left s27 s28 x2 }, ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s4 s6 (Sum-inr-con b1) (Sum-inr-con
+  b) (∧ᵖ_right s27 s28 x2))) x1) x)).out) i) s15)) (coe 1 0 (i. El (Iffᵖ (propext {a = s20} {b = s19} (λ x. s25.0
+  (∨ᵖ_elim {0, 0} s17 s19 s23 s24 (λ x1. x1) (λ x1. x1) x), λ x. ∨ᵖ_intro {0, 0} s17 s19 s23 s24 (λ x1. x1)
+  (λ x1. x1) (s25.1 x)) i) s15)) (coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s19 (Multiset-inr-mem-disj_sum-simp_1_1 {ℓu_2}
+  β cβ (s13 t) b i1)) (λ i1. Existsᵖ {ℓu_2} β (λ b1. Andᵖ (s13 t b1) (Sum-inr-inj_eq {ℓu_1, ℓu_2}
+  α cα β cβ b1 b i1)))) i) s15)) (coe 1 0 (i. El (iff_self s15 i)) ⊤ᵖ_intro))) in
+  (λ x. record { out = ↔ᵖ_mp s14 s15 s26 x.out }, λ x. record { out = ↔ᵖ_mpr s14 s15 s26 x.out })

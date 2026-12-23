@@ -1,0 +1,103 @@
+from ml.Base.Codes use U
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Nonemptyᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Primitives use Nonempty-intro, funext
+from ml.Base.Prop use El
+from ml.Batteries.Logic use subsingleton_of_forall_eq
+from ml.Init.Core use Eq-mpr, PUnit-ext, Subsingleton, Subsingleton-elim, Subsingleton-intro
+from ml.Init.Data.Fin.Basic use Fin-inst_inhabited, Fin-of_nat
+from ml.Init.Data.Fin.Lemmas use Fin-subsingleton_one
+from ml.Init.Data.Function use Surjective
+from ml.Init.Data.Nat.Basic use Nat-inst_ne_zero_succ
+from ml.Init.Data.NeZero use NeZero
+from ml.Init.Data.Zero use closed-0b6aa586508d
+from ml.Init.Prelude use Fin, Fin-coded, Inhabited, PUnit, PUnit-unit
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty, is_empty_elim
+from ml.Mathlib.Logic.Function.Basic use Surjective-forall₂
+from ml.Mathlib.Tactic.Inhabit use nonempty_to_inhabited
+from std.Path use ◌≡◌
+
+pub record Unique {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_inhabited : Inhabited {ℓu} α
+  pub uniq : (a : α) → El (Eqᵖ {ℓu} α a to_inhabited.default)
+
+abbrev pub Unique-inst_inhabited {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Unique {ℓu_1} α⦄ → Inhabited {ℓu_1}
+    α
+Unique-inst_inhabited {α} ⦃i1⦄ = i1.to_inhabited
+
+abbrev pub Unique-eq-default {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Unique {ℓu_1} α) (a : α) →
+    ◌≡◌ {ℓu_1} {A = α} a (Unique-inst_inhabited {ℓu_1} {α = α} ⦃i1 = i1⦄).default
+Unique-eq-default α cα i1 a = ≡ᵖ_elim {ℓu_1} α cα a (Unique-inst_inhabited {ℓu_1} {α = α} ⦃i1 = i1⦄).default
+  (i1.uniq a)
+
+abbrev pub Unique-inst_subsingleton {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Unique {ℓu_1}
+    α) → Subsingleton {ℓu_1} α
+Unique-inst_subsingleton = λ α. λ cα. λ i1. subsingleton_of_forall_eq {ℓu_1} α (Unique-inst_inhabited {ℓu_1}
+  {α = α} ⦃i1 = i1⦄).default (Unique-eq-default {ℓu_1} α cα i1)
+
+abbrev pub Unique-mk' {ℓu} : (α : Type ℓu) ⦃cα : Coded {ℓu} α⦄ ⦃h₁ : Inhabited {ℓu} α⦄ ⦃i1 : Subsingleton {ℓu}
+    α⦄ → Unique {ℓu} α
+Unique-mk' α ⦃cα⦄ ⦃h₁⦄ ⦃i1⦄ = record { to_inhabited = h₁; uniq = λ x. ≡ᵖ_intro {ℓu} α
+  x h₁.default (Subsingleton-elim {ℓu} α cα i1 x h₁.default) }
+
+abbrev pub Surjective-subsingleton {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (i1 : Subsingleton {ℓu_1} α) → (hf : Surjective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → Subsingleton {ℓu_2} β
+Surjective-subsingleton = λ α. λ cα. λ β. λ cβ. λ f. λ i1. λ hf. Subsingleton-intro {ℓu_2} {α = β}
+  ((Surjective-forall₂ {ℓu_1, ℓu_2} α β cβ f hf (Eqᵖ {ℓu_2} β)).1 (λ x y. ≡ᵖ_intro {ℓu_2} β
+  (f x) (f y) (λ i. f (Subsingleton-elim {ℓu_1} α cα i1 x y i))))
+
+abbrev pub Surjective-unique {ℓu ℓu_2} : {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ {α : Type ℓu} ⦃cα : Coded {ℓu}
+    α⦄ (f : α → β) (hf : Surjective {ℓu, ℓu_2} {α = α} {β = β} f) ⦃i1 : Unique {ℓu} α⦄ →
+    Unique {ℓu_2} β
+Surjective-unique {β} ⦃cβ⦄ {α} ⦃cα⦄ f hf ⦃i1⦄ = Unique-mk' {ℓu_2} β ⦃cα = cβ⦄ ⦃h₁ = record {
+  default = f (Unique-inst_inhabited {ℓu} {α = α} ⦃i1 = i1⦄).default }⦄ ⦃i1 = Surjective-subsingleton {ℓu, ℓu_2}
+  α cα β cβ f (Unique-inst_subsingleton {ℓu} α cα i1) hf⦄
+
+abbrev pub nonempty_unique {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Subsingleton {ℓu} α) (i2 : El
+    (Nonemptyᵖ {ℓu} α)) → El (Nonemptyᵖ {ℓu} (Unique {ℓu} α))
+nonempty_unique α cα i1 i2 = Nonempty-intro {ℓu} {α = Unique {ℓu} α} (Unique-mk' {ℓu} α ⦃cα = cα⦄
+  ⦃h₁ = nonempty_to_inhabited {ℓu} α ⦃cα = cα⦄ i2⦄ ⦃i1 = i1⦄)
+
+abbrev pub unique_elim-proof_1 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) → (cι : Coded {ℓu_2} ι) → (α : ι →
+    Type ℓu_1) → (cα : (a : ι) → Coded {ℓu_1} (α a)) → (i1 : Unique {ℓu_2} ι) →
+    let s1 : ι = (Unique-inst_inhabited {ℓu_2} {α = ι} ⦃i1 = i1⦄).default in
+    let s2 : U {ℓu_1} = record { carrier = α s1; coded = cα s1 } in
+    (i : ι) → El (Eqᵖ {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α i; coded = cα i }) s2)
+unique_elim-proof_1 = λ ι. λ cι. λ α. λ cα. λ i1.
+  let s1 : ι = (Unique-inst_inhabited {ℓu_2} {α = ι} ⦃i1 = i1⦄).default in
+  let s2 : U {ℓu_1} = record { carrier = α s1; coded = cα s1 } in
+  λ i. ≡ᵖ_intro {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α i; coded = cα i }) s2 (λ i2.
+  let s3 = Unique-eq-default {ℓu_2} ι cι i1 i i2 in
+  record { carrier = α s3; coded = cα s3 })
+
+abbrev pub Fin-inst_unique-proof_1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ (Nat-add 0 1)
+Fin-inst_unique-proof_1 = Nat-inst_ne_zero_succ 0
+
+abbrev pub Fin-inst_unique : Unique {0} (Fin 1)
+Fin-inst_unique =
+  let s1 : Fin 1 = Fin-of_nat 1 ⦃i1 = Nat-inst_ne_zero_succ 0⦄ 0 in
+  record { to_inhabited = Fin-inst_inhabited {n = 1} ⦃i1 = Fin-inst_unique-proof_1⦄; uniq = λ x. ≡ᵖ_intro {0}
+  (Fin 1) x s1 (Subsingleton-elim {0} (Fin 1) (Fin-coded {n = 1}) Fin-subsingleton_one x s1) }
+
+abbrev pub unique_elim {ℓu_2 ℓu_3} : {ι : Type ℓu_2} ⦃cι : Coded {ℓu_2} ι⦄ {α : ι → Type ℓu_3}
+    ⦃cα : (a : ι) → Coded {ℓu_3} (α a)⦄ ⦃i1 : Unique {ℓu_2} ι⦄ (x : α (Unique-inst_inhabited {ℓu_2}
+    {α = ι} ⦃i1 = i1⦄).default) (i : ι) → α i
+unique_elim {ι} ⦃cι⦄ {α} ⦃cα⦄ ⦃i1⦄ x i = Eq-mpr {ℓu_3} {α = α i} ⦃cα = cα i⦄ {β = α
+  (Unique-inst_inhabited {ℓu_2} {α = ι} ⦃i1 = i1⦄).default} ⦃cβ = cα (Unique-inst_inhabited {ℓu_2}
+  {α = ι} ⦃i1 = i1⦄).default⦄ (unique_elim-proof_1 {ℓu_3, ℓu_2} ι cι α cα i1 i) x
+
+abbrev pub PUnit-inst_unique {ℓu} : Unique {ℓu} (PUnit {ℓu})
+PUnit-inst_unique = record { to_inhabited = record { default = PUnit-unit {ℓu} }; uniq = λ x. ≡ᵖ_intro {ℓu}
+  (PUnit {ℓu}) x (PUnit-unit {ℓu}) (PUnit-ext {ℓu} x (PUnit-unit {ℓu})) }
+
+abbrev pub unique_of_is_empty {ℓv ℓu_1} : {α : Type ℓu_1} ⦃i1 : IsEmpty {ℓu_1} α⦄ (β : α → Type ℓv) →
+    Unique {ℓu_1 ⊔ ℓv} ((a : α) → β a)
+unique_of_is_empty {α} ⦃i1⦄ β =
+  let s1 = is_empty_elim {ℓu_1, ℓv} {α = α} ⦃i1 = i1⦄ {p = β} in
+  record { to_inhabited = record { default = s1 }; uniq = λ x. ≡ᵖ_intro {ℓu_1 ⊔ ℓv} ((a : α) → β
+  a) x s1 (λ i. funext {ℓu_1, ℓv} {α = α} {β = β} {f = x} {g = s1} (is_empty_elim {ℓu_1, ℓv} {α = α}
+  ⦃i1 = i1⦄ {p = λ x1. ◌≡◌ {ℓv} {A = β x1} (x x1) (s1 x1)}) i) }

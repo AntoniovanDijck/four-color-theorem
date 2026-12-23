@@ -1,0 +1,181 @@
+-- Splits a tree by what a list of partial matches selects.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, not, true, ℕ, ◌%◌, ◌&&◌, ◌++◌, ◌/◌, ◌||◌, ◌∷◌
+from Rattle.trees.specs.Tree use Ctree, cons, is_empty, is_leaf, empty as gone, leaf, node as split
+from Rattle.trees.specs.Gram use Branches, Gtree, empty, filter, has_pop0, has_pop1, has_push, has_skip, no_grams, node
+from Rattle.trees.specs.Color use Color, C0, C1, C2, C3
+
+-- The stack of a word, whose top is the lowest bit, below a one that ends it.
+abbrev pub stack_from : ℕ → ℕ → List Bool
+stack_from zero _ = []
+stack_from (suc fuel) word = cond (leb word 1) [] (eqb (word % 2) 1 ∷ stack_from fuel (word / 2))
+
+abbrev pub stack : ℕ → List Bool
+stack word = stack_from 64 word
+
+abbrev pub no_bits : List Bool → Bool
+no_bits [] = true
+no_bits (_ ∷ _) = false
+
+abbrev pub rest : List Bool → List Bool
+rest [] = []
+rest (_ ∷ bits) = bits
+
+abbrev pub Grams : Type 0
+Grams = List Bool × Gtree
+
+abbrev pub Colorings : Type 0
+Colorings = List Bool × Ctree
+
+abbrev pub add_grams : List Bool → Gtree → List Grams
+add_grams bits t = cond (no_grams t) [] [ (bits, t) ]
+
+abbrev pub add_colorings : List Bool → Ctree → List Colorings
+add_colorings bits t = cond (is_empty t) [] [ (bits, t) ]
+
+abbrev pub split_gram : Color → List Bool → Gtree → List Grams
+split_gram C0 _ _ = []
+split_gram C1 bits (node _ skip _ _) = add_grams bits skip
+split_gram C2 [] (node push _ _ _) = add_grams [ false ] push
+split_gram C2 (b ∷ bits) (node push _ pop0 pop1) = add_grams (false ∷ b ∷ bits) push ++ add_grams bits (cond b pop1 pop0)
+split_gram C3 [] (node push _ _ _) = add_grams [ true ] push
+split_gram C3 (b ∷ bits) (node push _ pop0 pop1) = add_grams (true ∷ b ∷ bits) push ++ add_grams bits (cond b pop0 pop1)
+split_gram _ _ _ = []
+
+abbrev pub split_grams : Color → List Grams → List Grams
+split_grams _ [] = []
+split_grams c (p ∷ r) = split_gram c p.0 p.1 ++ split_grams c r
+
+abbrev pub less : Ctree → Ctree
+less (leaf t) = t
+less (split a b c) = split a b c
+less gone = gone
+
+abbrev pub less_if : Ctree → Bool → Ctree
+less_if t b = cond b (less t) t
+
+-- What the entries take from the leaf for each color.
+abbrev pub top_pop : Bool → List Bool → Gtree → Bool
+top_pop _ [] _ = false
+top_pop c (b ∷ _) t = cond (cond c (not b) b) (has_pop1 t) (has_pop0 t)
+
+abbrev pub leaf_one : Ctree → List Grams → Ctree
+leaf_one t [] = t
+leaf_one t (p ∷ r) = leaf_one (less_if t (has_skip p.1)) r
+
+abbrev pub leaf_two : Ctree → List Grams → Ctree
+leaf_two t [] = t
+leaf_two t (p ∷ r) = leaf_two (less_if (less_if t (has_push p.1)) (top_pop false p.0 p.1)) r
+
+abbrev pub leaf_three : Ctree → List Grams → Ctree
+leaf_three t [] = t
+leaf_three t (p ∷ r) = leaf_three (less_if (less_if t (has_push p.1)) (top_pop true p.0 p.1)) r
+
+abbrev pub lost : Ctree → Ctree → Ctree
+lost before after = cond (is_empty after) before gone
+
+abbrev pub restrict_leaves : Ctree → Ctree → Ctree → List Grams → Ctree × Ctree
+restrict_leaves a b c r =
+  (cons (leaf_one a r) (leaf_two b r) (leaf_three c r),
+   cons (lost a (leaf_one a r)) (lost b (leaf_two b r)) (lost c (leaf_three c r)))
+
+abbrev pub cons_pairs : Ctree × Ctree → Ctree × Ctree → Ctree × Ctree → Ctree × Ctree
+cons_pairs a b c = (cons a.0 b.0 c.0, cons a.1 b.1 c.1)
+
+abbrev pub restrict : ℕ → Ctree → List Grams → Ctree × Ctree
+restrict _ t [] = (t, gone)
+restrict zero (split a b c) (p ∷ r) = restrict_leaves a b c (p ∷ r)
+restrict (suc h) (split a b c) (p ∷ r) =
+  cons_pairs (restrict h a (split_grams C1 (p ∷ r))) (restrict h b (split_grams C2 (p ∷ r))) (restrict h c (split_grams C3 (p ∷ r)))
+restrict zero (leaf _) (_ ∷ _) = (gone, gone)
+restrict zero gone (_ ∷ _) = (gone, gone)
+restrict (suc _) (leaf _) (_ ∷ _) = (gone, gone)
+restrict (suc _) gone (_ ∷ _) = (gone, gone)
+
+abbrev pub push_one : List Bool → Ctree → List Colorings
+push_one bits (split _ b c) = add_colorings (false ∷ bits) b ++ add_colorings (true ∷ bits) c
+push_one _ (leaf _) = []
+push_one _ gone = []
+
+abbrev pub skip_one : List Bool → Ctree → List Colorings
+skip_one bits (split a _ _) = add_colorings bits a
+skip_one _ (leaf _) = []
+skip_one _ gone = []
+
+abbrev pub pop0_one : List Bool → Ctree → List Colorings
+pop0_one (b ∷ bits) (split _ two three) = add_colorings bits (cond b three two)
+pop0_one _ _ = []
+
+abbrev pub pop1_one : List Bool → Ctree → List Colorings
+pop1_one (b ∷ bits) (split _ two three) = add_colorings bits (cond b two three)
+pop1_one _ _ = []
+
+abbrev pub push_all : List Colorings → List Colorings
+push_all [] = []
+push_all (p ∷ r) = push_one p.0 p.1 ++ push_all r
+
+abbrev pub skip_all : List Colorings → List Colorings
+skip_all [] = []
+skip_all (p ∷ r) = skip_one p.0 p.1 ++ skip_all r
+
+abbrev pub pop0_all : List Colorings → List Colorings
+pop0_all [] = []
+pop0_all (p ∷ r) = pop0_one p.0 p.1 ++ pop0_all r
+
+abbrev pub pop1_all : List Colorings → List Colorings
+pop1_all [] = []
+pop1_all (p ∷ r) = pop1_one p.0 p.1 ++ pop1_all r
+
+abbrev pub push_leaf : Ctree → Bool
+push_leaf (split _ b c) = is_leaf b || is_leaf c
+push_leaf (leaf _) = false
+push_leaf gone = false
+
+abbrev pub skip_leaf : Ctree → Bool
+skip_leaf (split a _ _) = is_leaf a
+skip_leaf (leaf _) = false
+skip_leaf gone = false
+
+abbrev pub pop0_leaf : List Bool → Ctree → Bool
+pop0_leaf (b ∷ _) (split _ two three) = cond b (is_leaf three) (is_leaf two)
+pop0_leaf _ _ = false
+
+abbrev pub pop1_leaf : List Bool → Ctree → Bool
+pop1_leaf (b ∷ _) (split _ two three) = cond b (is_leaf two) (is_leaf three)
+pop1_leaf _ _ = false
+
+abbrev pub any_push : Bool → List Colorings → Bool
+any_push so_far [] = so_far
+any_push so_far (p ∷ r) = any_push (so_far || push_leaf p.1) r
+
+abbrev pub any_skip : Bool → List Colorings → Bool
+any_skip so_far [] = so_far
+any_skip so_far (p ∷ r) = any_skip (so_far || skip_leaf p.1) r
+
+abbrev pub any_pop0 : Bool → List Colorings → Bool
+any_pop0 so_far [] = so_far
+any_pop0 so_far (p ∷ r) = any_pop0 (so_far || pop0_leaf p.0 p.1) r
+
+abbrev pub any_pop1 : Bool → List Colorings → Bool
+any_pop1 so_far [] = so_far
+any_pop1 so_far (p ∷ r) = any_pop1 (so_far || pop1_leaf p.0 p.1) r
+
+abbrev pub restrict_gram_leaf : Gtree → List Colorings → Gtree × Gtree
+restrict_gram_leaf t r =
+  (filter t (any_push false r) (any_skip false r) (any_pop0 false r) (any_pop1 false r),
+   filter t (not (any_push false r)) (not (any_skip false r)) (not (any_pop0 false r)) (not (any_pop1 false r)))
+
+abbrev pub all_empty : Gtree → Gtree → Gtree → Gtree → Bool
+all_empty a b c d = no_grams a && no_grams b && no_grams c && no_grams d
+
+abbrev pub gram_pairs : Gtree → Gtree × Gtree → Gtree × Gtree → Gtree × Gtree → Gtree × Gtree → Gtree × Gtree
+gram_pairs t a b c d =
+  cond (all_empty a.0 b.0 c.0 d.0) (empty, t)
+    (cond (all_empty a.1 b.1 c.1 d.1) (t, empty) (node a.0 b.0 c.0 d.0, node a.1 b.1 c.1 d.1))
+
+abbrev pub restrict_grams : Gtree → List Colorings → Gtree × Gtree
+restrict_grams (node a b c d) [] = (empty, node a b c d)
+restrict_grams (node a b c d) (p ∷ r) =
+  gram_pairs (node a b c d) (restrict_grams a (push_all (p ∷ r))) (restrict_grams b (skip_all (p ∷ r)))
+    (restrict_grams c (pop0_all (p ∷ r))) (restrict_grams d (pop1_all (p ∷ r)))
+restrict_grams t r = restrict_gram_leaf t r

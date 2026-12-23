@@ -1,0 +1,111 @@
+from ml.Base.Data use ℕ
+from ml.Base.Iter use Coded
+from ml.Mathlib.Algebra.BigOperators.Group.List.Defs use List-prod-replicate, List-sum-replicate
+from ml.Mathlib.Algebra.Group.Basic use AddSemigroup-to_is_associative, Semigroup-to_is_associative
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, CommMonoid, CommMonoid-to_comm_semigroup, Monoid-to_mul_one_class, Monoid-to_semigroup, add-zero, mul-one
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommMagma-to_is_commutative, AddCommSemigroup-to_add_comm_magma, CommMagma-to_is_commutative, CommSemigroup-to_comm_magma
+from ml.Mathlib.Data.Multiset.Defs use Multiset
+from ml.Mathlib.Data.Multiset.MapFold use Multiset-foldr, Multiset-foldr-cons
+from ml.Mathlib.Data.Multiset.Replicate use Multiset-replicate
+from ml.Mathlib.Data.Multiset.ZeroCons use Multiset-cons, Multiset-inst_singleton, Multiset-zero
+from ml.Mathlib.Logic.OpClass use LeftCommutative, inst_left_commutative_of_commutative_of_associative
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-prod-proof_1 {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : CommMonoid {ℓu_1}
+    M) →
+    let s1 : M → M → M = i1.to_monoid.to_mul.mul in
+    LeftCommutative {ℓu_1, ℓu_1} {α = M} {β = M} s1
+Multiset-prod-proof_1 = λ M. λ cM. λ i1.
+  let s1 : M → M → M = i1.to_monoid.to_mul.mul in
+  inst_left_commutative_of_commutative_of_associative {ℓu_1} M cM s1 (CommMagma-to_is_commutative {ℓu_1} M cM
+  (CommSemigroup-to_comm_magma {ℓu_1} {G = M} ⦃self = CommMonoid-to_comm_semigroup {ℓu_1} {M = M} ⦃self = i1⦄⦄)).is_comm
+  (Semigroup-to_is_associative {ℓu_1} M cM (Monoid-to_semigroup {ℓu_1} {M = M} ⦃self = i1.to_monoid⦄))
+
+abbrev pub Multiset-prod {ℓu_2} : {M : Type ℓu_2} ⦃cM : Coded {ℓu_2} M⦄ ⦃i1 : CommMonoid {ℓu_2} M⦄
+    (a : Multiset {ℓu_2} M) → M
+Multiset-prod {M} ⦃cM⦄ ⦃i1⦄ a = Multiset-foldr {ℓu_2, ℓu_2} {α = M} {β = M} ⦃cβ = cM⦄ i1.to_monoid.to_mul.mul
+  ⦃i1 = Multiset-prod-proof_1 {ℓu_2} M cM i1⦄ i1.to_monoid.to_one.one a
+
+abbrev pub Multiset-prod-replicate {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : CommMonoid {ℓu_2}
+    M) → (n : ℕ) → (a : M) →
+    let s1 : M = i1.to_monoid.to_n_pow.npow n a in
+    ◌≡◌ {ℓu_2} {A = M} (Multiset-prod {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ (Multiset-replicate {ℓu_2}
+    {α = M} ⦃cα = cM⦄ n a)) s1
+Multiset-prod-replicate = λ M. λ cM. λ i1. λ n. λ a.
+  let s1 : M = i1.to_monoid.to_n_pow.npow n a in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} (List-prod-replicate {ℓu_2} M cM i1.to_monoid n a i) s1) (λ _. s1)
+
+abbrev pub Multiset-sum-proof_1 {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : AddCommMonoid {ℓu_1}
+    M) →
+    let s1 : M → M → M = i1.to_add_monoid.to_add.add in
+    LeftCommutative {ℓu_1, ℓu_1} {α = M} {β = M} s1
+Multiset-sum-proof_1 = λ M. λ cM. λ i1.
+  let s1 : M → M → M = i1.to_add_monoid.to_add.add in
+  inst_left_commutative_of_commutative_of_associative {ℓu_1} M cM s1 (AddCommMagma-to_is_commutative {ℓu_1}
+  M cM (AddCommSemigroup-to_add_comm_magma {ℓu_1} {G = M} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_1}
+  {M = M} ⦃self = i1⦄⦄)).is_comm (AddSemigroup-to_is_associative {ℓu_1} M cM (AddMonoid-to_add_semigroup {ℓu_1}
+  {M = M} ⦃self = i1.to_add_monoid⦄))
+
+abbrev pub Multiset-sum {ℓu_2} : {M : Type ℓu_2} ⦃cM : Coded {ℓu_2} M⦄ ⦃i1 : AddCommMonoid {ℓu_2}
+    M⦄ (a : Multiset {ℓu_2} M) → M
+Multiset-sum {M} ⦃cM⦄ ⦃i1⦄ a = Multiset-foldr {ℓu_2, ℓu_2} {α = M} {β = M} ⦃cβ = cM⦄ i1.to_add_monoid.to_add.add
+  ⦃i1 = Multiset-sum-proof_1 {ℓu_2} M cM i1⦄ i1.to_add_monoid.to_zero.zero a
+
+abbrev pub Multiset-prod-cons {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : CommMonoid {ℓu_2}
+    M) →
+    let s2 = Multiset-prod {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s3 : M → M → M = i1.to_monoid.to_mul.mul in
+    (a : M) → (s : Multiset {ℓu_2} M) → ◌≡◌ {ℓu_2} {A = M} (s2 (Multiset-cons {ℓu_2} {α = M} ⦃cα = cM⦄
+    a s)) (s3 a (s2 s))
+Multiset-prod-cons = λ M. λ cM. λ i1.
+  let s2 = Multiset-prod {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s3 : M → M → M = i1.to_monoid.to_mul.mul in
+  λ a. λ s. Multiset-foldr-cons {ℓu_2, ℓu_2} M cM M cM s3 (Multiset-prod-proof_1 {ℓu_2} M cM i1) i1.to_monoid.to_one.one
+  a s
+
+abbrev pub Multiset-sum-cons {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : AddCommMonoid {ℓu_2}
+    M) →
+    let s2 = Multiset-sum {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s3 : M → M → M = i1.to_add_monoid.to_add.add in
+    (a : M) → (s : Multiset {ℓu_2} M) → ◌≡◌ {ℓu_2} {A = M} (s2 (Multiset-cons {ℓu_2} {α = M} ⦃cα = cM⦄
+    a s)) (s3 a (s2 s))
+Multiset-sum-cons = λ M. λ cM. λ i1.
+  let s2 = Multiset-sum {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s3 : M → M → M = i1.to_add_monoid.to_add.add in
+  λ a. λ s. Multiset-foldr-cons {ℓu_2, ℓu_2} M cM M cM s3 (Multiset-sum-proof_1 {ℓu_2} M cM i1) i1.to_add_monoid.to_zero.zero
+  a s
+
+abbrev pub Multiset-sum-singleton {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : AddCommMonoid {ℓu_2}
+    M) →
+    let s1 = Multiset-sum {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (a : M) → ◌≡◌ {ℓu_2} {A = M} (s1 ((Multiset-inst_singleton {ℓu_2} {α = M} ⦃cα = cM⦄).singleton
+    a)) a
+Multiset-sum-singleton = λ M. λ cM. λ i1.
+  let s1 = Multiset-sum {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ a.
+  let s2 : Multiset {ℓu_2} M = Multiset-zero {ℓu_2} {α = M} in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = M} (s1 (Multiset-cons {ℓu_2} {α = M}
+  ⦃cα = cM⦄ a s2)) (add-zero {ℓu_2} M cM (AddMonoid-to_add_zero_class {ℓu_2} {M = M} ⦃self = i1.to_add_monoid⦄)
+  a i2)) (Multiset-sum-cons {ℓu_2} M cM i1 a s2)) i) a) (λ _. a)
+
+abbrev pub Multiset-sum-replicate {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : AddCommMonoid {ℓu_2}
+    M) → (n : ℕ) → (a : M) →
+    let s1 : M = i1.to_add_monoid.to_ns_mul.nsmul n a in
+    ◌≡◌ {ℓu_2} {A = M} (Multiset-sum {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ (Multiset-replicate {ℓu_2}
+    {α = M} ⦃cα = cM⦄ n a)) s1
+Multiset-sum-replicate = λ M. λ cM. λ i1. λ n. λ a.
+  let s1 : M = i1.to_add_monoid.to_ns_mul.nsmul n a in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} (List-sum-replicate {ℓu_2} M cM i1.to_add_monoid n a i) s1) (λ _. s1)
+
+abbrev pub Multiset-prod-singleton {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : CommMonoid {ℓu_2}
+    M) →
+    let s1 = Multiset-prod {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (a : M) → ◌≡◌ {ℓu_2} {A = M} (s1 ((Multiset-inst_singleton {ℓu_2} {α = M} ⦃cα = cM⦄).singleton
+    a)) a
+Multiset-prod-singleton = λ M. λ cM. λ i1.
+  let s1 = Multiset-prod {ℓu_2} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ a.
+  let s2 : Multiset {ℓu_2} M = Multiset-zero {ℓu_2} {α = M} in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = M} (s1 (Multiset-cons {ℓu_2} {α = M}
+  ⦃cα = cM⦄ a s2)) (mul-one {ℓu_2} M cM (Monoid-to_mul_one_class {ℓu_2} {M = M} ⦃self = i1.to_monoid⦄)
+  a i2)) (Multiset-prod-cons {ℓu_2} M cM i1 a s2)) i) a) (λ _. a)

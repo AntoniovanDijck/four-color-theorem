@@ -1,0 +1,58 @@
+from ml.Base.Cases use ex_rec, some_rec
+from ml.Base.Explicit use Existsᵖ, ∃ᵖ_elim, ∃ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Nonemptyᵖ
+from ml.Base.Primitives use Classical-choice, Exists-intro, Nonempty-intro
+from ml.Base.Prop use El, Ω
+from ml.Init.Prelude use Subtype
+from std.Logic use ◌↔◌
+
+abbrev pub nonempty_subtype-match_1_1 {ℓu_1} : (α : Type ℓu_1) (p : α → Ω) (motive : El (Nonemptyᵖ {ℓu_1}
+    (Subtype {ℓu_1} {α = α} p)) → Ω) (x : El (Nonemptyᵖ {ℓu_1} (Subtype {ℓu_1} {α = α} p))) (h_1 : (a : α) →
+    (h : El (p a)) → El (motive (Nonempty-intro {ℓu_1} {α = Subtype {ℓu_1} {α = α} p} (record { val = a;
+    property = h })))) → El (motive x)
+nonempty_subtype-match_1_1 α p motive x h_1 = some_rec {ℓu_1, 0} (Subtype {ℓu_1} {α = α} p) (El (motive x))
+  (λ x1 _ _. x1) x (λ val. h_1 val.val val.property)
+
+abbrev pub Nonempty-map-match_1_1 {ℓu_1} : (α : Type ℓu_1) (motive : El (Nonemptyᵖ {ℓu_1} α) → Ω) (x : El
+    (Nonemptyᵖ {ℓu_1} α)) (h_1 : (h : α) → El (motive (Nonempty-intro {ℓu_1} {α = α} h))) → El (motive
+    x)
+Nonempty-map-match_1_1 α motive x h_1 = some_rec {ℓu_1, 0} α (El (motive x)) (λ x1 _ _. x1) x h_1
+
+abbrev pub arbitrary {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃h : El (Nonemptyᵖ {ℓu_3}
+    α)⦄ → α
+arbitrary α ⦃cα⦄ ⦃h⦄ = Classical-choice {ℓu_3} {α = α} ⦃cα = cα⦄ h
+
+abbrev pub nonempty_subtype-match_1_3 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) → (motive : El (Existsᵖ {ℓu_1}
+    α (λ x1. p x1)) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((x1 : α) × El (p x1))) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x1. p x1) (λ x1. El (p x1)) (λ _ x1. x1) x)) in
+    (h_1 : (a : α) → (h : El (p a)) → El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x1. p x1) (λ x1. El (p x1))
+    (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = λ x1. p x1} a h)))) → s1
+nonempty_subtype-match_1_3 = λ α. λ p. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x1. p x1) (λ x1. El (p x1)) (λ _ x1. x1) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} α (λ x1. El (p x1)) s1 (λ x1 _ _. x1) x h_1
+
+abbrev pub nonempty_subtype {ℓu_3} : (α : Type ℓu_3) → (p : α → Ω) →
+    let s1 = Subtype {ℓu_3} {α = α} p in
+    let s2 : Ω = Nonemptyᵖ {ℓu_3} s1 in
+    ◌↔◌ {0, ℓu_3} (El s2) (∥◌∥₁ {ℓu_3} ((x : α) × El (p x)))
+nonempty_subtype = λ α. λ p.
+  let s1 = Subtype {ℓu_3} {α = α} p in
+  let s2 : Ω = Nonemptyᵖ {ℓu_3} s1 in
+  (λ x. ∃ᵖ_elim {ℓu_3, 0} α p (λ x1. El (p x1)) (λ _ h. h) (nonempty_subtype-match_1_1 {ℓu_3} α p (λ _. Existsᵖ {ℓu_3}
+  α p) x (λ x1 h. ∃ᵖ_intro {ℓu_3, 0} α p (λ x2. El (p x2)) (λ _ h1. h1) (Exists-intro {ℓu_3} {α = α}
+  {p = p} x1 h))), λ x. nonempty_subtype-match_1_3 {ℓu_3} α p (λ _. s2) x (λ x1 h. Nonempty-intro {ℓu_3}
+  {α = s1} (record { val = x1; property = h })))
+
+abbrev pub Nonempty-map {ℓu_3 ℓu_4} : (α : Type ℓu_3) (β : Type ℓu_4) (f : α → β) (a : El (Nonemptyᵖ {ℓu_3}
+    α)) → El (Nonemptyᵖ {ℓu_4} β)
+Nonempty-map α β f a = Nonempty-map-match_1_1 {ℓu_3} α (λ _. Nonemptyᵖ {ℓu_4} β) a (λ h. Nonempty-intro {ℓu_4}
+  {α = β} (f h))
+
+abbrev pub Nonempty-congr {ℓu_3 ℓu_4} : (α : Type ℓu_3) (β : Type ℓu_4) (f : α → β) (g : β → α) →
+    ◌↔◌ {0, 0} (El (Nonemptyᵖ {ℓu_3} α)) (El (Nonemptyᵖ {ℓu_4} β))
+Nonempty-congr α β f g = (Nonempty-map {ℓu_3, ℓu_4} α β f, Nonempty-map {ℓu_4, ℓu_3} β α g)
+
+abbrev pub Nonempty-some {ℓu_3} : {α : Type ℓu_3} ⦃cα : Coded {ℓu_3} α⦄ (h : El (Nonemptyᵖ {ℓu_3}
+    α)) → α
+Nonempty-some {α} ⦃cα⦄ h = Classical-choice {ℓu_3} {α = α} ⦃cα = cα⦄ h

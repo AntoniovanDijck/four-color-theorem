@@ -1,0 +1,175 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use El-coded', Eqᵖ, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Inductive use ind_field, ind_field_path, ind_law
+from ml.Base.Iter use Coded, by_paths
+from ml.Base.Lemmas use eq_of_heq
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Notation use One
+from ml.Base.Primitives use HEq-refl
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Function use Injective, Injective-comp
+from ml.Init.Prelude use HEq-cases_on-ˢ⁰
+from ml.Mathlib.Algebra.Group.Monoid use MulOneClass
+from ml.Mathlib.Algebra.Group.Subsemigroup.Defs use MulMemClass, MulMemClass-mk, Subsemigroup, Subsemigroup-coded, Subsemigroup-inst_set_like
+from ml.Mathlib.Basic.SetLike.Basic use SetLike, SetLike-inst_membership
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_membership, Set-univ
+from ml.Mathlib.Data.Set.Operations use Set-mem-univ
+from ml.Mathlib.Order.Notation use Top
+from std.Path use ◌≡◌
+
+pub record Submonoid {ℓu_3} (M : Type ℓu_3) ⦃i1 : MulOneClass {ℓu_3} M⦄ : Type ℓu_3 where
+  pub to_subsemigroup : Subsemigroup {ℓu_3} M ⦃i1 = i1.to_mul⦄
+  pub one_mem' : Membership-mem {ℓu_3, ℓu_3} {α = M} {γ = Set {ℓu_3} M} ⦃i = Set-inst_membership {ℓu_3}
+      {α = M}⦄ to_subsemigroup.carrier i1.to_one.one
+
+abbrev pub Submonoid-coded {ℓu_3} : {M : Type ℓu_3} ⦃cM : Coded {ℓu_3} M⦄ ⦃i1 : MulOneClass {ℓu_3}
+    M⦄ → Coded {ℓu_3} (Submonoid {ℓu_3} M ⦃i1 = i1⦄)
+Submonoid-coded {M} ⦃cM⦄ ⦃i1⦄ =
+  let s1 = Subsemigroup {ℓu_3} M ⦃i1 = i1.to_mul⦄ in
+  let s2 = Subsemigroup-coded {ℓu_3} {M = M} ⦃cM = cM⦄ ⦃i1 = i1.to_mul⦄ in
+  by_paths {ℓu_3} {α = Submonoid {ℓu_3} M ⦃i1 = i1⦄} (λ s. ind_field {ℓu_3, ℓu_3} s1 s2 s.to_subsemigroup)
+  (λ s t p.
+  let e = ind_field_path {ℓu_3, ℓu_3} (λ _. s1) (λ _. s2) s.to_subsemigroup t.to_subsemigroup p in
+  let e1 = ind_law {0} (λ i. Membership-mem {ℓu_3, ℓu_3} {α = M} {γ = Set {ℓu_3} M} ⦃i = Set-inst_membership {ℓu_3}
+  {α = M}⦄ (e i).carrier i1.to_one.one) s.one_mem' in λ i. record { to_subsemigroup = e i; one_mem' = e1 i })
+
+pub record OneMemClass {ℓu_3 ℓu_4} (S : Type ℓu_3) (M : Type ℓu_4) ⦃i1 : One {ℓu_4} M⦄ ⦃i2 : SetLike {ℓu_3, ℓu_4}
+    S M⦄ : Type ℓu_3 where
+  pub one_mem : (s : S) → Membership-mem {ℓu_4, ℓu_3} {α = M} {γ = S} ⦃i = SetLike-inst_membership {ℓu_3, ℓu_4}
+      {A = S} {B = M} ⦃i = i2⦄⦄ s i1.one
+
+abbrev pub OneMemClass-mk {ℓu_3 ℓu_4} : {S : Type ℓu_3} {M : Type ℓu_4} ⦃i1 : One {ℓu_4} M⦄ ⦃i2 : SetLike {ℓu_3, ℓu_4}
+    S M⦄ (one_mem : (s : S) → Membership-mem {ℓu_4, ℓu_3} {α = M} {γ = S} ⦃i = SetLike-inst_membership {ℓu_3, ℓu_4}
+    {A = S} {B = M} ⦃i = i2⦄⦄ s i1.one) → OneMemClass {ℓu_3, ℓu_4} S M ⦃i1 = i1⦄ ⦃i2 = i2⦄
+OneMemClass-mk {S} {M} ⦃i1⦄ ⦃i2⦄ one_mem = record { one_mem = one_mem }
+
+pub record SubmonoidClass {ℓu_3 ℓu_4} (S : Type ℓu_3) (M : Type ℓu_4) ⦃i1 : MulOneClass {ℓu_4} M⦄
+    ⦃i2 : SetLike {ℓu_3, ℓu_4} S M⦄ : Type (ℓu_3 ⊔ ℓu_4) where
+  pub to_mul_mem_class : MulMemClass {ℓu_3, ℓu_4} S M ⦃i1 = i1.to_mul⦄ ⦃i2 = i2⦄
+  pub to_one_mem_class : OneMemClass {ℓu_3, ℓu_4} S M ⦃i1 = i1.to_one⦄ ⦃i2 = i2⦄
+
+abbrev pub SubmonoidClass-mk {ℓu_3 ℓu_4} : {S : Type ℓu_3} {M : Type ℓu_4} ⦃i1 : MulOneClass {ℓu_4}
+    M⦄ ⦃i2 : SetLike {ℓu_3, ℓu_4} S M⦄ ⦃toMulMemClass : MulMemClass {ℓu_3, ℓu_4} S M ⦃i1 = i1.to_mul⦄
+    ⦃i2 = i2⦄⦄ ⦃toOneMemClass : OneMemClass {ℓu_3, ℓu_4} S M ⦃i1 = i1.to_one⦄ ⦃i2 = i2⦄⦄ →
+    SubmonoidClass {ℓu_3, ℓu_4} S M ⦃i1 = i1⦄ ⦃i2 = i2⦄
+SubmonoidClass-mk {S} {M} ⦃i1⦄ ⦃i2⦄ ⦃toMulMemClass⦄ ⦃toOneMemClass⦄ = record { to_mul_mem_class = toMulMemClass;
+  to_one_mem_class = toOneMemClass }
+
+abbrev pub Submonoid-to_subsemigroup_injective-match_1_1 {ℓu_1} : (M : Type ℓu_1) (i1 : MulOneClass {ℓu_1}
+    M) (motive : Submonoid {ℓu_1} M ⦃i1 = i1⦄ → Ω) (x : Submonoid {ℓu_1} M ⦃i1 = i1⦄) (h_1 : (t : Subsemigroup {ℓu_1}
+    M ⦃i1 = i1.to_mul⦄) → (ht : Membership-mem {ℓu_1, ℓu_1} {α = M} {γ = Set {ℓu_1} M} ⦃i = Set-inst_membership {ℓu_1}
+    {α = M}⦄ t.carrier i1.to_one.one) → El (motive (record { to_subsemigroup = t; one_mem' = ht }))) → El
+    (motive x)
+Submonoid-to_subsemigroup_injective-match_1_1 M i1 motive x h_1 = h_1 x.to_subsemigroup x.one_mem'
+
+abbrev pub Submonoid-to_subsemigroup_injective {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : MulOneClass {ℓu_1}
+    M) →
+    let s1 = Submonoid {ℓu_1} M ⦃i1 = i1⦄ in
+    let s2 = Subsemigroup {ℓu_1} M ⦃i1 = i1.to_mul⦄ in
+    Injective {ℓu_1, ℓu_1} {α = s1} {β = s2} (λ a. a.to_subsemigroup)
+Submonoid-to_subsemigroup_injective = λ M. λ cM. λ i1.
+  let s1 = Submonoid {ℓu_1} M ⦃i1 = i1⦄ in
+  let s2 = Subsemigroup {ℓu_1} M ⦃i1 = i1.to_mul⦄ in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = M} {γ = Set {ℓu_1} M} ⦃i = Set-inst_membership {ℓu_1} {α = M}⦄ in
+  let s4 : Set {ℓu_1} M → M → Ω = (Set-inst_membership {ℓu_1} {α = M}).mem in
+  let s5 : Coded {ℓu_1} s1 = Submonoid-coded {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s6 = Subsemigroup-coded {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1.to_mul⦄ in
+  let s7 : M = i1.to_one.one in
+  record { out = ∀ᵖ_intro {ℓu_1} s1 (λ a. Allᵖ {ℓu_1} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1} s2 a.to_subsemigroup
+  x.to_subsemigroup)) (λ _. Eqᵖ {ℓu_1} s1 a x))) (λ a. ∀ᵖ_intro {ℓu_1} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1}
+  s2 a.to_subsemigroup x.to_subsemigroup)) (λ _. Eqᵖ {ℓu_1} s1 a x)) (λ x. Submonoid-to_subsemigroup_injective-match_1_1 {ℓu_1}
+  M i1 (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} s2 x1.to_subsemigroup x.to_subsemigroup)) (λ _. Eqᵖ {ℓu_1} s1
+  x1 x)) a (λ s hs.
+  let s9 : Ω = s4 s.carrier s7 in
+  let s10 = El s9 in
+  let s11 : Coded {0} s10 = El-coded' s9 in
+  let s12 = HEqᵖ {ℓu_1} {α = s1} ⦃c = s5⦄ (record { to_subsemigroup = s; one_mem' = hs }) {β = s1} ⦃d = s5⦄ in
+  Submonoid-to_subsemigroup_injective-match_1_1 {ℓu_1} M i1 (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} s2 s x1.to_subsemigroup))
+  (λ _. Eqᵖ {ℓu_1} s1 (record { to_subsemigroup = s; one_mem' = hs }) x1)) x (λ t ht.
+  let s13 : Ω = s4 t.carrier s7 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} s2 s t)) (λ _. Eqᵖ {ℓu_1} s1 (record { to_subsemigroup = s; one_mem' = hs })
+  (record { to_subsemigroup = t; one_mem' = ht })) (λ a1. ≡ᵖ_intro {ℓu_1} s1 (record { to_subsemigroup = s;
+  one_mem' = hs }) (record { to_subsemigroup = t; one_mem' = ht }) (eq_of_heq {ℓu_1} {α = s1} ⦃cα = s5⦄
+  {a = record { to_subsemigroup = s; one_mem' = hs }} {a' = record { to_subsemigroup = t; one_mem' = ht }} ((coe 0 1 (i.
+  let s14 = ≡ᵖ_elim {ℓu_1} s2 s6 s t a1 i in
+  let s15 = s14.carrier in
+  let s16 = s4 s15 s7 in
+  (x1 : s3 s15 s7) → El (HEqᵖ {0} {α = s10} ⦃c = s11⦄ hs.out {β = El s16} ⦃d = El-coded' s16⦄ x1.out) →
+  El (s12 (record { to_subsemigroup = s14; one_mem' = x1 }))) (λ x1 x2.
+  let s14 : Ω = HEqᵖ {0} {α = s10} ⦃c = s11⦄ hs.out {β = s10} ⦃d = s11⦄ x1.out in
+  let s15 = El s14 in
+  let s16 : Coded {0} s15 = El-coded' s14 in
+  HEq-cases_on-ˢ⁰ {0} {α = s9} {a = hs.out} {motive = λ β a2 x3.
+  let s17 : Ω = HEqᵖ {0} {α = s10} ⦃c = s11⦄ hs.out {β = El β} ⦃d = El-coded' β⦄ a2 in
+  ◌≡◌ {0} {A = Ω} s9 β → El (HEqᵖ {0} {α = s10} ⦃c = s11⦄ x1.out {β = El β} ⦃d = El-coded'
+  β⦄ a2) → El (HEqᵖ {0} {α = s15} ⦃c = s16⦄ x2 {β = El s17} ⦃d = El-coded' s17⦄ x3) → El (s12
+  (record { to_subsemigroup = s; one_mem' = x1 }))} {β = s9} {a' = x1.out} x2 (λ _ _ _. HEq-refl {ℓu_1} {α = s1}
+  ⦃cα = s5⦄ (record { to_subsemigroup = s; one_mem' = hs })) (λ _. s9) (HEq-refl {0} {α = s10} ⦃cα = s11⦄
+  x1.out) (HEq-refl {0} {α = s15} ⦃cα = s16⦄ x2))) ht ((let a2 : ◌≡◌ {ℓu_1} {A = s2} s t → El (HEqᵖ {0}
+  {α = s10} ⦃c = s11⦄ hs.out {β = El s13} ⦃d = El-coded' s13⦄ ht.out) = λ e_3. (coe 0 1 (i.
+  let s14 = s4 (e_3 i).carrier s7 in
+  (x1 : s3 (e_3 i).carrier s7) → El (HEqᵖ {0} {α = s10} ⦃c = s11⦄ hs.out {β = El s14} ⦃d = El-coded'
+  s14⦄ x1.out)) (λ _. HEq-refl {0} {α = s10} ⦃cα = s11⦄ hs.out)) ht in a2) (≡ᵖ_elim {ℓu_1} s2 s6
+  s t a1))))))))) }
+
+abbrev pub Submonoid-inst_set_like {ℓu_1} : {M : Type ℓu_1} ⦃cM : Coded {ℓu_1} M⦄ ⦃i1 : MulOneClass {ℓu_1}
+    M⦄ → SetLike {ℓu_1, ℓu_1} (Submonoid {ℓu_1} M ⦃i1 = i1⦄) M
+Submonoid-inst_set_like {M} ⦃cM⦄ ⦃i1⦄ =
+  let s1 = Subsemigroup {ℓu_1} M ⦃i1 = i1.to_mul⦄ in
+  let s2 : SetLike {ℓu_1, ℓu_1} s1 M = Subsemigroup-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1.to_mul⦄ in
+  record { coe' = λ s. s.to_subsemigroup.carrier; coe_injective = Injective-comp {ℓu_1, ℓu_1, ℓu_1} (Submonoid {ℓu_1}
+  M ⦃i1 = i1⦄) s1 (Set {ℓu_1} M) s2.coe' (λ a. a.to_subsemigroup) s2.coe_injective (Submonoid-to_subsemigroup_injective {ℓu_1}
+  M cM i1) }
+
+abbrev pub Submonoid-inst_submonoid_class {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : MulOneClass {ℓu_1}
+    M) →
+    let s1 = Submonoid {ℓu_1} M ⦃i1 = i1⦄ in
+    let s2 : SetLike {ℓu_1, ℓu_1} s1 M = Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    SubmonoidClass {ℓu_1, ℓu_1} s1 M ⦃i1 = i1⦄ ⦃i2 = s2⦄
+Submonoid-inst_submonoid_class = λ M. λ cM. λ i1.
+  let s1 = Submonoid {ℓu_1} M ⦃i1 = i1⦄ in
+  let s2 : SetLike {ℓu_1, ℓu_1} s1 M = Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  SubmonoidClass-mk {ℓu_1, ℓu_1} {S = s1} {M = M} ⦃i1 = i1⦄ ⦃i2 = s2⦄ ⦃toMulMemClass = MulMemClass-mk {ℓu_1, ℓu_1}
+  {S = s1} {M = M} ⦃i1 = i1.to_mul⦄ ⦃i2 = s2⦄ (λ s a b a1 a2. record { out = (s.to_subsemigroup.mul_mem'
+  a b (record { out = a1.out }) (record { out = a2.out })).out })⦄ ⦃toOneMemClass = OneMemClass-mk {ℓu_1, ℓu_1}
+  {S = s1} {M = M} ⦃i1 = i1.to_one⦄ ⦃i2 = s2⦄ (λ s. record { out = ((let a : (s3 : s1) → Membership-mem {ℓu_1, ℓu_1}
+  {α = M} {γ = Set {ℓu_1} M} ⦃i = Set-inst_membership {ℓu_1} {α = M}⦄ s3.to_subsemigroup.carrier i1.to_one.one = λ s3. s3.one_mem' in a)
+  s).out })⦄
+
+abbrev pub Submonoid-one-mem {ℓu_1} : (M : Type ℓu_1) (cM : Coded {ℓu_1} M) (i1 : MulOneClass {ℓu_1} M)
+    (S : Submonoid {ℓu_1} M ⦃i1 = i1⦄) → Membership-mem {ℓu_1, ℓu_1} {α = M} {γ = Submonoid {ℓu_1}
+    M ⦃i1 = i1⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Submonoid {ℓu_1} M ⦃i1 = i1⦄} {B = M}
+    ⦃i = Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄⦄⦄ S i1.to_one.one
+Submonoid-one-mem M cM i1 S = (Submonoid-inst_submonoid_class {ℓu_1} M cM i1).to_one_mem_class.one_mem S
+
+abbrev pub Submonoid-copy {ℓu_1} : {M : Type ℓu_1} ⦃cM : Coded {ℓu_1} M⦄ ⦃i1 : MulOneClass {ℓu_1}
+    M⦄ (S : Submonoid {ℓu_1} M ⦃i1 = i1⦄) (s : Set {ℓu_1} M) (hs : El (Eqᵖ {ℓu_1} (Set {ℓu_1} M)
+    s ((Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄).coe' S))) → Submonoid {ℓu_1} M
+    ⦃i1 = i1⦄
+Submonoid-copy {M} ⦃cM⦄ ⦃i1⦄ S s hs =
+  let s2 = Set {ℓu_1} M in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = M} {γ = s2} ⦃i = Set-inst_membership {ℓu_1} {α = M}⦄ in
+  let s4 : Coded {ℓu_1} s2 = Set-coded {ℓu_1} {α = M} ⦃cα = cM⦄ in
+  let s5 : s2 = (Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄).coe' S in
+  record { to_subsemigroup = record { carrier = s; mul_mem' = λ b b1. coe 1 0 (i.
+  let s6 = ≡ᵖ_elim {ℓu_1} s2 s4 s s5 hs i in
+  s3 s6 b → s3 s6 b1 → s3 s6 (i1.to_mul.mul b b1)) (S.to_subsemigroup.mul_mem' b b1) }; one_mem' = coe 1 0 (i. s3
+  (≡ᵖ_elim {ℓu_1} s2 s4 s s5 hs i) i1.to_one.one) S.one_mem' }
+
+abbrev pub Submonoid-mul-mem {ℓu_1} : (M : Type ℓu_1) (cM : Coded {ℓu_1} M) (i1 : MulOneClass {ℓu_1} M)
+    (S : Submonoid {ℓu_1} M ⦃i1 = i1⦄) (x y : M) (a : Membership-mem {ℓu_1, ℓu_1} {α = M} {γ = Submonoid {ℓu_1}
+    M ⦃i1 = i1⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Submonoid {ℓu_1} M ⦃i1 = i1⦄} {B = M}
+    ⦃i = Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄⦄⦄ S x) (a' : Membership-mem {ℓu_1, ℓu_1}
+    {α = M} {γ = Submonoid {ℓu_1} M ⦃i1 = i1⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Submonoid {ℓu_1}
+    M ⦃i1 = i1⦄} {B = M} ⦃i = Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄⦄⦄ S
+    y) → Membership-mem {ℓu_1, ℓu_1} {α = M} {γ = Submonoid {ℓu_1} M ⦃i1 = i1⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = Submonoid {ℓu_1} M ⦃i1 = i1⦄} {B = M} ⦃i = Submonoid-inst_set_like {ℓu_1} {M = M} ⦃cM = cM⦄
+    ⦃i1 = i1⦄⦄⦄ S (i1.to_mul.mul x y)
+Submonoid-mul-mem M cM i1 S x y a a' = (Submonoid-inst_submonoid_class {ℓu_1} M cM i1).to_mul_mem_class.mul_mem
+  S x y a a'
+
+abbrev pub Submonoid-inst_top {ℓu_1} : {M : Type ℓu_1} ⦃i1 : MulOneClass {ℓu_1} M⦄ → Top {ℓu_1} (Submonoid {ℓu_1}
+    M ⦃i1 = i1⦄)
+Submonoid-inst_top {M} ⦃i1⦄ = record { top = record { to_subsemigroup = record { carrier = Set-univ {ℓu_1}
+  {α = M}; mul_mem' = λ a b _ _. Set-mem-univ {ℓu_1} M (i1.to_mul.mul a b) }; one_mem' = Set-mem-univ {ℓu_1}
+  M i1.to_one.one } }

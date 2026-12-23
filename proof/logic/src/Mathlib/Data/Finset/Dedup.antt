@@ -1,0 +1,355 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.List.Basic use List-Nodup, List-Nodupᵖ, List-Perm, List-Permᵖ, List-inst_membership
+from ml.Init.Data.List.Perm use List-perm_ext_iff_of_nodup
+from ml.Init.Prelude use DecidableEq, List
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Basic.SetLike.Basic use SetLike, SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-coded, Finset-ext, Finset-ext_iff, Finset-inst_set_like, Finset-mk-inj_eq, Finset-val_inj
+from ml.Mathlib.Data.List.Dedup use List-Perm-dedup, List-mem-dedup, List-mem-dedup-simp_1, List-nodup_dedup
+from ml.Mathlib.Data.List.Defs use List-dedup
+from ml.Mathlib.Data.Multiset.Basic use Multiset-coe-to_list, Multiset-mem-to_list, Multiset-to_list
+from ml.Mathlib.Data.Multiset.Dedup use Multiset-Nodup-dedup, Multiset-dedup, Multiset-mem-dedup, Multiset-nodup_dedup
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-Nodup, Multiset-Nodupᵖ, Multiset-coded, Multiset-coe-eq-coe, Multiset-coe_nodup, Multiset-inst_membership, Multiset-of_list
+from ml.Mathlib.Data.Set.Defs use Set, Set-ext, Set-of_pred
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-to_finset {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ (s : Multiset {ℓu_1} α) → Finset {ℓu_1} α ⦃cα = cα⦄
+Multiset-to_finset {α} ⦃cα⦄ ⦃i1⦄ s = record { val = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄ s; nodup = Multiset-nodup_dedup {ℓu_1} α cα i1 s }
+
+abbrev pub List-to_finset {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ (l : List {ℓu_1} α) → Finset {ℓu_1} α ⦃cα = cα⦄
+List-to_finset {α} ⦃cα⦄ ⦃i1⦄ l = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (Multiset-of_list {ℓu_1}
+  {α = α} l)
+
+abbrev pub Multiset-to_finset-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : Multiset {ℓu_1} α) →
+    let s3 : s2 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s in
+    (n : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → ◌≡◌ {ℓu_1} {A = s2} (record { val = s;
+    nodup = n }) s3
+Multiset-to_finset-eq = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ s.
+  let s3 : s2 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s in
+  λ n. (Finset-val_inj {ℓu_1} α cα (record { val = s; nodup = n }) s3).0 (Eq-symm {ℓu_1} {α = Multiset {ℓu_1}
+  α} {a = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s} {b = s} (Multiset-Nodup-dedup {ℓu_1}
+  α cα i1 s n))
+
+abbrev pub Multiset-Nodup-to_finset_inj {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (l : s1) →
+    let s3 : s2 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+    (l' : s1) →
+    let s4 : s2 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l' in
+    (hl : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ l) → (hl' : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄
+    l') → (h : ◌≡◌ {ℓu_1} {A = s2} s3 s4) → ◌≡◌ {ℓu_1} {A = s1} l l'
+Multiset-Nodup-to_finset_inj = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ l.
+  let s3 : s2 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+  λ l'.
+  let s4 : s2 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l' in
+  λ hl. λ hl'. λ h. ≡ᵖ_elim {ℓu_1} s1 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) l l' (coe 0 1 (i. El
+  (Finset-mk-inj_eq {ℓu_1} α cα l hl l' hl' i)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} s2 (Multiset-to_finset-eq {ℓu_1}
+  α cα i1 l hl i) (Multiset-to_finset-eq {ℓu_1} α cα i1 l' hl' i))) (≡ᵖ_intro {ℓu_1} s2 s3 s4 h)))
+
+abbrev pub List-perm_of_nodup_nodup_to_finset-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (i1 : DecidableEq {ℓu_1} α) → (l : List {ℓu_1} α) → (l' : List {ℓu_1} α) →
+    let s1 = List-Perm {ℓu_1} {α = α} l l' in
+    (hl : List-Nodup {ℓu_1} {α = α} l) → (hl' : List-Nodup {ℓu_1} {α = α} l') → (h : ◌≡◌ {ℓu_1}
+    {A = Finset {ℓu_1} α ⦃cα = cα⦄} (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l)
+    (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l')) → s1
+List-perm_of_nodup_nodup_to_finset-eq = λ α. λ cα. λ i1. λ l. λ l'.
+  let s1 = List-Perm {ℓu_1} {α = α} l l' in
+  λ hl. λ hl'. λ h.
+  let s2 = Multiset {ℓu_1} α in
+  let s3 : s2 = Multiset-of_list {ℓu_1} {α = α} l in
+  let s4 : s2 = Multiset-of_list {ℓu_1} {α = α} l' in
+  let s5 : ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2} s3 s4) s1 = Multiset-coe-eq-coe {ℓu_1} α l l' in
+  record { out = coe 0 1 (i. El (propext {a = Eqᵖ {ℓu_1} s2 s3 s4} {b = List-Permᵖ {ℓu_1} {α = α} l l'}
+  (λ x. (s5.0 (≡ᵖ_elim {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s3 s4 x)).out, λ x. ≡ᵖ_intro {ℓu_1}
+  s2 s3 s4 (s5.1 (record { out = x }))) i)) (≡ᵖ_intro {ℓu_1} s2 s3 s4 (Multiset-Nodup-to_finset_inj {ℓu_1}
+  α cα i1 s3 s4 (record { out = hl.out }) (record { out = hl'.out }) h)) }
+
+abbrev pub Finset-to_list {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (s : Finset {ℓu_1} α ⦃cα = cα⦄) →
+    List {ℓu_1} α
+Finset-to_list {α} ⦃cα⦄ s = Multiset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s.val
+
+abbrev pub List-mem-to_finset {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (l : List {ℓu_1} α) → (a : α) →
+    let s3 = s1 l a in
+    ◌↔◌ {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ (List-to_finset {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l) a) s3
+List-mem-to_finset = λ α.
+  let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ in
+  λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ l. λ a.
+  let s3 = s1 l a in
+  let s4 : ◌↔◌ {0, 0} (s1 (List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l) a) s3 = List-mem-dedup {ℓu_1}
+  α cα i1 a l in
+  (λ x. s4.0 (record { out = x.out }), λ x. record { out = (s4.1 x).out })
+
+abbrev pub Finset-mem-to_list {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (a : α) → (s : s2) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α}
+    ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ (Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s) a) (Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄⦄ s a)
+Finset-mem-to_list = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ a. λ s. (λ x. record { out = ((Multiset-mem-to_list {ℓu_1} α cα a s.val).0 x).out }, λ x. (Multiset-mem-to_list {ℓu_1}
+  α cα a s.val).1 (record { out = x.out }))
+
+abbrev pub Finset-mem-to_list-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (a : α) → (s : s2) →
+    let s3 : Ω = (List-inst_membership {ℓu_1} {α = α}).mem (Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄
+    s) a in
+    let s4 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄).mem s a in
+    ◌≡◌ {0} {A = Ω} s3 s4
+Finset-mem-to_list-simp_1 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ a. λ s.
+  let s3 : Ω = (List-inst_membership {ℓu_1} {α = α}).mem (Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄
+  s) a in
+  let s4 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄).mem s a in
+  propext {a = s3} {b = s4} (λ x. ((Finset-mem-to_list {ℓu_1} α cα a s).0 (record { out = x })).out, λ x. ((Finset-mem-to_list {ℓu_1}
+  α cα a s).1 (record { out = x })).out)
+
+abbrev pub Finset-to_list-eq_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (s : Finset {ℓu_1} α ⦃cα = cα⦄) →
+    ◌≡◌ {ℓu_1} {A = List {ℓu_1} α} (Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s) (Multiset-to_list {ℓu_1}
+    {α = α} ⦃cα = cα⦄ s.val)
+Finset-to_list-eq_1 α cα s = λ _. Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s
+
+abbrev pub List-to_finset-eq_iff_perm_dedup-simp_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s3 : s1 → α → Ω = s2.mem in
+    (s₁ : s1) → (s₂ : s1) →
+    let s4 : Ω = Eqᵖ {ℓu_1} s1 s₁ s₂ in
+    let s5 : Ω = Allᵖ {ℓu_1} α (λ a. Iffᵖ (s3 s₁ a) (s3 s₂ a)) in
+    ◌≡◌ {0} {A = Ω} s4 s5
+List-to_finset-eq_iff_perm_dedup-simp_1_1 = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s3 : s1 → α → Ω = s2.mem in
+  λ s₁. λ s₂.
+  let s4 : Ω = Eqᵖ {ℓu_1} s1 s₁ s₂ in
+  let s5 : Ω = Allᵖ {ℓu_1} α (λ a. Iffᵖ (s3 s₁ a) (s3 s₂ a)) in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  let s7 : ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = s1} s₁ s₂) ((a : α) → ◌↔◌ {0, 0} (s6
+  s₁ a) (s6 s₂ a)) = Finset-ext_iff {ℓu_1} α cα s₁ s₂ in
+  propext {a = s4} {b = s5} (λ x. ∀ᵖ_intro {ℓu_1} α (λ a. Iffᵖ (s3 s₁ a) (s3 s₂ a)) (λ a.
+  let s8 = s7.0 (≡ᵖ_elim {ℓu_1} s1 (Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s₁ s₂ x) a in
+  ↔ᵖ_intro (s3 s₁ a) (s3 s₂ a) (λ x1. (s8.0 (record { out = x1 })).out) (λ x1. (s8.1 (record { out = x1 })).out)),
+  λ x. ≡ᵖ_intro {ℓu_1} s1 s₁ s₂ (s7.1 (λ a.
+  let s8 : Ω = s3 s₁ a in
+  let s9 : Ω = s3 s₂ a in
+  let s10 = ∀ᵖ_elim {ℓu_1} α (λ a1. Iffᵖ (s3 s₁ a1) (s3 s₂ a1)) x a in
+  (λ x1. record { out = ↔ᵖ_mp s8 s9 s10 x1.out }, λ x1. record { out = ↔ᵖ_mpr s8 s9 s10 x1.out }))))
+
+abbrev pub List-mem-to_finset-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1}
+    α) → (l : List {ℓu_1} α) → (a : α) →
+    let s1 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄).mem (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l) a in
+    let s2 : Ω = (List-inst_membership {ℓu_1} {α = α}).mem l a in
+    ◌≡◌ {0} {A = Ω} s1 s2
+List-mem-to_finset-simp_1 = λ α. λ cα. λ i1. λ l. λ a.
+  let s1 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄).mem (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l) a in
+  let s2 : Ω = (List-inst_membership {ℓu_1} {α = α}).mem l a in
+  propext {a = s1} {b = s2} (λ x. ((List-mem-to_finset {ℓu_1} α cα i1 l a).0 (record { out = x })).out, λ x. ((List-mem-to_finset {ℓu_1}
+  α cα i1 l a).1 (record { out = x })).out)
+
+abbrev pub List-to_finset-eq_iff_perm_dedup {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s3 = List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (l : s1) →
+    let s4 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+    let s5 : s1 = s3 l in
+    (l' : s1) →
+    let s6 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l' in
+    let s7 : s1 = s3 l' in
+    let s8 = List-Perm {ℓu_1} {α = α} s5 s7 in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2} s4 s6) s8
+List-to_finset-eq_iff_perm_dedup = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1.
+  let s3 = List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ l.
+  let s4 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+  let s5 : s1 = s3 l in
+  λ l'.
+  let s6 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l' in
+  let s7 : s1 = s3 l' in
+  let s8 = List-Perm {ℓu_1} {α = α} s5 s7 in
+  let s9 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s10 : s1 → α → Ω = s9.mem in
+  let s11 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s9⦄ in
+  let s12 : Ω = Eqᵖ {ℓu_1} s2 s4 s6 in
+  let s13 : Ω = List-Permᵖ {ℓu_1} {α = α} s5 s7 in
+  let s14 : ◌↔◌ {0, ℓu_1} s8 ((a : α) → ◌↔◌ {0, 0} (s11 s5 a) (s11 s7 a)) = List-perm_ext_iff_of_nodup {ℓu_1}
+  α cα s5 s7 (List-nodup_dedup {ℓu_1} α cα i1 l) (List-nodup_dedup {ℓu_1} α cα i1 l') in
+  let s15 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s12 (Allᵖ {ℓu_1} α (λ a. Iffᵖ (List-mem-to_finset-simp_1 {ℓu_1}
+  α cα i1 l a i2) (List-mem-to_finset-simp_1 {ℓu_1} α cα i1 l' a i2)))) (List-to_finset-eq_iff_perm_dedup-simp_1_1 {ℓu_1}
+  α cα s4 s6)) i) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s13 (Allᵖ {ℓu_1} α (λ a. Iffᵖ (List-mem-dedup-simp_1 {ℓu_1}
+  α cα i1 a l i2) (List-mem-dedup-simp_1 {ℓu_1} α cα i1 a l' i2)))) (propext {a = s13} {b = Allᵖ {ℓu_1}
+  α (λ a. Iffᵖ (s10 s5 a) (s10 s7 a))} (λ x. ∀ᵖ_intro {ℓu_1} α (λ a. Iffᵖ (s10 s5 a) (s10 s7 a))
+  (λ a.
+  let s16 = s14.0 (record { out = x }) a in
+  ↔ᵖ_intro (s10 s5 a) (s10 s7 a) (λ x1. (s16.0 (record { out = x1 })).out) (λ x1. (s16.1 (record { out = x1 })).out)),
+  λ x. (s14.1 (λ a.
+  let s16 : Ω = s10 s5 a in
+  let s17 : Ω = s10 s7 a in
+  let s18 = ∀ᵖ_elim {ℓu_1} α (λ a1. Iffᵖ (s10 s5 a1) (s10 s7 a1)) x a in
+  (λ x1. record { out = ↔ᵖ_mp s16 s17 s18 x1.out }, λ x1. record { out = ↔ᵖ_mpr s16 s17 s18 x1.out }))).out)))
+  i))) (coe 1 0 (i. El (iff_self (Allᵖ {ℓu_1} α (λ a. Iffᵖ (s10 l a) (s10 l' a))) i)) ⊤ᵖ_intro) in
+  (λ x. record { out = ↔ᵖ_mp s12 s13 s15 (≡ᵖ_intro {ℓu_1} s2 s4 s6 x) }, λ x. ≡ᵖ_elim {ℓu_1} s2
+  (Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s4 s6 (↔ᵖ_mpr s12 s13 s15 x.out))
+
+abbrev pub List-to_finset-eq_of_perm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1}
+    α) → (l : List {ℓu_1} α) → (l' : List {ℓu_1} α) → (h : List-Perm {ℓu_1} {α = α} l l') → ◌≡◌ {ℓu_1}
+    {A = Finset {ℓu_1} α ⦃cα = cα⦄} (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l)
+    (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l')
+List-to_finset-eq_of_perm = λ α. λ cα. λ i1. λ l. λ l'. λ h. (List-to_finset-eq_iff_perm_dedup {ℓu_1}
+  α cα i1 l l').1 (List-Perm-dedup {ℓu_1} α cα i1 l l' h)
+
+abbrev pub Multiset-mem-to_finset {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : Multiset {ℓu_1} α) →
+    let s4 = s3 s a in
+    ◌↔◌ {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ (Multiset-to_finset {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s) a) s4
+Multiset-mem-to_finset = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ i1. λ a. λ s.
+  let s4 = s3 s a in
+  let s5 : ◌↔◌ {0, 0} (s3 (Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s) a) s4 = Multiset-mem-dedup {ℓu_1}
+  α cα i1 a s in
+  (λ x. s5.0 (record { out = x.out }), λ x. record { out = (s5.1 x).out })
+
+abbrev pub List-coe-to_finset {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s4 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s5 : SetLike {ℓu_1, ℓu_1} s4 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (l : s1) →
+    let s6 : s4 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+    let s7 : s2 = s5.coe' s6 in
+    let s8 : s2 = Set-of_pred {ℓu_1} {α = α} (s3.mem l) in
+    ◌≡◌ {ℓu_1} {A = s2} s7 s8
+List-coe-to_finset = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  λ cα.
+  let s4 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s5 : SetLike {ℓu_1, ℓu_1} s4 α = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ l.
+  let s6 : s4 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l in
+  let s7 : s2 = s5.coe' s6 in
+  let s8 : s2 = Set-of_pred {ℓu_1} {α = α} (s3.mem l) in
+  Set-ext {ℓu_1} α s7 s8 (λ x.
+  let s9 = (let a : (a1 : α) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s4} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+  {A = s4} {B = α} ⦃i = s5⦄⦄ s6 a1) (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s3⦄ l a1) = λ a1. List-mem-to_finset {ℓu_1}
+  α cα i1 l a1 in a) x in
+  (λ x1. record { out = (s9.0 (record { out = x1.out })).out }, λ x1. record { out = (s9.1 (record { out = x1.out })).out }))
+
+abbrev pub List-to_finset-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1}
+    α) → (l : List {ℓu_1} α) →
+    let s1 = List-Nodup {ℓu_1} {α = α} l in
+    let s2 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l in
+    (n : s1) → ◌≡◌ {ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} (record { val = s2; nodup = record {
+    out = n.out } }) (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l)
+List-to_finset-eq = λ α. λ cα. λ i1. λ l.
+  let s1 = List-Nodup {ℓu_1} {α = α} l in
+  let s2 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l in
+  λ n.
+  let s3 : ◌↔◌ {0, 0} (Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s2) s1 = Multiset-coe_nodup {ℓu_1}
+  α cα l in
+  Multiset-to_finset-eq {ℓu_1} α cα i1 s2 (record { out = coe 1 0 (i. El (propext {a = Multiset-Nodupᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ s2} {b = List-Nodupᵖ {ℓu_1} {α = α} l} (λ x. (s3.0 (record { out = x })).out,
+  λ x. (s3.1 (record { out = x })).out) i)) n.out })
+
+abbrev pub Finset-nodup_to_list {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = List-Nodup {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (s : Finset {ℓu_1} α ⦃cα = cα⦄) → s2 (Finset-to_list {ℓu_1} {α = α}
+    ⦃cα = cα⦄ s)
+Finset-nodup_to_list = λ α.
+  let s2 = List-Nodup {ℓu_1} {α = α} in
+  λ cα. λ s.
+  let s3 : List {ℓu_1} α = Multiset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s.val in
+  let s4 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} s3 in
+  let s5 : ◌↔◌ {0, 0} (Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s4) (s2 s3) = Multiset-coe_nodup {ℓu_1}
+  α cα s3 in
+  coe 1 0 (i. s2 (Finset-to_list-eq_1 {ℓu_1} α cα s i)) (record { out = coe 0 1 (i. El (propext {a = Multiset-Nodupᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ s4} {b = List-Nodupᵖ {ℓu_1} {α = α} s3} (λ x. (s5.0 (record { out = x })).out,
+  λ x. (s5.1 (record { out = x })).out) i)) (coe 1 0 (i. El (Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄
+  (Multiset-coe-to_list {ℓu_1} α cα s.val i))) s.nodup.out) })
+
+abbrev pub Finset-to_list-to_finset {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) →
+    let s3 : List {ℓu_1} α = Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s in
+    let s4 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s3 in
+    ◌≡◌ {ℓu_1} {A = s2} s4 s
+Finset-to_list-to_finset = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ s.
+  let s3 : List {ℓu_1} α = Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s in
+  let s4 : s2 = List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s3 in
+  let s5 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  Finset-ext {ℓu_1} α cα s4 s (λ a.
+  let s6 : Ω = s5.mem s4 a in
+  let s7 : Ω = s5.mem s a in
+  let s8 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s6 (Finset-mem-to_list-simp_1 {ℓu_1} α
+  cα a s i2)) (List-mem-to_finset-simp_1 {ℓu_1} α cα i1 s3 a)) i) s7)) (coe 1 0 (i. El (iff_self s7 i)) ⊤ᵖ_intro) in
+  (λ x. record { out = ↔ᵖ_mp s6 s7 s8 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s8 x.out }))
+
+abbrev pub Finset-exists_list_nodup_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → ∥◌∥₁ {ℓu_1} ((l : List {ℓu_1} α) × ((List-Nodup {ℓu_1}
+    {α = α} l) × ◌≡◌ {ℓu_1} {A = s2} (List-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+    l) s))
+Finset-exists_list_nodup_eq = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ s. ∣◌∣₁ (Finset-to_list {ℓu_1} {α = α} ⦃cα = cα⦄ s, (Finset-nodup_to_list {ℓu_1}
+  α cα s, Finset-to_list-to_finset {ℓu_1} α cα i1 s))

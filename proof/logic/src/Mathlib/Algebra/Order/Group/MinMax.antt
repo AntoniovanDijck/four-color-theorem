@@ -1,0 +1,449 @@
+from ml.Base.Cases use by_contra, or_rec
+from ml.Base.Data use Bool, true
+from ml.Base.Explicit use Notᵖ, ¬ᵖ_elim, ∀ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_false, eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Add, LE, LT, ◌<◌, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Int.Basic use Int-neg
+from ml.Init.Data.Order.Classes use IsLinearOrder, IsLinearOrder-to_is_linear_preorder, IsLinearPreorder, LawfulOrderLT, Std-IsPreorder
+from ml.Init.Data.RArray use RArray, RArray-branch-con, RArray-leaf-con
+from ml.Init.Grind.Module.Basic use IntModule
+from ml.Init.Grind.Order use Lean-Grind-Order-le_trans, Lean-Grind-Order-lt_trans, Lean-Grind-Order-lt_unsat, le-lt_trans, le_of_eq_1, le_of_eq_2, lt-le_trans, lt_of_not_le
+from ml.Init.Grind.Ordered.Linarith use Expr-sub-con, Lean-Grind-Linarith-Expr, Lean-Grind-Linarith-Expr-denote, Lean-Grind-Linarith-Expr-var-con, Lean-Grind-Linarith-Poly, Lean-Grind-Linarith-le_of_eq, Lean-Grind-Linarith-lt_unsat, Poly-add-con, Poly-combine-nat, Poly-nil-con, le-le-combine, le-lt-combine, le-norm, lt-lt-combine, not_le-norm
+from ml.Init.Grind.Ordered.Module use OrderedAdd
+from ml.Init.Grind.Util use AlreadyNorm, Lean-Grind-em, nested_decidable
+from ml.Init.Prelude use Decidable, DecidableRel, inst_h_add, ite
+from ml.Init.SimpLemmas use ite-eq_left_of_eq_true, ite-eq_right_of_eq_false
+from ml.Mathlib.Algebra.Group.Basic use AddCommGroup-to_grind_int_module, neg-sub-neg
+from ml.Mathlib.Algebra.Group.Defs use AddCommGroup, AddCommGroup-to_add_comm_monoid, AddCommGroup-to_division_add_comm_monoid, AddGroup
+from ml.Mathlib.Algebra.Group.DivInvMonoid use SubNegMonoid, SubtractionCommMonoid, sub-eq-add-neg
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid
+from ml.Mathlib.Algebra.Order.Group.Abs use abs-sub-le_iff
+from ml.Mathlib.Algebra.Order.Group.Defs use IsOrderedAddMonoid-to_is_ordered_cancel_add_monoid
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Abs use abs, abs-sub_comm, le-abs_self
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Basic use neg-le-neg_iff
+from ml.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid, IsOrderedAddMonoid-to_add_left_mono, IsOrderedAddMonoid-to_add_right_mono, inst_ordered_add_of_is_ordered_cancel_add_monoid
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.MinMax use max-add-add_right, min-add-add_left, min-add-add_right
+from ml.Mathlib.Order.Basic use LE-Le-trans
+from ml.Mathlib.Order.Defs.Lattice use Lattice
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, inst_is_linear_order_mathlib, max_def
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder, inst_is_preorder_mathlib, inst_lawful_order_lt_mathlib
+from ml.Mathlib.Order.Lattice.Root use LinearOrder-to_lattice
+from ml.Mathlib.Order.MinMax use Monotone-map-max, Monotone-map-min, max-le-max
+from ml.Mathlib.Order.OrderDual use OrderDual, OrderDual-coded, OrderDual-inst_linear_order, OrderDual-inst_preorder
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub min-sub-sub_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddCommGroup {ℓu_1}
+    α) →
+    let s1 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+    let s2 : SubNegMonoid {ℓu_1} α = i1.to_add_group.to_sub_neg_monoid in
+    let s3 : α → α → α = s2.to_sub.sub in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    let s5 : α → α → α = i2.to_min.min in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s4⦄) → (a : α) → (b : α) →
+    let s6 : α = s5 a b in
+    (c : α) → ◌≡◌ {ℓu_1} {A = α} (s5 (s3 a c) (s3 b c)) (s3 s6 c)
+min-sub-sub_right = λ α. λ cα. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+  let s2 : SubNegMonoid {ℓu_1} α = i1.to_add_group.to_sub_neg_monoid in
+  let s3 : α → α → α = s2.to_sub.sub in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s5 : α → α → α = i2.to_min.min in
+  λ i3. λ a. λ b.
+  let s6 : α = s5 a b in
+  λ c. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s5 (sub-eq-add-neg {ℓu_1} α cα s2 a c i) (sub-eq-add-neg {ℓu_1}
+  α cα s2 b c i)) (sub-eq-add-neg {ℓu_1} α cα s2 s6 c i)) (min-add-add_right {ℓu_1} α cα i2 s2.to_add_monoid.to_add
+  (IsOrderedAddMonoid-to_add_right_mono {ℓu_1} α s1 s4 i3) a b (s2.to_neg.neg c))
+
+abbrev pub max-neg-neg {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = OrderDual {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : AddCommGroup {ℓu_1} α) →
+    let s2 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+    let s3 : α → s1 = i1.to_add_group.to_sub_neg_monoid.to_neg.neg in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s4⦄) → (a : α) → (b : α) →
+    let s5 : α = i2.to_max.max (s3 a) (s3 b) in
+    let s6 : α = s3 (i2.to_min.min a b) in
+    ◌≡◌ {ℓu_1} {A = α} s5 s6
+max-neg-neg = λ α.
+  let s1 = OrderDual {ℓu_1} α in
+  λ cα. λ i1.
+  let s2 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+  let s3 : α → s1 = i1.to_add_group.to_sub_neg_monoid.to_neg.neg in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  λ i3. λ a. λ b.
+  let s5 : α = i2.to_max.max (s3 a) (s3 b) in
+  let s6 : α = s3 (i2.to_min.min a b) in
+  let s7 : LE {ℓu_1} α = s4.to_le in
+  let s8 : α → α → Ω = s7.le in
+  let s9 : s1 → s1 → Ω = (OrderDual-inst_preorder {ℓu_1} α ⦃i1 = s4⦄).to_le.le in
+  Eq-symm {ℓu_1} {α = α} {a = s6} {b = s5} (Monotone-map-min {ℓu_1, ℓu_1} α cα s1 (OrderDual-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄) i2 (OrderDual-inst_linear_order {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i2⦄) s3 a b (record {
+  out = ∀ᵖ_intro {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ a2. Allᵖ {0} (El (s8 a1 a2)) (λ _. s9 (s3 a1)
+  (s3 a2)))) (λ a1.
+  let s10 : α = s3 a1 in
+  ∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0} (El (s8 a1 b1)) (λ _. s9 s10 (s3 b1))) (λ b1. ∀ᵖ_intro {0} (El
+  (s8 a1 b1)) (λ _. s8 (s3 b1) s10) (λ a2. ((neg-le-neg_iff {ℓu_1} α cα i1.to_add_group s7 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1}
+  α s2 s4 i3) b1 a1 (IsOrderedAddMonoid-to_add_right_mono {ℓu_1} α s2 s4 i3)).1 (record { out = a2 })).out))) }))
+
+pub max-sub-max-le-max-proof_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddCommGroup {ℓu_1}
+    α) (i2 : LinearOrder {ℓu_1} α) (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = AddCommGroup-to_add_comm_monoid {ℓu_1}
+    {G = α} ⦃self = i1⦄⦄ ⦃i2 = i2.to_partial_order.to_preorder⦄) (a b c d : α) → ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_partial_order.to_preorder.to_le⦄ (i1.to_add_group.to_sub_neg_monoid.to_sub.sub (i2.to_max.max
+    a b) (i2.to_max.max c d)) (i2.to_max.max (i1.to_add_group.to_sub_neg_monoid.to_sub.sub a c) (i1.to_add_group.to_sub_neg_monoid.to_sub.sub
+    b d))
+unfolding Poly-combine-nat
+max-sub-max-le-max-proof_1_1 α cα i1 i2 i3 a b c d =
+  let s1 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 : SubNegMonoid {ℓu_1} α = i1.to_add_group.to_sub_neg_monoid in
+  let s4 : α → α → α = s3.to_sub.sub in
+  let s5 : α → α → α = i2.to_max.max in
+  let s6 : α = s5 a b in
+  let s7 : α = s5 c d in
+  let s8 : α = s4 s6 s7 in
+  let s9 : α = s4 a c in
+  let s10 : α = s4 b d in
+  let s11 : α = s5 s9 s10 in
+  let s12 : α → α → Ω = s2.le in
+  let s13 : Ω = s12 a b in
+  let s14 : Ω = s12 c d in
+  let s15 = AlreadyNorm s14 in
+  let s16 = AlreadyNorm (Notᵖ s14) in
+  let s17 : Ω = s12 s9 s10 in
+  let s18 = AlreadyNorm s17 in
+  let s19 = AlreadyNorm (Notᵖ s17) in
+  let s20 : ◌∨₁◌ {0, 0} s18 s19 = Lean-Grind-em s17 in
+  let s21 : LT {ℓu_1} α = s1.to_lt in
+  let s22 : LawfulOrderLT {ℓu_1} α ⦃i1 = s21⦄ ⦃i2 = s2⦄ = inst_lawful_order_lt_mathlib {ℓu_1} α s1 in
+  let s23 : Std-IsPreorder {ℓu_1} α ⦃i1 = s2⦄ = inst_is_preorder_mathlib {ℓu_1} α s1 in
+  let s24 = Lean-Grind-Order-lt_unsat {ℓu_1} α s2 s21 s22 s23 in
+  let s25 = λ (a1 : α) (a2 : α) (b1 : α). le-lt_trans {ℓu_1} α s2 s21 s22 s23 a1 a2 b1 in
+  let s26 = λ (a1 : α) (a2 : α). le_of_eq_2 {ℓu_1} α s2 s23 a1 a2 in
+  let s27 = λ (a1 : α) (b1 : α). Eq-symm {ℓu_1} {α = α} {a = a1} {b = b1} in
+  let s28 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α} s12 = i2.to_decidable_le in
+  let s29 : Decidable s13 = nested_decidable {p = s13} (s28 a b) in
+  let s30 : α = ite {ℓu_1} {α = α} s13 ⦃h = s29⦄ b a in
+  let s31 = λ (c1 : Ω) (x : Decidable c1). ite-eq_left_of_eq_true {ℓu_1} α cα c1 x in
+  let s32 = λ (p : Ω). eq_true {p = p} in
+  let s33 : Decidable s14 = nested_decidable {p = s14} (s28 c d) in
+  let s34 : α = ite {ℓu_1} {α = α} s14 ⦃h = s33⦄ d c in
+  let s35 : Decidable s17 = nested_decidable {p = s17} (s28 s9 s10) in
+  let s36 : α = ite {ℓu_1} {α = α} s17 ⦃h = s35⦄ s10 s9 in
+  let s37 : ◌≡◌ {ℓu_1} {A = α} s11 s36 = max_def {ℓu_1} α cα i2 s9 s10 in
+  let s38 : IsLinearOrder {ℓu_1} α ⦃i1 = s2⦄ = inst_is_linear_order_mathlib {ℓu_1} α i2 in
+  let s39 : IsLinearPreorder {ℓu_1} α ⦃i1 = s2⦄ = IsLinearOrder-to_is_linear_preorder {ℓu_1} α s2 s38 in
+  let s40 = λ (c1 : Ω) (x : Decidable c1). ite-eq_right_of_eq_false {ℓu_1} α cα c1 x in
+  let s41 = λ (p : Ω). eq_false {p = p} in
+  let s42 : IntModule {ℓu_1} α = AddCommGroup-to_grind_int_module {ℓu_1} α ⦃cα = cα⦄ ⦃s = i1⦄ in
+  let s43 = Lean-Grind-Linarith-lt_unsat {ℓu_1} α cα s42 s2 s21 s22 s23 in
+  let s44 = RArray {ℓu_1} α in
+  let s45 : s44 = RArray-branch-con 4 (RArray-leaf-con s6) (RArray-branch-con 5 (RArray-leaf-con s7) (RArray-leaf-con
+  s11)) in
+  let s46 : s44 = RArray-branch-con 3 (RArray-branch-con 1 (RArray-leaf-con c) (RArray-branch-con 2 (RArray-leaf-con
+  b) (RArray-leaf-con d))) s45 in
+  let s47 : OrderedAdd {ℓu_1} α ⦃i1 = inst_h_add {ℓu_1} {α = α} ⦃i1 = s3.to_add_monoid.to_add⦄⦄ ⦃i2 = s2⦄
+  ⦃i3 = s23⦄ = inst_ordered_add_of_is_ordered_cancel_add_monoid {ℓu_1} α (AddCommGroup-to_add_comm_monoid {ℓu_1}
+  {G = α} ⦃self = i1⦄) i2.to_partial_order (IsOrderedAddMonoid-to_is_ordered_cancel_add_monoid {ℓu_1} α
+  cα i1 s1 i3) in
+  let s48 = ℤ.of_nat 1 in
+  let s49 : ℤ = Int-neg s48 in
+  let s50 : Lean-Grind-Linarith-Poly = Poly-add-con s49 2 (Poly-add-con s48 0 Poly-nil-con) in
+  let s51 : Lean-Grind-Linarith-Poly = Poly-add-con s48 2 (Poly-add-con s49 0 Poly-nil-con) in
+  let s52 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s53 = le-lt-combine {ℓu_1} α cα s42 s2 s21 s22 s23 s47 in
+  let s54 : Lean-Grind-Linarith-Poly = Poly-add-con s48 3 (Poly-add-con s49 1 Poly-nil-con) in
+  let s55 : Lean-Grind-Linarith-Poly = Poly-add-con s49 3 (Poly-add-con s49 2 (Poly-add-con s48 1 (Poly-add-con
+  s48 0 Poly-nil-con))) in
+  let s56 : ◌≡◌ {ℓu_1} {A = α} s6 s30 = max_def {ℓu_1} α cα i2 a b in
+  let s57 : Lean-Grind-Linarith-Poly = Poly-add-con s49 4 (Poly-add-con s48 0 Poly-nil-con) in
+  let s58 : Lean-Grind-Linarith-Poly = Poly-add-con s49 2 (Poly-add-con s48 1 Poly-nil-con) in
+  let s59 : Lean-Grind-Linarith-Poly = Poly-add-con s48 4 (Poly-add-con s49 3 s58) in
+  let s60 : Lean-Grind-Linarith-Poly = Poly-add-con s49 5 s58 in
+  let s61 : Lean-Grind-Linarith-Poly = Poly-add-con s48 5 (Poly-add-con s48 4 (Poly-add-con s49 3 Poly-nil-con)) in
+  let s62 = not_le-norm {ℓu_1} α cα s42 s2 s21 s22 s38 s47 in
+  let s63 : Lean-Grind-Linarith-Expr = Expr-sub-con (Lean-Grind-Linarith-Expr-var-con 3) (Lean-Grind-Linarith-Expr-var-con
+  4) in
+  let s64 = Lean-Grind-Linarith-Expr-denote {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s42⦄ in
+  let s65 : s44 = RArray-branch-con 2 (RArray-branch-con 1 (RArray-leaf-con a) (RArray-leaf-con c)) (RArray-branch-con
+  3 (RArray-leaf-con b) (RArray-leaf-con d)) in
+  let s66 : Lean-Grind-Linarith-Poly = Poly-add-con s49 3 (Poly-add-con s48 2 (Poly-add-con s48 1 (Poly-add-con
+  s49 0 Poly-nil-con))) in
+  let s67 : Lean-Grind-Linarith-Expr = Expr-sub-con (Lean-Grind-Linarith-Expr-var-con 0) (Lean-Grind-Linarith-Expr-var-con
+  1) in
+  let s68 : Lean-Grind-Linarith-Expr = Expr-sub-con (Lean-Grind-Linarith-Expr-var-con 2) (Lean-Grind-Linarith-Expr-var-con
+  3) in
+  let s69 : Lean-Grind-Linarith-Poly = Poly-add-con s49 3 (Poly-add-con s48 1 Poly-nil-con) in
+  let s70 : Lean-Grind-Linarith-Poly = Poly-add-con s49 1 (Poly-add-con s48 0 Poly-nil-con) in
+  let s71 : Lean-Grind-Linarith-Poly = Poly-add-con s48 3 (Poly-add-con s49 2 s70) in
+  let s72 : s44 = RArray-branch-con 3 (RArray-branch-con 1 (RArray-leaf-con a) (RArray-branch-con 2 (RArray-leaf-con
+  c) (RArray-leaf-con d))) s45 in
+  let s73 : Lean-Grind-Linarith-Poly = Poly-add-con s48 2 (Poly-add-con s49 1 Poly-nil-con) in
+  let s74 : Lean-Grind-Linarith-Poly = Poly-add-con s48 3 (Poly-add-con s49 0 Poly-nil-con) in
+  let s75 : Lean-Grind-Linarith-Poly = Poly-add-con s49 3 (Poly-add-con s48 2 s70) in
+  let s76 : Lean-Grind-Linarith-Poly = Poly-add-con s49 4 (Poly-add-con s48 2 Poly-nil-con) in
+  let s77 : Lean-Grind-Linarith-Poly = Poly-add-con s48 4 (Poly-add-con s49 3 s70) in
+  let s78 : Lean-Grind-Linarith-Poly = Poly-add-con s49 5 s70 in
+  by_contra {0} (◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ s8 s11) (λ x _ _. x) (λ h.
+  let s79 : ◌<◌ {ℓu_1} {α = α} ⦃i = s21⦄ s11 s8 = lt_of_not_le {ℓu_1} α s2 s21 s22 s39 s8 s11 h in
+  or_rec {0, 0, 0} (AlreadyNorm s13) (AlreadyNorm (Notᵖ s13)) ⊥ (λ x _ _. x) (Lean-Grind-em s13) (λ h_1.
+  let s80 = s32 s13 h_1.out in
+  let s81 : ◌≡◌ {ℓu_1} {A = α} b s6 = coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} b (max_def {ℓu_1} α cα
+  i2 a b i)) (s27 s30 b (s31 s13 s29 b a s80)) in
+  or_rec {0, 0, 0} s15 s16 ⊥ (λ x _ _. x) (Lean-Grind-em s14) (λ h_2.
+  let s82 : ◌≡◌ {ℓu_1} {A = α} d s7 = coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} d (max_def {ℓu_1} α cα
+  i2 c d i)) (s27 s34 d (s31 s14 s33 d c (s32 s14 h_2.out))) in
+  or_rec {0, 0, 0} s18 s19 ⊥ (λ x _ _. x) s20 (λ h_3. s24 s8 (s25 s8 s11 s8 (s26 s11 s8 (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} s11 (s4 (s81 i) (s82 i))) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s11 (s31 s17 s35 s10 s9 (s32 s17 h_3.out)
+  i)) s37))) s79)) (λ h_3. s24 s9 (s25 s9 s11 s9 (le_of_eq_1 {ℓu_1} α s2 s23 s9 s11 (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} s9 (max_def {ℓu_1} α cα i2 s9 s10 i)) (s27 s36 s9 (s40 s17 s35 s10 s9 (s41 s17 (¬ᵖ_elim s17 h_3.out))))))
+  (Lean-Grind-Order-lt_trans {ℓu_1} α s2 s21 s22 s23 s11 s8 s9 s79 (s25 s8 s10 s9 (s26 s10 s8 (λ i. s4 (s81
+  i) (s82 i))) (lt_of_not_le {ℓu_1} α s2 s21 s22 s39 s9 s10 (λ x. ¬ᵖ_elim s17 h_3.out x.out))))))) (λ h_2. or_rec {0, 0, 0}
+  s18 s19 ⊥ (λ x _ _. x) s20 (λ h_3. s43 s46 (lt-lt-combine {ℓu_1} α cα s42 s2 s21 s22 s23 s47 s46 s50 s51
+  Poly-nil-con s52 (s53 s46 s54 s55 s50 s52 (Lean-Grind-Linarith-le_of_eq {ℓu_1} α cα s42 s2 s23 s47 s46 (Lean-Grind-Linarith-Expr-var-con
+  3) (Lean-Grind-Linarith-Expr-var-con 1) s54 s52 (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s6 (s31 s13 s29 b a s80
+  i)) s56)) (s53 s46 s57 s59 s55 s52 (Lean-Grind-Linarith-le_of_eq {ℓu_1} α cα s42 s2 s23 s47 s46 (Lean-Grind-Linarith-Expr-var-con
+  0) (Lean-Grind-Linarith-Expr-var-con 4) s57 s52 (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} c (max_def {ℓu_1} α
+  cα i2 c d i)) (s27 s34 c (s40 s14 s33 d c (s41 s14 (¬ᵖ_elim s14 h_2.out)))))) (s53 s46 s60 s61 s59 s52 (Lean-Grind-Linarith-le_of_eq {ℓu_1}
+  α cα s42 s2 s23 s47 s46 (Expr-sub-con (Lean-Grind-Linarith-Expr-var-con 1) (Lean-Grind-Linarith-Expr-var-con
+  2)) (Lean-Grind-Linarith-Expr-var-con 5) s60 s52 (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s10 (max_def {ℓu_1}
+  α cα i2 s9 s10 i)) (s27 s36 s10 (s31 s17 s35 s10 s9 (s32 s17 h_3.out))))) (s62 s46 s63 (Lean-Grind-Linarith-Expr-var-con
+  5) s61 s52 h)))) (s62 s46 (Lean-Grind-Linarith-Expr-var-con 0) (Lean-Grind-Linarith-Expr-var-con 2) s51 s52 (λ x. ¬ᵖ_elim
+  (s12 (s64 s46 (Lean-Grind-Linarith-Expr-var-con 0)) (s64 s46 (Lean-Grind-Linarith-Expr-var-con 2))) h_2.out x.out))))
+  (λ h_3. s43 s65 (s53 s65 s50 s51 Poly-nil-con s52 (le-norm {ℓu_1} α cα s42 s2 s23 s47 s65 (Lean-Grind-Linarith-Expr-var-con
+  0) (Lean-Grind-Linarith-Expr-var-con 2) s50 s52 (record { out = h_1.out })) (lt-lt-combine {ℓu_1} α cα s42
+  s2 s21 s22 s23 s47 s65 s66 s54 s51 s52 (s62 s65 s67 s68 s66 s52 (λ x. ¬ᵖ_elim (s12 (s64 s65 s67) (s64 s65
+  s68)) h_3.out x.out)) (s62 s65 (Lean-Grind-Linarith-Expr-var-con 1) (Lean-Grind-Linarith-Expr-var-con 3) s54 s52
+  (λ x. ¬ᵖ_elim (s12 (s64 s65 (Lean-Grind-Linarith-Expr-var-con 1)) (s64 s65 (Lean-Grind-Linarith-Expr-var-con
+  3))) h_2.out x.out))))))) (λ h_1.
+  let s80 = s41 s13 (¬ᵖ_elim s13 h_1.out) in
+  let s81 : ◌≡◌ {ℓu_1} {A = α} a s6 = coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} a (max_def {ℓu_1} α cα
+  i2 a b i)) (s27 s30 a (s40 s13 s29 b a s80)) in
+  or_rec {0, 0, 0} s15 s16 ⊥ (λ x _ _. x) (Lean-Grind-em s14) (λ h_2. or_rec {0, 0, 0} s18 s19 ⊥ (λ x _ _. x)
+  s20 (λ h_3. s43 s65 (s53 s65 s50 s51 Poly-nil-con s52 (le-le-combine {ℓu_1} α cα s42 s2 s23 s47 s65 s69 s71
+  s50 s52 (le-norm {ℓu_1} α cα s42 s2 s23 s47 s65 (Lean-Grind-Linarith-Expr-var-con 1) (Lean-Grind-Linarith-Expr-var-con
+  3) s69 s52 (record { out = h_2.out })) (le-norm {ℓu_1} α cα s42 s2 s23 s47 s65 s67 s68 s71 s52 (record { out = h_3.out })))
+  (s62 s65 (Lean-Grind-Linarith-Expr-var-con 0) (Lean-Grind-Linarith-Expr-var-con 2) s51 s52 (λ x. ¬ᵖ_elim (s12
+  (s64 s65 (Lean-Grind-Linarith-Expr-var-con 0)) (s64 s65 (Lean-Grind-Linarith-Expr-var-con 2))) h_1.out x.out))))
+  (λ h_3. s43 s72 (s53 s72 s58 s73 Poly-nil-con s52 (le-norm {ℓu_1} α cα s42 s2 s23 s47 s72 (Lean-Grind-Linarith-Expr-var-con
+  1) (Lean-Grind-Linarith-Expr-var-con 2) s58 s52 (record { out = h_2.out })) (s53 s72 s74 s75 s73 s52 (Lean-Grind-Linarith-le_of_eq {ℓu_1}
+  α cα s42 s2 s23 s47 s72 (Lean-Grind-Linarith-Expr-var-con 3) (Lean-Grind-Linarith-Expr-var-con 0) s74 s52 (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} s6 (s40 s13 s29 b a s80 i)) s56)) (s53 s72 s76 s77 s75 s52 (Lean-Grind-Linarith-le_of_eq {ℓu_1} α
+  cα s42 s2 s23 s47 s72 (Lean-Grind-Linarith-Expr-var-con 2) (Lean-Grind-Linarith-Expr-var-con 4) s76 s52 (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} d (max_def {ℓu_1} α cα i2 c d i)) (s27 s34 d (s31 s14 s33 d c (s32 s14 h_2.out))))) (s53 s72 s78
+  s61 s77 s52 (Lean-Grind-Linarith-le_of_eq {ℓu_1} α cα s42 s2 s23 s47 s72 s67 (Lean-Grind-Linarith-Expr-var-con
+  5) s78 s52 (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s9 (max_def {ℓu_1} α cα i2 s9 s10 i)) (s27 s36 s9 (s40
+  s17 s35 s10 s9 (s41 s17 (¬ᵖ_elim s17 h_3.out)))))) (s62 s72 s63 (Lean-Grind-Linarith-Expr-var-con 5) s61 s52
+  h))))))) (λ h_2.
+  let s82 : ◌≡◌ {ℓu_1} {A = α} c s7 = coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} c (max_def {ℓu_1} α cα
+  i2 c d i)) (s27 s34 c (s40 s14 s33 d c (s41 s14 (¬ᵖ_elim s14 h_2.out)))) in
+  or_rec {0, 0, 0} s18 s19 ⊥ (λ x _ _. x) s20 (λ h_3. s24 s10 (s25 s10 s11 s10 (le_of_eq_1 {ℓu_1} α s2 s23
+  s10 s11 (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s10 (max_def {ℓu_1} α cα i2 s9 s10 i)) (s27 s36 s10 (s31
+  s17 s35 s10 s9 (s32 s17 h_3.out))))) (lt-le_trans {ℓu_1} α s2 s21 s22 s23 s11 s8 s10 s79 (Lean-Grind-Order-le_trans {ℓu_1}
+  α s2 s23 s8 s9 s10 (s26 s9 s8 (λ i. s4 (s81 i) (s82 i))) (record { out = h_3.out }))))) (λ h_3. s24 s8 (s25
+  s8 s11 s8 (s26 s11 s8 (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s11 (s4 (s81 i) (s82 i))) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} s11 (s40 s17 s35 s10 s9 (s41 s17 (¬ᵖ_elim s17 h_3.out)) i)) s37))) s79)))))
+
+abbrev pub max-sub-max-le-max {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddCommGroup {ℓu_1}
+    α) (i2 : LinearOrder {ℓu_1} α) (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = AddCommGroup-to_add_comm_monoid {ℓu_1}
+    {G = α} ⦃self = i1⦄⦄ ⦃i2 = i2.to_partial_order.to_preorder⦄) (a b c d : α) → ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_partial_order.to_preorder.to_le⦄ (i1.to_add_group.to_sub_neg_monoid.to_sub.sub (i2.to_max.max
+    a b) (i2.to_max.max c d)) (i2.to_max.max (i1.to_add_group.to_sub_neg_monoid.to_sub.sub a c) (i1.to_add_group.to_sub_neg_monoid.to_sub.sub
+    b d))
+max-sub-max-le-max α cα i1 i2 i3 a b c d = max-sub-max-le-max-proof_1_1 {ℓu_1} α cα i1 i2 i3 a b c d
+
+abbrev pub abs-max-sub-max-le-max {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddCommGroup {ℓu_1}
+    α) →
+    let s1 : AddGroup {ℓu_1} α = i1.to_add_group in
+    let s2 : α → α → α = s1.to_sub_neg_monoid.to_sub.sub in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s3 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    let s4 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3.to_le⦄ in
+    let s5 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+    let s6 = abs {ℓu_1} {α = α} ⦃i1 = s5⦄ ⦃i2 = s1⦄ in
+    let s7 : α → α → α = i2.to_max.max in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄⦄
+    ⦃i2 = s3⦄) → (a : α) → (b : α) →
+    let s8 : α = s7 a b in
+    (c : α) →
+    let s9 : α = s2 a c in
+    let s10 : α = s6 s9 in
+    (d : α) →
+    let s11 : α = s7 c d in
+    let s12 : α = s2 s8 s11 in
+    let s13 : α = s2 b d in
+    let s14 : α = s6 s13 in
+    let s15 : α = s7 s10 s14 in
+    s4 (s6 s12) s15
+abs-max-sub-max-le-max = λ α. λ cα. λ i1.
+  let s1 : AddGroup {ℓu_1} α = i1.to_add_group in
+  let s2 : α → α → α = s1.to_sub_neg_monoid.to_sub.sub in
+  λ i2.
+  let s3 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s4 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3.to_le⦄ in
+  let s5 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+  let s6 = abs {ℓu_1} {α = α} ⦃i1 = s5⦄ ⦃i2 = s1⦄ in
+  let s7 : α → α → α = i2.to_max.max in
+  λ i3. λ a. λ b.
+  let s8 : α = s7 a b in
+  λ c.
+  let s9 : α = s2 a c in
+  let s10 : α = s6 s9 in
+  λ d.
+  let s11 : α = s7 c d in
+  let s12 : α = s2 s8 s11 in
+  let s13 : α = s2 b d in
+  let s14 : α = s6 s13 in
+  let s15 : α = s7 s10 s14 in
+  let s16 : α = s2 c a in
+  let s17 : α = s6 s16 in
+  let s18 : α = s2 s11 s8 in
+  let s19 : α = s2 d b in
+  let s20 : α = s6 s19 in
+  (abs-sub-le_iff {ℓu_1} α cα i1 i2 i3 s8 s11 s15).1 (LE-Le-trans {ℓu_1} α s3 s12 (s7 s9 s13) s15 (max-sub-max-le-max {ℓu_1}
+  α cα i1 i2 i3 a b c d) (max-le-max {ℓu_1} α cα i2 s9 s13 s10 s14 (le-abs_self {ℓu_1} α s5 s1 s9) (le-abs_self {ℓu_1}
+  α s5 s1 s13)), coe 1 0 (i. s4 s18 (s7 (abs-sub_comm {ℓu_1} α cα s5 s1 a c i) s14)) (coe 1 0 (i. s4 s18 (s7
+  s17 (abs-sub_comm {ℓu_1} α cα s5 s1 b d i))) (LE-Le-trans {ℓu_1} α s3 s18 (s7 s16 s19) (s7 s17 s20) (max-sub-max-le-max {ℓu_1}
+  α cα i1 i2 i3 c d a b) (max-le-max {ℓu_1} α cα i2 s16 s19 s17 s20 (le-abs_self {ℓu_1} α s5 s1 s16) (le-abs_self {ℓu_1}
+  α s5 s1 s19)))))
+
+abbrev pub abs-min-sub-min-le-max {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddCommGroup {ℓu_1}
+    α) →
+    let s1 : AddGroup {ℓu_1} α = i1.to_add_group in
+    let s2 : SubNegMonoid {ℓu_1} α = s1.to_sub_neg_monoid in
+    let s3 : α → α → α = s2.to_sub.sub in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4.to_le⦄ in
+    let s6 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+    let s7 = abs {ℓu_1} {α = α} ⦃i1 = s6⦄ ⦃i2 = s1⦄ in
+    let s8 : α → α → α = i2.to_max.max in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄⦄
+    ⦃i2 = s4⦄) → (a : α) → (b : α) →
+    let s9 : α = i2.to_min.min a b in
+    (c : α) → (d : α) →
+    let s10 : α = i2.to_min.min c d in
+    s5 (s7 (s3 s9 s10)) (s8 (s7 (s3 a c)) (s7 (s3 b d)))
+abs-min-sub-min-le-max = λ α. λ cα. λ i1.
+  let s1 : AddGroup {ℓu_1} α = i1.to_add_group in
+  let s2 : SubNegMonoid {ℓu_1} α = s1.to_sub_neg_monoid in
+  let s3 : α → α → α = s2.to_sub.sub in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4.to_le⦄ in
+  let s6 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+  let s7 = abs {ℓu_1} {α = α} ⦃i1 = s6⦄ ⦃i2 = s1⦄ in
+  let s8 : α → α → α = i2.to_max.max in
+  λ i3. λ a. λ b.
+  let s9 : α = i2.to_min.min a b in
+  λ c. λ d.
+  let s10 : α = i2.to_min.min c d in
+  let s11 : α → α = s2.to_neg.neg in
+  let s12 : SubtractionCommMonoid {ℓu_1} α = AddCommGroup-to_division_add_comm_monoid {ℓu_1} {G = α} ⦃cG = cα⦄
+  ⦃i1 = i1⦄ in
+  let s13 : α = s11 a in
+  let s14 : α = s11 b in
+  let s15 : α = s11 c in
+  let s16 : α = s11 d in
+  let s17 : α = s3 (s8 s13 s14) (s8 s15 s16) in
+  coe 0 1 (i. s5 ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = α} (s7 s17) (abs-sub_comm {ℓu_1} α cα s6 s1 s10 s9
+  i4)) (λ i4. s7 ((coe 0 1 (i5. ◌≡◌ {ℓu_1} {A = α} s17 (neg-sub-neg {ℓu_1} α cα s12 s9 s10 i5)) (λ i5. s3
+  (max-neg-neg {ℓu_1} α cα i1 i2 i3 a b i5) (max-neg-neg {ℓu_1} α cα i1 i2 i3 c d i5))) i4))) i) (s8 ((coe 0 1 (i4. ◌≡◌ {ℓu_1}
+  {A = α} (s7 (s3 s13 s15)) (abs-sub_comm {ℓu_1} α cα s6 s1 c a i4)) (λ i4. s7 (neg-sub-neg {ℓu_1} α cα
+  s12 a c i4))) i) ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = α} (s7 (s3 s14 s16)) (abs-sub_comm {ℓu_1} α cα s6
+  s1 d b i4)) (λ i4. s7 (neg-sub-neg {ℓu_1} α cα s12 b d i4))) i))) (abs-max-sub-max-le-max {ℓu_1} α cα
+  i1 i2 i3 s13 s14 s15 s16)
+
+abbrev pub min-neg-neg {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = OrderDual {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : AddCommGroup {ℓu_1} α) →
+    let s2 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+    let s3 : α → s1 = i1.to_add_group.to_sub_neg_monoid.to_neg.neg in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s4⦄) → (a : α) → (b : α) →
+    let s5 : α = i2.to_min.min (s3 a) (s3 b) in
+    let s6 : α = s3 (i2.to_max.max a b) in
+    ◌≡◌ {ℓu_1} {A = α} s5 s6
+min-neg-neg = λ α.
+  let s1 = OrderDual {ℓu_1} α in
+  λ cα. λ i1.
+  let s2 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+  let s3 : α → s1 = i1.to_add_group.to_sub_neg_monoid.to_neg.neg in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  λ i3. λ a. λ b.
+  let s5 : α = i2.to_min.min (s3 a) (s3 b) in
+  let s6 : α = s3 (i2.to_max.max a b) in
+  let s7 : LE {ℓu_1} α = s4.to_le in
+  let s8 : α → α → Ω = s7.le in
+  let s9 : s1 → s1 → Ω = (OrderDual-inst_preorder {ℓu_1} α ⦃i1 = s4⦄).to_le.le in
+  Eq-symm {ℓu_1} {α = α} {a = s6} {b = s5} (Monotone-map-max {ℓu_1, ℓu_1} α cα s1 (OrderDual-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄) i2 (OrderDual-inst_linear_order {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i2⦄) s3 a b (record {
+  out = ∀ᵖ_intro {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ a2. Allᵖ {0} (El (s8 a1 a2)) (λ _. s9 (s3 a1)
+  (s3 a2)))) (λ a1.
+  let s10 : α = s3 a1 in
+  ∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0} (El (s8 a1 b1)) (λ _. s9 s10 (s3 b1))) (λ b1. ∀ᵖ_intro {0} (El
+  (s8 a1 b1)) (λ _. s8 (s3 b1) s10) (λ a2. ((neg-le-neg_iff {ℓu_1} α cα i1.to_add_group s7 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1}
+  α s2 s4 i3) b1 a1 (IsOrderedAddMonoid-to_add_right_mono {ℓu_1} α s2 s4 i3)).1 (record { out = a2 })).out))) }))
+
+abbrev pub max-sub-sub_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddCommGroup {ℓu_1}
+    α) →
+    let s1 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+    let s2 : SubNegMonoid {ℓu_1} α = i1.to_add_group.to_sub_neg_monoid in
+    let s3 : α → α → α = s2.to_sub.sub in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    let s5 : α → α → α = i2.to_max.max in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s4⦄) → (a : α) → (b : α) →
+    let s6 : α = s5 a b in
+    (c : α) → ◌≡◌ {ℓu_1} {A = α} (s5 (s3 a c) (s3 b c)) (s3 s6 c)
+max-sub-sub_right = λ α. λ cα. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+  let s2 : SubNegMonoid {ℓu_1} α = i1.to_add_group.to_sub_neg_monoid in
+  let s3 : α → α → α = s2.to_sub.sub in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s5 : α → α → α = i2.to_max.max in
+  λ i3. λ a. λ b.
+  let s6 : α = s5 a b in
+  λ c. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s5 (sub-eq-add-neg {ℓu_1} α cα s2 a c i) (sub-eq-add-neg {ℓu_1}
+  α cα s2 b c i)) (sub-eq-add-neg {ℓu_1} α cα s2 s6 c i)) (max-add-add_right {ℓu_1} α cα i2 s2.to_add_monoid.to_add
+  (IsOrderedAddMonoid-to_add_right_mono {ℓu_1} α s1 s4 i3) a b (s2.to_neg.neg c))
+
+abbrev pub min-sub-sub_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddCommGroup {ℓu_1}
+    α) →
+    let s1 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+    let s2 : SubNegMonoid {ℓu_1} α = i1.to_add_group.to_sub_neg_monoid in
+    let s3 : α → α → α = s2.to_sub.sub in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s4⦄) → (a : α) → (b : α) → (c : α) →
+    let s5 : α = i2.to_min.min (s3 a b) (s3 a c) in
+    let s6 : α = i2.to_max.max b c in
+    ◌≡◌ {ℓu_1} {A = α} s5 (s3 a s6)
+min-sub-sub_left = λ α. λ cα. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} α = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = α} ⦃self = i1⦄ in
+  let s2 : SubNegMonoid {ℓu_1} α = i1.to_add_group.to_sub_neg_monoid in
+  let s3 : α → α → α = s2.to_sub.sub in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  λ i3. λ a. λ b. λ c.
+  let s5 : α = i2.to_min.min (s3 a b) (s3 a c) in
+  let s6 : α = i2.to_max.max b c in
+  let s7 : Add {ℓu_1} α = s2.to_add_monoid.to_add in
+  let s8 : α → α → α = s7.add in
+  let s9 : α → α = s2.to_neg.neg in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = α} s5 (s8 a (min-neg-neg {ℓu_1}
+  α cα i1 i2 i3 b c i4))) (coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = α} s5 (min-add-add_left {ℓu_1} α cα i2 s7
+  (IsOrderedAddMonoid-to_add_left_mono {ℓu_1} α s1 s4 i3) a (s9 b) (s9 c) i4)) (λ i4. i2.to_min.min (sub-eq-add-neg {ℓu_1}
+  α cα s2 a b i4) (sub-eq-add-neg {ℓu_1} α cα s2 a c i4)))) i) (sub-eq-add-neg {ℓu_1} α cα s2 a s6 i))
+  (λ _. s8 a (s9 s6))

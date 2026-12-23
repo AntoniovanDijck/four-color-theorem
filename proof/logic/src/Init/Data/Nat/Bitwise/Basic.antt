@@ -1,0 +1,229 @@
+from ml.Base.Data use Bool, false, true, ℕ, ℕ_coded
+from ml.Base.Explicit use El-coded', Eqᵖ, ¬ᵖ_elim, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Nat use Nat-add, Nat-beq, Nat-div, Nat-mul, Nat-pow, Nat-shift_left, Nat-shift_right
+from ml.Base.Notation use ◌<◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use InvImage, InvImageᵖ, PSigma, PSigma-cases_on, PSigma-rec, Subsingleton-elim, bne, inst_subsingleton_decidable
+from ml.Init.Data.Nat.Basic use Nat-mul-one, Nat-mul_assoc, Nat-mul_comm, Nat-zero-lt_of_ne-zero
+from ml.Init.Data.Nat.Div.Basic use Nat-div-lt_self
+from ml.Init.Prelude use Bool-and, Decidable, Decidable-coded, Nat-Below, Nat-brec_on, Nat-cases_on, Nat-lt-succ_self, Nat-mod, closed-1b866a419d70, dite', inst_decidable_eq_bool, inst_decidable_eq_nat, inst_lt_nat, ite
+from ml.Init.WF use WellFounded-Nat-fix, WellFounded-Nat-fix-eq, wf_param
+from std.Path use ◌≡◌
+
+abbrev pub Nat-bitwise_rec_lemma : (n : ℕ) (hNe : ◌≡◌ {0} {A = ℕ} n 0 → ⊥) → ◌<◌ {0} {α = ℕ}
+    ⦃i = inst_lt_nat⦄ (Nat-div n 2) n
+Nat-bitwise_rec_lemma n hNe = Nat-div-lt_self n 2 (Nat-zero-lt_of_ne-zero n hNe) (Nat-lt-succ_self 1)
+
+abbrev pub Nat-bitwise-unary-proof_1 : (n m : ℕ) (h : ◌≡◌ {0} {A = ℕ} n 0 → ⊥) → InvImage {0, 0}
+    {α = PSigma {0, 0} {α = ℕ} (λ _. ℕ)} {β = ℕ} (inst_lt_nat).lt (λ x. PSigma-cases_on {0, 0, 0} {α = ℕ}
+    {β = λ _. ℕ} {motive = λ _. ℕ} x (λ n1 _. n1)) (record { fst = Nat-div n 2; snd = Nat-div m 2 }) (record {
+    fst = n; snd = m })
+Nat-bitwise-unary-proof_1 n m h = record { out = (Nat-bitwise_rec_lemma n h).out }
+
+abbrev pub Nat-bitwise-unary : (f : Bool → Bool → Bool) (a : PSigma {0, 0} {α = ℕ} (λ _. ℕ)) → ℕ
+Nat-bitwise-unary f a = WellFounded-Nat-fix {0, 0} {α = PSigma {0, 0} {α = ℕ} (λ _. ℕ)} {motive = λ _. ℕ}
+  (λ x. x.fst) (λ a1 a2.
+  let s1 : Ω = Eqᵖ {0} ℕ a1.fst 0 in
+  let s2 : Bool = f (Nat-beq (Nat-mod a1.fst 2) 1) (Nat-beq (Nat-mod a1.snd 2) 1) in
+  dite' {0} {α = ℕ} s1 ⦃h = inst_decidable_eq_nat a1.fst 0⦄ (λ _. dite' {0} {α = ℕ} (Eqᵖ {0} Bool (f
+  false true) true) ⦃h = inst_decidable_eq_bool (f false true) true⦄ (λ _. a1.snd) (λ _. 0)) (λ h.
+  let s3 : ℕ = a2 (record { fst = Nat-div a1.fst 2; snd = Nat-div a1.snd 2 }) (Nat-bitwise-unary-proof_1 a1.fst
+  a1.snd (λ x. ¬ᵖ_elim s1 h (≡ᵖ_intro {0} ℕ a1.fst 0 x))).out in
+  let s4 : ℕ = Nat-add s3 s3 in
+  dite' {0} {α = ℕ} (Eqᵖ {0} ℕ a1.snd 0) ⦃h = inst_decidable_eq_nat a1.snd 0⦄ (λ _. dite' {0} {α = ℕ}
+  (Eqᵖ {0} Bool (f true false) true) ⦃h = inst_decidable_eq_bool (f true false) true⦄ (λ _. a1.fst) (λ _. 0))
+  (λ _. dite' {0} {α = ℕ} (Eqᵖ {0} Bool s2 true) ⦃h = inst_decidable_eq_bool s2 true⦄ (λ _. Nat-add s4
+  1) (λ _. s4)))) a
+
+unfoldable pub Nat-bitwise : (f : Bool → Bool → Bool) (n m : ℕ) → ℕ
+Nat-bitwise f n m = Nat-bitwise-unary f (record { fst = n; snd = m })
+
+abbrev pub Nat-land : (a a' : ℕ) → ℕ
+Nat-land a a' = Nat-bitwise Bool-and a a'
+
+abbrev pub closed-086b2acdb71d : ℕ
+closed-086b2acdb71d = Nat-land 1 (Nat-shift_right 1 1)
+
+abbrev pub closed-82a16639e293 : ℕ
+closed-82a16639e293 = Nat-land 1 (Nat-shift_right 2 0)
+
+abbrev pub closed-df51c5f8d96b : ℕ
+closed-df51c5f8d96b = Nat-land 1 (Nat-shift_right 1 0)
+
+abbrev pub closed-10f45263ad1f : Ω
+closed-10f45263ad1f = Eqᵖ {0} ℕ closed-086b2acdb71d 1
+
+abbrev pub closed-d3e4266e3c74 : Ω
+closed-d3e4266e3c74 = Eqᵖ {0} ℕ closed-82a16639e293 1
+
+abbrev pub Nat-test_bit : (m n : ℕ) → Bool
+Nat-test_bit m n = bne {0} {α = ℕ} ⦃i1 = closed-1b866a419d70⦄ (Nat-land 1 (Nat-shift_right m n)) 0
+
+abbrev pub PSigma-cases_on-arg_pusher-9095 {ℓu_1 ℓu ℓv ℓu_dc80ce ℓv_71be34} : (α : Type ℓu) → (β : α →
+    Type ℓv) →
+    let s1 = PSigma {ℓu, ℓv} {α = α} β in
+    (motive : s1 → Type ℓu_1) → (α' : Type ℓu_dc80ce) → (β' : α' → Type ℓv_71be34) → (f : (x : α') →
+    β' x) → (rel : s1 → α' → Ω) → (t : s1) → (mk : (fst : α) → (snd : β fst) → ((y : α') →
+    El (rel (record { fst = fst; snd = snd }) y) → β' y) → motive (record { fst = fst; snd = snd })) → ◌≡◌ {ℓu_1}
+    {A = motive t} (PSigma-cases_on {ℓu_dc80ce ⊔ ℓu_1 ⊔ ℓv_71be34, ℓu, ℓv} {α = α} {β = β} {motive = λ t1. ((y : α') →
+    El (rel t1 y) → β' y) → motive t1} t mk (λ y _. f y)) (PSigma-cases_on {ℓu_1, ℓu, ℓv} {α = α}
+    {β = β} {motive = motive} t (λ fst snd. mk fst snd (λ y _. f y)))
+PSigma-cases_on-arg_pusher-9095 = λ α. λ β.
+  let s1 = PSigma {ℓu, ℓv} {α = α} β in
+  λ motive. λ α'. λ β'. λ f. λ rel. λ t. λ mk. λ _. PSigma-cases_on {ℓu_dc80ce ⊔ ℓu_1 ⊔ ℓv_71be34, ℓu, ℓv}
+  {α = α} {β = β} {motive = λ t1. ((y : α') → El (rel t1 y) → β' y) → motive t1} (record { fst = t.fst;
+  snd = t.snd }) mk (λ y _. f y)
+
+abbrev pub Nat-bitwise-unary-eq_def :
+    let s1 = Bool → Bool → Bool in
+    let s2 = PSigma {0, 0} {α = ℕ} (λ _. ℕ) in
+    (f : s1) →
+    let s3 : Ω = Eqᵖ {0} Bool (f false true) true in
+    let s4 : Decidable s3 = inst_decidable_eq_bool (f false true) true in
+    let s5 : Ω = Eqᵖ {0} Bool (f true false) true in
+    let s6 : Decidable s5 = inst_decidable_eq_bool (f true false) true in
+    (a : s2) →
+    let s7 : ℕ = Nat-bitwise-unary f a in
+    ◌≡◌ {0} {A = ℕ} s7 (PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ _. ℕ} a (λ n m.
+    let s8 : Bool = f (Nat-beq (Nat-mod n 2) 1) (Nat-beq (Nat-mod m 2) 1) in
+    let s9 : ℕ = Nat-bitwise-unary f (record { fst = Nat-div n 2; snd = Nat-div m 2 }) in
+    let s10 : ℕ = Nat-add s9 s9 in
+    ite {0} {α = ℕ} (Eqᵖ {0} ℕ n 0) ⦃h = inst_decidable_eq_nat n 0⦄ (ite {0} {α = ℕ} s3 ⦃h = s4⦄
+    m 0) (ite {0} {α = ℕ} (Eqᵖ {0} ℕ m 0) ⦃h = inst_decidable_eq_nat m 0⦄ (ite {0} {α = ℕ} s5 ⦃h = s6⦄
+    n 0) (ite {0} {α = ℕ} (Eqᵖ {0} Bool s8 true) ⦃h = inst_decidable_eq_bool s8 true⦄ (Nat-add s10 1) s10))))
+Nat-bitwise-unary-eq_def =
+  let s1 = Bool → Bool → Bool in
+  let s2 = PSigma {0, 0} {α = ℕ} (λ _. ℕ) in
+  λ f.
+  let s3 : Ω = Eqᵖ {0} Bool (f false true) true in
+  let s4 : Decidable s3 = inst_decidable_eq_bool (f false true) true in
+  let s5 : Ω = Eqᵖ {0} Bool (f true false) true in
+  let s6 : Decidable s5 = inst_decidable_eq_bool (f true false) true in
+  λ a.
+  let s7 : ℕ = Nat-bitwise-unary f a in
+  let s8 = wf_param {0} {α = ℕ} in
+  let s9 = wf_param {0} {α = s1} in
+  let s10 : s2 → ℕ = λ x. PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ _. ℕ} x (λ x1 _. x1) in
+  let s11 = s9 f false true in
+  let s12 = Eqᵖ {0} Bool s11 true in
+  let s13 = inst_decidable_eq_bool s11 true in
+  let s14 = s9 f true false in
+  let s15 = Eqᵖ {0} Bool s14 true in
+  let s16 = inst_decidable_eq_bool s14 true in
+  let s17 = dite' {0} {α = ℕ} s3 ⦃h = s4⦄ in
+  let s18 = dite' {0} {α = ℕ} s5 ⦃h = s6⦄ in
+  let s19 : (x : ℕ) → (n : ℕ) → ((y : s2) → El (InvImageᵖ {0, 0} {α = s2} {β = ℕ} (inst_lt_nat).lt
+  s10 y (record { fst = x; snd = n })) → ℕ) → ℕ = λ n m a1.
+  let s20 : Bool = f (Nat-beq (Nat-mod n 2) 1) (Nat-beq (Nat-mod m 2) 1) in
+  dite' {0} {α = ℕ} (Eqᵖ {0} ℕ n 0) ⦃h = inst_decidable_eq_nat n 0⦄ (λ _. s17 (λ _. m) (λ _. 0)) (λ h.
+  let s21 : ℕ = a1 (record { fst = Nat-div n 2; snd = Nat-div m 2 }) (Nat-bitwise-unary-proof_1 n m (λ x. ¬ᵖ_elim
+  (Eqᵖ {0} ℕ n 0) h (≡ᵖ_intro {0} ℕ n 0 x))).out in
+  let s22 : ℕ = Nat-add s21 s21 in
+  dite' {0} {α = ℕ} (Eqᵖ {0} ℕ m 0) ⦃h = inst_decidable_eq_nat m 0⦄ (λ _. s18 (λ _. n) (λ _. 0)) (λ _. dite' {0}
+  {α = ℕ} (Eqᵖ {0} Bool s20 true) ⦃h = inst_decidable_eq_bool s20 true⦄ (λ _. Nat-add s22 1) (λ _. s22))) in
+  let s20 : (x : s2) → ((a1 : s2) → El (InvImageᵖ {0, 0} {α = s2} {β = ℕ} (inst_lt_nat).lt s10 a1 x) →
+  ℕ) → ℕ = λ a1. PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ x. ((a2 : s2) → El
+  (InvImageᵖ {0, 0} {α = s2} {β = ℕ} (inst_lt_nat).lt s10 a2 x) → ℕ) → ℕ} a1 s19 in
+  let s21 : ℕ = PSigma-rec {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ _. ℕ} (λ n m.
+  let s22 : Bool = f (Nat-beq (Nat-mod n 2) 1) (Nat-beq (Nat-mod m 2) 1) in
+  let s23 : ℕ = Nat-bitwise-unary f (record { fst = Nat-div n 2; snd = Nat-div m 2 }) in
+  let s24 : ℕ = Nat-add s23 s23 in
+  dite' {0} {α = ℕ} (Eqᵖ {0} ℕ n 0) ⦃h = inst_decidable_eq_nat n 0⦄ (λ _. s17 (λ _. m) (λ _. 0)) (λ _. dite' {0}
+  {α = ℕ} (Eqᵖ {0} ℕ m 0) ⦃h = inst_decidable_eq_nat m 0⦄ (λ _. s18 (λ _. n) (λ _. 0)) (λ _. dite' {0}
+  {α = ℕ} (Eqᵖ {0} Bool s22 true) ⦃h = inst_decidable_eq_bool s22 true⦄ (λ _. Nat-add s24 1) (λ _. s24))))
+  a in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} s7 (PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ _. ℕ}
+  a (λ n m.
+  let s22 : ℕ = s8 n in
+  let s23 : Ω = Eqᵖ {0} ℕ s22 0 in
+  let s24 = Decidable s23 in
+  let s25 : s24 = inst_decidable_eq_nat s22 0 in
+  let s26 = ite {0} {α = ℕ} s15 ⦃h = s16⦄ s22 0 in
+  let s27 = dite' {0} {α = ℕ} s15 ⦃h = s16⦄ (λ _. s22) (λ _. 0) in
+  let s28 : ℕ = s8 m in
+  let s29 = dite' {0} {α = ℕ} s12 ⦃h = s13⦄ (λ _. s28) (λ _. 0) in
+  let s30 : Ω = Eqᵖ {0} ℕ s28 0 in
+  let s31 = Decidable s30 in
+  let s32 : s31 = inst_decidable_eq_nat s28 0 in
+  let s33 = s9 f (Nat-beq (Nat-mod s22 2) 1) (Nat-beq (Nat-mod s28 2) 1) in
+  let s34 = Eqᵖ {0} Bool s33 true in
+  let s35 = inst_decidable_eq_bool s33 true in
+  let s36 = Nat-bitwise-unary (s9 f) (record { fst = Nat-div s22 2; snd = Nat-div s28 2 }) in
+  let s37 = Nat-add s36 s36 in
+  let s38 = Nat-add s37 1 in
+  let s39 = ite {0} {α = ℕ} s34 ⦃h = s35⦄ s38 s37 in
+  let s40 = dite' {0} {α = ℕ} s34 ⦃h = s35⦄ in
+  let s41 = s40 (λ _. s38) (λ _. s37) in
+  (coe 1 0 (_. (h : s24) → (h1 : s24) → (t : ℕ) → (t1 : ℕ) → ◌≡◌ {0} {A = ℕ} t t1 → (e : ℕ) →
+  (e1 : ℕ) → ◌≡◌ {0} {A = ℕ} e e1 → ◌≡◌ {0} {A = ℕ} (ite {0} {α = ℕ} s23 ⦃h = h⦄ t
+  e) (ite {0} {α = ℕ} s23 ⦃h = h1⦄ t1 e1)) (λ h h1.
+  let s42 = ite {0} {α = ℕ} s23 ⦃h = h⦄ in
+  coe 0 1 (i1. (e : ℕ) → (e1 : ℕ) → ◌≡◌ {0} {A = ℕ} e e1 → (e2 : ℕ) → (e3 : ℕ) → ◌≡◌ {0}
+  {A = ℕ} e2 e3 → ◌≡◌ {0} {A = ℕ} (s42 e e2) (ite {0} {α = ℕ} s23 ⦃h = Subsingleton-elim {0} s24
+  (Decidable-coded {p = s23}) (inst_subsingleton_decidable s23) h h1 i1⦄ e1 e3)) (λ t _ e_t. coe 0 1 (i1. (e : ℕ) →
+  (e1 : ℕ) → ◌≡◌ {0} {A = ℕ} e e1 → ◌≡◌ {0} {A = ℕ} (s42 t e) (s42 (e_t i1) e1)) (λ _ _ e_t1 i1. s42
+  t (e_t1 i1))))) s25 s25 (ite {0} {α = ℕ} s12 ⦃h = s13⦄ s28 0) s29 (λ _. s29) (ite {0} {α = ℕ} s30 ⦃h = s32⦄
+  s26 s39) (dite' {0} {α = ℕ} s30 ⦃h = s32⦄ (λ _. s27) (λ _. s41)) ((coe 1 0 (_. (h : s31) → (h1 : s31) →
+  (t : ℕ) → (e : ℕ) → ◌≡◌ {0} {A = ℕ} t e → (e1 : ℕ) → (e2 : ℕ) → ◌≡◌ {0} {A = ℕ}
+  e1 e2 → ◌≡◌ {0} {A = ℕ} (ite {0} {α = ℕ} s30 ⦃h = h⦄ t e1) (ite {0} {α = ℕ} s30 ⦃h = h1⦄
+  e e2)) (λ h h1.
+  let s42 = ite {0} {α = ℕ} s30 ⦃h = h⦄ in
+  coe 0 1 (i1. (e : ℕ) → (e1 : ℕ) → ◌≡◌ {0} {A = ℕ} e e1 → (e2 : ℕ) → (e3 : ℕ) → ◌≡◌ {0}
+  {A = ℕ} e2 e3 → ◌≡◌ {0} {A = ℕ} (s42 e e2) (ite {0} {α = ℕ} s30 ⦃h = Subsingleton-elim {0} s31
+  (Decidable-coded {p = s30}) (inst_subsingleton_decidable s30) h h1 i1⦄ e1 e3)) (λ t _ e_t. coe 0 1 (i1. (e : ℕ) →
+  (e1 : ℕ) → ◌≡◌ {0} {A = ℕ} e e1 → ◌≡◌ {0} {A = ℕ} (s42 t e) (s42 (e_t i1) e1)) (λ _ _ e_t1 i1. s42
+  t (e_t1 i1))))) s32 s32 s26 s27 (λ _. s27) s39 s41 (λ _. s40 (λ _. s38) (λ _. s37))) i))) (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℕ} (WellFounded-Nat-fix {0, 0} {α = s2} {motive = λ _. ℕ} s10 s20 a) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℕ}
+  (PSigma-cases_on-arg_pusher-9095 {0, 0, 0, 0, 0} ℕ (λ _. ℕ) (λ _. ℕ) s2 (λ _. ℕ) (Nat-bitwise-unary
+  f) (λ x a1. InvImageᵖ {0, 0} {α = s2} {β = ℕ} (inst_lt_nat).lt s10 a1 x) a s19 i1) s21) (λ _. s21)) i))
+  (WellFounded-Nat-fix-eq {0, 0} s2 (λ _. ℕ) s10 s20 a))
+
+abbrev pub Nat-shift_left-eq-f : (b : ℕ) → (f : Nat-Below {0} {motive = λ b1. El (Allᵖ {0} ℕ (λ a1. Eqᵖ {0}
+    ℕ (Nat-shift_left a1 b1) (Nat-mul a1 (Nat-pow 2 b1))))} ⦃cmotive = λ b1. El-coded' (Allᵖ {0} ℕ (λ a1. Eqᵖ {0}
+    ℕ (Nat-shift_left a1 b1) (Nat-mul a1 (Nat-pow 2 b1))))⦄ b) → (a : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-shift_left
+    a b) (Nat-mul a (Nat-pow 2 b))
+Nat-shift_left-eq-f = λ b. λ f. λ a.
+  let s1 : ℕ = Nat-shift_left a 0 in
+  let s2 : ℕ = Nat-mul 2 a in
+  Nat-cases_on {0} {motive = λ b1. Nat-Below {0} {motive = λ b2. El (Allᵖ {0} ℕ (λ a1. Eqᵖ {0} ℕ (Nat-shift_left
+  a1 b2) (Nat-mul a1 (Nat-pow 2 b2))))} ⦃cmotive = λ b2. El-coded' (Allᵖ {0} ℕ (λ a1. Eqᵖ {0} ℕ (Nat-shift_left
+  a1 b2) (Nat-mul a1 (Nat-pow 2 b2))))⦄ b1 → ◌≡◌ {0} {A = ℕ} (Nat-shift_left a b1) (Nat-mul a (Nat-pow
+  2 b1))} b (λ _. Eq-symm {0} {α = ℕ} {a = Nat-mul s1 1} {b = s1} (Nat-mul-one s1)) (λ b1 x.
+  let s3 : ℕ = Nat-shift_left s2 b1 in
+  let s4 : ℕ = Nat-pow 2 b1 in
+  let s5 : ℕ = Nat-mul s2 s4 in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s3 ((coe 1 0 (i1. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i2. ◌≡◌ {0} {A = ℕ}
+  s5 (Nat-mul_assoc a 2 s4 i2)) (λ i2. Nat-mul (Nat-mul_comm 2 a i2) s4)) i1) (Nat-mul a (Nat-mul_comm s4 2 i1)))
+  (λ _. Nat-mul a (Nat-mul 2 s4))) i)) (≡ᵖ_elim {0} ℕ ℕ_coded s3 s5 (∀ᵖ_elim {0} ℕ (λ a1. Eqᵖ {0}
+  ℕ (Nat-shift_left a1 b1) (Nat-mul a1 s4)) x.fst s2))) f
+
+abbrev pub Nat-shift_left-eq : (a : ℕ) → (b : ℕ) →
+    let s1 : ℕ = Nat-mul a (Nat-pow 2 b) in
+    ◌≡◌ {0} {A = ℕ} (Nat-shift_left a b) s1
+Nat-shift_left-eq = λ a. λ b.
+  let s1 : ℕ = Nat-mul a (Nat-pow 2 b) in
+  ≡ᵖ_elim {0} ℕ ℕ_coded (Nat-shift_left a b) s1 (∀ᵖ_elim {0} ℕ (λ a1. Eqᵖ {0} ℕ (Nat-shift_left
+  a1 b) (Nat-mul a1 (Nat-pow 2 b))) (Nat-brec_on {0} {motive = λ a1. El (Allᵖ {0} ℕ (λ b1. Eqᵖ {0} ℕ (Nat-shift_left
+  b1 a1) (Nat-mul b1 (Nat-pow 2 a1))))} ⦃cmotive = λ a1. El-coded' (Allᵖ {0} ℕ (λ b1. Eqᵖ {0} ℕ (Nat-shift_left
+  b1 a1) (Nat-mul b1 (Nat-pow 2 a1))))⦄ b (λ a1 f. ∀ᵖ_intro {0} ℕ (λ b1. Eqᵖ {0} ℕ (Nat-shift_left
+  b1 a1) (Nat-mul b1 (Nat-pow 2 a1))) (λ a2. ≡ᵖ_intro {0} ℕ (Nat-shift_left a2 a1) (Nat-mul a2 (Nat-pow 2
+  a1)) (Nat-shift_left-eq-f a1 f a2)))) a)
+
+abbrev pub Nat-HasNotBitᵖ : (m n : ℕ) → Ω
+Nat-HasNotBitᵖ m n = ◌≢ᵖ◌ {0} {A = ℕ} (Nat-land 1 (Nat-shift_right m n)) 1
+
+pub record Nat-HasNotBit (m n : ℕ) : Type 0 where
+  pub out : El (Nat-HasNotBitᵖ m n)
+
+pub Nat-bitwise-eq_def : (f : Bool → Bool → Bool) (n m : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-bitwise f n m)
+    (ite {0} {α = ℕ} (Eqᵖ {0} ℕ n 0) ⦃h = inst_decidable_eq_nat n 0⦄ (ite {0} {α = ℕ} (Eqᵖ {0} Bool
+    (f false true) true) ⦃h = inst_decidable_eq_bool (f false true) true⦄ m 0) (ite {0} {α = ℕ} (Eqᵖ {0}
+    ℕ m 0) ⦃h = inst_decidable_eq_nat m 0⦄ (ite {0} {α = ℕ} (Eqᵖ {0} Bool (f true false) true) ⦃h = inst_decidable_eq_bool
+    (f true false) true⦄ n 0) (ite {0} {α = ℕ} (Eqᵖ {0} Bool (f (Nat-beq (Nat-mod n 2) 1) (Nat-beq (Nat-mod
+    m 2) 1)) true) ⦃h = inst_decidable_eq_bool (f (Nat-beq (Nat-mod n 2) 1) (Nat-beq (Nat-mod m 2) 1)) true⦄
+    (Nat-add (Nat-add (Nat-bitwise f (Nat-div n 2) (Nat-div m 2)) (Nat-bitwise f (Nat-div n 2) (Nat-div m 2))) 1)
+    (Nat-add (Nat-bitwise f (Nat-div n 2) (Nat-div m 2)) (Nat-bitwise f (Nat-div n 2) (Nat-div m 2))))))
+unfolding Nat-bitwise
+Nat-bitwise-eq_def f n m = Nat-bitwise-unary-eq_def f (record { fst = n; snd = m })

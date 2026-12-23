@@ -1,0 +1,190 @@
+from ml.Base.Codes use Ω-coded
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-symm, Iff-trans
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Iff-comm
+from ml.Init.PropLemmas use forall_comm
+from ml.Mathlib.Order.Basic use LE-Le-trans, LE-Le-trans'
+from ml.Mathlib.Order.BoundedOrder.Basic use OrderTop, le-top, top-le_iff
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_rfl
+from ml.Mathlib.Order.Monotone.Defs use Monotone, Monotone-to_dual_cast_2
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub GaloisConnectionᵖ {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (l : α → β) (u : β → α) → Ω
+GaloisConnectionᵖ {α} {β} ⦃i1⦄ ⦃i2⦄ l u = Allᵖ {ℓu} α (λ a. Allᵖ {ℓv} β (λ b. Iffᵖ (i2.to_le.le
+  (l a) b) (i1.to_le.le a (u b))))
+
+pub record GaloisConnection {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (l : α → β) (u : β → α) : Type 0 where
+  pub out : El (GaloisConnectionᵖ {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ l u)
+
+pub record GaloisCoinsertion {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (l : α → β) (u : β → α) : Type (ℓu ⊔ ℓv) where
+  pub choice : (x : β) → El (i2.to_le.le x (l (u x))) → α
+  pub gc : GaloisConnection {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ l u
+  pub u_l_le : (x : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄ (u (l x)) x
+  pub choice_eq : (a : β) → (h : ◌≤◌ {ℓv} {α = β} ⦃i = i2.to_le⦄ a (l (u a))) → El (Eqᵖ {ℓu}
+      α (choice a h.out) (u a))
+
+abbrev pub GaloisConnection-l_le {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu} α) →
+    (i2 : Preorder {ℓv} β) → (l : α → β) → (u : β → α) → (gc : GaloisConnection {ℓu, ℓv} {α = α}
+    {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ l u) → (a : α) → (b : β) → (a' : ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄
+    a (u b)) → ◌≤◌ {ℓv} {α = β} ⦃i = i2.to_le⦄ (l a) b
+GaloisConnection-l_le = λ α. λ β. λ i1. λ i2. λ l. λ u. λ gc. λ a. λ b. λ a'. record { out = ↔ᵖ_mpr
+  (i2.to_le.le (l a) b) (i1.to_le.le a (u b)) (∀ᵖ_elim {ℓv} β (λ b1. Iffᵖ (i2.to_le.le (l a) b1) (i1.to_le.le
+  a (u b1))) (∀ᵖ_elim {ℓu} α (λ a1. Allᵖ {ℓv} β (λ b1. Iffᵖ (i2.to_le.le (l a1) b1) (i1.to_le.le
+  a1 (u b1)))) gc.out a) b) a'.out }
+
+abbrev pub GaloisConnection-l_u_le {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu}
+    α) → (i2 : Preorder {ℓv} β) → (u : α → β) → (l : β → α) → (gc : GaloisConnection {ℓv, ℓu}
+    {α = β} {β = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ l u) → (a : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄
+    (l (u a)) a
+GaloisConnection-l_u_le = λ α. λ β. λ i1. λ i2. λ u. λ l. λ gc. λ a. GaloisConnection-l_le {ℓv, ℓu}
+  β α i2 i1 l u gc (u a) a (le_rfl {ℓv} β i2 (u a))
+
+abbrev pub GaloisConnection-simp_2 : (a : Ω) → (b : Ω) → ◌≡◌ {0} {A = Ω} (Iffᵖ a b) (Iffᵖ b a)
+GaloisConnection-simp_2 = λ a. λ b.
+  let s1 : ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b)) (◌↔◌ {0, 0} (El b) (El a)) = Iff-comm a b in
+  propext {a = Iffᵖ a b} {b = Iffᵖ b a} (λ x.
+  let s2 = s1.0 (↔ᵖ_mp a b x, ↔ᵖ_mpr a b x) in
+  ↔ᵖ_intro b a s2.0 s2.1, λ x.
+  let s2 = s1.1 (↔ᵖ_mp b a x, ↔ᵖ_mpr b a x) in
+  ↔ᵖ_intro a b s2.0 s2.1)
+
+abbrev pub GaloisConnection-to_dual_cast_4 {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu}
+    α) →
+    let s1 = i1.to_le.le in
+    (i2 : Preorder {ℓv} β) →
+    let s2 = i2.to_le.le in
+    (l : α → β) → (u : β → α) →
+    let s3 : Ω = GaloisConnectionᵖ {ℓv, ℓu} {α = β} {β = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ u l in
+    let s4 : Ω = Allᵖ {ℓu} α (λ a. Allᵖ {ℓv} β (λ b. Iffᵖ (s2 b (l a)) (s1 (u b) a))) in
+    ◌≡◌ {0} {A = Ω} s3 s4
+GaloisConnection-to_dual_cast_4 = λ α. λ β. λ i1.
+  let s1 = i1.to_le.le in
+  λ i2.
+  let s2 = i2.to_le.le in
+  λ l. λ u.
+  let s3 : Ω = GaloisConnectionᵖ {ℓv, ℓu} {α = β} {β = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ u l in
+  let s4 : Ω = Allᵖ {ℓu} α (λ a. Allᵖ {ℓv} β (λ b. Iffᵖ (s2 b (l a)) (s1 (u b) a))) in
+  let s5 : Ω = Allᵖ {ℓu} α (λ a. Allᵖ {ℓv} β (λ b. Iffᵖ (s1 (u b) a) (s2 b (l a)))) in
+  ≡ᵖ_elim {0} Ω Ω-coded s3 s4 (coe 1 0 (i. El (Eqᵖ {0} Ω (propext {a = Allᵖ {ℓv} β (λ a. Allᵖ {ℓu}
+  α (λ b. Iffᵖ (s1 (u a) b) (s2 a (l b))))} {b = s5} (λ x. ∀ᵖ_intro {ℓu} α (λ a. Allᵖ {ℓv} β (λ b. Iffᵖ
+  (s1 (u b) a) (s2 b (l a)))) (λ b. ∀ᵖ_intro {ℓv} β (λ a. Iffᵖ (s1 (u a) b) (s2 a (l b))) ((forall_comm {ℓu, ℓv}
+  β α (λ a b1. Iffᵖ (s1 (u a) b1) (s2 a (l b1)))).0 (λ a b1. ∀ᵖ_elim {ℓu} α (λ b2. Iffᵖ (s1 (u a)
+  b2) (s2 a (l b2))) (∀ᵖ_elim {ℓv} β (λ a1. Allᵖ {ℓu} α (λ b2. Iffᵖ (s1 (u a1) b2) (s2 a1 (l b2))))
+  x a) b1) b)), λ x. ∀ᵖ_intro {ℓv} β (λ a. Allᵖ {ℓu} α (λ b. Iffᵖ (s1 (u a) b) (s2 a (l b)))) (λ a. ∀ᵖ_intro {ℓu}
+  α (λ b. Iffᵖ (s1 (u a) b) (s2 a (l b))) ((forall_comm {ℓu, ℓv} β α (λ a1 b. Iffᵖ (s1 (u a1) b) (s2
+  a1 (l b)))).1 (λ b a1. ∀ᵖ_elim {ℓv} β (λ a2. Iffᵖ (s1 (u a2) b) (s2 a2 (l b))) (∀ᵖ_elim {ℓu}
+  α (λ a2. Allᵖ {ℓv} β (λ b1. Iffᵖ (s1 (u b1) a2) (s2 b1 (l a2)))) x b) a1) a))) i) (Allᵖ {ℓu} α
+  (λ a. Allᵖ {ℓv} β (λ b. Iffᵖ (s2 b (l a)) (s1 (u b) a)))))) (coe 1 0 (i. El (Eqᵖ {0} Ω s5 (Allᵖ {ℓu}
+  α (λ b. Allᵖ {ℓv} β (λ b1. GaloisConnection-simp_2 (s2 b1 (l b)) (s1 (u b1) b) i))))) (≡ᵖ_intro {0}
+  Ω s5 s5 (λ _. s5))))
+
+abbrev pub GaloisConnection-le_u {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu} α) →
+    (i2 : Preorder {ℓv} β) → (u : α → β) → (l : β → α) → (gc : GaloisConnection {ℓv, ℓu} {α = β}
+    {β = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ l u) → (a : α) → (b : β) → (a' : ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄
+    (l b) a) → ◌≤◌ {ℓv} {α = β} ⦃i = i2.to_le⦄ b (u a)
+GaloisConnection-le_u = λ α. λ β. λ i1. λ i2. λ u. λ l. λ gc. λ a. λ b. λ a'. record { out = ↔ᵖ_mpr
+  (i2.to_le.le b (u a)) (i1.to_le.le (l b) a) (∀ᵖ_elim {ℓv} β (λ b1. Iffᵖ (i2.to_le.le b1 (u a)) (i1.to_le.le
+  (l b1) a)) (∀ᵖ_elim {ℓu} α (λ a1. Allᵖ {ℓv} β (λ b1. Iffᵖ (i2.to_le.le b1 (u a1)) (i1.to_le.le
+  (l b1) a1))) (coe 0 1 (i. El (GaloisConnection-to_dual_cast_4 {ℓu, ℓv} α β i1 i2 u l i)) gc.out) a) b) a'.out }
+
+abbrev pub GaloisConnection-monotone_u {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu}
+    α) → (i2 : Preorder {ℓv} β) → (l : α → β) → (u : β → α) → (gc : GaloisConnection {ℓu, ℓv}
+    {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ l u) → Monotone {ℓv, ℓu} {α = β} {β = α} ⦃i1 = i2⦄
+    ⦃i2 = i1⦄ u
+GaloisConnection-monotone_u = λ α. λ β. λ i1. λ i2. λ l. λ u. λ gc. record { out = ∀ᵖ_intro {ℓv}
+  β (λ a. Allᵖ {ℓv} β (λ a1. Allᵖ {0} (El (i2.to_le.le a a1)) (λ _. i1.to_le.le (u a) (u a1)))) (λ a. ∀ᵖ_intro {ℓv}
+  β (λ x. Allᵖ {0} (El (i2.to_le.le a x)) (λ _. i1.to_le.le (u a) (u x))) (λ x. ∀ᵖ_intro {0} (El (i2.to_le.le
+  a x)) (λ _. i1.to_le.le (u a) (u x)) (λ H'. (GaloisConnection-le_u {ℓv, ℓu} β α i2 i1 u l gc x (u a) (LE-Le-trans {ℓv}
+  β i2 (l (u a)) a x (GaloisConnection-l_u_le {ℓv, ℓu} β α i2 i1 u l gc a) (record { out = H' }))).out))) }
+
+abbrev pub GaloisConnection-lift_order_top-proof_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (β : Type ℓu_1) →
+    (i1 : Preorder {ℓu_2} α) → (i2 : OrderTop {ℓu_2} α ⦃i1 = i1.to_le⦄) → (i3 : PartialOrder {ℓu_1}
+    β) →
+    let s1 : Preorder {ℓu_1} β = i3.to_preorder in
+    (u : α → β) → (l : β → α) → (gc : GaloisConnection {ℓu_1, ℓu_2} {α = β} {β = α} ⦃i1 = s1⦄
+    ⦃i2 = i1⦄ l u) → (x : β) → ◌≤◌ {ℓu_1} {α = β} ⦃i = s1.to_le⦄ x (u i2.to_top.top)
+GaloisConnection-lift_order_top-proof_1 = λ α. λ β. λ i1. λ i2. λ i3.
+  let s1 : Preorder {ℓu_1} β = i3.to_preorder in
+  λ u. λ l. λ gc. λ x. GaloisConnection-le_u {ℓu_2, ℓu_1} α β i1 s1 u l gc i2.to_top.top x (le-top {ℓu_2}
+  α i1.to_le i2 (l x))
+
+abbrev pub GaloisConnection-lift_order_top {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃i1 : Preorder {ℓu_1}
+    α⦄ ⦃i2 : OrderTop {ℓu_1} α ⦃i1 = i1.to_le⦄⦄ ⦃i3 : PartialOrder {ℓu_2} β⦄ {u : α → β}
+    {l : β → α} (gc : GaloisConnection {ℓu_2, ℓu_1} {α = β} {β = α} ⦃i1 = i3.to_preorder⦄ ⦃i2 = i1⦄
+    l u) → OrderTop {ℓu_2} β ⦃i1 = i3.to_preorder.to_le⦄
+GaloisConnection-lift_order_top {α} {β} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ {u} {l} gc = record { to_top = record { top = u
+  i2.to_top.top }; le_top = GaloisConnection-lift_order_top-proof_1 {ℓu_2, ℓu_1} α β i1 i2 i3 u l gc }
+
+abbrev pub GaloisConnection-le_u_l {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu}
+    α) → (i2 : Preorder {ℓv} β) → (l : α → β) → (u : β → α) → (gc : GaloisConnection {ℓu, ℓv}
+    {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ l u) → (a : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄
+    a (u (l a))
+GaloisConnection-le_u_l = λ α. λ β. λ i1. λ i2. λ l. λ u. λ gc. λ a. GaloisConnection-le_u {ℓv, ℓu}
+  β α i2 i1 u l gc (l a) a (le_rfl {ℓv} β i2 (l a))
+
+abbrev pub GaloisConnection-le_iff_le {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu}
+    α) → (i2 : Preorder {ℓv} β) → (l : α → β) → (u : β → α) → (gc : GaloisConnection {ℓu, ℓv}
+    {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ l u) → (a : α) → (b : β) → ◌↔◌ {0, 0} (◌≤◌ {ℓv}
+    {α = β} ⦃i = i2.to_le⦄ (l a) b) (◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄ a (u b))
+GaloisConnection-le_iff_le = λ α. λ β. λ i1. λ i2. λ l. λ u. λ gc. λ a. λ b.
+  let s1 : Ω = i2.to_le.le (l a) b in
+  let s2 : Ω = i1.to_le.le a (u b) in
+  let s3 : El (Iffᵖ s1 s2) = ∀ᵖ_elim {ℓv} β (λ b1. Iffᵖ (i2.to_le.le (l a) b1) (i1.to_le.le a (u b1)))
+  (∀ᵖ_elim {ℓu} α (λ a1. Allᵖ {ℓv} β (λ b1. Iffᵖ (i2.to_le.le (l a1) b1) (i1.to_le.le a1 (u b1))))
+  gc.out a) b in
+  (λ x. record { out = ↔ᵖ_mp s1 s2 s3 x.out }, λ x. record { out = ↔ᵖ_mpr s1 s2 s3 x.out })
+
+abbrev pub GaloisConnection-u_eq-top {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    (i1 : PartialOrder {ℓu} α) →
+    let s1 : Preorder {ℓu} α = i1.to_preorder in
+    let s2 : LE {ℓu} α = s1.to_le in
+    (i2 : Preorder {ℓv} β) → (i3 : OrderTop {ℓu} α ⦃i1 = s2⦄) →
+    let s3 : α = i3.to_top.top in
+    (l : α → β) → (u : β → α) → (gc : GaloisConnection {ℓu, ℓv} {α = α} {β = β} ⦃i1 = s1⦄
+    ⦃i2 = i2⦄ l u) → (x : β) →
+    let s4 = ◌≡◌ {ℓu} {A = α} (u x) s3 in
+    let s5 = ◌≤◌ {ℓv} {α = β} ⦃i = i2.to_le⦄ (l s3) x in
+    ◌↔◌ {ℓu, 0} s4 s5
+GaloisConnection-u_eq-top = λ α. λ cα. λ β. λ i1.
+  let s1 : Preorder {ℓu} α = i1.to_preorder in
+  let s2 : LE {ℓu} α = s1.to_le in
+  λ i2. λ i3.
+  let s3 : α = i3.to_top.top in
+  λ l. λ u. λ gc. λ x.
+  let s4 = ◌≡◌ {ℓu} {A = α} (u x) s3 in
+  let s5 = ◌≤◌ {ℓv} {α = β} ⦃i = i2.to_le⦄ (l s3) x in
+  let s6 : Ω = Eqᵖ {ℓu} α (u x) s3 in
+  let s7 : Ω = i2.to_le.le (l s3) x in
+  let s8 : Ω = s2.le s3 (u x) in
+  let s9 = ◌≤◌ {ℓu} {α = α} ⦃i = s2⦄ s3 (u x) in
+  let s10 : ◌↔◌ {0, ℓu} s9 s4 = top-le_iff {ℓu} α cα i1 i3 (u x) in
+  let s11 : ◌↔◌ {0, 0} s5 s9 = GaloisConnection-le_iff_le {ℓu, ℓv} α β s1 i2 l u gc s3 x in
+  let s12 : ◌↔◌ {0, 0} (El s6) (El s7) = Iff-trans {a = s6} {b = s8} {c = s7} (Iff-symm {a = s8} {b = s6}
+  (λ x1. ≡ᵖ_intro {ℓu} α (u x) s3 (s10.0 (record { out = x1 })), λ x1. (s10.1 (≡ᵖ_elim {ℓu} α cα
+  (u x) s3 x1)).out)) (Iff-symm {a = s7} {b = s8} (λ x1. (s11.0 (record { out = x1 })).out, λ x1. (s11.1 (record {
+  out = x1 })).out)) in
+  (λ x1. record { out = s12.0 (≡ᵖ_intro {ℓu} α (u x) s3 x1) }, λ x1. ≡ᵖ_elim {ℓu} α cα (u x) s3
+  (s12.1 x1.out))
+
+abbrev pub GaloisConnection-monotone_l {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu}
+    α) → (i2 : Preorder {ℓv} β) → (u : α → β) → (l : β → α) →
+    let s1 = GaloisConnection {ℓv, ℓu} {α = β} {β = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ l u in
+    (gc : s1) → Monotone {ℓv, ℓu} {α = β} {β = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ l
+GaloisConnection-monotone_l = λ α. λ β. λ i1. λ i2. λ u. λ l.
+  let s1 = GaloisConnection {ℓv, ℓu} {α = β} {β = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ l u in
+  λ gc. record { out = coe 1 0 (i. El (Monotone-to_dual_cast_2 {ℓv, ℓu} β α i2 i1 l i)) (let gc1 : s1 = record {
+  out = coe 1 0 (i. El (GaloisConnection-to_dual_cast_4 {ℓu, ℓv} α β i1 i2 u l i)) (coe 0 1 (i. El (GaloisConnection-to_dual_cast_4 {ℓu, ℓv}
+  α β i1 i2 u l i)) gc.out) } in ∀ᵖ_intro {ℓv} β (λ a. Allᵖ {ℓv} β (λ b. Allᵖ {0} (El (i2.to_le.le
+  b a)) (λ _. i1.to_le.le (l b) (l a)))) (λ a. ∀ᵖ_intro {ℓv} β (λ x. Allᵖ {0} (El (i2.to_le.le x a))
+  (λ _. i1.to_le.le (l x) (l a))) (λ x. ∀ᵖ_intro {0} (El (i2.to_le.le x a)) (λ _. i1.to_le.le (l x) (l a))
+  (λ H'. (GaloisConnection-l_le {ℓv, ℓu} β α i2 i1 l u gc1 x (l a) (LE-Le-trans' {ℓv} β i2 (u (l a)) a
+  x (GaloisConnection-le_u_l {ℓv, ℓu} β α i2 i1 l u gc1 a) (record { out = H' }))).out)))) }

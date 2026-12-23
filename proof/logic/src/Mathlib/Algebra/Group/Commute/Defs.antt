@@ -1,0 +1,258 @@
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use El-coded', Eqᵖ, Trueᵖ, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_true
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Mul
+from ml.Base.Primitives use Eq-refl
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-cases_on, inst_nat_cast_int
+from ml.Init.Prelude use Nat-Below, Nat-brec_on, Nat-cases_on
+from ml.Mathlib.Algebra.Group.DivInvMonoid use DivInvMonoid, DivisionMonoid, mul-inv_rev, zpow-nat_cast, zpow-neg_succ
+from ml.Mathlib.Algebra.Group.Monoid use Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, MulOneClass, one-mul, pow-succ', pow-zero
+from ml.Mathlib.Algebra.Group.Semiconj.Defs use SemiconjBy-one_left, SemiconjBy-pow_right
+from ml.Mathlib.Algebra.Group.Semigroup use CommMagma, Commute, Commute-eq, Commuteᵖ, Semigroup, mul_assoc, mul_comm
+from std.Path use ◌≡◌
+
+abbrev pub Commute-left_comm-simp_1_1 {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Semigroup {ℓu_1}
+    G) →
+    let s1 : G → G → G = i1.to_mul.mul in
+    (a : G) → (b : G) → (c : G) →
+    let s2 : G = s1 a (s1 b c) in
+    let s3 : G = s1 (s1 a b) c in
+    ◌≡◌ {ℓu_1} {A = G} s2 s3
+Commute-left_comm-simp_1_1 = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_mul.mul in
+  λ a. λ b. λ c.
+  let s2 : G = s1 a (s1 b c) in
+  let s3 : G = s1 (s1 a b) c in
+  Eq-symm {ℓu_1} {α = G} {a = s3} {b = s2} (mul_assoc {ℓu_1} G cG i1 a b c)
+
+abbrev pub Commute-right_comm {ℓu_3} : (S : Type ℓu_3) → (cS : Coded {ℓu_3} S) → (i1 : Semigroup {ℓu_3}
+    S) →
+    let s1 : S → S → S = i1.to_mul.mul in
+    (b : S) → (c : S) → (h : Commute {ℓu_3} {M = S} ⦃i1 = i1.to_mul⦄ b c) → (a : S) →
+    let s2 : S = s1 (s1 a b) c in
+    ◌≡◌ {ℓu_3} {A = S} s2 (s1 (s1 a c) b)
+Commute-right_comm = λ S. λ cS. λ i1.
+  let s1 : S → S → S = i1.to_mul.mul in
+  λ b. λ c. λ h. λ a.
+  let s2 : S = s1 (s1 a b) c in
+  coe 1 0 (i. ◌≡◌ {ℓu_3} {A = S} ((coe 0 1 (i2. ◌≡◌ {ℓu_3} {A = S} s2 (s1 a (Commute-eq {ℓu_3}
+  S cS i1.to_mul b c h i2))) (mul_assoc {ℓu_3} S cS i1 a b c)) i) (mul_assoc {ℓu_3} S cS i1 a c b i)) (λ _. s1
+  a (s1 c b))
+
+abbrev pub Commute-symm {ℓu_3} : (S : Type ℓu_3) → (cS : Coded {ℓu_3} S) → (i1 : Mul {ℓu_3} S) →
+    let s1 = Commute {ℓu_3} {M = S} ⦃i1 = i1⦄ in
+    (a : S) → (b : S) → (h : s1 a b) → s1 b a
+Commute-symm = λ S. λ cS. λ i1.
+  let s1 = Commute {ℓu_3} {M = S} ⦃i1 = i1⦄ in
+  λ a. λ b. λ h.
+  let s2 : S = i1.mul b a in
+  let s3 : S = i1.mul a b in
+  record { out = ≡ᵖ_intro {ℓu_3} S s2 s3 (Eq-symm {ℓu_3} {α = S} {a = s3} {b = s2} (≡ᵖ_elim {ℓu_3}
+  S cS s3 s2 h.out)) }
+
+abbrev pub Commute-pow_right {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Monoid {ℓu_2} M) (a b : M)
+    (h : Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a b) (n : ℕ) → Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄
+    a (i1.to_n_pow.npow n b)
+Commute-pow_right M cM i1 a b h n = record { out = (SemiconjBy-pow_right {ℓu_2} M cM i1 a b b (record { out = h.out })
+  n).out }
+
+abbrev pub Commute-pow_left {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) →
+    (a : M) → (b : M) → (h : Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a b) → (n : ℕ) →
+    let s1 : M = i1.to_n_pow.npow n a in
+    Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ s1 b
+Commute-pow_left = λ M. λ cM. λ i1. λ a. λ b. λ h. λ n.
+  let s1 : M = i1.to_n_pow.npow n a in
+  Commute-symm {ℓu_2} M cM i1.to_mul b s1 (Commute-pow_right {ℓu_2} M cM i1 b a (Commute-symm {ℓu_2} M cM
+  i1.to_mul a b h) n)
+
+abbrev pub Commute-pow_left-simp_2 {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2}
+    M) → (a : M) → (b : M) → (h : Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a b) → (n : ℕ) →
+    let s1 : Ω = Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ (i1.to_n_pow.npow n a) b in
+    ◌≡◌ {0} {A = Ω} s1 Trueᵖ
+Commute-pow_left-simp_2 = λ M. λ cM. λ i1. λ a. λ b. λ h. λ n.
+  let s1 : Ω = Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ (i1.to_n_pow.npow n a) b in
+  eq_true {p = s1} (Commute-pow_left {ℓu_2} M cM i1 a b h n).out
+
+abbrev pub Commute-pow_right-simp_2 {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2}
+    M) → (a : M) → (b : M) → (h : Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a b) → (n : ℕ) →
+    let s1 : Ω = Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a (i1.to_n_pow.npow n b) in
+    ◌≡◌ {0} {A = Ω} s1 Trueᵖ
+Commute-pow_right-simp_2 = λ M. λ cM. λ i1. λ a. λ b. λ h. λ n.
+  let s1 : Ω = Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a (i1.to_n_pow.npow n b) in
+  eq_true {p = s1} (Commute-pow_right {ℓu_2} M cM i1 a b h n).out
+
+abbrev pub Commute-one_left {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : MulOneClass {ℓu_2} M) (a : M) →
+    Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ i1.to_one.one a
+Commute-one_left M cM i1 a = record { out = (SemiconjBy-one_left {ℓu_2} M cM i1 a).out }
+
+abbrev pub Commute-mul-pow-simp_1_3 {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Semigroup {ℓu_1}
+    G) →
+    let s1 : G → G → G = i1.to_mul.mul in
+    (a : G) → (b : G) → (c : G) →
+    let s2 : G = s1 a (s1 b c) in
+    let s3 : G = s1 (s1 a b) c in
+    ◌≡◌ {ℓu_1} {A = G} s2 s3
+Commute-mul-pow-simp_1_3 = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_mul.mul in
+  λ a. λ b. λ c.
+  let s2 : G = s1 a (s1 b c) in
+  let s3 : G = s1 (s1 a b) c in
+  Eq-symm {ℓu_1} {α = G} {a = s3} {b = s2} (mul_assoc {ℓu_1} G cG i1 a b c)
+
+abbrev pub Commute-mul-zpow-match_1_1 : (motive : ℤ → Ω) (x : ℤ) (h_1 : (n : ℕ) → El (motive (ℤ.of_nat
+    n))) (h_2 : (n : ℕ) → El (motive (ℤ.neg_succ n))) → El (motive x)
+Commute-mul-zpow-match_1_1 motive x h_1 h_2 = Int-cases_on {0} {motive = λ x1. El (motive x1)} x h_1 h_2
+
+abbrev pub Commute-mul-pow-f {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2}
+    M) →
+    let s1 : ℕ → M → M = i1.to_n_pow.npow in
+    let s2 : M → M → M = i1.to_mul.mul in
+    (a : M) → (b : M) →
+    let s3 : M = s2 a b in
+    (h : Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a b) → (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El
+    (Eqᵖ {ℓu_2} M (s1 x1 s3) (s2 (s1 x1 a) (s1 x1 b)))} ⦃cmotive = λ x1. El-coded' (Eqᵖ {ℓu_2} M (s1
+    x1 s3) (s2 (s1 x1 a) (s1 x1 b)))⦄ x) → ◌≡◌ {ℓu_2} {A = M} (s1 x s3) (s2 (s1 x a) (s1 x b))
+Commute-mul-pow-f = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.to_n_pow.npow in
+  let s2 : M → M → M = i1.to_mul.mul in
+  λ a. λ b.
+  let s3 : M = s2 a b in
+  λ h. λ x. λ f.
+  let s4 : M = i1.to_one.one in
+  let s5 : Semigroup {ℓu_2} M = Monoid-to_semigroup {ℓu_2} {M = M} ⦃self = i1⦄ in
+  let s6 : M = s1 0 b in
+  Nat-cases_on {ℓu_2} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu_2} M (s1 x2 s3) (s2 (s1
+  x2 a) (s1 x2 b)))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu_2} M (s1 x2 s3) (s2 (s1 x2 a) (s1 x2 b)))⦄ x1 →
+  ◌≡◌ {ℓu_2} {A = M} (s1 x1 s3) (s2 (s1 x1 a) (s1 x1 b))} x (λ _. coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M}
+  (pow-zero {ℓu_2} M cM i1 s3 i) (s2 (s1 0 a) s6)) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} s4 (s2 (pow-zero {ℓu_2}
+  M cM i1 a i) s6)) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} s4 (s2 s4 (pow-zero {ℓu_2} M cM i1 b i))) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = M} s4 (one-mul {ℓu_2} M cM (Monoid-to_mul_one_class {ℓu_2} {M = M} ⦃self = i1⦄) s4 i)) (λ _. s4)))))
+  (λ x1 x2.
+  let s7 : M = s1 x1 a in
+  let s8 : M = s1 x1 b in
+  let s9 : M = s2 (s2 s3 s7) s8 in
+  let s10 : M = s1 x1 s3 in
+  let s11 : M = s2 (s1 (Nat-add x1 1) a) (s1 (Nat-add x1 1) b) in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} ((coe 1 0 (i2. ◌≡◌ {ℓu_2} {A = M} (pow-succ' {ℓu_2} M cM i1 s3
+  x1 i2) s9) (coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = M} (s2 s3 s10) (Commute-mul-pow-simp_1_3 {ℓu_2} M cM s5 s3
+  s7 s8 i2)) (λ i2. s2 s3 (≡ᵖ_elim {ℓu_2} M cM s10 (s2 s7 s8) x2.fst i2)))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_2}
+  {A = M} s11 (s2 (Commute-right_comm {ℓu_2} M cM s5 s7 b (Commute-pow_left {ℓu_2} M cM i1 a b h x1) a i2) s8))
+  (coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = M} s11 (Commute-mul-pow-simp_1_3 {ℓu_2} M cM s5 (s2 a s7) b s8 i2)) (λ i2. s2
+  (pow-succ' {ℓu_2} M cM i1 a x1 i2) (pow-succ' {ℓu_2} M cM i1 b x1 i2)))) i)) (λ _. s9)) f
+
+abbrev pub Commute-mul-pow {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) →
+    let s1 : ℕ → M → M = i1.to_n_pow.npow in
+    let s2 : M → M → M = i1.to_mul.mul in
+    (a : M) → (b : M) →
+    let s3 : M = s2 a b in
+    (h : Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a b) → (n : ℕ) →
+    let s4 : M = s1 n s3 in
+    let s5 : M = s2 (s1 n a) (s1 n b) in
+    ◌≡◌ {ℓu_2} {A = M} s4 s5
+Commute-mul-pow = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.to_n_pow.npow in
+  let s2 : M → M → M = i1.to_mul.mul in
+  λ a. λ b.
+  let s3 : M = s2 a b in
+  λ h. λ n.
+  let s4 : M = s1 n s3 in
+  let s5 : M = s2 (s1 n a) (s1 n b) in
+  ≡ᵖ_elim {ℓu_2} M cM s4 s5 (Nat-brec_on {0} {motive = λ x. El (Eqᵖ {ℓu_2} M (s1 x s3) (s2 (s1 x a) (s1
+  x b)))} ⦃cmotive = λ x. El-coded' (Eqᵖ {ℓu_2} M (s1 x s3) (s2 (s1 x a) (s1 x b)))⦄ n (λ n1 x. ≡ᵖ_intro {ℓu_2}
+  M (s1 n1 s3) (s2 (s1 n1 a) (s1 n1 b)) (Commute-mul-pow-f {ℓu_2} M cM i1 a b h n1 x)))
+
+abbrev pub Commute-pow-pow {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) →
+    let s1 = Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ in
+    (a : M) → (b : M) → (h : s1 a b) → (m : ℕ) →
+    let s2 : M = i1.to_n_pow.npow m a in
+    (n : ℕ) → s1 s2 (i1.to_n_pow.npow n b)
+Commute-pow-pow = λ M. λ cM. λ i1.
+  let s1 = Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ in
+  λ a. λ b. λ h. λ m.
+  let s2 : M = i1.to_n_pow.npow m a in
+  λ n. record { out = coe 1 0 (i. El (Commute-pow_right-simp_2 {ℓu_2} M cM i1 s2 b (record { out = coe 1 0 (i2. El
+  (Commute-pow_left-simp_2 {ℓu_2} M cM i1 a b h m i2)) ⊤ᵖ_intro }) n i)) ⊤ᵖ_intro }
+
+abbrev pub Commute-mul-zpow {ℓu_1} : (G : Type ℓu_1) →
+    let s1 = G → G in
+    (cG : Coded {ℓu_1} G) → (i1 : DivisionMonoid {ℓu_1} G) →
+    let s2 : DivInvMonoid {ℓu_1} G = i1.to_div_inv_monoid in
+    let s3 : Monoid {ℓu_1} G = s2.to_monoid in
+    let s4 : Mul {ℓu_1} G = s3.to_mul in
+    let s5 : ℤ → s1 = s2.to_z_pow.zpow in
+    let s6 : G → s1 = s4.mul in
+    (a : G) → (b : G) →
+    let s7 : G = s6 a b in
+    (h : Commute {ℓu_1} {M = G} ⦃i1 = s4⦄ a b) → (n : ℤ) →
+    let s8 : G = s5 n s7 in
+    let s9 : G = s6 (s5 n a) (s5 n b) in
+    ◌≡◌ {ℓu_1} {A = G} s8 s9
+Commute-mul-zpow = λ G.
+  let s1 = G → G in
+  λ cG. λ i1.
+  let s2 : DivInvMonoid {ℓu_1} G = i1.to_div_inv_monoid in
+  let s3 : Monoid {ℓu_1} G = s2.to_monoid in
+  let s4 : Mul {ℓu_1} G = s3.to_mul in
+  let s5 : ℤ → s1 = s2.to_z_pow.zpow in
+  let s6 : G → s1 = s4.mul in
+  λ a. λ b.
+  let s7 : G = s6 a b in
+  λ h. λ n.
+  let s8 : G = s5 n s7 in
+  let s9 : G = s6 (s5 n a) (s5 n b) in
+  let s10 : ℕ → s1 = s3.to_n_pow.npow in
+  let s11 : s1 = s2.to_inv.inv in
+  ≡ᵖ_elim {ℓu_1} G cG s8 s9 (Commute-mul-zpow-match_1_1 (λ x. Eqᵖ {ℓu_1} G (s5 x s7) (s6 (s5 x a) (s5
+  x b))) n (λ n1.
+  let s12 : G = s6 (s10 n1 a) (s10 n1 b) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} G ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = G} (s5 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+  n1) s7) (Commute-mul-pow {ℓu_1} G cG s3 a b h n1 i2)) (zpow-nat_cast {ℓu_1} G cG s2 s7 n1)) i) (s6 (zpow-nat_cast {ℓu_1}
+  G cG s2 a n1 i) (zpow-nat_cast {ℓu_1} G cG s2 b n1 i)))) (≡ᵖ_intro {ℓu_1} G s12 s12 (λ _. s12))) (λ n1.
+  let s12 : ℕ = Nat-add n1 1 in
+  let s13 : G = s10 s12 a in
+  let s14 : G = s10 s12 b in
+  let s15 : G = s6 (s11 s13) (s11 s14) in
+  let s16 : G = s10 s12 s7 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} G ((coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = G} (zpow-neg_succ {ℓu_1} G cG s2 s7
+  n1 i2) s15) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = G} (s11 s16) (mul-inv_rev {ℓu_1} G cG i1 s14 s13 i2)) (λ i2. s11
+  ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = G} s16 (Commute-eq {ℓu_1} G cG s4 s13 s14 (Commute-pow-pow {ℓu_1} G
+  cG s3 a b h s12 s12) i3)) (Commute-mul-pow {ℓu_1} G cG s3 a b h s12)) i2)))) i) (s6 (zpow-neg_succ {ℓu_1}
+  G cG s2 a n1 i) (zpow-neg_succ {ℓu_1} G cG s2 b n1 i)))) (≡ᵖ_intro {ℓu_1} G s15 s15 (λ _. s15))))
+
+abbrev pub Commute-all {ℓu_3} : (S : Type ℓu_3) (cS : Coded {ℓu_3} S) (i1 : CommMagma {ℓu_3} S) (a b : S) →
+    Commute {ℓu_3} {M = S} ⦃i1 = i1.to_mul⦄ a b
+Commute-all S cS i1 a b = record { out = ≡ᵖ_intro {ℓu_3} S (i1.to_mul.mul a b) (i1.to_mul.mul b a) (mul_comm {ℓu_3}
+  S cS i1 a b) }
+
+abbrev pub Commute-refl {ℓu_3} : (S : Type ℓu_3) (i1 : Mul {ℓu_3} S) (a : S) → Commute {ℓu_3} {M = S}
+    ⦃i1 = i1⦄ a a
+Commute-refl S i1 a = record { out = ≡ᵖ_intro {ℓu_3} S (i1.mul a a) (i1.mul a a) (Eq-refl {ℓu_3} {α = S}
+  (i1.mul a a)) }
+
+abbrev pub Commute-pow-pow_self {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Monoid {ℓu_2} M) (a : M)
+    (m n : ℕ) → Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ (i1.to_n_pow.npow m a) (i1.to_n_pow.npow n a)
+Commute-pow-pow_self M cM i1 a m n = Commute-pow-pow {ℓu_2} M cM i1 a a (Commute-refl {ℓu_2} M i1.to_mul a)
+  m n
+
+abbrev pub Commute-left_comm {ℓu_3} : (S : Type ℓu_3) → (cS : Coded {ℓu_3} S) → (i1 : Semigroup {ℓu_3}
+    S) →
+    let s1 : S → S → S = i1.to_mul.mul in
+    (a : S) → (b : S) → (h : Commute {ℓu_3} {M = S} ⦃i1 = i1.to_mul⦄ a b) → (c : S) →
+    let s2 : S = s1 a (s1 b c) in
+    ◌≡◌ {ℓu_3} {A = S} s2 (s1 b (s1 a c))
+Commute-left_comm = λ S. λ cS. λ i1.
+  let s1 : S → S → S = i1.to_mul.mul in
+  λ a. λ b. λ h. λ c.
+  let s2 : S = s1 a (s1 b c) in
+  coe 1 0 (i. ◌≡◌ {ℓu_3} {A = S} ((coe 0 1 (i2. ◌≡◌ {ℓu_3} {A = S} s2 (s1 (Commute-eq {ℓu_3} S
+  cS i1.to_mul a b h i2) c)) (Commute-left_comm-simp_1_1 {ℓu_3} S cS i1 a b c)) i) (Commute-left_comm-simp_1_1 {ℓu_3}
+  S cS i1 b a c i)) (λ _. s1 (s1 b a) c)
+
+abbrev pub Commute-self_pow {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Monoid {ℓu_2} M) (a : M)
+    (n : ℕ) → Commute {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a (i1.to_n_pow.npow n a)
+Commute-self_pow M cM i1 a n = Commute-pow_right {ℓu_2} M cM i1 a a (Commute-refl {ℓu_2} M i1.to_mul a) n

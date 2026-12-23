@@ -1,0 +1,132 @@
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_comm
+from ml.Base.Notation use LE, LT, Max, Min, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use Ω
+from ml.Init.Data.Ord.Basic use Ord, Ordering', Ordering'-coded, Ordering-eq-con, Ordering-gt-con, Ordering-lt-con
+from ml.Init.Prelude use Decidable, DecidableEq, DecidableRel, infer_instance, ite
+from ml.Init.SimpLemmas use ite_congr
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-refl
+from ml.Mathlib.Order.Basic use LE-Le-trans
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, le_total, max_def', min_def'
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_antisymm, le_refl, lt_iff_le_not_ge
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub OrderDual {ℓu_2} : (α : Type ℓu_2) → Type ℓu_2
+OrderDual α = α
+
+abbrev pub OrderDual-coded {ℓu_2} : {α : Type ℓu_2} ⦃cα : Coded {ℓu_2} α⦄ → Coded {ℓu_2} (OrderDual {ℓu_2}
+    α)
+OrderDual-coded {α} ⦃cα⦄ = cα
+
+abbrev pub OrderDual-to_dual {ℓu_1} : {α : Type ℓu_1} → Equiv {ℓu_1, ℓu_1} α (OrderDual {ℓu_1} α)
+OrderDual-to_dual {α} = Equiv-refl {ℓu_1} α
+
+abbrev pub OrderDual-inst_le {ℓu_2} : (α : Type ℓu_2) ⦃h : LE {ℓu_2} α⦄ → LE {ℓu_2} (OrderDual {ℓu_2}
+    α)
+OrderDual-inst_le α ⦃h⦄ = record { le = λ a b. h.le b a }
+
+abbrev pub OrderDual-inst_lt {ℓu_2} : (α : Type ℓu_2) ⦃h : LT {ℓu_2} α⦄ → LT {ℓu_2} (OrderDual {ℓu_2}
+    α)
+OrderDual-inst_lt α ⦃h⦄ = record { lt = λ a b. h.lt b a }
+
+abbrev pub OrderDual-inst_preorder {ℓu_2} : (α : Type ℓu_2) ⦃i1 : Preorder {ℓu_2} α⦄ → Preorder {ℓu_2}
+    (OrderDual {ℓu_2} α)
+OrderDual-inst_preorder α ⦃i1⦄ =
+  let s1 = ◌≤◌ {ℓu_2} {α = α} ⦃i = i1.to_le⦄ in
+  record { to_le = OrderDual-inst_le {ℓu_2} α ⦃h = i1.to_le⦄; to_lt = OrderDual-inst_lt {ℓu_2} α ⦃h = i1.to_lt⦄;
+  le_refl = λ a. record { out = (le_refl {ℓu_2} α i1 a).out }; le_trans = λ a x x1 hab hbc. record { out = (LE-Le-trans {ℓu_2}
+  α i1 x1 x a (record { out = hbc.out }) (record { out = hab.out })).out }; lt_iff_le_not_ge = λ a x.
+  let s2 : Ω = i1.to_le.le x a in
+  let s3 : Ω = i1.to_le.le a x in
+  let s4 : Ω = Notᵖ s3 in
+  let s5 : ◌↔◌ {0, 0} (◌<◌ {ℓu_2} {α = α} ⦃i = i1.to_lt⦄ x a) ((s1 x a) × (s1 a x → ⊥)) = lt_iff_le_not_ge {ℓu_2}
+  α i1 x a in
+  ↔ᵖ_intro (i1.to_lt.lt x a) (Andᵖ s2 s4) (λ x1.
+  let s6 = s5.0 (record { out = x1 }) in
+  ∧ᵖ_intro s2 s4 s6.0.out (¬ᵖ_intro s3 (λ x2. s6.1 (record { out = x2 })))) (λ x1. (s5.1 (record { out = ∧ᵖ_left
+  s2 s4 x1 }, λ x2. ¬ᵖ_elim s3 (∧ᵖ_right s2 s4 x1) x2.out)).out) }
+
+abbrev pub OrderDual-inst_partial_order {ℓu_2} : (α : Type ℓu_2) ⦃cα : Coded {ℓu_2} α⦄ ⦃i1 : PartialOrder {ℓu_2}
+    α⦄ → PartialOrder {ℓu_2} (OrderDual {ℓu_2} α)
+OrderDual-inst_partial_order α ⦃cα⦄ ⦃i1⦄ = record { to_preorder = OrderDual-inst_preorder {ℓu_2} α
+  ⦃i1 = i1.to_preorder⦄; le_antisymm = λ a b hab hba. ≡ᵖ_intro {ℓu_2} α a b (le_antisymm {ℓu_2} α
+  cα i1 a b (record { out = hba.out }) (record { out = hab.out })) }
+
+abbrev pub OrderDual-inst_linear_order-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) →
+    (b : α) →
+    let s1 : Ω = Eqᵖ {ℓu_1} α a b in
+    let s2 : Ω = Eqᵖ {ℓu_1} α b a in
+    ◌≡◌ {0} {A = Ω} s1 s2
+OrderDual-inst_linear_order-simp_1 = λ α. λ cα. λ a. λ b.
+  let s1 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s2 : Ω = Eqᵖ {ℓu_1} α b a in
+  propext {a = s1} {b = s2} (λ x. ≡ᵖ_intro {ℓu_1} α b a ((eq_comm {ℓu_1} {α = α} {a = a} {b = b}).0
+  (≡ᵖ_elim {ℓu_1} α cα a b x)), λ x. ≡ᵖ_intro {ℓu_1} α a b ((eq_comm {ℓu_1} {α = α} {a = a}
+  {b = b}).1 (≡ᵖ_elim {ℓu_1} α cα b a x)))
+
+abbrev pub OrderDual-inst_ord {ℓu_2} : (α : Type ℓu_2) ⦃h : Ord {ℓu_2} α⦄ → Ord {ℓu_2} (OrderDual {ℓu_2}
+    α)
+OrderDual-inst_ord α ⦃h⦄ = record { compare = λ a b. h.compare b a }
+
+abbrev pub OrderDual-inst_decidable_lt {ℓu_2} : (α : Type ℓu_2) ⦃i1 : LT {ℓu_2} α⦄ ⦃h : DecidableRel {ℓu_2, ℓu_2}
+    {α = α} {β = α} i1.lt⦄ → DecidableRel {ℓu_2, ℓu_2} {α = OrderDual {ℓu_2} α} {β = OrderDual {ℓu_2}
+    α} (OrderDual-inst_lt {ℓu_2} α ⦃h = i1⦄).lt
+OrderDual-inst_decidable_lt α ⦃i1⦄ ⦃h⦄ = λ a b. h b a
+
+abbrev pub OrderDual-inst_decidable_eq {ℓu_2} : (α : Type ℓu_2) ⦃i1 : DecidableEq {ℓu_2} α⦄ → DecidableEq {ℓu_2}
+    (OrderDual {ℓu_2} α)
+OrderDual-inst_decidable_eq α ⦃i1⦄ = i1
+
+abbrev pub OrderDual-inst_decidable_le {ℓu_2} : (α : Type ℓu_2) ⦃i1 : LE {ℓu_2} α⦄ ⦃h : DecidableRel {ℓu_2, ℓu_2}
+    {α = α} {β = α} i1.le⦄ → DecidableRel {ℓu_2, ℓu_2} {α = OrderDual {ℓu_2} α} {β = OrderDual {ℓu_2}
+    α} (OrderDual-inst_le {ℓu_2} α ⦃h = i1⦄).le
+OrderDual-inst_decidable_le α ⦃i1⦄ ⦃h⦄ = λ a b. h b a
+
+abbrev pub OrderDual-inst_max_of_min {ℓu_2} : (α : Type ℓu_2) ⦃h : Min {ℓu_2} α⦄ → Max {ℓu_2} (OrderDual {ℓu_2}
+    α)
+OrderDual-inst_max_of_min α ⦃h⦄ = record { max = h.min }
+
+abbrev pub OrderDual-of_dual {ℓu_1} : {α : Type ℓu_1} → Equiv {ℓu_1, ℓu_1} (OrderDual {ℓu_1} α) α
+OrderDual-of_dual {α} = Equiv-refl {ℓu_1} (OrderDual {ℓu_1} α)
+
+abbrev pub OrderDual-inst_min_of_max {ℓu_2} : (α : Type ℓu_2) ⦃h : Max {ℓu_2} α⦄ → Min {ℓu_2} (OrderDual {ℓu_2}
+    α)
+OrderDual-inst_min_of_max α ⦃h⦄ = record { min = h.max }
+
+abbrev pub OrderDual-inst_linear_order {ℓu_2} : (α : Type ℓu_2) ⦃cα : Coded {ℓu_2} α⦄ ⦃i1 : LinearOrder {ℓu_2}
+    α⦄ → LinearOrder {ℓu_2} (OrderDual {ℓu_2} α)
+OrderDual-inst_linear_order α ⦃cα⦄ ⦃i1⦄ =
+  let s1 = OrderDual {ℓu_2} α in
+  let s2 : PartialOrder {ℓu_2} α = i1.to_partial_order in
+  let s3 : Preorder {ℓu_2} α = s2.to_preorder in
+  let s4 : LE {ℓu_2} α = s3.to_le in
+  let s5 = i1.to_decidable_eq in
+  let s6 = i1.to_decidable_lt in
+  let s7 : LT {ℓu_2} α = s2.to_preorder.to_lt in
+  let s8 : LT {ℓu_2} s1 = OrderDual-inst_lt {ℓu_2} α ⦃h = s7⦄ in
+  record { to_partial_order = OrderDual-inst_partial_order {ℓu_2} α ⦃cα = cα⦄ ⦃i1 = s2⦄; to_min = OrderDual-inst_min_of_max {ℓu_2}
+  α ⦃h = i1.to_max⦄; to_max = OrderDual-inst_max_of_min {ℓu_2} α ⦃h = i1.to_min⦄; to_ord = OrderDual-inst_ord {ℓu_2}
+  α ⦃h = i1.to_ord⦄; le_total = λ a b. ∨ᵖ_intro {0, 0} (s4.le b a) (s4.le a b) (◌≤◌ {ℓu_2} {α = α}
+  ⦃i = s4⦄ b a) (◌≤◌ {ℓu_2} {α = α} ⦃i = s4⦄ a b) (λ x. x.out) (λ x. x.out) (le_total {ℓu_2}
+  α i1 b a); to_decidable_le = OrderDual-inst_decidable_le {ℓu_2} α ⦃i1 = s4⦄ ⦃h = i1.to_decidable_le⦄;
+  to_decidable_eq = OrderDual-inst_decidable_eq {ℓu_2} α ⦃i1 = s5⦄; to_decidable_lt = OrderDual-inst_decidable_lt {ℓu_2}
+  α ⦃i1 = s3.to_lt⦄ ⦃h = s6⦄; min_def = λ a b. ≡ᵖ_intro {ℓu_2} α (i1.to_max.max a b) (ite {ℓu_2}
+  {α = α} (s4.le b a) ⦃h = i1.to_decidable_le b a⦄ a b) (max_def' {ℓu_2} α cα i1 a b); max_def = λ a b. ≡ᵖ_intro {ℓu_2}
+  α (i1.to_min.min a b) (ite {ℓu_2} {α = α} (s4.le b a) ⦃h = i1.to_decidable_le b a⦄ b a) (min_def' {ℓu_2}
+  α cα i1 a b); compare_eq_compare_of_less_and_eq = λ a b.
+  let s9 : Ordering' = i1.to_ord.compare b a in
+  let s10 = ite {0} {α = Ordering'} (s7.lt b a) ⦃h = s6 b a⦄ in
+  let s11 : Ω = Eqᵖ {ℓu_2} α b a in
+  let s12 : Decidable s11 = s5 b a in
+  ≡ᵖ_intro {0} Ordering' s9 (ite {0} {α = Ordering'} (s8.lt a b) ⦃h = infer_instance {ℓu_2} {α = DecidableRel {ℓu_2, ℓu_2}
+  {α = s1} {β = s1} s8.lt} ⦃i = OrderDual-inst_decidable_lt {ℓu_2} α ⦃i1 = s7⦄ ⦃h = s6⦄⦄ a b⦄
+  Ordering-lt-con (ite {0} {α = Ordering'} (Eqᵖ {ℓu_2} s1 a b) ⦃h = infer_instance {ℓu_2} {α = DecidableEq {ℓu_2}
+  s1} ⦃i = OrderDual-inst_decidable_eq {ℓu_2} α ⦃i1 = s5⦄⦄ a b⦄ Ordering-eq-con Ordering-gt-con)) (λ i. (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ordering'} s9 (s10 Ordering-lt-con (ite_congr {0} Ordering' Ordering'-coded s11 (Eqᵖ {ℓu_2} α a b) Ordering-eq-con
+  Ordering-gt-con Ordering-eq-con Ordering-gt-con s12 (s5 a b) (OrderDual-inst_linear_order-simp_1 {ℓu_2} α cα
+  b a) (λ _ _. Ordering-eq-con) (λ _ _. Ordering-gt-con) i2))) (≡ᵖ_elim {0} Ordering' Ordering'-coded s9 (s10
+  Ordering-lt-con (ite {0} {α = Ordering'} s11 ⦃h = s12⦄ Ordering-eq-con Ordering-gt-con)) (i1.compare_eq_compare_of_less_and_eq
+  b a))) i) }

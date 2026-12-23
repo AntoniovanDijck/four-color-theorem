@@ -1,0 +1,218 @@
+from ml.Base.Cases use ex_recᵖ, path-prop
+from ml.Base.Data use Bool, Prod, Prod-coded, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Exists-imp, rfl
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Core use Option-some-inj_eq, Sigma, Sigma-coded, Sigma-mk
+from ml.Init.Data.Option.Basic use Option-bind, Option-get, Option-is_some
+from ml.Init.Data.Option.Instances use Option-inst_membership, Option-mem_def-simp_1
+from ml.Init.Data.Option.Lemmas use Option-eq-some_of_is_some, Option-is_some_iff_exists
+from ml.Init.Prelude use Function-comp, Option, Option-coded, Option-map, Option-some, Option-some-con, id
+from ml.Init.PropLemmas use exists_eq_left'-simp_1
+from ml.Mathlib.Data.Nat.Pairing use Nat-pair, Nat-pair-unpair, Nat-unpair
+from ml.Mathlib.Logic.Encodable.Basic use Encodable, Encodable-decode-of_equiv, Encodable-decode_sigma, Encodable-encode_sigma, Encodable-of_equiv, Int-encodable, Nat-encodable, Sigma-encodable
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-apply_symm_apply, Equiv-sigma_equiv_prod, Equiv-symm
+from ml.Mathlib.Logic.Equiv.Nat use Equiv-int_equiv_nat
+from std.Path use ◌≡◌
+
+abbrev pub Denumerable-mk'-proof_2 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Option {ℓu_1} α in
+    let s2 : s1 → α → Ω = (Option-inst_membership {ℓu_1} {α = α}).mem in
+    (e : Equiv {ℓu_1, 0} α ℕ) → (x : ℕ) →
+    let s3 : s1 = Function-comp {0, ℓu_1, ℓu_1} {α = ℕ} {β = α} {δ = s1} (Option-some {ℓu_1} {α = α})
+    e.inv_fun x in
+    let s4 : α → Ω = λ a. Andᵖ (s2 s3 a) (Eqᵖ {0} ℕ (e.to_fun a) x) in
+    El (Existsᵖ {ℓu_1} α s4)
+Denumerable-mk'-proof_2 = λ α.
+  let s1 = Option {ℓu_1} α in
+  let s2 : s1 → α → Ω = (Option-inst_membership {ℓu_1} {α = α}).mem in
+  λ e. λ x.
+  let s3 : s1 = Function-comp {0, ℓu_1, ℓu_1} {α = ℕ} {β = α} {δ = s1} (Option-some {ℓu_1} {α = α})
+  e.inv_fun x in
+  let s4 : α → Ω = λ a. Andᵖ (s2 s3 a) (Eqᵖ {0} ℕ (e.to_fun a) x) in
+  let s5 : α = e.inv_fun x in
+  let s6 : ℕ = e.to_fun s5 in
+  ∃ᵖ_of {ℓu_1} α s4 s5 (∧ᵖ_intro (s2 s3 s5) (Eqᵖ {0} ℕ s6 x) (≡ᵖ_intro {ℓu_1} s1 s3 s3 (rfl {ℓu_1}
+  {α = s1} {a = s3})) (≡ᵖ_intro {0} ℕ s6 x (Equiv-apply_symm_apply {ℓu_1, 0} α ℕ ℕ_coded e x)))
+
+pub record Denumerable {ℓu_3} (α : Type ℓu_3) : Type ℓu_3 where
+  pub to_encodable : Encodable {ℓu_3} α
+  pub decode_inv : (n : ℕ) → El (Existsᵖ {ℓu_3} α (λ a. Andᵖ ((Option-inst_membership {ℓu_3} {α = α}).mem
+      (to_encodable.decode n) a) (Eqᵖ {0} ℕ (to_encodable.encode a) n)))
+
+abbrev pub Denumerable-decode-is_some {ℓu_3} : (α : Type ℓu_3) →
+    let s1 = Option {ℓu_3} α in
+    (cα : Coded {ℓu_3} α) → (i1 : Denumerable {ℓu_3} α) → (n : ℕ) →
+    let s2 : s1 = i1.to_encodable.decode n in
+    ◌≡◌ {0} {A = Bool} (Option-is_some {ℓu_3} {α = α} s2) true
+Denumerable-decode-is_some = λ α.
+  let s1 = Option {ℓu_3} α in
+  λ cα. λ i1. λ n.
+  let s2 : s1 = i1.to_encodable.decode n in
+  let s3 : Coded {ℓu_3} s1 = Option-coded {ℓu_3} {α = α} ⦃cα = cα⦄ in
+  let s4 = i1.to_encodable.encode in
+  let s5 : α → Ω = λ x. Eqᵖ {ℓu_3} s1 s2 (Option-some-con x) in
+  let s6 : α → Ω = λ x. Andᵖ (Eqᵖ {ℓu_3} s1 s2 (Option-some-con x)) (Eqᵖ {0} ℕ (s4 x) n) in
+  (Option-is_some_iff_exists {ℓu_3} α cα s2).1 (∃ᵖ_elim {ℓu_3, ℓu_3} α s5 (λ x. ◌≡◌ {ℓu_3}
+  {A = s1} s2 (Option-some-con x)) (λ x. ≡ᵖ_elim {ℓu_3} s1 s3 s2 (Option-some-con x)) (∃ᵖ_intro {ℓu_3, 0}
+  α s5 (λ x. El (Eqᵖ {ℓu_3} s1 s2 (Option-some-con x))) (λ _ x. x) (Exists-imp {ℓu_3} {α = α} {p = s6}
+  {q = s5} (λ x a.
+  let s7 = ◌≡◌ {ℓu_3} {A = s1} s2 (Option-some-con x) in
+  let s8 : ℕ = s4 x in
+  let s9 : Ω = Eqᵖ {ℓu_3} s1 s2 (Option-some-con x) in
+  let s10 : Ω = Eqᵖ {0} ℕ s8 n in
+  ≡ᵖ_intro {ℓu_3} s1 s2 (Option-some-con x) ((let a1 : (s7 × ◌≡◌ {0} {A = ℕ} s8 n) → s7 = λ a2. a2.0 in a1)
+  (≡ᵖ_elim {ℓu_3} s1 s3 s2 (Option-some-con x) (∧ᵖ_left s9 s10 a), ≡ᵖ_elim {0} ℕ ℕ_coded s8 n
+  (∧ᵖ_right s9 s10 a)))) (∃ᵖ_elim {ℓu_3, 0} α s6 (λ x. El (Andᵖ (Eqᵖ {ℓu_3} s1 s2 (Option-some-con
+  x)) (Eqᵖ {0} ℕ (s4 x) n))) (λ _ x. x) (i1.decode_inv n)))))
+
+abbrev pub Denumerable-of_nat {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Denumerable {ℓu_3}
+    α⦄ (n : ℕ) → α
+Denumerable-of_nat α ⦃cα⦄ ⦃i1⦄ n = Option-get {ℓu_3} {α = α} (i1.to_encodable.decode n) (≡ᵖ_intro {0}
+  Bool (Option-is_some {ℓu_3} {α = α} (i1.to_encodable.decode n)) true (Denumerable-decode-is_some {ℓu_3}
+  α cα i1 n))
+
+abbrev pub Denumerable-nat : Denumerable {0} ℕ
+Denumerable-nat =
+  let s1 = Option {0} ℕ in
+  let s2 : s1 → ℕ → Ω = (Option-inst_membership {0} {α = ℕ}).mem in
+  record { to_encodable = Nat-encodable; decode_inv = λ x.
+  let s3 : ℕ = id {0} {α = ℕ} x in
+  ∃ᵖ_of {0} ℕ (λ a. Andᵖ (s2 (Option-some-con x) a) (Eqᵖ {0} ℕ (id {0} {α = ℕ} a) x)) x (∧ᵖ_intro
+  (s2 (Option-some-con x) x) (Eqᵖ {0} ℕ s3 x) (≡ᵖ_intro {0} s1 (Option-some-con x) (Option-some-con x) (rfl {0}
+  {α = s1} {a = Option-some-con x})) (≡ᵖ_intro {0} ℕ s3 x (λ _. s3))) }
+
+abbrev pub Denumerable-decode-eq-of_nat {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (i1 : Denumerable {ℓu_3}
+    α) → (n : ℕ) →
+    let s1 : Option {ℓu_3} α = i1.to_encodable.decode n in
+    ◌≡◌ {ℓu_3} {A = Option {ℓu_3} α} s1 (Option-some-con (Denumerable-of_nat {ℓu_3} α ⦃cα = cα⦄
+    ⦃i1 = i1⦄ n))
+Denumerable-decode-eq-of_nat = λ α. λ cα. λ i1. λ n.
+  let s1 : Option {ℓu_3} α = i1.to_encodable.decode n in
+  Option-eq-some_of_is_some {ℓu_3} α cα s1 (Denumerable-decode-is_some {ℓu_3} α cα i1 n)
+
+abbrev pub Denumerable-of_nat_of_decode {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Option {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : Denumerable {ℓu_1} α) → (n : ℕ) →
+    let s2 : s1 = i1.to_encodable.decode n in
+    let s3 : α = Denumerable-of_nat {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ n in
+    (b : α) → (h : ◌≡◌ {ℓu_1} {A = s1} s2 (Option-some-con b)) → ◌≡◌ {ℓu_1} {A = α} s3 b
+Denumerable-of_nat_of_decode = λ α.
+  let s1 = Option {ℓu_1} α in
+  λ cα. λ i1. λ n.
+  let s2 : s1 = i1.to_encodable.decode n in
+  let s3 : α = Denumerable-of_nat {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ n in
+  λ b. λ h. ≡ᵖ_elim {ℓu_1} α cα s3 b (coe 0 1 (i. El (Option-some-inj_eq {ℓu_1} α cα s3 b i)) (coe 0 1 (i. El
+  (Eqᵖ {ℓu_1} s1 (Denumerable-decode-eq-of_nat {ℓu_1} α cα i1 n i) (Option-some-con b))) (≡ᵖ_intro {ℓu_1}
+  s1 s2 (Option-some-con b) h)))
+
+abbrev pub Denumerable-encode-of_nat {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Denumerable {ℓu_1}
+    α) →
+    let s1 : α → ℕ = i1.to_encodable.encode in
+    (n : ℕ) →
+    let s2 : ℕ = s1 (Denumerable-of_nat {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ n) in
+    let s3 = ◌≡◌ {0} {A = ℕ} s2 n in
+    s3
+Denumerable-encode-of_nat = λ α. λ cα. λ i1.
+  let s1 : α → ℕ = i1.to_encodable.encode in
+  λ n.
+  let s2 : ℕ = s1 (Denumerable-of_nat {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ n) in
+  let s3 = ◌≡◌ {0} {A = ℕ} s2 n in
+  let s4 = (Option-inst_membership {ℓu_1} {α = α}).mem in
+  let s5 : Option {ℓu_1} α = i1.to_encodable.decode n in
+  ex_recᵖ {ℓu_1, 0} α (λ a. Andᵖ (s4 s5 a) (Eqᵖ {0} ℕ (s1 a) n)) s3 (path-prop {0} ℕ ℕ_coded s2
+  n) (i1.decode_inv n) (λ a h.
+  let s6 : Ω = s4 s5 a in
+  let s7 : ℕ = s1 a in
+  let s8 : Ω = Eqᵖ {0} ℕ s7 n in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (s1 (Denumerable-of_nat_of_decode {ℓu_1} α cα i1 n a (≡ᵖ_elim {ℓu_1}
+  (Option {ℓu_1} α) (Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s5 (Option-some-con a) (∧ᵖ_left s6
+  s8 h)) i)) n) (≡ᵖ_elim {0} ℕ ℕ_coded s7 n (∧ᵖ_right s6 s8 h)))
+
+abbrev pub Denumerable-of_equiv {ℓu_3 ℓu_4} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ {β : Type ℓu_4}
+    ⦃cβ : Coded {ℓu_4} β⦄ ⦃i1 : Denumerable {ℓu_3} α⦄ (e : Equiv {ℓu_4, ℓu_3} β α) → Denumerable {ℓu_4}
+    β
+Denumerable-of_equiv α ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ e =
+  let s1 = i1.to_encodable in
+  let s2 = Option {ℓu_4} β in
+  let s3 : s2 → β → Ω = (Option-inst_membership {ℓu_4} {α = β}).mem in
+  let s4 : α → ℕ = s1.encode in
+  record { to_encodable = Encodable-of_equiv {ℓu_4, ℓu_3} {β = β} ⦃cβ = cβ⦄ α ⦃cα = cα⦄ ⦃i1 = s1⦄
+  e; decode_inv = λ n.
+  let s5 : s2 = (Encodable-of_equiv {ℓu_4, ℓu_3} {β = β} ⦃cβ = cβ⦄ α ⦃cα = cα⦄ ⦃i1 = s1⦄
+  e).decode n in
+  let s6 : α = Denumerable-of_nat {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄ n in
+  let s7 : β = e.inv_fun s6 in
+  coe 1 0 (i. El (Existsᵖ {ℓu_4} β (λ a.
+  let s8 : Ω = s3 s5 a in
+  Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s8 (Option-some-inj_eq {ℓu_4} β cβ s7 a i2)) (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s8 (Option-mem_def-simp_1 {ℓu_4} β cβ a (Option-some-con s7) i2)) (λ i2. s3 ((coe 0 1 (i3. ◌≡◌ {ℓu_4}
+  {A = s2} s5 (Option-map {ℓu_3, ℓu_4} {α = α} {β = β} e.inv_fun (Denumerable-decode-eq-of_nat {ℓu_3}
+  α cα i1 n i3))) (Encodable-decode-of_equiv {ℓu_3, ℓu_4} α cα β cβ s1 e n)) i2) a))) i) (Eqᵖ {0} ℕ
+  (s4 (e.to_fun a)) n)))) (coe 1 0 (i. El (exists_eq_left'-simp_1 {ℓu_4} β cβ (λ a. Eqᵖ {0} ℕ (s4 (e.to_fun
+  a)) n) s7 i)) (coe 1 0 (i. El (Eqᵖ {0} ℕ ((coe 0 1 (i2. ◌≡◌ {0} {A = ℕ} (s4 (e.to_fun s7)) (Denumerable-encode-of_nat {ℓu_3}
+  α cα i1 n i2)) (λ i2. s4 (Equiv-apply_symm_apply {ℓu_4, ℓu_3} β α cα e s6 i2))) i) n)) (≡ᵖ_intro {0}
+  ℕ n n (λ _. n)))) }
+
+abbrev pub Denumerable-sigma {ℓu_1 ℓu_3} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Denumerable {ℓu_1}
+    α⦄ {γ : α → Type ℓu_3} ⦃cγ : (a : α) → Coded {ℓu_3} (γ a)⦄ ⦃i2 : (a : α) → Denumerable {ℓu_3}
+    (γ a)⦄ → Denumerable {ℓu_1 ⊔ ℓu_3} (Sigma {ℓu_1, ℓu_3} {α = α} γ)
+Denumerable-sigma {α} ⦃cα⦄ ⦃i1⦄ {γ} ⦃cγ⦄ ⦃i2⦄ =
+  let s1 = Sigma {ℓu_1, ℓu_3} {α = α} γ in
+  let s2 = i1.to_encodable in
+  let s3 : Option {ℓu_1 ⊔ ℓu_3} s1 → s1 → Ω = (Option-inst_membership {ℓu_1 ⊔ ℓu_3} {α = s1}).mem in
+  let s4 : Coded {ℓu_1 ⊔ ℓu_3} s1 = Sigma-coded {ℓu_1, ℓu_3} {α = α} ⦃cα = cα⦄ {β = γ} ⦃cβ = cγ⦄ in
+  record { to_encodable = Sigma-encodable {ℓu_1, ℓu_3} {α = α} ⦃cα = cα⦄ {γ = γ} ⦃cγ = cγ⦄ ⦃i1 = s2⦄
+  ⦃i2 = λ a. (i2 a).to_encodable⦄; decode_inv = λ n.
+  let s5 : ℕ = (Nat-unpair n).0 in
+  let s6 : α = Denumerable-of_nat {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ s5 in
+  let s7 = γ s6 in
+  let s8 : Coded {ℓu_3} s7 = cγ s6 in
+  let s9 : Denumerable {ℓu_3} s7 = i2 s6 in
+  let s10 : ℕ = (Nat-unpair n).1 in
+  let s11 : s7 = Denumerable-of_nat {ℓu_3} s7 ⦃cα = s8⦄ ⦃i1 = s9⦄ s10 in
+  let s12 : s1 = record { fst = s6; snd = s11 } in
+  coe 1 0 (i. El (Existsᵖ {ℓu_1 ⊔ ℓu_3} s1 (λ a.
+  let s13 : Ω = s3 (Encodable-decode_sigma {ℓu_1, ℓu_3} {α = α} {γ = γ} ⦃i1 = s2⦄ ⦃i2 = λ a1. (i2
+  a1).to_encodable⦄ n) a in
+  Andᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s13 (Option-some-inj_eq {ℓu_1 ⊔ ℓu_3} s1 s4 s12 a i3)) (coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s13 (Option-mem_def-simp_1 {ℓu_1 ⊔ ℓu_3} s1 s4 a (Option-some-con s12) i3)) (λ i3. s3 (Option-bind {ℓu_1, ℓu_1 ⊔ ℓu_3}
+  {α = α} {β = s1} (Denumerable-decode-eq-of_nat {ℓu_1} α cα i1 s5 i3) (λ a1. Option-map {ℓu_3, ℓu_1 ⊔ ℓu_3}
+  {α = γ a1} {β = s1} (Sigma-mk {ℓu_1, ℓu_3} {α = α} {β = γ} a1) (Denumerable-decode-eq-of_nat {ℓu_3}
+  (γ a1) (cγ a1) (i2 a1) s10 i3))) a))) i) (Eqᵖ {0} ℕ (Encodable-encode_sigma {ℓu_1, ℓu_3} {α = α} {γ = γ}
+  ⦃i1 = s2⦄ ⦃i2 = λ a1. (i2 a1).to_encodable⦄ a) n)))) (coe 1 0 (i. El (exists_eq_left'-simp_1 {ℓu_1 ⊔ ℓu_3}
+  s1 s4 (λ a. Eqᵖ {0} ℕ (Encodable-encode_sigma {ℓu_1, ℓu_3} {α = α} {γ = γ} ⦃i1 = s2⦄ ⦃i2 = λ a1. (i2
+  a1).to_encodable⦄ a) n) s12 i)) (coe 1 0 (i. El (Eqᵖ {0} ℕ ((coe 0 1 (i3. ◌≡◌ {0} {A = ℕ} (Nat-pair
+  (s2.encode s6) (s9.to_encodable.encode s11)) (Nat-pair-unpair n i3)) (λ i3. Nat-pair (Denumerable-encode-of_nat {ℓu_1}
+  α cα i1 s5 i3) (Denumerable-encode-of_nat {ℓu_3} s7 s8 s9 s10 i3))) i) n)) (≡ᵖ_intro {0} ℕ n n (λ _. n)))) }
+
+abbrev pub Denumerable-prod {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃i1 : Denumerable {ℓu_1} α⦄ ⦃i2 : Denumerable {ℓu_2} β⦄ → Denumerable {ℓu_1 ⊔ ℓu_2}
+    (Prod {ℓu_1, ℓu_2} α β)
+Denumerable-prod {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Sigma {ℓu_1, ℓu_2} {α = α} (λ _. β) in
+  let s2 = Prod {ℓu_1, ℓu_2} α β in
+  Denumerable-of_equiv {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s1 ⦃cα = Sigma-coded {ℓu_1, ℓu_2} {α = α}
+  ⦃cα = cα⦄ {β = λ _. β} ⦃cβ = λ _. cβ⦄⦄ {β = s2} ⦃cβ = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄
+  β ⦃cβ = cβ⦄⦄ ⦃i1 = Denumerable-sigma {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ {γ = λ _. β}
+  ⦃cγ = λ _. cβ⦄ ⦃i2 = λ _. i2⦄⦄ (Equiv-symm {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s1} {β = s2}
+  (Equiv-sigma_equiv_prod {ℓu_1, ℓu_2} α β))
+
+abbrev pub Denumerable-int : Denumerable {0} ℤ
+Denumerable-int = record { to_encodable = Int-encodable; decode_inv = Denumerable-mk'-proof_2 {0} ℤ Equiv-int_equiv_nat }
+
+abbrev pub Denumerable-of_nat-encode {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Denumerable {ℓu_1}
+    α) →
+    let s1 : Encodable {ℓu_1} α = i1.to_encodable in
+    (a : α) →
+    let s2 : ℕ = s1.encode a in
+    ◌≡◌ {ℓu_1} {A = α} (Denumerable-of_nat {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ s2) a
+Denumerable-of_nat-encode = λ α. λ cα. λ i1.
+  let s1 : Encodable {ℓu_1} α = i1.to_encodable in
+  λ a.
+  let s2 : ℕ = s1.encode a in
+  Denumerable-of_nat_of_decode {ℓu_1} α cα i1 s2 a (≡ᵖ_elim {ℓu_1} (Option {ℓu_1} α) (Option-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄) (s1.decode s2) (Option-some-con a) (s1.encodek a))

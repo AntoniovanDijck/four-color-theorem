@@ -1,0 +1,94 @@
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Lemmas use Eq-symm, eq_comm
+from ml.Base.Notation use ◌∣◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Int.Basic use Int-inst_dvd, Int-sub
+from ml.Init.Data.Int.DivMod.Basic use Int-emod
+from ml.Init.Data.Int.DivMod.Bootstrap use Int-dvd_iff_emod-eq-zero, Int-emod-emod
+from ml.Init.Data.Int.DivMod.Lemmas use Int-emod-eq-emod_iff_emod-sub-eq-zero
+from ml.Init.SimpLemmas use iff_self
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-ModEqᵖ : (n a b : ℤ) → Ω
+Int-ModEqᵖ n a b = Eqᵖ {0} ℤ (Int-emod a n) (Int-emod b n)
+
+pub record Int-ModEq (n a b : ℤ) : Type 0 where
+  pub out : El (Int-ModEqᵖ n a b)
+
+abbrev pub Int-ModEq-eq_1 : (n a b : ℤ) → ◌≡◌ {0} {A = Ω} (Int-ModEqᵖ n a b) (Eqᵖ {0} ℤ (Int-emod
+    a n) (Int-emod b n))
+Int-ModEq-eq_1 n a b = λ _. Int-ModEqᵖ n a b
+
+abbrev pub Int-mod-ModEq : (a n : ℤ) → Int-ModEq n (Int-emod a n) a
+Int-mod-ModEq a n = record { out = ≡ᵖ_intro {0} ℤ (Int-emod (Int-emod a n) n) (Int-emod a n) (Int-emod-emod
+  a n) }
+
+abbrev pub Int-ModEq-symm : (n : ℤ) → (a : ℤ) → (b : ℤ) → (a' : Int-ModEq n a b) → Int-ModEq n b a
+Int-ModEq-symm = λ n. λ a. λ b. λ a'.
+  let s1 : ℤ = Int-emod a n in
+  let s2 : ℤ = Int-emod b n in
+  record { out = ≡ᵖ_intro {0} ℤ s2 s1 (Eq-symm {0} {α = ℤ} {a = s1} {b = s2} (≡ᵖ_elim {0} ℤ ℤ_coded
+  s1 s2 a'.out)) }
+
+abbrev pub Int-ModEq_iff_dvd-simp_1_3 :
+    let s1 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : Ω = (Int-inst_dvd).dvd a b in
+    let s3 : ℤ = Int-emod b a in
+    let s4 : Ω = Eqᵖ {0} ℤ s3 s1 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Int-ModEq_iff_dvd-simp_1_3 =
+  let s1 = ℤ.of_nat 0 in
+  λ a. λ b.
+  let s2 : Ω = (Int-inst_dvd).dvd a b in
+  let s3 : ℤ = Int-emod b a in
+  let s4 : Ω = Eqᵖ {0} ℤ s3 s1 in
+  propext {a = s2} {b = s4} (λ x. ≡ᵖ_intro {0} ℤ s3 s1 ((Int-dvd_iff_emod-eq-zero a b).0 (record { out = x })),
+  λ x. ((Int-dvd_iff_emod-eq-zero a b).1 (≡ᵖ_elim {0} ℤ ℤ_coded s3 s1 x)).out)
+
+abbrev pub Int-ModEq_iff_dvd-simp_1_2 :
+    let s1 = ℤ.of_nat 0 in
+    (m : ℤ) → (n : ℤ) →
+    let s2 : ℤ = Int-emod m n in
+    (k : ℤ) →
+    let s3 : ℤ = Int-emod k n in
+    let s4 : Ω = Eqᵖ {0} ℤ s2 s3 in
+    let s5 : ℤ = Int-emod (Int-sub m k) n in
+    let s6 : Ω = Eqᵖ {0} ℤ s5 s1 in
+    ◌≡◌ {0} {A = Ω} s4 s6
+Int-ModEq_iff_dvd-simp_1_2 =
+  let s1 = ℤ.of_nat 0 in
+  λ m. λ n.
+  let s2 : ℤ = Int-emod m n in
+  λ k.
+  let s3 : ℤ = Int-emod k n in
+  let s4 : Ω = Eqᵖ {0} ℤ s2 s3 in
+  let s5 : ℤ = Int-emod (Int-sub m k) n in
+  let s6 : Ω = Eqᵖ {0} ℤ s5 s1 in
+  propext {a = s4} {b = s6} (λ x. ≡ᵖ_intro {0} ℤ s5 s1 ((Int-emod-eq-emod_iff_emod-sub-eq-zero m n k).0 (≡ᵖ_elim {0}
+  ℤ ℤ_coded s2 s3 x)), λ x. ≡ᵖ_intro {0} ℤ s2 s3 ((Int-emod-eq-emod_iff_emod-sub-eq-zero m n k).1 (≡ᵖ_elim {0}
+  ℤ ℤ_coded s5 s1 x)))
+
+abbrev pub Int-ModEq_iff_dvd : (n : ℤ) → (a : ℤ) → (b : ℤ) →
+    let s1 : ℤ = Int-sub b a in
+    ◌↔◌ {0, 0} (Int-ModEq n a b) (◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ n s1)
+Int-ModEq_iff_dvd = λ n. λ a. λ b.
+  let s1 : ℤ = Int-sub b a in
+  let s2 : ℤ = Int-emod a n in
+  let s3 : Ω = Int-ModEqᵖ n a b in
+  let s4 : Ω = (Int-inst_dvd).dvd n s1 in
+  let s5 : ℤ = Int-emod b n in
+  let s6 = coe 1 0 (i. El (Iffᵖ (Int-ModEq-eq_1 n a b i) s4)) (coe 1 0 (i. El (Iffᵖ (propext {a = Eqᵖ {0}
+  ℤ s2 s5} {b = Eqᵖ {0} ℤ s5 s2} (λ x. ≡ᵖ_intro {0} ℤ s5 s2 ((eq_comm {0} {α = ℤ} {a = s2} {b = s5}).0
+  (≡ᵖ_elim {0} ℤ ℤ_coded s2 s5 x)), λ x. ≡ᵖ_intro {0} ℤ s2 s5 ((eq_comm {0} {α = ℤ} {a = s2} {b = s5}).1
+  (≡ᵖ_elim {0} ℤ ℤ_coded s5 s2 x))) i) s4)) (coe 1 0 (i. El (Iffᵖ (Int-ModEq_iff_dvd-simp_1_2 b n a i)
+  (Int-ModEq_iff_dvd-simp_1_3 n s1 i))) (coe 1 0 (i. El (iff_self (Eqᵖ {0} ℤ (Int-emod s1 n) (ℤ.of_nat 0))
+  i)) ⊤ᵖ_intro))) in
+  (λ x. record { out = ↔ᵖ_mp s3 s4 s6 x.out }, λ x. record { out = ↔ᵖ_mpr s3 s4 s6 x.out })
+
+abbrev pub Int-ModEq-dvd : (n a b : ℤ) (a' : Int-ModEq n a b) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+    n (Int-sub b a)
+Int-ModEq-dvd n a b a' = (Int-ModEq_iff_dvd n a b).0 a'

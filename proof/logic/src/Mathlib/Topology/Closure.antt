@@ -1,0 +1,372 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Iffᵖ, Trueᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-symm, eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, Membership, ◌≤◌
+from ml.Base.Primitives use Eq-rec⁰, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.PropLemmas use and_left_comm
+from ml.Init.SimpLemmas use and_assoc, iff_self, true_and
+from ml.Mathlib.Data.Set.Basic use Set-Subset-antisymm_iff, Set-Subset-refl, Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_le, Set-inst_membership, Set-of_pred
+from ml.Mathlib.Data.Set.Lattice.Bounded use Set-s_union-subset, Set-subset-s_union_of_mem
+from ml.Mathlib.Order.Basic use LE-Le-antisymm
+from ml.Mathlib.Order.SetNotation use Set-mem-s_union, Set-s_union
+from ml.Mathlib.Topology.Defs.Basic use IsOpen, IsOpenᵖ, TopologicalSpace, interior, is_open-s_union
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub mem-interior-simp_1_3 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Andᵖ a b in
+    (c : Ω) →
+    let s2 : Ω = Andᵖ s1 c in
+    let s3 : Ω = Andᵖ b c in
+    let s4 : Ω = Andᵖ a s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+mem-interior-simp_1_3 = λ a. λ b.
+  let s1 : Ω = Andᵖ a b in
+  λ c.
+  let s2 : Ω = Andᵖ s1 c in
+  let s3 : Ω = Andᵖ b c in
+  let s4 : Ω = Andᵖ a s3 in
+  let s5 : ◌↔◌ {0, 0} (((El a) × El b) × El c) ((El a) × ((El b) × El c)) = and_assoc a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_left s1 c x in
+  let s7 = s5.0 ((∧ᵖ_left a b s6, ∧ᵖ_right a b s6), ∧ᵖ_right s1 c x) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s3 s7.0 (∧ᵖ_intro b c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right a s3 x in
+  let s7 = s5.1 (∧ᵖ_left a s3 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.0 in
+  ∧ᵖ_intro s1 c (∧ᵖ_intro a b s8.0 s8.1) s7.1)
+
+abbrev pub interior-subset {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+    let s4 = ◌≤◌ {ℓu} {α = s2} ⦃i = s3⦄ in
+    (cX : Coded {ℓu} X) → (i1 : TopologicalSpace {ℓu} X) → (s : s2) → s4 (interior {ℓu} {X = X} ⦃i1 = i1⦄
+    s) s
+interior-subset = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+  let s4 = ◌≤◌ {ℓu} {α = s2} ⦃i = s3⦄ in
+  λ cX. λ i1. λ s.
+  let s5 = s3.le in
+  let s6 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  Set-s_union-subset {ℓu} X cX (Set-of_pred {ℓu} {α = s2} (λ t. Andᵖ (s6 t) (s5 t s))) s (λ t a.
+  let s7 = s4 t s in
+  let s8 : Ω = s6 t in
+  let s9 : Ω = s5 t s in
+  (let a1 : ((IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ t) × s7) → s7 = λ self. self.1 in a1) (record { out = ∧ᵖ_left
+  s8 s9 a.out }, record { out = ∧ᵖ_right s8 s9 a.out }))
+
+abbrev pub is_open-interior {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    (i1 : TopologicalSpace {ℓu} X) →
+    let s3 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+    (s : s2) → s3 (interior {ℓu} {X = X} ⦃i1 = i1⦄ s)
+is_open-interior = λ X.
+  let s2 = Set {ℓu} X in
+  λ i1.
+  let s3 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+  λ s.
+  let s4 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+  let s5 = s4.le in
+  let s6 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  is_open-s_union {ℓu} X i1 (Set-of_pred {ℓu} {α = s2} (λ t. Andᵖ (s6 t) (s5 t s))) (λ t a.
+  let s7 = s3 t in
+  let s8 : Ω = s6 t in
+  let s9 : Ω = s5 t s in
+  (let a1 : (s7 × ◌≤◌ {ℓu} {α = s2} ⦃i = s4⦄ t s) → s7 = λ self. self.0 in a1) (record { out = ∧ᵖ_left
+  s8 s9 a.out }, record { out = ∧ᵖ_right s8 s9 a.out }))
+
+abbrev pub interior_maximal {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+    (cX : Coded {ℓu} X) → (i1 : TopologicalSpace {ℓu} X) → (s : s2) → (t : s2) → (h₁ : ◌≤◌ {ℓu}
+    {α = s2} ⦃i = s3⦄ t s) → (h₂ : IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ t) → ◌≤◌ {ℓu} {α = s2}
+    ⦃i = s3⦄ t (interior {ℓu} {X = X} ⦃i1 = i1⦄ s)
+interior_maximal = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+  λ cX. λ i1. λ s. λ t. λ h₁. λ h₂.
+  let s4 = s3.le in
+  let s5 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  Set-subset-s_union_of_mem {ℓu} X cX (Set-of_pred {ℓu} {α = s2} (λ t1. Andᵖ (s5 t1) (s4 t1 s))) t (record {
+  out = ∧ᵖ_intro (s5 t) (s4 t s) h₂.out h₁.out })
+
+abbrev pub IsOpen-interior-eq {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    (cX : Coded {ℓu} X) → (i1 : TopologicalSpace {ℓu} X) → (s : s2) →
+    let s3 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+    (h : IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ s) → ◌≡◌ {ℓu} {A = s2} s3 s
+IsOpen-interior-eq = λ X.
+  let s2 = Set {ℓu} X in
+  λ cX. λ i1. λ s.
+  let s3 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  λ h. LE-Le-antisymm {ℓu} s2 (Set-coded {ℓu} {α = X} ⦃cα = cX⦄) (Set-inst_distrib_lattice {ℓu} {α = X}).to_lattice.to_semilattice_sup.to_partial_order
+  s3 s (interior-subset {ℓu} X cX i1 s) (interior_maximal {ℓu} X cX i1 s s (Set-Subset-refl {ℓu} X s) h)
+
+abbrev pub interior-eq_iff_is_open {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    (cX : Coded {ℓu} X) → (i1 : TopologicalSpace {ℓu} X) → (s : s2) →
+    let s3 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+    ◌↔◌ {ℓu, 0} (◌≡◌ {ℓu} {A = s2} s3 s) (IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ s)
+interior-eq_iff_is_open = λ X.
+  let s2 = Set {ℓu} X in
+  λ cX. λ i1. λ s.
+  let s3 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  (λ t. record { out = Eq-rec⁰ {ℓu} {α = s2} {a = s3} {motive = λ x _. IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄
+  x} (is_open-interior {ℓu} X i1 s).out {b = s} t }, IsOpen-interior-eq {ℓu} X cX i1 s)
+
+abbrev pub subset-interior_iff_is_open-simp_1_1 {ℓu} : (α : Type ℓu) →
+    let s1 = Set {ℓu} α in
+    let s2 : LE {ℓu} s1 = Set-inst_le {ℓu} {α = α} in
+    (cα : Coded {ℓu} α) → (a : s1) → (b : s1) →
+    let s3 : Ω = Eqᵖ {ℓu} s1 a b in
+    let s4 : Ω = s2.le a b in
+    let s5 : Ω = s2.le b a in
+    let s6 : Ω = Andᵖ s4 s5 in
+    ◌≡◌ {0} {A = Ω} s3 s6
+subset-interior_iff_is_open-simp_1_1 = λ α.
+  let s1 = Set {ℓu} α in
+  let s2 : LE {ℓu} s1 = Set-inst_le {ℓu} {α = α} in
+  λ cα. λ a. λ b.
+  let s3 : Ω = Eqᵖ {ℓu} s1 a b in
+  let s4 : Ω = s2.le a b in
+  let s5 : Ω = s2.le b a in
+  let s6 : Ω = Andᵖ s4 s5 in
+  let s7 : ◌↔◌ {ℓu, 0} (◌≡◌ {ℓu} {A = s1} a b) ((◌≤◌ {ℓu} {α = s1} ⦃i = s2⦄ a b) ×
+  ◌≤◌ {ℓu} {α = s1} ⦃i = s2⦄ b a) = Set-Subset-antisymm_iff {ℓu} α cα a b in
+  propext {a = s3} {b = s6} (λ x.
+  let s8 = s7.0 (≡ᵖ_elim {ℓu} s1 (Set-coded {ℓu} {α = α} ⦃cα = cα⦄) a b x) in
+  ∧ᵖ_intro s4 s5 s8.0.out s8.1.out, λ x. ≡ᵖ_intro {ℓu} s1 a b (s7.1 (record { out = ∧ᵖ_left s4 s5
+  x }, record { out = ∧ᵖ_right s4 s5 x })))
+
+abbrev pub subset-interior_iff_is_open-simp_1_2 {ℓu} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (i1 : TopologicalSpace {ℓu}
+    X) → (s : Set {ℓu} X) →
+    let s2 : Ω = (Set-inst_le {ℓu} {α = X}).le (interior {ℓu} {X = X} ⦃i1 = i1⦄ s) s in
+    ◌≡◌ {0} {A = Ω} s2 Trueᵖ
+subset-interior_iff_is_open-simp_1_2 = λ X. λ cX. λ i1. λ s.
+  let s2 : Ω = (Set-inst_le {ℓu} {α = X}).le (interior {ℓu} {X = X} ⦃i1 = i1⦄ s) s in
+  eq_true {p = s2} (interior-subset {ℓu} X cX i1 s).out
+
+abbrev pub subset-interior_iff_is_open {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+    (cX : Coded {ℓu} X) → (i1 : TopologicalSpace {ℓu} X) → (s : s2) →
+    let s4 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+    let s5 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ s in
+    ◌↔◌ {0, 0} (◌≤◌ {ℓu} {α = s2} ⦃i = s3⦄ s s4) s5
+subset-interior_iff_is_open = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+  λ cX. λ i1. λ s.
+  let s4 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  let s5 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  let s6 : Ω = s3.le s s4 in
+  let s7 : Ω = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  let s8 : Ω = Eqᵖ {ℓu} s2 s4 s in
+  let s9 : ◌↔◌ {ℓu, 0} (◌≡◌ {ℓu} {A = s2} s4 s) s5 = interior-eq_iff_is_open {ℓu} X cX i1 s in
+  let s10 = coe 1 0 (i. El (Iffᵖ s6 ((coe 1 0 (i2. ◌≡◌ {0} {A = Ω} (propext {a = s7} {b = s8} (Iff-symm
+  {a = s8} {b = s7} (λ t. (s9.0 (≡ᵖ_elim {ℓu} s2 (Set-coded {ℓu} {α = X} ⦃cα = cX⦄) s4 s t)).out,
+  λ h. ≡ᵖ_intro {ℓu} s2 s4 s (s9.1 (record { out = h })))) i2) s6) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} (subset-interior_iff_is_open-simp_1_1 {ℓu}
+  X cX s4 s i2) s6) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ (s3.le s4 s) s6) (true_and s6 i2)) (λ i2. Andᵖ
+  (subset-interior_iff_is_open-simp_1_2 {ℓu} X cX i1 s i2) s6)))) i))) (coe 1 0 (i. El (iff_self s6 i)) ⊤ᵖ_intro) in
+  (λ x. record { out = ↔ᵖ_mp s6 s7 s10 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s10 x.out })
+
+abbrev pub mem-interior-simp_1_2 {ℓu} : (α : Type ℓu) →
+    let s1 = Set {ℓu} α in
+    let s2 = Set {ℓu} s1 in
+    let s3 : Membership {ℓu, ℓu} α s1 = Set-inst_membership {ℓu} {α = α} in
+    let s4 : Membership {ℓu, ℓu} s1 s2 = Set-inst_membership {ℓu} {α = s1} in
+    let s5 = s4.mem in
+    (x : α) → (S : s2) →
+    let s6 : Ω = s3.mem (Set-s_union {ℓu} {α = α} S) x in
+    let s7 : s1 → Ω = λ t. Andᵖ (s5 S t) (s3.mem t x) in
+    let s8 : Ω = Existsᵖ {ℓu} s1 s7 in
+    ◌≡◌ {0} {A = Ω} s6 s8
+mem-interior-simp_1_2 = λ α.
+  let s1 = Set {ℓu} α in
+  let s2 = Set {ℓu} s1 in
+  let s3 : Membership {ℓu, ℓu} α s1 = Set-inst_membership {ℓu} {α = α} in
+  let s4 : Membership {ℓu, ℓu} s1 s2 = Set-inst_membership {ℓu} {α = s1} in
+  let s5 = s4.mem in
+  λ x. λ S.
+  let s6 : Ω = s3.mem (Set-s_union {ℓu} {α = α} S) x in
+  let s7 : s1 → Ω = λ t. Andᵖ (s5 S t) (s3.mem t x) in
+  let s8 : Ω = Existsᵖ {ℓu} s1 s7 in
+  let s9 = Membership-mem {ℓu, ℓu} {α = s1} {γ = s2} ⦃i = s4⦄ in
+  let s10 = Membership-mem {ℓu, ℓu} {α = α} {γ = s1} ⦃i = s3⦄ in
+  propext {a = s6} {b = s8} (λ x1. ∃ᵖ_intro {ℓu, 0} s1 s7 (λ t. (s9 S t) × s10 t x) (λ t x2. ∧ᵖ_intro
+  (s5 S t) (s3.mem t x) x2.0.out x2.1.out) ((Set-mem-s_union {ℓu} α x S).0 (record { out = x1 })), λ x1. ((Set-mem-s_union {ℓu}
+  α x S).1 (∃ᵖ_elim {ℓu, 0} s1 s7 (λ t. (s9 S t) × s10 t x) (λ t x2.
+  let s11 : Ω = s5 S t in
+  let s12 : Ω = s3.mem t x in
+  (record { out = ∧ᵖ_left s11 s12 x2 }, record { out = ∧ᵖ_right s11 s12 x2 })) x1)).out)
+
+abbrev pub mem-interior-simp_1_4 : (a : Ω) → (b : Ω) → (c : Ω) →
+    let s1 : Ω = Andᵖ b c in
+    let s2 : Ω = Andᵖ a s1 in
+    let s3 : Ω = Andᵖ a c in
+    let s4 : Ω = Andᵖ b s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+mem-interior-simp_1_4 = λ a. λ b. λ c.
+  let s1 : Ω = Andᵖ b c in
+  let s2 : Ω = Andᵖ a s1 in
+  let s3 : Ω = Andᵖ a c in
+  let s4 : Ω = Andᵖ b s3 in
+  let s5 : ◌↔◌ {0, 0} ((El a) × ((El b) × El c)) ((El b) × ((El a) × El c)) = and_left_comm a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_right a s1 x in
+  let s7 = s5.0 (∧ᵖ_left a s1 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro b s3 s7.0 (∧ᵖ_intro a c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right b s3 x in
+  let s7 = s5.1 (∧ᵖ_left b s3 x, (∧ᵖ_left a c s6, ∧ᵖ_right a c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s1 s7.0 (∧ᵖ_intro b c s8.0 s8.1))
+
+abbrev pub mem-interior {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+    let s5 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+    let s6 = ◌≤◌ {ℓu} {α = s2} ⦃i = s5⦄ in
+    (i1 : TopologicalSpace {ℓu} X) →
+    let s7 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+    (x : X) → (s : s2) →
+    let s8 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+    ◌↔◌ {0, ℓu} (s4 s8 x) (∥◌∥₁ {ℓu} ((t : s2) × ((s6 t s) × ((s7 t) × s4 t x))))
+mem-interior = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+  let s5 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+  let s6 = ◌≤◌ {ℓu} {α = s2} ⦃i = s5⦄ in
+  λ i1.
+  let s7 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+  λ x. λ s.
+  let s8 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  let s9 = s2 → Ω in
+  let s10 : s2 → s9 = s5.le in
+  let s11 : s2 → X → Ω = s3.mem in
+  let s12 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  let s13 : s9 = λ t. Andᵖ (s10 t s) (Andᵖ (s12 t) (s11 t x)) in
+  let s14 : Ω = s11 s8 x in
+  let s15 : Ω = Existsᵖ {ℓu} s2 s13 in
+  let s16 : Set {ℓu} s2 = Set-of_pred {ℓu} {α = s2} (λ t. Andᵖ (s12 t) (s10 t s)) in
+  let s17 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (s11 (Set-s_union {ℓu} {α = X} s16)
+  x) (Existsᵖ {ℓu} s2 (λ t. mem-interior-simp_1_3 (s12 t) (s10 t s) (s11 t x) i2))) (mem-interior-simp_1_2 {ℓu}
+  X x s16)) i) (Existsᵖ {ℓu} s2 (λ t. mem-interior-simp_1_4 (s10 t s) (s12 t) (s11 t x) i)))) (coe 1 0 (i. El
+  (iff_self (Existsᵖ {ℓu} s2 (λ t. Andᵖ (s12 t) (Andᵖ (s10 t s) (s11 t x)))) i)) ⊤ᵖ_intro) in
+  (λ x1. ∃ᵖ_elim {ℓu, 0} s2 s13 (λ t. (s6 t s) × ((s7 t) × s4 t x)) (λ t x2.
+  let s18 : Ω = s10 t s in
+  let s19 : Ω = s12 t in
+  let s20 : Ω = s11 t x in
+  let s21 : Ω = Andᵖ s19 s20 in
+  let s22 = ∧ᵖ_right s18 s21 x2 in
+  (record { out = ∧ᵖ_left s18 s21 x2 }, (record { out = ∧ᵖ_left s19 s20 s22 }, record { out = ∧ᵖ_right
+  s19 s20 s22 }))) (↔ᵖ_mp s14 s15 s17 x1.out), λ x1. record { out = ↔ᵖ_mpr s14 s15 s17 (∃ᵖ_intro {ℓu, 0}
+  s2 s13 (λ t. (s6 t s) × ((s7 t) × s4 t x)) (λ t x2.
+  let s18 : Ω = s12 t in
+  let s19 : Ω = s11 t x in
+  ∧ᵖ_intro (s10 t s) (Andᵖ s18 s19) x2.0.out (∧ᵖ_intro s18 s19 x2.1.0.out x2.1.1.out)) x1) })
+
+abbrev pub is_open_iff_forall_mem_open-simp_1_1 {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+    let s4 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+    let s5 = s4.le in
+    (i1 : TopologicalSpace {ℓu} X) →
+    let s6 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+    (x : X) → (s : s2) →
+    let s7 : Ω = s3.mem (interior {ℓu} {X = X} ⦃i1 = i1⦄ s) x in
+    let s8 : s2 → Ω = λ t. Andᵖ (s5 t s) (Andᵖ (s6 t) (s3.mem t x)) in
+    let s9 : Ω = Existsᵖ {ℓu} s2 s8 in
+    ◌≡◌ {0} {A = Ω} s7 s9
+is_open_iff_forall_mem_open-simp_1_1 = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+  let s4 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+  let s5 = s4.le in
+  λ i1.
+  let s6 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  λ x. λ s.
+  let s7 : Ω = s3.mem (interior {ℓu} {X = X} ⦃i1 = i1⦄ s) x in
+  let s8 : s2 → Ω = λ t. Andᵖ (s5 t s) (Andᵖ (s6 t) (s3.mem t x)) in
+  let s9 : Ω = Existsᵖ {ℓu} s2 s8 in
+  let s10 = ◌≤◌ {ℓu} {α = s2} ⦃i = s4⦄ in
+  let s11 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+  let s12 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+  propext {a = s7} {b = s9} (λ x1. ∃ᵖ_intro {ℓu, 0} s2 s8 (λ t. (s10 t s) × ((s12 t) × s11 t x)) (λ t x2.
+  let s13 : Ω = s6 t in
+  let s14 : Ω = s3.mem t x in
+  ∧ᵖ_intro (s5 t s) (Andᵖ s13 s14) x2.0.out (∧ᵖ_intro s13 s14 x2.1.0.out x2.1.1.out)) ((mem-interior {ℓu}
+  X i1 x s).0 (record { out = x1 })), λ x1. ((mem-interior {ℓu} X i1 x s).1 (∃ᵖ_elim {ℓu, 0} s2 s8 (λ t. (s10
+  t s) × ((s12 t) × s11 t x)) (λ t x2.
+  let s13 : Ω = s5 t s in
+  let s14 : Ω = s6 t in
+  let s15 : Ω = s3.mem t x in
+  let s16 : Ω = Andᵖ s14 s15 in
+  let s17 = ∧ᵖ_right s13 s16 x2 in
+  (record { out = ∧ᵖ_left s13 s16 x2 }, (record { out = ∧ᵖ_left s14 s15 s17 }, record { out = ∧ᵖ_right
+  s14 s15 s17 }))) x1)).out)
+
+abbrev pub is_open_iff_forall_mem_open {ℓu} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+    let s5 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+    let s6 = ◌≤◌ {ℓu} {α = s2} ⦃i = s5⦄ in
+    (cX : Coded {ℓu} X) → (i1 : TopologicalSpace {ℓu} X) →
+    let s7 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+    (s : s2) →
+    let s8 = s7 s in
+    ◌↔◌ {0, ℓu} s8 ((x : X) → s4 s x → ∥◌∥₁ {ℓu} ((t : s2) × ((s6 t s) × ((s7 t) × s4 t
+    x))))
+is_open_iff_forall_mem_open = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+  let s5 : LE {ℓu} s2 = Set-inst_le {ℓu} {α = X} in
+  let s6 = ◌≤◌ {ℓu} {α = s2} ⦃i = s5⦄ in
+  λ cX. λ i1.
+  let s7 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+  λ s.
+  let s8 = s7 s in
+  let s9 = s2 → Ω in
+  let s10 : s2 → s9 = s5.le in
+  let s11 : s2 → X → Ω = s3.mem in
+  let s12 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  let s13 : Ω = s12 s in
+  let s14 : Ω = Allᵖ {ℓu} X (λ x. Allᵖ {0} (El (s11 s x)) (λ _. Existsᵖ {ℓu} s2 (λ t. Andᵖ (s10
+  t s) (Andᵖ (s12 t) (s11 t x))))) in
+  let s15 : s2 = interior {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  let s16 : ◌↔◌ {0, 0} (s6 s s15) s8 = subset-interior_iff_is_open {ℓu} X cX i1 s in
+  let s17 : Ω = Allᵖ {ℓu} X (λ x. Allᵖ {0} (El (s11 s x)) (λ _. Existsᵖ {ℓu} s2 (λ t. Andᵖ (Allᵖ {ℓu}
+  X (λ x1. Allᵖ {0} (El (s11 t x1)) (λ _. s11 s x1))) (Andᵖ (s12 t) (s11 t x))))) in
+  let s18 = coe 0 1 (i. El (Iffᵖ (propext {a = s10 s s15} {b = s13} (λ x. (s16.0 (record { out = x })).out, λ x. (s16.1
+  (record { out = x })).out) i) s14)) (coe 1 0 (i. El (Iffᵖ (Allᵖ {ℓu} X (λ x. Allᵖ {0} (El (s11 s x))
+  (λ _. is_open_iff_forall_mem_open-simp_1_1 {ℓu} X i1 x s i))) s17)) (coe 1 0 (i. El (iff_self s17 i)) ⊤ᵖ_intro)) in
+  (λ x x1 a.
+  let s19 : s9 = λ t. Andᵖ (s10 t s) (Andᵖ (s12 t) (s11 t x1)) in
+  ∃ᵖ_elim {ℓu, 0} s2 s19 (λ t. (s6 t s) × ((s7 t) × s4 t x1)) (λ t x2.
+  let s20 : Ω = s10 t s in
+  let s21 : Ω = s12 t in
+  let s22 : Ω = s11 t x1 in
+  let s23 : Ω = Andᵖ s21 s22 in
+  let s24 = ∧ᵖ_right s20 s23 x2 in
+  (record { out = ∧ᵖ_left s20 s23 x2 }, (record { out = ∧ᵖ_left s21 s22 s24 }, record { out = ∧ᵖ_right
+  s21 s22 s24 }))) (∀ᵖ_elim {0} (El (s11 s x1)) (λ _. Existsᵖ {ℓu} s2 s19) (∀ᵖ_elim {ℓu} X (λ x2. Allᵖ {0}
+  (El (s11 s x2)) (λ _. Existsᵖ {ℓu} s2 (λ t. Andᵖ (s10 t s) (Andᵖ (s12 t) (s11 t x2))))) (↔ᵖ_mp s13
+  s14 s18 x.out) x1) a.out), λ x. record { out = ↔ᵖ_mpr s13 s14 s18 (∀ᵖ_intro {ℓu} X (λ x1. Allᵖ {0}
+  (El (s11 s x1)) (λ _. Existsᵖ {ℓu} s2 (λ t. Andᵖ (s10 t s) (Andᵖ (s12 t) (s11 t x1))))) (λ x1.
+  let s19 : s9 = λ t. Andᵖ (s10 t s) (Andᵖ (s12 t) (s11 t x1)) in
+  ∀ᵖ_intro {0} (El (s11 s x1)) (λ _. Existsᵖ {ℓu} s2 s19) (λ a. ∃ᵖ_intro {ℓu, 0} s2 s19 (λ t. (s6
+  t s) × ((s7 t) × s4 t x1)) (λ t x2.
+  let s20 : Ω = s12 t in
+  let s21 : Ω = s11 t x1 in
+  ∧ᵖ_intro (s10 t s) (Andᵖ s20 s21) x2.0.out (∧ᵖ_intro s20 s21 x2.1.0.out x2.1.1.out)) (x x1 (record {
+  out = a }))))) })

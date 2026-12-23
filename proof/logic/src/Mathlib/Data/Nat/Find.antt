@@ -1,0 +1,490 @@
+from ml.Base.Cases use by_contra, ex_rec, heq-any, or_rec, path-prop, void
+from ml.Base.Codes use Ω-coded
+from ml.Base.Data use Bool, suc, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Lemmas use Eq-symm, eq_false, eq_of_heq, eq_true, of_eq_false
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Primitives use Acc-intro, Accᵖ, And-intro, Exists-intro, HEq-refl, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Int.Basic use Int-add, Int-inst_le_int, Int-inst_lt_int, Int-neg
+from ml.Init.Data.Int.Linear use Int-Expr-var-con, Int-Poly, Int-Poly-add-con, Int-Poly-num-con, Int-eq-le_subst_nonneg, Int-eq-norm_expr, Int-le-norm_expr, Int-le_of_le_diseq, Int-le_unsat, Int-not_eq-norm_expr
+from ml.Init.Data.Int.OfNat use Nat-add_congr, Nat-le-eq, Nat-nat_cast-of_nat, Nat-of_diseq, Nat-of_eq, Nat-of_le
+from ml.Init.Data.Int.Package use Int-inst_linear_order_package
+from ml.Init.Data.Nat.Basic use Nat-add_right_comm, Nat-le-add_left, Nat-le_of_not_gt, Nat-lt-succ_iff, Nat-lt_or_eq_of_le, Nat-not_lt-zero-simp_1
+from ml.Init.Data.Order.Classes use Std-IsPreorder
+from ml.Init.Data.Order.PackageFactories use LinearOrderPackage-to_partial_order_package, LinearPreorderPackage, LinearPreorderPackage-to_is_linear_preorder, PartialOrderPackage-to_is_partial_order
+from ml.Init.Data.RArray use RArray, RArray-branch-con, RArray-leaf-con
+from ml.Init.Grind.Lemmas use eq_false_of_imp_eq_false, eq_false_of_imp_eq_true, eq_false_of_not_eq_true, eq_true_of_imp_eq_false, not_eq_of_eq_true, of_forall_eq_false, or_eq_of_eq_false_left
+from ml.Init.Grind.Norm use Lean-Grind-Nat-lt-eq, Lean-Grind-not_and
+from ml.Init.Grind.Order use eq_mp, eq_mp_not, eq_of_le_of_le_0, eq_trans_false', eq_trans_true, eq_trans_true', int_lt, le-eq_true_of_le_k, le_of_eq_2_k, le_trans_k, lt_of_not_le_k, nat_eq, of_nat_eq
+from ml.Init.Grind.Ordered.Int use inst_lawful_order_lt_int, inst_ordered_ring_int
+from ml.Init.Grind.Ring.Basic use Lean-Grind-Ring
+from ml.Init.Grind.Ring.CommSolver use CommRing-Expr, CommRing-Expr-add-con, CommRing-Expr-int_cast-con, CommRing-Expr-num-con, CommRing-Expr-var-con, CommRing-le-norm_expr
+from ml.Init.GrindInstances.Ring.Int use inst_comm_ring_int
+from ml.Init.Prelude use DecidablePred, Nat-le_of_succ-le-succ, Nat-lt_of_le_of_lt, Nat-not_lt-zero, Nat-rec_on, Subtype, dite', inst_le_nat, inst_lt_nat
+from ml.Init.SimpLemmas use and_true, false_implies, iff_self, implies_true
+from ml.Init.WF use WellFounded, WellFounded-fix, WellFounded-intro
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_preorder
+from ml.Mathlib.Order.Defs.PartialOrder use le_refl
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-Lbpᵖ : {p : ℕ → Ω} (m n : ℕ) → Ω
+Nat-Lbpᵖ {p} m n = Andᵖ (Eqᵖ {0} ℕ m (Nat-add n 1)) (Allᵖ {0} ℕ (λ k. Allᵖ {0} (El ((inst_le_nat).le
+  k n)) (λ _. Notᵖ (p k))))
+
+pub record Nat-Lbp {p : ℕ → Ω} (m n : ℕ) : Type 0 where
+  pub out : El (Nat-Lbpᵖ {p = p} m n)
+
+abbrev pub Nat-wf_lbp-match_1_3 : (p : ℕ → Ω) → (motive : El (Existsᵖ {0} ℕ (λ n. p n)) → Ω) →
+    (H' : ∥◌∥₁ {0} ((n : ℕ) × El (p n))) →
+    let s1 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x) H')) in
+    (h_1 : (n : ℕ) → (pn : El (p n)) → El (motive (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El (p n1))
+    (λ _ x. x) (Exists-intro {0} {α = ℕ} {p = λ n1. p n1} n pn)))) → s1
+Nat-wf_lbp-match_1_3 = λ p. λ motive. λ H'.
+  let s1 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x) H')) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. El (p n)) s1 (λ x _ _. x) H' h_1
+
+abbrev pub Nat-wf_lbp-match_1_1 :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    (p : ℕ → Ω) → (x : ℕ) →
+    let s2 : ℕ = Nat-add x 1 in
+    let s3 : Ω = Eqᵖ {0} ℕ s2 s2 in
+    let s4 : Ω = Allᵖ {0} ℕ (λ y1. Allᵖ {0} (El (s1 y1 x)) (λ _. Notᵖ (p y1))) in
+    let s5 = El s4 in
+    (motive : (y1 : ℕ) → El (Nat-Lbpᵖ {p = p} y1 x) → Ω) → (y : ℕ) → (r : Nat-Lbp {p = p} y x) →
+    (h_1 : (a : (y1 : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ y1 x → El (p y1) → ⊥) →
+    let s6 : (El s3) × s5 = And-intro {a = s3} {b = s4} (≡ᵖ_intro {0} ℕ s2 s2 (λ _. s2)) (∀ᵖ_intro {0}
+    ℕ (λ y1. Allᵖ {0} (El (s1 y1 x)) (λ _. Notᵖ (p y1))) (λ k. ∀ᵖ_intro {0} (El (s1 k x)) (λ _. Notᵖ
+    (p k)) (λ a1. ¬ᵖ_intro (p k) (a k (record { out = a1 }))))) in
+    El (motive s2 (∧ᵖ_intro s3 s4 s6.0 s6.1))) → El (motive y r.out)
+Nat-wf_lbp-match_1_1 =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  λ p. λ x.
+  let s2 : ℕ = Nat-add x 1 in
+  let s3 : Ω = Eqᵖ {0} ℕ s2 s2 in
+  let s4 : Ω = Allᵖ {0} ℕ (λ y1. Allᵖ {0} (El (s1 y1 x)) (λ _. Notᵖ (p y1))) in
+  let s5 = El s4 in
+  λ motive. λ y. λ r. λ h_1.
+  let s6 : Ω = Eqᵖ {0} ℕ y s2 in
+  let s7 = El s6 in
+  let s8 : Ω = Eqᵖ {0} ℕ y y in
+  let s9 = El s8 in
+  let s10 : s9 = ≡ᵖ_intro {0} ℕ y y (λ _. y) in
+  let s11 : s7 = ∧ᵖ_left s6 s4 r.out in
+  let s12 : s5 = ∧ᵖ_right s6 s4 r.out in
+  let h : El (HEqᵖ {0} {α = s7} ⦃c = El-coded' s6⦄ s11 {β = s9} ⦃d = El-coded' s8⦄ s10) = heq-any s6
+  s11 s8 s10 in (coe 1 0 (i.
+  let s13 = ≡ᵖ_elim {0} ℕ ℕ_coded y s2 s11 i in
+  let s14 = Eqᵖ {0} ℕ s13 s2 in
+  let s15 = Eqᵖ {0} ℕ s13 s13 in
+  (left : ◌≡◌ {0} {A = ℕ} s13 s2) →
+  let s16 = ≡ᵖ_intro {0} ℕ s13 s2 left in
+  El (HEqᵖ {0} {α = El s14} ⦃c = El-coded' s14⦄ s16 {β = El s15} ⦃d = El-coded' s15⦄ (≡ᵖ_intro {0}
+  ℕ s13 s13 (λ _. s13))) → El (motive s13 (∧ᵖ_intro s14 s4 s16 s12))) (λ _ _. h_1 (λ k a. ¬ᵖ_elim
+  (p k) (∀ᵖ_elim {0} (El (s1 k x)) (λ _. Notᵖ (p k)) (∀ᵖ_elim {0} ℕ (λ y1. Allᵖ {0} (El (s1 y1 x))
+  (λ _. Notᵖ (p y1))) s12 k) a.out)))) (≡ᵖ_elim {0} ℕ ℕ_coded y s2 s11) h
+
+abbrev pub Nat-wf_lbp : (p : ℕ → Ω) →
+    let s1 : ℕ → ℕ → Ω = Nat-Lbpᵖ {p = p} in
+    (H' : ∥◌∥₁ {0} ((n : ℕ) × El (p n))) → WellFounded {0} {α = ℕ} s1
+Nat-wf_lbp = λ p.
+  let s1 : ℕ → ℕ → Ω = Nat-Lbpᵖ {p = p} in
+  λ H'.
+  let s2 = Accᵖ {0} {α = ℕ} in
+  let s3 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s4 = s2 s1 in
+  WellFounded-intro {0} {α = ℕ} {r = s1} (∀ᵖ_elim {0} ℕ s4 (Nat-wf_lbp-match_1_3 p (λ _. Allᵖ {0} ℕ
+  s4) H' (λ n pn. ∀ᵖ_intro {0} ℕ s4 (λ x. (let a : (m : ℕ) → (x1 : ℕ) → s3 n (Nat-add x1 m) →
+  El (s2 s1 x1) = λ x1. Nat-rec_on {0} {motive = λ m. (x2 : ℕ) → s3 n (Nat-add x2 m) → El (s2 s1 x2)} x1
+  (λ x2 kn. Acc-intro {0} {α = ℕ} {r = s1} x2 (λ y r. Nat-wf_lbp-match_1_1 p x2 (λ y1 _. s2 s1 y1) y (record {
+  out = r }) (λ a1. void {0} (El (s2 s1 (Nat-add x2 1))) (a1 n kn pn)))) (λ m IH y kn. Acc-intro {0} {α = ℕ}
+  {r = s1} y (λ y1 r. Nat-wf_lbp-match_1_1 p y (λ y2 _. s2 s1 y2) y1 (record { out = r }) (λ _. IH (Nat-add y
+  1) (coe 1 0 (i. s3 n (Nat-add_right_comm y 1 m i)) kn)))) in a) n x (Nat-le-add_left n x)))))
+
+abbrev pub Nat-find_x-proof_1 : (p : ℕ → Ω) (m : ℕ) (al : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    n m → El (p n) → ⊥) (pm : El (p m)) → (El (p m)) × ((n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    n m → El (p n) → ⊥)
+Nat-find_x-proof_1 p m al pm = (pm, al)
+
+abbrev pub Nat-find_x-proof_2 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (p : ℕ → Ω) → (m : ℕ) → (al : (n : ℕ) → s1 n m → El (p n) → ⊥) → (pm : El (p m) → ⊥) →
+    (n : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m → El (p n) → ⊥
+Nat-find_x-proof_2 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ p. λ m. λ al. λ pm. λ n h. or_rec {0, 0, 0} (s1 n m) (◌≡◌ {0} {A = ℕ} n m) (El (p n) → ⊥) (λ x _ _. x)
+  (Nat-lt_or_eq_of_le n m h) (al n) (λ e. coe 1 0 (i. El (p (e i)) → ⊥) pm)
+
+abbrev pub Nat-find_x-proof_3 : (p : ℕ → Ω) (m : ℕ) (this : (k : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    k m → El (p k) → ⊥) → (El (Eqᵖ {0} ℕ (Nat-add m 1) (Nat-add m 1))) × ((k : ℕ) → ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ k m → El (p k) → ⊥)
+Nat-find_x-proof_3 p m this = (≡ᵖ_intro {0} ℕ (Nat-add m 1) (Nat-add m 1) (λ _. Nat-add m 1), this)
+
+abbrev pub Nat-find_x-proof_4 : (p : ℕ → Ω) (m : ℕ) (this : (k : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    k m → El (p k) → ⊥) → (k : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ k (Nat-add m 1) →
+    El (p k) → ⊥
+Nat-find_x-proof_4 p m this = λ n h. this n (Nat-le_of_succ-le-succ n m (record { out = h.out }))
+
+abbrev pub Nat-find_x-proof_5 : (p : ℕ → Ω) → (x : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    x 0 → El (p x) → ⊥
+Nat-find_x-proof_5 p = λ x h. void {0} (El (p x) → ⊥) (Nat-not_lt-zero x h)
+
+abbrev pub Nat-find_x : {p : ℕ → Ω} ⦃i1 : DecidablePred {0} {α = ℕ} p⦄ (H' : El (Existsᵖ {0} ℕ (λ n. p
+    n))) → Subtype {0} {α = ℕ} (λ n. Andᵖ (p n) (Allᵖ {0} ℕ (λ n1. Allᵖ {0} (El ((inst_lt_nat).lt
+    n1 n)) (λ _. Notᵖ (p n1)))))
+Nat-find_x {p} ⦃i1⦄ H' =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = Subtype {0} {α = ℕ} (λ n. Andᵖ (p n) (Allᵖ {0} ℕ (λ n1. Allᵖ {0} (El (s1 n1 n)) (λ _. Notᵖ
+  (p n1))))) in
+  WellFounded-fix {0, 0} {α = ℕ} {C = λ n. El (Allᵖ {0} ℕ (λ n1. Allᵖ {0} (El (s1 n1 n)) (λ _. Notᵖ
+  (p n1)))) → s2} {r = Nat-Lbpᵖ {p = p}} (Nat-wf_lbp p (∃ᵖ_elim {0, 0} ℕ (λ n. p n) (λ n. El (p n))
+  (λ _ x. x) H')) (λ n IH al.
+  let s3 : ℕ = Nat-add n 1 in
+  let s4 : (n1 : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n1 n → El (p n1) → ⊥ = λ n1 a. ¬ᵖ_elim
+  (p n1) (∀ᵖ_elim {0} (El (s1 n1 n)) (λ _. Notᵖ (p n1)) (∀ᵖ_elim {0} ℕ (λ n2. Allᵖ {0} (El (s1 n2
+  n)) (λ _. Notᵖ (p n2))) al n1) a.out) in
+  dite' {0} {α = s2} (p n) ⦃h = i1 n⦄ (λ pm. record { val = n; property = ∧ᵖ_intro (p n) (Allᵖ {0} ℕ
+  (λ n1. Allᵖ {0} (El (s1 n1 n)) (λ _. Notᵖ (p n1)))) (Nat-find_x-proof_1 p n s4 pm).0 (∀ᵖ_intro {0} ℕ
+  (λ n1. Allᵖ {0} (El (s1 n1 n)) (λ _. Notᵖ (p n1))) (λ n1. ∀ᵖ_intro {0} (El (s1 n1 n)) (λ _. Notᵖ
+  (p n1)) (λ a. ¬ᵖ_intro (p n1) ((Nat-find_x-proof_1 p n s4 pm).1 n1 (record { out = a }))))) }) (λ pm.
+  let s5 : (n1 : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n1 n → El (p n1) → ⊥ = Nat-find_x-proof_2
+  p n s4 (¬ᵖ_elim (p n) pm) in
+  IH s3 (∧ᵖ_intro (Eqᵖ {0} ℕ s3 s3) (Allᵖ {0} ℕ (λ n1. Allᵖ {0} (El ((inst_le_nat).le n1 n)) (λ _. Notᵖ
+  (p n1)))) (Nat-find_x-proof_3 p n s5).0 (∀ᵖ_intro {0} ℕ (λ n1. Allᵖ {0} (El ((inst_le_nat).le n1 n))
+  (λ _. Notᵖ (p n1))) (λ n1. ∀ᵖ_intro {0} (El ((inst_le_nat).le n1 n)) (λ _. Notᵖ (p n1)) (λ a. ¬ᵖ_intro
+  (p n1) ((Nat-find_x-proof_3 p n s5).1 n1 (record { out = a })))))) (∀ᵖ_intro {0} ℕ (λ n1. Allᵖ {0} (El
+  (s1 n1 s3)) (λ _. Notᵖ (p n1))) (λ n1. ∀ᵖ_intro {0} (El (s1 n1 s3)) (λ _. Notᵖ (p n1)) (λ a. ¬ᵖ_intro
+  (p n1) (Nat-find_x-proof_4 p n s5 n1 (record { out = a }))))))) 0 (∀ᵖ_intro {0} ℕ (λ n. Allᵖ {0} (El
+  (s1 n 0)) (λ _. Notᵖ (p n))) (λ n. ∀ᵖ_intro {0} (El (s1 n 0)) (λ _. Notᵖ (p n)) (λ h. ¬ᵖ_intro
+  (p n) (Nat-find_x-proof_5 p n (record { out = h })))))
+
+abbrev pub Nat-find : {p : ℕ → Ω} ⦃i1 : DecidablePred {0} {α = ℕ} p⦄ (H' : El (Existsᵖ {0} ℕ (λ n. p
+    n))) → ℕ
+Nat-find {p} ⦃i1⦄ H' = (Nat-find_x {p = p} ⦃i1 = i1⦄ H').val
+
+abbrev pub Nat-find_spec : (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (H' : ∥◌∥₁ {0}
+    ((n : ℕ) × El (p n))) →
+    let s1 : El (Existsᵖ {0} ℕ (λ n. p n)) = ∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+    H' in
+    El (p (Nat-find {p = p} ⦃i1 = i1⦄ s1))
+Nat-find_spec = λ p. λ i1. λ H'.
+  let s1 : El (Existsᵖ {0} ℕ (λ n. p n)) = ∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+  H' in
+  let s2 : ℕ = (Nat-find_x {p = p} ⦃i1 = i1⦄ s1).val in
+  ∧ᵖ_left (p s2) (Allᵖ {0} ℕ (λ m. Allᵖ {0} (El ((inst_lt_nat).lt m s2)) (λ _. Notᵖ (p m)))) (Nat-find_x
+  {p = p} ⦃i1 = i1⦄ s1).property
+
+abbrev pub Nat-find-min : (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (H' : ∥◌∥₁ {0}
+    ((n : ℕ) × El (p n))) →
+    let s1 : El (Existsᵖ {0} ℕ (λ n. p n)) = ∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+    H' in
+    (m : ℕ) → (a : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m (Nat-find {p = p} ⦃i1 = i1⦄ s1)) → El
+    (p m) → ⊥
+Nat-find-min = λ p. λ i1. λ H'.
+  let s1 : El (Existsᵖ {0} ℕ (λ n. p n)) = ∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+  H' in
+  λ m. λ a.
+  let s2 = (inst_lt_nat).lt in
+  let s3 : ℕ = (Nat-find_x {p = p} ⦃i1 = i1⦄ s1).val in
+  ¬ᵖ_elim (p m) (∀ᵖ_elim {0} (El (s2 m s3)) (λ _. Notᵖ (p m)) (∀ᵖ_elim {0} ℕ (λ m1. Allᵖ {0}
+  (El (s2 m1 s3)) (λ _. Notᵖ (p m1))) (∧ᵖ_right (p s3) (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (s2 m1 s3))
+  (λ _. Notᵖ (p m1)))) (Nat-find_x {p = p} ⦃i1 = i1⦄ s1).property) m) a.out)
+
+abbrev pub Nat-find-eq_iff-proof_1_1 : (m : ℕ) → (p : ℕ → Ω) →
+    let s1 = ∥◌∥₁ {0} ((n : ℕ) × El (p n)) in
+    let s2 = (El (p m)) × ((n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n m → El (p n) → ⊥) in
+    (i1 : DecidablePred {0} {α = ℕ} p) → (h : El (Existsᵖ {0} ℕ (λ n. p n))) →
+    let s3 : s1 = ∃ᵖ_elim {0, 0} ℕ p (λ n. El (p n)) (λ _ x. x) h in
+    let s4 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ p (λ n. El (p n)) (λ _ x. x) (let a : s1 = s3 in a)) in
+    (h_1 : ◌≡◌ {0} {A = ℕ} s4 m) → s2
+Nat-find-eq_iff-proof_1_1 = λ m. λ p.
+  let s1 = ∥◌∥₁ {0} ((n : ℕ) × El (p n)) in
+  let s2 = (El (p m)) × ((n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n m → El (p n) → ⊥) in
+  λ i1. λ h.
+  let s3 : s1 = ∃ᵖ_elim {0, 0} ℕ p (λ n. El (p n)) (λ _ x. x) h in
+  let s4 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ p (λ n. El (p n)) (λ _ x. x) (let a : s1 = s3 in a)) in
+  λ h_1.
+  let s5 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s6 = λ (p1 : Ω). eq_true {p = p1} in
+  let s7 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s8 = ℤ.of_nat 1 in
+  let s9 : ℤ = Int-neg s8 in
+  let s10 : Std-IsPreorder {0} ℤ ⦃i1 = Int-inst_le_int⦄ = (Int-inst_linear_order_package).to_linear_preorder_package.to_preorder_package.to_is_preorder in
+  let s11 : CommRing-Expr = CommRing-Expr-add-con (CommRing-Expr-var-con 0) (CommRing-Expr-num-con s8) in
+  let s12 : CommRing-Expr = CommRing-Expr-add-con (CommRing-Expr-var-con 1) (CommRing-Expr-int_cast-con s9) in
+  let s13 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s14 : Lean-Grind-Ring {0} ℤ = (inst_comm_ring_int).to_ring in
+  let s15 = ℤ.of_nat m in
+  let s16 : Ω = Allᵖ {0} ℕ (λ n. Allᵖ {0} (El (s5 (Nat-add n 1) m)) (λ _. Notᵖ (p n))) in
+  let s17 : Ω = Notᵖ s16 in
+  let s18 : Ω = Notᵖ (p m) in
+  let s19 : Ω = Orᵖ s18 s17 in
+  let s20 : Ω = Allᵖ {0} ℕ (λ n. Allᵖ {0} (El ((inst_lt_nat).lt n m)) (λ _. Notᵖ (p n))) in
+  let s21 : Ω = p s4 in
+  let s22 : ℤ = ℤ.of_nat s4 in
+  by_contra {0} s2 (λ x _ _. x) (λ x. ex_rec {0, 0, 0} ℕ (λ n. El (Allᵖ {0} (El (s5 (Nat-add n 1) m)) (λ _. Notᵖ
+  (p n))) → ⊥) ⊥ (λ x1 _ _. x1) (of_forall_eq_false {0} ℕ (λ n. Allᵖ {0} (El (s5 (Nat-add n 1) m)) (λ _. Notᵖ
+  (p n))) (eq_false_of_not_eq_true s16 (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s17 (s6 s19 (coe 0 1 (i2. El (Orᵖ s18
+  (Notᵖ (Allᵖ {0} ℕ (λ n. Allᵖ {0} (El (Lean-Grind-Nat-lt-eq n m i2)) (λ _. Notᵖ (p n))))))) (coe 0 1 (i2. El
+  (Lean-Grind-not_and (p m) s20 i2)) (¬ᵖ_intro (Andᵖ (p m) s20) (λ x1. x (∧ᵖ_left (p m) s20 x1, λ n a. ¬ᵖ_elim
+  (p n) (∀ᵖ_elim {0} (El ((inst_lt_nat).lt n m)) (λ _. Notᵖ (p n)) (∀ᵖ_elim {0} ℕ (λ n1. Allᵖ {0}
+  (El ((inst_lt_nat).lt n1 m)) (λ _. Notᵖ (p n1))) (∧ᵖ_right (p m) s20 x1) n) a.out)))))) i)) (Eq-symm {0}
+  {α = Ω} {a = s19} {b = s17} (or_eq_of_eq_false_left s18 s17 (not_eq_of_eq_true (p m) (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} (p m) (s6 s21 (Nat-find_spec p i1 s3) i)) (eq_of_heq {0} {α = Ω} ⦃cα = Ω-coded⦄ {a = p m} {a' = s21}
+  (coe 1 0 (i. El (HEqᵖ {0} {α = Ω} ⦃c = Ω-coded⦄ (p m) {β = Ω} ⦃d = Ω-coded⦄ (p (h_1 i)))) (HEq-refl {0}
+  {α = Ω} ⦃cα = Ω-coded⦄ (p m))))))))))) (λ x1 h_4.
+  let s23 : ℕ = Nat-add x1 1 in
+  let s24 : Ω = s5 s23 s4 in
+  let s25 : Ω = Notᵖ (p x1) in
+  let s26 = El s24 in
+  let s27 : Ω = s5 s23 m in
+  let s28 : Ω = Allᵖ {0} (El s27) (λ _. s25) in
+  let s29 = ℤ.of_nat x1 in
+  let s30 : ℤ = Int-add s29 s8 in
+  let s31 : Ω = s7 s30 s22 in
+  let s32 : ◌≡◌ {0} {A = ℤ} (ℤ.of_nat s23) s30 = Nat-add_congr x1 1 s29 s8 (λ _. s29) (Nat-nat_cast-of_nat
+  1) in
+  let s33 : Ω = s7 s30 s15 in
+  let s34 : ◌≡◌ {0} {A = Ω} s28 Falseᵖ = eq_false {p = s28} h_4 in
+  ⊥ᵖ_elim (coe 0 1 (i. El (eq_false_of_imp_eq_true s24 s25 (s6 (Allᵖ {0} s26 (λ _. s25)) (∀ᵖ_intro {0}
+  s26 (λ _. s25) (λ a. ¬ᵖ_intro (p x1) (Nat-find-min p i1 s3 x1 (record { out = coe 1 0 (i2. El (Lean-Grind-Nat-lt-eq
+  x1 s4 i2)) a }))))) (eq_false_of_imp_eq_false s27 s25 s34) i)) (coe 1 0 (i. El (eq_trans_true s24 s31 (Nat-le-eq
+  s23 s4 s30 s22 s32 (λ _. s22)) (eq_trans_true s31 (s7 s29 (Int-add s22 s9)) (CommRing-le-norm_expr {0} ℤ ℤ_coded
+  inst_comm_ring_int Int-inst_le_int Int-inst_lt_int s10 inst_ordered_ring_int (RArray-branch-con 1 (RArray-leaf-con
+  s29) (RArray-leaf-con s22)) s11 (CommRing-Expr-var-con 1) (CommRing-Expr-var-con 0) s12 s13) (le-eq_true_of_le_k {0}
+  ℤ ℤ_coded Int-inst_le_int Int-inst_lt_int inst_lawful_order_lt_int s10 s14 inst_ordered_ring_int s29 s22 s9
+  s9 (λ _. true) (le_trans_k {0} ℤ ℤ_coded Int-inst_le_int Int-inst_lt_int inst_lawful_order_lt_int s10 s14
+  inst_ordered_ring_int s29 s15 s22 s9 (ℤ.of_nat 0) s9 (record { out = eq_mp s33 (s7 s29 (Int-add s15 s9)) (CommRing-le-norm_expr {0}
+  ℤ ℤ_coded inst_comm_ring_int Int-inst_le_int Int-inst_lt_int s10 inst_ordered_ring_int (RArray-branch-con
+  1 (RArray-leaf-con s29) (RArray-leaf-con s15)) s11 (CommRing-Expr-var-con 1) (CommRing-Expr-var-con 0) s12 s13)
+  (coe 1 0 (i2. El (eq_trans_true' s27 s33 (Nat-le-eq s23 m s30 s15 s32 (λ _. s15)) (eq_true_of_imp_eq_false s27
+  s25 s34) i2)) ⊤ᵖ_intro) }) (le_of_eq_2_k {0} ℤ ℤ_coded Int-inst_le_int Int-inst_lt_int inst_lawful_order_lt_int
+  s10 s14 inst_ordered_ring_int s22 s15 (of_nat_eq s4 m s22 s15 (λ _. s22) (λ _. s15) h_1)) s13))) i)) ⊤ᵖ_intro))))
+
+abbrev pub Nat-find-min' : (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (H' : ∥◌∥₁ {0}
+    ((n : ℕ) × El (p n))) →
+    let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+    H') in
+    (m : ℕ) → (h : El (p m)) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s1 m
+Nat-find-min' = λ p. λ i1. λ H'.
+  let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+  H') in
+  λ m. λ h. Nat-le_of_not_gt m s1 (λ l. Nat-find-min p i1 H' m (record { out = l.out }) h)
+
+abbrev pub Nat-find-eq_iff-proof_1_2 : (m : ℕ) → (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) →
+    (h : El (Existsᵖ {0} ℕ (λ n. p n))) →
+    let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ h in
+    (hlt : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n m → El (p n) → ⊥) → (this : ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ s1 m) → El (Eqᵖ {0} ℕ s1 m)
+Nat-find-eq_iff-proof_1_2 = λ m. λ p. λ i1. λ h.
+  let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ h in
+  λ hlt. λ this.
+  let s2 = ℤ.of_nat 1 in
+  let s3 : ◌≡◌ {0} {A = Bool} true true = λ _. true in
+  let s4 : ℤ = Int-neg s2 in
+  let s5 = ℤ.of_nat 0 in
+  let s6 : Int-Poly = Int-Poly-add-con s2 1 (Int-Poly-add-con s4 0 (Int-Poly-num-con s5)) in
+  let s7 : Int-Poly = Int-Poly-add-con s4 1 (Int-Poly-add-con s2 0 (Int-Poly-num-con s2)) in
+  let s8 : Lean-Grind-Ring {0} ℤ = (inst_comm_ring_int).to_ring in
+  let s9 : LinearPreorderPackage {0} ℤ = (Int-inst_linear_order_package).to_linear_preorder_package in
+  let s10 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s11 = λ (p1 : Ω). eq_true {p = p1} in
+  let s12 : Int-Poly = Int-Poly-add-con s4 1 (Int-Poly-add-con s2 0 (Int-Poly-num-con s5)) in
+  let s13 = ℤ.of_nat m in
+  let s14 = ℤ.of_nat s1 in
+  let s15 : RArray {0} ℤ = RArray-branch-con 1 (RArray-leaf-con s14) (RArray-leaf-con s13) in
+  let s16 : ℤ = Int-add s14 s2 in
+  let s17 : Ω = s10 s16 s13 in
+  let s18 : ℕ = Nat-add s1 1 in
+  let s19 : Ω = (inst_le_nat).le s18 m in
+  let s20 : Ω = p s1 in
+  let s21 : Ω = Notᵖ s20 in
+  let s22 = El s19 in
+  let s23 : Ω = s10 s14 s13 in
+  let s24 : Ω = (inst_le_nat).le s1 m in
+  ≡ᵖ_intro {0} ℕ s1 m (by_contra {0} (◌≡◌ {0} {A = ℕ} s1 m) (path-prop {0} ℕ ℕ_coded s1 m) (λ h_1. Int-le_unsat
+  s15 (Int-Poly-num-con s2) s3 (Int-eq-le_subst_nonneg s15 1 s6 s7 (Int-Poly-num-con s2) s3 (Int-eq-norm_expr s15
+  (Int-Expr-var-con 1) (Int-Expr-var-con 0) s6 s3 (Nat-of_eq m s1 s13 s14 (λ _. s13) (λ _. s14) (nat_eq m s1 s13
+  s14 (λ _. s13) (λ _. s14) (eq_of_le_of_le_0 {0} ℤ ℤ_coded Int-inst_le_int (PartialOrderPackage-to_is_partial_order {0}
+  ℤ (LinearOrderPackage-to_partial_order_package {0} {α = ℤ} ⦃self = Int-inst_linear_order_package⦄)) s8
+  s13 s14 (int_lt s13 s14 s2 s5 (λ _. true) (lt_of_not_le_k {0} ℤ ℤ_coded Int-inst_le_int Int-inst_lt_int inst_lawful_order_lt_int
+  (LinearPreorderPackage-to_is_linear_preorder {0} ℤ s9) s8 inst_ordered_ring_int s14 s13 s4 s2 (λ _. true) (λ x. eq_mp_not
+  s17 (s10 s14 (Int-add s13 s4)) (CommRing-le-norm_expr {0} ℤ ℤ_coded inst_comm_ring_int Int-inst_le_int Int-inst_lt_int
+  s9.to_preorder_package.to_is_preorder inst_ordered_ring_int s15 (CommRing-Expr-add-con (CommRing-Expr-var-con
+  0) (CommRing-Expr-num-con s2)) (CommRing-Expr-var-con 1) (CommRing-Expr-var-con 0) (CommRing-Expr-add-con (CommRing-Expr-var-con
+  1) (CommRing-Expr-int_cast-con s4)) s3) (of_eq_false {p = s17} (eq_trans_false' s19 s17 (Nat-le-eq s18 m s16 s13
+  (Nat-add_congr s1 1 s14 s2 (λ _. s14) (Nat-nat_cast-of_nat 1)) (λ _. s13)) (eq_false_of_imp_eq_true s19 s21
+  (s11 (Allᵖ {0} s22 (λ _. s21)) (∀ᵖ_intro {0} s22 (λ _. s21) (λ x1. ¬ᵖ_intro s20 (hlt s1 (record {
+  out = coe 1 0 (i. El (Lean-Grind-Nat-lt-eq s1 m i)) x1 }))))) (not_eq_of_eq_true s20 (s11 s20 (Nat-find_spec p
+  i1 (∃ᵖ_elim {0, 0} ℕ p (λ n. El (p n)) (λ _ x1. x1) h))))))) x.out))) (record { out = eq_mp s23 (s10 s14
+  (Int-add s13 s5)) (CommRing-le-norm_expr {0} ℤ ℤ_coded inst_comm_ring_int Int-inst_le_int Int-inst_lt_int
+  s9.to_preorder_package.to_is_preorder inst_ordered_ring_int s15 (CommRing-Expr-var-con 0) (CommRing-Expr-var-con
+  1) (CommRing-Expr-var-con 0) (CommRing-Expr-add-con (CommRing-Expr-var-con 1) (CommRing-Expr-int_cast-con s5))
+  s3) (coe 1 0 (i. El (eq_trans_true' s24 s23 (Nat-le-eq s1 m s14 s13 (λ _. s14) (λ _. s13)) (s11 s24 this.out)
+  i)) ⊤ᵖ_intro) }))))) (Int-le_of_le_diseq s15 s12 s12 s7 s3 (Int-le-norm_expr s15 (Int-Expr-var-con 0) (Int-Expr-var-con
+  1) s12 s3 (Nat-of_le s1 m s14 s13 (λ _. s14) (λ _. s13) this)) (Int-not_eq-norm_expr s15 (Int-Expr-var-con 0)
+  (Int-Expr-var-con 1) s12 s3 (Nat-of_diseq s1 m s14 s13 (λ _. s14) (λ _. s13) h_1))))))
+
+abbrev pub Nat-find-eq_iff : (m : ℕ) → (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (h : ∥◌∥₁ {0}
+    ((n : ℕ) × El (p n))) →
+    let s1 : El (Existsᵖ {0} ℕ (λ n. p n)) = ∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+    h in
+    let s2 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ s1 in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s2 m) ((El (p m)) × ((n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    n m → El (p n) → ⊥))
+Nat-find-eq_iff = λ m. λ p. λ i1. λ h.
+  let s1 : El (Existsᵖ {0} ℕ (λ n. p n)) = ∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+  h in
+  let s2 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ s1 in
+  (Nat-find-eq_iff-proof_1_1 m p i1 s1, λ a. ≡ᵖ_elim {0} ℕ ℕ_coded s2 m (Nat-find-eq_iff-proof_1_2 m p
+  i1 s1 a.1 (Nat-find-min' p i1 h m a.0)))
+
+abbrev pub Nat-find-eq-zero-simp_1_1 : (m : ℕ) → (p : ℕ → Ω) →
+    let s1 : Ω = Allᵖ {0} ℕ (λ n. Allᵖ {0} (El ((inst_lt_nat).lt n m)) (λ _. Notᵖ (p n))) in
+    let s2 : Ω = Andᵖ (p m) s1 in
+    (i1 : DecidablePred {0} {α = ℕ} p) → (h : ∥◌∥₁ {0} ((n : ℕ) × El (p n))) →
+    let s3 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+    h) in
+    let s4 : Ω = Eqᵖ {0} ℕ s3 m in
+    ◌≡◌ {0} {A = Ω} s4 s2
+Nat-find-eq-zero-simp_1_1 = λ m. λ p.
+  let s1 : Ω = Allᵖ {0} ℕ (λ n. Allᵖ {0} (El ((inst_lt_nat).lt n m)) (λ _. Notᵖ (p n))) in
+  let s2 : Ω = Andᵖ (p m) s1 in
+  λ i1. λ h.
+  let s3 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+  h) in
+  let s4 : Ω = Eqᵖ {0} ℕ s3 m in
+  propext {a = s4} {b = s2} (λ x.
+  let s5 = (Nat-find-eq_iff m p i1 h).0 (≡ᵖ_elim {0} ℕ ℕ_coded s3 m x) in
+  ∧ᵖ_intro (p m) s1 s5.0 (∀ᵖ_intro {0} ℕ (λ n. Allᵖ {0} (El ((inst_lt_nat).lt n m)) (λ _. Notᵖ (p
+  n))) (λ n. ∀ᵖ_intro {0} (El ((inst_lt_nat).lt n m)) (λ _. Notᵖ (p n)) (λ a. ¬ᵖ_intro (p n) (s5.1 n
+  (record { out = a }))))), λ x. ≡ᵖ_intro {0} ℕ s3 m ((Nat-find-eq_iff m p i1 h).1 (∧ᵖ_left (p m) s1
+  x, λ n a. ¬ᵖ_elim (p n) (∀ᵖ_elim {0} (El ((inst_lt_nat).lt n m)) (λ _. Notᵖ (p n)) (∀ᵖ_elim {0}
+  ℕ (λ n1. Allᵖ {0} (El ((inst_lt_nat).lt n1 m)) (λ _. Notᵖ (p n1))) (∧ᵖ_right (p m) s1 x) n) a.out))))
+
+abbrev pub Nat-find-eq-zero : (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (h : ∥◌∥₁ {0}
+    ((n : ℕ) × El (p n))) →
+    let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+    h) in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s1 0) (El (p 0))
+Nat-find-eq-zero = λ p. λ i1. λ h.
+  let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+  h) in
+  let s2 : Ω = Allᵖ {0} ℕ (λ n. Allᵖ {0} (El ((inst_lt_nat).lt n 0)) (λ _. Notᵖ (p n))) in
+  let s3 : Ω = Eqᵖ {0} ℕ s1 0 in
+  let s4 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i2. ◌≡◌ {0} {A = Ω} (Nat-find-eq-zero-simp_1_1 0 p i1 h i2)
+  (p 0)) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ (p 0) s2) (and_true (p 0) i2)) (λ i2. Andᵖ (p 0) ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s2 (implies_true {0} ℕ i3)) (λ i3. Allᵖ {0} ℕ (λ n.
+  let s5 : Ω = Notᵖ (p n) in
+  (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Allᵖ {0} (El ((inst_lt_nat).lt n 0)) (λ _. s5)) (false_implies s5 i4))
+  (λ i4. Allᵖ {0} (El (Nat-not_lt-zero-simp_1 n i4)) (λ _. s5))) i3))) i2)))) i) (p 0))) (coe 1 0 (i. El (iff_self
+  (p 0) i)) ⊤ᵖ_intro) in
+  (λ x. ↔ᵖ_mp s3 (p 0) s4 (≡ᵖ_intro {0} ℕ s1 0 x), λ x. ≡ᵖ_elim {0} ℕ ℕ_coded s1 0 (↔ᵖ_mpr
+  s3 (p 0) s4 x))
+
+abbrev pub Nat-find-eq-zero-simp_1 : (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (h : ∥◌∥₁ {0}
+    ((n : ℕ) × El (p n))) →
+    let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+    h) in
+    let s2 : Ω = Eqᵖ {0} ℕ s1 0 in
+    ◌≡◌ {0} {A = Ω} s2 (p 0)
+Nat-find-eq-zero-simp_1 = λ p. λ i1. λ h.
+  let s1 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n. p n) (λ n. El (p n)) (λ _ x. x)
+  h) in
+  let s2 : Ω = Eqᵖ {0} ℕ s1 0 in
+  propext {a = s2} {b = p 0} (λ x. (Nat-find-eq-zero p i1 h).0 (≡ᵖ_elim {0} ℕ ℕ_coded s1 0 x), λ x. ≡ᵖ_intro {0}
+  ℕ s1 0 ((Nat-find-eq-zero p i1 h).1 x))
+
+abbrev pub Nat-find-le_iff-simp_1_1 : (m : ℕ) → (n : ℕ) →
+    let s1 : Ω = (inst_le_nat).le m n in
+    let s2 : Ω = (inst_lt_nat).lt m (suc n) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Nat-find-le_iff-simp_1_1 = λ m. λ n.
+  let s1 : Ω = (inst_le_nat).le m n in
+  let s2 : Ω = (inst_lt_nat).lt m (suc n) in
+  Eq-symm {0} {α = Ω} {a = s2} {b = s1} (propext {a = s2} {b = s1} (λ x. ((Nat-lt-succ_iff m n).0 (record { out = x })).out,
+  λ x. ((Nat-lt-succ_iff m n).1 (record { out = x })).out))
+
+abbrev pub Nat-find-lt_iff-match_1_1 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (p : ℕ → Ω) → (n : ℕ) → (motive : El (Existsᵖ {0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m n) (p m))) →
+    Ω) → (x : ∥◌∥₁ {0} ((m : ℕ) × ((s1 m n) × El (p m)))) →
+    let s2 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m n) (p m)) (λ m. (s1 m n) ×
+    El (p m)) (λ m x1. ∧ᵖ_intro ((inst_lt_nat).lt m n) (p m) x1.0.out x1.1) x)) in
+    (h_1 : (w : ℕ) →
+    let s3 : Ω = (inst_lt_nat).lt w n in
+    (hmn : s1 w n) → (hm : El (p w)) →
+    let s4 : (El s3) × El (p w) = And-intro {a = s3} {b = p w} hmn.out hm in
+    El (motive (∃ᵖ_intro {0, 0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m n) (p m)) (λ m. El (Andᵖ ((inst_lt_nat).lt
+    m n) (p m))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = λ m. Andᵖ ((inst_lt_nat).lt m n) (p m)} w (∧ᵖ_intro
+    s3 (p w) s4.0 s4.1))))) → s2
+Nat-find-lt_iff-match_1_1 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ p. λ n. λ motive. λ x.
+  let s2 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m n) (p m)) (λ m. (s1 m n) × El
+  (p m)) (λ m x1. ∧ᵖ_intro ((inst_lt_nat).lt m n) (p m) x1.0.out x1.1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ m. (s1 m n) × El (p m)) s2 (λ x1 _ _. x1) x (λ w h. h_1 w h.0 h.1)
+
+abbrev pub Nat-find-lt_iff :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (h : ∥◌∥₁ {0} ((n1 : ℕ) × El (p n1))) →
+    let s2 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El (p n1)) (λ _ x. x)
+    h) in
+    (n : ℕ) → ◌↔◌ {0, 0} (s1 s2 n) (∥◌∥₁ {0} ((m : ℕ) × ((s1 m n) × El (p m))))
+Nat-find-lt_iff =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ p. λ i1. λ h.
+  let s2 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El (p n1)) (λ _ x. x)
+  h) in
+  λ n. (λ h2. ∣◌∣₁ (s2, (h2, Nat-find_spec p i1 h)), λ x. record { out = Nat-find-lt_iff-match_1_1 p
+  n (λ _. (inst_lt_nat).lt s2 n) x (λ m hmn hm. (Nat-lt_of_le_of_lt s2 m n (Nat-find-min' p i1 h m hm) hmn).out) })
+
+abbrev pub Nat-find-lt_iff-simp_1 : (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (h : ∥◌∥₁ {0}
+    ((n1 : ℕ) × El (p n1))) → (n : ℕ) →
+    let s1 : Ω = (inst_lt_nat).lt (Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El
+    (p n1)) (λ _ x. x) h)) n in
+    let s2 : Ω = Existsᵖ {0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m n) (p m)) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Nat-find-lt_iff-simp_1 = λ p. λ i1. λ h. λ n.
+  let s1 : Ω = (inst_lt_nat).lt (Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El
+  (p n1)) (λ _ x. x) h)) n in
+  let s2 : Ω = Existsᵖ {0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m n) (p m)) in
+  let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  propext {a = s1} {b = s2} (λ x. ∃ᵖ_intro {0, 0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m n) (p m)) (λ m. (s3
+  m n) × El (p m)) (λ m x1. ∧ᵖ_intro ((inst_lt_nat).lt m n) (p m) x1.0.out x1.1) ((Nat-find-lt_iff p i1 h
+  n).0 (record { out = x })), λ x. ((Nat-find-lt_iff p i1 h n).1 (∃ᵖ_elim {0, 0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt
+  m n) (p m)) (λ m. (s3 m n) × El (p m)) (λ m x1.
+  let s4 : Ω = (inst_lt_nat).lt m n in
+  (record { out = ∧ᵖ_left s4 (p m) x1 }, ∧ᵖ_right s4 (p m) x1)) x)).out)
+
+abbrev pub Nat-find-le_iff :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (p : ℕ → Ω) → (i1 : DecidablePred {0} {α = ℕ} p) → (h : ∥◌∥₁ {0} ((n1 : ℕ) × El (p n1))) →
+    let s2 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El (p n1)) (λ _ x. x)
+    h) in
+    (n : ℕ) → ◌↔◌ {0, 0} (s1 s2 n) (∥◌∥₁ {0} ((m : ℕ) × ((s1 m n) × El (p m))))
+Nat-find-le_iff =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ p. λ i1. λ h.
+  let s2 : ℕ = Nat-find {p = p} ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El (p n1)) (λ _ x. x)
+  h) in
+  λ n.
+  let s3 : Ω = (inst_le_nat).le s2 n in
+  let s4 : Ω = Existsᵖ {0} ℕ (λ m. Andᵖ ((inst_le_nat).le m n) (p m)) in
+  let s5 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s3 (Nat-find-lt_iff-simp_1 p i1 h (suc n)
+  i2)) (Nat-find-le_iff-simp_1_1 s2 n)) i) (Existsᵖ {0} ℕ (λ m. Andᵖ (Nat-find-le_iff-simp_1_1 m n i) (p
+  m))))) (coe 1 0 (i. El (iff_self (Existsᵖ {0} ℕ (λ m. Andᵖ ((inst_lt_nat).lt m (suc n)) (p m))) i)) ⊤ᵖ_intro) in
+  (λ x. ∃ᵖ_elim {0, 0} ℕ (λ m. Andᵖ ((inst_le_nat).le m n) (p m)) (λ m. (s1 m n) × El (p m)) (λ m x1.
+  let s6 : Ω = (inst_le_nat).le m n in
+  (record { out = ∧ᵖ_left s6 (p m) x1 }, ∧ᵖ_right s6 (p m) x1)) (↔ᵖ_mp s3 s4 s5 x.out), λ x. record {
+  out = ↔ᵖ_mpr s3 s4 s5 (∃ᵖ_intro {0, 0} ℕ (λ m. Andᵖ ((inst_le_nat).le m n) (p m)) (λ m. (s1 m n) ×
+  El (p m)) (λ m x1. ∧ᵖ_intro ((inst_le_nat).le m n) (p m) x1.0.out x1.1) x) })
+
+abbrev pub Nat-find-le : (n : ℕ) (p : ℕ → Ω) (i1 : DecidablePred {0} {α = ℕ} p) (h : ∥◌∥₁ {0}
+    ((n1 : ℕ) × El (p n1))) (hn : El (p n)) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-find {p = p}
+    ⦃i1 = i1⦄ (∃ᵖ_intro {0, 0} ℕ (λ n1. p n1) (λ n1. El (p n1)) (λ _ x. x) h)) n
+Nat-find-le n p i1 h hn = (Nat-find-le_iff p i1 h n).1 (∣◌∣₁ (n, (le_refl {0} ℕ Nat-inst_preorder n, hn)))

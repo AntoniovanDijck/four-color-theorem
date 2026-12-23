@@ -1,0 +1,117 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Prod, Prod-coded, ℕ
+from ml.Base.Explicit use Andᵖ, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-mul
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use propext
+from ml.Base.Prop use Ω
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Card use Finset-card
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_set_like
+from ml.Mathlib.Data.Multiset.Bind use Multiset-Nodup-product, Multiset-card-product, Multiset-mem-product, Multiset-product
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-inst_membership
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Finset-product {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ (s : Finset {ℓu_1} α ⦃cα = cα⦄) (t : Finset {ℓu_2} β ⦃cα = cβ⦄) →
+    Finset {ℓu_1 ⊔ ℓu_2} (Prod {ℓu_1, ℓu_2} α β) ⦃cα = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄
+    β ⦃cβ = cβ⦄⦄
+Finset-product {α} ⦃cα⦄ {β} ⦃cβ⦄ s t = record { val = Multiset-product {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄
+  {β = β} ⦃cβ = cβ⦄ s.val t.val; nodup = Multiset-Nodup-product {ℓu_2, ℓu_1} α cα β cβ s.val t.val
+  s.nodup t.nodup }
+
+abbrev pub Finset-mem-product {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (β : Type ℓu_2) →
+    let s3 = Prod {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) →
+    let s4 = Finset {ℓu_2} β ⦃cα = cβ⦄ in
+    let s5 : Coded {ℓu_1 ⊔ ℓu_2} s3 = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+    let s6 = Finset {ℓu_1 ⊔ ℓu_2} s3 ⦃cα = s5⦄ in
+    (s : s2) → (t : s4) → (p : s3) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+    {α = s3} {γ = s6} ⦃i = SetLike-inst_membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {A = s6} {B = s3}
+    ⦃i = Finset-inst_set_like {ℓu_1 ⊔ ℓu_2} {α = s3} ⦃cα = s5⦄⦄⦄ (Finset-product {ℓu_1, ℓu_2}
+    {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t) p) ((Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2}
+    ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α}
+    ⦃cα = cα⦄⦄⦄ s p.0) × Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s4} ⦃i = SetLike-inst_membership {ℓu_2, ℓu_2}
+    {A = s4} {B = β} ⦃i = Finset-inst_set_like {ℓu_2} {α = β} ⦃cα = cβ⦄⦄⦄ t p.1)
+Finset-mem-product = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ β.
+  let s3 = Prod {ℓu_1, ℓu_2} α β in
+  λ cβ.
+  let s4 = Finset {ℓu_2} β ⦃cα = cβ⦄ in
+  let s5 : Coded {ℓu_1 ⊔ ℓu_2} s3 = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  let s6 = Finset {ℓu_1 ⊔ ℓu_2} s3 ⦃cα = s5⦄ in
+  λ s. λ t. λ p.
+  let s7 : ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s3} {γ = Multiset {ℓu_1 ⊔ ℓu_2}
+  s3} ⦃i = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s3} ⦃cα = s5⦄⦄ (Multiset-product {ℓu_2, ℓu_1}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s.val t.val) p) ((Membership-mem {ℓu_1, ℓu_1} {α = α}
+  {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄⦄ s.val p.0) ×
+  Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = Multiset {ℓu_2} β} ⦃i = Multiset-inst_membership {ℓu_2}
+  {α = β} ⦃cα = cβ⦄⦄ t.val p.1) = Multiset-mem-product {ℓu_2, ℓu_1} α cα β cβ s.val t.val p in
+  (λ x.
+  let s8 = s7.0 (record { out = x.out }) in
+  (record { out = s8.0.out }, record { out = s8.1.out }), λ x. record { out = (s7.1 (record { out = x.0.out },
+  record { out = x.1.out })).out })
+
+abbrev pub Finset-mem-product-simp_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (β : Type ℓu_2) →
+    let s4 = Prod {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) →
+    let s5 = Finset {ℓu_2} β ⦃cα = cβ⦄ in
+    let s6 : Coded {ℓu_1 ⊔ ℓu_2} s4 = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+    let s7 = Finset {ℓu_1 ⊔ ℓu_2} s4 ⦃cα = s6⦄ in
+    let s8 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s4 s7 = SetLike-inst_membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+    {A = s7} {B = s4} ⦃i = Finset-inst_set_like {ℓu_1 ⊔ ℓu_2} {α = s4} ⦃cα = s6⦄⦄ in
+    let s9 : Membership {ℓu_2, ℓu_2} β s5 = SetLike-inst_membership {ℓu_2, ℓu_2} {A = s5} {B = β} ⦃i = Finset-inst_set_like {ℓu_2}
+    {α = β} ⦃cα = cβ⦄⦄ in
+    (s : s2) → (t : s5) →
+    let s10 : s7 = Finset-product {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+    (p : s4) →
+    let s11 : Ω = s8.mem s10 p in
+    let s12 : Ω = s3.mem s p.0 in
+    let s13 : Ω = s9.mem t p.1 in
+    let s14 : Ω = Andᵖ s12 s13 in
+    ◌≡◌ {0} {A = Ω} s11 s14
+Finset-mem-product-simp_1 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ β.
+  let s4 = Prod {ℓu_1, ℓu_2} α β in
+  λ cβ.
+  let s5 = Finset {ℓu_2} β ⦃cα = cβ⦄ in
+  let s6 : Coded {ℓu_1 ⊔ ℓu_2} s4 = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  let s7 = Finset {ℓu_1 ⊔ ℓu_2} s4 ⦃cα = s6⦄ in
+  let s8 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s4 s7 = SetLike-inst_membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  {A = s7} {B = s4} ⦃i = Finset-inst_set_like {ℓu_1 ⊔ ℓu_2} {α = s4} ⦃cα = s6⦄⦄ in
+  let s9 : Membership {ℓu_2, ℓu_2} β s5 = SetLike-inst_membership {ℓu_2, ℓu_2} {A = s5} {B = β} ⦃i = Finset-inst_set_like {ℓu_2}
+  {α = β} ⦃cα = cβ⦄⦄ in
+  λ s. λ t.
+  let s10 : s7 = Finset-product {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+  λ p.
+  let s11 : Ω = s8.mem s10 p in
+  let s12 : Ω = s3.mem s p.0 in
+  let s13 : Ω = s9.mem t p.1 in
+  let s14 : Ω = Andᵖ s12 s13 in
+  let s15 : ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s4} {γ = s7} ⦃i = s8⦄
+  s10 p) ((Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s p.0) × Membership-mem {ℓu_2, ℓu_2}
+  {α = β} {γ = s5} ⦃i = s9⦄ t p.1) = Finset-mem-product {ℓu_1, ℓu_2} α cα β cβ s t p in
+  propext {a = s11} {b = s14} (λ x.
+  let s16 = s15.0 (record { out = x }) in
+  ∧ᵖ_intro s12 s13 s16.0.out s16.1.out, λ x. (s15.1 (record { out = ∧ᵖ_left s12 s13 x }, record { out = ∧ᵖ_right
+  s12 s13 x })).out)
+
+abbrev pub Finset-card-product {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2)
+    (cβ : Coded {ℓu_2} β) (s : Finset {ℓu_1} α ⦃cα = cα⦄) (t : Finset {ℓu_2} β ⦃cα = cβ⦄) →
+    ◌≡◌ {0} {A = ℕ} (Finset-card {ℓu_1 ⊔ ℓu_2} {α = Prod {ℓu_1, ℓu_2} α β} ⦃cα = Prod-coded {ℓu_1, ℓu_2}
+    α ⦃cα = cα⦄ β ⦃cβ = cβ⦄⦄ (Finset-product {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β}
+    ⦃cβ = cβ⦄ s t)) (Nat-mul (Finset-card {ℓu_1} {α = α} ⦃cα = cα⦄ s) (Finset-card {ℓu_2} {α = β}
+    ⦃cα = cβ⦄ t))
+Finset-card-product α cα β cβ s t = Multiset-card-product {ℓu_2, ℓu_1} α cα β cβ s.val t.val

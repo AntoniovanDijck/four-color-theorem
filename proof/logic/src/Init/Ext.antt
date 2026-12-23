@@ -1,0 +1,61 @@
+from ml.Base.Data use Prod, Prod-coded
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Subtype-ext
+from ml.Init.Prelude use Subtype
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Subtype-ext_iff {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (p : α → Ω) (a1 a2 : Subtype {ℓu}
+    {α = α} p) → ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = Subtype {ℓu} {α = α} p} a1 a2) (◌≡◌ {ℓu}
+    {A = α} a1.val a2.val)
+Subtype-ext_iff α cα p a1 a2 = (λ h i. (h i).val, Subtype-ext {ℓu} α cα p a1 a2)
+
+abbrev pub Prod-ext-match_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (motive : Prod {ℓu_1, ℓu_2}
+    α β → Ω) (h : Prod {ℓu_1, ℓu_2} α β) (h_1 : (fst : α) → (snd : β) → El (motive (record { 0 = fst;
+    1 = snd }))) → El (motive h)
+Prod-ext-match_1 α β motive h h_1 = h_1 h.0 h.1
+
+abbrev pub Prod-ext {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (x : s1) → (y : s1) → (fst : ◌≡◌ {ℓu} {A = α} x.0 y.0) → (snd : ◌≡◌ {ℓv}
+    {A = β} x.1 y.1) → ◌≡◌ {ℓu ⊔ ℓv} {A = s1} x y
+Prod-ext = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu, ℓv} α β in
+  λ cβ. λ x. λ y. λ fst. λ snd.
+  let s2 = El (Eqᵖ {ℓv} β x.1 y.1) in
+  let s3 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 x y in
+  ≡ᵖ_elim {ℓu ⊔ ℓv} s1 (Prod-coded {ℓu, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄) x y (∀ᵖ_elim {0}
+  s2 (λ _. s3) (∀ᵖ_elim {0} (El (Eqᵖ {ℓu} α x.0 y.0)) (λ _. Allᵖ {0} s2 (λ _. s3)) (∀ᵖ_elim {ℓu ⊔ ℓv}
+  s1 (λ y1. Allᵖ {0} (El (Eqᵖ {ℓu} α x.0 y1.0)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} β x.1 y1.1)) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s1 x y1))) (Prod-ext-match_1 {ℓu, ℓv} α β (λ x1. Allᵖ {ℓu ⊔ ℓv} s1 (λ y1. Allᵖ {0} (El (Eqᵖ {ℓu}
+  α x1.0 y1.0)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} β x1.1 y1.1)) (λ _. Eqᵖ {ℓu ⊔ ℓv} s1 x1 y1)))) x
+  (λ fst1 snd1.
+  let s4 : s1 → Ω = λ h. Allᵖ {0} (El (Eqᵖ {ℓu} α fst1 h.0)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} β snd1
+  h.1)) (λ _. Eqᵖ {ℓu ⊔ ℓv} s1 (record { 0 = fst1; 1 = snd1 }) h)) in
+  ∀ᵖ_intro {ℓu ⊔ ℓv} s1 s4 (λ h. Prod-ext-match_1 {ℓu, ℓv} α β s4 h (λ fst2 snd2.
+  let s5 = El (Eqᵖ {ℓv} β snd1 snd2) in
+  let s6 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (record { 0 = fst1; 1 = snd1 }) (record { 0 = fst2; 1 = snd2 }) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu} α fst1 fst2)) (λ _. Allᵖ {0} s5 (λ _. s6)) (λ fst3. ∀ᵖ_intro {0}
+  s5 (λ _. s6) (λ snd3. ≡ᵖ_intro {ℓu ⊔ ℓv} s1 (record { 0 = fst1; 1 = snd1 }) (record { 0 = fst2; 1 = snd2 })
+  ((coe 0 1 (i. ◌≡◌ {ℓv} {A = β} snd1 snd2 → ◌≡◌ {ℓu ⊔ ℓv} {A = s1} (record { 0 = fst1; 1 = snd1 })
+  (record { 0 = ≡ᵖ_elim {ℓu} α cα fst1 fst2 fst3 i; 1 = snd2 })) (λ x1 i. record { 0 = fst1; 1 = x1 i }))
+  (≡ᵖ_elim {ℓv} β cβ snd1 snd2 snd3)))))))) y) (≡ᵖ_intro {ℓu} α x.0 y.0 fst)) (≡ᵖ_intro {ℓv}
+  β x.1 y.1 snd))
+
+abbrev pub Prod-ext_iff {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (x : s1) → (y : s1) → ◌↔◌ {ℓu ⊔ ℓv, ℓu ⊔ ℓv} (◌≡◌ {ℓu ⊔ ℓv}
+    {A = s1} x y) ((◌≡◌ {ℓu} {A = α} x.0 y.0) × ◌≡◌ {ℓv} {A = β} x.1 y.1)
+Prod-ext_iff = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu, ℓv} α β in
+  λ cβ. λ x. λ y. (λ h. coe 0 1 (i. (◌≡◌ {ℓu} {A = α} x.0 (h i).0) × ◌≡◌ {ℓv} {A = β} x.1
+  (h i).1) (λ _. x.0, λ _. x.1), λ a. Prod-ext {ℓu, ℓv} α cα β cβ x y a.0 a.1)
+
+abbrev pub propext_iff : (a b : Ω) → ◌↔◌ {0, 0} (◌≡◌ {0} {A = Ω} a b) (◌↔◌ {0, 0} (El a) (El
+    b))
+propext_iff a b = (λ h. coe 0 1 (i. ◌↔◌ {0, 0} (El a) (El (h i))) (Iff-rfl {a = a}), propext {a = a} {b = b})

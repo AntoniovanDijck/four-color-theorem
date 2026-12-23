@@ -1,0 +1,622 @@
+from ml.Base.Cases use ex_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Inductive use ind_field, ind_field_path, ind_law
+from ml.Base.Iter use Coded, by_paths
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, eq_false
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use LE, Membership, ◌≤◌, ◌≥ᵖ◌
+from ml.Base.Primitives use And-intro, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Classical use Classical-not_not, choose, choose_spec
+from ml.Init.Data.Int.Lemmas use Ne-eq_1
+from ml.Init.Prelude use Or-resolve_left
+from ml.Init.PropLemmas use not_or
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Basic.Logic.Basic use not_iff_not
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_empty_collection, Set-inst_membership, Set-union
+from ml.Mathlib.Order.Atoms use IsAtom, IsAtom_iff_le_of_ge, IsAtomic, IsAtomᵖ
+from ml.Mathlib.Order.BoundedOrder.Basic use OrderBot
+from ml.Mathlib.Order.CompleteBooleanAlgebra use Coframe-to_distrib_lattice
+from ml.Mathlib.Order.CompleteLattice.Defs use CompleteLattice, CompleteLattice-to_complete_semilattice_inf, CompleteSemilatticeInf, s_inf-le
+from ml.Mathlib.Order.Defs.Lattice use DistribLattice, Lattice-to_semilattice_inf, SemilatticeInf, SemilatticeSup, inf-le_left, inf_of_le_left, le_of_inf-eq
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_antisymm
+from ml.Mathlib.Order.Disjoint use Disjoint, Disjointᵖ, disjoint-sup_right, disjoint_iff
+from ml.Mathlib.Order.Filter.Basic use Filter-NeBot-ne, Filter-empty_not_mem, Filter-inst_coframe, Filter-inst_complete_lattice_filter, Filter-le-principal_iff, Filter-s_inf-NeBot_of_directed', Filter-sup-principal
+from ml.Mathlib.Order.Filter.Defs use Filter, Filter-NeBot, Filter-NeBot-dec, Filter-NeBot-enc, Filter-NeBot-mk, Filter-NeBot_iff, Filter-NeBotᵖ, Filter-coded, Filter-inst_bot, Filter-inst_inf, Filter-inst_membership, Filter-inst_partial_order, Filter-inst_sup, Filter-principal, Filter-s_inf
+from ml.Mathlib.Order.Preorder.Chain use IsChain-DirectedOn, IsChain-symm
+from ml.Mathlib.Order.RelClasses use inst_refl_ge
+from ml.Mathlib.Order.ZornAtoms use IsAtomic-of_IsChain_bounded
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record Ultrafilter {ℓu_2} (α : Type ℓu_2) ⦃cα : Coded {ℓu_2} α⦄ : Type ℓu_2 where
+  pub to_filter : Filter {ℓu_2} α
+  pub ne_bot' : Filter-NeBot {ℓu_2} {α = α} to_filter
+  pub le_of_le : (g : Filter {ℓu_2} α) → Filter-NeBot {ℓu_2} {α = α} g → ◌≤◌ {ℓu_2} {α = Filter {ℓu_2}
+      α} ⦃i = (Filter-inst_partial_order {ℓu_2} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ g to_filter →
+      ◌≤◌ {ℓu_2} {α = Filter {ℓu_2} α} ⦃i = (Filter-inst_partial_order {ℓu_2} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄
+      to_filter g
+
+abbrev pub Ultrafilter-coded {ℓu_2} : {α : Type ℓu_2} ⦃cα : Coded {ℓu_2} α⦄ → Coded {ℓu_2} (Ultrafilter {ℓu_2}
+    α ⦃cα = cα⦄)
+Ultrafilter-coded {α} ⦃cα⦄ =
+  let s1 = Filter {ℓu_2} α in
+  let s2 = Filter-coded {ℓu_2} {α = α} ⦃cα = cα⦄ in
+  let s3 = Filter-NeBot {ℓu_2} {α = α} in
+  let s4 = ◌≤◌ {ℓu_2} {α = s1} ⦃i = (Filter-inst_partial_order {ℓu_2} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ in
+  by_paths {ℓu_2} {α = Ultrafilter {ℓu_2} α ⦃cα = cα⦄} (λ s. ind_field {ℓu_2, ℓu_2} s1 s2 s.to_filter)
+  (λ s t p.
+  let e = ind_field_path {ℓu_2, ℓu_2} (λ _. s1) (λ _. s2) s.to_filter t.to_filter p in
+  let e1 = ind_law {ℓu_2} (λ i. s3 (e i)) s.ne_bot' in
+  let e2 = ind_law {ℓu_2} (λ i. (g : s1) → s3 g → s4 g (e i) → s4 (e i) g) s.le_of_le in λ i. record {
+  to_filter = e i; ne_bot' = e1 i; le_of_le = e2 i })
+
+abbrev pub Ultrafilter-unique {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s2 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : Ultrafilter {ℓu} α ⦃cα = cα⦄) → (g : s1) → (h : ◌≤◌ {ℓu} {α = s1} ⦃i = s2.to_preorder.to_le⦄
+    g f.to_filter) → (hne : Filter-NeBot {ℓu} {α = α} g) → ◌≡◌ {ℓu} {A = s1} g f.to_filter
+Ultrafilter-unique = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα.
+  let s2 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ g. λ h. λ hne. le_antisymm {ℓu} s1 (Filter-coded {ℓu} {α = α} ⦃cα = cα⦄) s2 g f.to_filter
+  h (f.le_of_le g hne h)
+
+abbrev pub Ultrafilter-le_of_inf-NeBot {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) → (f : Ultrafilter {ℓu} α ⦃cα = cα⦄) →
+    let s2 : s1 = f.to_filter in
+    (g : s1) →
+    let s3 : s1 = (Filter-inst_inf {ℓu} {α = α} ⦃cα = cα⦄).min s2 g in
+    (hg : Filter-NeBot {ℓu} {α = α} s3) → ◌≤◌ {ℓu} {α = s1} ⦃i = (Filter-inst_partial_order {ℓu}
+    {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ s2 g
+Ultrafilter-le_of_inf-NeBot = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα. λ f.
+  let s2 : s1 = f.to_filter in
+  λ g.
+  let s3 : s1 = (Filter-inst_inf {ℓu} {α = α} ⦃cα = cα⦄).min s2 g in
+  λ hg.
+  let s4 : SemilatticeInf {ℓu} s1 = Lattice-to_semilattice_inf {ℓu} {α = s1} ⦃self = (Filter-inst_complete_lattice_filter {ℓu}
+  {α = α} ⦃cα = cα⦄).to_lattice⦄ in
+  le_of_inf-eq {ℓu} s1 (Filter-coded {ℓu} {α = α} ⦃cα = cα⦄) s4 s2 g (Ultrafilter-unique {ℓu} α cα
+  f s3 (inf-le_left {ℓu} s1 s4 s2 g) hg)
+
+abbrev pub Ultrafilter-NeBot {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : Ultrafilter {ℓu} α ⦃cα = cα⦄) →
+    Filter-NeBot {ℓu} {α = α} f.to_filter
+Ultrafilter-NeBot α cα f = f.ne_bot'
+
+abbrev pub Ultrafilter-inf-NeBot_iff {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) → (f : Ultrafilter {ℓu} α ⦃cα = cα⦄) → (g : s1) → ◌↔◌ {ℓu, 0}
+    (Filter-NeBot {ℓu} {α = α} ((Filter-inst_inf {ℓu} {α = α} ⦃cα = cα⦄).min f.to_filter g)) (◌≤◌ {ℓu}
+    {α = s1} ⦃i = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ f.to_filter
+    g)
+Ultrafilter-inf-NeBot_iff = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα. λ f. λ g. (Ultrafilter-le_of_inf-NeBot {ℓu} α cα f g, λ h. coe 1 0 (i. Filter-NeBot {ℓu} {α = α}
+  (inf_of_le_left {ℓu} s1 (Filter-coded {ℓu} {α = α} ⦃cα = cα⦄) (Lattice-to_semilattice_inf {ℓu} {α = s1}
+  ⦃self = (Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄).to_lattice⦄) f.to_filter g
+  h i)) (Ultrafilter-NeBot {ℓu} α cα f))
+
+abbrev pub Ultrafilter-disjoint_iff_not_le {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s2 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s3 : LE {ℓu} s1 = s2.to_preorder.to_le in
+    let s4 : CompleteLattice {ℓu} s1 = Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s5 : OrderBot {ℓu} s1 ⦃i1 = s3⦄ = s4.to_bounded_order.to_order_bot in
+    (f : Ultrafilter {ℓu} α ⦃cα = cα⦄) →
+    let s6 : s1 = f.to_filter in
+    (g : s1) →
+    let s7 = Disjoint {ℓu} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s5⦄ s6 g in
+    let s8 = ◌≤◌ {ℓu} {α = s1} ⦃i = s3⦄ s6 g in
+    ◌↔◌ {0, 0} s7 (s8 → ⊥)
+Ultrafilter-disjoint_iff_not_le = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα.
+  let s2 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s3 : LE {ℓu} s1 = s2.to_preorder.to_le in
+  let s4 : CompleteLattice {ℓu} s1 = Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s5 : OrderBot {ℓu} s1 ⦃i1 = s3⦄ = s4.to_bounded_order.to_order_bot in
+  λ f.
+  let s6 : s1 = f.to_filter in
+  λ g.
+  let s7 = Disjoint {ℓu} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s5⦄ s6 g in
+  let s8 = ◌≤◌ {ℓu} {α = s1} ⦃i = s3⦄ s6 g in
+  let s9 = λ (a : Ω) (b : Ω). propext {a = a} {b = b} in
+  let s10 : s1 = (Filter-inst_bot {ℓu} {α = α}).bot in
+  let s11 : Coded {ℓu} s1 = Filter-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s12 : Ω = s3.le s6 g in
+  let s13 : Ω = Disjointᵖ {ℓu} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s5⦄ s6 g in
+  let s14 : Ω = Notᵖ s12 in
+  let s15 : s1 = (Filter-inst_inf {ℓu} {α = α} ⦃cα = cα⦄).min s6 g in
+  let s16 : Ω = Filter-NeBotᵖ {ℓu} {α = α} s15 in
+  let s17 : ◌↔◌ {ℓu, 0} (Filter-NeBot {ℓu} {α = α} s15) s8 = Ultrafilter-inf-NeBot_iff {ℓu} α cα
+  f g in
+  let s18 : Ω = Eqᵖ {ℓu} s1 s15 s10 in
+  let s19 : Ω = Notᵖ s18 in
+  let s20 : ◌↔◌ {0, ℓu} s7 (◌≡◌ {ℓu} {A = s1} s15 s10) = disjoint_iff {ℓu} s1 s11 (Lattice-to_semilattice_inf {ℓu}
+  {α = s1} ⦃self = s4.to_lattice⦄) s5 s6 g in
+  let s21 = coe 0 1 (i. El (Iffᵖ s13 (Notᵖ (s9 s16 s12 (λ hg. (s17.0 (Filter-NeBot-dec {ℓu} {α = α} s15
+  hg)).out, λ x. Filter-NeBot-enc {ℓu} {α = α} s15 (s17.1 (record { out = x }))) i)))) (coe 1 0 (i. El (Iffᵖ
+  s13 (Notᵖ (s9 s16 (◌≢ᵖ◌ {ℓu} {A = s1} s15 s10) (λ hg. ¬ᵖ_intro s18 (λ x. (Filter-NeBot_iff {ℓu}
+  α s15).0 (Filter-NeBot-dec {ℓu} {α = α} s15 hg) (≡ᵖ_elim {ℓu} s1 s11 s15 s10 x)), λ x. Filter-NeBot-enc {ℓu}
+  {α = α} s15 ((Filter-NeBot_iff {ℓu} α s15).1 (λ x1. ¬ᵖ_elim s18 x (≡ᵖ_intro {ℓu} s1 s15 s10 x1))))
+  i)))) (coe 1 0 (i. El (Iffᵖ s13 (Notᵖ (Ne-eq_1 {ℓu} s1 s15 s10 i)))) (coe 1 0 (i. El (Iffᵖ s13 (s9 (Notᵖ
+  s19) s18 (λ x. (Classical-not_not s18).0 (λ x1. ¬ᵖ_elim s19 x (¬ᵖ_intro s18 x1)), λ x. ¬ᵖ_intro s19
+  (λ x1. (Classical-not_not s18).1 x (¬ᵖ_elim s18 x1))) i))) (coe 1 0 (i. El (Iffᵖ (s9 s13 s18 (λ x. ≡ᵖ_intro {ℓu}
+  s1 s15 s10 (s20.0 (record { out = x })), λ x. (s20.1 (≡ᵖ_elim {ℓu} s1 s11 s15 s10 x)).out) i) s18)) (↔ᵖ_intro
+  s18 s18 (Iff-rfl {a = s18}).0 (Iff-rfl {a = s18}).1))))) in
+  (λ x x1. ¬ᵖ_elim s12 (↔ᵖ_mp s13 s14 s21 x.out) x1.out, λ x. record { out = ↔ᵖ_mpr s13 s14 s21 (¬ᵖ_intro
+  s12 (λ x1. x (record { out = x1 }))) })
+
+abbrev pub Ultrafilter-le-sup_iff-simp_1_1 {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s2 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : Ultrafilter {ℓu} α ⦃cα = cα⦄) → (g : s1) →
+    let s3 : Ω = s2.to_preorder.to_le.le f.to_filter g in
+    let s4 : Ω = Notᵖ s3 in
+    let s5 : Ω = Disjointᵖ {ℓu} {α = s1} ⦃i1 = s2⦄ ⦃i2 = (Filter-inst_complete_lattice_filter {ℓu}
+    {α = α} ⦃cα = cα⦄).to_bounded_order.to_order_bot⦄ f.to_filter g in
+    ◌≡◌ {0} {A = Ω} s4 s5
+Ultrafilter-le-sup_iff-simp_1_1 = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα.
+  let s2 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ g.
+  let s3 : Ω = s2.to_preorder.to_le.le f.to_filter g in
+  let s4 : Ω = Notᵖ s3 in
+  let s5 : Ω = Disjointᵖ {ℓu} {α = s1} ⦃i1 = s2⦄ ⦃i2 = (Filter-inst_complete_lattice_filter {ℓu} {α = α}
+  ⦃cα = cα⦄).to_bounded_order.to_order_bot⦄ f.to_filter g in
+  Eq-symm {0} {α = Ω} {a = s5} {b = s4} (propext {a = s5} {b = s4} (λ x. ¬ᵖ_intro s3 (λ x1. (Ultrafilter-disjoint_iff_not_le {ℓu}
+  α cα f g).0 (record { out = x }) (record { out = x1 })), λ x. ((Ultrafilter-disjoint_iff_not_le {ℓu} α cα
+  f g).1 (λ x1. ¬ᵖ_elim s3 x x1.out)).out))
+
+abbrev pub Ultrafilter-inst_membership_set {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → Membership {ℓu, ℓu}
+    (Set {ℓu} α) (Ultrafilter {ℓu} α ⦃cα = cα⦄)
+Ultrafilter-inst_membership_set {α} ⦃cα⦄ = record { mem = λ f. (Filter-inst_membership {ℓu} {α = α}).mem
+  f.to_filter }
+
+abbrev pub Ultrafilter-mem-coe {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s3 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+    (f : s3) → (s : s2) → ◌↔◌ {0, 0} (Membership-mem {ℓu, ℓu} {α = s2} {γ = Filter {ℓu} α} ⦃i = Filter-inst_membership {ℓu}
+    {α = α}⦄ f.to_filter s) (Membership-mem {ℓu, ℓu} {α = s2} {γ = s3} ⦃i = Ultrafilter-inst_membership_set {ℓu}
+    {α = α} ⦃cα = cα⦄⦄ f s)
+Ultrafilter-mem-coe = λ α.
+  let s2 = Set {ℓu} α in
+  λ cα.
+  let s3 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  λ f. λ s.
+  let s4 : Ω = (Filter-inst_membership {ℓu} {α = α}).mem f.to_filter s in
+  (λ x. record { out = (Iff-rfl {a = s4}).0 x.out }, λ x. record { out = (Iff-rfl {a = s4}).1 x.out })
+
+abbrev pub Ultrafilter-union-mem_iff-simp_1_1 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (f : Ultrafilter {ℓu}
+    α ⦃cα = cα⦄) → (s : Set {ℓu} α) →
+    let s2 : Ω = (Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄).mem f s in
+    let s3 : Ω = (Filter-inst_membership {ℓu} {α = α}).mem f.to_filter s in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Ultrafilter-union-mem_iff-simp_1_1 = λ α. λ cα. λ f. λ s.
+  let s2 : Ω = (Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄).mem f s in
+  let s3 : Ω = (Filter-inst_membership {ℓu} {α = α}).mem f.to_filter s in
+  Eq-symm {0} {α = Ω} {a = s3} {b = s2} (propext {a = s3} {b = s2} (λ x. ((Ultrafilter-mem-coe {ℓu} α cα
+  f s).0 (record { out = x })).out, λ x. ((Ultrafilter-mem-coe {ℓu} α cα f s).1 (record { out = x })).out))
+
+abbrev pub Ultrafilter-union-mem_iff-simp_1_2 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (s : Set {ℓu}
+    α) → (f : Filter {ℓu} α) →
+    let s2 : Ω = (Filter-inst_membership {ℓu} {α = α}).mem f s in
+    let s3 : Ω = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le f (Filter-principal {ℓu}
+    {α = α} s) in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Ultrafilter-union-mem_iff-simp_1_2 = λ α. λ cα. λ s. λ f.
+  let s2 : Ω = (Filter-inst_membership {ℓu} {α = α}).mem f s in
+  let s3 : Ω = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le f (Filter-principal {ℓu}
+  {α = α} s) in
+  Eq-symm {0} {α = Ω} {a = s3} {b = s2} (propext {a = s3} {b = s2} (λ x. ((Filter-le-principal_iff {ℓu} α
+  cα s f).0 (record { out = x })).out, λ x. ((Filter-le-principal_iff {ℓu} α cα s f).1 (record { out = x })).out))
+
+abbrev pub Ultrafilter-union-mem_iff-simp_1_3 {ℓu} : (α : Type ℓu) →
+    let s2 = Filter {ℓu} α in
+    let s3 = Filter-principal {ℓu} {α = α} in
+    (cα : Coded {ℓu} α) → (s : Set {ℓu} α) → (t : Set {ℓu} α) →
+    let s4 : s2 = s3 (Set-union {ℓu} {α = α} s t) in
+    let s5 : s2 = (Filter-inst_sup {ℓu} {α = α} ⦃cα = cα⦄).max (s3 s) (s3 t) in
+    ◌≡◌ {ℓu} {A = s2} s4 s5
+Ultrafilter-union-mem_iff-simp_1_3 = λ α.
+  let s2 = Filter {ℓu} α in
+  let s3 = Filter-principal {ℓu} {α = α} in
+  λ cα. λ s. λ t.
+  let s4 : s2 = s3 (Set-union {ℓu} {α = α} s t) in
+  let s5 : s2 = (Filter-inst_sup {ℓu} {α = α} ⦃cα = cα⦄).max (s3 s) (s3 t) in
+  Eq-symm {ℓu} {α = s2} {a = s5} {b = s4} (Filter-sup-principal {ℓu} α cα s t)
+
+abbrev pub Ultrafilter-le-sup_iff-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : DistribLattice {ℓu_1}
+    α) →
+    let s1 : SemilatticeSup {ℓu_1} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : PartialOrder {ℓu_1} α = s1.to_partial_order in
+    (i2 : OrderBot {ℓu_1} α ⦃i1 = s2.to_preorder.to_le⦄) →
+    let s3 = Disjointᵖ {ℓu_1} {α = α} ⦃i1 = s2⦄ ⦃i2 = i2⦄ in
+    (a : α) → (b : α) →
+    let s4 : Ω = s3 a b in
+    (c : α) →
+    let s5 : α = s1.sup b c in
+    let s6 : Ω = s3 a s5 in
+    let s7 : Ω = s3 a c in
+    let s8 : Ω = Andᵖ s4 s7 in
+    ◌≡◌ {0} {A = Ω} s6 s8
+Ultrafilter-le-sup_iff-simp_1_3 = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_1} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : PartialOrder {ℓu_1} α = s1.to_partial_order in
+  λ i2.
+  let s3 = Disjointᵖ {ℓu_1} {α = α} ⦃i1 = s2⦄ ⦃i2 = i2⦄ in
+  λ a. λ b.
+  let s4 : Ω = s3 a b in
+  λ c.
+  let s5 : α = s1.sup b c in
+  let s6 : Ω = s3 a s5 in
+  let s7 : Ω = s3 a c in
+  let s8 : Ω = Andᵖ s4 s7 in
+  let s9 = Disjoint {ℓu_1} {α = α} ⦃i1 = s2⦄ ⦃i2 = i2⦄ in
+  let s10 : ◌↔◌ {0, 0} (s9 a s5) ((s9 a b) × s9 a c) = disjoint-sup_right {ℓu_1} α cα i1 i2 a b c in
+  propext {a = s6} {b = s8} (λ x.
+  let s11 = s10.0 (record { out = x }) in
+  ∧ᵖ_intro s4 s7 s11.0.out s11.1.out, λ x. (s10.1 (record { out = ∧ᵖ_left s4 s7 x }, record { out = ∧ᵖ_right
+  s4 s7 x })).out)
+
+abbrev pub Ultrafilter-le-sup_iff-simp_1_2 : (p : Ω) → (q : Ω) →
+    let s1 : Ω = Orᵖ p q in
+    let s2 : Ω = Andᵖ (Notᵖ p) (Notᵖ q) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) s2
+Ultrafilter-le-sup_iff-simp_1_2 = λ p. λ q.
+  let s1 : Ω = Orᵖ p q in
+  let s2 : Ω = Andᵖ (Notᵖ p) (Notᵖ q) in
+  propext {a = Notᵖ s1} {b = s2} (λ x.
+  let s3 = (not_or p q).0 (λ x1. ¬ᵖ_elim s1 x (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x2. x2) (λ x2. x2)
+  x1)) in
+  ∧ᵖ_intro (Notᵖ p) (Notᵖ q) (¬ᵖ_intro p s3.0) (¬ᵖ_intro q s3.1), λ x. ¬ᵖ_intro s1 (λ x1. (not_or
+  p q).1 (¬ᵖ_elim p (∧ᵖ_left (Notᵖ p) (Notᵖ q) x), ¬ᵖ_elim q (∧ᵖ_right (Notᵖ p) (Notᵖ q) x))
+  (∨ᵖ_elim {0, 0} p q (El p) (El q) (λ x2. x2) (λ x2. x2) x1)))
+
+abbrev pub Ultrafilter-le-sup_iff {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s2 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+    let s3 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s4 : LE {ℓu} s1 = s3.to_preorder.to_le in
+    let s5 = ◌≤◌ {ℓu} {α = s1} ⦃i = s4⦄ in
+    (u : s2) →
+    let s6 : s1 = u.to_filter in
+    (f : s1) →
+    let s7 = s5 s6 f in
+    (g : s1) →
+    let s8 : s1 = (Filter-inst_sup {ℓu} {α = α} ⦃cα = cα⦄).max f g in
+    let s9 = s5 s6 g in
+    ◌↔◌ {0, 0} (s5 s6 s8) (◌∨₁◌ {0, 0} s7 s9)
+Ultrafilter-le-sup_iff = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα.
+  let s2 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  let s3 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s4 : LE {ℓu} s1 = s3.to_preorder.to_le in
+  let s5 = ◌≤◌ {ℓu} {α = s1} ⦃i = s4⦄ in
+  λ u.
+  let s6 : s1 = u.to_filter in
+  λ f.
+  let s7 = s5 s6 f in
+  λ g.
+  let s8 : s1 = (Filter-inst_sup {ℓu} {α = α} ⦃cα = cα⦄).max f g in
+  let s9 = s5 s6 g in
+  let s10 : s1 → s1 → Ω = s4.le in
+  let s11 : OrderBot {ℓu} s1 ⦃i1 = s4⦄ = (Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄).to_bounded_order.to_order_bot in
+  let s12 = Disjointᵖ {ℓu} {α = s1} ⦃i1 = s3⦄ ⦃i2 = s11⦄ in
+  let s13 : Coded {ℓu} s1 = Filter-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s14 = λ (u1 : s2) (f1 : s1). Ultrafilter-le-sup_iff-simp_1_1 {ℓu} α cα u1 f1 in
+  let s15 : Ω = s10 s6 f in
+  let s16 : Ω = s10 s6 g in
+  let s17 : Ω = s10 s6 s8 in
+  let s18 : Ω = Orᵖ s15 s16 in
+  let s19 : Ω = Notᵖ s17 in
+  let s20 : Ω = Notᵖ s18 in
+  let s21 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s19 (Ultrafilter-le-sup_iff-simp_1_3 {ℓu}
+  s1 s13 (Coframe-to_distrib_lattice {ℓu} {α = s1} ⦃cα = s13⦄ ⦃i1 = Filter-inst_coframe {ℓu} {α = α}
+  ⦃cα = cα⦄⦄) s11 s6 f g i1)) (s14 u s8)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s20 (Andᵖ (s14 u f
+  i1) (s14 u g i1))) (Ultrafilter-le-sup_iff-simp_1_2 s15 s16)) i))) (coe 1 0 (i. El (iff_self (Andᵖ (s12 s6 f)
+  (s12 s6 g)) i)) ⊤ᵖ_intro) in
+  let s22 : ◌↔◌ {0, 0} (El s17) (El s18) = (not_iff_not s17 s18).0 (λ x. ¬ᵖ_elim s18 (↔ᵖ_mp s19 s20
+  s21 (¬ᵖ_intro s17 x)), λ x. ¬ᵖ_elim s17 (↔ᵖ_mpr s19 s20 s21 (¬ᵖ_intro s18 x))) in
+  (λ x. ∨ᵖ_elim {0, 0} s15 s16 s7 s9 (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) (s22.0 x.out),
+  λ x. record { out = s22.1 (∨ᵖ_intro {0, 0} s15 s16 s7 s9 (λ x1. x1.out) (λ x1. x1.out) x) })
+
+abbrev pub Ultrafilter-le-sup_iff-simp_1 {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s2 : LE {ℓu} s1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s3 : s1 → s1 → Ω = s2.le in
+    (u : Ultrafilter {ℓu} α ⦃cα = cα⦄) →
+    let s4 : s1 = u.to_filter in
+    (f : s1) →
+    let s5 : Ω = s3 s4 f in
+    (g : s1) →
+    let s6 : s1 = (Filter-inst_sup {ℓu} {α = α} ⦃cα = cα⦄).max f g in
+    let s7 : Ω = s3 s4 s6 in
+    let s8 : Ω = s3 s4 g in
+    let s9 : Ω = Orᵖ s5 s8 in
+    ◌≡◌ {0} {A = Ω} s7 s9
+Ultrafilter-le-sup_iff-simp_1 = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα.
+  let s2 : LE {ℓu} s1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s3 : s1 → s1 → Ω = s2.le in
+  λ u.
+  let s4 : s1 = u.to_filter in
+  λ f.
+  let s5 : Ω = s3 s4 f in
+  λ g.
+  let s6 : s1 = (Filter-inst_sup {ℓu} {α = α} ⦃cα = cα⦄).max f g in
+  let s7 : Ω = s3 s4 s6 in
+  let s8 : Ω = s3 s4 g in
+  let s9 : Ω = Orᵖ s5 s8 in
+  let s10 = ◌≤◌ {ℓu} {α = s1} ⦃i = s2⦄ in
+  let s11 = s10 s4 f in
+  let s12 = s10 s4 g in
+  let s13 : ◌↔◌ {0, 0} (s10 s4 s6) (◌∨₁◌ {0, 0} s11 s12) = Ultrafilter-le-sup_iff {ℓu} α cα u
+  f g in
+  propext {a = s7} {b = s9} (λ x. ∨ᵖ_intro {0, 0} s5 s8 s11 s12 (λ x1. x1.out) (λ x1. x1.out) (s13.0 (record {
+  out = x })), λ x. (s13.1 (∨ᵖ_elim {0, 0} s5 s8 s11 s12 (λ x1. record { out = x1 }) (λ x1. record { out = x1 })
+  x)).out)
+
+abbrev pub Ultrafilter-union-mem_iff {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s3 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+    let s4 : Membership {ℓu, ℓu} s2 s3 = Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s5 = Membership-mem {ℓu, ℓu} {α = s2} {γ = s3} ⦃i = s4⦄ in
+    (f : s3) → (s : s2) →
+    let s6 = s5 f s in
+    (t : s2) →
+    let s7 : s2 = Set-union {ℓu} {α = α} s t in
+    let s8 = s5 f t in
+    ◌↔◌ {0, 0} (s5 f s7) (◌∨₁◌ {0, 0} s6 s8)
+Ultrafilter-union-mem_iff = λ α.
+  let s2 = Set {ℓu} α in
+  λ cα.
+  let s3 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  let s4 : Membership {ℓu, ℓu} s2 s3 = Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s5 = Membership-mem {ℓu, ℓu} {α = s2} {γ = s3} ⦃i = s4⦄ in
+  λ f. λ s.
+  let s6 = s5 f s in
+  λ t.
+  let s7 : s2 = Set-union {ℓu} {α = α} s t in
+  let s8 = s5 f t in
+  let s9 = Filter {ℓu} α in
+  let s10 = Filter-principal {ℓu} {α = α} in
+  let s11 : s3 → s2 → Ω = s4.mem in
+  let s12 : s9 → s9 → Ω = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le in
+  let s13 = λ (f1 : s3) (s14 : s2). Ultrafilter-union-mem_iff-simp_1_1 {ℓu} α cα f1 s14 in
+  let s14 = λ (s15 : s2) (f1 : s9). Ultrafilter-union-mem_iff-simp_1_2 {ℓu} α cα s15 f1 in
+  let s15 : s9 = f.to_filter in
+  let s16 : Ω = s11 f s in
+  let s17 : s9 = s10 s in
+  let s18 : Ω = s11 f t in
+  let s19 : Ω = s11 f s7 in
+  let s20 : Ω = Orᵖ s16 s18 in
+  let s21 : s9 = s10 t in
+  let s22 : Ω = Orᵖ (s12 s15 s17) (s12 s15 s21) in
+  let s23 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (s13 f s7 i1) s22) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = Ω} (s14 s7 s15 i1) s22) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (s12 s15 (s10 s7)) (Ultrafilter-le-sup_iff-simp_1 {ℓu}
+  α cα f s17 s21 i1)) (λ i1. s12 s15 (Ultrafilter-union-mem_iff-simp_1_3 {ℓu} α cα s t i1))))) i) (Orᵖ
+  ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s16 (s14 s s15 i1)) (s13 f s)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s18 (s14 t s15 i1)) (s13 f t)) i)))) (coe 1 0 (i. El (iff_self s22 i)) ⊤ᵖ_intro) in
+  (λ x. ∨ᵖ_elim {0, 0} s16 s18 s6 s8 (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) (↔ᵖ_mp s19
+  s20 s23 x.out), λ x. record { out = ↔ᵖ_mpr s19 s20 s23 (∨ᵖ_intro {0, 0} s16 s18 s6 s8 (λ x1. x1.out)
+  (λ x1. x1.out) x) })
+
+abbrev pub Ultrafilter-union-mem_iff-simp_1 {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s3 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+    let s4 : Membership {ℓu, ℓu} s2 s3 = Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s5 : s3 → s2 → Ω = s4.mem in
+    (f : s3) → (s : s2) →
+    let s6 : Ω = s5 f s in
+    (t : s2) →
+    let s7 : s2 = Set-union {ℓu} {α = α} s t in
+    let s8 : Ω = s5 f s7 in
+    let s9 : Ω = s5 f t in
+    let s10 : Ω = Orᵖ s6 s9 in
+    ◌≡◌ {0} {A = Ω} s8 s10
+Ultrafilter-union-mem_iff-simp_1 = λ α.
+  let s2 = Set {ℓu} α in
+  λ cα.
+  let s3 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  let s4 : Membership {ℓu, ℓu} s2 s3 = Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s5 : s3 → s2 → Ω = s4.mem in
+  λ f. λ s.
+  let s6 : Ω = s5 f s in
+  λ t.
+  let s7 : s2 = Set-union {ℓu} {α = α} s t in
+  let s8 : Ω = s5 f s7 in
+  let s9 : Ω = s5 f t in
+  let s10 : Ω = Orᵖ s6 s9 in
+  let s11 = Membership-mem {ℓu, ℓu} {α = s2} {γ = s3} ⦃i = s4⦄ in
+  let s12 = s11 f s in
+  let s13 = s11 f t in
+  let s14 : ◌↔◌ {0, 0} (s11 f s7) (◌∨₁◌ {0, 0} s12 s13) = Ultrafilter-union-mem_iff {ℓu} α cα
+  f s t in
+  propext {a = s8} {b = s10} (λ x. ∨ᵖ_intro {0, 0} s6 s9 s12 s13 (λ x1. x1.out) (λ x1. x1.out) (s14.0 (record {
+  out = x })), λ x. (s14.1 (∨ᵖ_elim {0, 0} s6 s9 s12 s13 (λ x1. record { out = x1 }) (λ x1. record { out = x1 })
+  x)).out)
+
+abbrev pub inst_is_atomic_filter {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    let s2 = LE {ℓu} s1 in
+    (cα : Coded {ℓu} α) →
+    let s3 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s4 : Preorder {ℓu} s1 = s3.to_preorder in
+    let s5 : s2 = s4.to_le in
+    let s6 : CompleteLattice {ℓu} s1 = Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s7 : OrderBot {ℓu} s1 ⦃i1 = s5⦄ = s6.to_bounded_order.to_order_bot in
+    IsAtomic {ℓu} s1 ⦃i1 = s3⦄ ⦃i2 = s7⦄
+inst_is_atomic_filter = λ α.
+  let s1 = Filter {ℓu} α in
+  let s2 = LE {ℓu} s1 in
+  λ cα.
+  let s3 : PartialOrder {ℓu} s1 = Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s4 : Preorder {ℓu} s1 = s3.to_preorder in
+  let s5 : s2 = s4.to_le in
+  let s6 : CompleteLattice {ℓu} s1 = Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s7 : OrderBot {ℓu} s1 ⦃i1 = s5⦄ = s6.to_bounded_order.to_order_bot in
+  let s8 = Set {ℓu} s1 in
+  let s9 : Membership {ℓu, ℓu} s1 s8 = Set-inst_membership {ℓu} {α = s1} in
+  let s10 : Coded {ℓu} s1 = Filter-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s11 : CompleteSemilatticeInf {ℓu} s1 = CompleteLattice-to_complete_semilattice_inf {ℓu} {α = s1} ⦃self = s6⦄ in
+  let s12 : s2 = s11.to_partial_order.to_preorder.to_le in
+  IsAtomic-of_IsChain_bounded {ℓu} s1 s10 s3 s7 (λ c hc hne hb.
+  let s13 : s1 = Filter-s_inf {ℓu} {α = α} ⦃cα = cα⦄ c in
+  let s14 : s1 = s11.to_inf_set.s_inf c in
+  ∣◌∣₁ (s13, (Filter-NeBot-ne {ℓu} α s13 (Filter-s_inf-NeBot_of_directed' {ℓu} α cα c hne (IsChain-DirectedOn {ℓu}
+  s1 s10 (◌≥ᵖ◌ {ℓu} {α = s1} ⦃i = s5⦄) c (inst_refl_ge {ℓu} s1 s4) (IsChain-symm {ℓu} s1 s5.le
+  c hc)) hb), record { out = ∀ᵖ_intro {ℓu} s1 (λ a. Allᵖ {0} (El (s9.mem c a)) (λ _. s12.le s14 a)) (λ a. ∀ᵖ_intro {0}
+  (El (s9.mem c a)) (λ _. s12.le s14 a) (λ h. ((let a1 : (a2 : s1) → Membership-mem {ℓu, ℓu} {α = s1} {γ = s8}
+  ⦃i = s9⦄ c a2 → ◌≤◌ {ℓu} {α = s1} ⦃i = s12⦄ s14 a2 = λ a2. s_inf-le {ℓu} s1 s11 c a2 in a1)
+  a (record { out = h })).out)) })))
+
+abbrev pub Ultrafilter-of_atom {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (f : Filter {ℓu} α) (hf : IsAtom {ℓu}
+    {α = Filter {ℓu} α} ⦃i1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder⦄
+    ⦃i2 = (Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄).to_bounded_order.to_order_bot⦄
+    f) → Ultrafilter {ℓu} α ⦃cα = cα⦄
+Ultrafilter-of_atom {α} ⦃cα⦄ f hf =
+  let s1 = Filter {ℓu} α in
+  let s2 : s1 = (Filter-inst_bot {ℓu} {α = α}).bot in
+  let s3 : Preorder {ℓu} s1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder in
+  record { to_filter = f; ne_bot' = Filter-NeBot-mk {ℓu} {α = α} {f = f} (λ x. ¬ᵖ_elim (Eqᵖ {ℓu} s1
+  f s2) (∧ᵖ_left (◌≢ᵖ◌ {ℓu} {A = s1} f s2) (Allᵖ {ℓu} s1 (λ b. Allᵖ {0} (El (s3.to_lt.lt b
+  f)) (λ _. Eqᵖ {ℓu} s1 b s2))) hf.out) (≡ᵖ_intro {ℓu} s1 f s2 x)); le_of_le = λ g hg. ((IsAtom_iff_le_of_ge {ℓu}
+  s1 (Filter-coded {ℓu} {α = α} ⦃cα = cα⦄) s3 (Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄).to_bounded_order.to_order_bot
+  f).0 hf).1 g (Filter-NeBot-ne {ℓu} α g hg) }
+
+abbrev pub Ultrafilter-exists_le-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Filter {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} s1 = (Filter-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder in
+    let s3 : LE {ℓu_1} s1 = s2.to_le in
+    let s4 : OrderBot {ℓu_1} s1 ⦃i1 = s3⦄ = (Filter-inst_complete_lattice_filter {ℓu_1} {α = α} ⦃cα = cα⦄).to_bounded_order.to_order_bot in
+    let s5 = IsAtomᵖ {ℓu_1} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s4⦄ in
+    let s6 = IsAtom {ℓu_1} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s4⦄ in
+    let s7 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s3⦄ in
+    (f : s1) →
+    let s8 : s1 → Ω = λ a. Andᵖ (s5 a) (s3.le a f) in
+    (motive : El (Existsᵖ {ℓu_1} s1 s8) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((a : s1) × ((s6 a) × s7 a
+    f))) →
+    let s9 = El (motive (∃ᵖ_intro {ℓu_1, 0} s1 s8 (λ a. (s6 a) × s7 a f) (λ a x1. ∧ᵖ_intro (s5 a) (s3.le
+    a f) x1.0.out x1.1.out) x)) in
+    (h_1 : (u : s1) →
+    let s10 : Ω = s5 u in
+    let s11 : Ω = s3.le u f in
+    (hu : s6 u) → (huf : s7 u f) →
+    let s12 : (El s10) × El s11 = And-intro {a = s10} {b = s11} hu.out huf.out in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} s1 s8 (λ a. El (Andᵖ (s5 a) (s3.le a f))) (λ _ x1. x1) (Exists-intro {ℓu_1}
+    {α = s1} {p = s8} u (∧ᵖ_intro s10 s11 s12.0 s12.1))))) → s9
+Ultrafilter-exists_le-match_1_1 = λ α.
+  let s1 = Filter {ℓu_1} α in
+  λ cα.
+  let s2 : Preorder {ℓu_1} s1 = (Filter-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder in
+  let s3 : LE {ℓu_1} s1 = s2.to_le in
+  let s4 : OrderBot {ℓu_1} s1 ⦃i1 = s3⦄ = (Filter-inst_complete_lattice_filter {ℓu_1} {α = α} ⦃cα = cα⦄).to_bounded_order.to_order_bot in
+  let s5 = IsAtomᵖ {ℓu_1} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s4⦄ in
+  let s6 = IsAtom {ℓu_1} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s4⦄ in
+  let s7 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s3⦄ in
+  λ f.
+  let s8 : s1 → Ω = λ a. Andᵖ (s5 a) (s3.le a f) in
+  λ motive. λ x.
+  let s9 = El (motive (∃ᵖ_intro {ℓu_1, 0} s1 s8 (λ a. (s6 a) × s7 a f) (λ a x1. ∧ᵖ_intro (s5 a) (s3.le
+  a f) x1.0.out x1.1.out) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} s1 (λ a. (s6 a) × s7 a f) s9 (λ x1 _ _. x1) x (λ w h. h_1 w h.0 h.1)
+
+abbrev pub Ultrafilter-empty_not_mem {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+    (f : s1) → Membership-mem {ℓu, ℓu} {α = Set {ℓu} α} {γ = s1} ⦃i = Ultrafilter-inst_membership_set {ℓu}
+    {α = α} ⦃cα = cα⦄⦄ f (Set-inst_empty_collection {ℓu} {α = α}).empty_collection → ⊥
+Ultrafilter-empty_not_mem = λ α. λ cα.
+  let s1 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  λ f. λ x. Filter-empty_not_mem {ℓu} α cα f.to_filter (Ultrafilter-NeBot {ℓu} α cα f) (record { out = x.out })
+
+abbrev pub Ultrafilter-exists_le {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s2 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+    let s3 : Preorder {ℓu} s1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder in
+    let s4 : LE {ℓu} s1 = s3.to_le in
+    let s5 = ◌≤◌ {ℓu} {α = s1} ⦃i = s4⦄ in
+    (f : s1) → (h : Filter-NeBot {ℓu} {α = α} f) → ∥◌∥₁ {ℓu} ((u : s2) × s5 u.to_filter f)
+Ultrafilter-exists_le = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα.
+  let s2 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  let s3 : Preorder {ℓu} s1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder in
+  let s4 : LE {ℓu} s1 = s3.to_le in
+  let s5 = ◌≤◌ {ℓu} {α = s1} ⦃i = s4⦄ in
+  λ f. λ h.
+  let s6 : s1 = (Filter-inst_bot {ℓu} {α = α}).bot in
+  let s7 : OrderBot {ℓu} s1 ⦃i1 = s4⦄ = (Filter-inst_complete_lattice_filter {ℓu} {α = α} ⦃cα = cα⦄).to_bounded_order.to_order_bot in
+  let s8 = IsAtomᵖ {ℓu} {α = s1} ⦃i1 = s3⦄ ⦃i2 = s7⦄ in
+  let s9 : s2 → Ω = λ u. s4.le u.to_filter f in
+  let s10 : s1 → Ω = λ a. Andᵖ (s8 a) (s4.le a f) in
+  let s11 : Ω = Eqᵖ {ℓu} s1 f s6 in
+  let s12 : Ω = Existsᵖ {ℓu} s1 s10 in
+  ∃ᵖ_elim {ℓu, 0} s2 s9 (λ u. s5 u.to_filter f) (λ u x. record { out = x }) (Ultrafilter-exists_le-match_1_1 {ℓu}
+  α cα f (λ _. Existsᵖ {ℓu} s2 s9) (∃ᵖ_elim {ℓu, 0} s1 s10 (λ a. (IsAtom {ℓu} {α = s1} ⦃i1 = s3⦄
+  ⦃i2 = s7⦄ a) × s5 a f) (λ a x.
+  let s13 : Ω = s8 a in
+  let s14 : Ω = s4.le a f in
+  (record { out = ∧ᵖ_left s13 s14 x }, record { out = ∧ᵖ_right s13 s14 x })) (Or-resolve_left s11 s12 (∨ᵖ_elim {0, 0}
+  s11 s12 (El s11) (El s12) (λ x. x) (λ x. x) ((inst_is_atomic_filter {ℓu} α cα).eq_bot_or_exists_atom_le
+  f)) (λ x. Filter-NeBot-ne {ℓu} α f h (≡ᵖ_elim {ℓu} s1 (Filter-coded {ℓu} {α = α} ⦃cα = cα⦄)
+  f s6 x)))) (λ a hu huf. ∃ᵖ_intro {ℓu, 0} s2 s9 (λ u. El (s4.le u.to_filter f)) (λ _ x. x) (Exists-intro {ℓu}
+  {α = s2} {p = s9} (Ultrafilter-of_atom {ℓu} {α = α} ⦃cα = cα⦄ a hu) huf.out)))
+
+abbrev pub Ultrafilter-of {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (f : Filter {ℓu} α) ⦃i1 : Filter-NeBot {ℓu}
+    {α = α} f⦄ → Ultrafilter {ℓu} α ⦃cα = cα⦄
+Ultrafilter-of {α} ⦃cα⦄ f ⦃i1⦄ =
+  let s1 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  let s2 : LE {ℓu} (Filter {ℓu} α) = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s3 : s1 → Ω = λ u. s2.le u.to_filter f in
+  choose {ℓu} {α = s1} ⦃cα = Ultrafilter-coded {ℓu} {α = α} ⦃cα = cα⦄⦄ {p = s3} (∃ᵖ_intro {ℓu, 0}
+  s1 s3 (λ u. ◌≤◌ {ℓu} {α = Filter {ℓu} α} ⦃i = s2⦄ u.to_filter f) (λ _ x. x.out) (Ultrafilter-exists_le {ℓu}
+  α cα f i1))
+
+abbrev pub Ultrafilter-of_le {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s2 : LE {ℓu} s1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s3 = ◌≤◌ {ℓu} {α = s1} ⦃i = s2⦄ in
+    (f : s1) → (i1 : Filter-NeBot {ℓu} {α = α} f) → s3 (Ultrafilter-of {ℓu} {α = α} ⦃cα = cα⦄
+    f ⦃i1 = i1⦄).to_filter f
+Ultrafilter-of_le = λ α.
+  let s1 = Filter {ℓu} α in
+  λ cα.
+  let s2 : LE {ℓu} s1 = (Filter-inst_partial_order {ℓu} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s3 = ◌≤◌ {ℓu} {α = s1} ⦃i = s2⦄ in
+  λ f. λ i1.
+  let s4 = Ultrafilter {ℓu} α ⦃cα = cα⦄ in
+  let s5 = s2.le in
+  let s6 : s4 → Ω = λ u. s5 u.to_filter f in
+  record { out = choose_spec {ℓu} s4 (Ultrafilter-coded {ℓu} {α = α} ⦃cα = cα⦄) s6 (∃ᵖ_elim {ℓu, 0}
+  s4 s6 (λ u. El (s5 u.to_filter f)) (λ _ x. x) (∃ᵖ_intro {ℓu, 0} s4 s6 (λ u. s3 u.to_filter f) (λ _ x. x.out)
+  (Ultrafilter-exists_le {ℓu} α cα f i1))) }
+
+abbrev pub Ultrafilter-empty_not_mem-simp_1 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (f : Ultrafilter {ℓu}
+    α ⦃cα = cα⦄) →
+    let s1 : Ω = (Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄).mem f (Set-inst_empty_collection {ℓu}
+    {α = α}).empty_collection in
+    ◌≡◌ {0} {A = Ω} s1 Falseᵖ
+Ultrafilter-empty_not_mem-simp_1 = λ α. λ cα. λ f.
+  let s1 : Ω = (Ultrafilter-inst_membership_set {ℓu} {α = α} ⦃cα = cα⦄).mem f (Set-inst_empty_collection {ℓu}
+  {α = α}).empty_collection in
+  eq_false {p = s1} (λ x. Ultrafilter-empty_not_mem {ℓu} α cα f (record { out = x }))

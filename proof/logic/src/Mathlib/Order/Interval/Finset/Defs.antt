@@ -1,0 +1,58 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Iffᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right
+from ml.Base.Iter use Coded
+from ml.Base.Notation use Membership, ◌<◌, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_set_like
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from std.Logic use ◌↔◌
+
+pub record LocallyFiniteOrder {ℓu_1} (α : Type ℓu_1) ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Preorder {ℓu_1}
+    α⦄ : Type ℓu_1 where
+  pub finset_icc : α → α → Finset {ℓu_1} α ⦃cα = cα⦄
+  pub finset_ico : α → α → Finset {ℓu_1} α ⦃cα = cα⦄
+  pub finset_ioc : α → α → Finset {ℓu_1} α ⦃cα = cα⦄
+  pub finset_ioo : α → α → Finset {ℓu_1} α ⦃cα = cα⦄
+  pub finset_mem_icc : (a : α) → (b : α) → (x : α) → El (Iffᵖ ((SetLike-inst_membership {ℓu_1, ℓu_1}
+      {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄).mem
+      (finset_icc a b) x) (Andᵖ (i1.to_le.le a x) (i1.to_le.le x b)))
+  pub finset_mem_ico : (b : α) → (x : α) → (x1 : α) → El (Iffᵖ ((SetLike-inst_membership {ℓu_1, ℓu_1}
+      {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄).mem
+      (finset_ico b x) x1) (Andᵖ (i1.to_le.le b x1) (i1.to_lt.lt x1 x)))
+  pub finset_mem_ioc : (x : α) → (x1 : α) → (x2 : α) → El (Iffᵖ ((SetLike-inst_membership {ℓu_1, ℓu_1}
+      {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄).mem
+      (finset_ioc x x1) x2) (Andᵖ (i1.to_lt.lt x x2) (i1.to_le.le x2 x1)))
+  pub finset_mem_ioo : (x : α) → (x1 : α) → (x2 : α) → El (Iffᵖ ((SetLike-inst_membership {ℓu_1, ℓu_1}
+      {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄).mem
+      (finset_ioo x x1) x2) (Andᵖ (i1.to_lt.lt x x2) (i1.to_lt.lt x2 x1)))
+
+abbrev pub Finset-ico {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Preorder {ℓu_1} α⦄
+    ⦃i2 : LocallyFiniteOrder {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄⦄ (a b : α) → Finset {ℓu_1} α ⦃cα = cα⦄
+Finset-ico {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ a b = i2.finset_ico a b
+
+abbrev pub Finset-mem-ico {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (i1 : Preorder {ℓu_1} α) → (i2 : LocallyFiniteOrder {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) → (a : α) →
+    (b : α) →
+    let s3 : s1 = Finset-ico {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ a b in
+    (x : α) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ s3 x) ((◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i1.to_le⦄ a x) × ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ x b)
+Finset-mem-ico = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ i1. λ i2. λ a. λ b.
+  let s3 : s1 = Finset-ico {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ a b in
+  λ x.
+  let s4 : Ω = i1.to_le.le a x in
+  let s5 : Ω = i1.to_lt.lt x b in
+  let s6 : Ω = s2.mem s3 x in
+  let s7 : Ω = Andᵖ s4 s5 in
+  let s8 : El (Iffᵖ (s2.mem (i2.finset_ico a b) x) s7) = i2.finset_mem_ico a b x in
+  (λ x1.
+  let s9 = ↔ᵖ_mp s6 s7 s8 x1.out in
+  (record { out = ∧ᵖ_left s4 s5 s9 }, record { out = ∧ᵖ_right s4 s5 s9 }), λ x1. record { out = ↔ᵖ_mpr
+  s6 s7 s8 (∧ᵖ_intro s4 s5 x1.0.out x1.1.out) })

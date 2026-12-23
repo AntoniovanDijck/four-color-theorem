@@ -1,0 +1,706 @@
+from ml.Base.Cases use ex_rec, ex_recᵖ
+from ml.Base.Codes use U
+from ml.Base.Explicit use El-coded', Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Π_coded', ↔ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-of_eq, Iff-trans, eq_false, eq_self, eq_true, forall_congr'
+from ml.Base.Logic use Allᵖ, HEqᵖ, Nonemptyᵖ
+from ml.Base.Primitives use Classical-choice, Eq-rec⁰, Exists-intro, HEq-refl, Nonempty-intro, funext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use Classical-by_contradiction, Exists-choose, Exists-choose_spec, choose, choose_spec, prop_decidable
+from ml.Init.Core use Std-Symm, Subsingleton, Subsingleton-elim, Symm-mk, comp-id, dite-eq_left, id-comp, iff_not_self, inst_decidable_true, inst_subsingleton_decidable, type_eq_of_heq
+from ml.Init.Data.Function use Injective, Injective-eq_iff, Injective-eq_iff', Injectiveᵖ, LeftInverse, LeftInverse-injective, RightInverse, RightInverse-surjective, RightInverse_of_injective_of_LeftInverse, Surjective, Surjectiveᵖ
+from ml.Init.Grind.Norm use forall_imp_eq_or, true_imp_eq
+from ml.Init.Prelude use Decidable, Decidable-coded, DecidableEq, Function-comp, dite', id, inst_trans_eq-⁰ˢˢ, ite
+from ml.Init.PropLemmas use decidable_of_iff, exists_apply_eq_apply
+from ml.Init.SimpLemmas use Eq-mpr_prop, dite-eq_right_of_eq_false, dite_congr, heq_eq-eq, or_false
+from ml.Mathlib.Basic.Nonempty use arbitrary
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-ext, Set-inst_membership, Set-of_pred
+from ml.Mathlib.Logic.Function.Defs use Bijective, Function-swap, comp_assoc
+from ml.Mathlib.Order.Defs.Unbundled use symm_of
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Set-piecewise {ℓu ℓv} : {α : Type ℓu} {β : α → Type ℓv} (s : Set {ℓu} α) (f g : (a : α) →
+    β a) ⦃i1 : (j : α) → Decidable ((Set-inst_membership {ℓu} {α = α}).mem s j)⦄ (i : α) → β i
+Set-piecewise {α} {β} s f g ⦃i1⦄ i = ite {ℓv} {α = β i} ((Set-inst_membership {ℓu} {α = α}).mem s
+  i) ⦃h = i1 i⦄ (f i) (g i)
+
+abbrev pub Function-extend {ℓu_1 ℓu_2 ℓu_3} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    {γ : Type ℓu_3} (f : α → β) (g : α → γ) (j : β → γ) (a : β) → γ
+Function-extend {α} ⦃cα⦄ {β} {γ} f g j a = dite' {ℓu_3} {α = γ} (Existsᵖ {ℓu_1} α (λ a1. Eqᵖ {ℓu_2}
+  β (f a1) a)) ⦃h = prop_decidable (Existsᵖ {ℓu_1} α (λ a1. Eqᵖ {ℓu_2} β (f a1) a))⦄ (λ h. g (choose {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {p = λ a1. Eqᵖ {ℓu_2} β (f a1) a} h)) (λ _. j a)
+
+abbrev pub FactorsThroughᵖ {ℓu_1 ℓu_2 ℓu_3} : {α : Type ℓu_1} {β : Type ℓu_2} {γ : Type ℓu_3} (g : α →
+    γ) (f : α → β) → Ω
+FactorsThroughᵖ {α} {β} {γ} g f = Allᵖ {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_2}
+  β (f a) (f b))) (λ _. Eqᵖ {ℓu_3} γ (g a) (g b))))
+
+pub record FactorsThrough {ℓu_1 ℓu_2 ℓu_3} {α : Type ℓu_1} {β : Type ℓu_2} {γ : Type ℓu_3} (g : α →
+    γ) (f : α → β) : Type 0 where
+  pub out : El (FactorsThroughᵖ {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {γ = γ} g f)
+
+abbrev pub FactorsThrough-extend_apply-simp_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (β : Type ℓu_1) →
+    (f : α → β) → (a' : α) →
+    let s1 : Ω = Existsᵖ {ℓu_2} α (λ a. Eqᵖ {ℓu_1} β (f a) (f a')) in
+    ◌≡◌ {0} {A = Ω} s1 Trueᵖ
+FactorsThrough-extend_apply-simp_1_1 = λ α. λ β. λ f. λ a'.
+  let s1 : Ω = Existsᵖ {ℓu_2} α (λ a. Eqᵖ {ℓu_1} β (f a) (f a')) in
+  eq_true {p = s1} (∃ᵖ_intro {ℓu_2, ℓu_1} α (λ a. Eqᵖ {ℓu_1} β (f a) (f a')) (λ a. ◌≡◌ {ℓu_1}
+  {A = β} (f a) (f a')) (λ a. ≡ᵖ_intro {ℓu_1} β (f a) (f a')) (exists_apply_eq_apply {ℓu_1, ℓu_2} α
+  β f a'))
+
+abbrev pub extend_def {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (γ : Type ℓu_3) → (f : α → β) → (g : α → γ) → (e' : β → γ) → (b : β) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) b) in
+    let s2 = Decidable s1 in
+    let s3 = El s1 → γ in
+    let s4 : s3 = λ h. g (choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ a. Eqᵖ {ℓu_2} β (f a) b} h) in
+    (i1 : s2) → ◌≡◌ {ℓu_3} {A = γ} (Function-extend {ℓu_1, ℓu_2, ℓu_3} {α = α} ⦃cα = cα⦄
+    {β = β} {γ = γ} f g e' b) (dite' {ℓu_3} {α = γ} s1 ⦃h = i1⦄ s4 (λ _. e' b))
+extend_def = λ α. λ cα. λ β. λ γ. λ f. λ g. λ e'. λ b.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) b) in
+  let s2 = Decidable s1 in
+  let s3 = El s1 → γ in
+  let s4 : s3 = λ h. g (choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ a. Eqᵖ {ℓu_2} β (f a) b} h) in
+  λ i1.
+  let s5 = El (Notᵖ s1) → γ in
+  let s6 : s2 = prop_decidable s1 in
+  let s7 = dite' {ℓu_3} {α = γ} s1 ⦃h = s6⦄ in
+  (coe 0 1 (i. (t : s3) → (t1 : s3) → ◌≡◌ {ℓu_3} {A = s3} t t1 → (e : s5) → (e1 : s5) → ◌≡◌ {ℓu_3}
+  {A = s5} e e1 → ◌≡◌ {ℓu_3} {A = γ} (s7 t e) (dite' {ℓu_3} {α = γ} s1 ⦃h = Subsingleton-elim {0}
+  s2 (Decidable-coded {p = s1}) (inst_subsingleton_decidable s1) s6 i1 i⦄ t1 e1)) (λ t _ e_t. coe 0 1 (i. (e : s5) →
+  (e1 : s5) → ◌≡◌ {ℓu_3} {A = s5} e e1 → ◌≡◌ {ℓu_3} {A = γ} (s7 t e) (s7 (e_t i) e1)) (λ _ _ e_e i. s7
+  t (e_e i)))) s4 s4 (λ _. s4) (λ _. e' b) (λ _. e' b) (λ _ _. e' b)
+
+abbrev pub FactorsThrough-extend_apply {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (β : Type ℓu_2) → (γ : Type ℓu_3) → (cγ : Coded {ℓu_3} γ) → (f : α → β) → (g : α →
+    γ) → (hf : FactorsThrough {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {γ = γ} g f) → (e' : β → γ) →
+    (a : α) → ◌≡◌ {ℓu_3} {A = γ} (Function-extend {ℓu_1, ℓu_2, ℓu_3} {α = α} ⦃cα = cα⦄
+    {β = β} {γ = γ} f g e' (f a)) (g a)
+FactorsThrough-extend_apply = λ α. λ cα. λ β. λ γ. λ cγ. λ f. λ g. λ hf. λ e'. λ a.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Eqᵖ {ℓu_2} β (f x) (f a)) in
+  let s2 : Decidable s1 = prop_decidable s1 in
+  let s3 : ◌≡◌ {0} {A = Ω} s1 Trueᵖ = FactorsThrough-extend_apply-simp_1_1 {ℓu_2, ℓu_1} α β f a in
+  let s4 : α = choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ x. Eqᵖ {ℓu_2} β (f x) (f a)} (Eq-mpr_prop
+  s1 Trueᵖ s3 ⊤ᵖ_intro) in
+  let s5 : γ = g s4 in
+  let s6 : El s1 → γ = λ h. g (choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ x. Eqᵖ {ℓu_2} β (f x)
+  (f a)} h) in
+  let s7 : β = f s4 in
+  coe 1 0 (i. ◌≡◌ {ℓu_3} {A = γ} ((coe 1 0 (i1. ◌≡◌ {ℓu_3} {A = γ} (extend_def {ℓu_1, ℓu_2, ℓu_3}
+  α cα β γ f g e' (f a) s2 i1) s5) (coe 0 1 (i1. ◌≡◌ {ℓu_3} {A = γ} (dite' {ℓu_3} {α = γ} s1 ⦃h = s2⦄
+  s6 (λ _. e' (f a))) (dite-eq_left {ℓu_3} Trueᵖ inst_decidable_true ⊤ᵖ_intro γ cγ (λ h. g (choose {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {p = λ x. Eqᵖ {ℓu_2} β (f x) (f a)} (Eq-mpr_prop s1 Trueᵖ s3 h))) (λ _. e'
+  (f a)) i1)) (dite_congr {ℓu_3} s1 Trueᵖ γ cγ s2 inst_decidable_true s6 (λ h. g (choose {ℓu_1} {α = α}
+  ⦃cα = cα⦄ {p = λ x. Eqᵖ {ℓu_2} β (f x) (f a)} (Eq-mpr_prop s1 Trueᵖ s3 h))) (λ _. e' (f a)) (λ _. e'
+  (f a)) s3 (λ h _. g (choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ x. Eqᵖ {ℓu_2} β (f x) (f a)} (Eq-mpr_prop
+  s1 Trueᵖ s3 h))) (λ _ _. e' (f a))))) i) (g a)) (≡ᵖ_elim {ℓu_3} γ cγ s5 (g a) (∀ᵖ_elim {0} (El
+  (Eqᵖ {ℓu_2} β s7 (f a))) (λ _. Eqᵖ {ℓu_3} γ s5 (g a)) (∀ᵖ_elim {ℓu_1} α (λ x. Allᵖ {0} (El
+  (Eqᵖ {ℓu_2} β s7 (f x))) (λ _. Eqᵖ {ℓu_3} γ s5 (g x))) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {ℓu_1}
+  α (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a1) (f b))) (λ _. Eqᵖ {ℓu_3} γ (g a1) (g b)))) hf.out s4)
+  a) (choose_spec {ℓu_1} α cα (λ x. Eqᵖ {ℓu_2} β (f x) (f a)) (∃ᵖ_elim {ℓu_1, 0} α (λ x. Eqᵖ {ℓu_2}
+  β (f x) (f a)) (λ x. El (Eqᵖ {ℓu_2} β (f x) (f a))) (λ _ x. x) (∃ᵖ_intro {ℓu_1, ℓu_2} α (λ x. Eqᵖ {ℓu_2}
+  β (f x) (f a)) (λ x. ◌≡◌ {ℓu_2} {A = β} (f x) (f a)) (λ x. ≡ᵖ_intro {ℓu_2} β (f x) (f a)) (exists_apply_eq_apply {ℓu_2, ℓu_1}
+  α β f a))))))
+
+abbrev pub Injective-FactorsThrough {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (β : Type ℓu_2) → (γ : Type ℓu_3) → (f : α → β) → (hf : Injective {ℓu_1, ℓu_2} {α = α}
+    {β = β} f) → (g : α → γ) → FactorsThrough {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {γ = γ} g
+    f
+Injective-FactorsThrough = λ α. λ cα. λ β. λ γ. λ f. λ hf. λ g. record { out = ∀ᵖ_intro {ℓu_1}
+  α (λ x. Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f x1))) (λ _. Eqᵖ {ℓu_3} γ
+  (g x) (g x1)))) (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f x1))) (λ _. Eqᵖ {ℓu_3}
+  γ (g x) (g x1))) (λ x1.
+  let s1 = El (Eqᵖ {ℓu_2} β (f x) (f x1)) in
+  ∀ᵖ_intro {0} s1 (λ _. Eqᵖ {ℓu_3} γ (g x) (g x1)) (λ h. ≡ᵖ_intro {ℓu_3} γ (g x) (g x1) (λ i. g
+  (≡ᵖ_elim {ℓu_1} α cα x x1 (∀ᵖ_elim {0} s1 (λ _. Eqᵖ {ℓu_1} α x x1) (∀ᵖ_elim {ℓu_1} α
+  (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f x2))) (λ _. Eqᵖ {ℓu_1} α x x2)) (∀ᵖ_elim {ℓu_1}
+  α (λ a₁. Allᵖ {ℓu_1} α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a₁) (f a₂))) (λ _. Eqᵖ {ℓu_1}
+  α a₁ a₂))) hf.out x) x1) h) i))))) }
+
+abbrev pub Injective-extend_apply {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (β : Type ℓu_2) → (γ : Type ℓu_3) → (cγ : Coded {ℓu_3} γ) → (f : α → β) → (hf : Injective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → (g : α → γ) → (e' : β → γ) → (a : α) → ◌≡◌ {ℓu_3} {A = γ}
+    (Function-extend {ℓu_1, ℓu_2, ℓu_3} {α = α} ⦃cα = cα⦄ {β = β} {γ = γ} f g e' (f a)) (g a)
+Injective-extend_apply = λ α. λ cα. λ β. λ γ. λ cγ. λ f. λ hf. λ g. λ e'. λ a. FactorsThrough-extend_apply {ℓu_1, ℓu_2, ℓu_3}
+  α cα β γ cγ f g (Injective-FactorsThrough {ℓu_1, ℓu_2, ℓu_3} α cα β γ f hf g) e' a
+
+abbrev pub Surjective-exists-match_1_3 {ℓu_1} : (β : Type ℓu_1) → (p : β → Ω) → (motive : El (Existsᵖ {ℓu_1}
+    β (λ x1. p x1)) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((x1 : β) × El (p x1))) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} β (λ x1. p x1) (λ x1. El (p x1)) (λ _ x1. x1) x)) in
+    (h_1 : (y : β) → (hy : El (p y)) → El (motive (∃ᵖ_intro {ℓu_1, 0} β (λ x1. p x1) (λ x1. El (p
+    x1)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = β} {p = λ x1. p x1} y hy)))) → s1
+Surjective-exists-match_1_3 = λ β. λ p. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} β (λ x1. p x1) (λ x1. El (p x1)) (λ _ x1. x1) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} β (λ x1. El (p x1)) s1 (λ x1 _ _. x1) x h_1
+
+abbrev pub Surjective-exists-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (f : α →
+    β) → (y : β) → (motive : El (Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) y)) → Ω) → (x : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2}
+    ((a : α) × ◌≡◌ {ℓu_2} {A = β} (f a) y)) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_2} α (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. ◌≡◌ {ℓu_2}
+    {A = β} (f a) y) (λ a x1. ≡ᵖ_intro {ℓu_2} β (f a) y x1) x)) in
+    (h_1 : (x1 : α) → (hx : ◌≡◌ {ℓu_2} {A = β} (f x1) y) → El (motive (∃ᵖ_intro {ℓu_1, 0} α
+    (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. El (Eqᵖ {ℓu_2} β (f a) y)) (λ _ x2. x2) (Exists-intro {ℓu_1}
+    {α = α} {p = λ a. Eqᵖ {ℓu_2} β (f a) y} x1 (≡ᵖ_intro {ℓu_2} β (f x1) y hx))))) → s1
+Surjective-exists-match_1_1 = λ α. λ β. λ f. λ y. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_2} α (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. ◌≡◌ {ℓu_2}
+  {A = β} (f a) y) (λ a x1. ≡ᵖ_intro {ℓu_2} β (f a) y x1) x)) in
+  λ h_1. ex_rec {ℓu_1, ℓu_2, 0} α (λ a. ◌≡◌ {ℓu_2} {A = β} (f a) y) s1 (λ x1 _ _. x1) x h_1
+
+abbrev pub Surjective-exists-match_1_5 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (f : α →
+    β) → (p : β → Ω) → (motive : El (Existsᵖ {ℓu_1} α (λ x1. p (f x1))) → Ω) → (x : ∥◌∥₁ {ℓu_1}
+    ((x1 : α) × El (p (f x1)))) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x1. p (f x1)) (λ x1. El (p (f x1))) (λ _ x1. x1) x)) in
+    (h_1 : (x1 : α) → (hx : El (p (f x1))) → El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x2. p (f x2)) (λ x2. El
+    (p (f x2))) (λ _ x2. x2) (Exists-intro {ℓu_1} {α = α} {p = λ x2. p (f x2)} x1 hx)))) → s1
+Surjective-exists-match_1_5 = λ α. λ β. λ f. λ p. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x1. p (f x1)) (λ x1. El (p (f x1))) (λ _ x1. x1) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} α (λ x1. El (p (f x1))) s1 (λ x1 _ _. x1) x h_1
+
+abbrev pub Surjective-exists {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2}
+    β) → (f : α → β) → (hf : Surjective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (p : β → Ω) →
+    ◌↔◌ {ℓu_2, ℓu_1} (∥◌∥₁ {ℓu_2} ((y : β) × El (p y))) (∥◌∥₁ {ℓu_1} ((x : α) ×
+    El (p (f x))))
+Surjective-exists = λ α. λ β. λ cβ. λ f. λ hf. λ p.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. p (f x)) in
+  (λ x. ∃ᵖ_elim {ℓu_1, 0} α (λ x1. p (f x1)) (λ x1. El (p (f x1))) (λ _ x1. x1) (Surjective-exists-match_1_3 {ℓu_2}
+  β p (λ _. s1) x (λ y hy. Surjective-exists-match_1_1 {ℓu_1, ℓu_2} α β f y (λ _. s1) (∃ᵖ_elim {ℓu_1, ℓu_2}
+  α (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. ◌≡◌ {ℓu_2} {A = β} (f a) y) (λ a. ≡ᵖ_elim {ℓu_2} β
+  cβ (f a) y) (∀ᵖ_elim {ℓu_2} β (λ b. Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) b)) hf.out y))
+  (λ x1 hx. ∃ᵖ_of {ℓu_1} α (λ x2. p (f x2)) x1 (coe 1 0 (i. El (p (hx i))) hy)))), λ x. ∃ᵖ_elim {ℓu_2, 0}
+  β p (λ y. El (p y)) (λ _ hy. hy) (Surjective-exists-match_1_5 {ℓu_1, ℓu_2} α β f p (λ _. Existsᵖ {ℓu_2}
+  β p) x (λ x1 x2. ∃ᵖ_intro {ℓu_2, 0} β p (λ y. El (p y)) (λ _ hy. hy) (Exists-intro {ℓu_2} {α = β}
+  {p = p} (f x1) x2))))
+
+abbrev pub RightInverse-comp-eq-id {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 : α → α = id {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = Function-comp {ℓu_1, ℓu_2, ℓu_1} {α = α} {β = β} {δ = α} in
+    (f : α → β) → (g : β → α) →
+    let s3 : α → α = s2 g f in
+    (h : RightInverse {ℓu_2, ℓu_1} {α = β} {β = α} f g) → ◌≡◌ {ℓu_1} {A = α → α} s3 s1
+RightInverse-comp-eq-id = λ α.
+  let s1 : α → α = id {ℓu_1} {α = α} in
+  λ cα. λ β.
+  let s2 = Function-comp {ℓu_1, ℓu_2, ℓu_1} {α = α} {β = β} {δ = α} in
+  λ f. λ g.
+  let s3 : α → α = s2 g f in
+  λ h. λ i. funext {ℓu_1, ℓu_1} {α = α} {β = λ _. α} {f = s3} {g = s1} (λ x. ≡ᵖ_elim {ℓu_1} α
+  cα (s2 g f x) (s1 x) (∀ᵖ_elim {ℓu_1} α (λ x1. Eqᵖ {ℓu_1} α (s2 g f x1) (s1 x1)) h.out x)) i
+
+abbrev pub sometimes {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2}
+    β⦄ ⦃i1 : El (Nonemptyᵖ {ℓu_2} β)⦄ (f : α → β) → β
+sometimes {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ f = dite' {ℓu_2} {α = β} (Nonemptyᵖ {ℓu_1} α) ⦃h = prop_decidable
+  (Nonemptyᵖ {ℓu_1} α)⦄ (λ h. f (Classical-choice {ℓu_1} {α = α} ⦃cα = cα⦄ h)) (λ _. Classical-choice {ℓu_2}
+  {α = β} ⦃cα = cβ⦄ i1)
+
+abbrev pub surj_inv {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} {f : α → β}
+    (h : Surjective {ℓu, ℓv} {α = α} {β = β} f) (b : β) → α
+surj_inv {α} ⦃cα⦄ {β} {f} h b = choose {ℓu} {α = α} ⦃cα = cα⦄ {p = λ x. Eqᵖ {ℓv} β (f x)
+  b} (∀ᵖ_elim {ℓv} β (λ b1. Existsᵖ {ℓu} α (λ a. Eqᵖ {ℓv} β (f a) b1)) h.out b)
+
+abbrev pub RightInverse-LeftInverse {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (f : α → β) (g : β →
+    α) (h : RightInverse {ℓu_1, ℓu_2} {α = α} {β = β} g f) → LeftInverse {ℓu_2, ℓu_1} {α = β} {β = α}
+    f g
+RightInverse-LeftInverse α β f g h = record { out = h.out }
+
+abbrev pub RightInverse-injective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (g : β → α) → (h : RightInverse {ℓu_2, ℓu_1} {α = β}
+    {β = α} f g) → Injective {ℓu_1, ℓu_2} {α = α} {β = β} f
+RightInverse-injective = λ α. λ cα. λ β. λ cβ. λ f. λ g. λ h. LeftInverse-injective {ℓu_1, ℓu_2}
+  α cα β cβ g f (RightInverse-LeftInverse {ℓu_2, ℓu_1} β α g f h)
+
+abbrev pub surj_inv-eq {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) → (cβ : Coded {ℓv}
+    β) → (f : α → β) → (h : Surjective {ℓu, ℓv} {α = α} {β = β} f) → (b : β) →
+    let s1 : β = f (surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} h b) in
+    ◌≡◌ {ℓv} {A = β} s1 b
+surj_inv-eq = λ α. λ cα. λ β. λ cβ. λ f. λ h. λ b.
+  let s1 : β = f (surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} h b) in
+  ≡ᵖ_elim {ℓv} β cβ s1 b (choose_spec {ℓu} α cα (λ x. Eqᵖ {ℓv} β (f x) b) (∃ᵖ_elim {ℓu, 0}
+  α (λ x. Eqᵖ {ℓv} β (f x) b) (λ x. El (Eqᵖ {ℓv} β (f x) b)) (λ _ x. x) (∀ᵖ_elim {ℓv} β (λ b1. Existsᵖ {ℓu}
+  α (λ a. Eqᵖ {ℓv} β (f a) b1)) h.out b)))
+
+abbrev pub RightInverse-surj_inv {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    (cβ : Coded {ℓv} β) → (f : α → β) →
+    let s1 = surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} in
+    (hf : Surjective {ℓu, ℓv} {α = α} {β = β} f) → RightInverse {ℓu, ℓv} {α = α} {β = β} (s1 hf)
+    f
+RightInverse-surj_inv = λ α. λ cα. λ β. λ cβ. λ f.
+  let s1 = surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} in
+  λ hf. record { out = ∀ᵖ_intro {ℓv} β (λ b. Eqᵖ {ℓv} β (f (s1 hf b)) b) (λ b. ≡ᵖ_intro {ℓv}
+  β (f (s1 hf b)) b (surj_inv-eq {ℓu, ℓv} α cα β cβ f hf b)) }
+
+abbrev pub injective_surj_inv {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    (cβ : Coded {ℓv} β) → (f : α → β) → (h : Surjective {ℓu, ℓv} {α = α} {β = β} f) →
+    let s1 : β → α = surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} h in
+    Injective {ℓv, ℓu} {α = β} {β = α} s1
+injective_surj_inv = λ α. λ cα. λ β. λ cβ. λ f. λ h.
+  let s1 : β → α = surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} h in
+  RightInverse-injective {ℓv, ℓu} β cβ α cα s1 f (RightInverse-surj_inv {ℓu, ℓv} α cα β cβ f h)
+
+abbrev pub cantor_surjective-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    (f : α → s1) →
+    let s2 : s1 = Set-of_pred {ℓu_1} {α = α} (λ a. Notᵖ ((Set-inst_membership {ℓu_1} {α = α}).mem (f
+    a) a)) in
+    let s3 : α → Ω = λ a. Eqᵖ {ℓu_1} s1 (f a) s2 in
+    (motive : El (Existsᵖ {ℓu_1} α s3) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((a : α) × ◌≡◌ {ℓu_1}
+    {A = s1} (f a) s2)) →
+    let s4 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_1} α s3 (λ a. ◌≡◌ {ℓu_1} {A = s1} (f a) s2) (λ a x1. ≡ᵖ_intro {ℓu_1}
+    s1 (f a) s2 x1) x)) in
+    (h_1 : (a : α) → (ha : ◌≡◌ {ℓu_1} {A = s1} (f a) s2) → El (motive (∃ᵖ_intro {ℓu_1, 0} α
+    s3 (λ a1. El (Eqᵖ {ℓu_1} s1 (f a1) s2)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = s3} a (≡ᵖ_intro {ℓu_1}
+    s1 (f a) s2 ha))))) → s4
+cantor_surjective-match_1_1 = λ α.
+  let s1 = Set {ℓu_1} α in
+  λ f.
+  let s2 : s1 = Set-of_pred {ℓu_1} {α = α} (λ a. Notᵖ ((Set-inst_membership {ℓu_1} {α = α}).mem (f a)
+  a)) in
+  let s3 : α → Ω = λ a. Eqᵖ {ℓu_1} s1 (f a) s2 in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_1} α s3 (λ a. ◌≡◌ {ℓu_1} {A = s1} (f a) s2) (λ a x1. ≡ᵖ_intro {ℓu_1}
+  s1 (f a) s2 x1) x)) in
+  λ h_1. ex_rec {ℓu_1, ℓu_1, 0} α (λ a. ◌≡◌ {ℓu_1} {A = s1} (f a) s2) s4 (λ x1 _ _. x1) x h_1
+
+abbrev pub inst_symm_swap_prop {ℓu_1} : (α : Type ℓu_1) → (r : α → α → Ω) →
+    let s1 : α → α → Ω = Function-swap {ℓu_1, ℓu_1, 0} {α = α} {β = α} {φ = λ _ _. Ω} r in
+    (i1 : Std-Symm {ℓu_1} {α = α} r) → Std-Symm {ℓu_1} {α = α} s1
+inst_symm_swap_prop = λ α. λ r.
+  let s1 : α → α → Ω = Function-swap {ℓu_1, ℓu_1, 0} {α = α} {β = α} {φ = λ _ _. Ω} r in
+  λ i1. Symm-mk {ℓu_1} {α = α} {r = s1} (λ x x1. symm_of {ℓu_1} α r x1 x i1)
+
+abbrev pub Involutiveᵖ {ℓu_1} : {α : Type ℓu_1} (f : α → α) → Ω
+Involutiveᵖ {α} f = Allᵖ {ℓu_1} α (λ x. Eqᵖ {ℓu_1} α (f (f x)) x)
+
+pub record Involutive {ℓu_1} {α : Type ℓu_1} (f : α → α) : Type 0 where
+  pub out : El (Involutiveᵖ {ℓu_1} {α = α} f)
+
+abbrev pub Involutive-LeftInverse {ℓu} : (α : Type ℓu) (f : α → α) (h : Involutive {ℓu} {α = α} f) →
+    LeftInverse {ℓu, ℓu} {α = α} {β = α} f f
+Involutive-LeftInverse α f h = record { out = h.out }
+
+abbrev pub Involutive-injective {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (h : Involutive {ℓu}
+    {α = α} f) → Injective {ℓu, ℓu} {α = α} {β = α} f
+Involutive-injective α cα f h = LeftInverse-injective {ℓu, ℓu} α cα α cα f f (Involutive-LeftInverse {ℓu}
+  α f h)
+
+abbrev pub LeftInverse-comp-eq-id {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = Function-comp {ℓu_2, ℓu_1, ℓu_2} {α = β} {β = α} {δ = β} in
+    let s2 : β → β = id {ℓu_2} {α = β} in
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (g : β → α) →
+    let s3 : β → β = s1 f g in
+    (h : LeftInverse {ℓu_2, ℓu_1} {α = β} {β = α} f g) → ◌≡◌ {ℓu_2} {A = β → β} s3 s2
+LeftInverse-comp-eq-id = λ α. λ β.
+  let s1 = Function-comp {ℓu_2, ℓu_1, ℓu_2} {α = β} {β = α} {δ = β} in
+  let s2 : β → β = id {ℓu_2} {α = β} in
+  λ cβ. λ f. λ g.
+  let s3 : β → β = s1 f g in
+  λ h. λ i. funext {ℓu_2, ℓu_2} {α = β} {β = λ _. β} {f = s3} {g = s2} (λ x. ≡ᵖ_elim {ℓu_2} β
+  cβ (s1 f g x) (s2 x) (∀ᵖ_elim {ℓu_2} β (λ x1. Eqᵖ {ℓu_2} β (s1 f g x1) (s2 x1)) h.out x)) i
+
+abbrev pub inv_fun {ℓu ℓu_3} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓu_3} ⦃i1 : El (Nonemptyᵖ {ℓu}
+    α)⦄ (f : α → β) (a : β) → α
+inv_fun {α} ⦃cα⦄ {β} ⦃i1⦄ f a = dite' {ℓu} {α = α} (Existsᵖ {ℓu} α (λ x. Eqᵖ {ℓu_3} β
+  (f x) a)) ⦃h = prop_decidable (Existsᵖ {ℓu} α (λ x. Eqᵖ {ℓu_3} β (f x) a))⦄ (Exists-choose {ℓu}
+  {α = α} ⦃cα = cα⦄ {p = λ x. Eqᵖ {ℓu_3} β (f x) a}) (λ _. arbitrary {ℓu} α ⦃cα = cα⦄ ⦃h = i1⦄)
+
+abbrev pub inv_fun-eq {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (i1 : El (Nonemptyᵖ {ℓu_1} α)) → (f : α → β) → (b : β) →
+    let s1 : β = f (inv_fun {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃i1 = i1⦄ f b) in
+    (h : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a : α) × ◌≡◌ {ℓu_2} {A = β} (f a) b)) → ◌≡◌ {ℓu_2}
+    {A = β} s1 b
+inv_fun-eq = λ α. λ cα. λ β. λ cβ. λ i1. λ f. λ b.
+  let s1 : β = f (inv_fun {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃i1 = i1⦄ f b) in
+  λ h.
+  let s2 : Ω = Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) b) in
+  let s3 : El s2 = ∃ᵖ_intro {ℓu_1, ℓu_2} α (λ a. Eqᵖ {ℓu_2} β (f a) b) (λ a. ◌≡◌ {ℓu_2}
+  {A = β} (f a) b) (λ a. ≡ᵖ_intro {ℓu_2} β (f a) b) h in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = β} s1 (≡ᵖ_elim {ℓu_2} β
+  cβ (f (Exists-choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ a. Eqᵖ {ℓu_2} β (f a) b} s3)) b (Exists-choose_spec {ℓu_1}
+  α cα (λ a. Eqᵖ {ℓu_2} β (f a) b) (∃ᵖ_elim {ℓu_1, 0} α (λ a. Eqᵖ {ℓu_2} β (f a) b) (λ a. El
+  (Eqᵖ {ℓu_2} β (f a) b)) (λ _ x. x) s3)) i2)) (λ i2. f (dite-eq_left {ℓu_1} s2 (prop_decidable s2) s3
+  α cα (Exists-choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ a. Eqᵖ {ℓu_2} β (f a) b}) (λ _. arbitrary {ℓu_1}
+  α ⦃cα = cα⦄ ⦃h = i1⦄) i2))) i) b) (λ _. b)
+
+abbrev pub Injective-decidable_eq {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ {f : α → β} ⦃i1 : DecidableEq {ℓu_2} β⦄ (I : Injective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → DecidableEq {ℓu_1} α
+Injective-decidable_eq {α} ⦃cα⦄ {β} ⦃cβ⦄ {f} ⦃i1⦄ I = λ x x1.
+  let s1 : Ω = Eqᵖ {ℓu_1} α x x1 in
+  let s2 : Ω = Eqᵖ {ℓu_2} β (f x) (f x1) in
+  let s3 : ◌↔◌ {ℓu_2, ℓu_1} (◌≡◌ {ℓu_2} {A = β} (f x) (f x1)) (◌≡◌ {ℓu_1} {A = α} x
+  x1) = Injective-eq_iff {ℓu_1, ℓu_2} α cα β f I x x1 in
+  decidable_of_iff {b = s1} s2 (↔ᵖ_intro s2 s1 (λ x2. ≡ᵖ_intro {ℓu_1} α x x1 (s3.0 (≡ᵖ_elim {ℓu_2}
+  β cβ (f x) (f x1) x2))) (λ x2. ≡ᵖ_intro {ℓu_2} β (f x) (f x1) (s3.1 (≡ᵖ_elim {ℓu_1} α cα x x1
+  x2)))) ⦃i1 = i1 (f x) (f x1)⦄
+
+abbrev pub Surjective-forall-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (f : α →
+    β) → (y : β) → (motive : El (Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) y)) → Ω) → (x : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2}
+    ((a : α) × ◌≡◌ {ℓu_2} {A = β} (f a) y)) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_2} α (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. ◌≡◌ {ℓu_2}
+    {A = β} (f a) y) (λ a x1. ≡ᵖ_intro {ℓu_2} β (f a) y x1) x)) in
+    (h_1 : (x1 : α) → (hx : ◌≡◌ {ℓu_2} {A = β} (f x1) y) → El (motive (∃ᵖ_intro {ℓu_1, 0} α
+    (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. El (Eqᵖ {ℓu_2} β (f a) y)) (λ _ x2. x2) (Exists-intro {ℓu_1}
+    {α = α} {p = λ a. Eqᵖ {ℓu_2} β (f a) y} x1 (≡ᵖ_intro {ℓu_2} β (f x1) y hx))))) → s1
+Surjective-forall-match_1_1 = λ α. λ β. λ f. λ y. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_2} α (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. ◌≡◌ {ℓu_2}
+  {A = β} (f a) y) (λ a x1. ≡ᵖ_intro {ℓu_2} β (f a) y x1) x)) in
+  λ h_1. ex_rec {ℓu_1, ℓu_2, 0} α (λ a. ◌≡◌ {ℓu_2} {A = β} (f a) y) s1 (λ x1 _ _. x1) x h_1
+
+abbrev pub Surjective-forall {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2}
+    β) → (f : α → β) → (hf : Surjective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (p : β → Ω) →
+    ◌↔◌ {ℓu_2, ℓu_1} ((y : β) → El (p y)) ((x : α) → El (p (f x)))
+Surjective-forall = λ α. λ β. λ cβ. λ f. λ hf. λ p. (λ h x. h (f x), λ h y. Surjective-forall-match_1_1 {ℓu_1, ℓu_2}
+  α β f y (λ _. p y) (∃ᵖ_elim {ℓu_1, ℓu_2} α (λ a. Eqᵖ {ℓu_2} β (f a) y) (λ a. ◌≡◌ {ℓu_2}
+  {A = β} (f a) y) (λ a. ≡ᵖ_elim {ℓu_2} β cβ (f a) y) (∀ᵖ_elim {ℓu_2} β (λ b. Existsᵖ {ℓu_1}
+  α (λ a. Eqᵖ {ℓu_2} β (f a) b)) hf.out y)) (λ a. Eq-rec⁰ {ℓu_2} {α = β} {a = f a} {motive = λ x _. p
+  x} (h a) {b = y}))
+
+abbrev pub Surjective-forall₂ {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2}
+    β) → (f : α → β) → (hf : Surjective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (p : β → β →
+    Ω) → ◌↔◌ {ℓu_2, ℓu_1} ((y₁ : β) → (y₂ : β) → El (p y₁ y₂)) ((x₁ : α) → (x₂ : α) →
+    El (p (f x₁) (f x₂)))
+Surjective-forall₂ = λ α. λ β. λ cβ. λ f. λ hf. λ p.
+  let s1 : Ω = Allᵖ {ℓu_2} β (λ y₁. Allᵖ {ℓu_2} β (p y₁)) in
+  let s2 : Ω = Allᵖ {ℓu_1} α (λ x₁. Allᵖ {ℓu_1} α (λ x₂. p (f x₁) (f x₂))) in
+  let s3 = (x₁ : α) → El (Allᵖ {ℓu_2} β (p (f x₁))) in
+  let s4 : ◌↔◌ {ℓu_2, ℓu_1} ((y₁ : β) → El (Allᵖ {ℓu_2} β (p y₁))) s3 = Surjective-forall {ℓu_1, ℓu_2}
+  α β cβ f hf (λ y₁. Allᵖ {ℓu_2} β (p y₁)) in
+  let s5 : ◌↔◌ {ℓu_1, ℓu_1} s3 ((x₁ : α) → El (Allᵖ {ℓu_1} α (λ x₂. p (f x₁) (f x₂)))) = forall_congr' {ℓu_1}
+  {α = α} {p = λ x₁. Allᵖ {ℓu_2} β (p (f x₁))} {q = λ x₁. Allᵖ {ℓu_1} α (λ x₂. p (f x₁)
+  (f x₂))} (λ x₁.
+  let s6 : ◌↔◌ {ℓu_2, ℓu_1} ((y₂ : β) → El (p (f x₁) y₂)) ((x₂ : α) → El (p (f x₁) (f
+  x₂))) = Surjective-forall {ℓu_1, ℓu_2} α β cβ f hf (p (f x₁)) in
+  (λ x. ∀ᵖ_intro {ℓu_1} α (λ x₂. p (f x₁) (f x₂)) (s6.0 (∀ᵖ_elim {ℓu_2} β (p (f x₁)) x)),
+  λ x. ∀ᵖ_intro {ℓu_2} β (p (f x₁)) (s6.1 (∀ᵖ_elim {ℓu_1} α (λ x₂. p (f x₁) (f x₂)) x)))) in
+  let s6 : ◌↔◌ {0, 0} (El s1) (El s2) = Iff-trans {a = s1} {b = Allᵖ {ℓu_1} α (λ x₁. Allᵖ {ℓu_2}
+  β (p (f x₁)))} {c = s2} (λ x. ∀ᵖ_intro {ℓu_1} α (λ x₁. Allᵖ {ℓu_2} β (p (f x₁))) (s4.0 (∀ᵖ_elim {ℓu_2}
+  β (λ y₁. Allᵖ {ℓu_2} β (p y₁)) x)), λ x. ∀ᵖ_intro {ℓu_2} β (λ y₁. Allᵖ {ℓu_2} β (p
+  y₁)) (s4.1 (∀ᵖ_elim {ℓu_1} α (λ x₁. Allᵖ {ℓu_2} β (p (f x₁))) x))) (λ x. ∀ᵖ_intro {ℓu_1}
+  α (λ x₁. Allᵖ {ℓu_1} α (λ x₂. p (f x₁) (f x₂))) (s5.0 (∀ᵖ_elim {ℓu_1} α (λ x₁. Allᵖ {ℓu_2}
+  β (p (f x₁))) x)), λ x. ∀ᵖ_intro {ℓu_1} α (λ x₁. Allᵖ {ℓu_2} β (p (f x₁))) (s5.1 (∀ᵖ_elim {ℓu_1}
+  α (λ x₁. Allᵖ {ℓu_1} α (λ x₂. p (f x₁) (f x₂))) x))) in
+  (λ x x₁ x₂. ∀ᵖ_elim {ℓu_1} α (λ x₂1. p (f x₁) (f x₂1)) (∀ᵖ_elim {ℓu_1} α (λ x₁1. Allᵖ {ℓu_1}
+  α (λ x₂1. p (f x₁1) (f x₂1))) (s6.0 (∀ᵖ_intro {ℓu_2} β (λ y₁. Allᵖ {ℓu_2} β (p y₁)) (λ y₁. ∀ᵖ_intro {ℓu_2}
+  β (p y₁) (x y₁)))) x₁) x₂, λ x y₁. ∀ᵖ_elim {ℓu_2} β (p y₁) (∀ᵖ_elim {ℓu_2} β (λ y₁1. Allᵖ {ℓu_2}
+  β (p y₁1)) (s6.1 (∀ᵖ_intro {ℓu_1} α (λ x₁. Allᵖ {ℓu_1} α (λ x₂. p (f x₁) (f x₂))) (λ x₁. ∀ᵖ_intro {ℓu_1}
+  α (λ x₁1. p (f x₁) (f x₁1)) (x x₁)))) y₁))
+
+abbrev pub Surjective-forall₃ {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2}
+    β) → (f : α → β) → (hf : Surjective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (p : β → β →
+    β → Ω) → ◌↔◌ {ℓu_2, ℓu_1} ((y₁ : β) → (y₂ : β) → (y₃ : β) → El (p y₁ y₂ y₃))
+    ((x₁ : α) → (x₂ : α) → (x₃ : α) → El (p (f x₁) (f x₂) (f x₃)))
+Surjective-forall₃ = λ α. λ β. λ cβ. λ f. λ hf. λ p.
+  let s1 : α → Ω = λ x₁. Allᵖ {ℓu_1} α (λ x₂. Allᵖ {ℓu_1} α (λ x₃. p (f x₁) (f x₂) (f
+  x₃))) in
+  let s2 : β → Ω = λ y₁. Allᵖ {ℓu_2} β (λ y₂. Allᵖ {ℓu_2} β (p y₁ y₂)) in
+  let s3 : Ω = Allᵖ {ℓu_2} β s2 in
+  let s4 : Ω = Allᵖ {ℓu_1} α s1 in
+  let s5 : α → Ω = λ x₁. Allᵖ {ℓu_2} β (λ y₂. Allᵖ {ℓu_2} β (p (f x₁) y₂)) in
+  let s6 : ◌↔◌ {ℓu_1, ℓu_1} ((x₁ : α) → El (Allᵖ {ℓu_2} β (λ y₂. Allᵖ {ℓu_2} β (p (f
+  x₁) y₂)))) ((x₁ : α) → El (Allᵖ {ℓu_1} α (λ x₂. Allᵖ {ℓu_1} α (λ x₃. p (f x₁) (f x₂)
+  (f x₃))))) = forall_congr' {ℓu_1} {α = α} {p = s5} {q = s1} (λ x₁.
+  let s7 : ◌↔◌ {ℓu_2, ℓu_1} ((y₂ : β) → (y₃ : β) → El (p (f x₁) y₂ y₃)) ((x₂ : α) →
+  (x₃ : α) → El (p (f x₁) (f x₂) (f x₃))) = Surjective-forall₂ {ℓu_1, ℓu_2} α β cβ f hf (p (f
+  x₁)) in
+  (λ x. ∀ᵖ_intro {ℓu_1} α (λ x₂. Allᵖ {ℓu_1} α (λ x₃. p (f x₁) (f x₂) (f x₃))) (λ x1. ∀ᵖ_intro {ℓu_1}
+  α (λ x₃. p (f x₁) (f x1) (f x₃)) (s7.0 (λ y₃. ∀ᵖ_elim {ℓu_2} β (p (f x₁) y₃) (∀ᵖ_elim {ℓu_2}
+  β (λ y₂. Allᵖ {ℓu_2} β (p (f x₁) y₂)) x y₃)) x1)), λ x. ∀ᵖ_intro {ℓu_2} β (λ y₂. Allᵖ {ℓu_2}
+  β (p (f x₁) y₂)) (λ y₂. ∀ᵖ_intro {ℓu_2} β (p (f x₁) y₂) (s7.1 (λ x₃ x1. ∀ᵖ_elim {ℓu_1}
+  α (λ x2. p (f x₁) (f x₃) (f x2)) (∀ᵖ_elim {ℓu_1} α (λ x₂. Allᵖ {ℓu_1} α (λ x₃1. p (f x₁)
+  (f x₂) (f x₃1))) x x₃) x1) y₂)))) in
+  let s7 : ◌↔◌ {0, 0} (El s3) (El s4) = Iff-trans {a = s3} {b = Allᵖ {ℓu_1} α s5} {c = s4} (λ x. ∀ᵖ_intro {ℓu_1}
+  α s5 ((Surjective-forall {ℓu_1, ℓu_2} α β cβ f hf s2).0 (∀ᵖ_elim {ℓu_2} β s2 x)), λ x. ∀ᵖ_intro {ℓu_2}
+  β s2 ((Surjective-forall {ℓu_1, ℓu_2} α β cβ f hf s2).1 (∀ᵖ_elim {ℓu_1} α s5 x))) (λ x. ∀ᵖ_intro {ℓu_1}
+  α s1 (s6.0 (∀ᵖ_elim {ℓu_1} α s5 x)), λ x. ∀ᵖ_intro {ℓu_1} α s5 (s6.1 (∀ᵖ_elim {ℓu_1} α
+  s1 x))) in
+  (λ x x₁ x₂. ∀ᵖ_elim {ℓu_1} α (λ x₃. p (f x₁) (f x₂) (f x₃)) (∀ᵖ_elim {ℓu_1} α (λ x₂1. Allᵖ {ℓu_1}
+  α (λ x₃. p (f x₁) (f x₂1) (f x₃))) (∀ᵖ_elim {ℓu_1} α s1 (s7.0 (∀ᵖ_intro {ℓu_2} β s2 (λ y₁. ∀ᵖ_intro {ℓu_2}
+  β (λ y₂. Allᵖ {ℓu_2} β (p y₁ y₂)) (λ y₂. ∀ᵖ_intro {ℓu_2} β (p y₁ y₂) (x y₁ y₂)))))
+  x₁) x₂), λ x y₁ y₂. ∀ᵖ_elim {ℓu_2} β (p y₁ y₂) (∀ᵖ_elim {ℓu_2} β (λ y₂1. Allᵖ {ℓu_2}
+  β (p y₁ y₂1)) (∀ᵖ_elim {ℓu_2} β s2 (s7.1 (∀ᵖ_intro {ℓu_1} α s1 (λ x₁. ∀ᵖ_intro {ℓu_1}
+  α (λ x₂. Allᵖ {ℓu_1} α (λ x₁1. p (f x₁) (f x₂) (f x₁1))) (λ x₂. ∀ᵖ_intro {ℓu_1} α
+  (λ x₁1. p (f x₁) (f x₂) (f x₁1)) (x x₁ x₂))))) y₁) y₂))
+
+abbrev pub extend_apply' {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (γ : Type ℓu_3) → (cγ : Coded {ℓu_3} γ) → (f : α → β) → (g : α →
+    γ) → (e' : β → γ) → (b : β) →
+    let s1 : γ = Function-extend {ℓu_1, ℓu_2, ℓu_3} {α = α} ⦃cα = cα⦄ {β = β} {γ = γ} f g e'
+    b in
+    (hb : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a : α) × ◌≡◌ {ℓu_2} {A = β} (f a) b) → ⊥) → ◌≡◌ {ℓu_3}
+    {A = γ} s1 (e' b)
+extend_apply' = λ α. λ cα. λ β. λ cβ. λ γ. λ cγ. λ f. λ g. λ e'. λ b.
+  let s1 : γ = Function-extend {ℓu_1, ℓu_2, ℓu_3} {α = α} ⦃cα = cα⦄ {β = β} {γ = γ} f g e' b in
+  λ hb.
+  let s2 : Ω = Existsᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} β (f a) b) in
+  let s3 : Decidable s2 = prop_decidable s2 in
+  coe 1 0 (i. ◌≡◌ {ℓu_3} {A = γ} ((coe 0 1 (i1. ◌≡◌ {ℓu_3} {A = γ} s1 (dite-eq_right_of_eq_false {ℓu_3}
+  γ cγ s2 s3 (λ h. g (choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = λ a. Eqᵖ {ℓu_2} β (f a) b} h)) (λ _. e'
+  b) (eq_false {p = s2} (λ x. hb (∃ᵖ_elim {ℓu_1, ℓu_2} α (λ a. Eqᵖ {ℓu_2} β (f a) b) (λ a. ◌≡◌ {ℓu_2}
+  {A = β} (f a) b) (λ a. ≡ᵖ_elim {ℓu_2} β cβ (f a) b) x))) i1)) (extend_def {ℓu_1, ℓu_2, ℓu_3} α
+  cα β γ f g e' b s3)) i) (e' b)) (λ _. e' b)
+
+abbrev pub sometimes-eq {ℓu_1} : (p : Ω) → (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : El (Nonemptyᵖ {ℓu_1}
+    α)) → (f : El p → α) → (a : El p) → ◌≡◌ {ℓu_1} {A = α} (sometimes {0, ℓu_1} {α = El p}
+    ⦃cα = El-coded' p⦄ {β = α} ⦃cβ = cα⦄ ⦃i1 = i1⦄ f) (f a)
+sometimes-eq = λ p. λ α. λ cα. λ i1. λ f. λ a.
+  let s1 : Ω = Nonemptyᵖ {0} (El p) in
+  dite-eq_left {ℓu_1} s1 (prop_decidable s1) (Nonempty-intro {0} {α = El p} a) α cα (λ h. f (Classical-choice {0}
+  {α = El p} ⦃cα = El-coded' p⦄ h)) (λ _. Classical-choice {ℓu_1} {α = α} ⦃cα = cα⦄ i1)
+
+abbrev pub sometimes_spec {ℓu_1} : (p : Ω) (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : El (Nonemptyᵖ {ℓu_1}
+    α)) (P : α → Ω) (f : El p → α) (a : El p) (h : El (P (f a))) → El (P (sometimes {0, ℓu_1} {α = El
+    p} ⦃cα = El-coded' p⦄ {β = α} ⦃cβ = cα⦄ ⦃i1 = i1⦄ f))
+sometimes_spec p α cα i1 P f a h = coe 1 0 (i. El (P (sometimes-eq {ℓu_1} p α cα i1 f a i))) h
+
+abbrev pub Involutive-surjective {ℓu} : (α : Type ℓu) → (f : α → α) → (h : Involutive {ℓu} {α = α}
+    f) → Surjective {ℓu, ℓu} {α = α} {β = α} f
+Involutive-surjective = λ α. λ f. λ h. record { out = ∀ᵖ_intro {ℓu} α (λ x. Existsᵖ {ℓu} α (λ x1. Eqᵖ {ℓu}
+  α (f x1) x)) (λ x. ∃ᵖ_of {ℓu} α (λ a. Eqᵖ {ℓu} α (f a) x) (f x) (∀ᵖ_elim {ℓu} α (λ x1. Eqᵖ {ℓu}
+  α (f (f x1)) x1) h.out x)) }
+
+abbrev pub cantor_surjective {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Set {ℓu_4} α in
+    (cα : Coded {ℓu_4} α) → (f : α → s1) → Surjective {ℓu_4, ℓu_4} {α = α} {β = s1} f → ⊥
+cantor_surjective = λ α.
+  let s1 = Set {ℓu_4} α in
+  λ cα. λ f.
+  let s2 : s1 → α → Ω = (Set-inst_membership {ℓu_4} {α = α}).mem in
+  let s3 : s1 = Set-of_pred {ℓu_4} {α = α} (λ a. Notᵖ (s2 (f a) a)) in
+  λ hf. ⊥ᵖ_elim (cantor_surjective-match_1_1 {ℓu_4} α f (λ _. Falseᵖ) (∃ᵖ_elim {ℓu_4, ℓu_4} α
+  (λ a. Eqᵖ {ℓu_4} s1 (f a) s3) (λ a. ◌≡◌ {ℓu_4} {A = s1} (f a) s3) (λ a. ≡ᵖ_elim {ℓu_4} s1
+  (Set-coded {ℓu_4} {α = α} ⦃cα = cα⦄) (f a) s3) (∀ᵖ_elim {ℓu_4} s1 (λ b. Existsᵖ {ℓu_4} α
+  (λ a. Eqᵖ {ℓu_4} s1 (f a) b)) hf.out s3)) (λ a ha.
+  let s4 : Ω = s2 (f a) a in
+  let s5 : Ω = Notᵖ s4 in
+  let s6 : ◌↔◌ {0, 0} (El s4) (El s5) = Iff-of_eq {a = s4} {b = s5} (λ i. s2 (ha i) a) in
+  ⊥ᵖ_intro (iff_not_self s4 (λ x. ¬ᵖ_elim s4 (s6.0 x), λ x. s6.1 (¬ᵖ_intro s4 x)))))
+
+abbrev pub Involutive-eq_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (f : α → α) → (h : Involutive {ℓu}
+    {α = α} f) → (x : α) → (y : α) → ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = α} (f x) y) (◌≡◌ {ℓu}
+    {A = α} x (f y))
+Involutive-eq_iff = λ α. λ cα. λ f. λ h. λ x. λ y. Injective-eq_iff' {ℓu, ℓu} α cα α f (Involutive-injective {ℓu}
+  α cα f h) x (f y) y (≡ᵖ_elim {ℓu} α cα (f (f y)) y (∀ᵖ_elim {ℓu} α (λ x1. Eqᵖ {ℓu} α (f
+  (f x1)) x1) h.out y))
+
+abbrev pub hfunext-proof_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : α →
+    Type ℓu_2) →
+    let s1 = (a : α) → β a in
+    (cβ : (a : α) → Coded {ℓu_2} (β a)) →
+    let s2 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Π_coded' {ℓu_1, ℓu_2} α (λ a. β a) cα (λ a. cβ a) in
+    (f : s1) → (f' : s1) →
+    let s3 : Ω = HEqᵖ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃c = s2⦄ f {β = s1} ⦃d = s2⦄ f' in
+    (h : (a : α) → (a' : α) → El (HEqᵖ {ℓu_1} {α = α} ⦃c = cα⦄ a {β = α} ⦃d = cα⦄ a') →
+    El (HEqᵖ {ℓu_2} {α = β a} ⦃c = cβ a⦄ (f a) {β = β a'} ⦃d = cβ a'⦄ (f' a'))) → El s3
+hfunext-proof_1_1 = λ α. λ cα. λ β.
+  let s1 = (a : α) → β a in
+  λ cβ.
+  let s2 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Π_coded' {ℓu_1, ℓu_2} α (λ a. β a) cα (λ a. cβ a) in
+  λ f. λ f'.
+  let s3 : Ω = HEqᵖ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃c = s2⦄ f {β = s1} ⦃d = s2⦄ f' in
+  λ h. Classical-by_contradiction s3 (λ x. ex_recᵖ {ℓu_1, 0} α (λ a. Notᵖ (Eqᵖ {ℓu_2} (β a) (f a)
+  (f' a))) ⊥ (λ x1 _ _. x1) (coe 0 1 (i. El (or_false (Existsᵖ {ℓu_1} α (λ a. Notᵖ (Eqᵖ {ℓu_2} (β
+  a) (f a) (f' a)))) i)) (coe 0 1 (i. El (forall_imp_eq_or {ℓu_1} α (λ a. Eqᵖ {ℓu_2} (β a) (f a) (f' a))
+  Falseᵖ i)) (∀ᵖ_intro {0} (El (Allᵖ {ℓu_1} α (λ a. Eqᵖ {ℓu_2} (β a) (f a) (f' a)))) (λ _. Falseᵖ)
+  (λ h1. ⊥ᵖ_intro ((let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} f f' → ⊥ = λ x1. x (coe 1 0 (i. El
+  (heq_eq-eq {ℓu_1 ⊔ ℓu_2} s1 s2 f f' i)) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 f f' x1)) in a) (λ i. funext {ℓu_1, ℓu_2}
+  {α = α} {β = β} {f = f} {g = f'} (λ x1. ≡ᵖ_elim {ℓu_2} (β x1) (cβ x1) (f x1) (f' x1) (∀ᵖ_elim {ℓu_1}
+  α (λ a. Eqᵖ {ℓu_2} (β a) (f a) (f' a)) h1 x1)) i)))))) (λ w h_2.
+  let s4 : Ω = Eqᵖ {ℓu_2} (β w) (f w) (f' w) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} (El s4) (λ _. Falseᵖ) h_2 (coe 0 1 (i. El (true_imp_eq s4 i)) (∀ᵖ_intro {0}
+  (El Trueᵖ) (λ _. s4) (λ x1. coe 0 1 (i. El (heq_eq-eq {ℓu_2} (β w) (cβ w) (f w) (f' w) i)) (h w w (coe 1 0 (i. El
+  (heq_eq-eq {ℓu_1} α cα w w i)) (coe 1 0 (i. El (eq_self {ℓu_1} {α = α} w i)) x1)))))))))
+
+abbrev pub hfunext {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (α' : Type ℓu) → (cα' : Coded {ℓu}
+    α') → (β : α → Type ℓv) →
+    let s1 = (a : α) → β a in
+    (cβ : (a : α) → Coded {ℓv} (β a)) →
+    let s2 : Coded {ℓu ⊔ ℓv} s1 = Π_coded' {ℓu, ℓv} α (λ a. β a) cα (λ a. cβ a) in
+    (β' : α' → Type ℓv) → (cβ' : (a : α') → Coded {ℓv} (β' a)) → (f : s1) → (f' : (a : α') →
+    β' a) → (hα : ◌≡◌ {ℓu + 1} {A = U {ℓu}} (record { carrier = α; coded = cα }) (record { carrier = α';
+    coded = cα' })) → (h : (a : α) → (a' : α') → El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a {β = α'}
+    ⦃d = cα'⦄ a') → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ a⦄ (f a) {β = β' a'} ⦃d = cβ' a'⦄ (f'
+    a'))) → El (HEqᵖ {ℓu ⊔ ℓv} {α = s1} ⦃c = s2⦄ f {β = (a : α') → β' a} ⦃d = Π_coded' {ℓu, ℓv}
+    α' (λ a. β' a) cα' (λ a. cβ' a)⦄ f')
+hfunext = λ α. λ cα. λ α'. λ cα'. λ β.
+  let s1 = (a : α) → β a in
+  λ cβ.
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Π_coded' {ℓu, ℓv} α (λ a. β a) cα (λ a. cβ a) in
+  λ β'. λ cβ'. λ f. λ f'. λ hα. λ h. (coe 0 1 (i.
+  let s3 = (hα i).carrier in
+  (β'1 : s3 → U {ℓv}) →
+  let s4 = (x : s3) → (β'1 x).carrier in
+  (f'1 : s4) → ((a : α) → (a' : s3) → El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a {β = s3} ⦃d = (hα i).coded⦄
+  a') → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ a⦄ (f a) {β = (β'1 a').carrier} ⦃d = (β'1 a').coded⦄
+  (f'1 a'))) → El (HEqᵖ {ℓu ⊔ ℓv} {α = s1} ⦃c = s2⦄ f {β = s4} ⦃d = Π_coded' {ℓu, ℓv} s3
+  (λ x. (β'1 x).carrier) (hα i).coded (λ x. (β'1 x).coded)⦄ f'1)) (λ β'1 f'1 h1.
+  let this : (a : α) → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ a⦄ (f a) {β = (β'1 a).carrier} ⦃d = (β'1
+  a).coded⦄ (f'1 a)) = λ a. h1 a a (HEq-refl {ℓu} {α = α} ⦃cα = cα⦄ a) in (coe 0 1 (i.
+  let s3 = (a : α) → (type_eq_of_heq {ℓv} (β a) (cβ a) (β'1 a).carrier (β'1 a).coded (f a) (f'1 a) (this
+  a) i).carrier in
+  (f'2 : s3) → ((a : α) → (a' : α) →
+  let s4 = type_eq_of_heq {ℓv} (β a') (cβ a') (β'1 a').carrier (β'1 a').coded (f a') (f'1 a') (this a') i in
+  El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a {β = α} ⦃d = cα⦄ a') → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ
+  a⦄ (f a) {β = s4.carrier} ⦃d = s4.coded⦄ (f'2 a'))) → El (HEqᵖ {ℓu ⊔ ℓv} {α = s1} ⦃c = s2⦄
+  f {β = s3} ⦃d = Π_coded' {ℓu, ℓv} α (λ a. (type_eq_of_heq {ℓv} (β a) (cβ a) (β'1 a).carrier (β'1
+  a).coded (f a) (f'1 a) (this a) i).carrier) cα (λ a. (type_eq_of_heq {ℓv} (β a) (cβ a) (β'1 a).carrier
+  (β'1 a).coded (f a) (f'1 a) (this a) i).coded)⦄ f'2)) (λ x. hfunext-proof_1_1 {ℓu, ℓv} α cα β cβ f
+  x)) f'1 h1)) (λ a. record { carrier = β' a; coded = cβ' a }) f' h
+
+abbrev pub hfunext-⁰ˢ {ℓv} : (α : Ω) →
+    let s1 : Coded {0} (El α) = El-coded' α in
+    (α' : Ω) → (β : El α → Type ℓv) →
+    let s2 = (a : El α) → β a in
+    (cβ : (a : El α) → Coded {ℓv} (β a)) →
+    let s3 : Coded {ℓv} s2 = Π_coded' {0, ℓv} (El α) (λ a. β a) s1 (λ a. cβ a) in
+    (β' : El α' → Type ℓv) → (cβ' : (a : El α') → Coded {ℓv} (β' a)) → (f : s2) → (f' : (a : El
+    α') → β' a) → (hα : ◌≡◌ {0} {A = Ω} α α') → (h : (a : El α) → (a' : El α') → El (HEqᵖ {0}
+    {α = El α} ⦃c = s1⦄ a {β = El α'} ⦃d = El-coded' α'⦄ a') → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ
+    a⦄ (f a) {β = β' a'} ⦃d = cβ' a'⦄ (f' a'))) → El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ f {β = (a : El
+    α') → β' a} ⦃d = Π_coded' {0, ℓv} (El α') (λ a. β' a) (El-coded' α') (λ a. cβ' a)⦄ f')
+hfunext-⁰ˢ = λ α.
+  let s1 : Coded {0} (El α) = El-coded' α in
+  λ α'. λ β.
+  let s2 = (a : El α) → β a in
+  λ cβ.
+  let s3 : Coded {ℓv} s2 = Π_coded' {0, ℓv} (El α) (λ a. β a) s1 (λ a. cβ a) in
+  λ β'. λ cβ'. λ f. λ f'. λ hα. λ h. (coe 0 1 (i. (β'1 : El (hα i) → U {ℓv}) →
+  let s4 = (x : El (hα i)) → (β'1 x).carrier in
+  (f'1 : s4) → ((a : El α) → (a' : El (hα i)) → El (HEqᵖ {0} {α = El α} ⦃c = s1⦄ a {β = El (hα
+  i)} ⦃d = El-coded' (hα i)⦄ a') → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ a⦄ (f a) {β = (β'1 a').carrier}
+  ⦃d = (β'1 a').coded⦄ (f'1 a'))) → El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ f {β = s4} ⦃d = Π_coded' {0, ℓv}
+  (El (hα i)) (λ x. (β'1 x).carrier) (El-coded' (hα i)) (λ x. (β'1 x).coded)⦄ f'1)) (λ β'1 f'1 h1.
+  let this : (a : El α) → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ a⦄ (f a) {β = (β'1 a).carrier} ⦃d = (β'1
+  a).coded⦄ (f'1 a)) = λ a. h1 a a (HEq-refl {0} {α = El α} ⦃cα = s1⦄ a) in (coe 0 1 (i.
+  let s4 = (a : El α) → (type_eq_of_heq {ℓv} (β a) (cβ a) (β'1 a).carrier (β'1 a).coded (f a) (f'1 a) (this
+  a) i).carrier in
+  (f'2 : s4) → ((a : El α) → (a' : El α) →
+  let s5 = type_eq_of_heq {ℓv} (β a') (cβ a') (β'1 a').carrier (β'1 a').coded (f a') (f'1 a') (this a') i in
+  El (HEqᵖ {0} {α = El α} ⦃c = s1⦄ a {β = El α} ⦃d = s1⦄ a') → El (HEqᵖ {ℓv} {α = β a} ⦃c = cβ
+  a⦄ (f a) {β = s5.carrier} ⦃d = s5.coded⦄ (f'2 a'))) → El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ f {β = s4}
+  ⦃d = Π_coded' {0, ℓv} (El α) (λ a. (type_eq_of_heq {ℓv} (β a) (cβ a) (β'1 a).carrier (β'1 a).coded
+  (f a) (f'1 a) (this a) i).carrier) s1 (λ a. (type_eq_of_heq {ℓv} (β a) (cβ a) (β'1 a).carrier (β'1 a).coded
+  (f a) (f'1 a) (this a) i).coded)⦄ f'2)) (λ x. hfunext-proof_1_1 {0, ℓv} (El α) s1 β cβ f x)) f'1 h1))
+  (λ a. record { carrier = β' a; coded = cβ' a }) f' h
+
+abbrev pub Bijective-surjective {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (f : α → β) (hf : Bijective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → Surjective {ℓu_1, ℓu_2} {α = α} {β = β} f
+Bijective-surjective α β f hf = record { out = ∧ᵖ_right (Injectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β}
+  f) (Surjectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} f) hf.out }
+
+abbrev pub LeftInverse-inv_fun {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (i1 : El (Nonemptyᵖ {ℓu_1} α)) →
+    let s1 = inv_fun {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃i1 = i1⦄ in
+    (f : α → β) → (hf : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) → LeftInverse {ℓu_1, ℓu_2}
+    {α = α} {β = β} (s1 f) f
+LeftInverse-inv_fun = λ α. λ cα. λ β. λ cβ. λ i1.
+  let s1 = inv_fun {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃i1 = i1⦄ in
+  λ f. λ hf. record { out = ∀ᵖ_intro {ℓu_1} α (λ a₁. Eqᵖ {ℓu_1} α (s1 f (f a₁)) a₁) (λ b.
+  let s2 : α = s1 f (f b) in
+  let s3 : β = f s2 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_2} β s3 (f b))) (λ _. Eqᵖ {ℓu_1} α s2 b) (∀ᵖ_elim {ℓu_1} α (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_2} β s3 (f a₂))) (λ _. Eqᵖ {ℓu_1} α s2 a₂)) (∀ᵖ_elim {ℓu_1} α (λ a₁. Allᵖ {ℓu_1}
+  α (λ b1. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a₁) (f b1))) (λ _. Eqᵖ {ℓu_1} α a₁ b1))) hf.out s2)
+  b) (≡ᵖ_intro {ℓu_2} β s3 (f b) (inv_fun-eq {ℓu_1, ℓu_2} α cα β cβ i1 f (f b) (∣◌∣₁ (b,
+  λ _. f b))))) }
+
+abbrev pub LeftInverse-comp {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2}
+    β) → (γ : Type ℓu_3) →
+    let s1 = Function-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {δ = γ} in
+    let s2 = Function-comp {ℓu_3, ℓu_2, ℓu_1} {α = γ} {β = β} {δ = α} in
+    (cγ : Coded {ℓu_3} γ) → (f : α → β) → (g : β → α) → (h : β → γ) → (i : γ → β) →
+    (hf : LeftInverse {ℓu_2, ℓu_1} {α = β} {β = α} f g) → (hh : LeftInverse {ℓu_3, ℓu_2} {α = γ}
+    {β = β} h i) → LeftInverse {ℓu_3, ℓu_1} {α = γ} {β = α} (s1 h f) (s2 g i)
+LeftInverse-comp = λ α. λ β. λ cβ. λ γ.
+  let s1 = Function-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {δ = γ} in
+  let s2 = Function-comp {ℓu_3, ℓu_2, ℓu_1} {α = γ} {β = β} {δ = α} in
+  λ cγ. λ f. λ g. λ h. λ i. λ hf. λ hh. record { out = ∀ᵖ_intro {ℓu_3} γ (λ x. Eqᵖ {ℓu_3} γ
+  (s1 h f (s2 g i x)) x) (λ a. coe 1 0 (i1. El (Eqᵖ {ℓu_3} γ (h (≡ᵖ_elim {ℓu_2} β cβ (f (g (i a)))
+  (i a) (∀ᵖ_elim {ℓu_2} β (λ x. Eqᵖ {ℓu_2} β (f (g x)) x) hf.out (i a)) i1)) a)) (≡ᵖ_intro {ℓu_3}
+  γ (h (i a)) a (≡ᵖ_elim {ℓu_3} γ cγ (h (i a)) a (∀ᵖ_elim {ℓu_3} γ (λ x. Eqᵖ {ℓu_3} γ (h (i
+  x)) x) hh.out a)))) }
+
+abbrev pub LeftInverse-surj_inv {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    (cβ : Coded {ℓv} β) → (f : α → β) →
+    let s1 : Ω = Injectiveᵖ {ℓu, ℓv} {α = α} {β = β} f in
+    let s2 : Ω = Surjectiveᵖ {ℓu, ℓv} {α = α} {β = β} f in
+    (hf : Bijective {ℓu, ℓv} {α = α} {β = β} f) →
+    let s3 : Surjective {ℓu, ℓv} {α = α} {β = β} f = record { out = ∧ᵖ_right s1 s2 hf.out } in
+    let s4 : β → α = surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} s3 in
+    LeftInverse {ℓu, ℓv} {α = α} {β = β} s4 f
+LeftInverse-surj_inv = λ α. λ cα. λ β. λ cβ. λ f.
+  let s1 : Ω = Injectiveᵖ {ℓu, ℓv} {α = α} {β = β} f in
+  let s2 : Ω = Surjectiveᵖ {ℓu, ℓv} {α = α} {β = β} f in
+  λ hf.
+  let s3 : Surjective {ℓu, ℓv} {α = α} {β = β} f = record { out = ∧ᵖ_right s1 s2 hf.out } in
+  let s4 : β → α = surj_inv {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} {f = f} s3 in
+  record { out = (RightInverse_of_injective_of_LeftInverse {ℓu, ℓv} α β f s4 (record { out = ∧ᵖ_left s1
+  s2 hf.out }) (record { out = (RightInverse-surj_inv {ℓu, ℓv} α cα β cβ f s3).out })).out }
+
+abbrev pub cantor_injective {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Set {ℓu_4} α in
+    (cα : Coded {ℓu_4} α) → (f : s1 → α) → Injective {ℓu_4, ℓu_4} {α = s1} {β = α} f → ⊥
+cantor_injective = λ α.
+  let s1 = Set {ℓu_4} α in
+  λ cα. λ f.
+  let s2 : s1 → α → Ω = (Set-inst_membership {ℓu_4} {α = α}).mem in
+  let s3 : α → s1 = λ a. Set-of_pred {ℓu_4} {α = α} (λ b. Allᵖ {ℓu_4} s1 (λ U'. Allᵖ {0} (El (Eqᵖ {ℓu_4}
+  α a (f U'))) (λ _. s2 U' b))) in
+  λ x. cantor_surjective {ℓu_4} α cα s3 (RightInverse-surjective {ℓu_4, ℓu_4} α s1 s3 f (record { out = ∀ᵖ_intro {ℓu_4}
+  s1 (λ a₁. Eqᵖ {ℓu_4} s1 (Set-of_pred {ℓu_4} {α = α} (λ b. Allᵖ {ℓu_4} s1 (λ U'. Allᵖ {0} (El
+  (Eqᵖ {ℓu_4} α (f a₁) (f U'))) (λ _. s2 U' b)))) a₁) (λ U'.
+  let s4 : s1 = Set-of_pred {ℓu_4} {α = α} (λ b. Allᵖ {ℓu_4} s1 (λ U'1. Allᵖ {0} (El (Eqᵖ {ℓu_4}
+  α (f U') (f U'1))) (λ _. s2 U'1 b))) in
+  ≡ᵖ_intro {ℓu_4} s1 s4 U' (Set-ext {ℓu_4} α s4 U' (λ b. (λ h. record { out = ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_4}
+  α (f U') (f U'))) (λ _. s2 U' b) (∀ᵖ_elim {ℓu_4} s1 (λ U'1. Allᵖ {0} (El (Eqᵖ {ℓu_4} α (f U')
+  (f U'1))) (λ _. s2 U'1 b)) h.out U') (≡ᵖ_intro {ℓu_4} α (f U') (f U') (λ _. f U')) }, λ h. record {
+  out = ∀ᵖ_intro {ℓu_4} s1 (λ U'1. Allᵖ {0} (El (Eqᵖ {ℓu_4} α (f U') (f U'1))) (λ _. s2 U'1 b)) (λ x1.
+  let s5 = El (Eqᵖ {ℓu_4} α (f U') (f x1)) in
+  ∀ᵖ_intro {0} s5 (λ _. s2 x1 b) (λ e. coe 0 1 (i. El (s2 (≡ᵖ_elim {ℓu_4} s1 (Set-coded {ℓu_4} {α = α}
+  ⦃cα = cα⦄) U' x1 (∀ᵖ_elim {0} s5 (λ _. Eqᵖ {ℓu_4} s1 U' x1) (∀ᵖ_elim {ℓu_4} s1 (λ U'1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_4} α (f U') (f U'1))) (λ _. Eqᵖ {ℓu_4} s1 U' U'1)) (∀ᵖ_elim {ℓu_4} s1 (λ a₁. Allᵖ {ℓu_4}
+  s1 (λ U'1. Allᵖ {0} (El (Eqᵖ {ℓu_4} α (f a₁) (f U'1))) (λ _. Eqᵖ {ℓu_4} s1 a₁ U'1))) x.out U')
+  x1) e) i) b)) h.out)) })))) }))
+
+abbrev pub injective_of_subsingleton {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (i1 : Subsingleton {ℓu_1} α) → (f : α → β) → Injective {ℓu_1, ℓu_2} {α = α} {β = β} f
+injective_of_subsingleton = λ α. λ cα. λ β. λ i1. λ f. record { out = ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {ℓu_1}
+  α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f x1))) (λ _. Eqᵖ {ℓu_1} α x x1))) (λ x. ∀ᵖ_intro {ℓu_1}
+  α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f x1))) (λ _. Eqᵖ {ℓu_1} α x x1)) (λ x1. ∀ᵖ_intro {0}
+  (El (Eqᵖ {ℓu_2} β (f x) (f x1))) (λ _. Eqᵖ {ℓu_1} α x x1) (λ _. ≡ᵖ_intro {ℓu_1} α x x1 (Subsingleton-elim {ℓu_1}
+  α cα i1 x x1)))) }
+
+abbrev pub LeftInverse-eq-RightInverse {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = β → α in
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (g₁ : s1) → (g₂ : s1) → (h₁ : LeftInverse {ℓu_1, ℓu_2}
+    {α = α} {β = β} g₁ f) → (h₂ : RightInverse {ℓu_1, ℓu_2} {α = α} {β = β} g₂ f) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = s1} g₁ g₂
+LeftInverse-eq-RightInverse = λ α. λ cα. λ β.
+  let s1 = β → α in
+  λ cβ. λ f. λ g₁. λ g₂. λ h₁. λ h₂.
+  let s2 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Π_coded' {ℓu_2, ℓu_1} β (λ _. α) cβ (λ _. cα) in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 s2 g₁ g₂ ((inst_trans_eq-⁰ˢˢ {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  {α = s1} ⦃cα = s2⦄ {γ = s1} (λ a. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 a)).trans g₁ (Function-comp {ℓu_2, ℓu_2, ℓu_1}
+  {α = β} {β = β} {δ = α} g₁ (Function-comp {ℓu_2, ℓu_1, ℓu_2} {α = β} {β = α} {δ = β} f g₂))
+  g₂ (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 g₁ (Function-comp {ℓu_2, ℓu_2, ℓu_1} {α = β} {β = β}
+  {δ = α} g₁ (RightInverse-comp-eq-id {ℓu_2, ℓu_1} β cβ α g₂ f h₂ i)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 g₁ (comp-id {ℓu_2, ℓu_1} β α g₁ i))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 g₁ g₁ (λ _. g₁))))
+  (coe 0 1 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (comp_assoc {ℓu_2, ℓu_1, ℓu_2, ℓu_1} β α β α g₁ f
+  g₂ i) g₂)) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (Function-comp {ℓu_2, ℓu_1, ℓu_1} {α = β}
+  {β = α} {δ = α} (LeftInverse-comp-eq-id {ℓu_2, ℓu_1} β α cα g₁ f h₁ i) g₂) g₂)) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s1 (Function-comp {ℓu_2, ℓu_1, ℓu_1} {α = β} {β = α} {δ = α} (id {ℓu_1} {α = α}) g₂) g₂ (id-comp {ℓu_2, ℓu_1}
+  β α g₂)))))
+
+abbrev pub RightInverse-comp {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (γ : Type ℓu_3) → (f : α → β) → (g : β → α) → (h : β → γ) →
+    (i : γ → β) → (hf : RightInverse {ℓu_2, ℓu_1} {α = β} {β = α} f g) → (hh : RightInverse {ℓu_3, ℓu_2}
+    {α = γ} {β = β} h i) → RightInverse {ℓu_3, ℓu_1} {α = γ} {β = α} (Function-comp {ℓu_1, ℓu_2, ℓu_3}
+    {α = α} {β = β} {δ = γ} h f) (Function-comp {ℓu_3, ℓu_2, ℓu_1} {α = γ} {β = β} {δ = α} g i)
+RightInverse-comp = λ α. λ cα. λ β. λ cβ. λ γ. λ f. λ g. λ h. λ i. λ hf. λ hh. record { out = (LeftInverse-comp {ℓu_3, ℓu_2, ℓu_1}
+  γ β cβ α cα i h g f (record { out = hh.out }) (record { out = hf.out })).out }
+
+abbrev pub Involutive-RightInverse {ℓu} : (α : Type ℓu) (f : α → α) (h : Involutive {ℓu} {α = α} f) →
+    RightInverse {ℓu, ℓu} {α = α} {β = α} f f
+Involutive-RightInverse α f h = record { out = h.out }

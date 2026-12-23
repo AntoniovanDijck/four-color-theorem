@@ -1,0 +1,871 @@
+from ml.Base.Cases use by_cases, by_contra, ex_rec, ex_recᵖ, or_rec, or_recᵖ, path-prop, some_rec, trunc-prop, void
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use U, Ω-coded
+from ml.Base.Data use Bool, Bool-coded, false, true
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Π_coded', ↔ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-of_eq, eq_false, eq_of_heq, eq_self
+from ml.Base.Logic use Allᵖ, HEqᵖ, Nonemptyᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use LE, Membership, ◌≤◌
+from ml.Base.Primitives use And-intro, Exists-intro, HEq-refl, Nonempty-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of, ∨ᵖ_left, ∨ᵖ_right
+from ml.Init.Classical use Classical-by_contradiction, not_forall-simp_1, prop_decidable
+from ml.Init.Core use imp_self-simp_1, ite-eq_left, ite-eq_right
+from ml.Init.Data.Function use Injective, Injective-comp, Injectiveᵖ, LeftInverse, Surjective, Surjectiveᵖ
+from ml.Init.Data.Subtype.Basic use Subtype-exists-simp_1
+from ml.Init.Grind.Lemmas use not_eq_of_eq_false
+from ml.Init.Grind.Norm use iff_eq
+from ml.Init.Prelude use Bool-cases_on, Decidable, Empty, Empty-coded, Function-comp, Subtype, Subtype-coded, ULift, ULift-coded, cond, ite
+from ml.Init.PropLemmas use exists_prop-simp_1, exists_prop_congr, not_exists-simp_1
+from ml.Init.SimpLemmas use not_and-simp_1
+from ml.Mathlib.Basic.IsEmpty.Basic use is_empty_or_nonempty
+from ml.Mathlib.Basic.IsEmpty.Defs use Function-is_empty, IsEmpty, IsEmpty-forall_iff-simp_1
+from ml.Mathlib.Basic.Logic.Basic use Classical-axiom_of_choice', Classical-by_contradiction'
+from ml.Mathlib.Data.Set.Basic use Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.BooleanAlgebra use Set-inst_complete_atomic_boolean_algebra
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-image, Set-insert, Set-inst_le, Set-inst_membership, Set-of_pred, Set-union, Set-univ
+from ml.Mathlib.Data.Set.Function use Injective-InjOn
+from ml.Mathlib.Data.Set.Image use LeftInverse-image-image, Set-image_mono, Set-range-eq-univ
+from ml.Mathlib.Data.Set.Insert use Set-mem-insert, Set-subset-insert
+from ml.Mathlib.Data.Set.Lattice.Bounded use Set-subset-s_union_of_mem
+from ml.Mathlib.Data.Set.Operations use Set-InjOnᵖ, Set-inst_compl, Set-mem-compl_iff, Set-mem-image, Set-range
+from ml.Mathlib.Data.Set.Piecewise use Set-injective_piecewise_iff, Set-piecewise-eq_1, Set-range-piecewise
+from ml.Mathlib.Data.Set.Restrict use Set-InjOn-injective, Set-dom_restrict
+from ml.Mathlib.Logic.Embedding.Basic use Embedding, Embedding-congr
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-bijective, Equiv-equiv_empty, Equiv-of_bijective, Equiv-symm, Equiv-trans, Equiv-ulift
+from ml.Mathlib.Logic.Function.Basic use LeftInverse-inv_fun, Set-piecewise, injective_surj_inv, inv_fun, inv_fun-eq, surj_inv
+from ml.Mathlib.Logic.Function.Defs use Bijective, Bijectiveᵖ
+from ml.Mathlib.Order.BooleanAlgebra.Basic use compl-compl, compl_injective
+from ml.Mathlib.Order.BooleanAlgebra.Defs use BooleanAlgebra
+from ml.Mathlib.Order.BooleanAlgebra.Set use Set-inst_boolean_algebra, Set-union-compl_self
+from ml.Mathlib.Order.CompleteBooleanAlgebra use CompleteBooleanAlgebra, CompleteBooleanAlgebra-to_complete_distrib_lattice, Frame-to_heyting_algebra
+from ml.Mathlib.Order.CompleteLattice.Defs use CompleteLattice
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.Order.Defs.Unbundled use Maximal, Maximal-prop, Maximalᵖ
+from ml.Mathlib.Order.FixedPoints use OrderHom-lfp, OrderHom-map-lfp
+from ml.Mathlib.Order.Heyting.Basic use compl-le-compl
+from ml.Mathlib.Order.Hom.Basic use OrderHom
+from ml.Mathlib.Order.Minimal use Maximal-eq_of_subset
+from ml.Mathlib.Order.Preorder.Chain use IsChain-total
+from ml.Mathlib.Order.RelClasses use inst_refl_le
+from ml.Mathlib.Order.SetNotation use Set-s_union
+from ml.Mathlib.Order.Zorn use zorn_subset
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Embedding-antisymm-match_1_3 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (motive : Embedding {ℓu_1, ℓu_2}
+    α β → Embedding {ℓu_2, ℓu_1} β α → Ω) (x : Embedding {ℓu_1, ℓu_2} α β) (x' : Embedding {ℓu_2, ℓu_1}
+    β α) (h_1 : (toFun : α → β) → (h₁ : Injective {ℓu_1, ℓu_2} {α = α} {β = β} toFun) → (toFun1 : β →
+    α) → (h₂ : Injective {ℓu_2, ℓu_1} {α = β} {β = α} toFun1) → El (motive (record { to_fun = toFun;
+    inj' = h₁ }) (record { to_fun = toFun1; inj' = h₂ }))) → El (motive x x')
+Embedding-antisymm-match_1_3 α β motive x x' h_1 = h_1 x.to_fun x.inj' x'.to_fun x'.inj'
+
+abbrev pub Embedding-schroeder_bernstein_of_rel-proof_1_4 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2}
+    α) → (β : Type ℓu_1) →
+    let s1 = β → Ω in
+    (cβ : Coded {ℓu_1} β) → (g : β → α) → (R : α → s1) → (hp₂ : (b : β) → El (R (g b) b)) →
+    (hβ : El (Nonemptyᵖ {ℓu_1} β)) → (a : α) →
+    let s2 : β = inv_fun {ℓu_1, ℓu_2} {α = β} ⦃cα = cβ⦄ {β = α} ⦃i1 = hβ⦄ g a in
+    let s3 : α = g s2 in
+    let s4 : Ω = R a s2 in
+    (this : El (Eqᵖ {ℓu_2} α s3 a)) → El s4
+Embedding-schroeder_bernstein_of_rel-proof_1_4 = λ α. λ cα. λ β.
+  let s1 = β → Ω in
+  λ cβ. λ g. λ R. λ hp₂. λ hβ. λ a.
+  let s2 : β = inv_fun {ℓu_1, ℓu_2} {α = β} ⦃cα = cβ⦄ {β = α} ⦃i1 = hβ⦄ g a in
+  let s3 : α = g s2 in
+  let s4 : Ω = R a s2 in
+  λ this.
+  let s5 : Coded {ℓu_1} s1 = Π_coded' {ℓu_1, 0} β (λ _. Ω) cβ (λ _. Ω-coded) in
+  let s6 : Ω = R s3 s2 in
+  let s7 : s1 = R s3 in
+  Classical-by_contradiction s4 (λ h_2. h_2 (coe 0 1 (i. El (eq_of_heq {0} {α = Ω} ⦃cα = Ω-coded⦄ {a = s6}
+  {a' = s4} (coe 0 1 (i1. El (HEqᵖ {0} {α = Ω} ⦃c = Ω-coded⦄ s6 {β = Ω} ⦃d = Ω-coded⦄ (eq_of_heq {ℓu_1}
+  {α = s1} ⦃cα = s5⦄ {a = s7} {a' = R a} (coe 0 1 (i2. El (HEqᵖ {ℓu_1} {α = s1} ⦃c = s5⦄ s7 {β = s1}
+  ⦃d = s5⦄ (R (≡ᵖ_elim {ℓu_2} α cα s3 a this i2)))) (HEq-refl {ℓu_1} {α = s1} ⦃cα = s5⦄ s7))
+  i1 s2))) (HEq-refl {0} {α = Ω} ⦃cα = Ω-coded⦄ s6)) i)) (hp₂ s2)))
+
+abbrev pub Embedding-total-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2)
+    (cβ : Coded {ℓu_2} β) (motive : Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)}
+    {α = U {ℓu_1 ⊔ ℓu_2}} true (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1}
+    {α = α} ⦃cα = cα⦄ }) (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2}
+    {α = β} ⦃cα = cβ⦄ })).carrier (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} false
+    (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier → Ω) (x : Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)}
+    {α = U {ℓu_1 ⊔ ℓu_2}} true (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1}
+    {α = α} ⦃cα = cα⦄ }) (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2}
+    {α = β} ⦃cα = cβ⦄ })).carrier (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} false
+    (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier) (h_1 : (f : (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}}
+    true (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier → (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} false (record {
+    carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ }) (record {
+    carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β} ⦃cα = cβ⦄ })).carrier) →
+    (hf : Injective {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}}
+    true (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier} {β = (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} false
+    (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier} f) → El (motive (record { to_fun = f; inj' = hf }))) → El (motive x)
+Embedding-total-match_1_1 α cα β cβ motive x h_1 = h_1 x.to_fun x.inj'
+
+abbrev pub Embedding-min_injective-match_1_3 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (β : ι → Type ℓu_2) →
+    let s2 = (a : ι) → β a in
+    let s3 = Set {ℓu_1 ⊔ ℓu_2} s2 in
+    let s4 = s2 → Ω in
+    let s5 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s2 s3 = Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s2} in
+    let s6 : s3 → s4 = s5.mem in
+    let s7 = Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s2} {γ = s3} ⦃i = s5⦄ in
+    (cβ : (a : ι) → Coded {ℓu_2} (β a)) → (s : s3) →
+    let s8 : s4 = λ f. Allᵖ {ℓu_1} ι (λ x1. Allᵖ {ℓu_1 ⊔ ℓu_2} s2 (λ x2. Allᵖ {0} (El (s6 s x2))
+    (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x1} (x2 x1) (f x1)))) in
+    (motive : El (Existsᵖ {ℓu_1 ⊔ ℓu_2} s2 s8) → Ω) → (x : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((f : s2) ×
+    ((x1 : ι) → (x2 : s2) → s7 s x2 → ◌≡◌ {ℓu_2} {A = β x1} (x2 x1) (f x1) → ⊥))) →
+    let s9 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s2 s8 (λ f. (x1 : ι) → (x2 : s2) →
+    s7 s x2 → ◌≡◌ {ℓu_2} {A = β x1} (x2 x1) (f x1) → ⊥) (λ f x1. ∀ᵖ_intro {ℓu_1} ι (λ x2. Allᵖ {ℓu_1 ⊔ ℓu_2}
+    s2 (λ x3. Allᵖ {0} (El (s6 s x3)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x2} (x3 x2) (f x2)))) (λ x2. ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+    s2 (λ x3. Allᵖ {0} (El (s6 s x3)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x2} (x3 x2) (f x2))) (λ x3. ∀ᵖ_intro {0}
+    (El (s6 s x3)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x2} (x3 x2) (f x2)) (λ a. ¬ᵖ_intro (Eqᵖ {ℓu_2} (β
+    x2) (x3 x2) (f x2)) (λ x4. x1 x2 x3 (record { out = a }) (≡ᵖ_elim {ℓu_2} (β x2) (cβ x2) (x3 x2) (f
+    x2) x4)))))) x)) in
+    (h_1 : (f : s2) → (hf : (x1 : ι) → (x2 : s2) → s7 s x2 → ◌≡◌ {ℓu_2} {A = β x1} (x2 x1) (f
+    x1) → ⊥) → El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s2 s8 (λ f1. El (Allᵖ {ℓu_1} ι (λ x1. Allᵖ {ℓu_1 ⊔ ℓu_2}
+    s2 (λ x2. Allᵖ {0} (El (s6 s x2)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x1} (x2 x1) (f1 x1)))))) (λ _ x1. x1)
+    (Exists-intro {ℓu_1 ⊔ ℓu_2} {α = s2} {p = s8} f (∀ᵖ_intro {ℓu_1} ι (λ x1. Allᵖ {ℓu_1 ⊔ ℓu_2}
+    s2 (λ x2. Allᵖ {0} (El (s6 s x2)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x1} (x2 x1) (f x1)))) (λ x1.
+    let s10 = ◌≢ᵖ◌ {ℓu_2} {A = β x1} in
+    ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2} s2 (λ x2. Allᵖ {0} (El (s6 s x2)) (λ _. s10 (x2 x1) (f x1))) (λ x2. ∀ᵖ_intro {0}
+    (El (s6 s x2)) (λ _. s10 (x2 x1) (f x1)) (λ a. ¬ᵖ_intro (Eqᵖ {ℓu_2} (β x1) (x2 x1) (f x1)) (λ x3. hf
+    x1 x2 (record { out = a }) (≡ᵖ_elim {ℓu_2} (β x1) (cβ x1) (x2 x1) (f x1) x3)))))))))) → s9
+Embedding-min_injective-match_1_3 = λ ι. λ β.
+  let s2 = (a : ι) → β a in
+  let s3 = Set {ℓu_1 ⊔ ℓu_2} s2 in
+  let s4 = s2 → Ω in
+  let s5 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s2 s3 = Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s2} in
+  let s6 : s3 → s4 = s5.mem in
+  let s7 = Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s2} {γ = s3} ⦃i = s5⦄ in
+  λ cβ. λ s.
+  let s8 : s4 = λ f. Allᵖ {ℓu_1} ι (λ x1. Allᵖ {ℓu_1 ⊔ ℓu_2} s2 (λ x2. Allᵖ {0} (El (s6 s x2))
+  (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x1} (x2 x1) (f x1)))) in
+  λ motive. λ x.
+  let s9 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s2 s8 (λ f. (x1 : ι) → (x2 : s2) →
+  s7 s x2 → ◌≡◌ {ℓu_2} {A = β x1} (x2 x1) (f x1) → ⊥) (λ f x1. ∀ᵖ_intro {ℓu_1} ι (λ x2. Allᵖ {ℓu_1 ⊔ ℓu_2}
+  s2 (λ x3. Allᵖ {0} (El (s6 s x3)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x2} (x3 x2) (f x2)))) (λ x2. ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s2 (λ x3. Allᵖ {0} (El (s6 s x3)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x2} (x3 x2) (f x2))) (λ x3. ∀ᵖ_intro {0}
+  (El (s6 s x3)) (λ _. ◌≢ᵖ◌ {ℓu_2} {A = β x2} (x3 x2) (f x2)) (λ a. ¬ᵖ_intro (Eqᵖ {ℓu_2} (β
+  x2) (x3 x2) (f x2)) (λ x4. x1 x2 x3 (record { out = a }) (≡ᵖ_elim {ℓu_2} (β x2) (cβ x2) (x3 x2) (f x2)
+  x4)))))) x)) in
+  λ h_1. ex_rec {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2, 0} s2 (λ f. (x1 : ι) → (x2 : s2) → s7 s x2 → ◌≡◌ {ℓu_2}
+  {A = β x1} (x2 x1) (f x1) → ⊥) s9 (λ x1 _ _. x1) x h_1
+
+abbrev pub Embedding-min_injective-match_1_9 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (β : ι → Type ℓu_2) →
+    let s1 = (a : ι) → β a in
+    let s2 = Set {ℓu_1 ⊔ ℓu_2} s1 in
+    let s3 = Set {ℓu_1 ⊔ ℓu_2} s2 in
+    let s4 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s1 s2 = Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s1} in
+    let s5 : s2 → s1 → Ω = s4.mem in
+    let s6 = Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s1} {γ = s2} ⦃i = s4⦄ in
+    let s7 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s2 s3 = Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s2} in
+    let s8 = s2 → Ω in
+    let s9 : s3 → s8 = s7.mem in
+    (c : s3) →
+    let s10 : s2 = Set-s_union {ℓu_1 ⊔ ℓu_2} {α = s1} c in
+    (y : s1) →
+    let s11 : s8 = λ t. Andᵖ (s9 c t) (s5 t y) in
+    (motive : El (s5 s10 y) → Ω) → (x : s6 s10 y) → (h_1 : (q : s2) →
+    let s12 : Ω = s9 c q in
+    let s13 : Ω = s5 q y in
+    (hqc : Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s2} {γ = s3} ⦃i = s7⦄ c q) → (hyq : s6
+    q y) →
+    let s14 : (El s12) × El s13 = And-intro {a = s12} {b = s13} hqc.out hyq.out in
+    El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s2 s11 (λ t. El (Andᵖ (s9 c t) (s5 t y))) (λ _ x1. x1) (Exists-intro {ℓu_1 ⊔ ℓu_2}
+    {α = s2} {p = s11} q (∧ᵖ_intro s12 s13 s14.0 s14.1))))) → El (motive x.out)
+Embedding-min_injective-match_1_9 = λ ι. λ β.
+  let s1 = (a : ι) → β a in
+  let s2 = Set {ℓu_1 ⊔ ℓu_2} s1 in
+  let s3 = Set {ℓu_1 ⊔ ℓu_2} s2 in
+  let s4 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s1 s2 = Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s1} in
+  let s5 : s2 → s1 → Ω = s4.mem in
+  let s6 = Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s1} {γ = s2} ⦃i = s4⦄ in
+  let s7 : Membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s2 s3 = Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s2} in
+  let s8 = s2 → Ω in
+  let s9 : s3 → s8 = s7.mem in
+  λ c.
+  let s10 : s2 = Set-s_union {ℓu_1 ⊔ ℓu_2} {α = s1} c in
+  λ y.
+  let s11 : s8 = λ t. Andᵖ (s9 c t) (s5 t y) in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_1 ⊔ ℓu_2, 0} s2 s11 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h.
+  let s12 : Ω = s9 c w in
+  let s13 : Ω = s5 w y in
+  h_1 w (record { out = ∧ᵖ_left s12 s13 h }) (record { out = ∧ᵖ_right s12 s13 h }))
+
+abbrev pub Embedding-antisymm-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = α → β in
+    let s2 = Bijectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} in
+    let s3 = Bijective {ℓu_1, ℓu_2} {α = α} {β = β} in
+    (motive : El (Existsᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ h. s2 h)) → Ω) → (x : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2}
+    ((h : s1) × s3 h)) →
+    let s4 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s1 (λ h. s2 h) (λ h. s3 h) (λ _ x1. x1.out) x)) in
+    (h_1 : (f : s1) → (hf : s3 f) → El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s1 (λ h. s2 h) (λ h. El
+    (s2 h)) (λ _ x1. x1) (Exists-intro {ℓu_1 ⊔ ℓu_2} {α = s1} {p = λ h. s2 h} f hf.out)))) → s4
+Embedding-antisymm-match_1_1 = λ α. λ β.
+  let s1 = α → β in
+  let s2 = Bijectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s3 = Bijective {ℓu_1, ℓu_2} {α = α} {β = β} in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s1 (λ h. s2 h) (λ h. s3 h) (λ _ x1. x1.out) x)) in
+  λ h_1. ex_rec {ℓu_1 ⊔ ℓu_2, 0, 0} s1 (λ h. s3 h) s4 (λ x1 _ _. x1) x h_1
+
+abbrev pub Embedding-total-match_1_5 {ℓu_1 ℓu_2} :
+    let s1 = cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 : U {ℓu_1 ⊔ ℓu_2} = record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1}
+    {α = α} ⦃cα = cα⦄ } in
+    (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) →
+    let s3 : U {ℓu_1 ⊔ ℓu_2} = record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2}
+    {α = β} ⦃cα = cβ⦄ } in
+    let s4 : Bool → Ω = λ i. Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+    (s1 i s2 s3).carrier (s1 j s2 s3).carrier) in
+    let s5 = (i : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 true s2 s3).carrier (s1 i s2 s3).carrier in
+    let s6 = (i : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 false s2 s3).carrier (s1 i s2 s3).carrier in
+    (motive : El (Existsᵖ {0} Bool s4) → Ω) → (x : ∥◌∥₁ {0} ((i : Bool) × El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2}
+    ((j : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 i s2 s3).carrier (s1 j s2 s3).carrier)))) →
+    let s7 = El (motive (∃ᵖ_intro {0, 0} Bool s4 (λ i. El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j : Bool) →
+    Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 i s2 s3).carrier (s1 j s2 s3).carrier))) (λ _ x1. x1)
+    x)) in
+    (h_1 : (h : s5) → El (motive (∃ᵖ_intro {0, 0} Bool s4 (λ i. El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j : Bool) →
+    Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 i s2 s3).carrier (s1 j s2 s3).carrier))) (λ _ x1. x1)
+    (Exists-intro {0} {α = Bool} {p = s4} true (Nonempty-intro {ℓu_1 ⊔ ℓu_2} {α = s5} h))))) → (h_2 : (h : s6) →
+    El (motive (∃ᵖ_intro {0, 0} Bool s4 (λ i. El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+    (s1 i s2 s3).carrier (s1 j s2 s3).carrier))) (λ _ x1. x1) (Exists-intro {0} {α = Bool} {p = s4} false (Nonempty-intro {ℓu_1 ⊔ ℓu_2}
+    {α = s6} h))))) → s7
+Embedding-total-match_1_5 =
+  let s1 = cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} in
+  λ α. λ cα.
+  let s2 : U {ℓu_1 ⊔ ℓu_2} = record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1}
+  {α = α} ⦃cα = cα⦄ } in
+  λ β. λ cβ.
+  let s3 : U {ℓu_1 ⊔ ℓu_2} = record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2}
+  {α = β} ⦃cα = cβ⦄ } in
+  let s4 : Bool → Ω = λ i. Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  (s1 i s2 s3).carrier (s1 j s2 s3).carrier) in
+  let s5 = (i : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 true s2 s3).carrier (s1 i s2 s3).carrier in
+  let s6 = (i : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 false s2 s3).carrier (s1 i s2 s3).carrier in
+  λ motive. λ x.
+  let s7 = El (motive (∃ᵖ_intro {0, 0} Bool s4 (λ i. El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  (s1 i s2 s3).carrier (s1 j s2 s3).carrier))) (λ _ x1. x1) x)) in
+  λ h_1. λ h_2. ex_rec {0, 0, 0} Bool (λ i. El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  (s1 i s2 s3).carrier (s1 j s2 s3).carrier))) s7 (λ x1 _ _. x1) x (λ w. Bool-cases_on {0} {motive = λ j. (h : El
+  (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} ((j1 : Bool) → Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (s1 j s2 s3).carrier
+  (s1 j1 s2 s3).carrier))) → El (motive (∃ᵖ_of {0} Bool s4 j h))} w (λ h. some_rec {ℓu_1 ⊔ ℓu_2, 0}
+  s6 (El (motive (∃ᵖ_of {0} Bool s4 false h))) (λ x1 _ _. x1) h h_2) (λ h. some_rec {ℓu_1 ⊔ ℓu_2, 0}
+  s5 (El (motive (∃ᵖ_of {0} Bool s4 true h))) (λ x1 _ _. x1) h h_1))
+
+abbrev pub Embedding-sets {ℓu ℓv} : {ι : Type ℓu} (β : ι → Type ℓv) → Set {ℓu ⊔ ℓv} (Set {ℓu ⊔ ℓv}
+    ((a : ι) → β a))
+Embedding-sets {ι} β = Set-of_pred {ℓu ⊔ ℓv} {α = Set {ℓu ⊔ ℓv} ((a : ι) → β a)} (λ s. Allᵖ {ℓu}
+  ι (λ i. Set-InjOnᵖ {ℓu ⊔ ℓv, ℓv} {α = (a : ι) → β a} {β = β i} (λ x. x i) s))
+
+abbrev pub Embedding-min_injective-match_1_7 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (β : ι → Type ℓu_2) →
+    let s1 = Set {ℓu_1 ⊔ ℓu_2} ((a : ι) → β a) in
+    let s2 = s1 → Ω in
+    let s3 : LE {ℓu_1 ⊔ ℓu_2} s1 = Set-inst_le {ℓu_1 ⊔ ℓu_2} {α = (a : ι) → β a} in
+    let s4 = Maximalᵖ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i1 = s3⦄ in
+    let s5 : s2 = (Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s1}).mem (Embedding-sets {ℓu_1, ℓu_2} {ι = ι}
+    β) in
+    let s6 : s2 = λ s. s4 s5 s in
+    let s7 = Maximal {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i1 = s3⦄ in
+    (motive : El (Existsᵖ {ℓu_1 ⊔ ℓu_2} s1 s6) → Ω) → (x : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((s : s1) ×
+    s7 s5 s)) →
+    let s8 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s1 s6 (λ s. s7 s5 s) (λ _ x1. x1.out) x)) in
+    (h_1 : (s : s1) → (hs : s7 s5 s) → El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s1 s6 (λ s9. El (s4
+    s5 s9)) (λ _ x1. x1) (Exists-intro {ℓu_1 ⊔ ℓu_2} {α = s1} {p = s6} s hs.out)))) → s8
+Embedding-min_injective-match_1_7 = λ ι. λ β.
+  let s1 = Set {ℓu_1 ⊔ ℓu_2} ((a : ι) → β a) in
+  let s2 = s1 → Ω in
+  let s3 : LE {ℓu_1 ⊔ ℓu_2} s1 = Set-inst_le {ℓu_1 ⊔ ℓu_2} {α = (a : ι) → β a} in
+  let s4 = Maximalᵖ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i1 = s3⦄ in
+  let s5 : s2 = (Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s1}).mem (Embedding-sets {ℓu_1, ℓu_2} {ι = ι}
+  β) in
+  let s6 : s2 = λ s. s4 s5 s in
+  let s7 = Maximal {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i1 = s3⦄ in
+  λ motive. λ x.
+  let s8 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s1 s6 (λ s. s7 s5 s) (λ _ x1. x1.out) x)) in
+  λ h_1. ex_rec {ℓu_1 ⊔ ℓu_2, 0, 0} s1 (λ s. s7 s5 s) s8 (λ x1 _ _. x1) x h_1
+
+abbrev pub Embedding-min_injective-match_1_5 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (β : ι → Type ℓu_2) →
+    let s2 = (a : ι) → β a in
+    (s : Set {ℓu_1 ⊔ ℓu_2} s2) →
+    let s3 = Subtype {ℓu_1 ⊔ ℓu_2} {α = s2} ((Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s2}).mem s) in
+    let s4 : ι → Ω = λ i. Surjectiveᵖ {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s3} {β = β i} (λ x1. x1.val i) in
+    (motive : El (Existsᵖ {ℓu_1} ι s4) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((i : ι) × Surjective {ℓu_1 ⊔ ℓu_2, ℓu_2}
+    {α = s3} {β = β i} (λ x1. x1.val i))) →
+    let s5 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s4 (λ i. Surjective {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s3}
+    {β = β i} (λ x1. x1.val i)) (λ _ x1. x1.out) x)) in
+    (h_1 : (i : ι) → (e : Surjective {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s3} {β = β i} (λ x1. x1.val i)) →
+    El (motive (∃ᵖ_intro {ℓu_1, 0} ι s4 (λ i1. El (Surjectiveᵖ {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s3} {β = β
+    i1} (λ x1. x1.val i1))) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = ι} {p = s4} i e.out)))) → s5
+Embedding-min_injective-match_1_5 = λ ι. λ β.
+  let s2 = (a : ι) → β a in
+  λ s.
+  let s3 = Subtype {ℓu_1 ⊔ ℓu_2} {α = s2} ((Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s2}).mem s) in
+  let s4 : ι → Ω = λ i. Surjectiveᵖ {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s3} {β = β i} (λ x1. x1.val i) in
+  λ motive. λ x.
+  let s5 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s4 (λ i. Surjective {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s3} {β = β
+  i} (λ x1. x1.val i)) (λ _ x1. x1.out) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ i. Surjective {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s3} {β = β i} (λ x1. x1.val
+  i)) s5 (λ x1 _ _. x1) x h_1
+
+abbrev pub Embedding-min_injective-match_1_1 {ℓu_1} : (ι : Type ℓu_1) (motive : El (Nonemptyᵖ {ℓu_1} ι) →
+    Ω) (I : El (Nonemptyᵖ {ℓu_1} ι)) (h_1 : (i : ι) → El (motive (Nonempty-intro {ℓu_1} {α = ι} i))) →
+    El (motive I)
+Embedding-min_injective-match_1_1 ι motive I h_1 = some_rec {ℓu_1, 0} ι (El (motive I)) (λ x _ _. x) I h_1
+
+abbrev pub Embedding-min_injective {ℓu ℓv} : (ι : Type ℓu) → (cι : Coded {ℓu} ι) → (β : ι → Type ℓv) →
+    (cβ : (a : ι) → Coded {ℓv} (β a)) → (I : El (Nonemptyᵖ {ℓu} ι)) → ∥◌∥₁ {ℓu} ((a : ι) ×
+    El (Nonemptyᵖ {ℓu ⊔ ℓv} ((j : ι) → Embedding {ℓv, ℓv} (β a) (β j))))
+Embedding-min_injective = λ ι. λ cι. λ β. λ cβ. λ I.
+  let s1 = Embedding-min_injective-match_1_9 {ℓu, ℓv} ι in
+  let s2 : ι → Ω = λ a. Nonemptyᵖ {ℓu ⊔ ℓv} ((j : ι) → Embedding {ℓv, ℓv} (β a) (β j)) in
+  let s3 : Ω = Existsᵖ {ℓu} ι s2 in
+  let s4 = (a : ι) → β a in
+  let s5 = Set {ℓu ⊔ ℓv} s4 in
+  let s6 = Set {ℓu ⊔ ℓv} s5 in
+  let s7 : s6 = Embedding-sets {ℓu, ℓv} {ι = ι} β in
+  let s8 : LE {ℓu ⊔ ℓv} s5 = Set-inst_le {ℓu ⊔ ℓv} {α = s4} in
+  let s9 = s4 → Ω in
+  let s10 : Membership {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s4 s5 = Set-inst_membership {ℓu ⊔ ℓv} {α = s4} in
+  let s11 : s5 → s9 = s10.mem in
+  let s12 = Membership-mem {ℓu ⊔ ℓv, ℓu ⊔ ℓv} {α = s4} {γ = s5} ⦃i = s10⦄ in
+  let s13 = s5 → Ω in
+  let s14 : s5 → s13 = s8.le in
+  let s15 : s6 → s13 = (Set-inst_membership {ℓu ⊔ ℓv} {α = s5}).mem in
+  let s16 : s13 = s15 s7 in
+  let s17 : Coded {ℓu ⊔ ℓv} s4 = Π_coded' {ℓu, ℓv} ι (λ a. β a) cι (λ a. cβ a) in
+  ∃ᵖ_elim {ℓu, 0} ι s2 (λ a. El (Nonemptyᵖ {ℓu ⊔ ℓv} ((j : ι) → Embedding {ℓv, ℓv} (β a)
+  (β j)))) (λ _ x. x) (Embedding-min_injective-match_1_7 {ℓu, ℓv} ι β (λ _. s3) (zorn_subset {ℓu ⊔ ℓv}
+  s4 s17 s7 (λ c hc hcc.
+  let s18 : s5 = Set-s_union {ℓu ⊔ ℓv} {α = s4} c in
+  ∣◌∣₁ (s18, (record { out = ∀ᵖ_intro {ℓu} ι (λ j. Set-InjOnᵖ {ℓu ⊔ ℓv, ℓv} {α = s4}
+  {β = β j} (λ x. x j) s18) (λ i. ∀ᵖ_intro {ℓu ⊔ ℓv} s4 (λ x. Allᵖ {0} (El (s11 s18 x)) (λ _. Allᵖ {ℓu ⊔ ℓv}
+  s4 (λ x₂. Allᵖ {0} (El (s11 s18 x₂)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i) (x i) (x₂ i))) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s4 x x₂))))) (λ x. ∀ᵖ_intro {0} (El (s11 s18 x)) (λ _. Allᵖ {ℓu ⊔ ℓv} s4 (λ x₂. Allᵖ {0}
+  (El (s11 s18 x₂)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i) (x i) (x₂ i))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4
+  x x₂)))) (λ x1. ∀ᵖ_intro {ℓu ⊔ ℓv} s4 (λ x₂. Allᵖ {0} (El (s11 s18 x₂)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {ℓv} (β i) (x i) (x₂ i))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 x x₂))) (λ y.
+  let s19 = El (Eqᵖ {ℓv} (β i) (x i) (y i)) in
+  let s20 : Ω = Eqᵖ {ℓu ⊔ ℓv} s4 x y in
+  let s21 : Ω = Allᵖ {0} s19 (λ _. s20) in
+  ∀ᵖ_intro {0} (El (s11 s18 y)) (λ _. s21) (λ x2. ∀ᵖ_intro {0} s19 (λ _. s20) (λ hi. s1 β c x (λ _. s20)
+  (record { out = x1 }) (λ p hpc hxp.
+  let s22 = El (s11 p x) in
+  let s23 : Ω = s11 p y in
+  s1 β c y (λ _. s20) (record { out = x2 }) (λ q hqc hyq.
+  let s24 = El (s11 q y) in
+  let s25 : Ω = s11 q x in
+  or_rec {0, 0, 0} (El (s14 p q)) (El (s14 q p)) (El s20) (λ x3 _ _. x3) (IsChain-total {ℓu ⊔ ℓv} s5 (Set-coded {ℓu ⊔ ℓv}
+  {α = s4} ⦃cα = s17⦄) s14 c p q (inst_refl_le {ℓu ⊔ ℓv} s5 (Set-inst_distrib_lattice {ℓu ⊔ ℓv}
+  {α = s4}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder) hcc hpc hqc) (λ h. ∀ᵖ_elim {0} s19
+  (λ _. s20) (∀ᵖ_elim {0} s24 (λ _. s21) (∀ᵖ_elim {ℓu ⊔ ℓv} s4 (λ x₁. Allᵖ {0} (El (s11 q x₁))
+  (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i) (x i) (x₁ i))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 x x₁))) (∀ᵖ_elim {0}
+  (El s25) (λ _. Allᵖ {ℓu ⊔ ℓv} s4 (λ x₁. Allᵖ {0} (El (s11 q x₁)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv}
+  (β i) (x i) (x₁ i))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 x x₁)))) (∀ᵖ_elim {ℓu ⊔ ℓv} s4 (λ x₁. Allᵖ {0}
+  (El (s11 q x₁)) (λ _. Allᵖ {ℓu ⊔ ℓv} s4 (λ x3. Allᵖ {0} (El (s11 q x3)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv}
+  (β i) (x₁ i) (x3 i))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 x₁ x3))))) (∀ᵖ_elim {ℓu} ι (λ i1. Set-InjOnᵖ {ℓu ⊔ ℓv, ℓv}
+  {α = s4} {β = β i1} (λ x3. x3 i1) q) (∀ᵖ_elim {0} (El (s15 c q)) (λ _. s15 s7 q) (∀ᵖ_elim {ℓu ⊔ ℓv}
+  s5 (λ s. Allᵖ {0} (El (s15 c s)) (λ _. s15 s7 s)) hc.out q) hqc.out) i) x) (∀ᵖ_elim {0} s22 (λ _. s25)
+  (∀ᵖ_elim {ℓu ⊔ ℓv} s4 (λ x₁. Allᵖ {0} (El (s11 p x₁)) (λ _. s11 q x₁)) h x) hxp.out)) y) hyq.out)
+  hi) (λ h. ∀ᵖ_elim {0} s19 (λ _. s20) (∀ᵖ_elim {0} (El s23) (λ _. s21) (∀ᵖ_elim {ℓu ⊔ ℓv}
+  s4 (λ x₁. Allᵖ {0} (El (s11 p x₁)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i) (x i) (x₁ i))) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s4 x x₁))) (∀ᵖ_elim {0} s22 (λ _. Allᵖ {ℓu ⊔ ℓv} s4 (λ x₁. Allᵖ {0} (El (s11 p x₁)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {ℓv} (β i) (x i) (x₁ i))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 x x₁)))) (∀ᵖ_elim {ℓu ⊔ ℓv}
+  s4 (λ x₁. Allᵖ {0} (El (s11 p x₁)) (λ _. Allᵖ {ℓu ⊔ ℓv} s4 (λ x3. Allᵖ {0} (El (s11 p x3))
+  (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i) (x₁ i) (x3 i))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 x₁ x3))))) (∀ᵖ_elim {ℓu}
+  ι (λ i1. Set-InjOnᵖ {ℓu ⊔ ℓv, ℓv} {α = s4} {β = β i1} (λ x3. x3 i1) p) (∀ᵖ_elim {0} (El (s15
+  c p)) (λ _. s15 s7 p) (∀ᵖ_elim {ℓu ⊔ ℓv} s5 (λ s. Allᵖ {0} (El (s15 c s)) (λ _. s15 s7 s)) hc.out
+  p) hpc.out) i) x) hxp.out) y) (∀ᵖ_elim {0} s24 (λ _. s23) (∀ᵖ_elim {ℓu ⊔ ℓv} s4 (λ x₁. Allᵖ {0}
+  (El (s11 q x₁)) (λ _. s11 p x₁)) h y) hyq.out)) hi))))))))) }, let a : (s : s5) → Membership-mem {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  {α = s5} {γ = s6} ⦃i = Set-inst_membership {ℓu ⊔ ℓv} {α = s5}⦄ c s → ◌≤◌ {ℓu ⊔ ℓv}
+  {α = s5} ⦃i = s8⦄ s s18 = λ s. Set-subset-s_union_of_mem {ℓu ⊔ ℓv} s4 s17 c s in a)))) (λ s hs.
+  let s19 : s9 = s11 s in
+  let s20 = Subtype {ℓu ⊔ ℓv} {α = s4} s19 in
+  let s21 : ι → Ω = λ i. Surjectiveᵖ {ℓu ⊔ ℓv, ℓv} {α = s20} {β = β i} (λ x. x.val i) in
+  let s22 : s9 = λ x. Allᵖ {ℓu} ι (λ i. Allᵖ {ℓu ⊔ ℓv} s4 (λ x1. Allᵖ {0} (El (s11 s x1)) (λ _. ◌≢ᵖ◌ {ℓv}
+  {A = β i} (x1 i) (x i)))) in
+  let s23 : ι → Ω = λ i. Allᵖ {ℓv} (β i) (λ y. Existsᵖ {ℓu ⊔ ℓv} s4 (λ x. Andᵖ (s11 s x) (Eqᵖ {ℓv}
+  (β i) (x i) y))) in
+  let s24 : Coded {ℓu ⊔ ℓv} s20 = Subtype-coded {ℓu ⊔ ℓv} {α = s4} ⦃cα = s17⦄ {p = s19} in
+  Embedding-min_injective-match_1_5 {ℓu, ℓv} ι β s (λ _. s3) (∃ᵖ_elim {ℓu, 0} ι s21 (λ i. Surjective {ℓu ⊔ ℓv, ℓv}
+  {α = s20} {β = β i} (λ x. x.val i)) (λ i x. record { out = x }) (Classical-by_contradiction' (Existsᵖ {ℓu}
+  ι s21) (λ h. ⊥ᵖ_elim (Embedding-min_injective-match_1_3 {ℓu, ℓv} ι β cβ s (λ _. Falseᵖ) (∃ᵖ_elim {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  s4 s22 (λ x. (i : ι) → (x1 : s4) → s12 s x1 → ◌≡◌ {ℓv} {A = β i} (x1 i) (x i) → ⊥) (λ x x1 x2 y a x3. ¬ᵖ_elim
+  (Eqᵖ {ℓv} (β x2) (y x2) (x x2)) (∀ᵖ_elim {0} (El (s11 s y)) (λ _. ◌≢ᵖ◌ {ℓv} {A = β x2} (y
+  x2) (x x2)) (∀ᵖ_elim {ℓu ⊔ ℓv} s4 (λ x₂. Allᵖ {0} (El (s11 s x₂)) (λ _. ◌≢ᵖ◌ {ℓv}
+  {A = β x2} (x₂ x2) (x x2))) (∀ᵖ_elim {ℓu} ι (λ i. Allᵖ {ℓu ⊔ ℓv} s4 (λ x4. Allᵖ {0} (El
+  (s11 s x4)) (λ _. ◌≢ᵖ◌ {ℓv} {A = β i} (x4 i) (x i)))) x1 x2) y) a.out) (≡ᵖ_intro {ℓv} (β x2)
+  (y x2) (x x2) x3)) (∃ᵖ_intro {ℓu ⊔ ℓv, ℓu} s4 s22 (λ x. (i : ι) → El (Allᵖ {ℓu ⊔ ℓv} s4
+  (λ x1. Allᵖ {0} (El (s11 s x1)) (λ _. ◌≢ᵖ◌ {ℓv} {A = β i} (x1 i) (x i))))) (λ x x1. ∀ᵖ_intro {ℓu}
+  ι (λ i. Allᵖ {ℓu ⊔ ℓv} s4 (λ x2. Allᵖ {0} (El (s11 s x2)) (λ _. ◌≢ᵖ◌ {ℓv} {A = β i} (x2
+  i) (x i)))) x1) (Classical-axiom_of_choice' {ℓu, ℓv} ι β cβ (λ i y. Allᵖ {ℓu ⊔ ℓv} s4 (λ x. Allᵖ {0}
+  (El (s11 s x)) (λ _. ◌≢ᵖ◌ {ℓv} {A = β i} (x i) y))) (λ x. coe 0 1 (i. ∥◌∥₁ {ℓv} ((x1 : β
+  x) × El ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ (Existsᵖ {ℓu ⊔ ℓv} s4 (λ a. Andᵖ (s11 s a) (Eqᵖ {ℓv}
+  (β x) (a x) x1)))) (Allᵖ {ℓu ⊔ ℓv} s4 (λ x2. not_and-simp_1 (s11 s x2) (Eqᵖ {ℓv} (β x) (x2 x) x1)
+  i1))) (not_exists-simp_1 {ℓu ⊔ ℓv} s4 (λ a. Andᵖ (s11 s a) (Eqᵖ {ℓv} (β x) (a x) x1)))) i))) (∃ᵖ_elim {ℓv, 0}
+  (β x) (λ x1. Notᵖ (Existsᵖ {ℓu ⊔ ℓv} s4 (λ y. Andᵖ (s11 s y) (Eqᵖ {ℓv} (β x) (y x) x1))))
+  (λ x1. El (Notᵖ (Existsᵖ {ℓu ⊔ ℓv} s4 (λ y. Andᵖ (s11 s y) (Eqᵖ {ℓv} (β x) (y x) x1))))) (λ _ x1. x1)
+  (coe 0 1 (i. El (not_forall-simp_1 {ℓv} (β x) (λ x1. Existsᵖ {ℓu ⊔ ℓv} s4 (λ y. Andᵖ (s11 s y)
+  (Eqᵖ {ℓv} (β x) (y x) x1))) i)) (∀ᵖ_elim {ℓu} ι (λ i. Notᵖ (Allᵖ {ℓv} (β i) (λ y. Existsᵖ {ℓu ⊔ ℓv}
+  s4 (λ x1. Andᵖ (s11 s x1) (Eqᵖ {ℓv} (β i) (x1 i) y))))) (coe 0 1 (i. El (not_exists-simp_1 {ℓu} ι s23
+  i)) (∀ᵖ_intro {0} (El (Existsᵖ {ℓu} ι s23)) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro (h (coe 1 0 (i. El
+  (Existsᵖ {ℓu} ι (λ i1. Allᵖ {ℓv} (β i1) (λ b. (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu ⊔ ℓv}
+  s20 (λ x2. Eqᵖ {ℓv} (β i1) (x2.val i1) b)) (Existsᵖ {ℓu ⊔ ℓv} s4 (λ a.
+  let s25 : Ω = s11 s a in
+  let s26 = El s25 in
+  let s27 : Ω = Eqᵖ {ℓv} (β i1) (a i1) b in
+  let s28 : Ω = Existsᵖ {0} s26 (λ _. s27) in
+  let s29 = El s27 in
+  let s30 = ∥◌∥₁ {0} (s26 × s29) in
+  let s31 : ◌↔◌ {0, 0} s30 s30 = exists_prop_congr s25 s25 (λ _. s27) (λ _. s27) (λ _. Iff-of_eq {a = s27}
+  {b = s27} (λ _. s27)) (Iff-of_eq {a = s25} {b = s25} (λ _. s25)) in
+  (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s28 (exists_prop-simp_1 s27 s25 i3)) (propext {a = s28} {b = s28} (λ x2. ∃ᵖ_intro {0, 0}
+  s26 (λ _. s27) (λ _. s29) (λ _ x3. x3) (s31.0 (∃ᵖ_elim {0, 0} s26 (λ _. s27) (λ _. s29) (λ _ x3. x3)
+  x2)), λ x2. ∃ᵖ_intro {0, 0} s26 (λ _. s27) (λ _. s29) (λ _ x3. x3) (s31.1 (∃ᵖ_elim {0, 0} s26 (λ _. s27)
+  (λ _. s29) (λ _ x3. x3) x2))))) i2))) (Subtype-exists-simp_1 {ℓu ⊔ ℓv} s4 s19 (λ x2. Eqᵖ {ℓv} (β
+  i1) (x2.val i1) b))) i)))) x1))))) x))))))) (λ f hf.
+  let s25 : s5 = Set-insert {ℓu ⊔ ℓv} {α = s4} f s in
+  Embedding-min_injective-match_1_1 {ℓu} ι (λ _. Falseᵖ) I (λ i. ⊥ᵖ_intro (hf i f (coe 1 0 (i1. s12 (Maximal-eq_of_subset {ℓu ⊔ ℓv}
+  s4 s17 s16 s s25 hs (∀ᵖ_intro {ℓu} ι (λ x. Set-InjOnᵖ {ℓu ⊔ ℓv, ℓv} {α = s4} {β = β x} (λ x₂. x₂
+  x) s25) (λ i2. ∀ᵖ_intro {ℓu ⊔ ℓv} s4 (λ y. Allᵖ {0} (El (s11 s25 y)) (λ _. Allᵖ {ℓu ⊔ ℓv}
+  s4 (λ a. Allᵖ {0} (El (s11 s25 a)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i2) (y i2) (a i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s4 y a))))) (λ y.
+  let s26 : Ω = Eqᵖ {ℓu ⊔ ℓv} s4 y f in
+  let s27 : Ω = s11 s y in
+  ∀ᵖ_intro {0} (El (s11 s25 y)) (λ _. Allᵖ {ℓu ⊔ ℓv} s4 (λ a. Allᵖ {0} (El (s11 s25 a)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {ℓv} (β i2) (y i2) (a i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 y a)))) (λ hx. ∀ᵖ_intro {ℓu ⊔ ℓv}
+  s4 (λ a. Allᵖ {0} (El (s11 s25 a)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i2) (y i2) (a i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s4 y a))) (λ x.
+  let s28 = El (Eqᵖ {ℓv} (β i2) (y i2) (x i2)) in
+  let s29 : Ω = Eqᵖ {ℓu ⊔ ℓv} s4 y x in
+  let s30 : Ω = Allᵖ {0} s28 (λ _. s29) in
+  let s31 = El s30 in
+  let s32 : Ω = Eqᵖ {ℓu ⊔ ℓv} s4 x f in
+  let s33 : Ω = s11 s x in
+  let s34 : Ω = Eqᵖ {ℓu ⊔ ℓv} s4 f x in
+  ∀ᵖ_intro {0} (El (s11 s25 x)) (λ _. s30) (λ hy. or_recᵖ {0} s26 s27 s31 (λ x1 _ _. x1) hx (λ hx1. or_recᵖ {0}
+  s32 s33 s31 (λ x1 _ _. x1) hy (λ hy1. ∀ᵖ_intro {0} s28 (λ _. s29) (λ x1. coe 1 0 (i3. El (Eqᵖ {ℓu ⊔ ℓv}
+  s4 (≡ᵖ_elim {ℓu ⊔ ℓv} s4 s17 y f hx1 i3) (≡ᵖ_elim {ℓu ⊔ ℓv} s4 s17 x f hy1 i3))) (coe 1 0 (i3. El
+  (eq_self {ℓu ⊔ ℓv} {α = s4} f i3)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) (coe 1 0 (i3. El (imp_self-simp_1
+  Trueᵖ i3)) ⊤ᵖ_intro) (coe 0 1 (i3. El (eq_self {ℓv} {α = β i2} (f i2) i3)) (coe 0 1 (i3. El (Eqᵖ {ℓv}
+  (β i2) (≡ᵖ_elim {ℓu ⊔ ℓv} s4 s17 y f hx1 i3 i2) (≡ᵖ_elim {ℓu ⊔ ℓv} s4 s17 x f hy1 i3 i2)))
+  x1)))))) (λ hy1. coe 1 0 (i3. El (Allᵖ {0} (El (Eqᵖ {ℓv} (β i2) (≡ᵖ_elim {ℓu ⊔ ℓv} s4 s17 y
+  f hx1 i3 i2) (x i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 (≡ᵖ_elim {ℓu ⊔ ℓv} s4 s17 y f hx1 i3) x))) (∀ᵖ_intro {0}
+  (El (Eqᵖ {ℓv} (β i2) (f i2) (x i2))) (λ _. s34) (λ e. void {0} (El s34) (hf i2 x (record { out = hy1 })
+  (Eq-symm {ℓv} {α = β i2} {a = f i2} {b = x i2} (≡ᵖ_elim {ℓv} (β i2) (cβ i2) (f i2) (x i2) e)))))))
+  (λ hx1. or_recᵖ {0} s32 s33 s31 (λ x1 _ _. x1) hy (λ hy1. coe 1 0 (i3. El (Allᵖ {0} (El (Eqᵖ {ℓv} (β
+  i2) (y i2) (≡ᵖ_elim {ℓu ⊔ ℓv} s4 s17 x f hy1 i3 i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 y (≡ᵖ_elim {ℓu ⊔ ℓv}
+  s4 s17 x f hy1 i3)))) (∀ᵖ_intro {0} (El (Eqᵖ {ℓv} (β i2) (y i2) (f i2))) (λ _. s26) (λ e. void {0}
+  (El s26) (hf i2 y (record { out = hx1 }) (≡ᵖ_elim {ℓv} (β i2) (cβ i2) (y i2) (f i2) e))))) (∀ᵖ_elim {0}
+  (El s33) (λ _. s30) (∀ᵖ_elim {ℓu ⊔ ℓv} s4 (λ a. Allᵖ {0} (El (s11 s a)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv}
+  (β i2) (y i2) (a i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv} s4 y a))) (∀ᵖ_elim {0} (El s27) (λ _. Allᵖ {ℓu ⊔ ℓv}
+  s4 (λ a. Allᵖ {0} (El (s11 s a)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i2) (y i2) (a i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s4 y a)))) (∀ᵖ_elim {ℓu ⊔ ℓv} s4 (λ y1. Allᵖ {0} (El (s11 s y1)) (λ _. Allᵖ {ℓu ⊔ ℓv} s4
+  (λ a. Allᵖ {0} (El (s11 s a)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} (β i2) (y1 i2) (a i2))) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s4 y1 a))))) (∀ᵖ_elim {ℓu} ι (λ i3. Set-InjOnᵖ {ℓu ⊔ ℓv, ℓv} {α = s4} {β = β i3} (λ f1. f1
+  i3) s) (Maximal-prop {ℓu ⊔ ℓv} s5 s8 s16 s hs) i2) y) hx1) x))))))))) (Set-subset-insert {ℓu ⊔ ℓv}
+  s4 f s) i1) f) (Set-mem-insert {ℓu ⊔ ℓv} s4 f s)) (λ _. f i)))))))) (λ i e.
+  let s25 : β i → s20 = surj_inv {ℓu ⊔ ℓv, ℓv} {α = s20} ⦃cα = s24⦄ {β = β i} {f = λ x. x.val
+  i} e in
+  ∃ᵖ_of {ℓu} ι s2 i (Nonempty-intro {ℓu ⊔ ℓv} {α = (x : ι) → Embedding {ℓv, ℓv} (β i) (β
+  x)} (λ i1.
+  let s26 : s20 → β i1 = Set-dom_restrict {ℓu ⊔ ℓv, ℓv} {α = s4} {π = λ _. β i1} s (λ y. y i1) in
+  record { to_fun = Function-comp {ℓv, ℓu ⊔ ℓv, ℓv} {α = β i} {β = s20} {δ = β i1} s26 s25; inj' = Injective-comp {ℓv, ℓu ⊔ ℓv, ℓv}
+  (β i) s20 (β i1) s26 s25 (Set-InjOn-injective {ℓu ⊔ ℓv, ℓv} s4 s17 (β i1) s (λ y. y i1) (record {
+  out = ∀ᵖ_elim {ℓu} ι (λ i2. Set-InjOnᵖ {ℓu ⊔ ℓv, ℓv} {α = s4} {β = β i2} (λ f. f i2) s)
+  (∧ᵖ_left (s15 s7 s) (Allᵖ {ℓu ⊔ ℓv} s5 (λ s27. Allᵖ {0} (El (s15 s7 s27)) (λ _. Allᵖ {0} (El
+  (s14 s s27)) (λ _. s14 s27 s)))) hs.out) i1 })) (injective_surj_inv {ℓu ⊔ ℓv, ℓv} s20 s24 (β i) (cβ
+  i) (λ x. x.val i) e) })))))
+
+abbrev pub Embedding-total-match_1_3 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2)
+    (cβ : Coded {ℓu_2} β) (motive : Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)}
+    {α = U {ℓu_1 ⊔ ℓu_2}} false (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1}
+    {α = α} ⦃cα = cα⦄ }) (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2}
+    {α = β} ⦃cα = cβ⦄ })).carrier (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} true
+    (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier → Ω) (x : Embedding {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)}
+    {α = U {ℓu_1 ⊔ ℓu_2}} false (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1}
+    {α = α} ⦃cα = cα⦄ }) (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2}
+    {α = β} ⦃cα = cβ⦄ })).carrier (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} true
+    (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier) (h_1 : (f : (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}}
+    false (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier → (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} true (record {
+    carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ }) (record {
+    carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β} ⦃cα = cβ⦄ })).carrier) →
+    (hf : Injective {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}}
+    false (record { carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ })
+    (record { carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β}
+    ⦃cα = cβ⦄ })).carrier} {β = (cond {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {α = U {ℓu_1 ⊔ ℓu_2}} true (record {
+    carrier = ULift {ℓu_2, ℓu_1} α; coded = ULift-coded {ℓu_2, ℓu_1} {α = α} ⦃cα = cα⦄ }) (record {
+    carrier = ULift {ℓu_1 ⊔ ℓu_2, ℓu_2} β; coded = ULift-coded {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = β} ⦃cα = cβ⦄ })).carrier}
+    f) → El (motive (record { to_fun = f; inj' = hf }))) → El (motive x)
+Embedding-total-match_1_3 α cα β cβ motive x h_1 = h_1 x.to_fun x.inj'
+
+abbrev pub Embedding-total {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Embedding {ℓu, ℓv} α β in
+    let s2 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s1 in
+    let s3 = El s2 in
+    let s4 = Embedding {ℓv, ℓu} β α in
+    let s5 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s4 in
+    let s6 = El s5 in
+    (cβ : Coded {ℓv} β) → ◌∨₁◌ {0, 0} s3 s6
+Embedding-total = λ α. λ cα. λ β.
+  let s1 = Embedding {ℓu, ℓv} α β in
+  let s2 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s1 in
+  let s3 = El s2 in
+  let s4 = Embedding {ℓv, ℓu} β α in
+  let s5 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s4 in
+  let s6 = El s5 in
+  λ cβ.
+  let s7 = ULift {ℓv, ℓu} α in
+  let s8 : Equiv {ℓu ⊔ ℓv, ℓu} s7 α = Equiv-ulift {ℓv, ℓu} {α = α} in
+  let s9 : Coded {ℓu ⊔ ℓv} s7 = ULift-coded {ℓv, ℓu} {α = α} ⦃cα = cα⦄ in
+  let s10 : U {ℓu ⊔ ℓv} = record { carrier = s7; coded = s9 } in
+  let s11 : Ω = Orᵖ s2 s5 in
+  let s12 = ULift {ℓu ⊔ ℓv, ℓv} β in
+  let s13 : Equiv {ℓu ⊔ ℓv, ℓv} s12 β = Equiv-ulift {ℓu ⊔ ℓv, ℓv} {α = β} in
+  let s14 : Coded {ℓu ⊔ ℓv} s12 = ULift-coded {ℓu ⊔ ℓv, ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s15 : U {ℓu ⊔ ℓv} = record { carrier = s12; coded = s14 } in
+  ∨ᵖ_elim {0, 0} s2 s5 s3 s6 (λ x. x) (λ x. x) (Embedding-total-match_1_5 {ℓu, ℓv} α cα β cβ (λ _. s11)
+  (Embedding-min_injective {0, ℓu ⊔ ℓv} Bool Bool-coded (λ b. (cond {(ℓu + 1) ⊔ (ℓv + 1)} {α = U {ℓu ⊔ ℓv}}
+  b s10 s15).carrier) (λ b. (cond {(ℓu + 1) ⊔ (ℓv + 1)} {α = U {ℓu ⊔ ℓv}} b s10 s15).coded) (Nonempty-intro {0}
+  {α = Bool} true)) (λ h. Embedding-total-match_1_1 {ℓu, ℓv} α cα β cβ (λ _. s11) (h false) (λ f hf. ∨ᵖ_left
+  s2 s5 (Nonempty-intro {ℓu ⊔ ℓv} {α = s1} (Embedding-congr {ℓu ⊔ ℓv, ℓu, ℓu ⊔ ℓv, ℓv} {α = s7}
+  ⦃cα = s9⦄ {β = α} ⦃cβ = cα⦄ {γ = s12} ⦃cγ = s14⦄ {δ = β} ⦃cδ = cβ⦄ s8 s13 (record {
+  to_fun = f; inj' = hf }))))) (λ h. Embedding-total-match_1_3 {ℓu, ℓv} α cα β cβ (λ _. s11) (h true)
+  (λ f hf. ∨ᵖ_right s2 s5 (Nonempty-intro {ℓu ⊔ ℓv} {α = s4} (Embedding-congr {ℓu ⊔ ℓv, ℓv, ℓu ⊔ ℓv, ℓu}
+  {α = s12} ⦃cα = s14⦄ {β = β} ⦃cβ = cβ⦄ {γ = s7} ⦃cγ = s9⦄ {δ = α} ⦃cδ = cα⦄ s13 s8
+  (record { to_fun = f; inj' = hf }))))))
+
+abbrev pub Embedding-schroeder_bernstein_of_rel-proof_1_2 {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ in
+    let s4 : s2 → s2 = (Set-inst_compl {ℓu_1} {α = α}).compl in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s5 = Set {ℓu_2} β in
+    let s6 : s5 → s5 = (Set-inst_compl {ℓu_2} {α = β}).compl in
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (g : β → α) → (s : s2) →
+    let s7 : s5 = Set-image {ℓu_1, ℓu_2} {α = α} {β = β} f s in
+    let s8 : s5 = s6 s7 in
+    let s9 : s2 = Set-image {ℓu_2, ℓu_1} {α = β} {β = α} g s8 in
+    (t : s2) →
+    let s10 : s5 = Set-image {ℓu_1, ℓu_2} {α = α} {β = β} f t in
+    let s11 : s5 = s6 s10 in
+    let s12 : s2 = Set-image {ℓu_2, ℓu_1} {α = β} {β = α} g s11 in
+    (hst : s3 s t) → s3 (s4 s9) (s4 s12)
+Embedding-schroeder_bernstein_of_rel-proof_1_2 = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ in
+  let s4 : s2 → s2 = (Set-inst_compl {ℓu_1} {α = α}).compl in
+  λ cα. λ β.
+  let s5 = Set {ℓu_2} β in
+  let s6 : s5 → s5 = (Set-inst_compl {ℓu_2} {α = β}).compl in
+  λ cβ. λ f. λ g. λ s.
+  let s7 : s5 = Set-image {ℓu_1, ℓu_2} {α = α} {β = β} f s in
+  let s8 : s5 = s6 s7 in
+  let s9 : s2 = Set-image {ℓu_2, ℓu_1} {α = β} {β = α} g s8 in
+  λ t.
+  let s10 : s5 = Set-image {ℓu_1, ℓu_2} {α = α} {β = β} f t in
+  let s11 : s5 = s6 s10 in
+  let s12 : s2 = Set-image {ℓu_2, ℓu_1} {α = β} {β = α} g s11 in
+  λ hst.
+  let s13 : Coded {ℓu_1} s2 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s14 : Coded {ℓu_2} s5 = Set-coded {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+  compl-le-compl {ℓu_1} s2 s13 (Frame-to_heyting_algebra {ℓu_1} {α = s2} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓu_1}
+  {α = s2} ⦃cα = s13⦄ ⦃i1 = (Set-inst_complete_atomic_boolean_algebra {ℓu_1} {α = α} ⦃cα = cα⦄).to_complete_boolean_algebra⦄).to_frame⦄)
+  s12 s9 (Set-image_mono {ℓu_2, ℓu_1} β α cα g s11 s8 (compl-le-compl {ℓu_2} s5 s14 (Frame-to_heyting_algebra {ℓu_2}
+  {α = s5} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓu_2} {α = s5} ⦃cα = s14⦄ ⦃i1 = (Set-inst_complete_atomic_boolean_algebra {ℓu_2}
+  {α = β} ⦃cα = cβ⦄).to_complete_boolean_algebra⦄).to_frame⦄) s7 s10 (Set-image_mono {ℓu_1, ℓu_2}
+  α β cβ f s t hst)))
+
+abbrev pub Embedding-schroeder_bernstein_of_rel-proof_1_3 {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    let s2 : Preorder {ℓu_1} s1 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    let s3 = s1 → s1 in
+    let s4 : s3 = (Set-inst_compl {ℓu_1} {α = α}).compl in
+    let s5 : s1 → s1 → Ω = s2.to_le.le in
+    let s6 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+    let s7 : Membership {ℓu_1, ℓu_1} α s1 = Set-inst_membership {ℓu_1} {α = α} in
+    let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s7⦄ in
+    (cα : Coded {ℓu_1} α) →
+    let s9 : CompleteBooleanAlgebra {ℓu_1} s1 = (Set-inst_complete_atomic_boolean_algebra {ℓu_1} {α = α} ⦃cα = cα⦄).to_complete_boolean_algebra in
+    let s10 : OrderHom {ℓu_1, ℓu_1} s1 s1 ⦃i1 = s2⦄ ⦃i2 = s2⦄ → s1 = (OrderHom-lfp {ℓu_1} {α = s1}
+    ⦃i1 = s9.to_complete_lattice⦄).to_fun in
+    let s11 : Coded {ℓu_1} s1 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓu_2) →
+    let s12 = Set-image {ℓu_2, ℓu_1} {α = β} {β = α} in
+    let s13 = Set {ℓu_2} β in
+    let s14 : s13 → s13 = (Set-inst_compl {ℓu_2} {α = β}).compl in
+    let s15 = Set-image {ℓu_1, ℓu_2} {α = α} {β = β} in
+    (cβ : Coded {ℓu_2} β) →
+    let s16 : Coded {ℓu_2} s13 = Set-coded {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+    (f : α → β) → (g : β → α) →
+    let s17 : s3 = λ s. s4 (s12 g (s14 (s15 f s))) in
+    let s18 : s1 = s10 (record { to_fun = s17; monotone' = record { out = ∀ᵖ_intro {ℓu_1} s1 (λ s. Allᵖ {ℓu_1}
+    s1 (λ t. Allᵖ {0} (El (s5 s t)) (λ _. s5 (s4 (s12 g (s14 (s15 f s)))) (s4 (s12 g (s14 (s15 f t))))))) (λ s.
+    let s20 : s13 = s15 f s in
+    let s21 : s13 = s14 s20 in
+    let s22 : s1 = s12 g s21 in
+    let s23 : s1 = s4 s22 in
+    ∀ᵖ_intro {ℓu_1} s1 (λ t. Allᵖ {0} (El (s5 s t)) (λ _. s5 s23 (s4 (s12 g (s14 (s15 f t)))))) (λ t.
+    let s24 : s13 = s15 f t in
+    let s25 : s13 = s14 s24 in
+    let s26 : s1 = s12 g s25 in
+    let s27 : s1 = s4 s26 in
+    ∀ᵖ_intro {0} (El (s5 s t)) (λ _. s5 s23 s27) (λ hst. (let a1 : ◌≤◌ {ℓu_1} {α = s1} ⦃i = s6⦄
+    s23 s27 = compl-le-compl {ℓu_1} s1 s11 (Frame-to_heyting_algebra {ℓu_1} {α = s1} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓu_1}
+    {α = s1} ⦃cα = s11⦄ ⦃i1 = s9⦄).to_frame⦄) s26 s22 (Set-image_mono {ℓu_2, ℓu_1} β α cα g s25
+    s21 (compl-le-compl {ℓu_2} s13 s16 (Frame-to_heyting_algebra {ℓu_2} {α = s13} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓu_2}
+    {α = s13} ⦃cα = s16⦄ ⦃i1 = (Set-inst_complete_atomic_boolean_algebra {ℓu_2} {α = β} ⦃cα = cβ⦄).to_complete_boolean_algebra⦄).to_frame⦄)
+    s20 s24 (Set-image_mono {ℓu_1, ℓu_2} α β cβ f s t (record { out = hst })))) in a1).out))) } }) in
+    let s19 : s1 = s12 g (s14 (s15 f s18)) in
+    let s20 : s1 = s4 s18 in
+    (hns : El (Eqᵖ {ℓu_1} s1 s19 s20)) → (a : α) →
+    let s21 = s8 s19 a in
+    (h : s8 s18 a → ⊥) → s21
+Embedding-schroeder_bernstein_of_rel-proof_1_3 = λ α.
+  let s1 = Set {ℓu_1} α in
+  let s2 : Preorder {ℓu_1} s1 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s3 = s1 → s1 in
+  let s4 : s3 = (Set-inst_compl {ℓu_1} {α = α}).compl in
+  let s5 : s1 → s1 → Ω = s2.to_le.le in
+  let s6 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+  let s7 : Membership {ℓu_1, ℓu_1} α s1 = Set-inst_membership {ℓu_1} {α = α} in
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s7⦄ in
+  λ cα.
+  let s9 : CompleteBooleanAlgebra {ℓu_1} s1 = (Set-inst_complete_atomic_boolean_algebra {ℓu_1} {α = α} ⦃cα = cα⦄).to_complete_boolean_algebra in
+  let s10 : OrderHom {ℓu_1, ℓu_1} s1 s1 ⦃i1 = s2⦄ ⦃i2 = s2⦄ → s1 = (OrderHom-lfp {ℓu_1} {α = s1}
+  ⦃i1 = s9.to_complete_lattice⦄).to_fun in
+  let s11 : Coded {ℓu_1} s1 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s12 = Set-image {ℓu_2, ℓu_1} {α = β} {β = α} in
+  let s13 = Set {ℓu_2} β in
+  let s14 : s13 → s13 = (Set-inst_compl {ℓu_2} {α = β}).compl in
+  let s15 = Set-image {ℓu_1, ℓu_2} {α = α} {β = β} in
+  λ cβ.
+  let s16 : Coded {ℓu_2} s13 = Set-coded {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+  λ f. λ g.
+  let s17 : s3 = λ s. s4 (s12 g (s14 (s15 f s))) in
+  let s18 : s1 = s10 (record { to_fun = s17; monotone' = record { out = ∀ᵖ_intro {ℓu_1} s1 (λ s. Allᵖ {ℓu_1}
+  s1 (λ t. Allᵖ {0} (El (s5 s t)) (λ _. s5 (s4 (s12 g (s14 (s15 f s)))) (s4 (s12 g (s14 (s15 f t))))))) (λ s.
+  let s20 : s13 = s15 f s in
+  let s21 : s13 = s14 s20 in
+  let s22 : s1 = s12 g s21 in
+  let s23 : s1 = s4 s22 in
+  ∀ᵖ_intro {ℓu_1} s1 (λ t. Allᵖ {0} (El (s5 s t)) (λ _. s5 s23 (s4 (s12 g (s14 (s15 f t)))))) (λ t.
+  let s24 : s13 = s15 f t in
+  let s25 : s13 = s14 s24 in
+  let s26 : s1 = s12 g s25 in
+  let s27 : s1 = s4 s26 in
+  ∀ᵖ_intro {0} (El (s5 s t)) (λ _. s5 s23 s27) (λ hst. (let a1 : ◌≤◌ {ℓu_1} {α = s1} ⦃i = s6⦄
+  s23 s27 = compl-le-compl {ℓu_1} s1 s11 (Frame-to_heyting_algebra {ℓu_1} {α = s1} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓu_1}
+  {α = s1} ⦃cα = s11⦄ ⦃i1 = s9⦄).to_frame⦄) s26 s22 (Set-image_mono {ℓu_2, ℓu_1} β α cα g s25
+  s21 (compl-le-compl {ℓu_2} s13 s16 (Frame-to_heyting_algebra {ℓu_2} {α = s13} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓu_2}
+  {α = s13} ⦃cα = s16⦄ ⦃i1 = (Set-inst_complete_atomic_boolean_algebra {ℓu_2} {α = β} ⦃cα = cβ⦄).to_complete_boolean_algebra⦄).to_frame⦄)
+  s20 s24 (Set-image_mono {ℓu_1, ℓu_2} α β cβ f s t (record { out = hst })))) in a1).out))) } }) in
+  let s19 : s1 = s12 g (s14 (s15 f s18)) in
+  let s20 : s1 = s4 s18 in
+  λ hns. λ a.
+  let s21 = s8 s19 a in
+  λ h.
+  let s22 : s1 → α → Ω = s7.mem in
+  let s23 : s1 = s10 (record { to_fun = s17; monotone' = record { out = ∀ᵖ_intro {ℓu_1} s1 (λ s. Allᵖ {ℓu_1}
+  s1 (λ t. Allᵖ {0} (El (s6.le s t)) (λ _. s6.le (s4 (s12 g (s14 (s15 f s)))) (s4 (s12 g (s14 (s15 f t)))))))
+  (λ s.
+  let s25 : s1 = s4 (s12 g (s14 (s15 f s))) in
+  ∀ᵖ_intro {ℓu_1} s1 (λ t. Allᵖ {0} (El (s6.le s t)) (λ _. s6.le s25 (s4 (s12 g (s14 (s15 f t)))))) (λ t. ∀ᵖ_intro {0}
+  (El (s6.le s t)) (λ _. s6.le s25 (s4 (s12 g (s14 (s15 f t))))) (λ hst. (Embedding-schroeder_bernstein_of_rel-proof_1_2 {ℓu_1, ℓu_2}
+  α cα β cβ f g s t (record { out = hst })).out))) } }) in
+  let s24 : s1 = s4 s23 in
+  let s25 : Ω = s22 s24 a in
+  let s26 : Ω = s22 s23 a in
+  let s27 : Ω = Notᵖ s26 in
+  let s28 : ◌↔◌ {0, 0} (s8 s24 a) (s8 s23 a → ⊥) = Set-mem-compl_iff {ℓu_1} α s23 a in
+  by_contra {0} s21 (λ x _ _. x) (λ h_2. h_2 (coe 1 0 (i. s8 (≡ᵖ_elim {ℓu_1} s1 s11 s19 s20 hns i) a) (record {
+  out = coe 1 0 (i. El (≡ᵖ_elim {0} Ω Ω-coded s25 s27 (coe 0 1 (i1. El (iff_eq s25 s27 i1)) (↔ᵖ_intro
+  s25 s27 (λ x. ¬ᵖ_intro s26 (λ x1. s28.0 (record { out = x }) (record { out = x1 }))) (λ x. (s28.1 (λ x1. ¬ᵖ_elim
+  s26 x x1.out)).out))) i)) (coe 1 0 (i. El (not_eq_of_eq_false s26 (eq_false {p = s22 s18 a} (λ x. h (record {
+  out = x }))) i)) ⊤ᵖ_intro) })))
+
+abbrev pub Embedding-schroeder_bernstein_of_rel {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = α → β in
+    (cβ : Coded {ℓv} β) → (f : s1) → (g : β → α) → (hf : Injective {ℓu, ℓv} {α = α} {β = β}
+    f) → (hg : Injective {ℓv, ℓu} {α = β} {β = α} g) → (R : α → β → Ω) →
+    let s2 = (h : s1) × ((Bijective {ℓu, ℓv} {α = α} {β = β} h) × ((a : α) → El (R a (h a)))) in
+    let s3 = ∥◌∥₁ {ℓu ⊔ ℓv} s2 in
+    (hp₁ : (a : α) → El (R a (f a))) → (hp₂ : (b : β) → El (R (g b) b)) → s3
+Embedding-schroeder_bernstein_of_rel = λ α. λ cα. λ β.
+  let s1 = α → β in
+  λ cβ. λ f. λ g. λ hf. λ hg. λ R.
+  let s2 = (h : s1) × ((Bijective {ℓu, ℓv} {α = α} {β = β} h) × ((a : α) → El (R a (h a)))) in
+  let s3 = ∥◌∥₁ {ℓu ⊔ ℓv} s2 in
+  λ hp₁. λ hp₂.
+  let s4 = Set {ℓu} α in
+  let s5 : Preorder {ℓu} s4 = (Set-inst_distrib_lattice {ℓu} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s6 : s4 → s4 = (Set-inst_compl {ℓu} {α = α}).compl in
+  let s7 : s4 → s4 → Ω = s5.to_le.le in
+  let s8 : BooleanAlgebra {ℓu} s4 = Set-inst_boolean_algebra {ℓu} {α = α} in
+  let s9 : Membership {ℓu, ℓu} α s4 = Set-inst_membership {ℓu} {α = α} in
+  let s10 : s4 → α → Ω = s9.mem in
+  let s11 = Membership-mem {ℓu, ℓu} {α = α} {γ = s4} ⦃i = s9⦄ in
+  let s12 : CompleteBooleanAlgebra {ℓu} s4 = (Set-inst_complete_atomic_boolean_algebra {ℓu} {α = α} ⦃cα = cα⦄).to_complete_boolean_algebra in
+  let s13 : CompleteLattice {ℓu} s4 = s12.to_complete_lattice in
+  let s14 : Coded {ℓu} s4 = Set-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s15 = Set-image {ℓv, ℓu} {α = β} {β = α} in
+  let s16 = Set {ℓv} β in
+  let s17 : s16 → s16 = (Set-inst_compl {ℓv} {α = β}).compl in
+  let s18 = Set-image {ℓu, ℓv} {α = α} {β = β} in
+  let s19 : Membership {ℓv, ℓv} β s16 = Set-inst_membership {ℓv} {α = β} in
+  let s20 : s16 → β → Ω = s19.mem in
+  let s21 : s16 = Set-univ {ℓv} {α = β} in
+  let s22 : Coded {ℓv} s16 = Set-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s23 : OrderHom {ℓu, ℓu} s4 s4 ⦃i1 = s5⦄ ⦃i2 = s5⦄ = record { to_fun = λ s. s6 (s15 g (s17 (s18
+  f s))); monotone' = record { out = ∀ᵖ_intro {ℓu} s4 (λ s. Allᵖ {ℓu} s4 (λ t. Allᵖ {0} (El (s7 s
+  t)) (λ _. s7 (s6 (s15 g (s17 (s18 f s)))) (s6 (s15 g (s17 (s18 f t))))))) (λ s.
+  let s25 : s16 = s18 f s in
+  let s26 : s16 = s17 s25 in
+  let s27 : s4 = s15 g s26 in
+  let s28 : s4 = s6 s27 in
+  ∀ᵖ_intro {ℓu} s4 (λ t. Allᵖ {0} (El (s7 s t)) (λ _. s7 s28 (s6 (s15 g (s17 (s18 f t)))))) (λ t.
+  let s29 : s16 = s18 f t in
+  let s30 : s16 = s17 s29 in
+  let s31 : s4 = s15 g s30 in
+  ∀ᵖ_intro {0} (El (s7 s t)) (λ _. s7 s28 (s6 s31)) (λ hst. (compl-le-compl {ℓu} s4 s14 (Frame-to_heyting_algebra {ℓu}
+  {α = s4} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓu} {α = s4} ⦃cα = s14⦄ ⦃i1 = s12⦄).to_frame⦄)
+  s31 s27 (Set-image_mono {ℓv, ℓu} β α cα g s30 s26 (compl-le-compl {ℓv} s16 s22 (Frame-to_heyting_algebra {ℓv}
+  {α = s16} ⦃self = (CompleteBooleanAlgebra-to_complete_distrib_lattice {ℓv} {α = s16} ⦃cα = s22⦄ ⦃i1 = (Set-inst_complete_atomic_boolean_algebra {ℓv}
+  {α = β} ⦃cα = cβ⦄).to_complete_boolean_algebra⦄).to_frame⦄) s25 s29 (Set-image_mono {ℓu, ℓv} α
+  β cβ f s t (record { out = hst }))))).out))) } } in
+  let s24 : s4 = (OrderHom-lfp {ℓu} {α = s4} ⦃i1 = s13⦄).to_fun s23 in
+  let s25 : s16 = s18 f s24 in
+  let s26 : s16 = s17 s25 in
+  let s27 : s4 = s15 g s26 in
+  let s28 : s4 = s6 s24 in
+  let s29 : s4 = s6 s27 in
+  let s30 : (j : α) → Decidable (s10 s24 j) = λ j. prop_decidable (s10 s24 j) in
+  or_rec {ℓv, 0, ℓu ⊔ ℓv} (IsEmpty {ℓv} β) (El (Nonemptyᵖ {ℓv} β)) s3 (trunc-prop {ℓu ⊔ ℓv}
+  s2) (is_empty_or_nonempty {ℓv} β) (λ hβ.
+  let s31 : Equiv {ℓv, 0} β Empty = Equiv-equiv_empty {ℓv} β ⦃i1 = hβ⦄ in
+  let this : IsEmpty {ℓu} α = Function-is_empty {ℓu, ℓv} α β hβ f in
+  let s32 : Equiv {ℓu, 0} α Empty = Equiv-equiv_empty {ℓu} α ⦃i1 = this⦄ in
+  let s33 : Equiv {ℓu, ℓv} α β = Equiv-trans {ℓu, 0, ℓv} {α = α} ⦃cα = cα⦄ {β = Empty} ⦃cβ = Empty-coded⦄
+  {γ = β} ⦃cγ = cβ⦄ s32 (Equiv-symm {ℓv, 0} {α = β} {β = Empty} s31) in
+  let s34 : s1 = s33.to_fun in
+  ∣◌∣₁ (s34, (Equiv-bijective {ℓu, ℓv} α cα β cβ s33, ∀ᵖ_elim {ℓu} α (λ a. R a (s34 a))
+  (coe 1 0 (i. El (IsEmpty-forall_iff-simp_1 {ℓu} α this (λ a. R a (s31.inv_fun (s32.to_fun a))) i)) ⊤ᵖ_intro))))
+  (λ hβ.
+  let s31 = inv_fun {ℓv, ℓu} {α = β} ⦃cα = cβ⦄ {β = α} ⦃i1 = hβ⦄ in
+  let s32 : s1 = s31 g in
+  let s33 : s1 = Set-piecewise {ℓu, ℓv} {α = α} {β = λ _. β} s24 f s32 ⦃i1 = s30⦄ in
+  let s34 : Ω = Surjectiveᵖ {ℓu, ℓv} {α = α} {β = β} s33 in
+  let s35 : s16 = Set-range {ℓv, ℓu} {α = β} {ι = α} s33 in
+  let s36 : ◌↔◌ {ℓv, 0} (◌≡◌ {ℓv} {A = s16} s35 s21) (Surjective {ℓu, ℓv} {α = α} {β = β}
+  s33) = Set-range-eq-univ {ℓv, ℓu} β cβ α s33 in
+  let hns : ◌≡◌ {ℓu} {A = s4} s27 s28 = ≡ᵖ_elim {ℓu} s4 s14 s27 s28 (∀ᵖ_elim {0} (El (Eqᵖ {ℓu}
+  s4 s29 (s6 s28))) (λ _. Eqᵖ {ℓu} s4 s27 s28) (∀ᵖ_elim {ℓu} s4 (λ s. Allᵖ {0} (El (Eqᵖ {ℓu} s4
+  s29 (s6 s))) (λ _. Eqᵖ {ℓu} s4 s27 s)) (∀ᵖ_elim {ℓu} s4 (λ a₁. Allᵖ {ℓu} s4 (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu} s4 (s6 a₁) (s6 a₂))) (λ _. Eqᵖ {ℓu} s4 a₁ a₂))) (compl_injective {ℓu} s4 s14
+  s8).out s27) s28) (coe 1 0 (i. El (Eqᵖ {ℓu} s4 (OrderHom-map-lfp {ℓu} s4 s14 s13 s23 i) (compl-compl {ℓu}
+  s4 s14 s8 s24 i))) (≡ᵖ_intro {ℓu} s4 s24 s24 (λ _. s24)))) in
+  let g'g : LeftInverse {ℓv, ℓu} {α = β} {β = α} s32 g = LeftInverse-inv_fun {ℓv, ℓu} β cβ α cα
+  hβ g hg in ∣◌∣₁ (s33, (record { out = ∧ᵖ_intro (Injectiveᵖ {ℓu, ℓv} {α = α} {β = β} s33)
+  s34 ((Set-injective_piecewise_iff {ℓu, ℓv} α cα β cβ s24 s30 f s32).1 (Injective-InjOn {ℓu, ℓv} α
+  β f hf s24, (record { out = ∀ᵖ_intro {ℓu} α (λ a. Allᵖ {0} (El (s10 s28 a)) (λ _. Allᵖ {ℓu} α
+  (λ a1. Allᵖ {0} (El (s10 s28 a1)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} β (s31 g a) (s31 g a1))) (λ _. Eqᵖ {ℓu}
+  α a a1))))) (λ a.
+  let s37 : β = s31 g a in
+  ∀ᵖ_intro {0} (El (s10 s28 a)) (λ _. Allᵖ {ℓu} α (λ x₂. Allᵖ {0} (El (s10 s28 x₂)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {ℓv} β s37 (s31 g x₂))) (λ _. Eqᵖ {ℓu} α a x₂)))) (λ hx. ∀ᵖ_intro {ℓu} α (λ x₂. Allᵖ {0}
+  (El (s10 s28 x₂)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓv} β s37 (s31 g x₂))) (λ _. Eqᵖ {ℓu} α a x₂)))
+  (λ y.
+  let s38 : β = s31 g y in
+  let s39 = El (Eqᵖ {ℓv} β s37 s38) in
+  let s40 : Ω = Eqᵖ {ℓu} α a y in
+  ∀ᵖ_intro {0} (El (s10 s28 y)) (λ _. Allᵖ {0} s39 (λ _. s40)) (λ hy. ∀ᵖ_intro {0} s39 (λ _. s40)
+  (λ hxy. ex_recᵖ {ℓv, 0} β (λ a1. Andᵖ (s20 s26 a1) (Eqᵖ {ℓu} α (g a1) a)) (El s40) (λ x _ _. x)
+  (coe 1 0 (i. s11 (hns i) a) (record { out = hx })).out (λ x' h.
+  let s41 : β = s31 g (g x') in
+  ≡ᵖ_intro {ℓu} α a y ((coe 0 1 (i.
+  let s42 = ≡ᵖ_elim {ℓu} α cα (g x') a (∧ᵖ_right (s20 s26 x') (Eqᵖ {ℓu} α (g x') a) h) i in
+  ◌≡◌ {ℓv} {A = β} (s31 g s42) s38 → ◌≡◌ {ℓu} {A = α} s42 y) (λ hxy1. ex_recᵖ {ℓv, ℓu}
+  β (λ a1. Andᵖ (s20 s26 a1) (Eqᵖ {ℓu} α (g a1) y)) (◌≡◌ {ℓu} {A = α} (g x') y) (path-prop {ℓu}
+  α cα (g x') y) (coe 1 0 (i. s11 (hns i) y) (record { out = hy })).out (λ y' h1.
+  let s42 : β = s31 g (g y') in
+  (coe 0 1 (i.
+  let s43 = ≡ᵖ_elim {ℓu} α cα (g y') y (∧ᵖ_right (s20 s26 y') (Eqᵖ {ℓu} α (g y') y) h1) i in
+  ◌≡◌ {ℓv} {A = β} s41 (s31 g s43) → ◌≡◌ {ℓu} {A = α} (g x') s43) (λ hxy2 i. g ((coe 0 1 (i1. ◌≡◌ {ℓv}
+  {A = β} x' (≡ᵖ_elim {ℓv} β cβ s42 y' (∀ᵖ_elim {ℓv} β (λ x. Eqᵖ {ℓv} β (s31 g (g x)) x) g'g.out
+  y') i1)) (coe 0 1 (i1. ◌≡◌ {ℓv} {A = β} (≡ᵖ_elim {ℓv} β cβ s41 x' (∀ᵖ_elim {ℓv} β (λ x. Eqᵖ {ℓv}
+  β (s31 g (g x)) x) g'g.out x') i1) s42) hxy2)) i))) hxy1))) (≡ᵖ_elim {ℓv} β cβ s37 s38 hxy)))))))) },
+  λ a hx y hy hxy. ex_recᵖ {ℓv, 0} β (λ a1. Andᵖ (s20 s26 a1) (Eqᵖ {ℓu} α (g a1) y)) ⊥ (λ x _ _. x)
+  (coe 1 0 (i. s11 (hns i) y) (record { out = ¬ᵖ_intro (s10 s24 y) (λ x. hy (record { out = x })) })).out (λ x' h.
+  let s37 : Ω = s20 s26 x' in
+  let s38 : Ω = Eqᵖ {ℓu} α (g x') y in
+  let s39 : β = s31 g (g x') in
+  (coe 0 1 (i. ◌≡◌ {ℓv} {A = β} (f a) (s31 g (≡ᵖ_elim {ℓu} α cα (g x') y (∧ᵖ_right s37 s38
+  h) i)) → ⊥) (λ hxy1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (s20 s25 x')) (λ _. Falseᵖ) (∧ᵖ_left s37 s38
+  h) (∃ᵖ_of {ℓu} α (λ a1. Andᵖ (s10 s24 a1) (Eqᵖ {ℓv} β (f a1) x')) a (∧ᵖ_intro (s10 s24 a) (Eqᵖ {ℓv}
+  β (f a) x') hx.out (coe 0 1 (i. El (Eqᵖ {ℓv} β (f a) (≡ᵖ_elim {ℓv} β cβ s39 x' (∀ᵖ_elim {ℓv}
+  β (λ x. Eqᵖ {ℓv} β (s31 g (g x)) x) g'g.out x') i))) (≡ᵖ_intro {ℓv} β (f a) s39 hxy1))))))) hxy)))).out
+  (coe 0 1 (i. El (propext {a = Eqᵖ {ℓv} s16 s35 s21} {b = s34} (λ x. (s36.0 (≡ᵖ_elim {ℓv} s16 s22 s35
+  s21 x)).out, λ x. ≡ᵖ_intro {ℓv} s16 s35 s21 (s36.1 (record { out = x }))) i)) (coe 1 0 (i. El (Eqᵖ {ℓv}
+  s16 (Set-range-piecewise {ℓu, ℓv} α β cβ s24 s30 f s32 i) s21)) (coe 1 0 (i. El (Eqᵖ {ℓv} s16 (Set-union {ℓv}
+  {α = β} s25 ((coe 0 1 (i1. ◌≡◌ {ℓv} {A = s16} (s18 s32 (hns i1)) s26) (LeftInverse-image-image {ℓv, ℓu}
+  β cβ α cα g s32 g'g s26)) i)) s21)) (≡ᵖ_intro {ℓv} s16 (Set-union {ℓv} {α = β} s25 s26) s21 (λ i. Set-union-compl_self {ℓv}
+  β cβ s25 i))))) }, λ a.
+  let s37 : Ω = s10 s24 a in
+  let s38 : Decidable s37 = prop_decidable s37 in
+  let s39 : β = s31 g a in
+  let s40 : α = g s39 in
+  coe 1 0 (i. El (R a (Set-piecewise-eq_1 {ℓu, ℓv} α (λ _. β) s24 f s32 s30 a i))) (by_cases {0, 0} (s11
+  s24 a) (λ x _ _. x) (El (R a (ite {ℓv} {α = β} s37 ⦃h = s38⦄ (f a) s39))) (λ h. coe 1 0 (i. El (R a
+  (ite-eq_left {ℓv} s37 s38 h.out β cβ (f a) s39 i))) (hp₁ a)) (λ h. coe 1 0 (i. El (R a (ite-eq_right {ℓv}
+  s37 s38 (λ x. h (record { out = x })) β cβ (f a) s39 i))) (Embedding-schroeder_bernstein_of_rel-proof_1_4 {ℓv, ℓu}
+  α cα β cβ g R hp₂ hβ a (ex_rec {ℓv, ℓu, 0} β (λ a1. (Membership-mem {ℓv, ℓv} {α = β} {γ = s16}
+  ⦃i = s19⦄ s26 a1) × ◌≡◌ {ℓu} {A = α} (g a1) a) (El (Eqᵖ {ℓu} α s40 a)) (λ x _ _. x) ((Set-mem-image {ℓv, ℓu}
+  β α cα g s26 a).0 (Embedding-schroeder_bernstein_of_rel-proof_1_3 {ℓu, ℓv} α cα β cβ f g (≡ᵖ_intro {ℓu}
+  s4 s27 s28 hns) a h)) (λ a1 h1. ≡ᵖ_intro {ℓu} α s40 a (inv_fun-eq {ℓv, ℓu} β cβ α cα hβ g a (∣◌∣₁
+  (a1, h1.1)))))))))))
+
+abbrev pub Embedding-schroeder_bernstein {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Bijective {ℓu, ℓv} {α = α} {β = β} in
+    let s2 = (f1 : α → β) × s1 f1 in
+    let s3 = ∥◌∥₁ {ℓu ⊔ ℓv} s2 in
+    (cβ : Coded {ℓv} β) → (f : α → β) → (g : β → α) → (hf : Injective {ℓu, ℓv} {α = α} {β = β}
+    f) → (hg : Injective {ℓv, ℓu} {α = β} {β = α} g) → s3
+Embedding-schroeder_bernstein = λ α. λ cα. λ β.
+  let s1 = Bijective {ℓu, ℓv} {α = α} {β = β} in
+  let s2 = (f1 : α → β) × s1 f1 in
+  let s3 = ∥◌∥₁ {ℓu ⊔ ℓv} s2 in
+  λ cβ. λ f. λ g. λ hf. λ hg. ex_rec {ℓu ⊔ ℓv, ℓu, ℓu ⊔ ℓv} (α → β) (λ f1. (s1 f1) × (α →
+  El Trueᵖ)) s3 (trunc-prop {ℓu ⊔ ℓv} s2) (Embedding-schroeder_bernstein_of_rel {ℓu, ℓv} α cα β cβ
+  f g hf hg (λ _ _. Trueᵖ) (λ _. ⊤ᵖ_intro) (λ _. ⊤ᵖ_intro)) (λ f1 h. ∣◌∣₁ (f1, h.0))
+
+abbrev pub Embedding-antisymm {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Equiv {ℓu, ℓv} α β in
+    let s2 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s1 in
+    (cβ : Coded {ℓv} β) → (a : Embedding {ℓu, ℓv} α β) → (a' : Embedding {ℓv, ℓu} β α) → El
+    s2
+Embedding-antisymm = λ α. λ cα. λ β.
+  let s1 = Equiv {ℓu, ℓv} α β in
+  let s2 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s1 in
+  λ cβ. λ a. λ a'. Embedding-antisymm-match_1_3 {ℓu, ℓv} α β (λ _ _. s2) a a' (λ toFun h₁ toFun1 h₂. Embedding-antisymm-match_1_1 {ℓu, ℓv}
+  α β (λ _. s2) (Embedding-schroeder_bernstein {ℓu, ℓv} α cα β cβ toFun toFun1 h₁ h₂) (λ toFun2 hf. Nonempty-intro {ℓu ⊔ ℓv}
+  {α = s1} (Equiv-of_bijective {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ toFun2 hf)))

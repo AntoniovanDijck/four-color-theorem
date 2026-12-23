@@ -1,0 +1,515 @@
+from ml.Base.Cases use or_rec
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl, Iff-symm, Iff-trans, eq_comm, eq_false, eq_self, eq_true
+from ml.Base.Logic use ◌≢ᵖ◌
+from ml.Base.Notation use Add, LE, LT, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use and_comm
+from ml.Init.SimpLemmas use iff_self, not_false_eq_true, not_true_eq_false
+from ml.Mathlib.Algebra.Group.Basic use neg-add, neg-eq_iff_eq-neg, neg-sub
+from ml.Mathlib.Algebra.Group.Defs use AddCommGroup, AddCommGroup-to_add_comm_monoid, AddCommGroup-to_division_add_comm_monoid, AddGroup, AddGroup-to_subtraction_monoid, neg-add_cancel
+from ml.Mathlib.Algebra.Group.DivInvMonoid use SubNegMonoid, SubtractionMonoid-to_involutive_neg, neg-neg
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid-to_add_comm_semigroup, AddMonoid, two-nsmul
+from ml.Mathlib.Algebra.Order.Group.Lattice use add-sup, nsmul-two_semiclosed, sup-add
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Basic use neg-lt, neg_nonneg, neg_nonpos, neg_pos_iff
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use add-le-add, inst_is_left_cancel_add_of_add_left_reflect_le, inst_is_right_cancel_add_of_add_right_reflect_le
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddGroup-AddLeftReflectLE_of_AddLeftMono, AddGroup-AddRightReflectLE_of_AddRightMono, AddLeftMono, AddRightMono, CovariantClass-dec, CovariantClass-enc, IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono, IsRightCancelAdd-AddRightStrictMono_of_AddRightMono, covariant_swap-add_of_covariant_add
+from ml.Mathlib.Basic.Logic.Basic use not_iff_not
+from ml.Mathlib.Logic.Function.Defs use Function-swap
+from ml.Mathlib.Order.Basic use LE-Le-lt_iff_ne', LE-Le-trans, LT-Lt-le, LT-Lt-ne, LT-Lt-ne', lt_self_iff_false
+from ml.Mathlib.Order.Defs.Lattice use Lattice, SemilatticeSup, le-sup_left, le-sup_right, sup-eq_left, sup-eq_right, sup-le, sup-le_iff, sup_assoc, sup_comm
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, lt_trichotomy, max-lt_iff
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_rfl
+from ml.Mathlib.Order.Lattice.Root use LinearOrder-to_lattice
+from ml.Mathlib.Order.MinMax use max-choice
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub abs {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Lattice {ℓu_1} α⦄ ⦃i2 : AddGroup {ℓu_1} α⦄ (a : α) →
+    α
+abs {α} ⦃i1⦄ ⦃i2⦄ a = i1.to_semilattice_sup.sup a (i2.to_sub_neg_monoid.to_neg.neg a)
+
+abbrev pub abs-eq_1 {ℓu_1} : (α : Type ℓu_1) (i1 : Lattice {ℓu_1} α) (i2 : AddGroup {ℓu_1} α) (a : α) →
+    ◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) (i1.to_semilattice_sup.sup
+    a (i2.to_sub_neg_monoid.to_neg.neg a))
+abs-eq_1 α i1 i2 a = λ _. abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a
+
+abbrev pub abs_nonneg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1} α) →
+    let s1 : SemilatticeSup {ℓu_1} α = i1.to_semilattice_sup in
+    let s2 : LE {ℓu_1} α = s1.to_partial_order.to_preorder.to_le in
+    let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+    (i2 : AddGroup {ℓu_1} α) →
+    let s4 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+    let s5 : Add {ℓu_1} α = s4.to_add in
+    let s6 : α = s4.to_zero.zero in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s5⦄ ⦃i2 = s2⦄) → (i4 : AddRightMono {ℓu_1} α ⦃i1 = s5⦄
+    ⦃i2 = s2⦄) → (a : α) →
+    let s7 : α = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a in
+    s3 s6 s7
+abs_nonneg = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_1} α = i1.to_semilattice_sup in
+  let s2 : LE {ℓu_1} α = s1.to_partial_order.to_preorder.to_le in
+  let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+  λ i2.
+  let s4 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+  let s5 : Add {ℓu_1} α = s4.to_add in
+  let s6 : α = s4.to_zero.zero in
+  λ i3. λ i4. λ a.
+  let s7 : α = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a in
+  let s8 : α → α → α = s1.sup in
+  let s9 : ℕ → α → α = s4.to_ns_mul.nsmul in
+  let s10 : α → α → α = s5.add in
+  let s11 : α = i2.to_sub_neg_monoid.to_neg.neg a in
+  let s12 : α = s8 a s11 in
+  let s13 : α = s10 s12 s11 in
+  let s14 : α = s9 2 a in
+  nsmul-two_semiclosed {ℓu_1} α cα i1 i2 i3 i4 s7 (coe 1 0 (i. s3 s6 (s9 2 (abs-eq_1 {ℓu_1} α i1 i2 a i)))
+  (coe 1 0 (i. s3 s6 (two-nsmul {ℓu_1} α cα s4 s12 i)) (coe 1 0 (i. s3 s6 (add-sup {ℓu_1} α cα i1 i2 i3
+  a s11 s12 i)) (coe 1 0 (i. s3 s6 (s8 (sup-add {ℓu_1} α cα i1 i2 i4 a s11 a i) s13)) (coe 0 1 (i. s3 s6 (s8
+  (s8 (two-nsmul {ℓu_1} α cα s4 a i) (s10 s11 a)) s13)) (coe 1 0 (i. s3 s6 (s8 (s8 s14 (neg-add_cancel {ℓu_1}
+  α cα i2 a i)) s13)) (coe 1 0 (i. s3 s6 (sup_comm {ℓu_1} α cα s1 (s8 s14 s6) s13 i)) (coe 0 1 (i. s3 s6 (sup_assoc {ℓu_1}
+  α cα s1 s13 s14 s6 i)) (le-sup_right {ℓu_1} α s1 (s8 s13 s14) s6)))))))))
+
+abbrev pub abs_of_nonneg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i2 : AddGroup {ℓu_1} α) →
+    let s3 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+    let s4 : α = s3.to_zero.zero in
+    (a : α) → (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s3.to_add⦄ ⦃i2 = s2⦄) → (h : ◌≤◌ {ℓu_1} {α = α}
+    ⦃i = s2⦄ s4 a) → ◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) a
+abs_of_nonneg = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i2.
+  let s3 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+  let s4 : α = s3.to_zero.zero in
+  λ a. λ i3. λ h.
+  let s5 : α = i2.to_sub_neg_monoid.to_neg.neg a in
+  (sup-eq_left {ℓu_1} α cα i1.to_semilattice_sup a s5).1 (LE-Le-trans {ℓu_1} α s1 s5 s4 a ((neg_nonpos {ℓu_1}
+  α cα i2 s2 i3 a).1 h) h)
+
+abbrev pub abs-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+    (i2 : AddGroup {ℓu_1} α) →
+    let s2 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+    let s3 : α = s2.to_zero.zero in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s2.to_add⦄ ⦃i2 = s1.to_le⦄) → ◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ s3) s3
+abs-zero = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+  λ i2.
+  let s2 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+  let s3 : α = s2.to_zero.zero in
+  λ i3. abs_of_nonneg {ℓu_1} α cα i1 i2 s3 i3 (le_rfl {ℓu_1} α s1 s3)
+
+abbrev pub abs_of_nonpos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i2 : AddGroup {ℓu_1} α) →
+    let s3 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+    let s4 : α = s3.to_zero.zero in
+    (a : α) →
+    let s5 : α = i2.to_sub_neg_monoid.to_neg.neg a in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s3.to_add⦄ ⦃i2 = s2⦄) → (h : ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄
+    a s4) → ◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) s5
+abs_of_nonpos = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i2.
+  let s3 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+  let s4 : α = s3.to_zero.zero in
+  λ a.
+  let s5 : α = i2.to_sub_neg_monoid.to_neg.neg a in
+  λ i3. λ h. (sup-eq_right {ℓu_1} α cα i1.to_semilattice_sup a s5).1 (LE-Le-trans {ℓu_1} α s1 a s4 s5 h
+  ((neg_nonneg {ℓu_1} α cα i2 s2 i3 a).1 h))
+
+abbrev pub abs_of_neg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+    (i2 : AddGroup {ℓu_1} α) →
+    let s2 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+    let s3 : α = s2.to_zero.zero in
+    (a : α) → (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s2.to_add⦄ ⦃i2 = s1.to_le⦄) → (h : ◌<◌ {ℓu_1}
+    {α = α} ⦃i = s1.to_lt⦄ a s3) → ◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    a) (i2.to_sub_neg_monoid.to_neg.neg a)
+abs_of_neg = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+  λ i2.
+  let s2 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+  let s3 : α = s2.to_zero.zero in
+  λ a. λ i3. λ h. abs_of_nonpos {ℓu_1} α cα i1 i2 a i3 (LT-Lt-le {ℓu_1} α s1 a s3 h)
+
+abbrev pub abs_of_pos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+    (i2 : AddGroup {ℓu_1} α) →
+    let s2 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+    let s3 : α = s2.to_zero.zero in
+    (a : α) → (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s2.to_add⦄ ⦃i2 = s1.to_le⦄) → (h : ◌<◌ {ℓu_1}
+    {α = α} ⦃i = s1.to_lt⦄ s3 a) → ◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    a) a
+abs_of_pos = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+  λ i2.
+  let s2 : AddMonoid {ℓu_1} α = i2.to_sub_neg_monoid.to_add_monoid in
+  let s3 : α = s2.to_zero.zero in
+  λ a. λ i3. λ h. abs_of_nonneg {ℓu_1} α cα i1 i2 a i3 (LT-Lt-le {ℓu_1} α s1 s3 a h)
+
+abbrev pub abs_pos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddGroup {ℓu_1} α) →
+    let s1 : AddMonoid {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid in
+    let s2 : Add {ℓu_1} α = s1.to_add in
+    let s3 : α = s1.to_zero.zero in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+    let s5 : Preorder {ℓu_1} α = s4.to_preorder in
+    let s6 : LE {ℓu_1} α = s5.to_le in
+    let s7 : LT {ℓu_1} α = s5.to_lt in
+    let s8 = ◌<◌ {ℓu_1} {α = α} ⦃i = s7⦄ in
+    let s9 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+    let s10 = abs {ℓu_1} {α = α} ⦃i1 = s9⦄ ⦃i2 = i1⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s6⦄) → (a : α) →
+    let s11 : α = s10 a in
+    let s12 = ◌≡◌ {ℓu_1} {A = α} a s3 in
+    let s13 = ◌↔◌ {0, ℓu_1} (s8 s3 s11) (s12 → ⊥) in
+    s13
+abs_pos = λ α. λ cα. λ i1.
+  let s1 : AddMonoid {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid in
+  let s2 : Add {ℓu_1} α = s1.to_add in
+  let s3 : α = s1.to_zero.zero in
+  λ i2.
+  let s4 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+  let s5 : Preorder {ℓu_1} α = s4.to_preorder in
+  let s6 : LE {ℓu_1} α = s5.to_le in
+  let s7 : LT {ℓu_1} α = s5.to_lt in
+  let s8 = ◌<◌ {ℓu_1} {α = α} ⦃i = s7⦄ in
+  let s9 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+  let s10 = abs {ℓu_1} {α = α} ⦃i1 = s9⦄ ⦃i2 = i1⦄ in
+  λ i3. λ a.
+  let s11 : α = s10 a in
+  let s12 = ◌≡◌ {ℓu_1} {A = α} a s3 in
+  let s13 = ◌↔◌ {0, ℓu_1} (s8 s3 s11) (s12 → ⊥) in
+  let s14 : El (Iffᵖ Trueᵖ Trueᵖ) = coe 1 0 (i. El (iff_self Trueᵖ i)) ⊤ᵖ_intro in
+  let s15 : Ω = Eqᵖ {ℓu_1} α s3 s3 in
+  let s16 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} s3 s3 in
+  let s17 : α → α → Ω = s7.lt in
+  let s18 : Ω = s17 s3 (s10 s3) in
+  let s19 : ◌↔◌ {0, 0} (s8 s3 s3) ⊥ = lt_self_iff_false {ℓu_1} α s5 s3 in
+  let s20 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s18 (propext {a = s17 s3 s3} {b = Falseᵖ}
+  (λ x. ⊥ᵖ_intro (s19.0 (record { out = x })), λ x. (s19.1 (⊥ᵖ_elim x)).out) i4)) (λ i4. s17 s3 (abs-zero {ℓu_1}
+  α cα s9 i1 i3 i4))) i) ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Notᵖ s15) (not_true_eq_false i4)) (λ i4. Notᵖ
+  (eq_self {ℓu_1} {α = α} s3 i4))) i))) (coe 1 0 (i. El (iff_self Falseᵖ i)) ⊤ᵖ_intro) in
+  let s21 = s8 a s3 in
+  let s22 = s8 s3 a in
+  let s23 : Ω = Eqᵖ {ℓu_1} α a s3 in
+  let s24 : Ω = s17 s3 s11 in
+  let s25 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} a s3 in
+  let s26 : Ω = s17 a s3 in
+  let s27 : α = i1.to_sub_neg_monoid.to_neg.neg a in
+  let s28 : ◌↔◌ {0, 0} (s8 s3 s27) s21 = neg_pos_iff {ℓu_1} α cα i1 s7 (IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono {ℓu_1}
+  α cα s2 (inst_is_left_cancel_add_of_add_left_reflect_le {ℓu_1} α cα s2 s4 (AddGroup-AddLeftReflectLE_of_AddLeftMono {ℓu_1}
+  α cα i1 s6 i3)) s4 i3) a in
+  let s29 : Ω = Notᵖ s23 in
+  or_rec {0, ℓu_1, ℓu_1} s21 (◌∨₁◌ {ℓu_1, 0} s12 s22) s13 (λ x _ _. x) (lt_trichotomy {ℓu_1} α
+  cα i2 a s3) (λ ha.
+  let s30 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s24 (eq_true {p = s26} ha.out i4)) (coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s24 (propext {a = s17 s3 s27} {b = s26} (λ x. (s28.0 (record { out = x })).out, λ x. (s28.1 (record {
+  out = x })).out) i4)) (λ i4. s17 s3 (abs_of_neg {ℓu_1} α cα s9 i1 a i3 ha i4)))) i) ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s29 (not_false_eq_true i4)) (λ i4. Notᵖ (eq_false {p = s23} (λ x. LT-Lt-ne {ℓu_1} α s5 a s3 ha
+  (≡ᵖ_elim {ℓu_1} α cα a s3 x)) i4))) i))) s14 in
+  (λ x x1. ¬ᵖ_elim s23 (↔ᵖ_mp s24 s25 s30 x.out) (≡ᵖ_intro {ℓu_1} α a s3 x1), λ x. record { out = ↔ᵖ_mpr
+  s24 s25 s30 (¬ᵖ_intro s23 (λ x1. x (≡ᵖ_elim {ℓu_1} α cα a s3 x1))) })) (λ h. or_rec {ℓu_1, 0, ℓu_1}
+  s12 s22 s13 (λ x _ _. x) h (λ h1. coe 1 0 (i. ◌↔◌ {0, ℓu_1} (s8 s3 (s10 (h1 i))) (◌≡◌ {ℓu_1}
+  {A = α} (h1 i) s3 → ⊥)) (λ x x1. ¬ᵖ_elim s15 (↔ᵖ_mp s18 s16 s20 x.out) (≡ᵖ_intro {ℓu_1} α
+  s3 s3 x1), λ x. record { out = ↔ᵖ_mpr s18 s16 s20 (¬ᵖ_intro s15 (λ x1. x (≡ᵖ_elim {ℓu_1} α cα
+  s3 s3 x1))) })) (λ ha.
+  let s30 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s24 (eq_true {p = s17 s3 a} ha.out i4))
+  (λ i4. s17 s3 (abs_of_pos {ℓu_1} α cα s9 i1 a i3 ha i4))) i) ((coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s29 (not_false_eq_true
+  i4)) (λ i4. Notᵖ (eq_false {p = s23} (λ x. LT-Lt-ne' {ℓu_1} α s5 a s3 ha (≡ᵖ_elim {ℓu_1} α cα a
+  s3 x)) i4))) i))) s14 in
+  (λ x x1. ¬ᵖ_elim s23 (↔ᵖ_mp s24 s25 s30 x.out) (≡ᵖ_intro {ℓu_1} α a s3 x1), λ x. record { out = ↔ᵖ_mpr
+  s24 s25 s30 (¬ᵖ_intro s23 (λ x1. x (≡ᵖ_elim {ℓu_1} α cα a s3 x1))) })))
+
+abbrev pub abs-choice {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddGroup {ℓu_1} α) (i2 : LinearOrder {ℓu_1}
+    α) (x : α) → ◌∨₁◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1} {α = α} ⦃i1 = LinearOrder-to_lattice {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄⦄ ⦃i2 = i1⦄ x) x) (◌≡◌ {ℓu_1} {A = α} (abs {ℓu_1} {α = α}
+    ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄⦄ ⦃i2 = i1⦄ x) (i1.to_sub_neg_monoid.to_neg.neg
+    x))
+abs-choice α cα i1 i2 x = max-choice {ℓu_1} α cα i2 x (i1.to_sub_neg_monoid.to_neg.neg x)
+
+abbrev pub eq_or_eq-neg_of_abs-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddGroup {ℓu_1}
+    α) →
+    let s1 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+    (i2 : LinearOrder {ℓu_1} α) → (a : α) →
+    let s2 : α = abs {ℓu_1} {α = α} ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄⦄
+    ⦃i2 = i1⦄ a in
+    (b : α) → (h : ◌≡◌ {ℓu_1} {A = α} s2 b) → ◌∨₁◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α}
+    a b) (◌≡◌ {ℓu_1} {A = α} a (s1 b))
+eq_or_eq-neg_of_abs-eq = λ α. λ cα. λ i1.
+  let s1 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+  λ i2. λ a.
+  let s2 : α = abs {ℓu_1} {α = α} ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄⦄
+  ⦃i2 = i1⦄ a in
+  λ b. λ h.
+  let s3 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s4 : Ω = Eqᵖ {ℓu_1} α a s2 in
+  let s5 : α = s1 s2 in
+  let s6 : Ω = Eqᵖ {ℓu_1} α a s5 in
+  let s7 = ◌≡◌ {ℓu_1} {A = α} a s5 in
+  let s8 : Ω = Eqᵖ {ℓu_1} α s2 a in
+  let s9 : α = s1 a in
+  let s10 : Ω = Eqᵖ {ℓu_1} α s2 s9 in
+  let s11 : Ω = Eqᵖ {ℓu_1} α s9 s2 in
+  let s12 : ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α} s9 s2) s7 = neg-eq_iff_eq-neg {ℓu_1} α cα
+  (SubtractionMonoid-to_involutive_neg {ℓu_1} {G = α} ⦃self = AddGroup-to_subtraction_monoid {ℓu_1} {G = α}
+  ⦃cG = cα⦄ ⦃i1 = i1⦄⦄) a s2 in
+  coe 0 1 (i. ◌∨₁◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α} a (h i)) (◌≡◌ {ℓu_1} {A = α} a
+  (s1 (h i)))) (∨ᵖ_elim {ℓu_1, ℓu_1} s4 s6 (◌≡◌ {ℓu_1} {A = α} a s2) s7 (≡ᵖ_elim {ℓu_1} α
+  cα a s2) (≡ᵖ_elim {ℓu_1} α cα a s5) (coe 0 1 (i. El (Orᵖ (s3 s8 s4 (λ x. ≡ᵖ_intro {ℓu_1} α
+  a s2 ((eq_comm {ℓu_1} {α = α} {a = s2} {b = a}).0 (≡ᵖ_elim {ℓu_1} α cα s2 a x)), λ x. ≡ᵖ_intro {ℓu_1}
+  α s2 a ((eq_comm {ℓu_1} {α = α} {a = s2} {b = a}).1 (≡ᵖ_elim {ℓu_1} α cα a s2 x))) i) ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s10 (s3 s11 s6 (λ x. ≡ᵖ_intro {ℓu_1} α a s5 (s12.0 (≡ᵖ_elim {ℓu_1} α cα s9 s2 x)), λ x. ≡ᵖ_intro {ℓu_1}
+  α s9 s2 (s12.1 (≡ᵖ_elim {ℓu_1} α cα a s5 x))) i3)) (s3 s10 s11 (λ x. ≡ᵖ_intro {ℓu_1} α s9 s2
+  ((eq_comm {ℓu_1} {α = α} {a = s2} {b = s9}).0 (≡ᵖ_elim {ℓu_1} α cα s2 s9 x)), λ x. ≡ᵖ_intro {ℓu_1}
+  α s2 s9 ((eq_comm {ℓu_1} {α = α} {a = s2} {b = s9}).1 (≡ᵖ_elim {ℓu_1} α cα s9 s2 x))))) i))) (∨ᵖ_intro {ℓu_1, ℓu_1}
+  s8 s10 (◌≡◌ {ℓu_1} {A = α} s2 a) (◌≡◌ {ℓu_1} {A = α} s2 s9) (≡ᵖ_intro {ℓu_1} α s2 a)
+  (≡ᵖ_intro {ℓu_1} α s2 s9) (abs-choice {ℓu_1} α cα i1 i2 a))))
+
+abbrev pub abs-lt {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddGroup {ℓu_1} α) →
+    let s1 : Add {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+    let s2 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s3 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+    let s4 : Preorder {ℓu_1} α = s3.to_preorder in
+    let s5 : LE {ℓu_1} α = s4.to_le in
+    let s6 : LT {ℓu_1} α = s4.to_lt in
+    let s7 = ◌<◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s5⦄) → (a : α) → (b : α) →
+    let s8 : α = s2 b in
+    let s9 = s7 s8 a in
+    let s10 = s7 a b in
+    (i4 : AddRightMono {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s5⦄) → ◌↔◌ {0, 0} (s7 (abs {ℓu_1} {α = α}
+    ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄⦄ ⦃i2 = i1⦄ a) b) (s9 ×
+    s10)
+abs-lt = λ α. λ cα. λ i1.
+  let s1 : Add {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+  let s2 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+  λ i2.
+  let s3 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+  let s4 : Preorder {ℓu_1} α = s3.to_preorder in
+  let s5 : LE {ℓu_1} α = s4.to_le in
+  let s6 : LT {ℓu_1} α = s4.to_lt in
+  let s7 = ◌<◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+  λ i3. λ a. λ b.
+  let s8 : α = s2 b in
+  let s9 = s7 s8 a in
+  let s10 = s7 a b in
+  λ i4.
+  let s11 : α → α → Ω = s6.lt in
+  let s12 : α = s2 a in
+  let s13 : α = i2.to_max.max a s12 in
+  let s14 : Ω = s11 s8 a in
+  let s15 : Ω = s11 a b in
+  let s16 : Ω = s11 s13 b in
+  let s17 : Ω = Andᵖ s14 s15 in
+  let s18 = El s17 in
+  let s19 : Ω = s11 s12 b in
+  let s20 : Ω = Andᵖ s15 s19 in
+  let s21 = s7 s12 b in
+  let s22 : ◌↔◌ {0, 0} (s7 s13 b) (s10 × s21) = max-lt_iff {ℓu_1} α cα i2 a s12 b in
+  let s23 = El s15 in
+  let s24 = El s19 in
+  let s25 : ◌↔◌ {0, 0} (s23 × s24) (s24 × s23) = and_comm s15 s19 in
+  let s26 : ◌↔◌ {0, 0} s21 s9 = neg-lt {ℓu_1} α cα i1 s6 (IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono {ℓu_1}
+  α cα s1 (inst_is_left_cancel_add_of_add_left_reflect_le {ℓu_1} α cα s1 s3 (AddGroup-AddLeftReflectLE_of_AddLeftMono {ℓu_1}
+  α cα i1 s5 i3)) s3 i3) a b (IsRightCancelAdd-AddRightStrictMono_of_AddRightMono {ℓu_1} α cα s1 (inst_is_right_cancel_add_of_add_right_reflect_le {ℓu_1}
+  α cα s1 s3 (AddGroup-AddRightReflectLE_of_AddRightMono {ℓu_1} α cα i1 s5 i4)) s3 i4) in
+  let s27 : ◌↔◌ {0, 0} (El s16) s18 = Iff-trans {a = s16} {b = s20} {c = s17} (λ x.
+  let s28 = s22.0 (record { out = x }) in
+  ∧ᵖ_intro s15 s19 s28.0.out s28.1.out, λ x. (s22.1 (record { out = ∧ᵖ_left s15 s19 x }, record { out = ∧ᵖ_right
+  s15 s19 x })).out) (Iff-trans {a = s20} {b = Andᵖ s19 s15} {c = s17} (λ x.
+  let s28 = s25.0 (∧ᵖ_left s15 s19 x, ∧ᵖ_right s15 s19 x) in
+  ∧ᵖ_intro s19 s15 s28.0 s28.1, λ x.
+  let s28 = s25.1 (∧ᵖ_left s19 s15 x, ∧ᵖ_right s19 s15 x) in
+  ∧ᵖ_intro s15 s19 s28.0 s28.1) (coe 1 0 (i. ◌↔◌ {0, 0} (El (Andᵖ (propext {a = s19} {b = s14} (λ x. (s26.0
+  (record { out = x })).out, λ x. (s26.1 (record { out = x })).out) i) s15)) s18) (Iff-rfl {a = s17}))) in
+  (λ x.
+  let s28 = s27.0 x.out in
+  (record { out = ∧ᵖ_left s14 s15 s28 }, record { out = ∧ᵖ_right s14 s15 s28 }), λ x. record { out = s27.1
+  (∧ᵖ_intro s14 s15 x.0.out x.1.out) })
+
+abbrev pub abs-le' {ℓu_1} : (α : Type ℓu_1) (i1 : Lattice {ℓu_1} α) (i2 : AddGroup {ℓu_1} α) (a b : α) →
+    ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    (abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) b) ((◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    a b) × ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ (i2.to_sub_neg_monoid.to_neg.neg
+    a) b)
+abs-le' α i1 i2 a b = sup-le_iff {ℓu_1} α i1.to_semilattice_sup a (i2.to_sub_neg_monoid.to_neg.neg a) b
+
+abbrev pub le-abs_self {ℓu_1} : (α : Type ℓu_1) (i1 : Lattice {ℓu_1} α) (i2 : AddGroup {ℓu_1} α) (a : α) →
+    ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ a (abs {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a)
+le-abs_self α i1 i2 a = le-sup_left {ℓu_1} α i1.to_semilattice_sup a (i2.to_sub_neg_monoid.to_neg.neg a)
+
+abbrev pub abs-ne-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddGroup {ℓu_1} α) →
+    let s1 : AddMonoid {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid in
+    let s2 : Add {ℓu_1} α = s1.to_add in
+    let s3 : α = s1.to_zero.zero in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    let s5 : LE {ℓu_1} α = s4.to_le in
+    let s6 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s5⦄) → (a : α) →
+    let s7 : α = abs {ℓu_1} {α = α} ⦃i1 = s6⦄ ⦃i2 = i1⦄ a in
+    let s8 = ◌≡◌ {ℓu_1} {A = α} s7 s3 → ⊥ in
+    let s9 = ◌≡◌ {ℓu_1} {A = α} a s3 → ⊥ in
+    (i4 : AddRightMono {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s5⦄) → ◌↔◌ {ℓu_1, ℓu_1} s8 s9
+abs-ne-zero = λ α. λ cα. λ i1.
+  let s1 : AddMonoid {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid in
+  let s2 : Add {ℓu_1} α = s1.to_add in
+  let s3 : α = s1.to_zero.zero in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s5 : LE {ℓu_1} α = s4.to_le in
+  let s6 : Lattice {ℓu_1} α = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+  λ i3. λ a.
+  let s7 : α = abs {ℓu_1} {α = α} ⦃i1 = s6⦄ ⦃i2 = i1⦄ a in
+  let s8 = ◌≡◌ {ℓu_1} {A = α} s7 s3 → ⊥ in
+  let s9 = ◌≡◌ {ℓu_1} {A = α} a s3 → ⊥ in
+  λ i4.
+  let s10 : LT {ℓu_1} α = s4.to_lt in
+  let s11 : Ω = Eqᵖ {ℓu_1} α a s3 in
+  let s12 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} s7 s3 in
+  let s13 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} a s3 in
+  let s14 : Ω = s10.lt s3 s7 in
+  let s15 : Ω = Eqᵖ {ℓu_1} α s7 s3 in
+  let s16 = ◌<◌ {ℓu_1} {α = α} ⦃i = s10⦄ s3 s7 in
+  let s17 : ◌↔◌ {0, ℓu_1} s16 s9 = abs_pos {ℓu_1} α cα i1 i2 i3 a in
+  let s18 : ◌↔◌ {0, ℓu_1} s16 s8 = LE-Le-lt_iff_ne' {ℓu_1} α cα i2.to_partial_order s7 s3 (abs_nonneg {ℓu_1}
+  α cα s6 i1 i3 i4 a) in
+  let s19 : ◌↔◌ {0, 0} (El s12) (El s13) = Iff-trans {a = s12} {b = s14} {c = s13} (Iff-symm {a = s14} {b = s12}
+  (λ x. ¬ᵖ_intro s15 (λ x1. s18.0 (record { out = x }) (≡ᵖ_elim {ℓu_1} α cα s7 s3 x1)), λ x. (s18.1
+  (λ x1. ¬ᵖ_elim s15 x (≡ᵖ_intro {ℓu_1} α s7 s3 x1))).out)) (λ x. ¬ᵖ_intro s11 (λ x1. s17.0 (record {
+  out = x }) (≡ᵖ_elim {ℓu_1} α cα a s3 x1)), λ x. (s17.1 (λ x1. ¬ᵖ_elim s11 x (≡ᵖ_intro {ℓu_1}
+  α a s3 x1))).out) in
+  (λ x x1. ¬ᵖ_elim s11 (s19.0 (¬ᵖ_intro s15 (λ x2. x (≡ᵖ_elim {ℓu_1} α cα s7 s3 x2)))) (≡ᵖ_intro {ℓu_1}
+  α a s3 x1), λ x x1. ¬ᵖ_elim s15 (s19.1 (¬ᵖ_intro s11 (λ x2. x (≡ᵖ_elim {ℓu_1} α cα a s3 x2))))
+  (≡ᵖ_intro {ℓu_1} α s7 s3 x1))
+
+abbrev pub abs-eq-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddGroup {ℓu_1} α) →
+    let s1 : AddMonoid {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid in
+    let s2 : Add {ℓu_1} α = s1.to_add in
+    let s3 : α = s1.to_zero.zero in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s4⦄) → (a : α) →
+    let s5 : α = abs {ℓu_1} {α = α} ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄⦄
+    ⦃i2 = i1⦄ a in
+    let s6 = ◌≡◌ {ℓu_1} {A = α} s5 s3 in
+    let s7 = ◌≡◌ {ℓu_1} {A = α} a s3 in
+    (i4 : AddRightMono {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s4⦄) → ◌↔◌ {ℓu_1, ℓu_1} s6 s7
+abs-eq-zero = λ α. λ cα. λ i1.
+  let s1 : AddMonoid {ℓu_1} α = i1.to_sub_neg_monoid.to_add_monoid in
+  let s2 : Add {ℓu_1} α = s1.to_add in
+  let s3 : α = s1.to_zero.zero in
+  λ i2.
+  let s4 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+  λ i3. λ a.
+  let s5 : α = abs {ℓu_1} {α = α} ⦃i1 = LinearOrder-to_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄⦄
+  ⦃i2 = i1⦄ a in
+  let s6 = ◌≡◌ {ℓu_1} {A = α} s5 s3 in
+  let s7 = ◌≡◌ {ℓu_1} {A = α} a s3 in
+  λ i4.
+  let s8 : Ω = Eqᵖ {ℓu_1} α s5 s3 in
+  let s9 : Ω = Eqᵖ {ℓu_1} α a s3 in
+  let s10 : ◌↔◌ {ℓu_1, ℓu_1} (s6 → ⊥) (s7 → ⊥) = abs-ne-zero {ℓu_1} α cα i1 i2 i3 a i4 in
+  let s11 : ◌↔◌ {0, 0} (El s8) (El s9) = (not_iff_not s8 s9).0 (λ x x1. s10.0 (λ x2. x (≡ᵖ_intro {ℓu_1}
+  α s5 s3 x2)) (≡ᵖ_elim {ℓu_1} α cα a s3 x1), λ x x1. s10.1 (λ x2. x (≡ᵖ_intro {ℓu_1} α a s3 x2))
+  (≡ᵖ_elim {ℓu_1} α cα s5 s3 x1)) in
+  (λ x. ≡ᵖ_elim {ℓu_1} α cα a s3 (s11.0 (≡ᵖ_intro {ℓu_1} α s5 s3 x)), λ x. ≡ᵖ_elim {ℓu_1}
+  α cα s5 s3 (s11.1 (≡ᵖ_intro {ℓu_1} α a s3 x)))
+
+abbrev pub abs-neg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1} α) →
+    (i2 : AddGroup {ℓu_1} α) →
+    let s1 = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    let s2 : α → α = i2.to_sub_neg_monoid.to_neg.neg in
+    (a : α) →
+    let s3 : α = s2 a in
+    ◌≡◌ {ℓu_1} {A = α} (s1 s3) (s1 a)
+abs-neg = λ α. λ cα. λ i1. λ i2.
+  let s1 = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 : α → α = i2.to_sub_neg_monoid.to_neg.neg in
+  λ a.
+  let s3 : α = s2 a in
+  let s4 : α → α → α = i1.to_semilattice_sup.sup in
+  let s5 : α = s4 a s3 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} (s4 s3 (s2 s3)) (sup_comm {ℓu_1}
+  α cα i1.to_semilattice_sup s3 a i3)) (λ i3. s4 s3 (neg-neg {ℓu_1} α cα (SubtractionMonoid-to_involutive_neg {ℓu_1}
+  {G = α} ⦃self = AddGroup-to_subtraction_monoid {ℓu_1} {G = α} ⦃cG = cα⦄ ⦃i1 = i2⦄⦄) a i3))) i)
+  s5) (λ _. s5)
+
+abbrev pub neg-le-abs {ℓu_1} : (α : Type ℓu_1) (i1 : Lattice {ℓu_1} α) (i2 : AddGroup {ℓu_1} α) (a : α) →
+    ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ (i2.to_sub_neg_monoid.to_neg.neg
+    a) (abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a)
+neg-le-abs α i1 i2 a = le-sup_right {ℓu_1} α i1.to_semilattice_sup a (i2.to_sub_neg_monoid.to_neg.neg a)
+
+abbrev pub abs-sub_comm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1} α) →
+    (i2 : AddGroup {ℓu_1} α) →
+    let s1 = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    let s2 : α → α → α = i2.to_sub_neg_monoid.to_sub.sub in
+    (a : α) → (b : α) →
+    let s3 : α = s2 a b in
+    let s4 : α = s1 (s2 b a) in
+    ◌≡◌ {ℓu_1} {A = α} (s1 s3) s4
+abs-sub_comm = λ α. λ cα. λ i1. λ i2.
+  let s1 = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 : α → α → α = i2.to_sub_neg_monoid.to_sub.sub in
+  λ a. λ b.
+  let s3 : α = s2 a b in
+  let s4 : α = s1 (s2 b a) in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (abs-neg {ℓu_1} α cα i1 i2 s3 i) s4) (λ i. s1 (neg-sub {ℓu_1} α
+  cα (AddGroup-to_subtraction_monoid {ℓu_1} {G = α} ⦃cG = cα⦄ ⦃i1 = i2⦄) a b i))
+
+abbrev pub abs-add-le {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i2 : AddCommGroup {ℓu_1} α) →
+    let s3 : AddGroup {ℓu_1} α = i2.to_add_group in
+    let s4 : SubNegMonoid {ℓu_1} α = s3.to_sub_neg_monoid in
+    let s5 : Add {ℓu_1} α = s4.to_add_monoid.to_add in
+    let s6 = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = s3⦄ in
+    let s7 : α → α → α = s5.add in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s5⦄ ⦃i2 = s2⦄) → (a : α) →
+    let s8 : α = s6 a in
+    (b : α) →
+    let s9 : α = s7 a b in
+    let s10 : α = s6 b in
+    let s11 : α = s7 s8 s10 in
+    ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ (s6 s9) s11
+abs-add-le = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i2.
+  let s3 : AddGroup {ℓu_1} α = i2.to_add_group in
+  let s4 : SubNegMonoid {ℓu_1} α = s3.to_sub_neg_monoid in
+  let s5 : Add {ℓu_1} α = s4.to_add_monoid.to_add in
+  let s6 = abs {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = s3⦄ in
+  let s7 : α → α → α = s5.add in
+  λ i3. λ a.
+  let s8 : α = s6 a in
+  λ b.
+  let s9 : α = s7 a b in
+  let s10 : α = s6 b in
+  let s11 : α = s7 s8 s10 in
+  let s12 : α → α → Ω = s2.le in
+  let s13 : α → α = s4.to_neg.neg in
+  let s14 : AddRightMono {ℓu_1} α ⦃i1 = s5⦄ ⦃i2 = s2⦄ = record { out = CovariantClass-enc {ℓu_1, ℓu_1}
+  α α (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} s7) s12 (covariant_swap-add_of_covariant_add {ℓu_1}
+  α cα s12 (AddCommMonoid-to_add_comm_semigroup {ℓu_1} {M = α} ⦃self = AddCommGroup-to_add_comm_monoid {ℓu_1}
+  {G = α} ⦃self = i2⦄⦄) (CovariantClass-dec {ℓu_1, ℓu_1} α α s7 s12 i3.out)) } in
+  sup-le {ℓu_1} α i1.to_semilattice_sup s9 (s13 s9) s11 (add-le-add {ℓu_1} α a s8 b s10 s5 s1 i3 s14 (le-abs_self {ℓu_1}
+  α i1 s3 a) (le-abs_self {ℓu_1} α i1 s3 b)) (coe 1 0 (i. ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ (neg-add {ℓu_1}
+  α cα (AddCommGroup-to_division_add_comm_monoid {ℓu_1} {G = α} ⦃cG = cα⦄ ⦃i1 = i2⦄) a b i) s11) (add-le-add {ℓu_1}
+  α (s13 a) s8 (s13 b) s10 s5 s1 i3 s14 (neg-le-abs {ℓu_1} α i1 s3 a) (neg-le-abs {ℓu_1} α i1 s3 b)))

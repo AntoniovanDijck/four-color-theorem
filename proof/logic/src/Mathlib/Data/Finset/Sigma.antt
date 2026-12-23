@@ -1,0 +1,53 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Iter use Coded
+from ml.Init.Core use Sigma, Sigma-coded
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_set_like
+from ml.Mathlib.Data.Multiset.Bind use Multiset-Nodup-sigma, Multiset-mem-sigma, Multiset-sigma
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-inst_membership
+from std.Logic use ◌↔◌
+
+abbrev pub Finset-sigma {ℓu_1 ℓu_2} : {ι : Type ℓu_1} ⦃cι : Coded {ℓu_1} ι⦄ {α : ι → Type ℓu_2}
+    ⦃cα : (a : ι) → Coded {ℓu_2} (α a)⦄ (s : Finset {ℓu_1} ι ⦃cα = cι⦄) (t : (a : ι) → Finset {ℓu_2}
+    (α a) ⦃cα = cα a⦄) → Finset {ℓu_1 ⊔ ℓu_2} (Sigma {ℓu_1, ℓu_2} {α = ι} α) ⦃cα = Sigma-coded {ℓu_1, ℓu_2}
+    {α = ι} ⦃cα = cι⦄ {β = α} ⦃cβ = cα⦄⦄
+Finset-sigma {ι} ⦃cι⦄ {α} ⦃cα⦄ s t = record { val = Multiset-sigma {ℓu_1, ℓu_2} {α = ι} ⦃cα = cι⦄
+  {σ = α} ⦃cσ = cα⦄ s.val (λ i. (t i).val); nodup = Multiset-Nodup-sigma {ℓu_1, ℓu_2} ι cι s.val
+  α cα (λ i. (t i).val) s.nodup (λ i. (t i).nodup) }
+
+abbrev pub Finset-mem-sigma {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (α : ι → Type ℓu_2) →
+    let s3 = Sigma {ℓu_1, ℓu_2} {α = ι} α in
+    (cα : (a1 : ι) → Coded {ℓu_2} (α a1)) →
+    let s4 : Coded {ℓu_1 ⊔ ℓu_2} s3 = Sigma-coded {ℓu_1, ℓu_2} {α = ι} ⦃cα = cι⦄ {β = α} ⦃cβ = cα⦄ in
+    let s5 = Finset {ℓu_1 ⊔ ℓu_2} s3 ⦃cα = s4⦄ in
+    (s : s2) → (t : (a1 : ι) → Finset {ℓu_2} (α a1) ⦃cα = cα a1⦄) → (a : s3) →
+    let s6 = Finset {ℓu_2} (α a.fst) ⦃cα = cα a.fst⦄ in
+    ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s3} {γ = s5} ⦃i = SetLike-inst_membership {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+    {A = s5} {B = s3} ⦃i = Finset-inst_set_like {ℓu_1 ⊔ ℓu_2} {α = s3} ⦃cα = s4⦄⦄⦄ (Finset-sigma {ℓu_1, ℓu_2}
+    {ι = ι} ⦃cι = cι⦄ {α = α} ⦃cα = cα⦄ s t) a) ((Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2}
+    ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι}
+    ⦃cα = cι⦄⦄⦄ s a.fst) × Membership-mem {ℓu_2, ℓu_2} {α = α a.fst} {γ = s6} ⦃i = SetLike-inst_membership {ℓu_2, ℓu_2}
+    {A = s6} {B = α a.fst} ⦃i = Finset-inst_set_like {ℓu_2} {α = α a.fst} ⦃cα = cα a.fst⦄⦄⦄ (t
+    a.fst) a.snd)
+Finset-mem-sigma = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ α.
+  let s3 = Sigma {ℓu_1, ℓu_2} {α = ι} α in
+  λ cα.
+  let s4 : Coded {ℓu_1 ⊔ ℓu_2} s3 = Sigma-coded {ℓu_1, ℓu_2} {α = ι} ⦃cα = cι⦄ {β = α} ⦃cβ = cα⦄ in
+  let s5 = Finset {ℓu_1 ⊔ ℓu_2} s3 ⦃cα = s4⦄ in
+  λ s. λ t. λ a.
+  let s6 = Finset {ℓu_2} (α a.fst) ⦃cα = cα a.fst⦄ in
+  let s7 : ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s3} {γ = Multiset {ℓu_1 ⊔ ℓu_2}
+  s3} ⦃i = Multiset-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s3} ⦃cα = s4⦄⦄ (Multiset-sigma {ℓu_1, ℓu_2}
+  {α = ι} ⦃cα = cι⦄ {σ = α} ⦃cσ = cα⦄ s.val (λ i. (t i).val)) a) ((Membership-mem {ℓu_1, ℓu_1}
+  {α = ι} {γ = Multiset {ℓu_1} ι} ⦃i = Multiset-inst_membership {ℓu_1} {α = ι} ⦃cα = cι⦄⦄ s.val
+  a.fst) × Membership-mem {ℓu_2, ℓu_2} {α = α a.fst} {γ = Multiset {ℓu_2} (α a.fst)} ⦃i = Multiset-inst_membership {ℓu_2}
+  {α = α a.fst} ⦃cα = cα a.fst⦄⦄ (t a.fst).val a.snd) = Multiset-mem-sigma {ℓu_1, ℓu_2} ι cι α
+  cα s.val (λ i. (t i).val) a in
+  (λ x.
+  let s8 = s7.0 (record { out = x.out }) in
+  (record { out = s8.0.out }, record { out = s8.1.out }), λ x. record { out = (s7.1 (record { out = x.0.out },
+  record { out = x.1.out })).out })

@@ -1,0 +1,66 @@
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Prop use El
+from ml.Init.Core use Associative, Commutative
+from ml.Init.Data.List.Basic use List-Perm, List-foldr
+from ml.Init.Data.List.Perm use List-Perm-foldl-eq', List-Perm-rec_on_swap'
+from ml.Init.Prelude use List, List-cons-con, List-foldl, List-nil-con
+from ml.Mathlib.Logic.OpClass use LeftCommutative, RightCommutative, inst_left_commutative_of_commutative_of_associative
+from std.Path use ◌≡◌
+
+abbrev pub List-Perm-foldr-eq {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2}
+    β) →
+    let s1 = List-foldr {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ in
+    (f : α → β → β) → (l₁ : List {ℓu_1} α) → (l₂ : List {ℓu_1} α) → (lcomm : LeftCommutative {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → (p : List-Perm {ℓu_1} {α = α} l₁ l₂) → (b : β) →
+    let s2 : β = s1 f b l₁ in
+    let s3 : β = s1 f b l₂ in
+    ◌≡◌ {ℓu_2} {A = β} s2 s3
+List-Perm-foldr-eq = λ α. λ β. λ cβ.
+  let s1 = List-foldr {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ in
+  λ f. λ l₁. λ l₂. λ lcomm. λ p. λ b.
+  let s2 : β = s1 f b l₁ in
+  let s3 : β = s1 f b l₂ in
+  ≡ᵖ_elim {ℓu_2} β cβ s2 s3 (∀ᵖ_elim {ℓu_2} β (λ b1. Eqᵖ {ℓu_2} β (s1 f b1 l₁) (s1 f b1 l₂))
+  (List-Perm-rec_on_swap' {ℓu_1} α (λ l₁1 l₂1 _. Allᵖ {ℓu_2} β (λ b1. Eqᵖ {ℓu_2} β (s1 f b1 l₁1)
+  (s1 f b1 l₂1))) l₁ l₂ p (∀ᵖ_intro {ℓu_2} β (λ b1.
+  let s4 : β = s1 f b1 List-nil-con in
+  Eqᵖ {ℓu_2} β s4 s4) (λ b1.
+  let s4 : β = s1 f b1 List-nil-con in
+  ≡ᵖ_intro {ℓu_2} β s4 s4 (λ _. s4))) (λ x l₂1 l₂2 _ r. ∀ᵖ_intro {ℓu_2} β (λ b1. Eqᵖ {ℓu_2}
+  β (s1 f b1 (List-cons-con x l₂1)) (s1 f b1 (List-cons-con x l₂2))) (λ b1.
+  let s4 : β = s1 f b1 l₂2 in
+  let s5 : β = f x s4 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_2} β (f x (≡ᵖ_elim {ℓu_2} β cβ (s1 f b1 l₂1) s4 (∀ᵖ_elim {ℓu_2} β
+  (λ b2. Eqᵖ {ℓu_2} β (s1 f b2 l₂1) (s1 f b2 l₂2)) r b1) i)) s5)) (≡ᵖ_intro {ℓu_2} β s5 s5 (λ _. s5))))
+  (λ x y l₁1 l₂1 _ r. ∀ᵖ_intro {ℓu_2} β (λ b1. Eqᵖ {ℓu_2} β (s1 f b1 (List-cons-con y (List-cons-con
+  x l₁1))) (s1 f b1 (List-cons-con x (List-cons-con y l₂1)))) (λ b1.
+  let s4 : β = s1 f b1 l₁1 in
+  let s5 : β = f x (f y s4) in
+  let s6 : β = s1 f b1 l₂1 in
+  let s7 : β = f x (f y s6) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_2} β (≡ᵖ_elim {ℓu_2} β cβ (f y (f x s4)) s5 (lcomm.left_comm y x s4) i) s7))
+  (≡ᵖ_intro {ℓu_2} β s5 s7 (λ i. f x (f y (≡ᵖ_elim {ℓu_2} β cβ s4 s6 (∀ᵖ_elim {ℓu_2} β (λ b2. Eqᵖ {ℓu_2}
+  β (s1 f b2 l₁1) (s1 f b2 l₂1)) r b1) i)))))) (λ l₁1 l₂1 l₂2 _ _ r₁ r₂. ∀ᵖ_intro {ℓu_2} β
+  (λ b1. Eqᵖ {ℓu_2} β (s1 f b1 l₁1) (s1 f b1 l₂2)) (λ b1. coe 0 1 (i. El (Eqᵖ {ℓu_2} β (s1 f b1
+  l₁1) (≡ᵖ_elim {ℓu_2} β cβ (s1 f b1 l₂1) (s1 f b1 l₂2) (∀ᵖ_elim {ℓu_2} β (λ b2. Eqᵖ {ℓu_2}
+  β (s1 f b2 l₂1) (s1 f b2 l₂2)) r₂ b1) i))) (∀ᵖ_elim {ℓu_2} β (λ b2. Eqᵖ {ℓu_2} β (s1 f b2
+  l₁1) (s1 f b2 l₂1)) r₁ b1)))) b)
+
+abbrev pub List-Perm-foldl-eq {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (f : β → α → β) → (l₁ : List {ℓu_1} α) → (l₂ : List {ℓu_1}
+    α) → (rcomm : RightCommutative {ℓu_1, ℓu_2} {α = α} {β = β} f) → (p : List-Perm {ℓu_1} {α = α}
+    l₁ l₂) → (b : β) → ◌≡◌ {ℓu_2} {A = β} (List-foldl {ℓu_2, ℓu_1} {α = β} ⦃cα = cβ⦄
+    {β = α} f b l₁) (List-foldl {ℓu_2, ℓu_1} {α = β} ⦃cα = cβ⦄ {β = α} f b l₂)
+List-Perm-foldl-eq = λ α. λ cα. λ β. λ cβ. λ f. λ l₁. λ l₂. λ rcomm. λ p. λ b. List-Perm-foldl-eq' {ℓu_2, ℓu_1}
+  β cβ α cα f l₁ l₂ p (λ x _ y _ z. ≡ᵖ_elim {ℓu_2} β cβ (f (f z x) y) (f (f z y) x) (rcomm.right_comm
+  z x y)) b
+
+abbrev pub List-Perm-foldr-op-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (op : α → α →
+    α) → (IA : Associative {ℓu_1} {α = α} op) → (IC : Commutative {ℓu_1} {α = α} op) → (l₁ : List {ℓu_1}
+    α) → (l₂ : List {ℓu_1} α) → (a : α) → (h : List-Perm {ℓu_1} {α = α} l₁ l₂) → ◌≡◌ {ℓu_1}
+    {A = α} (List-foldr {ℓu_1, ℓu_1} {α = α} {β = α} ⦃cβ = cα⦄ op a l₁) (List-foldr {ℓu_1, ℓu_1}
+    {α = α} {β = α} ⦃cβ = cα⦄ op a l₂)
+List-Perm-foldr-op-eq = λ α. λ cα. λ op. λ IA. λ IC. λ l₁. λ l₂. λ a. λ h. List-Perm-foldr-eq {ℓu_1, ℓu_1}
+  α α cα op l₁ l₂ (inst_left_commutative_of_commutative_of_associative {ℓu_1} α cα op IC IA) h a

@@ -1,0 +1,728 @@
+from ml.Base.Cases use eq-along
+from ml.Base.Explicit use Eqᵖ, Π_coded', ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Inductive use ind_field, ind_field_path, ind_law
+from ml.Base.Iter use Coded, by_paths
+from ml.Base.Lemmas use eq_self, of_eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Add, Mul, One, Zero
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.SimpLemmas use implies_true
+from ml.Mathlib.Algebra.Group.Defs use Group, Group-to_cancel_monoid
+from ml.Mathlib.Algebra.Group.Monoid use AddZero, CancelMonoid-to_right_cancel_monoid, Monoid, Monoid-to_mul_one_class, MulOne, MulOneClass, MulOneClass-to_mul_one, RightCancelMonoid-to_right_cancel_semigroup, one-mul
+from ml.Mathlib.Algebra.Group.Semigroup use mul_right_cancel_iff
+from ml.Mathlib.Basic.FunLike.Basic use DFunLike
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record MulHomClass {ℓu_10 ℓu_11 ℓu_12} (F : Type ℓu_10) (M : Type ℓu_11) (N : Type ℓu_12) ⦃i1 : Mul {ℓu_11}
+    M⦄ ⦃i2 : Mul {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub map_mul : (f : F) → (x : M) → (y : M) → El (Eqᵖ {ℓu_12} N (i3.coe' f (i1.mul x y)) (i2.mul (i3.coe'
+      f x) (i3.coe' f y)))
+
+abbrev pub MulHomClass-mk {ℓu_10 ℓu_11 ℓu_12} : {F : Type ℓu_10} {M : Type ℓu_11} {N : Type ℓu_12} ⦃i1 : Mul {ℓu_11}
+    M⦄ ⦃i2 : Mul {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ (map_mul : (f : F) →
+    (x : M) → (y : M) → El (Eqᵖ {ℓu_12} N (i3.coe' f (i1.mul x y)) (i2.mul (i3.coe' f x) (i3.coe' f y)))) →
+    MulHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+MulHomClass-mk {F} {M} {N} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ map_mul = record { map_mul = map_mul }
+
+pub record OneHomClass {ℓu_10 ℓu_11 ℓu_12} (F : Type ℓu_10) (M : Type ℓu_11) (N : Type ℓu_12) ⦃i1 : One {ℓu_11}
+    M⦄ ⦃i2 : One {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ : Type ℓu_10 where
+  pub map_one : (f : F) → El (Eqᵖ {ℓu_12} N (i3.coe' f i1.one) i2.one)
+
+abbrev pub OneHomClass-mk {ℓu_10 ℓu_11 ℓu_12} : {F : Type ℓu_10} {M : Type ℓu_11} {N : Type ℓu_12} ⦃i1 : One {ℓu_11}
+    M⦄ ⦃i2 : One {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ (map_one : (f : F) →
+    El (Eqᵖ {ℓu_12} N (i3.coe' f i1.one) i2.one)) → OneHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1⦄
+    ⦃i2 = i2⦄ ⦃i3 = i3⦄
+OneHomClass-mk {F} {M} {N} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ map_one = record { map_one = map_one }
+
+pub record MonoidHomClass {ℓu_10 ℓu_11 ℓu_12} (F : Type ℓu_10) (M : Type ℓu_11) (N : Type ℓu_12) ⦃i1 : MulOne {ℓu_11}
+    M⦄ ⦃i2 : MulOne {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_mul_hom_class : MulHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_mul⦄ ⦃i2 = i2.to_mul⦄
+      ⦃i3 = i3⦄
+  pub to_one_hom_class : OneHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄
+      ⦃i3 = i3⦄
+
+abbrev pub MonoidHomClass-mk {ℓu_10 ℓu_11 ℓu_12} : {F : Type ℓu_10} {M : Type ℓu_11} {N : Type ℓu_12}
+    ⦃i1 : MulOne {ℓu_11} M⦄ ⦃i2 : MulOne {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M
+    (λ _. N)⦄ ⦃toMulHomClass : MulHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_mul⦄ ⦃i2 = i2.to_mul⦄
+    ⦃i3 = i3⦄⦄ ⦃toOneHomClass : OneHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄
+    ⦃i3 = i3⦄⦄ → MonoidHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+MonoidHomClass-mk {F} {M} {N} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃toMulHomClass⦄ ⦃toOneHomClass⦄ = record { to_mul_hom_class = toMulHomClass;
+  to_one_hom_class = toOneHomClass }
+
+pub record ZeroHom {ℓu_10 ℓu_11} (M : Type ℓu_10) (N : Type ℓu_11) ⦃i1 : Zero {ℓu_10} M⦄ ⦃i2 : Zero {ℓu_11}
+    N⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_fun : M → N
+  pub map_zero' : El (Eqᵖ {ℓu_11} N (to_fun i1.zero) i2.zero)
+
+abbrev pub ZeroHom-coded {ℓu_10 ℓu_11} : {M : Type ℓu_10} ⦃cM : Coded {ℓu_10} M⦄ {N : Type ℓu_11}
+    ⦃cN : Coded {ℓu_11} N⦄ ⦃i1 : Zero {ℓu_10} M⦄ ⦃i2 : Zero {ℓu_11} N⦄ → Coded {ℓu_10 ⊔ ℓu_11}
+    (ZeroHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+ZeroHom-coded {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Π_coded' {ℓu_10, ℓu_11} M (λ _. N) cM (λ _. cN) in
+  by_paths {ℓu_10 ⊔ ℓu_11} {α = ZeroHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄} (λ s. ind_field {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11}
+  (M → N) s1 s.to_fun) (λ s t p.
+  let e = ind_field_path {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11} (λ _. M → N) (λ _. s1) s.to_fun t.to_fun
+  p in
+  let e1 = ind_law {0} (λ i. El (Eqᵖ {ℓu_11} N (e i i1.zero) i2.zero)) s.map_zero' in λ i. record { to_fun = e
+  i; map_zero' = e1 i })
+
+pub record AddMonoidHom {ℓu_10 ℓu_11} (M : Type ℓu_10) (N : Type ℓu_11) ⦃i1 : AddZero {ℓu_10} M⦄ ⦃i2 : AddZero {ℓu_11}
+    N⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_zero_hom : ZeroHom {ℓu_10, ℓu_11} M N ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄
+  pub map_add' : (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (to_zero_hom.to_fun (i1.to_add.add x y)) (i2.to_add.add
+      (to_zero_hom.to_fun x) (to_zero_hom.to_fun y)))
+
+abbrev pub AddMonoidHom-coded {ℓu_10 ℓu_11} : {M : Type ℓu_10} ⦃cM : Coded {ℓu_10} M⦄ {N : Type ℓu_11}
+    ⦃cN : Coded {ℓu_11} N⦄ ⦃i1 : AddZero {ℓu_10} M⦄ ⦃i2 : AddZero {ℓu_11} N⦄ → Coded {ℓu_10 ⊔ ℓu_11}
+    (AddMonoidHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+AddMonoidHom-coded {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = ZeroHom {ℓu_10, ℓu_11} M N ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+  let s2 = ZeroHom-coded {ℓu_10, ℓu_11} {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+  by_paths {ℓu_10 ⊔ ℓu_11} {α = AddMonoidHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄} (λ s. ind_field {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11}
+  s1 s2 s.to_zero_hom) (λ s t p.
+  let e = ind_field_path {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11} (λ _. s1) (λ _. s2) s.to_zero_hom t.to_zero_hom
+  p in
+  let e1 = ind_law {ℓu_10} (λ i.
+  let s4 = (e i).to_fun in
+  (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (s4 (i1.to_add.add x y)) (i2.to_add.add (s4 x) (s4 y)))) s.map_add' in
+  λ i. record { to_zero_hom = e i; map_add' = e1 i })
+
+abbrev pub AddMonoidHom-mk {ℓu_10 ℓu_11} : {M : Type ℓu_10} {N : Type ℓu_11} ⦃i1 : AddZero {ℓu_10} M⦄
+    ⦃i2 : AddZero {ℓu_11} N⦄ (toZeroHom : ZeroHom {ℓu_10, ℓu_11} M N ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄)
+    (map_add' : (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (toZeroHom.to_fun (i1.to_add.add x y)) (i2.to_add.add
+    (toZeroHom.to_fun x) (toZeroHom.to_fun y)))) → AddMonoidHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄
+AddMonoidHom-mk {M} {N} ⦃i1⦄ ⦃i2⦄ toZeroHom map_add' = record { to_zero_hom = toZeroHom; map_add' = map_add' }
+
+abbrev pub ZeroHom-FunLike-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = M → N in
+    (cN : Coded {ℓu_2} N) → (i1 : Zero {ℓu_1} M) → (i2 : Zero {ℓu_2} N) →
+    let s2 = ZeroHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (f : s2) → (g : s2) → (h : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} f.to_fun g.to_fun) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = s2} f g
+ZeroHom-FunLike-proof_1 = λ M. λ cM. λ N.
+  let s1 = M → N in
+  λ cN. λ i1. λ i2.
+  let s2 = ZeroHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ f. λ g. λ h.
+  let s3 : N = f.to_fun i1.zero in
+  (coe 1 0 (i.
+  let s4 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} f (record { to_fun = f.to_fun; map_zero' = f.map_zero' }) = λ _. f in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s4.to_fun g.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s4 g) (λ h1. (coe 1 0 (i.
+  let s4 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} g (record { to_fun = g.to_fun; map_zero' = g.map_zero' }) = λ _. g in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} f.to_fun s4.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (record {
+  to_fun = f.to_fun; map_zero' = f.map_zero' }) s4) (λ h2. (coe 0 1 (i. (map_one' : ◌≡◌ {ℓu_2} {A = N}
+  s3 i2.zero) →
+  let s4 : El (Eqᵖ {ℓu_2} N s3 i2.zero) = ≡ᵖ_intro {ℓu_2} N s3 i2.zero map_one' in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (record { to_fun = f.to_fun; map_zero' = s4 }) (record { to_fun = h2 i;
+  map_zero' = coe 0 1 (i3. El (Eqᵖ {ℓu_2} N (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Π_coded' {ℓu_1, ℓu_2}
+  M (λ _. N) cM (λ _. cN)) f.to_fun (h2 i) (eq-along {ℓu_1 ⊔ ℓu_2} s1 f.to_fun g.to_fun h2 i) i3 i1.zero)
+  i2.zero)) s4 })) (λ map_one' _. record { to_fun = f.to_fun; map_zero' = ≡ᵖ_intro {ℓu_2} N s3 i2.zero map_one' }))
+  (≡ᵖ_elim {ℓu_2} N cN s3 i2.zero f.map_zero'))) h1)) h
+
+abbrev pub ZeroHom-FunLike {ℓu_4 ℓu_5} : {M : Type ℓu_4} ⦃cM : Coded {ℓu_4} M⦄ {N : Type ℓu_5} ⦃cN : Coded {ℓu_5}
+    N⦄ ⦃i1 : Zero {ℓu_4} M⦄ ⦃i2 : Zero {ℓu_5} N⦄ → DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5}
+    (ZeroHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄) M (λ _. N)
+ZeroHom-FunLike {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = ZeroHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 = M → N in
+  record { coe' = λ a. a.to_fun; coe_injective = record { out = ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1 (λ a. Allᵖ {ℓu_4 ⊔ ℓu_5}
+  s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 a.to_fun g.to_fun)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1
+  a g))) (λ a. ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 a.to_fun
+  g.to_fun)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 a g)) (λ g. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2
+  a.to_fun g.to_fun)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 a g) (λ h. ≡ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1 a g (ZeroHom-FunLike-proof_1 {ℓu_4, ℓu_5}
+  M cM N cN i1 i2 a g (≡ᵖ_elim {ℓu_4 ⊔ ℓu_5} s2 (Π_coded' {ℓu_4, ℓu_5} M (λ _. N) cM (λ _. cN))
+  a.to_fun g.to_fun h))))) } }
+
+abbrev pub AddMonoidHom-inst_fun_like-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) →
+    (N : Type ℓu_2) →
+    let s1 = M → N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddZero {ℓu_1} M) → (i2 : AddZero {ℓu_2} N) →
+    let s2 = AddMonoidHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    let s3 = ZeroHom {ℓu_1, ℓu_2} M N ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+    (f : s2) →
+    let s4 : s3 = f.to_zero_hom in
+    let s5 : s1 = s4.to_fun in
+    (g : s2) →
+    let s6 : s3 = g.to_zero_hom in
+    let s7 : s1 = s6.to_fun in
+    (h : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s5 s7) → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} f g
+AddMonoidHom-inst_fun_like-proof_1 = λ M. λ cM. λ N.
+  let s1 = M → N in
+  λ cN. λ i1. λ i2.
+  let s2 = AddMonoidHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s3 = ZeroHom {ℓu_1, ℓu_2} M N ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+  λ f.
+  let s4 : s3 = f.to_zero_hom in
+  let s5 : s1 = s4.to_fun in
+  λ g.
+  let s6 : s3 = g.to_zero_hom in
+  let s7 : s1 = s6.to_fun in
+  λ h.
+  let s8 : M → M → M = i1.to_add.add in
+  let s9 : N → N → N = i2.to_add.add in
+  let s10 : Coded {ℓu_1 ⊔ ℓu_2} s3 = ZeroHom-coded {ℓu_1, ℓu_2} {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄
+  ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+  let s11 : DFunLike {ℓu_1 ⊔ ℓu_2, ℓu_1, ℓu_2} s3 M (λ _. N) = ZeroHom-FunLike {ℓu_1, ℓu_2} {M = M}
+  ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+  let s12 = s11.coe' in
+  let s13 : s2 = record { to_zero_hom = s4; map_add' = f.map_add' } in
+  (coe 1 0 (i.
+  let s14 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} f s13 = λ _. f in a) i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s14.to_zero_hom.to_fun s7 → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s14
+  g) (λ h1. (coe 1 0 (i.
+  let s14 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} g (record { to_zero_hom = s6; map_add' = g.map_add' }) = λ _. g in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s5 s14.to_zero_hom.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s13
+  s14) (λ h2.
+  let s14 = ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s5 s7)) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s3 s4 s6)
+  (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s5 (s12 a₂))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s3 s4 a₂)) (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 (λ a₁. Allᵖ {ℓu_1 ⊔ ℓu_2} s3 (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s12 a₁) (s12 a₂))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s3 a₁ a₂))) s11.coe_injective.out
+  s4) s6) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 s5 s7 h2) in
+  (coe 0 1 (i.
+  let s15 = ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 s10 s4 s6 s14 i in
+  (map_mul' : (x : M) → (y : M) → ◌≡◌ {ℓu_2} {A = N} (s5 (s8 x y)) (s9 (s5 x) (s5 y))) →
+  let s16 : (x : M) → (y : M) → El (Eqᵖ {ℓu_2} N (s5 (s8 x y)) (s9 (s5 x) (s5 y))) = λ x y. ≡ᵖ_intro {ℓu_2}
+  N (s5 (s8 x y)) (s9 (s5 x) (s5 y)) (map_mul' x y) in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (record { to_zero_hom = s4; map_add' = s16 }) (record { to_zero_hom = s15;
+  map_add' = coe 0 1 (i3.
+  let s17 = (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 s10 s4 s15 (eq-along {ℓu_1 ⊔ ℓu_2} s3 s4 s6 (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s3 s10 s4 s6 s14) i) i3).to_fun in
+  (x : M) → (y : M) → El (Eqᵖ {ℓu_2} N (s17 (s8 x y)) (s9 (s17 x) (s17 y)))) s16 })) (λ map_mul' _. record {
+  to_zero_hom = s4; map_add' = λ y y1. ≡ᵖ_intro {ℓu_2} N (s5 (s8 y y1)) (s9 (s5 y) (s5 y1)) (map_mul' y y1) }))
+  (λ x y. ≡ᵖ_elim {ℓu_2} N cN (s5 (s8 x y)) (s9 (s5 x) (s5 y)) (f.map_add' x y)))) h1)) h
+
+abbrev pub AddMonoidHom-inst_fun_like {ℓu_4 ℓu_5} : {M : Type ℓu_4} ⦃cM : Coded {ℓu_4} M⦄ {N : Type ℓu_5}
+    ⦃cN : Coded {ℓu_5} N⦄ ⦃i1 : AddZero {ℓu_4} M⦄ ⦃i2 : AddZero {ℓu_5} N⦄ → DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5}
+    (AddMonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄) M (λ _. N)
+AddMonoidHom-inst_fun_like {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = AddMonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 = M → N in
+  record { coe' = λ f. f.to_zero_hom.to_fun; coe_injective = record { out = ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1
+  (λ f. Allᵖ {ℓu_4 ⊔ ℓu_5} s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 f.to_zero_hom.to_fun
+  g.to_zero_hom.to_fun)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 f g))) (λ f.
+  let s3 : s2 = f.to_zero_hom.to_fun in
+  ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 s3 g.to_zero_hom.to_fun))
+  (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 f g)) (λ g.
+  let s4 : s2 = g.to_zero_hom.to_fun in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 s3 s4)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 f g) (λ h. ≡ᵖ_intro {ℓu_4 ⊔ ℓu_5}
+  s1 f g (AddMonoidHom-inst_fun_like-proof_1 {ℓu_4, ℓu_5} M cM N cN i1 i2 f g (≡ᵖ_elim {ℓu_4 ⊔ ℓu_5}
+  s2 (Π_coded' {ℓu_4, ℓu_5} M (λ _. N) cM (λ _. cN)) s3 s4 h))))) } }
+
+abbrev pub AddMonoidHom-map-zero {ℓu_4 ℓu_5} : (M : Type ℓu_4) (N : Type ℓu_5) (cN : Coded {ℓu_5} N) (i1 : AddZero {ℓu_4}
+    M) (i2 : AddZero {ℓu_5} N) (f : AddMonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄) → ◌≡◌ {ℓu_5}
+    {A = N} (f.to_zero_hom.to_fun i1.to_zero.zero) i2.to_zero.zero
+AddMonoidHom-map-zero M N cN i1 i2 f = ≡ᵖ_elim {ℓu_5} N cN (f.to_zero_hom.to_fun i1.to_zero.zero) i2.to_zero.zero
+  f.to_zero_hom.map_zero'
+
+pub record ZeroHomClass {ℓu_10 ℓu_11 ℓu_12} (F : Type ℓu_10) (M : Type ℓu_11) (N : Type ℓu_12) ⦃i1 : Zero {ℓu_11}
+    M⦄ ⦃i2 : Zero {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ : Type ℓu_10 where
+  pub map_zero : (f : F) → El (Eqᵖ {ℓu_12} N (i3.coe' f i1.zero) i2.zero)
+
+abbrev pub ZeroHomClass-mk {ℓu_10 ℓu_11 ℓu_12} : {F : Type ℓu_10} {M : Type ℓu_11} {N : Type ℓu_12}
+    ⦃i1 : Zero {ℓu_11} M⦄ ⦃i2 : Zero {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄
+    (map_zero : (f : F) → El (Eqᵖ {ℓu_12} N (i3.coe' f i1.zero) i2.zero)) → ZeroHomClass {ℓu_10, ℓu_11, ℓu_12}
+    F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+ZeroHomClass-mk {F} {M} {N} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ map_zero = record { map_zero = map_zero }
+
+pub record OneHom {ℓu_10 ℓu_11} (M : Type ℓu_10) (N : Type ℓu_11) ⦃i1 : One {ℓu_10} M⦄ ⦃i2 : One {ℓu_11}
+    N⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_fun : M → N
+  pub map_one' : El (Eqᵖ {ℓu_11} N (to_fun i1.one) i2.one)
+
+abbrev pub OneHom-coded {ℓu_10 ℓu_11} : {M : Type ℓu_10} ⦃cM : Coded {ℓu_10} M⦄ {N : Type ℓu_11} ⦃cN : Coded {ℓu_11}
+    N⦄ ⦃i1 : One {ℓu_10} M⦄ ⦃i2 : One {ℓu_11} N⦄ → Coded {ℓu_10 ⊔ ℓu_11} (OneHom {ℓu_10, ℓu_11}
+    M N ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+OneHom-coded {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Π_coded' {ℓu_10, ℓu_11} M (λ _. N) cM (λ _. cN) in
+  by_paths {ℓu_10 ⊔ ℓu_11} {α = OneHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄} (λ s. ind_field {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11}
+  (M → N) s1 s.to_fun) (λ s t p.
+  let e = ind_field_path {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11} (λ _. M → N) (λ _. s1) s.to_fun t.to_fun
+  p in
+  let e1 = ind_law {0} (λ i. El (Eqᵖ {ℓu_11} N (e i i1.one) i2.one)) s.map_one' in λ i. record { to_fun = e
+  i; map_one' = e1 i })
+
+pub record MonoidHom {ℓu_10 ℓu_11} (M : Type ℓu_10) (N : Type ℓu_11) ⦃i1 : MulOne {ℓu_10} M⦄ ⦃i2 : MulOne {ℓu_11}
+    N⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_one_hom : OneHom {ℓu_10, ℓu_11} M N ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄
+  pub map_mul' : (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (to_one_hom.to_fun (i1.to_mul.mul x y)) (i2.to_mul.mul
+      (to_one_hom.to_fun x) (to_one_hom.to_fun y)))
+
+abbrev pub MonoidHom-coded {ℓu_10 ℓu_11} : {M : Type ℓu_10} ⦃cM : Coded {ℓu_10} M⦄ {N : Type ℓu_11}
+    ⦃cN : Coded {ℓu_11} N⦄ ⦃i1 : MulOne {ℓu_10} M⦄ ⦃i2 : MulOne {ℓu_11} N⦄ → Coded {ℓu_10 ⊔ ℓu_11}
+    (MonoidHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+MonoidHom-coded {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = OneHom {ℓu_10, ℓu_11} M N ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ in
+  let s2 = OneHom-coded {ℓu_10, ℓu_11} {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ in
+  by_paths {ℓu_10 ⊔ ℓu_11} {α = MonoidHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄} (λ s. ind_field {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11}
+  s1 s2 s.to_one_hom) (λ s t p.
+  let e = ind_field_path {ℓu_10 ⊔ ℓu_11, ℓu_10 ⊔ ℓu_11} (λ _. s1) (λ _. s2) s.to_one_hom t.to_one_hom
+  p in
+  let e1 = ind_law {ℓu_10} (λ i.
+  let s4 = (e i).to_fun in
+  (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (s4 (i1.to_mul.mul x y)) (i2.to_mul.mul (s4 x) (s4 y)))) s.map_mul' in
+  λ i. record { to_one_hom = e i; map_mul' = e1 i })
+
+abbrev pub MonoidHom-mk {ℓu_10 ℓu_11} : {M : Type ℓu_10} {N : Type ℓu_11} ⦃i1 : MulOne {ℓu_10} M⦄
+    ⦃i2 : MulOne {ℓu_11} N⦄ (toOneHom : OneHom {ℓu_10, ℓu_11} M N ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄)
+    (map_mul' : (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (toOneHom.to_fun (i1.to_mul.mul x y)) (i2.to_mul.mul
+    (toOneHom.to_fun x) (toOneHom.to_fun y)))) → MonoidHom {ℓu_10, ℓu_11} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄
+MonoidHom-mk {M} {N} ⦃i1⦄ ⦃i2⦄ toOneHom map_mul' = record { to_one_hom = toOneHom; map_mul' = map_mul' }
+
+pub record MulHom {ℓu_10 ℓu_11} (M : Type ℓu_10) (N : Type ℓu_11) ⦃i1 : Mul {ℓu_10} M⦄ ⦃i2 : Mul {ℓu_11}
+    N⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_fun : M → N
+  pub map_mul' : (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (to_fun (i1.mul x y)) (i2.mul (to_fun x) (to_fun
+      y)))
+
+abbrev pub MulHomClass-to_mul_hom {ℓu_4 ℓu_5 ℓu_9} : {M : Type ℓu_4} {N : Type ℓu_5} {F : Type ℓu_9}
+    ⦃i1 : Mul {ℓu_4} M⦄ ⦃i2 : Mul {ℓu_5} N⦄ ⦃i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)⦄
+    ⦃i4 : MulHomClass {ℓu_9, ℓu_4, ℓu_5} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄⦄ (f : F) →
+    MulHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄
+MulHomClass-to_mul_hom {M} {N} {F} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ f = record { to_fun = i3.coe' f; map_mul' = i4.map_mul
+  f }
+
+abbrev pub OneHomClass-to_one_hom {ℓu_4 ℓu_5 ℓu_9} : {M : Type ℓu_4} {N : Type ℓu_5} {F : Type ℓu_9}
+    ⦃i1 : One {ℓu_4} M⦄ ⦃i2 : One {ℓu_5} N⦄ ⦃i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)⦄
+    ⦃i4 : OneHomClass {ℓu_9, ℓu_4, ℓu_5} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄⦄ (f : F) →
+    OneHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄
+OneHomClass-to_one_hom {M} {N} {F} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ f = record { to_fun = i3.coe' f; map_one' = i4.map_one
+  f }
+
+abbrev pub MonoidHom-of_class {ℓu_4 ℓu_5 ℓu_9} : {M : Type ℓu_4} {N : Type ℓu_5} {F : Type ℓu_9} ⦃i1 : MulOne {ℓu_4}
+    M⦄ ⦃i2 : MulOne {ℓu_5} N⦄ ⦃i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)⦄ ⦃i4 : MonoidHomClass {ℓu_9, ℓu_4, ℓu_5}
+    F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄⦄ (f : F) → MonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄
+    ⦃i2 = i2⦄
+MonoidHom-of_class {M} {N} {F} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ f = MonoidHom-mk {ℓu_4, ℓu_5} {M = M} {N = N}
+  ⦃i1 = i1⦄ ⦃i2 = i2⦄ (record { to_fun = i3.coe' f; map_one' = (OneHomClass-to_one_hom {ℓu_4, ℓu_5, ℓu_9}
+  {M = M} {N = N} {F = F} ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ ⦃i3 = i3⦄ ⦃i4 = i4.to_one_hom_class⦄
+  f).map_one' }) (MulHomClass-to_mul_hom {ℓu_4, ℓu_5, ℓu_9} {M = M} {N = N} {F = F} ⦃i1 = i1.to_mul⦄ ⦃i2 = i2.to_mul⦄
+  ⦃i3 = i3⦄ ⦃i4 = i4.to_mul_hom_class⦄ f).map_mul'
+
+pub record AddHom {ℓu_10 ℓu_11} (M : Type ℓu_10) (N : Type ℓu_11) ⦃i1 : Add {ℓu_10} M⦄ ⦃i2 : Add {ℓu_11}
+    N⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_fun : M → N
+  pub map_add' : (x : M) → (y : M) → El (Eqᵖ {ℓu_11} N (to_fun (i1.add x y)) (i2.add (to_fun x) (to_fun
+      y)))
+
+abbrev pub ZeroHomClass-to_zero_hom {ℓu_4 ℓu_5 ℓu_9} : {M : Type ℓu_4} {N : Type ℓu_5} {F : Type ℓu_9}
+    ⦃i1 : Zero {ℓu_4} M⦄ ⦃i2 : Zero {ℓu_5} N⦄ ⦃i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)⦄
+    ⦃i4 : ZeroHomClass {ℓu_9, ℓu_4, ℓu_5} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄⦄ (f : F) →
+    ZeroHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄
+ZeroHomClass-to_zero_hom {M} {N} {F} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ f = record { to_fun = i3.coe' f; map_zero' = i4.map_zero
+  f }
+
+abbrev pub map-zero {ℓu_4 ℓu_5 ℓu_9} : (M : Type ℓu_4) (N : Type ℓu_5) (cN : Coded {ℓu_5} N) (F : Type ℓu_9)
+    (i1 : Zero {ℓu_4} M) (i2 : Zero {ℓu_5} N) (i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)) (i4 : ZeroHomClass {ℓu_9, ℓu_4, ℓu_5}
+    F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) (f : F) → ◌≡◌ {ℓu_5} {A = N} (i3.coe' f i1.zero)
+    i2.zero
+map-zero M N cN F i1 i2 i3 i4 f = ≡ᵖ_elim {ℓu_5} N cN (i3.coe' f i1.zero) i2.zero (i4.map_zero f)
+
+pub record AddHomClass {ℓu_10 ℓu_11 ℓu_12} (F : Type ℓu_10) (M : Type ℓu_11) (N : Type ℓu_12) ⦃i1 : Add {ℓu_11}
+    M⦄ ⦃i2 : Add {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub map_add : (f : F) → (x : M) → (y : M) → El (Eqᵖ {ℓu_12} N (i3.coe' f (i1.add x y)) (i2.add (i3.coe'
+      f x) (i3.coe' f y)))
+
+abbrev pub AddHomClass-mk {ℓu_10 ℓu_11 ℓu_12} : {F : Type ℓu_10} {M : Type ℓu_11} {N : Type ℓu_12} ⦃i1 : Add {ℓu_11}
+    M⦄ ⦃i2 : Add {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F M (λ _. N)⦄ (map_add : (f : F) →
+    (x : M) → (y : M) → El (Eqᵖ {ℓu_12} N (i3.coe' f (i1.add x y)) (i2.add (i3.coe' f x) (i3.coe' f y)))) →
+    AddHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+AddHomClass-mk {F} {M} {N} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ map_add = record { map_add = map_add }
+
+pub record AddMonoidHomClass {ℓu_10 ℓu_11 ℓu_12} (F : Type ℓu_10) (M : Type ℓu_11) (N : Type ℓu_12)
+    ⦃i1 : AddZero {ℓu_11} M⦄ ⦃i2 : AddZero {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F
+    M (λ _. N)⦄ : Type (ℓu_10 ⊔ ℓu_11) where
+  pub to_add_hom_class : AddHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄
+      ⦃i3 = i3⦄
+  pub to_zero_hom_class : ZeroHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄
+      ⦃i3 = i3⦄
+
+abbrev pub AddMonoidHomClass-mk {ℓu_10 ℓu_11 ℓu_12} : {F : Type ℓu_10} {M : Type ℓu_11} {N : Type ℓu_12}
+    ⦃i1 : AddZero {ℓu_11} M⦄ ⦃i2 : AddZero {ℓu_12} N⦄ ⦃i3 : DFunLike {ℓu_10, ℓu_11, ℓu_12} F
+    M (λ _. N)⦄ ⦃toAddHomClass : AddHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄
+    ⦃i3 = i3⦄⦄ ⦃toZeroHomClass : ZeroHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄
+    ⦃i3 = i3⦄⦄ → AddMonoidHomClass {ℓu_10, ℓu_11, ℓu_12} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+AddMonoidHomClass-mk {F} {M} {N} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃toAddHomClass⦄ ⦃toZeroHomClass⦄ = record {
+  to_add_hom_class = toAddHomClass; to_zero_hom_class = toZeroHomClass }
+
+abbrev pub AddMonoidHom-inst_add_monoid_hom_class {ℓu_4 ℓu_5} : (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) →
+    (N : Type ℓu_5) → (cN : Coded {ℓu_5} N) → (i1 : AddZero {ℓu_4} M) → (i2 : AddZero {ℓu_5} N) →
+    let s1 = AddMonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    let s2 : DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} s1 M (λ _. N) = AddMonoidHom-inst_fun_like {ℓu_4, ℓu_5}
+    {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    AddMonoidHomClass {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} s1 M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = s2⦄
+AddMonoidHom-inst_add_monoid_hom_class = λ M. λ cM. λ N. λ cN. λ i1. λ i2.
+  let s1 = AddMonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 : DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} s1 M (λ _. N) = AddMonoidHom-inst_fun_like {ℓu_4, ℓu_5}
+  {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s3 : M → M → M = i1.to_add.add in
+  let s4 : N → N → N = i2.to_add.add in
+  AddMonoidHomClass-mk {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} {F = s1} {M = M} {N = N} ⦃i1 = i1⦄ ⦃i2 = i2⦄
+  ⦃i3 = s2⦄ ⦃toAddHomClass = AddHomClass-mk {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} {F = s1} {M = M} {N = N} ⦃i1 = i1.to_add⦄
+  ⦃i2 = i2.to_add⦄ ⦃i3 = s2⦄ (λ f x y.
+  let s5 : M → N = f.to_zero_hom.to_fun in
+  ≡ᵖ_intro {ℓu_5} N (s5 (s3 x y)) (s4 (s5 x) (s5 y)) ((let a : (f1 : s1) →
+  let s6 : M → N = f1.to_zero_hom.to_fun in
+  (x1 : M) → (y1 : M) → ◌≡◌ {ℓu_5} {A = N} (s6 (s3 x1 y1)) (s4 (s6 x1) (s6 y1)) = λ f1 x1 y1.
+  let s6 : M → N = f1.to_zero_hom.to_fun in
+  ≡ᵖ_elim {ℓu_5} N cN (s6 (s3 x1 y1)) (s4 (s6 x1) (s6 y1)) (f1.map_add' x1 y1) in a) f x y))⦄ ⦃toZeroHomClass = ZeroHomClass-mk {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5}
+  {F = s1} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ ⦃i3 = s2⦄ (λ f. f.to_zero_hom.map_zero')⦄
+
+abbrev pub AddMonoidHom-comp-proof_1 {ℓu_1 ℓu_2 ℓu_3} : (M : Type ℓu_3) → (cM : Coded {ℓu_3} M) →
+    (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (P : Type ℓu_1) → (cP : Coded {ℓu_1} P) → (i1 : AddZero {ℓu_3}
+    M) → (i2 : AddZero {ℓu_2} N) →
+    let s1 = AddMonoidHom {ℓu_3, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : AddZero {ℓu_1} P) →
+    let s2 = AddMonoidHom {ℓu_2, ℓu_1} N P ⦃i1 = i2⦄ ⦃i2 = i3⦄ in
+    let s3 : P = i3.to_zero.zero in
+    (hnp : s2) →
+    let s4 : N → P = hnp.to_zero_hom.to_fun in
+    (hmn : s1) →
+    let s5 : P = s4 (hmn.to_zero_hom.to_fun i1.to_zero.zero) in
+    ◌≡◌ {ℓu_1} {A = P} s5 s3
+AddMonoidHom-comp-proof_1 = λ M. λ cM. λ N. λ cN. λ P. λ cP. λ i1. λ i2.
+  let s1 = AddMonoidHom {ℓu_3, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3.
+  let s2 = AddMonoidHom {ℓu_2, ℓu_1} N P ⦃i1 = i2⦄ ⦃i2 = i3⦄ in
+  let s3 : P = i3.to_zero.zero in
+  λ hnp.
+  let s4 : N → P = hnp.to_zero_hom.to_fun in
+  λ hmn.
+  let s5 : P = s4 (hmn.to_zero_hom.to_fun i1.to_zero.zero) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = P} ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = P} s5 (map-zero {ℓu_2, ℓu_1, ℓu_1 ⊔ ℓu_2}
+  N P cP s2 i2.to_zero i3.to_zero (AddMonoidHom-inst_fun_like {ℓu_2, ℓu_1} {M = N} ⦃cM = cN⦄ {N = P} ⦃cN = cP⦄
+  ⦃i1 = i2⦄ ⦃i2 = i3⦄) (AddMonoidHom-inst_add_monoid_hom_class {ℓu_2, ℓu_1} N cN P cP i2 i3).to_zero_hom_class
+  hnp i4)) (λ i4. s4 (map-zero {ℓu_3, ℓu_2, ℓu_2 ⊔ ℓu_3} M N cN s1 i1.to_zero i2.to_zero (AddMonoidHom-inst_fun_like {ℓu_3, ℓu_2}
+  {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄) (AddMonoidHom-inst_add_monoid_hom_class {ℓu_3, ℓu_2}
+  M cM N cN i1 i2).to_zero_hom_class hmn i4))) i) s3) (λ _. s3)
+
+abbrev pub map-add {ℓu_4 ℓu_5 ℓu_9} : (M : Type ℓu_4) (N : Type ℓu_5) (cN : Coded {ℓu_5} N) (F : Type ℓu_9)
+    (i1 : Add {ℓu_4} M) (i2 : Add {ℓu_5} N) (i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)) (i4 : AddHomClass {ℓu_9, ℓu_4, ℓu_5}
+    F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) (f : F) (x y : M) → ◌≡◌ {ℓu_5} {A = N} (i3.coe' f
+    (i1.add x y)) (i2.add (i3.coe' f x) (i3.coe' f y))
+map-add M N cN F i1 i2 i3 i4 f x y = ≡ᵖ_elim {ℓu_5} N cN (i3.coe' f (i1.add x y)) (i2.add (i3.coe' f x) (i3.coe'
+  f y)) (i4.map_add f x y)
+
+abbrev pub AddMonoidHom-comp-proof_2 {ℓu_1 ℓu_2 ℓu_3} : (M : Type ℓu_3) → (cM : Coded {ℓu_3} M) →
+    (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (P : Type ℓu_1) → (cP : Coded {ℓu_1} P) → (i1 : AddZero {ℓu_3}
+    M) →
+    let s1 : M → M → M = i1.to_add.add in
+    (i2 : AddZero {ℓu_2} N) →
+    let s2 = AddMonoidHom {ℓu_3, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : AddZero {ℓu_1} P) →
+    let s3 = AddMonoidHom {ℓu_2, ℓu_1} N P ⦃i1 = i2⦄ ⦃i2 = i3⦄ in
+    let s4 : P → P → P = i3.to_add.add in
+    (hnp : s3) →
+    let s5 : N → P = hnp.to_zero_hom.to_fun in
+    (hmn : s2) →
+    let s6 : M → N = hmn.to_zero_hom.to_fun in
+    (x : M) →
+    let s7 = s5 (s6 x) in
+    (y : M) →
+    let s8 : P = s5 (s6 (s1 x y)) in
+    let s9 : P = s4 s7 (s5 (s6 y)) in
+    ◌≡◌ {ℓu_1} {A = P} s8 s9
+AddMonoidHom-comp-proof_2 = λ M. λ cM. λ N. λ cN. λ P. λ cP. λ i1.
+  let s1 : M → M → M = i1.to_add.add in
+  λ i2.
+  let s2 = AddMonoidHom {ℓu_3, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3.
+  let s3 = AddMonoidHom {ℓu_2, ℓu_1} N P ⦃i1 = i2⦄ ⦃i2 = i3⦄ in
+  let s4 : P → P → P = i3.to_add.add in
+  λ hnp.
+  let s5 : N → P = hnp.to_zero_hom.to_fun in
+  λ hmn.
+  let s6 : M → N = hmn.to_zero_hom.to_fun in
+  λ x.
+  let s7 = s5 (s6 x) in
+  λ y.
+  let s8 : P = s5 (s6 (s1 x y)) in
+  let s9 : P = s4 s7 (s5 (s6 y)) in
+  let s10 : Ω = Allᵖ {ℓu_3} M (λ x1. Allᵖ {ℓu_3} M (λ y1. Eqᵖ {ℓu_1} P (s5 (s6 (s1 x1 y1))) (s4 (s5
+  (s6 x1)) (s5 (s6 y1))))) in
+  ≡ᵖ_elim {ℓu_1} P cP s8 s9 (∀ᵖ_elim {ℓu_3} M (λ y1. Eqᵖ {ℓu_1} P (s5 (s6 (s1 x y1))) (s4 s7 (s5
+  (s6 y1)))) (∀ᵖ_elim {ℓu_3} M (λ x1. Allᵖ {ℓu_3} M (λ y1. Eqᵖ {ℓu_1} P (s5 (s6 (s1 x1 y1))) (s4
+  (s5 (s6 x1)) (s5 (s6 y1))))) (of_eq_true {p = s10} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s10 (implies_true {ℓu_3}
+  M i)) (λ i. Allᵖ {ℓu_3} M (λ y1.
+  let s11 : N = s6 y1 in
+  let s12 : P = s5 s11 in
+  (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Allᵖ {ℓu_3} M (λ y2. Eqᵖ {ℓu_1} P (s5 (s6 (s1 y1 y2))) (s4 s12
+  (s5 (s6 y2))))) (implies_true {ℓu_3} M i4)) (λ i4. Allᵖ {ℓu_3} M (λ y2.
+  let s13 : P = s5 (s6 (s1 y1 y2)) in
+  let s14 : N = s6 y2 in
+  let s15 : P = s4 s12 (s5 s14) in
+  (coe 0 1 (i5. ◌≡◌ {0} {A = Ω} (Eqᵖ {ℓu_1} P s13 s15) (eq_self {ℓu_1} {α = P} s15 i5)) (λ i5. Eqᵖ {ℓu_1}
+  P ((coe 0 1 (i6. ◌≡◌ {ℓu_1} {A = P} s13 (map-add {ℓu_2, ℓu_1, ℓu_1 ⊔ ℓu_2} N P cP s3 i2.to_add
+  i3.to_add (AddMonoidHom-inst_fun_like {ℓu_2, ℓu_1} {M = N} ⦃cM = cN⦄ {N = P} ⦃cN = cP⦄ ⦃i1 = i2⦄
+  ⦃i2 = i3⦄) (AddMonoidHom-inst_add_monoid_hom_class {ℓu_2, ℓu_1} N cN P cP i2 i3).to_add_hom_class hnp
+  s11 s14 i6)) (λ i6. s5 (map-add {ℓu_3, ℓu_2, ℓu_2 ⊔ ℓu_3} M N cN s2 i1.to_add i2.to_add (AddMonoidHom-inst_fun_like {ℓu_3, ℓu_2}
+  {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄) (AddMonoidHom-inst_add_monoid_hom_class {ℓu_3, ℓu_2}
+  M cM N cN i1 i2).to_add_hom_class hmn y1 y2 i6))) i5) s15)) i4))) i)))) x) y)
+
+abbrev pub AddMonoidHom-comp {ℓu_4 ℓu_5 ℓu_6} : {M : Type ℓu_4} ⦃cM : Coded {ℓu_4} M⦄ {N : Type ℓu_5}
+    ⦃cN : Coded {ℓu_5} N⦄ {P : Type ℓu_6} ⦃cP : Coded {ℓu_6} P⦄ ⦃i1 : AddZero {ℓu_4} M⦄ ⦃i2 : AddZero {ℓu_5}
+    N⦄ ⦃i3 : AddZero {ℓu_6} P⦄ (hnp : AddMonoidHom {ℓu_5, ℓu_6} N P ⦃i1 = i2⦄ ⦃i2 = i3⦄) (hmn : AddMonoidHom {ℓu_4, ℓu_5}
+    M N ⦃i1 = i1⦄ ⦃i2 = i2⦄) → AddMonoidHom {ℓu_4, ℓu_6} M P ⦃i1 = i1⦄ ⦃i2 = i3⦄
+AddMonoidHom-comp {M} ⦃cM⦄ {N} ⦃cN⦄ {P} ⦃cP⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ hnp hmn =
+  let s1 : N → P = hnp.to_zero_hom.to_fun in
+  let s2 : M → N = hmn.to_zero_hom.to_fun in
+  record { to_zero_hom = record { to_fun = λ x. s1 (s2 x); map_zero' = ≡ᵖ_intro {ℓu_6} P (s1 (s2 i1.to_zero.zero))
+  i3.to_zero.zero (AddMonoidHom-comp-proof_1 {ℓu_6, ℓu_5, ℓu_4} M cM N cN P cP i1 i2 i3 hnp hmn) }; map_add' = λ x y. ≡ᵖ_intro {ℓu_6}
+  P (s1 (s2 (i1.to_add.add x y))) (i3.to_add.add (s1 (s2 x)) (s1 (s2 y))) (AddMonoidHom-comp-proof_2 {ℓu_6, ℓu_5, ℓu_4}
+  M cM N cN P cP i1 i2 i3 hnp hmn x y) }
+
+abbrev pub AddHomClass-to_add_hom {ℓu_4 ℓu_5 ℓu_9} : {M : Type ℓu_4} {N : Type ℓu_5} {F : Type ℓu_9}
+    ⦃i1 : Add {ℓu_4} M⦄ ⦃i2 : Add {ℓu_5} N⦄ ⦃i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)⦄
+    ⦃i4 : AddHomClass {ℓu_9, ℓu_4, ℓu_5} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄⦄ (f : F) →
+    AddHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄
+AddHomClass-to_add_hom {M} {N} {F} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ f = record { to_fun = i3.coe' f; map_add' = i4.map_add
+  f }
+
+abbrev pub AddMonoidHom-of_class-proof_1 {ℓu_1 ℓu_2 ℓu_3} : (M : Type ℓu_2) → (N : Type ℓu_1) → (cN : Coded {ℓu_1}
+    N) → (F : Type ℓu_3) → (i1 : AddZero {ℓu_2} M) → (i2 : AddZero {ℓu_1} N) → (i3 : DFunLike {ℓu_3, ℓu_2, ℓu_1}
+    F M (λ _. N)) → (i4 : AddMonoidHomClass {ℓu_3, ℓu_2, ℓu_1} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) →
+    (f : F) →
+    let s1 : N = i3.coe' f i1.to_zero.zero in
+    ◌≡◌ {ℓu_1} {A = N} s1 i2.to_zero.zero
+AddMonoidHom-of_class-proof_1 = λ M. λ N. λ cN. λ F. λ i1. λ i2. λ i3. λ i4. λ f.
+  let s1 : N = i3.coe' f i1.to_zero.zero in
+  ≡ᵖ_elim {ℓu_1} N cN s1 i2.to_zero.zero (ZeroHomClass-to_zero_hom {ℓu_2, ℓu_1, ℓu_3} {M = M} {N = N}
+  {F = F} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ ⦃i3 = i3⦄ ⦃i4 = i4.to_zero_hom_class⦄ f).map_zero'
+
+abbrev pub AddMonoidHom-of_class-proof_2 {ℓu_1 ℓu_2 ℓu_3} : (M : Type ℓu_2) → (N : Type ℓu_1) → (cN : Coded {ℓu_1}
+    N) → (F : Type ℓu_3) → (i1 : AddZero {ℓu_2} M) → (i2 : AddZero {ℓu_1} N) → (i3 : DFunLike {ℓu_3, ℓu_2, ℓu_1}
+    F M (λ _. N)) → (i4 : AddMonoidHomClass {ℓu_3, ℓu_2, ℓu_1} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) →
+    (f : F) → (x : M) → (y : M) →
+    let s1 : N = i3.coe' f (i1.to_add.add x y) in
+    let s2 : N = i2.to_add.add (i3.coe' f x) (i3.coe' f y) in
+    ◌≡◌ {ℓu_1} {A = N} s1 s2
+AddMonoidHom-of_class-proof_2 = λ M. λ N. λ cN. λ F. λ i1. λ i2. λ i3. λ i4. λ f. λ x. λ y.
+  let s1 : N = i3.coe' f (i1.to_add.add x y) in
+  let s2 : N = i2.to_add.add (i3.coe' f x) (i3.coe' f y) in
+  ≡ᵖ_elim {ℓu_1} N cN s1 s2 ((AddHomClass-to_add_hom {ℓu_2, ℓu_1, ℓu_3} {M = M} {N = N} {F = F} ⦃i1 = i1.to_add⦄
+  ⦃i2 = i2.to_add⦄ ⦃i3 = i3⦄ ⦃i4 = i4.to_add_hom_class⦄ f).map_add' x y)
+
+abbrev pub AddMonoidHom-of_class {ℓu_4 ℓu_5 ℓu_9} : {M : Type ℓu_4} {N : Type ℓu_5} ⦃cN : Coded {ℓu_5}
+    N⦄ {F : Type ℓu_9} ⦃i1 : AddZero {ℓu_4} M⦄ ⦃i2 : AddZero {ℓu_5} N⦄ ⦃i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5}
+    F M (λ _. N)⦄ ⦃i4 : AddMonoidHomClass {ℓu_9, ℓu_4, ℓu_5} F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄⦄
+    (f : F) → AddMonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄
+AddMonoidHom-of_class {M} {N} ⦃cN⦄ {F} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ f = AddMonoidHom-mk {ℓu_4, ℓu_5}
+  {M = M} {N = N} ⦃i1 = i1⦄ ⦃i2 = i2⦄ (record { to_fun = i3.coe' f; map_zero' = ≡ᵖ_intro {ℓu_5} N
+  (i3.coe' f i1.to_zero.zero) i2.to_zero.zero (AddMonoidHom-of_class-proof_1 {ℓu_5, ℓu_4, ℓu_9} M N cN F i1
+  i2 i3 i4 f) }) (λ x y. ≡ᵖ_intro {ℓu_5} N (i3.coe' f (i1.to_add.add x y)) (i2.to_add.add (i3.coe' f x) (i3.coe'
+  f y)) (AddMonoidHom-of_class-proof_2 {ℓu_5, ℓu_4, ℓu_9} M N cN F i1 i2 i3 i4 f x y))
+
+abbrev pub map-one {ℓu_4 ℓu_5 ℓu_9} : (M : Type ℓu_4) (N : Type ℓu_5) (cN : Coded {ℓu_5} N) (F : Type ℓu_9)
+    (i1 : One {ℓu_4} M) (i2 : One {ℓu_5} N) (i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)) (i4 : OneHomClass {ℓu_9, ℓu_4, ℓu_5}
+    F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) (f : F) → ◌≡◌ {ℓu_5} {A = N} (i3.coe' f i1.one) i2.one
+map-one M N cN F i1 i2 i3 i4 f = ≡ᵖ_elim {ℓu_5} N cN (i3.coe' f i1.one) i2.one (i4.map_one f)
+
+abbrev pub OneHom-FunLike-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = M → N in
+    (cN : Coded {ℓu_2} N) → (i1 : One {ℓu_1} M) → (i2 : One {ℓu_2} N) →
+    let s2 = OneHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (f : s2) → (g : s2) → (h : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} f.to_fun g.to_fun) → El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+    s2 f g)
+OneHom-FunLike-proof_1 = λ M. λ cM. λ N.
+  let s1 = M → N in
+  λ cN. λ i1. λ i2.
+  let s2 = OneHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ f. λ g. λ h.
+  let s3 : N = f.to_fun i1.one in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s2 f g ((coe 1 0 (i.
+  let s4 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} f (record { to_fun = f.to_fun; map_one' = f.map_one' }) = λ _. f in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s4.to_fun g.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s4 g) (λ h1. (coe 1 0 (i.
+  let s4 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} g (record { to_fun = g.to_fun; map_one' = g.map_one' }) = λ _. g in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} f.to_fun s4.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (record {
+  to_fun = f.to_fun; map_one' = f.map_one' }) s4) (λ h2. (coe 0 1 (i. (map_one' : ◌≡◌ {ℓu_2} {A = N} s3
+  i2.one) →
+  let s4 : El (Eqᵖ {ℓu_2} N s3 i2.one) = ≡ᵖ_intro {ℓu_2} N s3 i2.one map_one' in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (record { to_fun = f.to_fun; map_one' = s4 }) (record { to_fun = h2 i;
+  map_one' = coe 0 1 (i3. El (Eqᵖ {ℓu_2} N (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Π_coded' {ℓu_1, ℓu_2} M
+  (λ _. N) cM (λ _. cN)) f.to_fun (h2 i) (eq-along {ℓu_1 ⊔ ℓu_2} s1 f.to_fun g.to_fun h2 i) i3 i1.one) i2.one))
+  s4 })) (λ map_one' _. record { to_fun = f.to_fun; map_one' = ≡ᵖ_intro {ℓu_2} N s3 i2.one map_one' })) (≡ᵖ_elim {ℓu_2}
+  N cN s3 i2.one f.map_one'))) h1)) h)
+
+abbrev pub OneHom-FunLike {ℓu_4 ℓu_5} : {M : Type ℓu_4} ⦃cM : Coded {ℓu_4} M⦄ {N : Type ℓu_5} ⦃cN : Coded {ℓu_5}
+    N⦄ ⦃i1 : One {ℓu_4} M⦄ ⦃i2 : One {ℓu_5} N⦄ → DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} (OneHom {ℓu_4, ℓu_5}
+    M N ⦃i1 = i1⦄ ⦃i2 = i2⦄) M (λ _. N)
+OneHom-FunLike {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = OneHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 = M → N in
+  record { coe' = λ a. a.to_fun; coe_injective = record { out = ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1 (λ a. Allᵖ {ℓu_4 ⊔ ℓu_5}
+  s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 a.to_fun g.to_fun)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1
+  a g))) (λ a. ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 a.to_fun
+  g.to_fun)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 a g)) (λ g. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2
+  a.to_fun g.to_fun)) (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 a g) (λ h. OneHom-FunLike-proof_1 {ℓu_4, ℓu_5} M
+  cM N cN i1 i2 a g (≡ᵖ_elim {ℓu_4 ⊔ ℓu_5} s2 (Π_coded' {ℓu_4, ℓu_5} M (λ _. N) cM (λ _. cN)) a.to_fun
+  g.to_fun h)))) } }
+
+abbrev pub MonoidHom-inst_fun_like-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = M → N in
+    (cN : Coded {ℓu_2} N) → (i1 : MulOne {ℓu_1} M) → (i2 : MulOne {ℓu_2} N) →
+    let s2 = MonoidHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    let s3 = OneHom {ℓu_1, ℓu_2} M N ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ in
+    (f : s2) →
+    let s4 : s3 = f.to_one_hom in
+    let s5 : s1 = s4.to_fun in
+    (g : s2) →
+    let s6 : s3 = g.to_one_hom in
+    let s7 : s1 = s6.to_fun in
+    (h : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s5 s7) → El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s2 f g)
+MonoidHom-inst_fun_like-proof_1 = λ M. λ cM. λ N.
+  let s1 = M → N in
+  λ cN. λ i1. λ i2.
+  let s2 = MonoidHom {ℓu_1, ℓu_2} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s3 = OneHom {ℓu_1, ℓu_2} M N ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ in
+  λ f.
+  let s4 : s3 = f.to_one_hom in
+  let s5 : s1 = s4.to_fun in
+  λ g.
+  let s6 : s3 = g.to_one_hom in
+  let s7 : s1 = s6.to_fun in
+  λ h.
+  let s8 : M → M → M = i1.to_mul.mul in
+  let s9 : N → N → N = i2.to_mul.mul in
+  let s10 : Coded {ℓu_1 ⊔ ℓu_2} s3 = OneHom-coded {ℓu_1, ℓu_2} {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄
+  ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ in
+  let s11 : DFunLike {ℓu_1 ⊔ ℓu_2, ℓu_1, ℓu_2} s3 M (λ _. N) = OneHom-FunLike {ℓu_1, ℓu_2} {M = M}
+  ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ in
+  let s12 = s11.coe' in
+  let s13 : s2 = record { to_one_hom = s4; map_mul' = f.map_mul' } in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s2 f g ((coe 1 0 (i.
+  let s14 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} f s13 = λ _. f in a) i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s14.to_one_hom.to_fun s7 → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s14
+  g) (λ h1. (coe 1 0 (i.
+  let s14 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} g (record { to_one_hom = s6; map_mul' = g.map_mul' }) = λ _. g in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s5 s14.to_one_hom.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s13
+  s14) (λ h2.
+  let s14 = ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s5 s7)) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s3 s4 s6)
+  (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s5 (s12 a₂))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s3 s4 a₂)) (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 (λ a₁. Allᵖ {ℓu_1 ⊔ ℓu_2} s3 (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s12 a₁) (s12 a₂))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s3 a₁ a₂))) s11.coe_injective.out
+  s4) s6) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 s5 s7 h2) in
+  (coe 0 1 (i.
+  let s15 = ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 s10 s4 s6 s14 i in
+  (map_mul' : (x : M) → (y : M) → ◌≡◌ {ℓu_2} {A = N} (s5 (s8 x y)) (s9 (s5 x) (s5 y))) →
+  let s16 : (x : M) → (y : M) → El (Eqᵖ {ℓu_2} N (s5 (s8 x y)) (s9 (s5 x) (s5 y))) = λ x y. ≡ᵖ_intro {ℓu_2}
+  N (s5 (s8 x y)) (s9 (s5 x) (s5 y)) (map_mul' x y) in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (record { to_one_hom = s4; map_mul' = s16 }) (record { to_one_hom = s15;
+  map_mul' = coe 0 1 (i3.
+  let s17 = (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s3 s10 s4 s15 (eq-along {ℓu_1 ⊔ ℓu_2} s3 s4 s6 (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s3 s10 s4 s6 s14) i) i3).to_fun in
+  (x : M) → (y : M) → El (Eqᵖ {ℓu_2} N (s17 (s8 x y)) (s9 (s17 x) (s17 y)))) s16 })) (λ map_mul' _. record {
+  to_one_hom = s4; map_mul' = λ y y1. ≡ᵖ_intro {ℓu_2} N (s5 (s8 y y1)) (s9 (s5 y) (s5 y1)) (map_mul' y y1) }))
+  (λ x y. ≡ᵖ_elim {ℓu_2} N cN (s5 (s8 x y)) (s9 (s5 x) (s5 y)) (f.map_mul' x y)))) h1)) h)
+
+abbrev pub MonoidHom-inst_fun_like {ℓu_4 ℓu_5} : {M : Type ℓu_4} ⦃cM : Coded {ℓu_4} M⦄ {N : Type ℓu_5}
+    ⦃cN : Coded {ℓu_5} N⦄ ⦃i1 : MulOne {ℓu_4} M⦄ ⦃i2 : MulOne {ℓu_5} N⦄ → DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5}
+    (MonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄) M (λ _. N)
+MonoidHom-inst_fun_like {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = MonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 = M → N in
+  record { coe' = λ f. f.to_one_hom.to_fun; coe_injective = record { out = ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1
+  (λ f. Allᵖ {ℓu_4 ⊔ ℓu_5} s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 f.to_one_hom.to_fun g.to_one_hom.to_fun))
+  (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 f g))) (λ f.
+  let s3 : s2 = f.to_one_hom.to_fun in
+  ∀ᵖ_intro {ℓu_4 ⊔ ℓu_5} s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 s3 g.to_one_hom.to_fun))
+  (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 f g)) (λ g. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_4 ⊔ ℓu_5} s2 s3 g.to_one_hom.to_fun))
+  (λ _. Eqᵖ {ℓu_4 ⊔ ℓu_5} s1 f g) (λ h. MonoidHom-inst_fun_like-proof_1 {ℓu_4, ℓu_5} M cM N cN i1
+  i2 f g (≡ᵖ_elim {ℓu_4 ⊔ ℓu_5} s2 (Π_coded' {ℓu_4, ℓu_5} M (λ _. N) cM (λ _. cN)) s3 g.to_one_hom.to_fun
+  h)))) } }
+
+abbrev pub MonoidHom-map-one {ℓu_4 ℓu_5} : (M : Type ℓu_4) (N : Type ℓu_5) (cN : Coded {ℓu_5} N) (i1 : MulOne {ℓu_4}
+    M) (i2 : MulOne {ℓu_5} N) (f : MonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄) → ◌≡◌ {ℓu_5}
+    {A = N} (f.to_one_hom.to_fun i1.to_one.one) i2.to_one.one
+MonoidHom-map-one M N cN i1 i2 f = ≡ᵖ_elim {ℓu_5} N cN (f.to_one_hom.to_fun i1.to_one.one) i2.to_one.one f.to_one_hom.map_one'
+
+abbrev pub AddMonoidHom-map-add {ℓu_4 ℓu_5} : (M : Type ℓu_4) → (N : Type ℓu_5) → (cN : Coded {ℓu_5}
+    N) → (i1 : AddZero {ℓu_4} M) → (i2 : AddZero {ℓu_5} N) → (f : AddMonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) →
+    let s1 : M → N = f.to_zero_hom.to_fun in
+    (a : M) → (b : M) →
+    let s2 : N = s1 (i1.to_add.add a b) in
+    let s3 : N = i2.to_add.add (s1 a) (s1 b) in
+    ◌≡◌ {ℓu_5} {A = N} s2 s3
+AddMonoidHom-map-add = λ M. λ N. λ cN. λ i1. λ i2. λ f.
+  let s1 : M → N = f.to_zero_hom.to_fun in
+  λ a. λ b.
+  let s2 : N = s1 (i1.to_add.add a b) in
+  let s3 : N = i2.to_add.add (s1 a) (s1 b) in
+  ≡ᵖ_elim {ℓu_5} N cN s2 s3 (f.map_add' a b)
+
+abbrev pub MonoidHom-inst_monoid_hom_class {ℓu_4 ℓu_5} : (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (N : Type ℓu_5) →
+    (cN : Coded {ℓu_5} N) → (i1 : MulOne {ℓu_4} M) → (i2 : MulOne {ℓu_5} N) →
+    let s1 = MonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    let s2 : DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} s1 M (λ _. N) = MonoidHom-inst_fun_like {ℓu_4, ℓu_5}
+    {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    MonoidHomClass {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} s1 M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = s2⦄
+MonoidHom-inst_monoid_hom_class = λ M. λ cM. λ N. λ cN. λ i1. λ i2.
+  let s1 = MonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s2 : DFunLike {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} s1 M (λ _. N) = MonoidHom-inst_fun_like {ℓu_4, ℓu_5}
+  {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s3 : M → M → M = i1.to_mul.mul in
+  let s4 : N → N → N = i2.to_mul.mul in
+  MonoidHomClass-mk {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} {F = s1} {M = M} {N = N} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = s2⦄
+  ⦃toMulHomClass = MulHomClass-mk {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5} {F = s1} {M = M} {N = N} ⦃i1 = i1.to_mul⦄
+  ⦃i2 = i2.to_mul⦄ ⦃i3 = s2⦄ (λ f x y.
+  let s5 : M → N = f.to_one_hom.to_fun in
+  ≡ᵖ_intro {ℓu_5} N (s5 (s3 x y)) (s4 (s5 x) (s5 y)) ((let a : (f1 : s1) →
+  let s6 : M → N = f1.to_one_hom.to_fun in
+  (x1 : M) → (y1 : M) → ◌≡◌ {ℓu_5} {A = N} (s6 (s3 x1 y1)) (s4 (s6 x1) (s6 y1)) = λ f1 x1 y1.
+  let s6 : M → N = f1.to_one_hom.to_fun in
+  ≡ᵖ_elim {ℓu_5} N cN (s6 (s3 x1 y1)) (s4 (s6 x1) (s6 y1)) (f1.map_mul' x1 y1) in a) f x y))⦄ ⦃toOneHomClass = OneHomClass-mk {ℓu_4 ⊔ ℓu_5, ℓu_4, ℓu_5}
+  {F = s1} {M = M} {N = N} ⦃i1 = i1.to_one⦄ ⦃i2 = i2.to_one⦄ ⦃i3 = s2⦄ (λ f. f.to_one_hom.map_one')⦄
+
+abbrev pub map-mul {ℓu_4 ℓu_5 ℓu_9} : (M : Type ℓu_4) (N : Type ℓu_5) (cN : Coded {ℓu_5} N) (F : Type ℓu_9)
+    (i1 : Mul {ℓu_4} M) (i2 : Mul {ℓu_5} N) (i3 : DFunLike {ℓu_9, ℓu_4, ℓu_5} F M (λ _. N)) (i4 : MulHomClass {ℓu_9, ℓu_4, ℓu_5}
+    F M N ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) (f : F) (x y : M) → ◌≡◌ {ℓu_5} {A = N} (i3.coe' f
+    (i1.mul x y)) (i2.mul (i3.coe' f x) (i3.coe' f y))
+map-mul M N cN F i1 i2 i3 i4 f x y = ≡ᵖ_elim {ℓu_5} N cN (i3.coe' f (i1.mul x y)) (i2.mul (i3.coe' f x) (i3.coe'
+  f y)) (i4.map_mul f x y)
+
+abbrev pub MonoidHom-mk' {ℓu_4 ℓu_7} : {M : Type ℓu_4} ⦃cM : Coded {ℓu_4} M⦄ {G : Type ℓu_7} ⦃cG : Coded {ℓu_7}
+    G⦄ ⦃i1 : Group {ℓu_7} G⦄ ⦃i2 : MulOneClass {ℓu_4} M⦄ (f : M → G) (map_mul : (a : M) → (b : M) →
+    El (Eqᵖ {ℓu_7} G (f (i2.to_mul.mul a b)) (i1.to_div_inv_monoid.to_monoid.to_mul.mul (f a) (f b)))) → MonoidHom {ℓu_4, ℓu_7}
+    M G ⦃i1 = MulOneClass-to_mul_one {ℓu_4} {M = M} ⦃self = i2⦄⦄ ⦃i2 = MulOneClass-to_mul_one {ℓu_7}
+    {M = G} ⦃self = Monoid-to_mul_one_class {ℓu_7} {M = G} ⦃self = i1.to_div_inv_monoid.to_monoid⦄⦄⦄
+MonoidHom-mk' {M} ⦃cM⦄ {G} ⦃cG⦄ ⦃i1⦄ ⦃i2⦄ f map_mul =
+  let s1 : Monoid {ℓu_7} G = i1.to_div_inv_monoid.to_monoid in
+  let s2 : Mul {ℓu_7} G = s1.to_mul in
+  let s3 : G → G → G = s2.mul in
+  let s4 : M = i2.to_one.one in
+  let s5 : G = f s4 in
+  let s6 : G = s3 s5 s5 in
+  let s7 : G = s1.to_one.one in
+  let s8 : G = s3 s7 s5 in
+  let s9 : ◌↔◌ {ℓu_7, ℓu_7} (◌≡◌ {ℓu_7} {A = G} s6 s8) (◌≡◌ {ℓu_7} {A = G} s5 s7) = mul_right_cancel_iff {ℓu_7}
+  G cG s2 (RightCancelMonoid-to_right_cancel_semigroup {ℓu_7} {M = G} ⦃self = CancelMonoid-to_right_cancel_monoid {ℓu_7}
+  {M = G} ⦃self = Group-to_cancel_monoid {ℓu_7} {G = G} ⦃cG = cG⦄ ⦃i1 = i1⦄⦄⦄).to_is_right_cancel_mul
+  s5 s5 s7 in
+  record { to_one_hom = record { to_fun = f; map_one' = coe 0 1 (i. El (propext {a = Eqᵖ {ℓu_7} G s6 s8} {b = Eqᵖ {ℓu_7}
+  G s5 s7} (λ x. ≡ᵖ_intro {ℓu_7} G s5 s7 (s9.0 (≡ᵖ_elim {ℓu_7} G cG s6 s8 x)), λ x. ≡ᵖ_intro {ℓu_7}
+  G s6 s8 (s9.1 (≡ᵖ_elim {ℓu_7} G cG s5 s7 x))) i)) (coe 0 1 (i. El (Eqᵖ {ℓu_7} G (≡ᵖ_elim {ℓu_7}
+  G cG (f (i2.to_mul.mul s4 s4)) s6 (map_mul s4 s4) i) s8)) (coe 1 0 (i. El (Eqᵖ {ℓu_7} G (f (one-mul {ℓu_4}
+  M cM i2 s4 i)) s8)) (coe 1 0 (i. El (Eqᵖ {ℓu_7} G s5 (one-mul {ℓu_7} G cG (Monoid-to_mul_one_class {ℓu_7}
+  {M = G} ⦃self = s1⦄) s5 i))) (≡ᵖ_intro {ℓu_7} G s5 s5 (λ _. s5))))) }; map_mul' = map_mul }
+
+abbrev pub MonoidHom-map-mul {ℓu_4 ℓu_5} : (M : Type ℓu_4) → (N : Type ℓu_5) → (cN : Coded {ℓu_5}
+    N) → (i1 : MulOne {ℓu_4} M) → (i2 : MulOne {ℓu_5} N) → (f : MonoidHom {ℓu_4, ℓu_5} M N ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) →
+    let s1 : M → N = f.to_one_hom.to_fun in
+    (a : M) → (b : M) →
+    let s2 : N = s1 (i1.to_mul.mul a b) in
+    let s3 : N = i2.to_mul.mul (s1 a) (s1 b) in
+    ◌≡◌ {ℓu_5} {A = N} s2 s3
+MonoidHom-map-mul = λ M. λ N. λ cN. λ i1. λ i2. λ f.
+  let s1 : M → N = f.to_one_hom.to_fun in
+  λ a. λ b.
+  let s2 : N = s1 (i1.to_mul.mul a b) in
+  let s3 : N = i2.to_mul.mul (s1 a) (s1 b) in
+  ≡ᵖ_elim {ℓu_5} N cN s2 s3 (f.map_mul' a b)

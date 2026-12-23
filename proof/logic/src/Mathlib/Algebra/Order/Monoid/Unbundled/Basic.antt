@@ -1,0 +1,940 @@
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Add, LE, LT, Mul, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Int.Basic use Int-add, Int-inst_add, Int-inst_le_int
+from ml.Init.Data.Int.Order use Int-add-le-add_left
+from ml.Mathlib.Algebra.Group.Monoid use AddZeroClass, MulOneClass, add-zero, one-mul, zero-add
+from ml.Mathlib.Algebra.Group.Semigroup use IsAddCommutative, IsLeftCancelAdd, IsLeftCancelAdd-mk, IsRightCancelAdd, IsRightCancelAdd-mk, add_comm'
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono, AddLeftReflectLE, AddLeftReflectLT, AddLeftStrictMono, AddRightMono, AddRightReflectLE, AddRightReflectLT, AddRightStrictMono, ContravariantClass-dec, CovariantClass-dec, CovariantClass-enc, CovariantClass-mk, MulRightMono, rel_iff_cov, rel_iff_cov'
+from ml.Mathlib.Logic.Function.Defs use Function-swap
+from ml.Mathlib.Order.Basic use Eq-ge, Eq-le, LE-Le-antisymm, LE-Le-trans, LE-Le-trans_lt, LT-Lt-le, LT-Lt-trans, LT-Lt-trans_le, le_imp_le_of_le_of_le
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_refl
+from ml.Mathlib.Order.Monotone.Defs use Monotone, Monotone-comp
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub AddLECancellableᵖ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Add {ℓu_1} α⦄ ⦃i2 : LE {ℓu_1} α⦄
+    (a : α) → Ω
+AddLECancellableᵖ {α} ⦃i1⦄ ⦃i2⦄ a = Allᵖ {ℓu_1} α (λ b₁. Allᵖ {ℓu_1} α (λ b₂. Allᵖ {0}
+  (El (i2.le (i1.add a b₁) (i1.add a b₂))) (λ _. i2.le b₁ b₂)))
+
+pub record AddLECancellable {ℓu_1} {α : Type ℓu_1} ⦃i1 : Add {ℓu_1} α⦄ ⦃i2 : LE {ℓu_1} α⦄ (a : α) : Type 0 where
+  pub out : El (AddLECancellableᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a)
+
+abbrev pub add-le-add_right {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (bc : s1 b c) → (a : α) →
+    let s2 : α = i1.add a b in
+    s1 s2 (i1.add a c)
+add-le-add_right = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ bc. λ a.
+  let s2 : α = i1.add a b in
+  record { out = ∀ᵖ_elim {0} (El (i2.le b c)) (λ _. i2.le s2 (i1.add a c)) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {0}
+  (El (i2.le b n₁)) (λ _. i2.le s2 (i1.add a n₁))) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (i2.le n₁ n₂)) (λ _. i2.le (i1.add a n₁) (i1.add a n₂)))) (∀ᵖ_elim {ℓu_1} α (λ m. Allᵖ {ℓu_1}
+  α (λ n₁. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (i2.le n₁ a1)) (λ _. i2.le (i1.add m n₁) (i1.add m
+  a1))))) (CovariantClass-dec {ℓu_1, ℓu_1} α α i1.add i2.le i3.out).elim'.out a) b) c) bc.out }
+
+abbrev pub AddLECancellable-add-le-add_iff_left {ℓu_1} : (α : Type ℓu_1) → (a : α) → (b : α) → (c : α) →
+    (i1 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+    (i2 : Add {ℓu_1} α) →
+    let s2 : α = i2.add a b in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) → (ha : AddLECancellable {ℓu_1} {α = α} ⦃i1 = i2⦄
+    ⦃i2 = i1⦄ a) → ◌↔◌ {0, 0} (s1 s2 (i2.add a c)) (s1 b c)
+AddLECancellable-add-le-add_iff_left = λ α. λ a. λ b. λ c. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+  λ i2.
+  let s2 : α = i2.add a b in
+  λ i3. λ ha. (λ a1. record { out = ∀ᵖ_elim {0} (El (i1.le s2 (i2.add a c))) (λ _. i1.le b c) (∀ᵖ_elim {ℓu_1}
+  α (λ b₁. Allᵖ {0} (El (i1.le s2 (i2.add a b₁))) (λ _. i1.le b b₁)) (∀ᵖ_elim {ℓu_1} α (λ b₁. Allᵖ {ℓu_1}
+  α (λ b₂. Allᵖ {0} (El (i1.le (i2.add a b₁) (i2.add a b₂))) (λ _. i1.le b₁ b₂))) ha.out b) c) a1.out },
+  λ h. add-le-add_right {ℓu_1} α b c i2 i1 i3 h a)
+
+abbrev pub le-add_of_nonneg_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add a b in
+    (i2 : LE {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (h : s2 i1.to_zero.zero b) → s2 a s1
+le-add_of_nonneg_right = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add a b in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ h. coe 0 1 (i. s2 (add-zero {ℓu_1} α cα i1 a i) s1) (add-le-add_right {ℓu_1} α i1.to_zero.zero
+  b i1.to_add i2 i3 h a)
+
+abbrev pub le-add_of_le_of_nonneg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add c a in
+    (i2 : Preorder {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_le⦄) → (hbc : s2 b c) → (ha : s2 i1.to_zero.zero
+    a) → s2 b s1
+le-add_of_le_of_nonneg = λ α. λ cα. λ a. λ b. λ c. λ i1.
+  let s1 : α = i1.to_add.add c a in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+  λ i3. λ hbc. λ ha. LE-Le-trans {ℓu_1} α i2 b c s1 hbc (le-add_of_nonneg_right {ℓu_1} α cα c a i1 i2.to_le
+  i3 ha)
+
+abbrev pub Left-add_nonneg {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_le⦄) (ha : ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_le⦄ i1.to_zero.zero a) (hb : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ i1.to_zero.zero
+    b) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ i1.to_zero.zero (i1.to_add.add a b)
+Left-add_nonneg α cα a b i1 i2 i3 ha hb = le-add_of_le_of_nonneg {ℓu_1} α cα b i1.to_zero.zero a i1 i2 i3
+  ha hb
+
+abbrev pub add-lt-add_iff_right {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLT {ℓu_1} α ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) → (a : α) → ◌↔◌ {0, 0} (s1 (i1.add b a) (i1.add c a)) (s1 b c)
+add-lt-add_iff_right = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ i4. λ a.
+  let s2 : α → α → α = Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add in
+  let s3 : ◌↔◌ {0, 0} (El (i2.lt (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α}
+  i1.add a b) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add a c))) (El (i2.lt
+  b c)) = rel_iff_cov {ℓu_1, ℓu_1} α α s2 i2.lt (CovariantClass-dec {ℓu_1, ℓu_1} α α s2 i2.lt i3.out)
+  (ContravariantClass-dec {ℓu_1, ℓu_1} α α s2 i2.lt i4.out) a b c in
+  (λ x. record { out = s3.0 x.out }, λ x. record { out = s3.1 x.out })
+
+abbrev pub add_right_mono {ℓu_1} : (α : Type ℓu_1) → (a : α) → (i1 : Add {ℓu_1} α) → (i2 : Preorder {ℓu_1}
+    α) → (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_le⦄) → Monotone {ℓu_1, ℓu_1} {α = α}
+    {β = α} ⦃i1 = i2⦄ ⦃i2 = i2⦄ (i1.add a)
+add_right_mono = λ α. λ a. λ i1. λ i2. λ i3.
+  let s1 : α → α → Ω = i2.to_le.le in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s1 a1 x)) (λ _. s1
+  (i1.add a a1) (i1.add a x)))) (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (s1 x x1)) (λ _. s1 (i1.add
+  a x) (i1.add a x1))) (λ x1. ∀ᵖ_intro {0} (El (s1 x x1)) (λ _. s1 (i1.add a x) (i1.add a x1)) (λ h. (add-le-add_right {ℓu_1}
+  α x x1 i1 i2.to_le i3 (record { out = h }) a).out))) }
+
+abbrev pub add-lt-add_right {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (bc : s1 b c) → (a : α) →
+    let s2 : α = i1.add a b in
+    s1 s2 (i1.add a c)
+add-lt-add_right = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ bc. λ a.
+  let s2 : α = i1.add a b in
+  record { out = ∀ᵖ_elim {0} (El (i2.lt b c)) (λ _. i2.lt s2 (i1.add a c)) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {0}
+  (El (i2.lt b n₁)) (λ _. i2.lt s2 (i1.add a n₁))) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (i2.lt n₁ n₂)) (λ _. i2.lt (i1.add a n₁) (i1.add a n₂)))) (∀ᵖ_elim {ℓu_1} α (λ m. Allᵖ {ℓu_1}
+  α (λ n₁. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (i2.lt n₁ a1)) (λ _. i2.lt (i1.add m n₁) (i1.add m
+  a1))))) (CovariantClass-dec {ℓu_1, ℓu_1} α α i1.add i2.lt i3.out).elim'.out a) b) c) bc.out }
+
+abbrev pub lt-add_of_pos_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add a b in
+    (h : s1 i1.to_zero.zero b) → s1 a s2
+lt-add_of_pos_right = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a.
+  let s2 : α = i1.to_add.add a b in
+  λ h. coe 0 1 (i. s1 (add-zero {ℓu_1} α cα i1 a i) s2) (add-lt-add_right {ℓu_1} α i1.to_zero.zero b i1.to_add
+  i2 i3 h a)
+
+abbrev pub Monotone-const-add {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (i1 : Add {ℓu_1}
+    α) → (i2 : Preorder {ℓu_1} α) → (i3 : Preorder {ℓu_2} β) →
+    let s1 = Monotone {ℓu_2, ℓu_1} {α = β} {β = α} ⦃i1 = i3⦄ ⦃i2 = i2⦄ in
+    (f : β → α) → (i4 : AddLeftMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_le⦄) → (hf : s1 f) → (a : α) →
+    s1 (λ x. i1.add a (f x))
+Monotone-const-add = λ α. λ β. λ i1. λ i2. λ i3.
+  let s1 = Monotone {ℓu_2, ℓu_1} {α = β} {β = α} ⦃i1 = i3⦄ ⦃i2 = i2⦄ in
+  λ f. λ i4. λ hf. λ a. Monotone-comp {ℓu_2, ℓu_1, ℓu_1} β α α i3 i2 i2 (i1.add a) f (add_right_mono {ℓu_1}
+  α a i1 i2 i4) hf
+
+abbrev pub add-le-add_iff_left {ℓu_1} : (α : Type ℓu_1) → (i1 : Add {ℓu_1} α) → (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLE {ℓu_1} α ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) → (a : α) → (b : α) → (c : α) → ◌↔◌ {0, 0} (s1 (i1.add a b) (i1.add a c)) (s1
+    b c)
+add-le-add_iff_left = λ α. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ i4. λ a. λ b. λ c.
+  let s2 : ◌↔◌ {0, 0} (El (i2.le (i1.add a b) (i1.add a c))) (El (i2.le b c)) = rel_iff_cov' {ℓu_1, ℓu_1}
+  α α i1.add i2.le (CovariantClass-dec {ℓu_1, ℓu_1} α α i1.add i2.le i3.out).elim' (record { out = ∀ᵖ_intro {ℓu_1}
+  α (λ a1. Allᵖ {ℓu_1} α (λ b₁. Allᵖ {ℓu_1} α (λ a2. Allᵖ {0} (El (i2.le (i1.add a1 b₁) (i1.add
+  a1 a2))) (λ _. i2.le b₁ a2)))) (λ a1. ∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0}
+  (El (i2.le (i1.add a1 b1) (i1.add a1 c1))) (λ _. i2.le b1 c1))) (λ b1. ∀ᵖ_intro {ℓu_1} α (λ c1. Allᵖ {0}
+  (El (i2.le (i1.add a1 b1) (i1.add a1 c1))) (λ _. i2.le b1 c1)) (λ c1. ∀ᵖ_intro {0} (El (i2.le (i1.add a1
+  b1) (i1.add a1 c1))) (λ _. i2.le b1 c1) (λ a2. (i4.le_of_add_le_add_left a1 b1 c1 (record { out = a2 })).out)))) })
+  a b c in
+  (λ a1. record { out = s2.0 a1.out }, λ x. record { out = s2.1 x.out })
+
+abbrev pub add-le-add_left {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i : AddRightMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (bc : s1 b c) → (a : α) → s1 (i1.add b a)
+    (i1.add c a)
+add-le-add_left = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i. λ bc. λ a.
+  let s2 : α = Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add a b in
+  record { out = ∀ᵖ_elim {0} (El (i2.le b c)) (λ _. i2.le s2 (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α}
+  {β = α} {φ = λ _ _. α} i1.add a c)) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {0} (El (i2.le b n₁)) (λ _. i2.le
+  s2 (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add a n₁))) (∀ᵖ_elim {ℓu_1}
+  α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0} (El (i2.le n₁ n₂)) (λ _. i2.le (Function-swap {ℓu_1, ℓu_1, ℓu_1}
+  {α = α} {β = α} {φ = λ _ _. α} i1.add a n₁) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α}
+  {φ = λ _ _. α} i1.add a n₂)))) (∀ᵖ_elim {ℓu_1} α (λ m. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {ℓu_1}
+  α (λ a1. Allᵖ {0} (El (i2.le n₁ a1)) (λ _. i2.le (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α}
+  {φ = λ _ _. α} i1.add m n₁) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α}
+  i1.add m a1))))) (CovariantClass-dec {ℓu_1, ℓu_1} α α (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α}
+  {β = α} {φ = λ _ _. α} i1.add) i2.le i.out).elim'.out a) b) c) bc.out }
+
+abbrev pub le-add_of_nonneg_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add b a in
+    (i2 : LE {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (h : s2 i1.to_zero.zero b) → s2 a s1
+le-add_of_nonneg_left = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add b a in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ h. coe 0 1 (i. s2 (zero-add {ℓu_1} α cα i1 a i) s1) (add-le-add_left {ℓu_1} α i1.to_zero.zero
+  b i1.to_add i2 i3 h a)
+
+abbrev pub add-le_of_nonpos_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add a b in
+    (i2 : LE {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (h : s2 b i1.to_zero.zero) → s2 s1 a
+add-le_of_nonpos_right = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add a b in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ h. coe 0 1 (i. s2 s1 (add-zero {ℓu_1} α cα i1 a i)) (add-le-add_right {ℓu_1} α b i1.to_zero.zero
+  i1.to_add i2 i3 h a)
+
+abbrev pub add-le_of_le_of_nonpos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add b a in
+    (i2 : Preorder {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_le⦄) → (hbc : s2 b c) → (ha : s2 a i1.to_zero.zero) →
+    s2 s1 c
+add-le_of_le_of_nonpos = λ α. λ cα. λ a. λ b. λ c. λ i1.
+  let s1 : α = i1.to_add.add b a in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+  λ i3. λ hbc. λ ha. LE-Le-trans {ℓu_1} α i2 s1 b c (add-le_of_nonpos_right {ℓu_1} α cα b a i1 i2.to_le
+  i3 ha) hbc
+
+abbrev pub Left-add_nonpos {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b c : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_le⦄) (hbc : ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_le⦄ b c) (ha : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ a i1.to_zero.zero) →
+    ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ (i1.to_add.add b a) c
+Left-add_nonpos α cα a b c i1 i2 i3 hbc ha = add-le_of_le_of_nonpos {ℓu_1} α cα a b c i1 i2 i3 hbc ha
+
+abbrev pub add_nonpos {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b c : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_le⦄) (hbc : ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_le⦄ b c) (ha : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ a i1.to_zero.zero) →
+    ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ (i1.to_add.add b a) c
+add_nonpos α cα a b c i1 i2 i3 hbc ha = Left-add_nonpos {ℓu_1} α cα a b c i1 i2 i3 hbc ha
+
+abbrev pub lt-add_iff_pos_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    let s2 = s1 i1.to_zero.zero b in
+    (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLT {ℓu_1}
+    α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s3 : α = i1.to_add.add b a in
+    ◌↔◌ {0, 0} (s1 a s3) s2
+lt-add_iff_pos_left = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  let s2 = s1 i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s3 : α = i1.to_add.add b a in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 (zero-add {ℓu_1} α cα i1 a i) s3) s2) (add-lt-add_iff_right {ℓu_1} α i1.to_zero.zero
+  b i1.to_add i2 i3 i4 a)
+
+abbrev pub lt-add_iff_pos_left-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) → (i2 : LT {ℓu_1} α) →
+    let s1 : Ω = i2.lt i1.to_zero.zero b in
+    (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLT {ℓu_1}
+    α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add b a in
+    let s3 : Ω = i2.lt a s2 in
+    ◌≡◌ {0} {A = Ω} s3 s1
+lt-add_iff_pos_left-simp_1 = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 : Ω = i2.lt i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s2 : α = i1.to_add.add b a in
+  let s3 : Ω = i2.lt a s2 in
+  let s4 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ a s2) (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄
+  i1.to_zero.zero b) = lt-add_iff_pos_left {ℓu_1} α cα b i1 i2 i3 i4 a in
+  propext {a = s3} {b = s1} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub lt_of_add-lt-add_left {ℓu_1} : (α : Type ℓu_1) → (a : α) → (b : α) → (c : α) → (i1 : Add {ℓu_1}
+    α) →
+    let s1 : α = i1.add a b in
+    (i2 : LT {ℓu_1} α) →
+    let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftReflectLT {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (bc : s2 s1 (i1.add a c)) → s2 b c
+lt_of_add-lt-add_left = λ α. λ a. λ b. λ c. λ i1.
+  let s1 : α = i1.add a b in
+  λ i2.
+  let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ bc. record { out = ∀ᵖ_elim {0} (El (i2.lt s1 (i1.add a c))) (λ _. i2.lt b c) (∀ᵖ_elim {ℓu_1}
+  α (λ m. Allᵖ {0} (El (i2.lt s1 (i1.add a m))) (λ _. i2.lt b m)) (∀ᵖ_elim {ℓu_1} α (λ m. Allᵖ {ℓu_1}
+  α (λ n₁. Allᵖ {0} (El (i2.lt (i1.add a m) (i1.add a n₁))) (λ _. i2.lt m n₁))) (∀ᵖ_elim {ℓu_1}
+  α (λ m. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0} (El (i2.lt (i1.add m n₁) (i1.add
+  m n₂))) (λ _. i2.lt n₁ n₂)))) (ContravariantClass-dec {ℓu_1, ℓu_1} α α i1.add i2.lt i3.out).elim'.out
+  a) b) c) bc.out }
+
+abbrev pub le_of_add-le-add_left {ℓu_1} : (α : Type ℓu_1) (a b c : α) (i1 : Add {ℓu_1} α) (i2 : LE {ℓu_1}
+    α) (i3 : AddLeftReflectLE {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) (bc : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄
+    (i1.add a b) (i1.add a c)) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ b c
+le_of_add-le-add_left α a b c i1 i2 i3 bc = i3.le_of_add_le_add_left a b c bc
+
+abbrev pub Contravariant-AddLECancellable {ℓu_1} : (α : Type ℓu_1) → (a : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LE {ℓu_1} α) → (i3 : AddLeftReflectLE {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → AddLECancellable {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a
+Contravariant-AddLECancellable = λ α. λ a. λ i1. λ i2. λ i3. record { out = ∀ᵖ_intro {ℓu_1} α (λ b₁. Allᵖ {ℓu_1}
+  α (λ x. Allᵖ {0} (El (i2.le (i1.add a b₁) (i1.add a x))) (λ _. i2.le b₁ x))) (λ x. ∀ᵖ_intro {ℓu_1}
+  α (λ x1. Allᵖ {0} (El (i2.le (i1.add a x) (i1.add a x1))) (λ _. i2.le x x1)) (λ x1. ∀ᵖ_intro {0} (El
+  (i2.le (i1.add a x) (i1.add a x1))) (λ _. i2.le x x1) (λ a1. (le_of_add-le-add_left {ℓu_1} α a x x1 i1 i2
+  i3 (record { out = a1 })).out))) }
+
+abbrev pub add-lt_iff_neg_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    let s2 = s1 a i1.to_zero.zero in
+    (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLT {ℓu_1}
+    α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (b : α) →
+    let s3 : α = i1.to_add.add a b in
+    ◌↔◌ {0, 0} (s1 s3 b) s2
+add-lt_iff_neg_right = λ α. λ cα. λ a. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  let s2 = s1 a i1.to_zero.zero in
+  λ i3. λ i4. λ b.
+  let s3 : α = i1.to_add.add a b in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 s3 (zero-add {ℓu_1} α cα i1 b i)) s2) (add-lt-add_iff_right {ℓu_1} α a
+  i1.to_zero.zero i1.to_add i2 i3 i4 b)
+
+abbrev pub add-lt_iff_neg_right-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) →
+    (i1 : AddZeroClass {ℓu_1} α) → (i2 : LT {ℓu_1} α) →
+    let s1 : Ω = i2.lt a i1.to_zero.zero in
+    (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLT {ℓu_1}
+    α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (b : α) →
+    let s2 : α = i1.to_add.add a b in
+    let s3 : Ω = i2.lt s2 b in
+    ◌≡◌ {0} {A = Ω} s3 s1
+add-lt_iff_neg_right-simp_1 = λ α. λ cα. λ a. λ i1. λ i2.
+  let s1 : Ω = i2.lt a i1.to_zero.zero in
+  λ i3. λ i4. λ b.
+  let s2 : α = i1.to_add.add a b in
+  let s3 : Ω = i2.lt s2 b in
+  let s4 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ s2 b) (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄
+  a i1.to_zero.zero) = add-lt_iff_neg_right {ℓu_1} α cα a i1 i2 i3 i4 b in
+  propext {a = s3} {b = s1} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub add-lt-add_left {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i : AddRightStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (bc : s1 b c) → (a : α) → s1 (i1.add
+    b a) (i1.add c a)
+add-lt-add_left = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i. λ bc. λ a.
+  let s2 : α = Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add a b in
+  record { out = ∀ᵖ_elim {0} (El (i2.lt b c)) (λ _. i2.lt s2 (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α}
+  {β = α} {φ = λ _ _. α} i1.add a c)) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {0} (El (i2.lt b n₁)) (λ _. i2.lt
+  s2 (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add a n₁))) (∀ᵖ_elim {ℓu_1}
+  α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0} (El (i2.lt n₁ n₂)) (λ _. i2.lt (Function-swap {ℓu_1, ℓu_1, ℓu_1}
+  {α = α} {β = α} {φ = λ _ _. α} i1.add a n₁) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α}
+  {φ = λ _ _. α} i1.add a n₂)))) (∀ᵖ_elim {ℓu_1} α (λ m. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {ℓu_1}
+  α (λ a1. Allᵖ {0} (El (i2.lt n₁ a1)) (λ _. i2.lt (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α}
+  {φ = λ _ _. α} i1.add m n₁) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α}
+  i1.add m a1))))) (CovariantClass-dec {ℓu_1, ℓu_1} α α (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α}
+  {β = α} {φ = λ _ _. α} i1.add) i2.lt i.out).elim'.out a) b) c) bc.out }
+
+abbrev pub add-lt-add_of_lt_of_lt {ℓu_1} : (α : Type ℓu_1) → (a : α) → (b : α) → (c : α) → (d : α) →
+    (i1 : Add {ℓu_1} α) → (i2 : Preorder {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_lt⦄) → (i4 : AddRightStrictMono {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2.to_lt⦄) → (h₁ : s1 a b) → (h₂ : s1 c d) → s1 (i1.add a c) (i1.add b
+    d)
+add-lt-add_of_lt_of_lt = λ α. λ a. λ b. λ c. λ d. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ in
+  λ i3. λ i4. λ h₁. λ h₂. LT-Lt-trans {ℓu_1} α i2 (i1.add a c) (i1.add a d) (i1.add b d) (add-lt-add_right {ℓu_1}
+  α c d i1 i2.to_lt i3 h₂ a) (add-lt-add_left {ℓu_1} α a b i1 i2.to_lt i4 h₁ d)
+
+abbrev pub add-lt-add {ℓu_1} : (α : Type ℓu_1) (a b c d : α) (i1 : Add {ℓu_1} α) (i2 : Preorder {ℓu_1}
+    α) (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_lt⦄) (i4 : AddRightStrictMono {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2.to_lt⦄) (h₁ : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ a b) (h₂ : ◌<◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_lt⦄ c d) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ (i1.add a c) (i1.add b d)
+add-lt-add α a b c d i1 i2 i3 i4 h₁ h₂ = add-lt-add_of_lt_of_lt {ℓu_1} α a b c d i1 i2 i3 i4 h₁ h₂
+
+abbrev pub add-le-add {ℓu_1} : (α : Type ℓu_1) → (a : α) → (b : α) → (c : α) → (d : α) → (i1 : Add {ℓu_1}
+    α) →
+    let s1 : α = i1.add b d in
+    (i2 : Preorder {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_le⦄) → (i4 : AddRightMono {ℓu_1} α ⦃i1 = i1⦄
+    ⦃i2 = i2.to_le⦄) → (h₁ : s2 a b) → (h₂ : s2 c d) → s2 (i1.add a c) s1
+add-le-add = λ α. λ a. λ b. λ c. λ d. λ i1.
+  let s1 : α = i1.add b d in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+  λ i3. λ i4. λ h₁. λ h₂.
+  let s3 : s2 s1 s1 = le_refl {ℓu_1} α i2 s1 in
+  le_imp_le_of_le_of_le {ℓu_1} α i2 (i1.add b c) s1 (i1.add a c) s1 (add-le-add_left {ℓu_1} α a b i1 i2.to_le
+  i4 h₁ c) s3 (le_imp_le_of_le_of_le {ℓu_1} α i2 s1 s1 (i1.add b c) s1 (add-le-add_right {ℓu_1} α c d i1
+  i2.to_le i3 h₂ b) s3 s3)
+
+abbrev pub mul-le-mul_left {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Mul {ℓu_1} α) →
+    (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i : MulRightMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (bc : s1 b c) → (a : α) → s1 (i1.mul b a)
+    (i1.mul c a)
+mul-le-mul_left = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i. λ bc. λ a.
+  let s2 : α = Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.mul a b in
+  record { out = ∀ᵖ_elim {0} (El (i2.le b c)) (λ _. i2.le s2 (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α}
+  {β = α} {φ = λ _ _. α} i1.mul a c)) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {0} (El (i2.le b n₁)) (λ _. i2.le
+  s2 (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.mul a n₁))) (∀ᵖ_elim {ℓu_1}
+  α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0} (El (i2.le n₁ n₂)) (λ _. i2.le (Function-swap {ℓu_1, ℓu_1, ℓu_1}
+  {α = α} {β = α} {φ = λ _ _. α} i1.mul a n₁) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α}
+  {φ = λ _ _. α} i1.mul a n₂)))) (∀ᵖ_elim {ℓu_1} α (λ m. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {ℓu_1}
+  α (λ a1. Allᵖ {0} (El (i2.le n₁ a1)) (λ _. i2.le (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α}
+  {φ = λ _ _. α} i1.mul m n₁) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α}
+  i1.mul m a1))))) (CovariantClass-dec {ℓu_1, ℓu_1} α α (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α}
+  {β = α} {φ = λ _ _. α} i1.mul) i2.le i.out).elim'.out a) b) c) bc.out }
+
+abbrev pub le-mul_of_one-le_left' {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : MulOneClass {ℓu_1} α) →
+    let s1 : α = i1.to_mul.mul b a in
+    (i2 : LE {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : MulRightMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i2⦄) → (h : s2 i1.to_one.one b) → s2 a s1
+le-mul_of_one-le_left' = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_mul.mul b a in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ h. coe 0 1 (i. s2 (one-mul {ℓu_1} α cα i1 a i) s1) (mul-le-mul_left {ℓu_1} α i1.to_one.one b
+  i1.to_mul i2 i3 h a)
+
+abbrev pub add-lt_of_neg_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add a b in
+    (h : s1 b i1.to_zero.zero) → s1 s2 a
+add-lt_of_neg_right = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a.
+  let s2 : α = i1.to_add.add a b in
+  λ h. coe 0 1 (i. s1 s2 (add-zero {ℓu_1} α cα i1 a i)) (add-lt-add_right {ℓu_1} α b i1.to_zero.zero i1.to_add
+  i2 i3 h a)
+
+abbrev pub add-lt_of_le_of_neg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add b a in
+    (i2 : Preorder {ℓu_1} α) → (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄) →
+    (hbc : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ b c) → (ha : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄
+    a i1.to_zero.zero) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ s1 c
+add-lt_of_le_of_neg = λ α. λ cα. λ a. λ b. λ c. λ i1.
+  let s1 : α = i1.to_add.add b a in
+  λ i2. λ i3. λ hbc. λ ha. LT-Lt-trans_le {ℓu_1} α i2 s1 b c (add-lt_of_neg_right {ℓu_1} α cα a i1 i2.to_lt
+  i3 b ha) hbc
+
+abbrev pub lt-add_of_le_of_pos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add c a in
+    (i2 : Preorder {ℓu_1} α) → (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄) →
+    (hbc : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ b c) → (ha : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄
+    i1.to_zero.zero a) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ b s1
+lt-add_of_le_of_pos = λ α. λ cα. λ a. λ b. λ c. λ i1.
+  let s1 : α = i1.to_add.add c a in
+  λ i2. λ i3. λ hbc. λ ha. LE-Le-trans_lt {ℓu_1} α i2 b c s1 hbc (lt-add_of_pos_right {ℓu_1} α cα a i1
+  i2.to_lt i3 c ha)
+
+abbrev pub add-le-add_iff_right {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLE {ℓu_1} α ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) → (a : α) → ◌↔◌ {0, 0} (s1 (i1.add b a) (i1.add c a)) (s1 b c)
+add-le-add_iff_right = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ i4. λ a.
+  let s2 : α → α → α = Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add in
+  let s3 : ◌↔◌ {0, 0} (El (i2.le (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α}
+  i1.add a b) (Function-swap {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {φ = λ _ _. α} i1.add a c))) (El (i2.le
+  b c)) = rel_iff_cov' {ℓu_1, ℓu_1} α α s2 i2.le (CovariantClass-dec {ℓu_1, ℓu_1} α α s2 i2.le i3.out).elim'
+  (record { out = ∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {ℓu_1} α (λ a₁. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0}
+  (El (i2.le (i1.add a₁ b1) (i1.add a1 b1))) (λ _. i2.le a₁ a1)))) (λ a1. ∀ᵖ_intro {ℓu_1} α (λ a₁. Allᵖ {ℓu_1}
+  α (λ a₂. Allᵖ {0} (El (i2.le (i1.add a₁ a1) (i1.add a₂ a1))) (λ _. i2.le a₁ a₂))) (λ a₁. ∀ᵖ_intro {ℓu_1}
+  α (λ a₂. Allᵖ {0} (El (i2.le (i1.add a₁ a1) (i1.add a₂ a1))) (λ _. i2.le a₁ a₂)) (λ a₂. ∀ᵖ_intro {0}
+  (El (i2.le (i1.add a₁ a1) (i1.add a₂ a1))) (λ _. i2.le a₁ a₂) (λ a2. (i4.le_of_add_le_add_right a1 a₁
+  a₂ (record { out = a2 })).out)))) }) a b c in
+  (λ x. record { out = s3.0 x.out }, λ x. record { out = s3.1 x.out })
+
+abbrev pub le-add_iff_nonneg_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    let s2 = s1 i1.to_zero.zero b in
+    (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLE {ℓu_1} α ⦃i1 = i1.to_add⦄
+    ⦃i2 = i2⦄) → (a : α) →
+    let s3 : α = i1.to_add.add b a in
+    ◌↔◌ {0, 0} (s1 a s3) s2
+le-add_iff_nonneg_left = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  let s2 = s1 i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s3 : α = i1.to_add.add b a in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 (zero-add {ℓu_1} α cα i1 a i) s3) s2) (add-le-add_iff_right {ℓu_1} α i1.to_zero.zero
+  b i1.to_add i2 i3 i4 a)
+
+abbrev pub le-add_iff_nonneg_left-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) → (i2 : LE {ℓu_1} α) →
+    let s1 : Ω = i2.le i1.to_zero.zero b in
+    (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLE {ℓu_1} α ⦃i1 = i1.to_add⦄
+    ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add b a in
+    let s3 : Ω = i2.le a s2 in
+    ◌≡◌ {0} {A = Ω} s3 s1
+le-add_iff_nonneg_left-simp_1 = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 : Ω = i2.le i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s2 : α = i1.to_add.add b a in
+  let s3 : Ω = i2.le a s2 in
+  let s4 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ a s2) (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄
+  i1.to_zero.zero b) = le-add_iff_nonneg_left {ℓu_1} α cα b i1 i2 i3 i4 a in
+  propext {a = s3} {b = s1} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub lt-add_of_lt_of_pos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : AddZeroClass {ℓu_1} α) → (i2 : Preorder {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄) → (hbc : s1 b c) → (ha : s1
+    i1.to_zero.zero a) → s1 b (i1.to_add.add c a)
+lt-add_of_lt_of_pos = λ α. λ cα. λ a. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ in
+  λ i3. λ hbc. λ ha. lt-add_of_le_of_pos {ℓu_1} α cα a b c i1 i2 i3 (LT-Lt-le {ℓu_1} α i2 b c hbc) ha
+
+abbrev pub Left-add_pos {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b c : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄)
+    (hbc : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ b c) (ha : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄
+    i1.to_zero.zero a) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ b (i1.to_add.add c a)
+Left-add_pos α cα a b c i1 i2 i3 hbc ha = lt-add_of_lt_of_pos {ℓu_1} α cα a b c i1 i2 i3 hbc ha
+
+abbrev pub add_pos {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b c : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄)
+    (hbc : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ b c) (ha : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄
+    i1.to_zero.zero a) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ b (i1.to_add.add c a)
+add_pos α cα a b c i1 i2 i3 hbc ha = Left-add_pos {ℓu_1} α cα a b c i1 i2 i3 hbc ha
+
+abbrev pub AddLECancellable-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddZeroClass {ℓu_1}
+    α) →
+    let s1 : α = i1.to_zero.zero in
+    (i2 : LE {ℓu_1} α) → AddLECancellable {ℓu_1} {α = α} ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄ s1
+AddLECancellable-zero = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_zero.zero in
+  λ i2.
+  let s2 : α → α → α = i1.to_add.add in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (i2.le (s2 s1 a) (s2 s1
+  b))) (λ _. i2.le a b))) (λ a.
+  let s3 = s2 s1 a in
+  ∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (i2.le s3 (s2 s1 b))) (λ _. i2.le a b)) (λ b. ∀ᵖ_intro {0}
+  (El (i2.le s3 (s2 s1 b))) (λ _. i2.le a b) (λ x. coe 0 1 (i. El (i2.le (zero-add {ℓu_1} α cα i1 a i) (zero-add {ℓu_1}
+  α cα i1 b i))) x))) }
+
+abbrev pub le_of_add-le-add_right {ℓu_1} : (α : Type ℓu_1) (a b c : α) (i1 : Add {ℓu_1} α) (i2 : LE {ℓu_1}
+    α) (i3 : AddRightReflectLE {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) (bc : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄
+    (i1.add b a) (i1.add c a)) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ b c
+le_of_add-le-add_right α a b c i1 i2 i3 bc = i3.le_of_add_le_add_right a b c bc
+
+abbrev pub inst_is_right_cancel_add_of_add_right_reflect_le {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) → (i1 : Add {ℓu_1} α) → (i2 : PartialOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i3 : AddRightReflectLE {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = s2⦄) → IsRightCancelAdd {ℓu_1} α ⦃i1 = i1⦄
+inst_is_right_cancel_add_of_add_right_reflect_le = λ α. λ cα. λ i1. λ i2.
+  let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i3. IsRightCancelAdd-mk {ℓu_1} {G = α} ⦃i1 = i1⦄ (λ x. record { out = ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {ℓu_1}
+  α (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (i1.add x1 x) (i1.add x2 x))) (λ _. Eqᵖ {ℓu_1} α x1 x2))) (λ x1.
+  let s3 : α = i1.add x1 x in
+  ∀ᵖ_intro {ℓu_1} α (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1} α s3 (i1.add x2 x))) (λ _. Eqᵖ {ℓu_1} α
+  x1 x2)) (λ x2.
+  let s4 : α = i1.add x2 x in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} α s3 s4)) (λ _. Eqᵖ {ℓu_1} α x1 x2) (λ h.
+  let s5 : ◌≡◌ {ℓu_1} {A = α} s3 s4 = ≡ᵖ_elim {ℓu_1} α cα s3 s4 h in
+  ≡ᵖ_intro {ℓu_1} α x1 x2 (LE-Le-antisymm {ℓu_1} α cα i2 x1 x2 (le_of_add-le-add_right {ℓu_1} α x
+  x1 x2 i1 s2 i3 (Eq-le {ℓu_1} α s1 s3 s4 s5)) (le_of_add-le-add_right {ℓu_1} α x x2 x1 i1 s2 i3 (Eq-ge {ℓu_1}
+  α s1 s3 s4 s5)))))) })
+
+abbrev pub add-lt_of_lt_of_neg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : AddZeroClass {ℓu_1} α) → (i2 : Preorder {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄) → (hbc : s1 b c) → (ha : s1
+    a i1.to_zero.zero) → s1 (i1.to_add.add b a) c
+add-lt_of_lt_of_neg = λ α. λ cα. λ a. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ in
+  λ i3. λ hbc. λ ha. add-lt_of_le_of_neg {ℓu_1} α cα a b c i1 i2 i3 (LT-Lt-le {ℓu_1} α i2 b c hbc) ha
+
+abbrev pub Left-add-neg {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b c : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄)
+    (hbc : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ b c) (ha : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄
+    a i1.to_zero.zero) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ (i1.to_add.add b a) c
+Left-add-neg α cα a b c i1 i2 i3 hbc ha = add-lt_of_lt_of_neg {ℓu_1} α cα a b c i1 i2 i3 hbc ha
+
+abbrev pub add-neg {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b c : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄)
+    (hbc : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ b c) (ha : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄
+    a i1.to_zero.zero) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ (i1.to_add.add b a) c
+add-neg α cα a b c i1 i2 i3 hbc ha = Left-add-neg {ℓu_1} α cα a b c i1 i2 i3 hbc ha
+
+abbrev pub inst_is_left_cancel_add_of_add_left_reflect_le {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) → (i1 : Add {ℓu_1} α) → (i2 : PartialOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i3 : AddLeftReflectLE {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = s2⦄) → IsLeftCancelAdd {ℓu_1} α ⦃i1 = i1⦄
+inst_is_left_cancel_add_of_add_left_reflect_le = λ α. λ cα. λ i1. λ i2.
+  let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i3. IsLeftCancelAdd-mk {ℓu_1} {G = α} ⦃i1 = i1⦄ (λ x. record { out = ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {ℓu_1}
+  α (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (i1.add x x1) (i1.add x x2))) (λ _. Eqᵖ {ℓu_1} α x1 x2))) (λ x1.
+  let s3 : α = i1.add x x1 in
+  ∀ᵖ_intro {ℓu_1} α (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1} α s3 (i1.add x x2))) (λ _. Eqᵖ {ℓu_1} α
+  x1 x2)) (λ x2.
+  let s4 : α = i1.add x x2 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} α s3 s4)) (λ _. Eqᵖ {ℓu_1} α x1 x2) (λ h.
+  let s5 : ◌≡◌ {ℓu_1} {A = α} s3 s4 = ≡ᵖ_elim {ℓu_1} α cα s3 s4 h in
+  ≡ᵖ_intro {ℓu_1} α x1 x2 (LE-Le-antisymm {ℓu_1} α cα i2 x1 x2 (le_of_add-le-add_left {ℓu_1} α x x1
+  x2 i1 s2 i3 (Eq-le {ℓu_1} α s1 s3 s4 s5)) (le_of_add-le-add_left {ℓu_1} α x x2 x1 i1 s2 i3 (Eq-ge {ℓu_1}
+  α s1 s3 s4 s5)))))) })
+
+abbrev pub add-le_of_nonpos_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add b a in
+    (i2 : LE {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (h : s2 b i1.to_zero.zero) → s2 s1
+    a
+add-le_of_nonpos_left = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add b a in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ h. coe 0 1 (i. s2 s1 (zero-add {ℓu_1} α cα i1 a i)) (add-le-add_left {ℓu_1} α b i1.to_zero.zero
+  i1.to_add i2 i3 h a)
+
+abbrev pub add-le-add_iff_right-simp_1 {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1}
+    α) → (i2 : LE {ℓu_1} α) → (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLE {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s1 : Ω = i2.le (i1.add b a) (i1.add c a) in
+    ◌≡◌ {0} {A = Ω} s1 (i2.le b c)
+add-le-add_iff_right-simp_1 = λ α. λ b. λ c. λ i1. λ i2. λ i3. λ i4. λ a.
+  let s1 : Ω = i2.le (i1.add b a) (i1.add c a) in
+  let s2 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ (i1.add b a) (i1.add c a)) (◌≤◌ {ℓu_1}
+  {α = α} ⦃i = i2⦄ b c) = add-le-add_iff_right {ℓu_1} α b c i1 i2 i3 i4 a in
+  propext {a = s1} {b = i2.le b c} (λ x. (s2.0 (record { out = x })).out, λ x. (s2.1 (record { out = x })).out)
+
+abbrev pub Int-inst_add_left_mono : AddLeftMono {0} ℤ ⦃i1 = Int-inst_add⦄ ⦃i2 = Int-inst_le_int⦄
+Int-inst_add_left_mono =
+  let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  record { out = CovariantClass-enc {0, 0} ℤ ℤ Int-add s1 (CovariantClass-mk {0, 0} {M = ℤ} {N = ℤ} {μ = Int-add}
+  {r = s1} (record { out = ∀ᵖ_intro {0} ℤ (λ x. Allᵖ {0} ℤ (λ x1. Allᵖ {0} ℤ (λ x2. Allᵖ {0}
+  (El (s1 x1 x2)) (λ _. s1 (Int-add x x1) (Int-add x x2))))) (λ x. ∀ᵖ_intro {0} ℤ (λ x1. Allᵖ {0} ℤ
+  (λ x2. Allᵖ {0} (El (s1 x1 x2)) (λ _. s1 (Int-add x x1) (Int-add x x2)))) (λ x1. ∀ᵖ_intro {0} ℤ (λ x2. Allᵖ {0}
+  (El (s1 x1 x2)) (λ _. s1 (Int-add x x1) (Int-add x x2))) (λ x2. ∀ᵖ_intro {0} (El (s1 x1 x2)) (λ _. s1 (Int-add
+  x x1) (Int-add x x2)) (λ h. (Int-add-le-add_left x1 x2 (record { out = h }) x).out)))) })) }
+
+abbrev pub add-lt_of_neg_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add b a in
+    (h : s1 b i1.to_zero.zero) → s1 s2 a
+add-lt_of_neg_left = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a.
+  let s2 : α = i1.to_add.add b a in
+  λ h. coe 0 1 (i. s1 s2 (zero-add {ℓu_1} α cα i1 a i)) (add-lt-add_left {ℓu_1} α b i1.to_zero.zero i1.to_add
+  i2 i3 h a)
+
+abbrev pub add-lt-add_iff_left {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLT {ℓu_1} α ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) → (a : α) → ◌↔◌ {0, 0} (s1 (i1.add a b) (i1.add a c)) (s1 b c)
+add-lt-add_iff_left = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ i4. λ a.
+  let s2 : ◌↔◌ {0, 0} (El (i2.lt (i1.add a b) (i1.add a c))) (El (i2.lt b c)) = rel_iff_cov {ℓu_1, ℓu_1}
+  α α i1.add i2.lt (CovariantClass-dec {ℓu_1, ℓu_1} α α i1.add i2.lt i3.out) (ContravariantClass-dec {ℓu_1, ℓu_1}
+  α α i1.add i2.lt i4.out) a b c in
+  (λ x. record { out = s2.0 x.out }, λ a1. record { out = s2.1 a1.out })
+
+abbrev pub lt-add_iff_pos_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    let s2 = s1 i1.to_zero.zero b in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLT {ℓu_1}
+    α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s3 : α = i1.to_add.add a b in
+    ◌↔◌ {0, 0} (s1 a s3) s2
+lt-add_iff_pos_right = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  let s2 = s1 i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s3 : α = i1.to_add.add a b in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 (add-zero {ℓu_1} α cα i1 a i) s3) s2) (add-lt-add_iff_left {ℓu_1} α i1.to_zero.zero
+  b i1.to_add i2 i3 i4 a)
+
+abbrev pub lt-add_of_pos_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add b a in
+    (h : s1 i1.to_zero.zero b) → s1 a s2
+lt-add_of_pos_left = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ a.
+  let s2 : α = i1.to_add.add b a in
+  λ h. coe 0 1 (i. s1 (zero-add {ℓu_1} α cα i1 a i) s2) (add-lt-add_left {ℓu_1} α i1.to_zero.zero b i1.to_add
+  i2 i3 h a)
+
+abbrev pub add-le_iff_nonpos_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add a b in
+    (i2 : LE {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    let s3 = s2 a i1.to_zero.zero in
+    (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLE {ℓu_1} α ⦃i1 = i1.to_add⦄
+    ⦃i2 = i2⦄) → ◌↔◌ {0, 0} (s2 s1 b) s3
+add-le_iff_nonpos_left = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add a b in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  let s3 = s2 a i1.to_zero.zero in
+  λ i3. λ i4. coe 0 1 (i. ◌↔◌ {0, 0} (s2 s1 (zero-add {ℓu_1} α cα i1 b i)) s3) (add-le-add_iff_right {ℓu_1}
+  α a i1.to_zero.zero i1.to_add i2 i3 i4 b)
+
+abbrev pub add-lt_iff_neg_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) → (i1 : AddZeroClass {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    let s2 = s1 b i1.to_zero.zero in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLT {ℓu_1}
+    α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s3 : α = i1.to_add.add a b in
+    ◌↔◌ {0, 0} (s1 s3 a) s2
+add-lt_iff_neg_left = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  let s2 = s1 b i1.to_zero.zero in
+  λ i3. λ i4. λ a.
+  let s3 : α = i1.to_add.add a b in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 s3 (add-zero {ℓu_1} α cα i1 a i)) s2) (add-lt-add_iff_left {ℓu_1} α b
+  i1.to_zero.zero i1.to_add i2 i3 i4 a)
+
+abbrev pub add_left_mono {ℓu_1} : (α : Type ℓu_1) → (a : α) → (i1 : Add {ℓu_1} α) → (i2 : Preorder {ℓu_1}
+    α) → (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_le⦄) → Monotone {ℓu_1, ℓu_1} {α = α}
+    {β = α} ⦃i1 = i2⦄ ⦃i2 = i2⦄ (λ x. i1.add x a)
+add_left_mono = λ α. λ a. λ i1. λ i2. λ i3.
+  let s1 : α → α → Ω = i2.to_le.le in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s1 a1 x)) (λ _. s1
+  (i1.add a1 a) (i1.add x a)))) (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (s1 x x1)) (λ _. s1 (i1.add
+  x a) (i1.add x1 a))) (λ x1. ∀ᵖ_intro {0} (El (s1 x x1)) (λ _. s1 (i1.add x a) (i1.add x1 a)) (λ h. (add-le-add_left {ℓu_1}
+  α x x1 i1 i2.to_le i3 (record { out = h }) a).out))) }
+
+abbrev pub pos_of_lt-add_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add a b in
+    (i2 : LT {ℓu_1} α) →
+    let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftReflectLT {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (h : s2 a s1) → s2 i1.to_zero.zero
+    b
+pos_of_lt-add_right = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add a b in
+  λ i2.
+  let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ h. lt_of_add-lt-add_left {ℓu_1} α a i1.to_zero.zero b i1.to_add i2 i3 (coe 1 0 (i. s2 (add-zero {ℓu_1}
+  α cα i1 a i) s1) h)
+
+abbrev pub add-le-add_iff_left-simp_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : Add {ℓu_1} α) → (i2 : LE {ℓu_1}
+    α) → (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLE {ℓu_1} α ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) → (a : α) → (b : α) → (c : α) →
+    let s1 : Ω = i2.le (i1.add a b) (i1.add a c) in
+    ◌≡◌ {0} {A = Ω} s1 (i2.le b c)
+add-le-add_iff_left-simp_1 = λ α. λ i1. λ i2. λ i3. λ i4. λ a. λ b. λ c.
+  let s1 : Ω = i2.le (i1.add a b) (i1.add a c) in
+  let s2 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ (i1.add a b) (i1.add a c)) (◌≤◌ {ℓu_1}
+  {α = α} ⦃i = i2⦄ b c) = add-le-add_iff_left {ℓu_1} α i1 i2 i3 i4 a b c in
+  propext {a = s1} {b = i2.le b c} (λ a1. (s2.0 (record { out = a1 })).out, λ x. (s2.1 (record { out = x })).out)
+
+abbrev pub add-lt-add_iff_right-simp_1 {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) → (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLT {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s1 : Ω = i2.lt (i1.add b a) (i1.add c a) in
+    ◌≡◌ {0} {A = Ω} s1 (i2.lt b c)
+add-lt-add_iff_right-simp_1 = λ α. λ b. λ c. λ i1. λ i2. λ i3. λ i4. λ a.
+  let s1 : Ω = i2.lt (i1.add b a) (i1.add c a) in
+  let s2 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ (i1.add b a) (i1.add c a)) (◌<◌ {ℓu_1}
+  {α = α} ⦃i = i2⦄ b c) = add-lt-add_iff_right {ℓu_1} α b c i1 i2 i3 i4 a in
+  propext {a = s1} {b = i2.lt b c} (λ x. (s2.0 (record { out = x })).out, λ x. (s2.1 (record { out = x })).out)
+
+abbrev pub add_nonneg {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a b : α) (i1 : AddZeroClass {ℓu_1}
+    α) (i2 : Preorder {ℓu_1} α) (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_le⦄) (ha : ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_le⦄ i1.to_zero.zero a) (hb : ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ i1.to_zero.zero
+    b) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ i1.to_zero.zero (i1.to_add.add a b)
+add_nonneg α cα a b i1 i2 i3 ha hb = Left-add_nonneg {ℓu_1} α cα a b i1 i2 i3 ha hb
+
+abbrev pub Monotone-add-const {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (i1 : Add {ℓu_1}
+    α) → (i2 : Preorder {ℓu_1} α) → (i3 : Preorder {ℓu_2} β) →
+    let s1 = Monotone {ℓu_2, ℓu_1} {α = β} {β = α} ⦃i1 = i3⦄ ⦃i2 = i2⦄ in
+    (f : β → α) → (i4 : AddRightMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_le⦄) → (hf : s1 f) → (a : α) →
+    s1 (λ x. i1.add (f x) a)
+Monotone-add-const = λ α. λ β. λ i1. λ i2. λ i3.
+  let s1 = Monotone {ℓu_2, ℓu_1} {α = β} {β = α} ⦃i1 = i3⦄ ⦃i2 = i2⦄ in
+  λ f. λ i4. λ hf. λ a. Monotone-comp {ℓu_2, ℓu_1, ℓu_1} β α α i3 i2 i2 (λ x. i1.add x a) f (add_left_mono {ℓu_1}
+  α a i1 i2 i4) hf
+
+abbrev pub le-mul_of_one-le_of_le {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : MulOneClass {ℓu_1} α) →
+    let s1 : α = i1.to_mul.mul a c in
+    (i2 : Preorder {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+    (i3 : MulRightMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i2.to_le⦄) → (ha : s2 i1.to_one.one a) → (hbc : s2
+    b c) → s2 b s1
+le-mul_of_one-le_of_le = λ α. λ cα. λ a. λ b. λ c. λ i1.
+  let s1 : α = i1.to_mul.mul a c in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+  λ i3. λ ha. λ hbc. LE-Le-trans {ℓu_1} α i2 b c s1 hbc (le-mul_of_one-le_left' {ℓu_1} α cα c a i1 i2.to_le
+  i3 ha)
+
+abbrev pub add-lt-add_iff_left-simp_1 {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1}
+    α) → (i2 : LT {ℓu_1} α) → (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLT {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s1 : Ω = i2.lt (i1.add a b) (i1.add a c) in
+    ◌≡◌ {0} {A = Ω} s1 (i2.lt b c)
+add-lt-add_iff_left-simp_1 = λ α. λ b. λ c. λ i1. λ i2. λ i3. λ i4. λ a.
+  let s1 : Ω = i2.lt (i1.add a b) (i1.add a c) in
+  let s2 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ (i1.add a b) (i1.add a c)) (◌<◌ {ℓu_1}
+  {α = α} ⦃i = i2⦄ b c) = add-lt-add_iff_left {ℓu_1} α b c i1 i2 i3 i4 a in
+  propext {a = s1} {b = i2.lt b c} (λ x. (s2.0 (record { out = x })).out, λ a1. (s2.1 (record { out = a1 })).out)
+
+abbrev pub le-add_iff_nonneg_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) → (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    let s2 = s1 i1.to_zero.zero b in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLE {ℓu_1} α ⦃i1 = i1.to_add⦄
+    ⦃i2 = i2⦄) → (a : α) →
+    let s3 : α = i1.to_add.add a b in
+    ◌↔◌ {0, 0} (s1 a s3) s2
+le-add_iff_nonneg_right = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  let s2 = s1 i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s3 : α = i1.to_add.add a b in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 (add-zero {ℓu_1} α cα i1 a i) s3) s2) (add-le-add_iff_left {ℓu_1} α i1.to_add
+  i2 i3 i4 a i1.to_zero.zero b)
+
+abbrev pub le-add_iff_nonneg_right-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) → (i2 : LE {ℓu_1} α) →
+    let s1 : Ω = i2.le i1.to_zero.zero b in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLE {ℓu_1} α ⦃i1 = i1.to_add⦄
+    ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add a b in
+    let s3 : Ω = i2.le a s2 in
+    ◌≡◌ {0} {A = Ω} s3 s1
+le-add_iff_nonneg_right-simp_1 = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 : Ω = i2.le i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s2 : α = i1.to_add.add a b in
+  let s3 : Ω = i2.le a s2 in
+  let s4 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ a s2) (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄
+  i1.to_zero.zero b) = le-add_iff_nonneg_right {ℓu_1} α cα b i1 i2 i3 i4 a in
+  propext {a = s3} {b = s1} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub add-lt-add_of_le_of_lt {ℓu_1} : (α : Type ℓu_1) → (a : α) → (b : α) → (c : α) → (d : α) →
+    (i1 : Add {ℓu_1} α) → (i2 : Preorder {ℓu_1} α) → (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1⦄
+    ⦃i2 = i2.to_lt⦄) → (i4 : AddRightMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2.to_le⦄) → (h₁ : ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_le⦄ a b) → (h₂ : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ c d) → ◌<◌ {ℓu_1}
+    {α = α} ⦃i = i2.to_lt⦄ (i1.add a c) (i1.add b d)
+add-lt-add_of_le_of_lt = λ α. λ a. λ b. λ c. λ d. λ i1. λ i2. λ i3. λ i4. λ h₁. λ h₂. LE-Le-trans_lt {ℓu_1}
+  α i2 (i1.add a c) (i1.add b c) (i1.add b d) (add-le-add_left {ℓu_1} α a b i1 i2.to_le i4 h₁ c) (add-lt-add_right {ℓu_1}
+  α c d i1 i2.to_lt i3 h₂ b)
+
+abbrev pub AddLECancellable-add-le-add_iff_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (a : α) → (b : α) → (c : α) → (i1 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+    let s2 = s1 b c in
+    (i2 : Add {ℓu_1} α) → (i3 : IsAddCommutative {ℓu_1} α ⦃i1 = i2⦄) → (i4 : AddLeftMono {ℓu_1}
+    α ⦃i1 = i2⦄ ⦃i2 = i1⦄) → (ha : AddLECancellable {ℓu_1} {α = α} ⦃i1 = i2⦄ ⦃i2 = i1⦄ a) →
+    ◌↔◌ {0, 0} (s1 (i2.add b a) (i2.add c a)) s2
+AddLECancellable-add-le-add_iff_right = λ α. λ cα. λ a. λ b. λ c. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+  let s2 = s1 b c in
+  λ i2. λ i3. λ i4. λ ha.
+  let s3 : Ω = i1.le b c in
+  let s4 : α = i2.add a b in
+  let s5 : Ω = i1.le s4 (i2.add a c) in
+  let s6 : ◌↔◌ {0, 0} (s1 s4 (i2.add a c)) s2 = AddLECancellable-add-le-add_iff_left {ℓu_1} α a b c i1
+  i2 i4 ha in
+  let s7 = coe 1 0 (i. El (Iffᵖ (propext {a = s5} {b = s3} (λ x. (s6.0 (record { out = x })).out, λ x. (s6.1
+  (record { out = x })).out) i) s3)) (↔ᵖ_intro s3 s3 (Iff-rfl {a = s3}).0 (Iff-rfl {a = s3}).1) in
+  coe 1 0 (i. ◌↔◌ {0, 0} (s1 (add_comm' {ℓu_1} α cα i2 i3 b a i) (i2.add c a)) s2) (coe 1 0 (i. ◌↔◌ {0, 0}
+  (s1 s4 (add_comm' {ℓu_1} α cα i2 i3 c a i)) s2) (λ x. record { out = ↔ᵖ_mp s5 s3 s7 x.out }, λ x. record {
+  out = ↔ᵖ_mpr s5 s3 s7 x.out }))
+
+abbrev pub add-lt_of_neg_of_le {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) → (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add a b in
+    (i2 : Preorder {ℓu_1} α) → (i3 : AddRightStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_lt⦄) →
+    (ha : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ a i1.to_zero.zero) → (hbc : ◌≤◌ {ℓu_1} {α = α}
+    ⦃i = i2.to_le⦄ b c) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ s1 c
+add-lt_of_neg_of_le = λ α. λ cα. λ a. λ b. λ c. λ i1.
+  let s1 : α = i1.to_add.add a b in
+  λ i2. λ i3. λ ha. λ hbc. LT-Lt-trans_le {ℓu_1} α i2 s1 b c (add-lt_of_neg_left {ℓu_1} α cα a i1 i2.to_lt
+  i3 b ha) hbc
+
+abbrev pub lt-add_iff_pos_right-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) → (i2 : LT {ℓu_1} α) →
+    let s1 : Ω = i2.lt i1.to_zero.zero b in
+    (i3 : AddLeftStrictMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddLeftReflectLT {ℓu_1}
+    α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s2 : α = i1.to_add.add a b in
+    let s3 : Ω = i2.lt a s2 in
+    ◌≡◌ {0} {A = Ω} s3 s1
+lt-add_iff_pos_right-simp_1 = λ α. λ cα. λ b. λ i1. λ i2.
+  let s1 : Ω = i2.lt i1.to_zero.zero b in
+  λ i3. λ i4. λ a.
+  let s2 : α = i1.to_add.add a b in
+  let s3 : Ω = i2.lt a s2 in
+  let s4 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄ a s2) (◌<◌ {ℓu_1} {α = α} ⦃i = i2⦄
+  i1.to_zero.zero b) = lt-add_iff_pos_right {ℓu_1} α cα b i1 i2 i3 i4 a in
+  propext {a = s3} {b = s1} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub add-le_iff_nonpos_left-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) →
+    (b : α) → (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add a b in
+    (i2 : LE {ℓu_1} α) →
+    let s2 : Ω = i2.le s1 b in
+    let s3 : Ω = i2.le a i1.to_zero.zero in
+    (i3 : AddRightMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (i4 : AddRightReflectLE {ℓu_1} α ⦃i1 = i1.to_add⦄
+    ⦃i2 = i2⦄) → ◌≡◌ {0} {A = Ω} s2 s3
+add-le_iff_nonpos_left-simp_1 = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add a b in
+  λ i2.
+  let s2 : Ω = i2.le s1 b in
+  let s3 : Ω = i2.le a i1.to_zero.zero in
+  λ i3. λ i4.
+  let s4 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ s1 b) (◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄
+  a i1.to_zero.zero) = add-le_iff_nonpos_left {ℓu_1} α cα a b i1 i2 i3 i4 in
+  propext {a = s2} {b = s3} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)

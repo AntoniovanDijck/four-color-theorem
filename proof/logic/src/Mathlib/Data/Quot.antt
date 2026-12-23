@@ -1,0 +1,331 @@
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, Iffᵖ, Trueᵖ, ↔ᵖ_intro, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ, Nonemptyᵖ
+from ml.Base.Primitives use Eq-ndrec, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Quot use Quot, Quot-coded, Quot-ind, Quot-lift, Quot-mk, Quot-rec, Quot-sound
+from ml.Init.Classical use choose, choose_spec
+from ml.Init.Core use Equivalence, Equivalence-mk, HasEquiv-Equiv-ˢ⁰, Quot-exists_rep, Quotient, Quotient-coded, Quotient-exact, Quotient-lift₂, Quotient-mk, Quotient-mk', Quotient-sound, Setoid, Setoid-R, Setoid-coded, Setoid-mk, Subsingleton, Subsingleton-elim, Subsingleton-intro, inst_has_equiv_of_setoid
+from ml.Init.Data.Function use Surjective
+from ml.Init.Prelude use Function-comp
+from ml.Init.PropLemmas use Exists-nonempty
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Quotient-map₂ {ℓu_1 ℓu_2 ℓu_4} : {α : Type ℓu_1} {β : Type ℓu_2} {sa : Setoid {ℓu_1}
+    α} {sb : Setoid {ℓu_2} β} {γ : Type ℓu_4} ⦃cγ : Coded {ℓu_4} γ⦄ {sc : Setoid {ℓu_4} γ} (f : α →
+    β → γ) (h : (a₁ : α) → (a₂ : α) → HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu_1}
+    {α = α} ⦃i1 = sa⦄⦄ a₁ a₂ → (b₁ : β) → (b₂ : β) → HasEquiv-Equiv-ˢ⁰ {ℓu_2} {α = β}
+    ⦃self = inst_has_equiv_of_setoid {ℓu_2} {α = β} ⦃i1 = sb⦄⦄ b₁ b₂ → HasEquiv-Equiv-ˢ⁰ {ℓu_4}
+    {α = γ} ⦃self = inst_has_equiv_of_setoid {ℓu_4} {α = γ} ⦃i1 = sc⦄⦄ (f a₁ b₁) (f a₂ b₂))
+    (a : Quotient {ℓu_1} {α = α} sa) (a' : Quotient {ℓu_2} {α = β} sb) → Quotient {ℓu_4} {α = γ} sc
+Quotient-map₂ {α} {β} {sa} {sb} {γ} ⦃cγ⦄ {sc} f h a a' = Quotient-lift₂ {ℓu_1, ℓu_2, ℓu_4} {α = α}
+  {β = β} {φ = Quotient {ℓu_4} {α = γ} sc} ⦃cφ = Quotient-coded {ℓu_4} {α = γ} ⦃cα = cγ⦄ {s = sc}⦄
+  {s₁ = sa} {s₂ = sb} (λ a₁ y. Quotient-mk {ℓu_4} {α = γ} sc (f a₁ y)) (λ a₂ b₁ x x1 h₁ h₂. ≡ᵖ_intro {ℓu_4}
+  (Quot {ℓu_4} {α = γ} sc.r) (Quot-mk {ℓu_4} {α = γ} sc.r (f a₂ b₁)) (Quot-mk {ℓu_4} {α = γ} sc.r
+  (f x x1)) (Quot-sound {ℓu_4} {α = γ} {r = sc.r} {a = f a₂ b₁} {b = f x x1} (h a₂ x h₁ b₁ x1 h₂).out))
+  a a'
+
+abbrev pub Quot-out {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {r : α → α → Ω} (q : Quot {ℓu_1}
+    {α = α} r) → α
+Quot-out {α} ⦃cα⦄ {r} q =
+  let s1 = Quot {ℓu_1} {α = α} r in
+  let s2 = Quot-mk {ℓu_1} {α = α} in
+  let s3 : α → Ω = λ x. Eqᵖ {ℓu_1} s1 (s2 r x) q in
+  choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s3} (∃ᵖ_intro {ℓu_1, ℓu_1} α s3 (λ x. ◌≡◌ {ℓu_1}
+  {A = s1} (s2 r x) q) (λ x x1. ≡ᵖ_intro {ℓu_1} s1 (s2 r x) q x1) (Quot-exists_rep {ℓu_1} α cα r q))
+
+abbrev pub Quotient-out {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {s : Setoid {ℓu_1} α} (a : Quotient {ℓu_1}
+    {α = α} s) → α
+Quotient-out {α} ⦃cα⦄ {s} a = Quot-out {ℓu_1} {α = α} ⦃cα = cα⦄ {r = s.r} a
+
+abbrev pub Quot-out-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (r : α → α → Ω) →
+    let s1 = Quot {ℓu_1} {α = α} r in
+    (q : s1) →
+    let s2 : s1 = Quot-mk {ℓu_1} {α = α} r (Quot-out {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} q) in
+    ◌≡◌ {ℓu_1} {A = s1} s2 q
+Quot-out-eq = λ α. λ cα. λ r.
+  let s1 = Quot {ℓu_1} {α = α} r in
+  λ q.
+  let s2 : s1 = Quot-mk {ℓu_1} {α = α} r (Quot-out {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} q) in
+  let s3 : α → Ω = λ x. Eqᵖ {ℓu_1} s1 (Quot-mk {ℓu_1} {α = α} r x) q in
+  ≡ᵖ_elim {ℓu_1} s1 (Quot-coded {ℓu_1} {α = α} ⦃cα = cα⦄ r) s2 q (choose_spec {ℓu_1} α cα s3
+  (∃ᵖ_elim {ℓu_1, 0} α s3 (λ x. El (Eqᵖ {ℓu_1} s1 (Quot-mk {ℓu_1} {α = α} r x) q)) (λ _ x. x) (∃ᵖ_intro {ℓu_1, ℓu_1}
+  α s3 (λ x. ◌≡◌ {ℓu_1} {A = s1} (Quot-mk {ℓu_1} {α = α} r x) q) (λ x. ≡ᵖ_intro {ℓu_1} s1 (Quot-mk {ℓu_1}
+  {α = α} r x) q) (Quot-exists_rep {ℓu_1} α cα r q))))
+
+abbrev pub Quotient-out-eq {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (s : Setoid {ℓu_1} α) (q : Quotient {ℓu_1}
+    {α = α} s) → ◌≡◌ {ℓu_1} {A = Quotient {ℓu_1} {α = α} s} (Quotient-mk {ℓu_1} {α = α} s (Quotient-out {ℓu_1}
+    {α = α} ⦃cα = cα⦄ {s = s} q)) q
+Quotient-out-eq α cα s q = Quot-out-eq {ℓu_1} α cα s.r q
+
+abbrev pub true_equivalence {ℓu_1} : (α : Type ℓu_1) → Equivalence {ℓu_1} {α = α} (λ _ _. Trueᵖ)
+true_equivalence = λ α. Equivalence-mk {ℓu_1} {α = α} {r = λ _ _. Trueᵖ} (λ _. ⊤ᵖ_intro) (λ _ _ _. ⊤ᵖ_intro)
+  (λ _ _ _ _ _. ⊤ᵖ_intro)
+
+abbrev pub true_setoid {ℓu_1} : {α : Type ℓu_1} → Setoid {ℓu_1} α
+true_setoid {α} = record { r = λ _ _. Trueᵖ; iseqv = true_equivalence {ℓu_1} α }
+
+abbrev pub Trunc {ℓu} : (α : Type ℓu) → Type ℓu
+Trunc α = Quotient {ℓu} {α = α} (true_setoid {ℓu} {α = α})
+
+abbrev pub Trunc-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → Coded {ℓu} (Trunc {ℓu} α)
+Trunc-coded {α} ⦃cα⦄ = Quotient-coded {ℓu} {α = α} ⦃cα = cα⦄ {s = true_setoid {ℓu} {α = α}}
+
+abbrev pub Trunc-mk {ℓu_1} : {α : Type ℓu_1} (a : α) → Trunc {ℓu_1} α
+Trunc-mk {α} a = Quot-mk {ℓu_1} {α = α} (true_setoid {ℓu_1} {α = α}).r a
+
+abbrev pub Trunc-ind {ℓu_1} : (α : Type ℓu_1) (β : Trunc {ℓu_1} α → Ω) (a : (a1 : α) → El (β (Trunc-mk {ℓu_1}
+    {α = α} a1))) (q : Trunc {ℓu_1} α) → El (β q)
+Trunc-ind α β a q = Quot-ind {ℓu_1} {α = α} {r = (true_setoid {ℓu_1} {α = α}).r} {β = β} a q
+
+abbrev pub Trunc-induction_on {ℓu_1} : (α : Type ℓu_1) (β : Trunc {ℓu_1} α → Ω) (q : Trunc {ℓu_1}
+    α) (h : (a : α) → El (β (Trunc-mk {ℓu_1} {α = α} a))) → El (β q)
+Trunc-induction_on α β q h = Trunc-ind {ℓu_1} α β h q
+
+abbrev pub Trunc-induction_on₂ {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (C : Trunc {ℓu_1}
+    α → Trunc {ℓu_2} β → Ω) → (q₁ : Trunc {ℓu_1} α) → (q₂ : Trunc {ℓu_2} β) → (h : (a : α) →
+    (b : β) → El (C (Trunc-mk {ℓu_1} {α = α} a) (Trunc-mk {ℓu_2} {α = β} b))) → El (C q₁ q₂)
+Trunc-induction_on₂ = λ α. λ β. λ C. λ q₁. λ q₂. λ h. Trunc-induction_on {ℓu_1} α (λ x. C x q₂)
+  q₁ (λ a₁. Trunc-induction_on {ℓu_2} β (C (Trunc-mk {ℓu_1} {α = α} a₁)) q₂ (h a₁))
+
+abbrev pub Trunc-exists_rep {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (q : Trunc {ℓu_1} α) →
+    ∥◌∥₁ {ℓu_1} ((a : α) × ◌≡◌ {ℓu_1} {A = Trunc {ℓu_1} α} (Trunc-mk {ℓu_1} {α = α} a)
+    q)
+Trunc-exists_rep α cα q = Quot-exists_rep {ℓu_1} α cα (true_setoid {ℓu_1} {α = α}).r q
+
+abbrev pub Trunc-lift {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ (f : α →
+    β) (c : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} β (f a) (f b))) (a : Trunc {ℓu_1} α) → β
+Trunc-lift {α} {β} ⦃cβ⦄ f c a =
+  let s1 : α → α → Ω = (true_setoid {ℓu_1} {α = α}).r in
+  Quot-lift {ℓu_1, ℓu_2} {α = α} {r = s1} {β = β} ⦃cβ = cβ⦄ f (∀ᵖ_intro {ℓu_1} α (λ a1. Allᵖ {ℓu_1}
+  α (λ b. Allᵖ {0} (El (s1 a1 b)) (λ _. Eqᵖ {ℓu_2} β (f a1) (f b)))) (λ b. ∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s1 b b1)) (λ _. Eqᵖ {ℓu_2} β (f b) (f b1))) (λ b1. ∀ᵖ_intro {0} (El (s1 b b1)) (λ _. Eqᵖ {ℓu_2}
+  β (f b) (f b1)) (λ _. c b b1)))) a
+
+abbrev pub Trunc-lift_on {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ (q : Trunc {ℓu_1}
+    α) (f : α → β) (c : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} β (f a) (f b))) → β
+Trunc-lift_on {α} {β} ⦃cβ⦄ q f c = Trunc-lift {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f c q
+
+abbrev pub Trunc-eq {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Trunc {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (a : s1) → (b : s1) → ◌≡◌ {ℓu_1} {A = s1} a b
+Trunc-eq = λ α.
+  let s1 = Trunc {ℓu_1} α in
+  λ cα. λ a. λ b.
+  let s2 : α → α → Ω = (true_setoid {ℓu_1} {α = α}).r in
+  ≡ᵖ_elim {ℓu_1} s1 (Trunc-coded {ℓu_1} {α = α} ⦃cα = cα⦄) a b (Trunc-induction_on₂ {ℓu_1, ℓu_1}
+  α α (Eqᵖ {ℓu_1} s1) a b (λ x x1. ≡ᵖ_intro {ℓu_1} (Quot {ℓu_1} {α = α} s2) (Quot-mk {ℓu_1} {α = α}
+  s2 x) (Quot-mk {ℓu_1} {α = α} s2 x1) (Quot-sound {ℓu_1} {α = α} {r = s2} {a = x} {b = x1} ⊤ᵖ_intro)))
+
+abbrev pub Trunc-bind {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ (q : Trunc {ℓu_1}
+    α) (f : α → Trunc {ℓu_2} β) → Trunc {ℓu_2} β
+Trunc-bind {α} {β} ⦃cβ⦄ q f = Trunc-lift_on {ℓu_1, ℓu_2} {α = α} {β = Trunc {ℓu_2} β} ⦃cβ = Trunc-coded {ℓu_2}
+  {α = β} ⦃cα = cβ⦄⦄ q f (λ x x1. ≡ᵖ_intro {ℓu_2} (Trunc {ℓu_2} β) (f x) (f x1) (Trunc-eq {ℓu_2}
+  β cβ (f x) (f x1)))
+
+abbrev pub Quotient-eq {ℓu_1} : (α : Type ℓu_1) → (r : Setoid {ℓu_1} α) → (x : α) → (y : α) →
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = Quotient {ℓu_1} {α = α} r} (Quotient-mk {ℓu_1} {α = α}
+    r x) (Quotient-mk {ℓu_1} {α = α} r y)) (Setoid-R {ℓu_1} {α = α} ⦃self = r⦄ x y)
+Quotient-eq = λ α. λ r. λ x. λ y. (λ a. record { out = (Quotient-exact {ℓu_1} α r x y a).out }, λ x1. Quotient-sound {ℓu_1}
+  α r x y (record { out = x1.out }))
+
+abbrev pub Quotient-eq' {ℓu_1} : (α : Type ℓu_1) (s₁ : Setoid {ℓu_1} α) (a b : α) → ◌↔◌ {ℓu_1, 0}
+    (◌≡◌ {ℓu_1} {A = Quotient {ℓu_1} {α = α} s₁} (Quotient-mk' {ℓu_1} {α = α} ⦃s = s₁⦄ a)
+    (Quotient-mk' {ℓu_1} {α = α} ⦃s = s₁⦄ b)) (Setoid-R {ℓu_1} {α = α} ⦃self = s₁⦄ a b)
+Quotient-eq' α s₁ a b = Quotient-eq {ℓu_1} α s₁ a b
+
+abbrev pub Trunc-rec {ℓu_1 ℓu_3} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {C : Trunc {ℓu_1} α →
+    Type ℓu_3} ⦃cC : (a : Trunc {ℓu_1} α) → Coded {ℓu_3} (C a)⦄ (f : (a : α) → C (Trunc-mk {ℓu_1}
+    {α = α} a)) (h : (a : α) → (b : α) → El (Eqᵖ {ℓu_3} (C (Trunc-mk {ℓu_1} {α = α} b)) (Eq-ndrec {ℓu_3, ℓu_1}
+    {α = Trunc {ℓu_1} α} ⦃cα = Trunc-coded {ℓu_1} {α = α} ⦃cα = cα⦄⦄ {a = Trunc-mk {ℓu_1} {α = α}
+    a} {motive = C} (f a) {b = Trunc-mk {ℓu_1} {α = α} b} (≡ᵖ_intro {ℓu_1} (Trunc {ℓu_1} α) (Trunc-mk {ℓu_1}
+    {α = α} a) (Trunc-mk {ℓu_1} {α = α} b) (Trunc-eq {ℓu_1} α cα (Trunc-mk {ℓu_1} {α = α} a) (Trunc-mk {ℓu_1}
+    {α = α} b)))) (f b))) (q : Trunc {ℓu_1} α) → C q
+Trunc-rec {α} ⦃cα⦄ {C} ⦃cC⦄ f h q =
+  let s1 : α → α → Ω = (true_setoid {ℓu_1} {α = α}).r in
+  let s2 = Quot {ℓu_1} {α = α} s1 in
+  let s3 : Coded {ℓu_1} s2 = Quot-coded {ℓu_1} {α = α} ⦃cα = cα⦄ s1 in
+  Quot-rec {ℓu_1, ℓu_3} {α = α} ⦃cα = cα⦄ {r = s1} {motive = C} ⦃cmotive = cC⦄ f (∀ᵖ_intro {ℓu_1}
+  α (λ a.
+  let s4 : s2 = Quot-mk {ℓu_1} {α = α} s1 a in
+  Allᵖ {ℓu_1} α (λ b.
+  let s5 : s2 = Quot-mk {ℓu_1} {α = α} s1 b in
+  Allᵖ {0} (El (s1 a b)) (λ p. Eqᵖ {ℓu_3} (C s5) (Eq-ndrec {ℓu_3, ℓu_1} {α = s2} ⦃cα = s3⦄ {a = s4}
+  {motive = C} (f a) {b = s5} (≡ᵖ_intro {ℓu_1} s2 s4 s5 (Quot-sound {ℓu_1} {α = α} {r = s1} {a = a} {b = b}
+  p))) (f b)))) (λ b.
+  let s4 : s2 = Quot-mk {ℓu_1} {α = α} s1 b in
+  ∀ᵖ_intro {ℓu_1} α (λ b1.
+  let s5 : s2 = Quot-mk {ℓu_1} {α = α} s1 b1 in
+  Allᵖ {0} (El (s1 b b1)) (λ x. Eqᵖ {ℓu_3} (C s5) (Eq-ndrec {ℓu_3, ℓu_1} {α = s2} ⦃cα = s3⦄ {a = s4}
+  {motive = C} (f b) {b = s5} (≡ᵖ_intro {ℓu_1} s2 s4 s5 (Quot-sound {ℓu_1} {α = α} {r = s1} {a = b} {b = b1}
+  x))) (f b1))) (λ b1.
+  let s5 : s2 = Quot-mk {ℓu_1} {α = α} s1 b1 in
+  ∀ᵖ_intro {0} (El (s1 b b1)) (λ x. Eqᵖ {ℓu_3} (C s5) (Eq-ndrec {ℓu_3, ℓu_1} {α = s2} ⦃cα = s3⦄
+  {a = s4} {motive = C} (f b) {b = s5} (≡ᵖ_intro {ℓu_1} s2 s4 s5 (Quot-sound {ℓu_1} {α = α} {r = s1} {a = b}
+  {b = b1} x))) (f b1)) (λ _. h b b1)))) q
+
+abbrev pub Setoid-ext-match_1_1 {ℓu_1} : (α : Type ℓu_1) (motive : (x : Setoid {ℓu_1} α) → (x1 : Setoid {ℓu_1}
+    α) → El (Allᵖ {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (λ b. Iffᵖ (x.r a b) (x1.r a b)))) → Ω) (x x' : Setoid {ℓu_1}
+    α) (x'' : (b : α) → (b1 : α) → ◌↔◌ {0, 0} (Setoid-R {ℓu_1} {α = α} ⦃self = x⦄ b b1) (Setoid-R {ℓu_1}
+    {α = α} ⦃self = x'⦄ b b1)) (h_1 : (r : α → α → Ω) → (iseqv : Equivalence {ℓu_1} {α = α} r) →
+    (p : α → α → Ω) → (iseqv1 : Equivalence {ℓu_1} {α = α} p) → (Eq : (a : α) → (b : α) → ◌↔◌ {0, 0}
+    (Setoid-R {ℓu_1} {α = α} ⦃self = record { r = r; iseqv = iseqv }⦄ a b) (Setoid-R {ℓu_1} {α = α}
+    ⦃self = record { r = p; iseqv = iseqv1 }⦄ a b)) → El (motive (record { r = r; iseqv = iseqv }) (record {
+    r = p; iseqv = iseqv1 }) (∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (λ b. Iffᵖ ((Setoid-mk {ℓu_1}
+    {α = α} r iseqv).r a b) ((Setoid-mk {ℓu_1} {α = α} p iseqv1).r a b))) (λ b. ∀ᵖ_intro {ℓu_1} α
+    (λ b1. Iffᵖ ((Setoid-mk {ℓu_1} {α = α} r iseqv).r b b1) ((Setoid-mk {ℓu_1} {α = α} p iseqv1).r b
+    b1)) (λ b1. ↔ᵖ_intro ((Setoid-mk {ℓu_1} {α = α} r iseqv).r b b1) ((Setoid-mk {ℓu_1} {α = α} p iseqv1).r
+    b b1) (λ x1. ((Eq b b1).0 (record { out = x1 })).out) (λ x1. ((Eq b b1).1 (record { out = x1 })).out)))))) →
+    El (motive x x' (∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {ℓu_1} α (λ b1. Iffᵖ (x.r b b1) (x'.r b b1)))
+    (λ b. ∀ᵖ_intro {ℓu_1} α (λ a. Iffᵖ (x.r b a) (x'.r b a)) (λ a. ↔ᵖ_intro (x.r b a) (x'.r b a)
+    (λ x1. ((x'' b a).0 (record { out = x1 })).out) (λ x1. ((x'' b a).1 (record { out = x1 })).out)))))
+Setoid-ext-match_1_1 α motive x x' x'' h_1 = h_1 x.r x.iseqv x'.r x'.iseqv x''
+
+abbrev pub Setoid-ext {ℓu_3} : (α : Type ℓu_3) →
+    let s2 = Setoid {ℓu_3} α in
+    (cα : Coded {ℓu_3} α) → (s : s2) → (t : s2) → (a : (a1 : α) → (b : α) → ◌↔◌ {0, 0} (Setoid-R {ℓu_3}
+    {α = α} ⦃self = s⦄ a1 b) (Setoid-R {ℓu_3} {α = α} ⦃self = t⦄ a1 b)) → ◌≡◌ {ℓu_3} {A = s2}
+    s t
+Setoid-ext = λ α.
+  let s2 = Setoid {ℓu_3} α in
+  λ cα. λ s. λ t. λ a. ≡ᵖ_elim {ℓu_3} s2 (Setoid-coded {ℓu_3} {α = α} ⦃cα = cα⦄) s t (Setoid-ext-match_1_1 {ℓu_3}
+  α (λ s3 t1 _. Eqᵖ {ℓu_3} s2 s3 t1) s t a (λ r iseqv p iseqv1 Eq. ≡ᵖ_intro {ℓu_3} s2 (record { r = r;
+  iseqv = iseqv }) (record { r = p; iseqv = iseqv1 }) ((coe 0 1 (i. (x : Equivalence {ℓu_3} {α = α} (λ a1 b. propext
+  {a = r a1 b} {b = p a1 b} (λ x1. ((Eq a1 b).0 (record { out = x1 })).out, λ x1. ((Eq a1 b).1 (record { out = x1 })).out)
+  i)) → ◌≡◌ {ℓu_3} {A = s2} (record { r = r; iseqv = iseqv }) (record { r = λ a1 b. propext {a = r a1
+  b} {b = p a1 b} (λ x1. ((Eq a1 b).0 (record { out = x1 })).out, λ x1. ((Eq a1 b).1 (record { out = x1 })).out)
+  i; iseqv = x })) (λ _ _. record { r = r; iseqv = iseqv })) iseqv1)))
+
+abbrev pub Quotient-mk'' {ℓu_1} : {α : Type ℓu_1} {s₁ : Setoid {ℓu_1} α} (a : α) → Quotient {ℓu_1}
+    {α = α} s₁
+Quotient-mk'' {α} {s₁} a = Quotient-mk {ℓu_1} {α = α} s₁ a
+
+abbrev pub Quotient-out-eq' {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (s₁ : Setoid {ℓu_1} α)
+    (q : Quotient {ℓu_1} {α = α} s₁) → ◌≡◌ {ℓu_1} {A = Quotient {ℓu_1} {α = α} s₁} (Quotient-mk'' {ℓu_1}
+    {α = α} {s₁ = s₁} (Quotient-out {ℓu_1} {α = α} ⦃cα = cα⦄ {s = s₁} q)) q
+Quotient-out-eq' α cα s₁ q = Quotient-out-eq {ℓu_1} α cα s₁ q
+
+abbrev pub Trunc-rec_on_subsingleton {ℓu_1 ℓu_3} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {C : Trunc {ℓu_1}
+    α → Type ℓu_3} ⦃cC : (a : Trunc {ℓu_1} α) → Coded {ℓu_3} (C a)⦄ ⦃i1 : (a : α) → Subsingleton {ℓu_3}
+    (C (Trunc-mk {ℓu_1} {α = α} a))⦄ (q : Trunc {ℓu_1} α) (f : (a : α) → C (Trunc-mk {ℓu_1} {α = α}
+    a)) → C q
+Trunc-rec_on_subsingleton {α} ⦃cα⦄ {C} ⦃cC⦄ ⦃i1⦄ q f =
+  let s1 = Trunc {ℓu_1} α in
+  let s2 = Trunc-mk {ℓu_1} {α = α} in
+  Trunc-rec {ℓu_1, ℓu_3} {α = α} ⦃cα = cα⦄ {C = C} ⦃cC = cC⦄ f (λ x b.
+  let s3 : s1 = s2 x in
+  let s4 : s1 = s2 b in
+  let s5 = C s4 in
+  let s6 : s5 = Eq-ndrec {ℓu_3, ℓu_1} {α = s1} ⦃cα = Trunc-coded {ℓu_1} {α = α} ⦃cα = cα⦄⦄ {a = s3}
+  {motive = C} (f x) {b = s4} (≡ᵖ_intro {ℓu_1} s1 s3 s4 (Trunc-eq {ℓu_1} α cα s3 s4)) in
+  ≡ᵖ_intro {ℓu_3} s5 s6 (f b) (Subsingleton-elim {ℓu_3} s5 (cC s4) (i1 b) s6 (f b))) q
+
+abbrev pub Trunc-inst_subsingleton_trunc {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Trunc {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → Subsingleton {ℓu_1} s1
+Trunc-inst_subsingleton_trunc = λ α.
+  let s1 = Trunc {ℓu_1} α in
+  λ cα. Subsingleton-intro {ℓu_1} {α = s1} (λ a b. ≡ᵖ_intro {ℓu_1} s1 a b (Trunc-eq {ℓu_1} α cα
+  a b))
+
+abbrev pub Quot-map-proof_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (β : Type ℓu_1) → (ra : α → α →
+    Ω) → (rb : β → β → Ω) →
+    let s1 = Quot {ℓu_1} {α = β} rb in
+    (f : α → β) → (h : (a : α) → (b : α) → El (ra a b) → El (rb (f a) (f b))) → (a : α) → (b : α) →
+    El (ra a b) → El (Eqᵖ {ℓu_1} s1 (Quot-mk {ℓu_1} {α = β} rb (f a)) (Quot-mk {ℓu_1} {α = β} rb (f
+    b)))
+Quot-map-proof_1 = λ α. λ β. λ ra. λ rb.
+  let s1 = Quot {ℓu_1} {α = β} rb in
+  λ f. λ h. λ b x hra. ≡ᵖ_intro {ℓu_1} s1 (Quot-mk {ℓu_1} {α = β} rb (f b)) (Quot-mk {ℓu_1} {α = β}
+  rb (f x)) (Quot-sound {ℓu_1} {α = β} {r = rb} {a = f b} {b = f x} (h b x hra))
+
+abbrev pub Quot-map {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ {ra : α →
+    α → Ω} {rb : β → β → Ω} (f : α → β) (h : (a : α) → (b : α) → El (ra a b) → El (rb (f
+    a) (f b))) (a : Quot {ℓu_1} {α = α} ra) → Quot {ℓu_2} {α = β} rb
+Quot-map {α} {β} ⦃cβ⦄ {ra} {rb} f h a =
+  let s1 = Quot {ℓu_2} {α = β} rb in
+  Quot-lift {ℓu_1, ℓu_2} {α = α} {r = ra} {β = s1} ⦃cβ = Quot-coded {ℓu_2} {α = β} ⦃cα = cβ⦄
+  rb⦄ (λ a1. Quot-mk {ℓu_2} {α = β} rb (f a1)) (∀ᵖ_intro {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ b. Allᵖ {0}
+  (El (ra a1 b)) (λ _. Eqᵖ {ℓu_2} s1 (Quot-mk {ℓu_2} {α = β} rb (f a1)) (Quot-mk {ℓu_2} {α = β} rb
+  (f b))))) (λ b.
+  let s2 : s1 = Quot-mk {ℓu_2} {α = β} rb (f b) in
+  ∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0} (El (ra b b1)) (λ _. Eqᵖ {ℓu_2} s1 s2 (Quot-mk {ℓu_2} {α = β}
+  rb (f b1)))) (λ b1. ∀ᵖ_intro {0} (El (ra b b1)) (λ _. Eqᵖ {ℓu_2} s1 s2 (Quot-mk {ℓu_2} {α = β} rb
+  (f b1))) (Quot-map-proof_1 {ℓu_2, ℓu_1} α β ra rb f h b b1)))) a
+
+abbrev pub Quotient-mk_out {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (s : Setoid {ℓu_1}
+    α) → (a : α) →
+    let s2 : Quotient {ℓu_1} {α = α} s = Quotient-mk {ℓu_1} {α = α} s a in
+    let s3 : α = Quotient-out {ℓu_1} {α = α} ⦃cα = cα⦄ {s = s} s2 in
+    Setoid-R {ℓu_1} {α = α} ⦃self = s⦄ s3 a
+Quotient-mk_out = λ α. λ cα. λ s. λ a.
+  let s2 : Quotient {ℓu_1} {α = α} s = Quotient-mk {ℓu_1} {α = α} s a in
+  let s3 : α = Quotient-out {ℓu_1} {α = α} ⦃cα = cα⦄ {s = s} s2 in
+  record { out = (Quotient-exact {ℓu_1} α s s3 a (Quotient-out-eq {ℓu_1} α cα s s2)).out }
+
+abbrev pub Quot-mk_surjective {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Quot-mk {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) →
+    let s2 = Quot {ℓu_1} {α = α} r in
+    Surjective {ℓu_1, ℓu_1} {α = α} {β = s2} (s1 r)
+Quot-mk_surjective = λ α.
+  let s1 = Quot-mk {ℓu_1} {α = α} in
+  λ cα. λ r.
+  let s2 = Quot {ℓu_1} {α = α} r in
+  record { out = ∀ᵖ_intro {ℓu_1} s2 (λ q. Existsᵖ {ℓu_1} α (λ x. Eqᵖ {ℓu_1} s2 (s1 r x) q)) (λ q. ∃ᵖ_intro {ℓu_1, ℓu_1}
+  α (λ x. Eqᵖ {ℓu_1} s2 (s1 r x) q) (λ x. ◌≡◌ {ℓu_1} {A = s2} (s1 r x) q) (λ x. ≡ᵖ_intro {ℓu_1}
+  s2 (s1 r x) q) (Quot-exists_rep {ℓu_1} α cα r q)) }
+
+abbrev pub Quotient-mk'_surjective {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (s : Setoid {ℓu_1}
+    α) → Surjective {ℓu_1, ℓu_1} {α = α} {β = Quotient {ℓu_1} {α = α} s} (Quotient-mk' {ℓu_1} {α = α}
+    ⦃s = s⦄)
+Quotient-mk'_surjective α cα s = Quot-mk_surjective {ℓu_1} α cα s.r
+
+abbrev pub Trunc-out {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (a : Trunc {ℓu_1} α) → α
+Trunc-out {α} ⦃cα⦄ a = Quot-out {ℓu_1} {α = α} ⦃cα = cα⦄ {r = (true_setoid {ℓu_1} {α = α}).r}
+  a
+
+abbrev pub Trunc-nonempty {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Trunc {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (q : s1) → El (Nonemptyᵖ {ℓu_1} α)
+Trunc-nonempty = λ α.
+  let s1 = Trunc {ℓu_1} α in
+  λ cα. λ q.
+  let s2 = Trunc-mk {ℓu_1} {α = α} in
+  let s3 : α → Ω = λ a. Eqᵖ {ℓu_1} s1 (s2 a) q in
+  Exists-nonempty {ℓu_1} α s3 (∃ᵖ_elim {ℓu_1, 0} α s3 (λ a. El (Eqᵖ {ℓu_1} s1 (s2 a) q)) (λ _ x. x)
+  (∃ᵖ_intro {ℓu_1, ℓu_1} α s3 (λ a. ◌≡◌ {ℓu_1} {A = s1} (s2 a) q) (λ a. ≡ᵖ_intro {ℓu_1}
+  s1 (s2 a) q) (Trunc-exists_rep {ℓu_1} α cα q)))
+
+abbrev pub Trunc-map {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ (f : α →
+    β) (q : Trunc {ℓu_1} α) → Trunc {ℓu_2} β
+Trunc-map {α} {β} ⦃cβ⦄ f q = Trunc-bind {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ q (Function-comp {ℓu_1, ℓu_2, ℓu_2}
+  {α = α} {β = β} {δ = Trunc {ℓu_2} β} (Trunc-mk {ℓu_2} {α = β}) f)
+
+abbrev pub Quot-induction_on' {ℓu_4} : (α : Type ℓu_4) (r : α → α → Ω) (β : Quot {ℓu_4} {α = α}
+    r → Ω) (q : Quot {ℓu_4} {α = α} r) (h : (a : α) → El (β (Quot-mk {ℓu_4} {α = α} r a))) → El
+    (β q)
+Quot-induction_on' α r β q h = Quot-ind {ℓu_4} {α = α} {r = r} {β = β} h q
+
+abbrev pub Quotient-map {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ {sa : Setoid {ℓu_1}
+    α} {sb : Setoid {ℓu_2} β} (f : α → β) (h : (a : α) → (b : α) → HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = α}
+    ⦃self = inst_has_equiv_of_setoid {ℓu_1} {α = α} ⦃i1 = sa⦄⦄ a b → HasEquiv-Equiv-ˢ⁰ {ℓu_2}
+    {α = β} ⦃self = inst_has_equiv_of_setoid {ℓu_2} {α = β} ⦃i1 = sb⦄⦄ (f a) (f b)) (a : Quotient {ℓu_1}
+    {α = α} sa) → Quotient {ℓu_2} {α = β} sb
+Quotient-map {α} {β} ⦃cβ⦄ {sa} {sb} f h a = Quot-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄
+  {ra = sa.r} {rb = sb.r} f (λ b b1 a1. (h b b1 (record { out = a1 })).out) a
+
+abbrev pub Quot-induction_on₂ {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (r : α → α →
+    Ω) →
+    let s2 = Quot {ℓu_1} {α = α} r in
+    (s : β → β → Ω) →
+    let s3 = Quot {ℓu_2} {α = β} s in
+    (δ : s2 → s3 → Ω) → (q₁ : s2) → (q₂ : s3) → (h : (a : α) → (b : β) → El (δ (Quot-mk {ℓu_1}
+    {α = α} r a) (Quot-mk {ℓu_2} {α = β} s b))) → El (δ q₁ q₂)
+Quot-induction_on₂ = λ α. λ β. λ r.
+  let s2 = Quot {ℓu_1} {α = α} r in
+  λ s.
+  let s3 = Quot {ℓu_2} {α = β} s in
+  λ δ. λ q₁. λ q₂. λ h. Quot-ind {ℓu_1} {α = α} {r = r} {β = λ a. δ a q₂} (λ a₁. Quot-ind {ℓu_2}
+  {α = β} {r = s} {β = δ (Quot-mk {ℓu_1} {α = α} r a₁)} (h a₁) q₂) q₁

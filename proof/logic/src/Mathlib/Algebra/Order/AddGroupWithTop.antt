@@ -1,0 +1,103 @@
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Notation use Add
+from ml.Base.Prop use El
+from ml.Init.Prelude use Option-none-con, inst_trans_eq-⁰ˢˢ
+from ml.Mathlib.Algebra.Group.Monoid use AddCancelCommMonoid, AddCancelCommMonoid-to_add_left_cancel_monoid, AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddLeftCancelMonoid-to_add_left_cancel_semigroup
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup-to_add_comm_magma, add_comm
+from ml.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.WithTop use WithTop-add, WithTop-add_comm_monoid, WithTop-add_left_cancel, WithTop-top-add
+from ml.Mathlib.Algebra.Order.Monoid.WithTop use WithTop-inst_is_ordered_add_monoid
+from ml.Mathlib.Algebra.Regular.Defs use IsAddLeftRegular
+from ml.Mathlib.Order.BoundedOrder.Basic use OrderTop
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder
+from ml.Mathlib.Order.TypeTags use WithTop, WithTop-coded
+from ml.Mathlib.Order.WithBot use WithTop-inst_preorder
+from std.Path use ◌≡◌
+
+pub record LinearOrderedAddCommMonoidWithTop {ℓu_3} (α : Type ℓu_3) : Type ℓu_3 where
+  pub to_add_comm_monoid : AddCommMonoid {ℓu_3} α
+  pub to_linear_order : LinearOrder {ℓu_3} α
+  pub to_is_ordered_add_monoid : IsOrderedAddMonoid {ℓu_3} α ⦃i1 = to_add_comm_monoid⦄ ⦃i2 = to_linear_order.to_partial_order.to_preorder⦄
+  pub to_order_top : OrderTop {ℓu_3} α ⦃i1 = to_linear_order.to_partial_order.to_preorder.to_le⦄
+  pub top_add' : (x : α) → El (Eqᵖ {ℓu_3} α (to_add_comm_monoid.to_add_monoid.to_add.add to_order_top.to_top.top
+      x) to_order_top.to_top.top)
+  pub is_add_left_regular_of_ne_top : (x : α) → (◌≡◌ {ℓu_3} {A = α} x to_order_top.to_top.top → ⊥) →
+      IsAddLeftRegular {ℓu_3} {R = α} ⦃i1 = to_add_comm_monoid.to_add_monoid.to_add⦄ x
+
+abbrev pub top-add {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : LinearOrderedAddCommMonoidWithTop {ℓu_2}
+    α) →
+    let s1 : α = i1.to_order_top.to_top.top in
+    (a : α) →
+    let s2 : α = i1.to_add_comm_monoid.to_add_monoid.to_add.add s1 a in
+    ◌≡◌ {ℓu_2} {A = α} s2 s1
+top-add = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_order_top.to_top.top in
+  λ a.
+  let s2 : α = i1.to_add_comm_monoid.to_add_monoid.to_add.add s1 a in
+  ≡ᵖ_elim {ℓu_2} α cα s2 s1 (i1.top_add' a)
+
+abbrev pub add-top {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : LinearOrderedAddCommMonoidWithTop {ℓu_2}
+    α) →
+    let s1 : α → α → α = i1.to_add_comm_monoid.to_add_monoid.to_add.add in
+    let s2 : α = i1.to_order_top.to_top.top in
+    (a : α) →
+    let s3 : α = s1 a s2 in
+    ◌≡◌ {ℓu_2} {A = α} s3 s2
+add-top = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_add_comm_monoid.to_add_monoid.to_add.add in
+  let s2 : α = i1.to_order_top.to_top.top in
+  λ a.
+  let s3 : α = s1 a s2 in
+  let s4 : α = s1 s2 a in
+  ≡ᵖ_elim {ℓu_2} α cα s3 s2 ((inst_trans_eq-⁰ˢˢ {ℓu_2, ℓu_2} {α = α} ⦃cα = cα⦄ {γ = α}
+  (Eqᵖ {ℓu_2} α)).trans s3 s4 s2 (≡ᵖ_intro {ℓu_2} α s3 s4 (add_comm {ℓu_2} α cα (AddCommSemigroup-to_add_comm_magma {ℓu_2}
+  {G = α} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_2} {M = α} ⦃self = i1.to_add_comm_monoid⦄⦄)
+  a s2)) (≡ᵖ_intro {ℓu_2} α s4 s2 (top-add {ℓu_2} α cα i1 a)))
+
+abbrev pub WithTop-linear_ordered_add_comm_monoid_with_top-proof_3 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = WithTop {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : AddCancelCommMonoid {ℓu_1} α) →
+    let s2 : Add {ℓu_1} α = i1.to_add_comm_monoid.to_add_monoid.to_add in
+    let s3 : s1 → s1 → s1 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = s2⦄).add in
+    (i2 : LinearOrder {ℓu_1} α) → (a : s1) → (ha : ◌≡◌ {ℓu_1} {A = s1} a Option-none-con → ⊥) →
+    (a' : s1) →
+    let s4 : s1 = s3 a a' in
+    (a'' : s1) →
+    let s5 : s1 = s3 a a'' in
+    (h : El (Eqᵖ {ℓu_1} s1 s4 s5)) → El (Eqᵖ {ℓu_1} s1 a' a'')
+WithTop-linear_ordered_add_comm_monoid_with_top-proof_3 = λ α.
+  let s1 = WithTop {ℓu_1} α in
+  λ cα. λ i1.
+  let s2 : Add {ℓu_1} α = i1.to_add_comm_monoid.to_add_monoid.to_add in
+  let s3 : s1 → s1 → s1 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = s2⦄).add in
+  λ i2. λ a. λ ha. λ a'.
+  let s4 : s1 = s3 a a' in
+  λ a''.
+  let s5 : s1 = s3 a a'' in
+  λ h. ≡ᵖ_intro {ℓu_1} s1 a' a'' (WithTop-add_left_cancel {ℓu_1} α cα s2 a a' a'' (AddLeftCancelMonoid-to_add_left_cancel_semigroup {ℓu_1}
+  {M = α} ⦃self = AddCancelCommMonoid-to_add_left_cancel_monoid {ℓu_1} {M = α} ⦃self = i1⦄⦄).to_is_left_cancel_add
+  ha (≡ᵖ_elim {ℓu_1} s1 (WithTop-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s4 s5 h))
+
+abbrev pub WithTop-linear_ordered_add_comm_monoid_with_top-proof_2 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = WithTop {ℓu_1} α in
+    (i1 : AddCancelCommMonoid {ℓu_1} α) →
+    let s2 : Add {ℓu_1} α = i1.to_add_comm_monoid.to_add_monoid.to_add in
+    (x : s1) →
+    let s3 : s1 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = s2⦄).add Option-none-con x in
+    El (Eqᵖ {ℓu_1} s1 s3 Option-none-con)
+WithTop-linear_ordered_add_comm_monoid_with_top-proof_2 = λ α.
+  let s1 = WithTop {ℓu_1} α in
+  λ i1.
+  let s2 : Add {ℓu_1} α = i1.to_add_comm_monoid.to_add_monoid.to_add in
+  λ x.
+  let s3 : s1 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = s2⦄).add Option-none-con x in
+  ≡ᵖ_intro {ℓu_1} s1 s3 Option-none-con (WithTop-top-add {ℓu_1} α s2 x)
+
+abbrev pub WithTop-linear_ordered_add_comm_monoid_with_top-proof_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1}
+    α) (i1 : AddCancelCommMonoid {ℓu_1} α) (i2 : LinearOrder {ℓu_1} α) (i3 : IsOrderedAddMonoid {ℓu_1}
+    α ⦃i1 = i1.to_add_comm_monoid⦄ ⦃i2 = i2.to_partial_order.to_preorder⦄) → IsOrderedAddMonoid {ℓu_1}
+    (WithTop {ℓu_1} α) ⦃i1 = WithTop-add_comm_monoid {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1.to_add_comm_monoid⦄⦄
+    ⦃i2 = WithTop-inst_preorder {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i2.to_partial_order.to_preorder⦄⦄
+WithTop-linear_ordered_add_comm_monoid_with_top-proof_1 α cα i1 i2 i3 = WithTop-inst_is_ordered_add_monoid {ℓu_1}
+  α cα i1.to_add_comm_monoid i2.to_partial_order i3

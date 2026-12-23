@@ -1,0 +1,668 @@
+from ml.Base.Cases use by_cases, by_contra, ex_recᵖ, or_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use Ω-coded
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, Trueᵖ, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, eq_of_heq
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Nat use Nat-add, Nat-div, Nat-mul, Nat-sub
+from ml.Base.Notation use LT, ◌<◌, ◌>ᵖ◌, ◌>◌, ◌∣◌, ◌≤◌
+from ml.Base.Primitives use Exists-intro, HEq-refl, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use prop_decidable
+from ml.Init.Core use dite-eq_left, dite-eq_right, not_false_iff
+from ml.Init.Data.Nat.Basic use Nat-add-mul, Nat-add-sub_of_le, Nat-one_pos, Nat-sub-add_cancel, Nat-succ-le_of_lt
+from ml.Init.Data.Nat.Div.Basic use Nat-inst_dvd, Nat-mod-add-div
+from ml.Init.Data.Nat.Dvd use Nat-dvd-zero, Nat-dvd_iff_mod-eq-zero
+from ml.Init.Data.Nat.Lcm use Nat-dvd-lcm_left, Nat-dvd-lcm_right, Nat-lcm
+from ml.Init.Data.Nat.Lemmas use Nat-lt-div-mul-add
+from ml.Init.Prelude use Decidable, DecidableEq, Function-comp, Nat-dec_lt, Nat-mod, Nat-mod-lt, Nat-sub-le, Nat-zero-le, Or-resolve_right, dite', id, inst_decidable_and, inst_le_nat, inst_lt_nat, inst_sub_nat
+from ml.Mathlib.Algebra.Group.Monoid use one-mul
+from ml.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_comm_monoid, Nat-inst_add_comm_semigroup, Nat-inst_add_monoid, Nat-inst_comm_semigroup, Nat-inst_mul_one_class, closed-de8c9de834d6
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup-to_add_comm_magma, CommSemigroup-to_comm_magma, add_comm, mul_comm
+from ml.Mathlib.Algebra.Order.Group.Nat use Nat-inst_canonically_ordered_add, Nat-inst_ordered_sub
+from ml.Mathlib.Algebra.Order.IsBotOne use LT-Lt-pos
+from ml.Mathlib.Algebra.Order.Monoid.Canonical.Defs use inst_is_bot_zero_class
+from ml.Mathlib.Algebra.Order.Sub.Basic use tsub_pos_of_lt
+from ml.Mathlib.Basic.Logic.Basic use not_imp_not
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_linear_order, Nat-inst_partial_order, Nat-inst_preorder
+from ml.Mathlib.Data.Nat.Find use Nat-find, Nat-find-min', Nat-find_spec
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership, Set-of_pred
+from ml.Mathlib.Data.Set.Operations use Set-InjOn
+from ml.Mathlib.Dynamics.FixedPoints.Basic use IsFixedPt-comp, IsFixedPt-iterate, IsFixedPt-map
+from ml.Mathlib.Logic.Function.Conjugate use Function-Commute, Semiconj
+from ml.Mathlib.Logic.Function.Defs use IsFixedPt, IsFixedPt-decidable, IsFixedPt-eq, IsFixedPt-id, IsFixedPtᵖ
+from ml.Mathlib.Logic.Function.Iterate use Commute-comp-iterate, Commute-iterate_self, Nat-iterate, Semiconj-iterate_right, iterate-add_apply, iterate-mul, iterate-one
+from ml.Mathlib.Order.Basic use Gt-lt, LE-Le-antisymm, LE-Le-trans, LT-Lt-le, eq_or_lt_of_le
+from ml.Mathlib.Order.Defs.LinearOrder use not_le-simp_1, not_lt
+from ml.Mathlib.Order.Defs.PartialOrder use LE-Le-not_gt, lt_irrefl
+from ml.Mathlib.Order.Interval.Set.Defs use Set-iio
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub IsPeriodicPtᵖ {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (f : α → α) (n : ℕ)
+    (x : α) → Ω
+IsPeriodicPtᵖ {α} ⦃cα⦄ f n x = IsFixedPtᵖ {ℓu_1} {α = α} (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄
+  f n) x
+
+pub record IsPeriodicPt {ℓu_1} {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (f : α → α) (n : ℕ) (x : α) : Type 0 where
+  pub out : El (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x)
+
+abbrev pub IsPeriodicPt-IsFixedPt {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : α → α) (x : α)
+    (n : ℕ) (hf : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) → IsFixedPt {ℓu_1} {α = α} (Nat-iterate {ℓu_1}
+    {α = α} ⦃cα = cα⦄ f n) x
+IsPeriodicPt-IsFixedPt α cα f x n hf = record { out = hf.out }
+
+abbrev pub periodic_pts {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (f : α → α) → Set {ℓu_1}
+    α
+periodic_pts {α} ⦃cα⦄ f = Set-of_pred {ℓu_1} {α = α} (λ x. Existsᵖ {0} ℕ (λ n. Andᵖ (◌>ᵖ◌ {0}
+  {α = ℕ} ⦃i = inst_lt_nat⦄ n 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x)))
+
+abbrev pub IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄
+    ⦃i1 : DecidableEq {ℓu_1} α⦄ {f : α → α} {n : ℕ} {x : α} → Decidable (IsPeriodicPtᵖ {ℓu_1}
+    {α = α} ⦃cα = cα⦄ f n x)
+IsPeriodicPt-inst_decidable_of_decidable_eq {α} ⦃cα⦄ ⦃i1⦄ {f} {n} {x} = IsFixedPt-decidable {ℓu_1} {α = α}
+  ⦃h = i1⦄ {f = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f n} {x = x}
+
+abbrev pub minimal_period {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (f : α → α) (x : α) →
+    ℕ
+minimal_period {α} ⦃cα⦄ f x =
+  let s1 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem (periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f)
+  x in
+  let s2 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s3 = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  dite' {0} {α = ℕ} s1 ⦃h = prop_decidable s1⦄ (Nat-find {p = λ n. Andᵖ (s2 n 0) (s3 f n x)} ⦃i1 = λ n. inst_decidable_and
+  {p = s2 n 0} {q = s3 f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄⦄)
+  (λ _. 0)
+
+abbrev pub minimal_period-eq_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : α → α) (x : α) →
+    ◌≡◌ {0} {A = ℕ} (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x) (dite' {0} {α = ℕ} ((Set-inst_membership {ℓu_1}
+    {α = α}).mem (periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f) x) ⦃h = prop_decidable ((Set-inst_membership {ℓu_1}
+    {α = α}).mem (periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f) x)⦄ (Nat-find {p = λ n. Andᵖ (◌>ᵖ◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ n 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x)} ⦃i1 = λ n. inst_decidable_and
+    {p = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n 0} {q = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄
+    f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1} {α = α} ⦃cα = cα⦄
+    ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄⦄) (λ _. 0))
+minimal_period-eq_1 α cα f x = λ _. minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x
+
+abbrev pub mk_mem-periodic_pts {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α → α) →
+    (x : α) → (n : ℕ) → (hn : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n) → (hx : IsPeriodicPt {ℓu_1}
+    {α = α} ⦃cα = cα⦄ f n x) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+    {α = α}⦄ (periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f) x
+mk_mem-periodic_pts = λ α. λ cα. λ f. λ x. λ n. λ hn. λ hx.
+  let s1 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  record { out = ∃ᵖ_of {0} ℕ (λ n1. Andᵖ (s1 n1 0) (s2 f n1 x)) n (∧ᵖ_intro (s1 n 0) (s2 f n x) hn.out
+  hx.out) }
+
+abbrev pub IsPeriodicPt-minimal_period-le {ℓu_1} :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α → α) → (x : α) → (n : ℕ) → (hn : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n) → (hx : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) → s1
+    (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x) n
+IsPeriodicPt-minimal_period-le =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ α. λ cα. λ f. λ x. λ n. λ hn. λ hx.
+  let s2 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s3 = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem (periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f)
+  x in
+  let s5 : ℕ → Ω = λ n1. Andᵖ (s2 n1 0) (s3 f n1 x) in
+  let s6 : El s4 = (mk_mem-periodic_pts {ℓu_1} α cα f x n hn hx).out in
+  coe 1 0 (i. s1 (minimal_period-eq_1 {ℓu_1} α cα f x i) n) (coe 1 0 (i. s1 (dite-eq_left {0} s4 (prop_decidable
+  s4) s6 ℕ ℕ_coded (Nat-find {p = s5} ⦃i1 = λ n1. inst_decidable_and {p = s2 n1 0} {q = s3 f n1 x} ⦃dp = Nat-dec_lt
+  0 n1⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable
+  (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n1} {x = x}⦄⦄) (λ _. 0) i) n) (Nat-find-min' s5 (λ n1. inst_decidable_and
+  {p = s2 n1 0} {q = s3 f n1 x} ⦃dp = Nat-dec_lt 0 n1⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n1} {x = x}⦄)
+  (∃ᵖ_elim {0, 0} ℕ s5 (λ n1. El (Andᵖ (s2 n1 0) (s3 f n1 x))) (λ _ x1. x1) s6) n (∧ᵖ_intro (s2 n
+  0) (s3 f n x) hn.out hx.out)))
+
+abbrev pub IsPeriodicPt-eq-zero_of_lt-minimal_period {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (f : α → α) → (x : α) →
+    let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    (n : ℕ) → (hx : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) → (hn : ◌<◌ {0} {α = ℕ}
+    ⦃i = inst_lt_nat⦄ n s1) → ◌≡◌ {0} {A = ℕ} n 0
+IsPeriodicPt-eq-zero_of_lt-minimal_period = λ α. λ cα. λ f. λ x.
+  let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  λ n. λ hx. λ hn.
+  let s2 : LT {0} ℕ = (Nat-inst_partial_order).to_preorder.to_lt in
+  let s3 : Ω = Eqᵖ {0} ℕ 0 n in
+  let s4 : Ω = s2.lt 0 n in
+  Eq-symm {0} {α = ℕ} {a = 0} {b = n} (≡ᵖ_elim {0} ℕ ℕ_coded 0 n (Or-resolve_right s3 s4 (∨ᵖ_elim {0, 0}
+  s3 s4 (El s3) (El s4) (λ x1. x1) (λ x1. x1) (∨ᵖ_intro {0, 0} s3 s4 (◌≡◌ {0} {A = ℕ} 0 n) (◌<◌ {0}
+  {α = ℕ} ⦃i = s2⦄ 0 n) (≡ᵖ_intro {0} ℕ 0 n) (λ x1. x1.out) (eq_or_lt_of_le {0} ℕ ℕ_coded Nat-inst_partial_order
+  0 n (Nat-zero-le n)))) (λ hn0. (not_lt {0} ℕ Nat-inst_linear_order n s1).1 (IsPeriodicPt-minimal_period-le {ℓu_1}
+  α cα f x n (record { out = hn0 }) hx) hn)))
+
+abbrev pub IsPeriodicPt-mul-const {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (m : ℕ) → (hm : s1 f m x) → (n : ℕ) → s1 f (Nat-mul m n) x
+IsPeriodicPt-mul-const = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ m. λ hm. λ n. record { out = coe 1 0 (i. El (IsFixedPtᵖ {ℓu_1} {α = α} (iterate-mul {ℓu_1}
+  α cα f m n i) x)) (IsFixedPt-iterate {ℓu_1} α cα (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f m) x
+  (IsPeriodicPt-IsFixedPt {ℓu_1} α cα f x m hm) n).out }
+
+abbrev pub IsPeriodicPt-iterate-mod_apply {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (n : ℕ) → (h : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) →
+    (m : ℕ) →
+    let s2 : ℕ = Nat-mod m n in
+    let s3 : α = s1 f s2 x in
+    let s4 : α = s1 f m x in
+    ◌≡◌ {ℓu_1} {A = α} s3 s4
+IsPeriodicPt-iterate-mod_apply = λ α. λ cα.
+  let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ n. λ h. λ m.
+  let s2 : ℕ = Nat-mod m n in
+  let s3 : α = s1 f s2 x in
+  let s4 : α = s1 f m x in
+  let s5 : Ω = Eqᵖ {ℓu_1} α s3 s4 in
+  let s6 : ℕ = Nat-mul n (Nat-div m n) in
+  ≡ᵖ_elim {ℓu_1} α cα s3 s4 (coe 1 0 (i. El ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s5 (Eqᵖ {ℓu_1} α
+  s3 ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s1 f (Nat-mod-add-div m n i2) x) s3) (coe 1 0 (i2. ◌≡◌ {ℓu_1}
+  {A = α} (iterate-add_apply {ℓu_1} α cα f s2 s6 x i2) s3) (λ i2. s1 f s2 (IsFixedPt-eq {ℓu_1} α cα (s1
+  f s6) x (record { out = (IsPeriodicPt-mul-const {ℓu_1} α cα f x n h (Nat-div m n)).out }) i2)))) i1))) (λ _. s5))
+  i)) (≡ᵖ_intro {ℓu_1} α s3 s3 (λ _. s3)))
+
+abbrev pub IsPeriodicPt-mod {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (m : ℕ) → (n : ℕ) → (hm : s1 f m x) → (hn : s1 f n x) → s1 f (Nat-mod
+    m n) x
+IsPeriodicPt-mod = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ m. λ n. λ hm. λ hn.
+  let s2 : α = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f m x in
+  let s3 : α = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f (Nat-mod m n) x in
+  record { out = coe 0 1 (i. El (Eqᵖ {ℓu_1} α s3 (≡ᵖ_elim {ℓu_1} α cα s2 x hm.out i))) (≡ᵖ_intro {ℓu_1}
+  α s3 s2 (IsPeriodicPt-iterate-mod_apply {ℓu_1} α cα f x n hn m)) }
+
+abbrev pub IsPeriodicPt-zero {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : α → α) (x : α) →
+    IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f 0 x
+IsPeriodicPt-zero α cα f x = record { out = (IsFixedPt-id {ℓu_1} α x).out }
+
+abbrev pub IsPeriodicPt-minimal_period {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) →
+    let s2 = s1 f (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x) x in
+    s2
+IsPeriodicPt-minimal_period = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x.
+  let s2 = s1 f (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x) x in
+  let s3 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s4 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+  let s5 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem s4 x in
+  let s6 : Decidable s5 = prop_decidable s5 in
+  let s7 : ℕ → Ω = λ n. Andᵖ (s3 n 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) in
+  let s8 : El s5 → ℕ = Nat-find {p = s7} ⦃i1 = λ n. inst_decidable_and {p = s3 n 0} {q = IsPeriodicPtᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄⦄ in
+  by_cases {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+  {α = α}⦄ s4 x) (λ x1 _ _. x1) s2 (λ hx.
+  let s9 : ℕ = Nat-find {p = s7} ⦃i1 = λ n. inst_decidable_and {p = s3 n 0} {q = IsPeriodicPtᵖ {ℓu_1} {α = α}
+  ⦃cα = cα⦄ f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄⦄
+  hx.out in
+  coe 1 0 (i. s1 f (dite-eq_left {0} s5 s6 hx.out ℕ ℕ_coded s8 (λ _. 0) i) x) (record { out = ∧ᵖ_right
+  (s3 s9 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f s9 x) (Nat-find_spec s7 (λ n. inst_decidable_and
+  {p = s3 n 0} {q = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄)
+  (∃ᵖ_elim {0, 0} ℕ s7 (λ n. El (Andᵖ (s3 n 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n
+  x))) (λ _ x1. x1) hx.out)) })) (λ hx. coe 1 0 (i. s1 f (dite-eq_right {0} s5 s6 (λ x1. hx (record { out = x1 }))
+  ℕ ℕ_coded s8 (λ _. 0) i) x) (IsPeriodicPt-zero {ℓu_1} α cα f x))
+
+abbrev pub minimal_period_pos_of_mem-periodic_pts {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α → α) →
+    let s2 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+    (x : α) → (hx : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+    {α = α}⦄ s2 x) → s1 0 (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x)
+minimal_period_pos_of_mem-periodic_pts =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ cα. λ f.
+  let s2 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+  λ x. λ hx.
+  let s3 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s4 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem s2 x in
+  let s5 : ℕ → Ω = λ n. Andᵖ (s3 n 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) in
+  let s6 : ℕ = Nat-find {p = s5} ⦃i1 = λ n. inst_decidable_and {p = s3 n 0} {q = IsPeriodicPtᵖ {ℓu_1} {α = α}
+  ⦃cα = cα⦄ f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄⦄
+  hx.out in
+  coe 1 0 (i. s1 0 (dite-eq_left {0} s4 (prop_decidable s4) hx.out ℕ ℕ_coded (Nat-find {p = s5} ⦃i1 = λ n. inst_decidable_and
+  {p = s3 n 0} {q = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄⦄)
+  (λ _. 0) i)) (Gt-lt {0} ℕ inst_lt_nat s6 0 (record { out = ∧ᵖ_left (s3 s6 0) (IsPeriodicPtᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ f s6 x) (Nat-find_spec s5 (λ n. inst_decidable_and {p = s3 n 0} {q = IsPeriodicPtᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ f n x} ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ x1 x2. prop_decidable (Eqᵖ {ℓu_1} α x1 x2)⦄ {f = f} {n = n} {x = x}⦄)
+  (∃ᵖ_elim {0, 0} ℕ s5 (λ n. El (Andᵖ (s3 n 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n
+  x))) (λ _ x1. x1) hx.out)) }))
+
+abbrev pub IsPeriodicPt-minimal_period_pos {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α → α) → (x : α) → (n : ℕ) → (hn : s1
+    0 n) → (hx : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) → s1 0 (minimal_period {ℓu_1} {α = α}
+    ⦃cα = cα⦄ f x)
+IsPeriodicPt-minimal_period_pos =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ cα. λ f. λ x. λ n. λ hn. λ hx. minimal_period_pos_of_mem-periodic_pts {ℓu_1} α cα f x (mk_mem-periodic_pts {ℓu_1}
+  α cα f x n hn hx)
+
+abbrev pub IsPeriodicPt-minimal_period-dvd {ℓu_1} :
+    let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α → α) → (x : α) →
+    let s2 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    (n : ℕ) →
+    let s3 = s1 s2 n in
+    (hx : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) → s3
+IsPeriodicPt-minimal_period-dvd =
+  let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  λ α. λ cα. λ f. λ x.
+  let s2 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  λ n.
+  let s3 = s1 s2 n in
+  λ hx. or_rec {0, 0, 0} (◌≡◌ {0} {A = ℕ} 0 n) (◌<◌ {0} {α = ℕ} ⦃i = (Nat-inst_partial_order).to_preorder.to_lt⦄
+  0 n) s3 (λ x1 _ _. x1) (eq_or_lt_of_le {0} ℕ ℕ_coded Nat-inst_partial_order 0 n (Nat-zero-le n)) (λ x1. coe 0 1 (i. s1
+  s2 (x1 i)) (Nat-dvd-zero s2)) (λ hn0. (Nat-dvd_iff_mod-eq-zero s2 n).1 (IsPeriodicPt-eq-zero_of_lt-minimal_period {ℓu_1}
+  α cα f x (Nat-mod n s2) (IsPeriodicPt-mod {ℓu_1} α cα f x n s2 hx (IsPeriodicPt-minimal_period {ℓu_1}
+  α cα f x)) (Nat-mod-lt n s2 (IsPeriodicPt-minimal_period_pos {ℓu_1} α cα f x n hn0 hx))))
+
+abbrev pub IsPeriodicPt-trans_dvd-match_1_1 : (m : ℕ) → (n : ℕ) → (motive : El ((Nat-inst_dvd).dvd m n) →
+    Ω) → (hn : ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ m n) → (h_1 : (k : ℕ) → (hk : ◌≡◌ {0}
+    {A = ℕ} n (Nat-mul m k)) → El (motive (∃ᵖ_intro {0, 0} ℕ (λ c. Eqᵖ {0} ℕ n (Nat-mul m c)) (λ c. El
+    (Eqᵖ {0} ℕ n (Nat-mul m c))) (λ _ x. x) (Exists-intro {0} {α = ℕ} {p = λ c. Eqᵖ {0} ℕ n (Nat-mul
+    m c)} k (≡ᵖ_intro {0} ℕ n (Nat-mul m k) hk))))) → El (motive hn.out)
+IsPeriodicPt-trans_dvd-match_1_1 = λ m. λ n. λ motive. λ hn. λ h_1. ex_recᵖ {0, 0} ℕ (λ c. Eqᵖ {0} ℕ
+  n (Nat-mul m c)) (El (motive hn.out)) (λ x _ _. x) hn.out (λ w h. h_1 w (≡ᵖ_elim {0} ℕ ℕ_coded n (Nat-mul
+  m w) h))
+
+abbrev pub IsPeriodicPt-trans_dvd {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (m : ℕ) → (hm : s1 f m x) → (n : ℕ) → (hn : ◌∣◌ {0} {α = ℕ}
+    ⦃i = Nat-inst_dvd⦄ m n) → s1 f n x
+IsPeriodicPt-trans_dvd = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ m. λ hm. λ n. λ hn. record { out = IsPeriodicPt-trans_dvd-match_1_1 m n (λ _. IsPeriodicPtᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ f n x) hn (λ k hk. coe 1 0 (i. El (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄
+  f (hk i) x)) (IsPeriodicPt-mul-const {ℓu_1} α cα f x m hm k).out) }
+
+abbrev pub IsPeriodicPt_iff_minimal_period-dvd {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α →
+    α) → (x : α) →
+    let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    (n : ℕ) → ◌↔◌ {0, 0} (IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) (◌∣◌ {0} {α = ℕ}
+    ⦃i = Nat-inst_dvd⦄ s1 n)
+IsPeriodicPt_iff_minimal_period-dvd = λ α. λ cα. λ f. λ x.
+  let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  λ n. (IsPeriodicPt-minimal_period-dvd {ℓu_1} α cα f x n, IsPeriodicPt-trans_dvd {ℓu_1} α cα f x s1 (IsPeriodicPt-minimal_period {ℓu_1}
+  α cα f x) n)
+
+abbrev pub IsPeriodicPt-eq_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : α → α) (n : ℕ) (x : α) →
+    ◌≡◌ {0} {A = Ω} (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) (IsFixedPtᵖ {ℓu_1} {α = α}
+    (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f n) x)
+IsPeriodicPt-eq_1 α cα f n x = λ _. IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f n x
+
+abbrev pub IsPeriodicPt-comp {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (n : ℕ) → (g : α → α) →
+    let s2 : α → α = Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {δ = α} f g in
+    (hco : Function-Commute {ℓu_1} {α = α} f g) → (hf : s1 f n x) → (hg : s1 g n x) → s1 s2 n x
+IsPeriodicPt-comp = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ n. λ g.
+  let s2 : α → α = Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {δ = α} f g in
+  λ hco. λ hf. λ hg. record { out = coe 1 0 (i. El (IsPeriodicPt-eq_1 {ℓu_1} α cα s2 n x i)) (coe 1 0 (i. El
+  (IsFixedPtᵖ {ℓu_1} {α = α} (Commute-comp-iterate {ℓu_1} α cα f g hco n i) x)) (IsFixedPt-comp {ℓu_1}
+  α cα (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f n) (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ g
+  n) x (record { out = hf.out }) (record { out = hg.out })).out) }
+
+abbrev pub IsPeriodicPt-map {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (fa : α → α) → (fb : β → β) → (x : α) → (n : ℕ) → (hx : IsPeriodicPt {ℓu_1}
+    {α = α} ⦃cα = cα⦄ fa n x) → (g : α → β) → (hg : Semiconj {ℓu_1, ℓu_2} {α = α} {β = β}
+    g fa fb) → IsPeriodicPt {ℓu_2} {α = β} ⦃cα = cβ⦄ fb n (g x)
+IsPeriodicPt-map = λ α. λ cα. λ β. λ cβ. λ fa. λ fb. λ x. λ n. λ hx. λ g. λ hg. record { out = (IsFixedPt-map {ℓu_1, ℓu_2}
+  α cα β cβ (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ fa n) (Nat-iterate {ℓu_2} {α = β} ⦃cα = cβ⦄
+  fb n) x (record { out = hx.out }) g (Semiconj-iterate_right {ℓu_1, ℓu_2} α cα β cβ g fa fb hg n)).out }
+
+abbrev pub IsPeriodicPt-apply_iterate {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (n : ℕ) → (hx : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x) →
+    (m : ℕ) → IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n (s1 f m x)
+IsPeriodicPt-apply_iterate = λ α. λ cα.
+  let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ n. λ hx. λ m. IsPeriodicPt-map {ℓu_1, ℓu_1} α cα α cα f f x n hx (s1 f m) (record { out = (Commute-iterate_self {ℓu_1}
+  α cα f m).out })
+
+abbrev pub IsPeriodicPt-comp-lcm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (m : ℕ) → (n : ℕ) →
+    let s2 : ℕ = Nat-lcm m n in
+    (g : α → α) → (hco : Function-Commute {ℓu_1} {α = α} f g) → (hf : s1 f m x) → (hg : s1 g n x) →
+    s1 (Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {δ = α} f g) s2 x
+IsPeriodicPt-comp-lcm = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ m. λ n.
+  let s2 : ℕ = Nat-lcm m n in
+  λ g. λ hco. λ hf. λ hg. IsPeriodicPt-comp {ℓu_1} α cα f x s2 g hco (IsPeriodicPt-trans_dvd {ℓu_1} α
+  cα f x m hf s2 (Nat-dvd-lcm_left m n)) (IsPeriodicPt-trans_dvd {ℓu_1} α cα g x n hg s2 (Nat-dvd-lcm_right
+  m n))
+
+abbrev pub IsFixedPt-IsPeriodicPt {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : α → α) (x : α)
+    (hf : IsFixedPt {ℓu_1} {α = α} f x) (n : ℕ) → IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f n x
+IsFixedPt-IsPeriodicPt α cα f x hf n = record { out = (IsFixedPt-iterate {ℓu_1} α cα f x hf n).out }
+
+abbrev pub is_periodic_id {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (n : ℕ) (x : α) → IsPeriodicPt {ℓu_1}
+    {α = α} ⦃cα = cα⦄ (id {ℓu_1} {α = α}) n x
+is_periodic_id α cα n x = IsFixedPt-IsPeriodicPt {ℓu_1} α cα (id {ℓu_1} {α = α}) x (IsFixedPt-id {ℓu_1}
+  α x) n
+
+abbrev pub minimal_period-id {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : α → α = id {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (x : α) →
+    let s2 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ s1 x in
+    ◌≡◌ {0} {A = ℕ} s2 1
+minimal_period-id = λ α.
+  let s1 : α → α = id {ℓu_1} {α = α} in
+  λ cα. λ x.
+  let s2 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ s1 x in
+  let s3 : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ s1 1 x = is_periodic_id {ℓu_1} α cα 1 x in
+  LE-Le-antisymm {0} ℕ ℕ_coded Nat-inst_partial_order s2 1 (IsPeriodicPt-minimal_period-le {ℓu_1} α cα s1
+  x 1 Nat-one_pos s3) (Nat-succ-le_of_lt 0 s2 (IsPeriodicPt-minimal_period_pos {ℓu_1} α cα s1 x 1 Nat-one_pos
+  s3))
+
+abbrev pub IsPeriodicPt-iterate {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s2 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (n : ℕ) → (hf : s1 f n x) → (m : ℕ) →
+    let s3 : α → α = s2 f m in
+    s1 s3 n x
+IsPeriodicPt-iterate = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s2 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ n. λ hf. λ m.
+  let s3 : α → α = s2 f m in
+  let s4 = IsFixedPtᵖ {ℓu_1} {α = α} in
+  record { out = coe 1 0 (i. El (IsPeriodicPt-eq_1 {ℓu_1} α cα s3 n x i)) (coe 0 1 (i. El (s4 (iterate-mul {ℓu_1}
+  α cα f m n i) x)) (coe 1 0 (i. El (s4 (s2 f (mul_comm {0} ℕ ℕ_coded (CommSemigroup-to_comm_magma {0} {G = ℕ}
+  ⦃self = Nat-inst_comm_semigroup⦄) m n i)) x)) (coe 1 0 (i. El (s4 (iterate-mul {ℓu_1} α cα f n m i) x))
+  (IsFixedPt-iterate {ℓu_1} α cα (s2 f n) x (IsPeriodicPt-IsFixedPt {ℓu_1} α cα f x n hf) m).out))) }
+
+abbrev pub IsPeriodicPt_of_mem-periodic_pts_of_IsPeriodicPt-iterate {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) →
+    let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s2 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (m : ℕ) →
+    let s3 = s1 f m x in
+    (n : ℕ) →
+    let s4 : α = s2 f n x in
+    (hx : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1} {α = α}⦄
+    (periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f) x) → (hm : s1 f m s4) → s3
+IsPeriodicPt_of_mem-periodic_pts_of_IsPeriodicPt-iterate = λ α. λ cα.
+  let s1 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s2 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ m.
+  let s3 = s1 f m x in
+  λ n.
+  let s4 : α = s2 f n x in
+  λ hx. λ hm.
+  let s5 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s6 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s7 : α = s2 f m x in
+  let s8 : Ω = Eqᵖ {ℓu_1} α s7 x in
+  let s9 = HEqᵖ {0} {α = Ω} ⦃c = Ω-coded⦄ s8 {β = Ω} ⦃d = Ω-coded⦄ in
+  ex_recᵖ {0, 0} ℕ (λ m1. Andᵖ (s5 m1 0) (IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f m1 x)) s3
+  (λ x1 _ _. x1) hx.out (λ r h.
+  let s10 : ℕ = Nat-div n r in
+  let s11 : ℕ = Nat-add s10 1 in
+  let s12 : ℕ = Nat-mul s11 r in
+  let s13 : ℕ = Nat-mul s10 r in
+  let s14 : Ω = s5 r 0 in
+  let s15 : Ω = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ f r x in
+  let s16 : ℕ = Nat-sub s12 n in
+  let s17 : α = s2 f s16 s4 in
+  let s18 : α = s2 f m s17 in
+  let s19 = ◌≡◌ {ℓu_1} {A = α} x s17 in
+  let this : s6 n s12 = coe 1 0 (i. s6 n (Nat-add-mul s10 1 r i)) (coe 1 0 (i. s6 n (Nat-add s13 (one-mul {0} ℕ
+  ℕ_coded Nat-inst_mul_one_class r i))) (LT-Lt-le {0} ℕ Nat-inst_preorder n (Nat-add s13 r) (Nat-lt-div-mul-add
+  n r (record { out = ∧ᵖ_left s14 s15 h })))) in
+  let s20 : s19 = coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} x (iterate-add_apply {ℓu_1} α cα f s16 n x i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} x (s2 f (Nat-sub-add_cancel s12 n this i) x)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} x (iterate-mul {ℓu_1}
+  α cα f s11 r i x)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} x (IsFixedPt-eq {ℓu_1} α cα (s2 (s2 f s11) r)
+  x (record { out = (IsPeriodicPt-iterate {ℓu_1} α cα f x r (record { out = ∧ᵖ_right s14 s15 h }) s11).out })
+  i)) (λ _. x)))) in
+  record { out = coe 1 0 (i. El (eq_of_heq {0} {α = Ω} ⦃cα = Ω-coded⦄ {a = s8} {a' = Eqᵖ {ℓu_1} α s18
+  s17} (let e'_2 : ◌≡◌ {ℓu_1} {A = α} s7 s18 = eq_of_heq {ℓu_1} {α = α} ⦃cα = cα⦄ {a = s7} {a' = s18}
+  (let e'_4 : s19 = s20 in coe 0 1 (i1. El (HEqᵖ {ℓu_1} {α = α} ⦃c = cα⦄ s7 {β = α} ⦃d = cα⦄ (s2
+  f m (e'_4 i1)))) (HEq-refl {ℓu_1} {α = α} ⦃cα = cα⦄ s7)) in
+  let e'_3 : s19 = s20 in coe 0 1 (i1. El (s9 (Eqᵖ {ℓu_1} α (e'_2 i1) s17))) (coe 0 1 (i1. El (s9 (Eqᵖ {ℓu_1}
+  α s7 (e'_3 i1)))) (HEq-refl {0} {α = Ω} ⦃cα = Ω-coded⦄ s8))) i)) (≡ᵖ_intro {ℓu_1} α s18 s17 (IsFixedPt-eq {ℓu_1}
+  α cα (s2 f m) s17 (record { out = (IsPeriodicPt-apply_iterate {ℓu_1} α cα f s4 m hm s16).out }))) })
+
+abbrev pub minimal_period_apply_iterate {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+    {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) → (f : α → α) →
+    let s2 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+    (x : α) →
+    let s3 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    (hx : s1 s2 x) → (n : ℕ) →
+    let s4 : α = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f n x in
+    let s5 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f s4 in
+    ◌≡◌ {0} {A = ℕ} s5 s3
+minimal_period_apply_iterate = λ α.
+  let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+  {α = α}⦄ in
+  λ cα. λ f.
+  let s2 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+  λ x.
+  let s3 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  λ hx. λ n.
+  let s4 : α = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f n x in
+  let s5 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f s4 in
+  let s6 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s7 = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  LE-Le-antisymm {0} ℕ ℕ_coded Nat-inst_partial_order s5 s3 (IsPeriodicPt-minimal_period-le {ℓu_1} α cα
+  f s4 s3 (minimal_period_pos_of_mem-periodic_pts {ℓu_1} α cα f x hx) (IsPeriodicPt-apply_iterate {ℓu_1} α
+  cα f x s3 (IsPeriodicPt-minimal_period {ℓu_1} α cα f x) n)) (IsPeriodicPt-minimal_period-le {ℓu_1} α cα
+  f x s5 (minimal_period_pos_of_mem-periodic_pts {ℓu_1} α cα f s4 (ex_recᵖ {0, 0} ℕ (λ n1. Andᵖ (s6 n1
+  0) (s7 f n1 x)) (s1 s2 s4) (λ x1 _ _. x1) hx.out (λ m h.
+  let s8 : Ω = s6 m 0 in
+  let s9 : Ω = s7 f m x in
+  record { out = ∃ᵖ_of {0} ℕ (λ m1. Andᵖ (s6 m1 0) (s7 f m1 s4)) m (∧ᵖ_intro s8 (s7 f m s4) (∧ᵖ_left
+  s8 s9 h) (IsPeriodicPt-apply_iterate {ℓu_1} α cα f x m (record { out = ∧ᵖ_right s8 s9 h }) n).out) })))
+  (IsPeriodicPt_of_mem-periodic_pts_of_IsPeriodicPt-iterate {ℓu_1} α cα f x s5 n hx (IsPeriodicPt-minimal_period {ℓu_1}
+  α cα f s4)))
+
+abbrev pub iterate-mod-minimal_period-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α →
+    α) → (x : α) →
+    let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    (n : ℕ) → ◌≡◌ {ℓu_1} {A = α} (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f (Nat-mod n s1) x)
+    (Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f n x)
+iterate-mod-minimal_period-eq = λ α. λ cα. λ f. λ x.
+  let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  λ n. IsPeriodicPt-iterate-mod_apply {ℓu_1} α cα f x s1 (IsPeriodicPt-minimal_period {ℓu_1} α cα f x)
+  n
+
+abbrev pub minimal_period_pos_iff_mem-periodic_pts-simp_1_2 : ◌≡◌ {0} {A = Ω} (Notᵖ Falseᵖ) Trueᵖ
+minimal_period_pos_iff_mem-periodic_pts-simp_1_2 = propext {a = Notᵖ Falseᵖ} {b = Trueᵖ} (λ _. ⊤ᵖ_intro,
+  λ _. ¬ᵖ_intro Falseᵖ (λ x. (not_false_iff).1 (tt {0}) (⊥ᵖ_elim x)))
+
+abbrev pub minimal_period_pos_iff_mem-periodic_pts {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α → α) →
+    let s2 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+    (x : α) →
+    let s3 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    ◌↔◌ {0, 0} (s1 0 s3) (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+    {α = α}⦄ s2 x)
+minimal_period_pos_iff_mem-periodic_pts =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ cα. λ f.
+  let s2 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+  λ x.
+  let s3 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  let s4 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s5 = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s6 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem s2 x in
+  (λ a. record { out = (not_imp_not s6 ((inst_lt_nat).lt 0 s3)).0 (λ h x1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El Falseᵖ)
+  (λ _. Falseᵖ) (coe 1 0 (i. El (minimal_period_pos_iff_mem-periodic_pts-simp_1_2 i)) ⊤ᵖ_intro) (⊥ᵖ_intro
+  (lt_irrefl {0} ℕ Nat-inst_preorder 0 (coe 0 1 (i. s1 0 (dite-eq_right {0} s6 (prop_decidable s6) h ℕ ℕ_coded
+  (Nat-find {p = λ n. Andᵖ (s4 n 0) (s5 f n x)} ⦃i1 = λ n. inst_decidable_and {p = s4 n 0} {q = s5 f n x}
+  ⦃dp = Nat-dec_lt 0 n⦄ ⦃dq = IsPeriodicPt-inst_decidable_of_decidable_eq {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = λ x2 x3. prop_decidable (Eqᵖ {ℓu_1} α x2 x3)⦄ {f = f} {n = n} {x = x}⦄⦄) (λ _. 0) i)) (record {
+  out = x1 })))))) a.out }, minimal_period_pos_of_mem-periodic_pts {ℓu_1} α cα f x)
+
+abbrev pub le_of_lt-minimal_period_of_iterate-eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) →
+    let s2 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    (m : ℕ) →
+    let s3 : α = s1 f m x in
+    (n : ℕ) →
+    let s4 : α = s1 f n x in
+    let s5 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ m n in
+    (hm : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m s2) → (hmn : ◌≡◌ {ℓu_1} {A = α} s3 s4) → s5
+le_of_lt-minimal_period_of_iterate-eq = λ α. λ cα.
+  let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x.
+  let s2 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  λ m.
+  let s3 : α = s1 f m x in
+  λ n.
+  let s4 : α = s1 f n x in
+  let s5 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ m n in
+  λ hm. λ hmn.
+  let s6 : ℕ = Nat-sub m n in
+  by_contra {0} s5 (λ x1 _ _. x1) (λ h.
+  let s7 = coe 0 1 (i. El (not_le-simp_1 {0} ℕ Nat-inst_linear_order m n i)) (¬ᵖ_intro ((inst_le_nat).le m
+  n) (λ x1. h (record { out = x1 }))) in
+  LE-Le-not_gt {0} ℕ Nat-inst_preorder s2 m (LE-Le-trans {0} ℕ Nat-inst_preorder s2 s6 m (IsPeriodicPt-minimal_period-le {ℓu_1}
+  α cα f x s6 (tsub_pos_of_lt {0} ℕ ℕ_coded Nat-inst_add_comm_monoid Nat-inst_partial_order Nat-inst_canonically_ordered_add
+  inst_sub_nat Nat-inst_ordered_sub n m (record { out = s7 })) (IsPeriodicPt_of_mem-periodic_pts_of_IsPeriodicPt-iterate {ℓu_1}
+  α cα f x s6 n ((minimal_period_pos_iff_mem-periodic_pts {ℓu_1} α cα f x).0 (LT-Lt-pos {0} ℕ m s2 Nat-inst_preorder
+  (Nat-inst_add_monoid).to_zero (inst_is_bot_zero_class {0} ℕ ℕ_coded closed-de8c9de834d6 (Nat-inst_preorder).to_le
+  Nat-inst_canonically_ordered_add) hm)) (record { out = coe 0 1 (i. El (Eqᵖ {ℓu_1} α (iterate-add_apply {ℓu_1}
+  α cα f s6 n x i) s4)) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α (s1 f (add_comm {0} ℕ ℕ_coded (AddCommSemigroup-to_add_comm_magma {0}
+  {G = ℕ} ⦃self = Nat-inst_add_comm_semigroup⦄) n s6 i) x) s4)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s1 f (Nat-add-sub_of_le
+  n m (LT-Lt-le {0} ℕ Nat-inst_preorder n m (record { out = s7 })) i) x) s4)) (≡ᵖ_intro {ℓu_1} α s3 s4
+  hmn))) }))) (Nat-sub-le m n)) hm)
+
+abbrev pub iterate-InjOn-iio-minimal_period {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) →
+    let s2 : Set {0} ℕ = Set-iio {0} {α = ℕ} ⦃i1 = Nat-inst_preorder⦄ (minimal_period {ℓu_1} {α = α}
+    ⦃cα = cα⦄ f x) in
+    Set-InjOn {0, ℓu_1} {α = ℕ} {β = α} (λ x1. s1 f x1 x) s2
+iterate-InjOn-iio-minimal_period = λ α. λ cα.
+  let s1 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x.
+  let s2 : Set {0} ℕ = Set-iio {0} {α = ℕ} ⦃i1 = Nat-inst_preorder⦄ (minimal_period {ℓu_1} {α = α}
+  ⦃cα = cα⦄ f x) in
+  let s3 : Set {0} ℕ → ℕ → Ω = (Set-inst_membership {0} {α = ℕ}).mem in
+  record { out = ∀ᵖ_intro {0} ℕ (λ x1. Allᵖ {0} (El (s3 s2 x1)) (λ _. Allᵖ {0} ℕ (λ x₂. Allᵖ {0}
+  (El (s3 s2 x₂)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (s1 f x1 x) (s1 f x₂ x))) (λ _. Eqᵖ {0} ℕ x1
+  x₂))))) (λ x1.
+  let s4 : α = s1 f x1 x in
+  ∀ᵖ_intro {0} (El (s3 s2 x1)) (λ _. Allᵖ {0} ℕ (λ x₂. Allᵖ {0} (El (s3 s2 x₂)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} α s4 (s1 f x₂ x))) (λ _. Eqᵖ {0} ℕ x1 x₂)))) (λ hm. ∀ᵖ_intro {0} ℕ (λ x₂. Allᵖ {0}
+  (El (s3 s2 x₂)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓu_1} α s4 (s1 f x₂ x))) (λ _. Eqᵖ {0} ℕ x1 x₂)))
+  (λ x2.
+  let s5 : α = s1 f x2 x in
+  let s6 = El (Eqᵖ {ℓu_1} α s4 s5) in
+  ∀ᵖ_intro {0} (El (s3 s2 x2)) (λ _. Allᵖ {0} s6 (λ _. Eqᵖ {0} ℕ x1 x2)) (λ hn. ∀ᵖ_intro {0} s6
+  (λ _. Eqᵖ {0} ℕ x1 x2) (λ hmn.
+  let s7 : ◌≡◌ {ℓu_1} {A = α} s4 s5 = ≡ᵖ_elim {ℓu_1} α cα s4 s5 hmn in
+  ≡ᵖ_intro {0} ℕ x1 x2 (LE-Le-antisymm {0} ℕ ℕ_coded Nat-inst_partial_order x1 x2 (le_of_lt-minimal_period_of_iterate-eq {ℓu_1}
+  α cα f x x1 x2 (record { out = hm }) s7) (le_of_lt-minimal_period_of_iterate-eq {ℓu_1} α cα f x x2 x1 (record {
+  out = hn }) (Eq-symm {ℓu_1} {α = α} {a = s4} {b = s5} s7)))))))) }
+
+abbrev pub iterate-minimal_period {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α → α) →
+    (x : α) →
+    let s1 : α = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄
+    f x) x in
+    ◌≡◌ {ℓu_1} {A = α} s1 x
+iterate-minimal_period = λ α. λ cα. λ f. λ x.
+  let s1 : α = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ f (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄
+  f x) x in
+  ≡ᵖ_elim {ℓu_1} α cα s1 x (IsPeriodicPt-minimal_period {ℓu_1} α cα f x).out
+
+abbrev pub Commute-minimal_period_of_comp-dvd-lcm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) →
+    let s2 : ℕ = s1 f x in
+    (g : α → α) →
+    let s3 : α → α = Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {δ = α} f g in
+    let s4 : ℕ = s1 s3 x in
+    let s5 : ℕ = s1 g x in
+    let s6 : ℕ = Nat-lcm s2 s5 in
+    let s7 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ s4 s6 in
+    (h : Function-Commute {ℓu_1} {α = α} f g) → s7
+Commute-minimal_period_of_comp-dvd-lcm = λ α. λ cα.
+  let s1 = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x.
+  let s2 : ℕ = s1 f x in
+  λ g.
+  let s3 : α → α = Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {δ = α} f g in
+  let s4 : ℕ = s1 s3 x in
+  let s5 : ℕ = s1 g x in
+  let s6 : ℕ = Nat-lcm s2 s5 in
+  let s7 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ s4 s6 in
+  λ h.
+  let s8 : ◌↔◌ {0, 0} (IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ s3 s6 x) s7 = IsPeriodicPt_iff_minimal_period-dvd {ℓu_1}
+  α cα s3 x s6 in
+  record { out = coe 0 1 (i. El (propext {a = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ s3 s6 x} {b = (Nat-inst_dvd).dvd
+  s4 s6} (λ x1. (s8.0 (record { out = x1 })).out, λ x1. (s8.1 (record { out = x1 })).out) i)) (IsPeriodicPt-comp-lcm {ℓu_1}
+  α cα f x s2 s5 g h (IsPeriodicPt-minimal_period {ℓu_1} α cα f x) (IsPeriodicPt-minimal_period {ℓu_1} α
+  cα g x)).out }
+
+abbrev pub minimal_period-eq-one_iff_IsFixedPt {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α →
+    α) → (x : α) →
+    let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s1 1) (IsFixedPt {ℓu_1} {α = α} f x)
+minimal_period-eq-one_iff_IsFixedPt = λ α. λ cα. λ f. λ x.
+  let s1 : ℕ = minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x in
+  (λ h. coe 0 1 (i. IsFixedPt {ℓu_1} {α = α} (iterate-one {ℓu_1} α cα f i) x) (IsPeriodicPt-IsFixedPt {ℓu_1}
+  α cα f x 1 (coe 0 1 (i. IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f (h i) x) (IsPeriodicPt-minimal_period {ℓu_1}
+  α cα f x))), λ h.
+  let s2 : IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ f 1 x = IsFixedPt-IsPeriodicPt {ℓu_1} α cα f x h
+  1 in
+  LE-Le-antisymm {0} ℕ ℕ_coded Nat-inst_partial_order s1 1 (IsPeriodicPt-minimal_period-le {ℓu_1} α cα f
+  x 1 Nat-one_pos s2) (Nat-succ-le_of_lt 0 s1 (IsPeriodicPt-minimal_period_pos {ℓu_1} α cα f x 1 Nat-one_pos
+  s2)))
+
+abbrev pub mem-periodic_pts {ℓu_1} :
+    let s1 = ◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) →
+    let s3 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+    (x : α) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+    {α = α}⦄ s3 x) (∥◌∥₁ {0} ((n : ℕ) × ((s1 n 0) × s2 f n x)))
+mem-periodic_pts =
+  let s1 = ◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ cα.
+  let s2 = IsPeriodicPt {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f.
+  let s3 : Set {ℓu_1} α = periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f in
+  λ x.
+  let s4 = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s5 = IsPeriodicPtᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s6 : ℕ → Ω = λ n. Andᵖ (s4 n 0) (s5 f n x) in
+  let s7 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem s3 x in
+  (λ x1. ∃ᵖ_elim {0, 0} ℕ s6 (λ n. (s1 n 0) × s2 f n x) (λ n x2.
+  let s8 : Ω = s4 n 0 in
+  let s9 : Ω = s5 f n x in
+  (record { out = ∧ᵖ_left s8 s9 x2 }, record { out = ∧ᵖ_right s8 s9 x2 })) ((Iff-rfl {a = s7}).0 x1.out),
+  λ x1. record { out = (Iff-rfl {a = s7}).1 (∃ᵖ_intro {0, 0} ℕ s6 (λ n. (s1 n 0) × s2 f n x) (λ n x2. ∧ᵖ_intro
+  (s4 n 0) (s5 f n x) x2.0.out x2.1.out) x1) })
+
+abbrev pub minimal_period_apply {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : α → α) (x : α)
+    (hx : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1} {α = α}⦄
+    (periodic_pts {ℓu_1} {α = α} ⦃cα = cα⦄ f) x) → ◌≡◌ {0} {A = ℕ} (minimal_period {ℓu_1}
+    {α = α} ⦃cα = cα⦄ f (f x)) (minimal_period {ℓu_1} {α = α} ⦃cα = cα⦄ f x)
+minimal_period_apply α cα f x hx = minimal_period_apply_iterate {ℓu_1} α cα f x hx 1

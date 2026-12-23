@@ -1,0 +1,115 @@
+from ml.Base.Cases use or_rec, some_rec
+from ml.Base.Data use Prod, Prod-coded
+from ml.Base.Explicit use Eqᵖ, Π_coded', ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ, Nonemptyᵖ
+from ml.Base.Prop use El
+from ml.Init.Classical use prop_decidable
+from ml.Init.Prelude use PLift, PLift-coded
+from ml.Mathlib.Basic.Finite.Defs use Finite, Finite-of_equiv, inst_finite_p_lift
+from ml.Mathlib.Basic.FunLike.Basic use DFunLike-congr_fun
+from ml.Mathlib.Basic.IsEmpty.Basic use is_empty_or_nonempty
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty, IsEmpty-subsingleton
+from ml.Mathlib.Data.Fintype.EquivFin use Finite-of_fintype, Finite-of_injective, Finite-of_subsingleton, Fintype-of_finite
+from ml.Mathlib.Data.Fintype.Pi use inst_fintype
+from ml.Mathlib.Data.Fintype.Prod use inst_fintype_prod
+from ml.Mathlib.Data.ULift use PLift-inst_decidable_eq_mathlib
+from ml.Mathlib.Logic.Embedding.Basic use Embedding, Embedding-coded, Embedding-injective, Equiv-to_embedding, inst_fun_like_embedding
+from ml.Mathlib.Logic.Equiv.Basic use Equiv-pi_congr
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-coded, Equiv-ext, Equiv-plift, Equiv-symm, Equiv-symm_symm
+
+abbrev pub finite {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : α → Type ℓu_4) →
+    (cβ : (a : α) → Coded {ℓu_4} (β a)) → (i1 : Finite {ℓu_3} α) → (i2 : (a : α) → Finite {ℓu_4}
+    (β a)) → Finite {ℓu_3 ⊔ ℓu_4} ((a : α) → β a)
+finite = λ α. λ cα. λ β. λ cβ. λ i1. λ i2.
+  let s1 = PLift {ℓu_3} α in
+  let s2 : Equiv {ℓu_3 + 1, ℓu_3} s1 α = Equiv-plift {ℓu_3} {α = α} in
+  let s3 : s1 → α = s2.to_fun in
+  let s4 : Coded {ℓu_3 + 1} s1 = PLift-coded {ℓu_3} {α = α} ⦃cα = cα⦄ in
+  let s5 = (a : s1) → PLift {ℓu_4} (β (s3 a)) in
+  let s6 : Coded {(ℓu_3 + 1) ⊔ (ℓu_4 + 1)} s5 = Π_coded' {ℓu_3 + 1, ℓu_4 + 1} s1 (λ a. PLift {ℓu_4}
+  (β (s3 a))) s4 (λ a.
+  let s7 : α = s3 a in
+  PLift-coded {ℓu_4} {α = β s7} ⦃cα = cβ s7⦄) in
+  Finite-of_equiv {ℓu_3 ⊔ ℓu_4, (ℓu_3 + 1) ⊔ (ℓu_4 + 1)} ((a : α) → β a) (Π_coded' {ℓu_3, ℓu_4}
+  α (λ a. β a) cα (λ a. cβ a)) s5 s6 (Finite-of_fintype {(ℓu_3 + 1) ⊔ (ℓu_4 + 1)} s5 s6 (inst_fintype {ℓu_3 + 1, ℓu_4 + 1}
+  {α = s1} ⦃cα = s4⦄ {β = λ a. PLift {ℓu_4} (β (s3 a))} ⦃cβ = λ a.
+  let s7 : α = s3 a in
+  PLift-coded {ℓu_4} {α = β s7} ⦃cα = cβ s7⦄⦄ ⦃i1 = PLift-inst_decidable_eq_mathlib {ℓu_3} {α = α}
+  ⦃cα = cα⦄ ⦃i1 = λ a a1. prop_decidable (Eqᵖ {ℓu_3} α a a1)⦄⦄ ⦃i2 = Fintype-of_finite {ℓu_3 + 1}
+  s1 ⦃cα = s4⦄ ⦃i1 = inst_finite_p_lift {ℓu_3} α cα i1⦄⦄ ⦃i3 = λ a.
+  let s7 : α = s3 a in
+  let s8 = β s7 in
+  let s9 : Coded {ℓu_4} s8 = cβ s7 in
+  Fintype-of_finite {ℓu_4 + 1} (PLift {ℓu_4} s8) ⦃cα = PLift-coded {ℓu_4} {α = s8} ⦃cα = s9⦄⦄ ⦃i1 = inst_finite_p_lift {ℓu_4}
+  s8 s9 (i2 s7)⦄⦄)) (Equiv-pi_congr {ℓu_4 + 1, ℓu_4, ℓu_3 + 1, ℓu_3} {α = s1} ⦃cα = s4⦄ {β = α}
+  ⦃cβ = cα⦄ {W = λ a. PLift {ℓu_4} (β (s3 a))} ⦃cW = λ a.
+  let s7 : α = s3 a in
+  PLift-coded {ℓu_4} {α = β s7} ⦃cα = cβ s7⦄⦄ {Z = β} ⦃cZ = cβ⦄ s2 (λ a. Equiv-plift {ℓu_4}
+  {α = β (s3 a)}))
+
+abbrev pub Embedding-finite {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    let s1 = Embedding {ℓu_3, ℓu_4} α β in
+    let s2 = Finite {ℓu_3 ⊔ ℓu_4} s1 in
+    (cβ : Coded {ℓu_4} β) → (i1 : Finite {ℓu_4} β) → s2
+Embedding-finite = λ α. λ cα. λ β.
+  let s1 = Embedding {ℓu_3, ℓu_4} α β in
+  let s2 = Finite {ℓu_3 ⊔ ℓu_4} s1 in
+  λ cβ. λ i1.
+  let s3 : Coded {ℓu_3 ⊔ ℓu_4} s1 = Embedding-coded {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  or_rec {ℓu_3 ⊔ ℓu_4, 0, 0} (IsEmpty {ℓu_3 ⊔ ℓu_4} s1) (El (Nonemptyᵖ {ℓu_3 ⊔ ℓu_4} s1)) s2
+  (λ x _ _. x) (is_empty_or_nonempty {ℓu_3 ⊔ ℓu_4} s1) (λ h. Finite-of_subsingleton {ℓu_3 ⊔ ℓu_4}
+  s1 s3 (IsEmpty-subsingleton {ℓu_3 ⊔ ℓu_4} s1 h)) (λ h. some_rec {ℓu_3 ⊔ ℓu_4, 0} s1 s2 (λ x _ _. x)
+  h (λ f. Finite-of_injective {ℓu_3 ⊔ ℓu_4, ℓu_3 ⊔ ℓu_4} s1 s3 (α → β) (Π_coded' {ℓu_3, ℓu_4}
+  α (λ _. β) cα (λ _. cβ)) (finite {ℓu_3, ℓu_4} α cα (λ _. β) (λ _. cβ) (Finite-of_injective {ℓu_3, ℓu_4}
+  α cα β cβ i1 f.to_fun (Embedding-injective {ℓu_3, ℓu_4} α cα β cβ f)) (λ _. i1)) (λ a. a.to_fun)
+  (inst_fun_like_embedding {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄).coe_injective))
+
+abbrev pub Equiv-finite_right {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    let s1 = Equiv {ℓu_3, ℓu_4} α β in
+    (cβ : Coded {ℓu_4} β) → (i1 : Finite {ℓu_4} β) → Finite {ℓu_3 ⊔ ℓu_4} s1
+Equiv-finite_right = λ α. λ cα. λ β.
+  let s1 = Equiv {ℓu_3, ℓu_4} α β in
+  λ cβ. λ i1.
+  let s2 = Embedding {ℓu_3, ℓu_4} α β in
+  let s3 : Coded {ℓu_3 ⊔ ℓu_4} s2 = Embedding-coded {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s4 : s1 → s2 = Equiv-to_embedding {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  Finite-of_injective {ℓu_3 ⊔ ℓu_4, ℓu_3 ⊔ ℓu_4} s1 (Equiv-coded {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄
+  {β = β} ⦃cβ = cβ⦄) s2 s3 (Embedding-finite {ℓu_3, ℓu_4} α cα β cβ i1) s4 (record { out = ∀ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s1 (λ e₁. Allᵖ {ℓu_3 ⊔ ℓu_4} s1 (λ e₂. Allᵖ {0} (El (Eqᵖ {ℓu_3 ⊔ ℓu_4} s2 (s4 e₁) (s4
+  e₂))) (λ _. Eqᵖ {ℓu_3 ⊔ ℓu_4} s1 e₁ e₂))) (λ e₁.
+  let s5 : s2 = s4 e₁ in
+  ∀ᵖ_intro {ℓu_3 ⊔ ℓu_4} s1 (λ e₂. Allᵖ {0} (El (Eqᵖ {ℓu_3 ⊔ ℓu_4} s2 s5 (s4 e₂))) (λ _. Eqᵖ {ℓu_3 ⊔ ℓu_4}
+  s1 e₁ e₂)) (λ e₂.
+  let s6 : s2 = s4 e₂ in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_3 ⊔ ℓu_4} s2 s5 s6)) (λ _. Eqᵖ {ℓu_3 ⊔ ℓu_4} s1 e₁ e₂) (λ h. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s1 e₁ e₂ (Equiv-ext {ℓu_3, ℓu_4} α cα β cβ e₁ e₂ (DFunLike-congr_fun {ℓu_3 ⊔ ℓu_4, ℓu_3, ℓu_4}
+  s2 α (λ _. β) (inst_fun_like_embedding {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄)
+  s5 s6 (≡ᵖ_elim {ℓu_3 ⊔ ℓu_4} s2 s3 s5 s6 h)))))) })
+
+abbrev pub Equiv-finite_left {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    let s1 = Equiv {ℓu_3, ℓu_4} α β in
+    (cβ : Coded {ℓu_4} β) → (i1 : Finite {ℓu_3} α) → Finite {ℓu_3 ⊔ ℓu_4} s1
+Equiv-finite_left = λ α. λ cα. λ β.
+  let s1 = Equiv {ℓu_3, ℓu_4} α β in
+  λ cβ. λ i1.
+  let s2 = Equiv {ℓu_4, ℓu_3} β α in
+  let s3 : s2 → s1 = Equiv-symm {ℓu_4, ℓu_3} {α = β} {β = α} in
+  let s4 : s1 → s2 = Equiv-symm {ℓu_3, ℓu_4} {α = α} {β = β} in
+  Finite-of_equiv {ℓu_3 ⊔ ℓu_4, ℓu_3 ⊔ ℓu_4} s1 (Equiv-coded {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄
+  {β = β} ⦃cβ = cβ⦄) s2 (Equiv-coded {ℓu_4, ℓu_3} {α = β} ⦃cα = cβ⦄ {β = α} ⦃cβ = cα⦄)
+  (Equiv-finite_right {ℓu_4, ℓu_3} β cβ α cα i1) (record { to_fun = s3; inv_fun = s4; left_inv = record {
+  out = ∀ᵖ_intro {ℓu_3 ⊔ ℓu_4} s2 (λ e. Eqᵖ {ℓu_3 ⊔ ℓu_4} s2 (s4 (s3 e)) e) (λ e. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s2 (s4 (s3 e)) e (Equiv-symm_symm {ℓu_4, ℓu_3} β α e)) }; right_inv = record { out = ∀ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s1 (λ e. Eqᵖ {ℓu_3 ⊔ ℓu_4} s1 (s3 (s4 e)) e) (λ e. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4} s1 (s3 (s4 e)) e
+  (Equiv-symm_symm {ℓu_3, ℓu_4} α β e)) } })
+
+abbrev pub Finite-inst_prod {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) → (i1 : Finite {ℓu_1} α) → (i2 : Finite {ℓu_2} β) → Finite {ℓu_1 ⊔ ℓu_2}
+    s1
+Finite-inst_prod = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  λ cβ. λ i1. λ i2. Finite-of_fintype {ℓu_1 ⊔ ℓu_2} s1 (Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄
+  β ⦃cβ = cβ⦄) (inst_fintype_prod {ℓu_1, ℓu_2} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ ⦃i1 = Fintype-of_finite {ℓu_1}
+  α ⦃cα = cα⦄ ⦃i1 = i1⦄⦄ ⦃i2 = Fintype-of_finite {ℓu_2} β ⦃cα = cβ⦄ ⦃i1 = i2⦄⦄)

@@ -1,0 +1,180 @@
+-- The functions of specs/Contract.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, List, None, Option, Some, [], false, length, take, true, ℕ, ◌%◌, ◌∷◌
+from Rattle.trees.specs.Tree use Ctree
+from Rattle.trees.specs.Program use A, Back, H, K, R, Step, U, Y
+from std.Path use ◌∙◌
+from Rattle.trees.specs.Contract use Config, Mask, Steps
+from Rattle.bridge.specs.Base use to_list, to_option, add-is, sub-is, ble-is, beq-is, append-to, length-to, take-to, replicate-to, mod-is
+from Rattle.bridge.specs.Maps use to_pair, to_tree, to_step, to_config, coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+use Rattle.trees.specs.Contract as our
+use Rattle.trees.specs.Program as specProgram
+use Rattle.bridge.specs.Kempe as bKempe
+use Rattle.bridge.specs.Program as bProgram
+use Rattle.bridge.specs.Tree as bTree
+use ml.FourColor.Twin.Trees as wTrees
+use ml.FourColor.CfContract as con_c
+
+pub rotate_back-to : (x0 : ℕ) (x1 : List Bool) → (to_list (λ x. x)) (our.rotate_back x0 x1) ≡ wTrees.rotate_back x0 (to_list (λ x. x) x1)
+rotate_back-to n l = grind (bProgram.rotate-to, length-to, sub-is, mod-is)
+
+pub count-to : (x0 : Bool) (x1 : List Bool) → (our.count x0 x1) ≡ wTrees.FourColor-Twin-count x0 (to_list (λ x. x) x1)
+count-to u1 [] = refl
+count-to b (c ∷ r) = grind (add-is, count-to b r)
+
+pub all_true-to : (x0 : List Bool) → (our.all_true x0) ≡ wTrees.all_true (to_list (λ x. x) x0)
+all_true-to [] = refl
+all_true-to (b ∷ r) = grind (all_true-to r)
+
+pub mask_size-to : (x0 : List Step) → (our.mask_size x0) ≡ wTrees.mask_size (to_list to_step x0)
+mask_size-to [] = refl
+mask_size-to (R u1 ∷ r) = simp (mask_size-to r)
+mask_size-to (Y ∷ []) = refl
+mask_size-to (Y ∷ s ∷ r) = simp (add-is, mask_size-to (s ∷ r))
+mask_size-to (H ∷ r) = simp (add-is, mask_size-to r)
+mask_size-to (Back ∷ u1) = refl
+mask_size-to (U ∷ u1) = refl
+mask_size-to (K ∷ u1) = refl
+mask_size-to (A ∷ u1) = refl
+
+pub contains-to : (x0 : List ℕ) (x1 : ℕ) → (our.contains x0 x1) ≡ wTrees.contains (to_list (λ x. x) x0) x1
+contains-to [] u1 = refl
+contains-to (m ∷ r) n = grind (beq-is, contains-to r n)
+
+pub mask_from-to : (x0 : List ℕ) (x1 : ℕ) (x2 : ℕ) → (to_list (λ x. x)) (our.mask_from x0 x1 x2) ≡ wTrees.mask_from (to_list (λ x. x) x0) x1 x2
+mask_from-to u1 u2 zero = refl
+mask_from-to edges i (suc n) = simp (contains-to, mask_from-to edges (suc i) n)
+
+pub contract_mask-to : (x0 : Config) → (to_list (λ x. x)) (our.contract_mask x0) ≡ wTrees.contract_mask (to_config x0)
+contract_mask-to c = simp (mask_from-to, mask_size-to)
+
+pub not_sparse-to : (x0 : Bool) (x1 : Bool) (x2 : Bool) → (our.not_sparse x0 x1 x2) ≡ con_c.not_sparse x0 x1 x2
+not_sparse-to a b c = grind
+
+pub add_steps-to : (x0 : List Step) (x1 : Steps) → (to_option (to_list to_step)) (our.add_steps x0 x1) ≡ wTrees.add_steps (to_list to_step x0) (to_option (to_list to_step) x1)
+add_steps-to u1 None = refl
+add_steps-to [] (Some r) = refl
+add_steps-to (s ∷ u1) (Some r) = refl
+
+-- no twin: backwards
+pub last_y-to : (x0 : List Bool) → (to_option (to_list to_step)) (our.last_y x0) ≡ wTrees.last_y (to_list (λ x. x) x0)
+last_y-to (a ∷ b ∷ c ∷ u1) = grind (not_sparse-to)
+last_y-to u1 = refl
+
+pub y_steps-to : (x0 : Bool) (x1 : Bool) (x2 : Bool) → (to_list to_step) (our.y_steps x0 x1 x2) ≡ wTrees.y_steps x0 x1 x2
+y_steps-to a b c = grind
+
+pub h_steps-to : (x0 : Bool) (x1 : Bool) (x2 : Bool) (x3 : Bool) (x4 : Bool) → (to_list to_step) (our.h_steps x0 x1 x2 x3 x4) ≡ wTrees.h_steps x0 x1 x2 x3 x4
+h_steps-to b1 b2 b3 b4 b5 = grind
+
+pub contracted-to : (x0 : List Step) (x1 : List Bool) (x2 : List Bool) → (to_option (to_list to_step)) (our.contracted x0 x1 x2) ≡ wTrees.contracted (to_list to_step x0) (to_list (λ x. x) x1) (to_list (λ x. x) x2)
+contracted-to [] u1 u2 = refl
+contracted-to (R n ∷ r) ring inner = add_steps-to [ R (our.count false (take (n % length ring) (our.rotate_back n ring))) ] (our.contracted r (our.rotate_back n ring) inner) ∙ rw (contracted-to r (our.rotate_back n ring) inner) (simp (count-to, take-to, mod-is, length-to, rotate_back-to))
+contracted-to (Y ∷ []) ring u1 = simp (last_y-to)
+contracted-to (Y ∷ s ∷ r) (a ∷ b ∷ ring) (c ∷ inner) = grind (not_sparse-to, add_steps-to, y_steps-to, contracted-to (s ∷ r) (c ∷ ring) inner)
+contracted-to (Y ∷ s ∷ r) u1 u2 = refl
+contracted-to (H ∷ r) (b1 ∷ b2 ∷ ring) (b3 ∷ b4 ∷ b5 ∷ inner) = grind (not_sparse-to, all_true-to, add_steps-to, h_steps-to, contracted-to r (b4 ∷ b5 ∷ ring) inner)
+contracted-to (H ∷ r) u1 u2 = refl
+contracted-to (Back ∷ u1) u2 u3 = refl
+contracted-to (U ∷ u1) u2 u3 = refl
+contracted-to (K ∷ u1) u2 u3 = refl
+contracted-to (A ∷ u1) u2 u3 = refl
+
+pub no_mask-to : (to_pair (to_list (λ x. x)) (to_list (λ x. x))) our.no_mask ≡ wTrees.no_mask
+no_mask-to = refl
+
+pub band_y-to : (x0 : Bool) (x1 : Mask) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.band_y x0 x1) ≡ wTrees.band_y x0 (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x1)
+band_y-to b (a0 ∷ a1 ∷ ring, inner) = grind
+band_y-to b u1 = simp (no_mask-to)
+
+pub band_h-to : (x0 : Bool) (x1 : Bool) (x2 : Bool) (x3 : Mask) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.band_h x0 x1 x2 x3) ≡ wTrees.band_h x0 x1 x2 (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x3)
+band_h-to b1 b0 b2 (a0 ∷ a1 ∷ a2 ∷ ring, inner) = grind
+band_h-to u1 u2 u3 u4 = simp (no_mask-to)
+
+pub band-to : (x0 : List Step) (x1 : List Bool) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.band x0 x1) ≡ wTrees.FourColor-Twin-band (to_list to_step x0) (to_list (λ x. x) x1)
+band-to [] u1 = no_mask-to
+band-to (R n ∷ r) mask = λ i1. (((bProgram.rotate-to (λ x. x) n ((our.band r mask).0) ∙ (λ i2. wTrees.rotate n (((band-to r mask) i2).0))) i1), ((band-to r mask) i1).1)
+band-to (Y ∷ []) u1 = refl
+band-to (Y ∷ s ∷ r) [] = no_mask-to
+band-to (Y ∷ s ∷ r) (b ∷ mask) = band_y-to b (our.band (s ∷ r) mask) ∙ (λ i22. wTrees.band_y b ((band-to (s ∷ r) mask) i22))
+band-to (H ∷ r) (b1 ∷ b0 ∷ b2 ∷ mask) = band_h-to b1 b0 b2 (our.band r mask) ∙ (λ i29. wTrees.band_h b1 b0 b2 ((band-to r mask) i29))
+band-to (H ∷ r) u1 = no_mask-to
+band-to (Back ∷ u1) u2 = no_mask-to
+band-to (U ∷ u1) u2 = no_mask-to
+band-to (K ∷ u1) u2 = no_mask-to
+band-to (A ∷ u1) u2 = no_mask-to
+
+pub or_first-to : (x0 : Bool) (x1 : List Bool) → (to_list (λ x. x)) (our.or_first x0 x1) ≡ wTrees.or_first x0 (to_list (λ x. x) x1)
+or_first-to u1 [] = refl
+or_first-to b (a ∷ r) = grind
+
+pub first_or-to : (x0 : Bool) (x1 : List Bool) → (our.first_or x0 x1) ≡ wTrees.first_or x0 (to_list (λ x. x) x1)
+first_or-to b [] = refl
+first_or-to u1 (a ∷ u2) = refl
+
+pub near_end-to : (x0 : Mask) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.near_end x0) ≡ wTrees.near_end (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x0)
+near_end-to (b0 ∷ b1 ∷ [], u1) = refl
+near_end-to m = refl
+
+pub near_y-to : (x0 : Mask) (x1 : Bool) (x2 : Bool) (x3 : Bool) (x4 : Mask) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.near_y x0 x1 x2 x3 x4) ≡ wTrees.near_y (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x0) x1 x2 x3 (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x4)
+near_y-to u1 b0 b1 b2 (a0 ∷ a2 ∷ ring, inner) = grind
+near_y-to m u1 u2 u3 u4 = refl
+
+pub near_h-to : (x0 : Mask) (x1 : Bool) (x2 : Bool) (x3 : Bool) (x4 : List Bool) (x5 : Mask) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.near_h x0 x1 x2 x3 x4 x5) ≡ wTrees.near_h (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x0) x1 x2 x3 (to_list (λ x. x) x4) (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x5)
+near_h-to u1 b0 b1 b rest (a0 ∷ a1 ∷ ring, inner) = grind (first_or-to, or_first-to)
+near_h-to m u1 u2 u3 u4 u5 = refl
+
+pub near-to : (x0 : List Step) (x1 : Mask) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.near x0 x1) ≡ wTrees.FourColor-Twin-near (to_list to_step x0) (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x1)
+near-to [] m = near_end-to m
+near-to (R n ∷ r) m = λ i43. (((bProgram.rotate-to (λ x. x) n ((our.near r (our.rotate_back n m.0, m.1)).0) ∙ (λ i44. wTrees.rotate n (((near-to r (our.rotate_back n m.0, m.1) ∙ (λ i47. wTrees.FourColor-Twin-near (to_list to_step r) (((rotate_back-to n m.0) i47), (to_list (λ x. x) m.1)))) i44).0))) i43), ((near-to r (our.rotate_back n m.0, m.1) ∙ (λ i55. wTrees.FourColor-Twin-near (to_list to_step r) (((rotate_back-to n m.0) i55), (to_list (λ x. x) m.1)))) i43).1)
+near-to (Y ∷ r) (b0 ∷ b1 ∷ b2 ∷ ring, inner) = near_y-to (b0 ∷ b1 ∷ b2 ∷ ring, inner) b0 b1 b2 (our.near r (b0 ∷ b2 ∷ ring, inner)) ∙ (λ i62. wTrees.near_y (to_pair (to_list (λ x. x)) (to_list (λ x. x)) (b0 ∷ b1 ∷ b2 ∷ ring, inner)) b0 b1 b2 ((near-to r (b0 ∷ b2 ∷ ring, inner)) i62))
+near-to (Y ∷ r) m = refl
+near-to (H ∷ r) (b0 ∷ b1 ∷ ring, b ∷ inner) = near_h-to (b0 ∷ b1 ∷ ring, b ∷ inner) b0 b1 b ring (our.near r (b0 ∷ b ∷ ring, inner)) ∙ (λ i85. wTrees.near_h (to_pair (to_list (λ x. x)) (to_list (λ x. x)) (b0 ∷ b1 ∷ ring, b ∷ inner)) b0 b1 b (to_list (λ x. x) ring) ((near-to r (b0 ∷ b ∷ ring, inner)) i85))
+near-to (H ∷ r) m = refl
+near-to (Back ∷ u1) m = refl
+near-to (U ∷ u1) m = refl
+near-to (K ∷ u1) m = refl
+near-to (A ∷ u1) m = refl
+
+pub one_from-to : (x0 : ℕ) (x1 : ℕ) (x2 : ℕ) → (to_list (λ x. x)) (our.one_from x0 x1 x2) ≡ wTrees.one_from x0 x1 x2
+one_from-to u1 u2 zero = refl
+one_from-to face i (suc n) = simp (beq-is, one_from-to face (suc i) n)
+
+pub one_face-to : (x0 : List Step) (x1 : ℕ) → (to_pair (to_list (λ x. x)) (to_list (λ x. x))) (our.one_face x0 x1) ≡ wTrees.one_face (to_list to_step x0) x1
+one_face-to program face = simp (replicate-to, bProgram.ring_size-to, one_from-to, bProgram.kernel_size-to)
+
+pub chosen-to : (x0 : List Bool) (x1 : List Bool) → (to_list (λ x. x)) (our.chosen x0 x1) ≡ wTrees.chosen (to_list (λ x. x) x0) (to_list (λ x. x) x1)
+chosen-to [] u1 = refl
+chosen-to (u1 ∷ u2) [] = refl
+chosen-to (b ∷ mask) (x ∷ l) = grind (chosen-to mask l)
+
+pub is_triad-to : (x0 : List Bool) → (our.is_triad x0) ≡ wTrees.is_triad (to_list (λ x. x) x0)
+is_triad-to l = grind (all_true-to, ble-is, count-to)
+
+pub has_triad-to : (x0 : Mask) (x1 : List Step) (x2 : ℕ) → (our.has_triad x0 x1 x2) ≡ wTrees.has_triad (to_pair (to_list (λ x. x)) (to_list (λ x. x)) x0) (to_list to_step x1) x2
+has_triad-to u1 u2 zero = refl
+has_triad-to m program (suc i) = grind (is_triad-to, chosen-to, near-to, one_face-to, append-to, has_triad-to m program i)
+
+pub is_valid-to : (x0 : List Bool) (x1 : List Step) → (our.is_valid x0 x1) ≡ wTrees.is_valid (to_list (λ x. x) x0) (to_list to_step x1)
+is_valid-to mask program = grind (beq-is, count-to, has_triad-to, band-to, bProgram.kernel_size-to, ble-is)
+
+pub kept-to : (x0 : Bool) (x1 : Steps) → (to_option to_tree) (our.kept x0 x1) ≡ wTrees.FourColor-Twin-kept x0 (to_option (to_list to_step) x1)
+kept-to u1 None = refl
+kept-to false (Some u1) = refl
+kept-to true (Some steps) = simp (bProgram.colorings-to)
+
+pub contract_colorings-to : (x0 : Config) → (to_option to_tree) (our.contract_colorings x0) ≡ wTrees.contract_colorings (to_config x0)
+contract_colorings-to c = simp (kept-to, is_valid-to, contract_mask-to, contracted-to, replicate-to, bProgram.ring_size-to)
+
+pub left_of-to : (x0 : ℕ) (x1 : ℕ) (x2 : Ctree) → to_tree (our.left_of x0 x1 x2) ≡ wTrees.left_of x0 x1 (to_tree x2)
+left_of-to n (suc (suc h)) t = simp (bKempe.unreached-to)
+left_of-to u1 (suc zero) u2 = refl
+left_of-to u1 zero u2 = refl
+
+pub avoids-to : (x0 : Option Ctree) (x1 : Ctree) → (our.avoids x0 x1) ≡ wTrees.avoids (to_option to_tree x0) (to_tree x1)
+avoids-to None u1 = refl
+avoids-to (Some t) left = simp (bTree.disjoint-to)
+
+pub is_reducible-to : (x0 : ℕ) (x1 : Config) → (our.is_reducible x0 x1) ≡ wTrees.is_reducible x0 (to_config x1)
+is_reducible-to n c = avoids-to (our.contract_colorings c) (our.left_of n (specProgram.ring_size c.program) (specProgram.colorings c.program)) ∙ (λ i113. wTrees.avoids ((contract_colorings-to c) i113) ((left_of-to n (specProgram.ring_size c.program) (specProgram.colorings c.program) ∙ (λ i116. wTrees.left_of n ((bProgram.ring_size-to c.program) i116) ((bProgram.colorings-to c.program) i116))) i113))
+

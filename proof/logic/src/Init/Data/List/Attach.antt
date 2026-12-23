@@ -1,0 +1,780 @@
+from ml.Base.Cases use eq-along, ex_rec, void
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use suc, ℕ
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, Iffᵖ, Orᵖ, Trueᵖ, Π_coded', ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-substr, Iff-of_eq, eq_comm, eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Membership, ◌<◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.List.Basic use List-inst_membership, List-mem-append_left, List-mem-append_right, List-reverse, List-reverse-cons
+from ml.Init.Data.List.Lemmas use List-forall_mem-cons, List-map-id, List-mem-append-simp_1, List-mem-cons-simp_1, List-mem-cons_of_mem, List-mem-cons_self, List-mem-map, List-mem-reverse-simp_1, List-not_mem-nil-simp_1
+from ml.Init.Data.Nat.Basic use Nat-cases_aux_on, Nat-lt_of_succ-lt-succ, Nat-not_lt_of_le
+from ml.Init.Data.Subtype.Basic use Subtype-exists
+from ml.Init.GetElem use List-get_elem-mem, List-inst_get_elem_nat_lt_length
+from ml.Init.Prelude use List, List-Below, List-append, List-coded, List-cons-con, List-length, List-map, List-nil-con, List-rec, Nat-zero-le, PProd, PUnit-unit, Subtype, Subtype-coded, Subtype-mk, id, inst_lt_nat
+from ml.Init.PropLemmas use exists_prop_congr
+from ml.Init.SimpLemmas use forall_prop_domain_congr, iff_self, implies_congr_ctx, implies_true, or_false, true_and, true_or
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub List-pmap {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2}
+    β⦄ {P : α → Ω} (f : (a : α) → El (P a) → β) (l : List {ℓu_1} α) (H' : (a : α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l a → El (P a)) → List {ℓu_2}
+    β
+List-pmap {α} ⦃cα⦄ {β} ⦃cβ⦄ {P} f l H' =
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s3 : s1 → α → Ω = s2.mem in
+  let s4 = List {ℓu_2} β in
+  (elim l as (λ t. PProd {ℓu_2, ℓu_1 ⊔ ℓu_2} (El (Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s3 t a)) (λ _. P
+  a))) → s4) (List-Below {ℓu_2, ℓu_1} {α = α} {motive = λ x. El (Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El
+  (s3 x a)) (λ _. P a))) → s4} ⦃cmotive = λ x.
+  let s5 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s3 x a)) (λ _. P a)) in
+  Π_coded' {0, ℓu_2} (El s5) (λ _. s4) (El-coded' s5) (λ _. List-coded {ℓu_2} {α = β} ⦃cα = cβ⦄)⦄
+  t)) [ List-nil-con ↦ record { fst = λ _. List-nil-con; snd = PUnit-unit {ℓu_1 ⊔ ℓu_2} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = λ x.
+  let s5 : (El (P head)) × ((a : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ tail
+  a → El (P a)) = (List-forall_mem-cons {ℓu_1} α cα P head tail).0 (λ a a1. ∀ᵖ_elim {0} (El (s3 (List-cons-con
+  head tail) a)) (λ _. P a) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0} (El (s3 (List-cons-con head tail) a2))
+  (λ _. P a2)) x a) a1.out) in
+  List-cons-con (f head s5.0) (tail_ih.fst (∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s3 tail a)) (λ _. P
+  a)) (λ a. ∀ᵖ_intro {0} (El (s3 tail a)) (λ _. P a) (λ a1. s5.1 a (record { out = a1 }))))); snd = tail_ih } ]).fst
+  (∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s3 l a)) (λ _. P a)) (λ a. ∀ᵖ_intro {0} (El (s3 l a)) (λ _. P
+  a) (λ a1. H' a (record { out = a1 }))))
+
+abbrev pub List-attach_with {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (l : List {ℓu_1} α) (P : α →
+    Ω) (H' : (x : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ l x → El (P x)) → List {ℓu_1} (Subtype {ℓu_1} {α = α} P)
+List-attach_with {α} ⦃cα⦄ l P H' = List-pmap {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄ {β = Subtype {ℓu_1}
+  {α = α} P} ⦃cβ = Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = P}⦄ {P = P} (Subtype-mk {ℓu_1}
+  {α = α} {p = P}) l H'
+
+abbrev pub List-pmap-reverse-proof_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (xs : List {ℓu_1}
+    α) (a : α) (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ xs a) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ (List-reverse {ℓu_1} {α = α} ⦃cα = cα⦄ xs) a
+List-pmap-reverse-proof_1 α cα xs a h = record { out = coe 1 0 (i. El (List-mem-reverse-simp_1 {ℓu_1} α cα
+  a xs i)) h.out }
+
+abbrev pub List-pmap-proof_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (P : α → Ω) (a : α) (l : List {ℓu_1}
+    α) (H' : (x : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ (List-cons-con a l) x → El (P x)) → El (P a)
+List-pmap-proof_1 α cα P a l H' = ((List-forall_mem-cons {ℓu_1} α cα P a l).0 H').0
+
+abbrev pub List-pmap-proof_2 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (P : α → Ω) (a : α) (l : List {ℓu_1}
+    α) (H' : (x : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ (List-cons-con a l) x → El (P x)) (x : α) (a' : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1}
+    α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l x) → El (P x)
+List-pmap-proof_2 α cα P a l H' x a' = ((List-forall_mem-cons {ℓu_1} α cα P a l).0 H').1 x a'
+
+abbrev pub List-pmap-append {ℓu_1 ℓu_2} : (ι : Type ℓu_1) →
+    let s1 = List {ℓu_1} ι in
+    let s2 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = List-inst_membership {ℓu_1} {α = ι}⦄ in
+    (cι : Coded {ℓu_1} ι) →
+    let s3 = List-append {ℓu_1} {α = ι} ⦃cα = cι⦄ in
+    (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (p : ι → Ω) →
+    let s4 = List-pmap {ℓu_1, ℓu_2} {α = ι} ⦃cα = cι⦄ {β = α} ⦃cβ = cα⦄ {P = p} in
+    (f : (a : ι) → El (p a) → α) → (l₁ : s1) → (l₂ : s1) →
+    let s5 : s1 = s3 l₁ l₂ in
+    (h : (a : ι) → s2 s5 a → El (p a)) → ◌≡◌ {ℓu_2} {A = List {ℓu_2} α} (s4 f s5 h) (List-append {ℓu_2}
+    {α = α} ⦃cα = cα⦄ (s4 f l₁ (λ a ha. h a (List-mem-append_left {ℓu_1} ι cι a l₁ l₂ ha))) (s4
+    f l₂ (λ a ha. h a (List-mem-append_right {ℓu_1} ι cι a l₁ l₂ ha))))
+List-pmap-append = λ ι.
+  let s1 = List {ℓu_1} ι in
+  let s2 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = List-inst_membership {ℓu_1} {α = ι}⦄ in
+  λ cι.
+  let s3 = List-append {ℓu_1} {α = ι} ⦃cα = cι⦄ in
+  λ α. λ cα. λ p.
+  let s4 = List-pmap {ℓu_1, ℓu_2} {α = ι} ⦃cα = cι⦄ {β = α} ⦃cβ = cα⦄ {P = p} in
+  λ f. λ l₁. λ l₂.
+  let s5 : s1 = s3 l₁ l₂ in
+  λ h. List-rec {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = ι} {motive = λ l₁1.
+  let s6 : s1 = s3 l₁1 l₂ in
+  (h1 : (a : ι) → s2 s6 a → El (p a)) → ◌≡◌ {ℓu_2} {A = List {ℓu_2} α} (s4 f s6 h1) (List-append {ℓu_2}
+  {α = α} ⦃cα = cα⦄ (s4 f l₁1 (λ a ha. h1 a (List-mem-append_left {ℓu_1} ι cι a l₁1 l₂ ha)))
+  (s4 f l₂ (λ a ha. h1 a (List-mem-append_right {ℓu_1} ι cι a l₁1 l₂ ha))))} (λ h1 _. s4 f (s3 List-nil-con
+  l₂) h1) (λ a tail ih h1 i.
+  let s6 : s1 = s3 tail l₂ in
+  List-cons-con (f a (List-pmap-proof_1 {ℓu_1} ι cι p a s6 h1)) (ih (List-pmap-proof_2 {ℓu_1} ι cι p a s6
+  h1) i)) l₁ h
+
+abbrev pub List-attach_with-eq_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (l : List {ℓu_1} α)
+    (P : α → Ω) (H' : (x : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ l x → El (P x)) → ◌≡◌ {ℓu_1} {A = List {ℓu_1} (Subtype {ℓu_1} {α = α} P)} (List-attach_with {ℓu_1}
+    {α = α} ⦃cα = cα⦄ l P H') (List-pmap {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄ {β = Subtype {ℓu_1}
+    {α = α} P} ⦃cβ = Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = P}⦄ {P = P} (Subtype-mk {ℓu_1}
+    {α = α} {p = P}) l H')
+List-attach_with-eq_1 α cα l P H' = λ _. List-attach_with {ℓu_1} {α = α} ⦃cα = cα⦄ l P H'
+
+abbrev pub List-attach-proof_1 {ℓu_1} : (α : Type ℓu_1) (l : List {ℓu_1} α) → (x : α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l x → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l x
+List-attach-proof_1 α l = λ x. id {0} {α = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α}
+  ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l x}
+
+abbrev pub List-attach {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (l : List {ℓu_1} α) → List {ℓu_1}
+    (Subtype {ℓu_1} {α = α} ((List-inst_membership {ℓu_1} {α = α}).mem l))
+List-attach {α} ⦃cα⦄ l = List-attach_with {ℓu_1} {α = α} ⦃cα = cα⦄ l ((List-inst_membership {ℓu_1}
+  {α = α}).mem l) (λ x a. (List-attach-proof_1 {ℓu_1} α l x a).out)
+
+abbrev pub List-attach-eq_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (l : List {ℓu_1} α) → ◌≡◌ {ℓu_1}
+    {A = List {ℓu_1} (Subtype {ℓu_1} {α = α} ((List-inst_membership {ℓu_1} {α = α}).mem l))} (List-attach {ℓu_1}
+    {α = α} ⦃cα = cα⦄ l) (List-attach_with {ℓu_1} {α = α} ⦃cα = cα⦄ l ((List-inst_membership {ℓu_1}
+    {α = α}).mem l) (λ x a. (List-attach-proof_1 {ℓu_1} α l x a).out))
+List-attach-eq_1 α cα l = λ _. List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l
+
+abbrev pub List-map-pmap {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) →
+    let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (γ : Type ℓu_3) →
+    let s2 = List {ℓu_3} γ in
+    (cγ : Coded {ℓu_3} γ) → (p : α → Ω) → (g : β → γ) → (f : (a : α) → El (p a) → β) →
+    (l : List {ℓu_1} α) → (H' : (a : α) → s1 l a → El (p a)) → ◌≡◌ {ℓu_3} {A = s2} (List-map {ℓu_2, ℓu_3}
+    {α = β} {β = γ} ⦃cβ = cγ⦄ g (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+    {P = p} f l H')) (List-pmap {ℓu_1, ℓu_3} {α = α} ⦃cα = cα⦄ {β = γ} ⦃cβ = cγ⦄ {P = p} (λ a h. g
+    (f a h)) l H')
+List-map-pmap = λ α.
+  let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ in
+  λ cα. λ β. λ cβ. λ γ.
+  let s2 = List {ℓu_3} γ in
+  λ cγ. λ p. λ g. λ f. λ l. λ H'. List-rec {ℓu_1 ⊔ ℓu_3, ℓu_1} {α = α} {motive = λ l1. (H'1 : (a : α) →
+  s1 l1 a → El (p a)) → ◌≡◌ {ℓu_3} {A = s2} (List-map {ℓu_2, ℓu_3} {α = β} {β = γ} ⦃cβ = cγ⦄
+  g (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l1 H'1)) (List-pmap {ℓu_1, ℓu_3}
+  {α = α} ⦃cα = cα⦄ {β = γ} ⦃cβ = cγ⦄ {P = p} (λ a h. g (f a h)) l1 H'1)} (λ H'1 _. List-map {ℓu_2, ℓu_3}
+  {α = β} {β = γ} ⦃cβ = cγ⦄ g (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  {P = p} f List-nil-con H'1)) (λ a tail tail_ih H'1.
+  let s3 : γ = g (f a (List-pmap-proof_1 {ℓu_1} α cα p a tail H'1)) in
+  let s4 : (a1 : α) → s1 tail a1 → El (p a1) = List-pmap-proof_2 {ℓu_1} α cα p a tail H'1 in
+  let s5 : s2 = List-cons-con s3 (List-pmap {ℓu_1, ℓu_3} {α = α} ⦃cα = cα⦄ {β = γ} ⦃cβ = cγ⦄
+  {P = p} (λ a1 h. g (f a1 h)) tail s4) in
+  coe 1 0 (i. ◌≡◌ {ℓu_3} {A = s2} (List-cons-con s3 (tail_ih s4 i)) s5) (λ _. s5)) l H'
+
+abbrev pub List-pmap-eq-map {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) → (p : α → Ω) → (f : α → β) → (l : List {ℓu_1} α) → (H' : (a : α) →
+    s1 l a → El (p a)) → ◌≡◌ {ℓu_2} {A = s2} (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β}
+    ⦃cβ = cβ⦄ {P = p} (λ a _. f a) l H') (List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f
+    l)
+List-pmap-eq-map = λ α.
+  let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ in
+  λ cα. λ β.
+  let s2 = List {ℓu_2} β in
+  λ cβ. λ p. λ f. λ l. λ H'. List-rec {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α} {motive = λ l1. (H'1 : (a : α) →
+  s1 l1 a → El (p a)) → ◌≡◌ {ℓu_2} {A = s2} (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ {P = p} (λ a _. f a) l1 H'1) (List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f
+  l1)} (λ H'1 _. List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} (λ a _. f
+  a) List-nil-con H'1) (λ a tail tail_ih H'1.
+  let s3 : s2 = List-cons-con (f a) (List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f tail) in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s2} (List-cons-con (f a) (tail_ih (List-pmap-proof_2 {ℓu_1} α cα p a tail
+  H'1) i)) s3) (λ _. s3)) l H'
+
+abbrev pub List-attach-map_val {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = (List-inst_membership {ℓu_1} {α = α}).mem in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) → (l : List {ℓu_1} α) →
+    let s3 : α → Ω = s1 l in
+    let s4 = Subtype {ℓu_1} {α = α} s3 in
+    let s5 = List-map {ℓu_1, ℓu_2} {α = s4} {β = β} ⦃cβ = cβ⦄ in
+    (f : α → β) →
+    let s6 : s2 = List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f l in
+    ◌≡◌ {ℓu_2} {A = s2} (s5 (λ i. f i.val) (List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l)) s6
+List-attach-map_val = λ α.
+  let s1 = (List-inst_membership {ℓu_1} {α = α}).mem in
+  λ cα. λ β.
+  let s2 = List {ℓu_2} β in
+  λ cβ. λ l.
+  let s3 : α → Ω = s1 l in
+  let s4 = Subtype {ℓu_1} {α = α} s3 in
+  let s5 = List-map {ℓu_1, ℓu_2} {α = s4} {β = β} ⦃cβ = cβ⦄ in
+  λ f.
+  let s6 : s2 = List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f l in
+  let s7 : (x : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ l x → El (s1 l x) = λ x a. (List-attach-proof_1 {ℓu_1} α l x a).out in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s2} (s5 (λ i1. f i1.val) (List-attach-eq_1 {ℓu_1} α cα l i)) s6) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = s2} (s5 (λ i1. f i1.val) (List-attach_with-eq_1 {ℓu_1} α cα l s3 s7 i)) s6) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = s2} (List-map-pmap {ℓu_1, ℓu_1, ℓu_2} α cα s4 (Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s3})
+  β cβ s3 (λ i1. f i1.val) (Subtype-mk {ℓu_1} {α = α} {p = s3}) l s7 i) s6) (List-pmap-eq-map {ℓu_1, ℓu_2}
+  α cα β cβ s3 f l s7)))
+
+abbrev pub List-attach-map-subtype_val {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (l : s1) →
+    let s2 = List-map {ℓu_1, ℓu_1} {α = Subtype {ℓu_1} {α = α} ((List-inst_membership {ℓu_1} {α = α}).mem
+    l)} {β = α} ⦃cβ = cα⦄ in
+    ◌≡◌ {ℓu_1} {A = s1} (s2 (λ a. a.val) (List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l)) l
+List-attach-map-subtype_val = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα. λ l.
+  let s2 = List-map {ℓu_1, ℓu_1} {α = Subtype {ℓu_1} {α = α} ((List-inst_membership {ℓu_1} {α = α}).mem
+  l)} {β = α} ⦃cβ = cα⦄ in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s1} (s2 (λ a. id {ℓu_1} {α = α} a.val) (List-attach {ℓu_1} {α = α}
+  ⦃cα = cα⦄ l)) (List-map-id {ℓu_1} α cα l i)) (List-attach-map_val {ℓu_1, ℓu_1} α cα α cα l (id {ℓu_1}
+  {α = α}))
+
+abbrev pub List-pmap-congr_simp {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s3 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) → (P : α → Ω) →
+    let s4 = (a : α) → El (P a) → β in
+    let s5 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = P} in
+    (f : s4) → (f' : s4) → (e_f : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s4} f f') → (l : s1) → (l' : s1) →
+    (e_l : ◌≡◌ {ℓu_1} {A = s1} l l') → (H' : (a : α) → s2 l a → El (P a)) → ◌≡◌ {ℓu_2}
+    {A = s3} (s5 f l H') (s5 f' l' (coe 0 1 (i. (a : α) → s2 (e_l i) a → El (P a)) H'))
+List-pmap-congr_simp = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ in
+  λ cα. λ β.
+  let s3 = List {ℓu_2} β in
+  λ cβ. λ P.
+  let s4 = (a : α) → El (P a) → β in
+  let s5 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = P} in
+  λ f. λ f'. λ e_f. λ l. λ l'. λ e_l. λ H'. (coe 0 1 (i. (l1 : s1) → (l2 : s1) → (e_l1 : ◌≡◌ {ℓu_1}
+  {A = s1} l1 l2) → (H'1 : (x : α) → s2 l1 x → El (P x)) → ◌≡◌ {ℓu_2} {A = s3} (s5 f l1 H'1) (s5
+  (e_f i) l2 (coe 0 1 (i1. (a : α) → s2 (e_l1 i1) a → El (P a)) H'1))) (λ l1 l2 e_l1. coe 0 1 (i. (H'1 : (a : α) →
+  s2 l1 a → El (P a)) → ◌≡◌ {ℓu_2} {A = s3} (s5 f l1 H'1) (s5 f (e_l1 i) (coe 0 1 (i1. (a : α) →
+  s2 (≡ᵖ_elim {ℓu_1} s1 (List-coded {ℓu_1} {α = α} ⦃cα = cα⦄) l1 (e_l1 i) (eq-along {ℓu_1} s1
+  l1 l2 e_l1 i) i1) a → El (P a)) H'1))) (λ H'1 _. s5 f l1 H'1))) l l' e_l H'
+
+abbrev pub List-attach_with-map_val {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) → (p : α → Ω) →
+    let s2 = Subtype {ℓu_1} {α = α} p in
+    (f : α → β) → (l : List {ℓu_1} α) →
+    let s3 : s1 = List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f l in
+    (H' : (a : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ l a → El (p a)) → ◌≡◌ {ℓu_2} {A = s1} (List-map {ℓu_1, ℓu_2} {α = s2} {β = β}
+    ⦃cβ = cβ⦄ (λ i. f i.val) (List-attach_with {ℓu_1} {α = α} ⦃cα = cα⦄ l p H')) s3
+List-attach_with-map_val = λ α. λ cα. λ β.
+  let s1 = List {ℓu_2} β in
+  λ cβ. λ p.
+  let s2 = Subtype {ℓu_1} {α = α} p in
+  λ f. λ l.
+  let s3 : s1 = List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f l in
+  λ H'. coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s1} (List-map {ℓu_1, ℓu_2} {α = s2} {β = β} ⦃cβ = cβ⦄
+  (λ i1. f i1.val) (List-attach_with-eq_1 {ℓu_1} α cα l p H' i)) s3) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s1}
+  (List-map-pmap {ℓu_1, ℓu_1, ℓu_2} α cα s2 (Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = p}) β
+  cβ p (λ i1. f i1.val) (Subtype-mk {ℓu_1} {α = α} {p = p}) l H' i) s3) (List-pmap-eq-map {ℓu_1, ℓu_2}
+  α cα β cβ p f l H'))
+
+abbrev pub List-pmap-eq_2 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2) (cβ : Coded {ℓu_2}
+    β) (P : α → Ω) (f : (a : α) → El (P a) → β) (a : α) (l : List {ℓu_1} α) (H' : (a1 : α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ (List-cons-con a l) a1 →
+    El (P a1)) → ◌≡◌ {ℓu_2} {A = List {ℓu_2} β} (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄
+    {β = β} ⦃cβ = cβ⦄ {P = P} f (List-cons-con a l) H') (List-cons-con (f a (List-pmap-proof_1 {ℓu_1}
+    α cα P a l H')) (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = P} f
+    l (List-pmap-proof_2 {ℓu_1} α cα P a l H')))
+List-pmap-eq_2 α cα β cβ P f a l H' = λ _. List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  {P = P} f (List-cons-con a l) H'
+
+abbrev pub List-pmap_congr_left {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) → (p : α → Ω) → (q : α → Ω) → (f : (a : α) → El (p a) → β) →
+    (g : (a : α) → El (q a) → β) → (l : List {ℓu_1} α) → (H₁ : (a : α) → s1 l a → El (p a)) →
+    (H₂ : (a : α) → s1 l a → El (q a)) → (h : (a : α) → s1 l a → (h₁ : El (p a)) → (h₂ : El
+    (q a)) → ◌≡◌ {ℓu_2} {A = β} (f a h₁) (g a h₂)) → ◌≡◌ {ℓu_2} {A = s2} (List-pmap {ℓu_1, ℓu_2}
+    {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l H₁) (List-pmap {ℓu_1, ℓu_2} {α = α}
+    ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = q} g l H₂)
+List-pmap_congr_left = λ α.
+  let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ in
+  λ cα. λ β.
+  let s2 = List {ℓu_2} β in
+  λ cβ. λ p. λ q. λ f. λ g. λ l. λ H₁. λ H₂. λ h. List-rec {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α} {motive = λ l1. (H₁1 : (a : α) →
+  s1 l1 a → El (p a)) → (H₂1 : (a : α) → s1 l1 a → El (q a)) → ((a : α) → s1 l1 a → (h₁ : El
+  (p a)) → (h₂ : El (q a)) → ◌≡◌ {ℓu_2} {A = β} (f a h₁) (g a h₂)) → ◌≡◌ {ℓu_2} {A = s2}
+  (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l1 H₁1) (List-pmap {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = q} g l1 H₂1)} (λ H₁1 _ _ _. List-pmap {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f List-nil-con H₁1) (λ x l1 ih H₁1 H₂1 h1.
+  let s3 : El (p x) = List-pmap-proof_1 {ℓu_1} α cα p x l1 H₁1 in
+  let s4 : (a : α) → s1 l1 a → El (p a) = List-pmap-proof_2 {ℓu_1} α cα p x l1 H₁1 in
+  let s5 : s2 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l1 s4 in
+  let s6 : El (q x) = List-pmap-proof_1 {ℓu_1} α cα q x l1 H₂1 in
+  let s7 : β = g x s6 in
+  let s8 : (a : α) → s1 l1 a → El (q a) = List-pmap-proof_2 {ℓu_1} α cα q x l1 H₂1 in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s2} (List-pmap-eq_2 {ℓu_1, ℓu_2} α cα β cβ p f x l1 H₁1 i) (List-pmap {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = q} g (List-cons-con x l1) H₂1)) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = s2} (List-cons-con (f x s3) s5) (List-pmap-eq_2 {ℓu_1, ℓu_2} α cα β cβ q g x l1 H₂1 i)) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = s2} (List-cons-con (h1 x (List-mem-cons_self {ℓu_1} α x l1) s3 s6 i) s5) (List-cons-con s7 (List-pmap {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = q} g l1 s8))) (λ i. List-cons-con s7 (ih s4 s8 (λ a ha. h1
+  a (List-mem-cons_of_mem {ℓu_1} α x a l1 ha)) i))))) l H₁ H₂ h
+
+abbrev pub List-pmap-eq-map-attach {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+    let s4 = s2.mem in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s5 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) → (p : α → Ω) → (f : (a : α) → El (p a) → β) → (l : s1) →
+    let s6 : α → Ω = s4 l in
+    let s7 = Subtype {ℓu_1} {α = α} s6 in
+    let s8 = List-map {ℓu_1, ℓu_2} {α = s7} {β = β} ⦃cβ = cβ⦄ in
+    (H' : (a : α) → s3 l a → El (p a)) →
+    let s9 : s5 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l H' in
+    let s10 : s7 → β = λ x. f x.val (H' x.val (record { out = x.property })) in
+    ◌≡◌ {ℓu_2} {A = s5} s9 (s8 s10 (List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l))
+List-pmap-eq-map-attach = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  let s4 = s2.mem in
+  λ cα. λ β.
+  let s5 = List {ℓu_2} β in
+  λ cβ. λ p. λ f. λ l.
+  let s6 : α → Ω = s4 l in
+  let s7 = Subtype {ℓu_1} {α = α} s6 in
+  let s8 = List-map {ℓu_1, ℓu_2} {α = s7} {β = β} ⦃cβ = cβ⦄ in
+  λ H'.
+  let s9 : s5 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l H' in
+  let s10 : s7 → β = λ x. f x.val (H' x.val (record { out = x.property })) in
+  let s11 : (a : α) → s3 l a → El (s4 l a) = λ a a1. (List-attach-proof_1 {ℓu_1} α l a a1).out in
+  let s12 : (a : α) → El (s4 l a) → s7 = Subtype-mk {ℓu_1} {α = α} {p = s6} in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s5} s9 (s8 s10 (List-attach-eq_1 {ℓu_1} α cα l i))) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = s5} s9 (s8 s10 (List-attach_with-eq_1 {ℓu_1} α cα l s6 s11 i))) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s5}
+  s9 (List-map-pmap {ℓu_1, ℓu_1, ℓu_2} α cα s7 (Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s6})
+  β cβ s6 s10 s12 l s11 i)) (List-pmap_congr_left {ℓu_1, ℓu_2} α cα β cβ p s6 f (λ a h. f a (H' a (record {
+  out = (s12 a h).property }))) l H' s11 (λ a _ x _ _. f a x))))
+
+abbrev pub List-mem-pmap-simp_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    let s3 = s2.mem in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (b : β) → (f : α →
+    β) → (l : s1) →
+    let s4 : Ω = (List-inst_membership {ℓu_2} {α = β}).mem (List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄
+    f l) b in
+    let s5 : α → Ω = λ a. Andᵖ (s3 l a) (Eqᵖ {ℓu_2} β (f a) b) in
+    let s6 : Ω = Existsᵖ {ℓu_1} α s5 in
+    ◌≡◌ {0} {A = Ω} s4 s6
+List-mem-pmap-simp_1_1 = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s3 = s2.mem in
+  λ cα. λ β. λ cβ. λ b. λ f. λ l.
+  let s4 : Ω = (List-inst_membership {ℓu_2} {α = β}).mem (List-map {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄
+  f l) b in
+  let s5 : α → Ω = λ a. Andᵖ (s3 l a) (Eqᵖ {ℓu_2} β (f a) b) in
+  let s6 : Ω = Existsᵖ {ℓu_1} α s5 in
+  let s7 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  propext {a = s4} {b = s6} (λ x. ∃ᵖ_intro {ℓu_1, ℓu_2} α s5 (λ a. (s7 l a) × ◌≡◌ {ℓu_2} {A = β}
+  (f a) b) (λ a x1. ∧ᵖ_intro (s3 l a) (Eqᵖ {ℓu_2} β (f a) b) x1.0.out (≡ᵖ_intro {ℓu_2} β (f a)
+  b x1.1)) ((List-mem-map {ℓu_1, ℓu_2} α cα β cβ b f l).0 (record { out = x })), λ x. ((List-mem-map {ℓu_1, ℓu_2}
+  α cα β cβ b f l).1 (∃ᵖ_elim {ℓu_1, ℓu_2} α s5 (λ a. (s7 l a) × ◌≡◌ {ℓu_2} {A = β} (f a)
+  b) (λ a x1.
+  let s8 : Ω = s3 l a in
+  let s9 : Ω = Eqᵖ {ℓu_2} β (f a) b in
+  (record { out = ∧ᵖ_left s8 s9 x1 }, ≡ᵖ_elim {ℓu_2} β cβ (f a) b (∧ᵖ_right s8 s9 x1))) x)).out)
+
+abbrev pub List-mem-attach-match_1_1 {ℓu_1} : (α : Type ℓu_1) (l : List {ℓu_1} α) (motive : Subtype {ℓu_1}
+    {α = α} ((List-inst_membership {ℓu_1} {α = α}).mem l) → Ω) (x : Subtype {ℓu_1} {α = α} ((List-inst_membership {ℓu_1}
+    {α = α}).mem l)) (h_1 : (a : α) → (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α}
+    ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l a) → El (motive (record { val = a; property = h.out }))) →
+    El (motive x)
+List-mem-attach-match_1_1 α l motive x h_1 = h_1 x.val (record { out = x.property })
+
+abbrev pub List-mem-attach {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (l : s1) →
+    let s3 : α → Ω = s2.mem l in
+    let s4 = Subtype {ℓu_1} {α = α} s3 in
+    let s5 = List {ℓu_1} s4 in
+    let s6 = Membership-mem {ℓu_1, ℓu_1} {α = s4} {γ = s5} ⦃i = List-inst_membership {ℓu_1} {α = s4}⦄ in
+    let s7 : s5 = List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l in
+    (x : s4) → s6 s7 x
+List-mem-attach = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  λ cα. λ l.
+  let s3 : α → Ω = s2.mem l in
+  let s4 = Subtype {ℓu_1} {α = α} s3 in
+  let s5 = List {ℓu_1} s4 in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = s4} {γ = s5} ⦃i = List-inst_membership {ℓu_1} {α = s4}⦄ in
+  let s7 : s5 = List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l in
+  λ x.
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  let s9 = (List-inst_membership {ℓu_1} {α = s4}).mem in
+  record { out = List-mem-attach-match_1_1 {ℓu_1} α l (s9 s7) x (λ a h. ex_rec {ℓu_1, ℓu_1, 0} s4 (λ a1. (s6
+  s7 a1) × ◌≡◌ {ℓu_1} {A = α} a1.val a) (El (s9 s7 (record { val = a; property = h.out }))) (λ x1 _ _. x1)
+  ((List-mem-map {ℓu_1, ℓu_1} s4 (Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s3}) α cα a (λ x1. x1.val)
+  s7).0 (coe 1 0 (i. s8 (List-attach-map-subtype_val {ℓu_1} α cα l i) a) h)) (λ _ h1. ((coe 0 1 (i. (h2 : s8
+  l (h1.1 i)) → s6 s7 (record { val = h1.1 i; property = h2.out })) (λ _. h1.0)) h).out)) }
+
+abbrev pub List-mem-attach-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (l : List {ℓu_1}
+    α) →
+    let s1 = Subtype {ℓu_1} {α = α} ((List-inst_membership {ℓu_1} {α = α}).mem l) in
+    (x : s1) →
+    let s2 : Ω = (List-inst_membership {ℓu_1} {α = s1}).mem (List-attach {ℓu_1} {α = α} ⦃cα = cα⦄
+    l) x in
+    ◌≡◌ {0} {A = Ω} s2 Trueᵖ
+List-mem-attach-simp_1 = λ α. λ cα. λ l.
+  let s1 = Subtype {ℓu_1} {α = α} ((List-inst_membership {ℓu_1} {α = α}).mem l) in
+  λ x.
+  let s2 : Ω = (List-inst_membership {ℓu_1} {α = s1}).mem (List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l)
+  x in
+  eq_true {p = s2} (List-mem-attach {ℓu_1} α cα l x).out
+
+abbrev pub List-mem-pmap-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    let s1 : Ω = Eqᵖ {ℓu_1} α a b in
+    let s2 : Ω = Eqᵖ {ℓu_1} α b a in
+    ◌≡◌ {0} {A = Ω} s1 s2
+List-mem-pmap-simp_1_3 = λ α. λ cα. λ a. λ b.
+  let s1 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s2 : Ω = Eqᵖ {ℓu_1} α b a in
+  propext {a = s1} {b = s2} (λ x. ≡ᵖ_intro {ℓu_1} α b a ((eq_comm {ℓu_1} {α = α} {a = a} {b = b}).0
+  (≡ᵖ_elim {ℓu_1} α cα a b x)), λ x. ≡ᵖ_intro {ℓu_1} α a b ((eq_comm {ℓu_1} {α = α} {a = a}
+  {b = b}).1 (≡ᵖ_elim {ℓu_1} α cα b a x)))
+
+abbrev pub List-mem-pmap-simp_1_2 {ℓu} : (α : Type ℓu) → (p : α → Ω) →
+    let s1 = Subtype {ℓu} {α = α} p in
+    (q : s1 → Ω) →
+    let s2 : α → Ω = λ a. Existsᵖ {0} (El (p a)) (λ b. q (record { val = a; property = b })) in
+    let s3 : Ω = Existsᵖ {ℓu} α s2 in
+    ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu} s1 (λ x. q x)) s3
+List-mem-pmap-simp_1_2 = λ α. λ p.
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ q.
+  let s2 : α → Ω = λ a. Existsᵖ {0} (El (p a)) (λ b. q (record { val = a; property = b })) in
+  let s3 : Ω = Existsᵖ {ℓu} α s2 in
+  propext {a = Existsᵖ {ℓu} s1 q} {b = s3} (λ x. ∃ᵖ_intro {ℓu, 0} α s2 (λ a. ∥◌∥₁ {0} ((b : El
+  (p a)) × El (q (record { val = a; property = b })))) (λ a x1. ∃ᵖ_intro {0, 0} (El (p a)) (λ b. q (record {
+  val = a; property = b })) (λ b. El (q (record { val = a; property = b }))) (λ _ x2. x2) x1) ((Subtype-exists {ℓu}
+  α p q).0 (∃ᵖ_elim {ℓu, 0} s1 q (λ x1. El (q x1)) (λ _ x1. x1) x)), λ x. ∃ᵖ_intro {ℓu, 0} s1 q
+  (λ x1. El (q x1)) (λ _ x1. x1) ((Subtype-exists {ℓu} α p q).1 (∃ᵖ_elim {ℓu, 0} α s2 (λ a. ∥◌∥₁ {0}
+  ((b : El (p a)) × El (q (record { val = a; property = b })))) (λ a x1. ∃ᵖ_elim {0, 0} (El (p a)) (λ b. q
+  (record { val = a; property = b })) (λ b. El (q (record { val = a; property = b }))) (λ _ x2. x2) x1) x)))
+
+abbrev pub List-mem-pmap {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    let s3 = s2.mem in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s4 = List {ℓu_2} β in
+    let s5 : Membership {ℓu_2, ℓu_2} β s4 = List-inst_membership {ℓu_2} {α = β} in
+    (cβ : Coded {ℓu_2} β) → (p : α → Ω) → (f : (a : α) → El (p a) → β) → (l : s1) → (H' : (a : α) →
+    Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ l a → El (p a)) →
+    let s6 : s4 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l H' in
+    (b : β) → ◌↔◌ {0, ℓu_1 ⊔ ℓu_2} (Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s4} ⦃i = s5⦄
+    s6 b) (∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a : α) × ∥◌∥₁ {ℓu_2} ((h : El (s3 l a)) × ◌≡◌ {ℓu_2}
+    {A = β} (f a (H' a (record { out = h }))) b)))
+List-mem-pmap = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s3 = s2.mem in
+  λ cα. λ β.
+  let s4 = List {ℓu_2} β in
+  let s5 : Membership {ℓu_2, ℓu_2} β s4 = List-inst_membership {ℓu_2} {α = β} in
+  λ cβ. λ p. λ f. λ l. λ H'.
+  let s6 : s4 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l H' in
+  λ b.
+  let s7 = λ (a : Ω) (b1 : Ω). Iff-of_eq {a = a} {b = b1} in
+  let s8 : α → Ω = s3 l in
+  let s9 = Subtype-mk {ℓu_1} {α = α} {p = s8} in
+  let s10 = Subtype {ℓu_1} {α = α} s8 in
+  let s11 = List {ℓu_1} s10 in
+  let s12 : s11 = List-attach {ℓu_1} {α = α} ⦃cα = cα⦄ l in
+  let s13 : s11 → s10 → Ω = (List-inst_membership {ℓu_1} {α = s10}).mem in
+  let s14 : α → Ω = λ a. Existsᵖ {0} (El (s3 l a)) (λ h. Eqᵖ {ℓu_2} β (f a (H' a (record { out = h })))
+  b) in
+  let s15 : Ω = s5.mem s6 b in
+  let s16 : Ω = Existsᵖ {ℓu_1} α s14 in
+  let s17 : Ω = Existsᵖ {ℓu_1} α (λ a.
+  let s18 : Ω = s3 l a in
+  Existsᵖ {0} (El s18) (λ h. Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9 a ((s7 s18 s18 (λ _. s18)).1
+  h)).property }))))) in
+  let s18 : Ω = Existsᵖ {ℓu_1} s10 (λ a. Andᵖ (s13 s12 a) (Eqᵖ {ℓu_2} β (f a.val (H' a.val (record {
+  out = a.property }))) b)) in
+  let s19 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s15
+  (List-mem-pmap-simp_1_1 {ℓu_1, ℓu_2} s10 (Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s8}) β cβ
+  b (λ x. f x.val (H' x.val (record { out = x.property }))) s12 i2)) (λ i2. s5.mem (List-pmap-eq-map-attach {ℓu_1, ℓu_2}
+  α cα β cβ p f l H' i2) b)) i1) s17) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s18 (Existsᵖ {ℓu_1} α (λ a.
+  let s20 : Ω = s3 l a in
+  let s21 = El s20 in
+  let s22 = s21 → Ω in
+  let s23 : s22 = λ b1. Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9 a b1).property }))) in
+  let s24 : ◌↔◌ {0, 0} s21 s21 = s7 s20 s20 (λ _. s20) in
+  let s25 = s24.1 in
+  let s26 : s22 = λ b1. Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9 a (s25 b1)).property }))) in
+  let s27 : ◌↔◌ {0, 0} (∥◌∥₁ {0} ((b1 : s21) × El (Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9
+  a b1).property })))))) (∥◌∥₁ {0} ((b1 : s21) × El (Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9
+  a ((Iff-of_eq {a = s20} {b = s20} (λ _. s20)).1 b1)).property })))))) = exists_prop_congr s20 s20 s23 s23 (λ b1.
+  let s28 : Ω = Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9 a b1).property }))) in
+  s7 s28 s28 (λ _. s28)) s24 in
+  propext {a = Existsᵖ {0} s21 s23} {b = Existsᵖ {0} s21 s26} (λ x. ∃ᵖ_intro {0, 0} s21 s26 (λ b1. El
+  (Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9 a (s25 b1)).property }))))) (λ _ x1. x1) (s27.0 (∃ᵖ_elim {0, 0}
+  s21 s23 (λ b1. El (Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9 a b1).property }))))) (λ _ x1. x1) x)),
+  λ x. ∃ᵖ_intro {0, 0} s21 s23 (λ b1. El (Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9 a b1).property })))))
+  (λ _ x1. x1) (s27.1 (∃ᵖ_elim {0, 0} s21 s26 (λ b1. El (Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (s9
+  a (s25 b1)).property }))))) (λ _ x1. x1) x))) i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s18 (List-mem-pmap-simp_1_2 {ℓu_1}
+  α s8 (λ a. Eqᵖ {ℓu_2} β b (f a.val (H' a.val (record { out = a.property })))) i1)) (λ i1. Existsᵖ {ℓu_1}
+  s10 (λ a.
+  let s20 : β = f a.val (H' a.val (record { out = a.property })) in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ (s13 s12 a) (Eqᵖ {ℓu_2} β s20 b)) (true_and (Eqᵖ {ℓu_2}
+  β b s20) i2)) (λ i2. Andᵖ (List-mem-attach-simp_1 {ℓu_1} α cα l a i2) (List-mem-pmap-simp_1_3 {ℓu_2}
+  β cβ s20 b i2))) i1))))) i) (Existsᵖ {ℓu_1} α (λ a.
+  let s20 : Ω = s3 l a in
+  let s21 = El s20 in
+  let s22 = s21 → Ω in
+  let s23 : s22 = λ h. Eqᵖ {ℓu_2} β (f a (H' a (record { out = h }))) b in
+  let s24 : ◌↔◌ {0, 0} s21 s21 = s7 s20 s20 (λ _. s20) in
+  let s25 = s24.1 in
+  let s26 : s22 = λ h. Eqᵖ {ℓu_2} β b (f a (H' a (record { out = s25 h }))) in
+  let s27 : ◌↔◌ {0, 0} (∥◌∥₁ {0} ((h : s21) × El (Eqᵖ {ℓu_2} β (f a (H' a (record { out = h })))
+  b))) (∥◌∥₁ {0} ((h : s21) × El (Eqᵖ {ℓu_2} β b (f a (H' a (record { out = (Iff-of_eq {a = s20} {b = s20}
+  (λ _. s20)).1 h })))))) = exists_prop_congr s20 s20 s23 (λ h. Eqᵖ {ℓu_2} β b (f a (H' a (record { out = h }))))
+  (λ h.
+  let s28 : β = f a (H' a (record { out = h })) in
+  s7 (Eqᵖ {ℓu_2} β s28 b) (Eqᵖ {ℓu_2} β b s28) (List-mem-pmap-simp_1_3 {ℓu_2} β cβ s28 b)) s24 in
+  propext {a = Existsᵖ {0} s21 s23} {b = Existsᵖ {0} s21 s26} (λ x. ∃ᵖ_intro {0, 0} s21 s26 (λ h. El (Eqᵖ {ℓu_2}
+  β b (f a (H' a (record { out = s25 h }))))) (λ _ x1. x1) (s27.0 (∃ᵖ_elim {0, 0} s21 s23 (λ h. El (Eqᵖ {ℓu_2}
+  β (f a (H' a (record { out = h }))) b)) (λ _ x1. x1) x)), λ x. ∃ᵖ_intro {0, 0} s21 s23 (λ h. El (Eqᵖ {ℓu_2}
+  β (f a (H' a (record { out = h }))) b)) (λ _ x1. x1) (s27.1 (∃ᵖ_elim {0, 0} s21 s26 (λ h. El (Eqᵖ {ℓu_2}
+  β b (f a (H' a (record { out = s25 h }))))) (λ _ x1. x1) x))) i)))) (coe 1 0 (i. El (iff_self s17 i)) ⊤ᵖ_intro) in
+  (λ x. ∃ᵖ_elim {ℓu_1, ℓu_2} α s14 (λ a. ∥◌∥₁ {ℓu_2} ((h : El (s3 l a)) × ◌≡◌ {ℓu_2}
+  {A = β} (f a (H' a (record { out = h }))) b)) (λ a x1. ∃ᵖ_elim {0, ℓu_2} (El (s3 l a)) (λ h. Eqᵖ {ℓu_2}
+  β (f a (H' a (record { out = h }))) b) (λ h. ◌≡◌ {ℓu_2} {A = β} (f a (H' a (record { out = h }))) b)
+  (λ h. ≡ᵖ_elim {ℓu_2} β cβ (f a (H' a (record { out = h }))) b) x1) (↔ᵖ_mp s15 s16 s19 x.out), λ x. record {
+  out = ↔ᵖ_mpr s15 s16 s19 (∃ᵖ_intro {ℓu_1, ℓu_2} α s14 (λ a. ∥◌∥₁ {ℓu_2} ((h : El (s3 l
+  a)) × ◌≡◌ {ℓu_2} {A = β} (f a (H' a (record { out = h }))) b)) (λ a x1. ∃ᵖ_intro {0, ℓu_2} (El
+  (s3 l a)) (λ h. Eqᵖ {ℓu_2} β (f a (H' a (record { out = h }))) b) (λ h. ◌≡◌ {ℓu_2} {A = β} (f
+  a (H' a (record { out = h }))) b) (λ h. ≡ᵖ_intro {ℓu_2} β (f a (H' a (record { out = h }))) b) x1) x) })
+
+abbrev pub List-pmap-reverse {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+    (cα : Coded {ℓu_1} α) →
+    let s4 = List-reverse {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓu_2) →
+    let s5 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) →
+    let s6 = List-reverse {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+    (P : α → Ω) →
+    let s7 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = P} in
+    (f : (a : α) → El (P a) → β) → (xs : s1) →
+    let s8 : s1 = s4 xs in
+    (H' : (a : α) → s3 s8 a → El (P a)) → ◌≡◌ {ℓu_2} {A = s5} (s7 f s8 H') (s6 (s7 f xs (λ a h. H'
+    a (List-pmap-reverse-proof_1 {ℓu_1} α cα xs a h))))
+List-pmap-reverse = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  λ cα.
+  let s4 = List-reverse {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s5 = List {ℓu_2} β in
+  λ cβ.
+  let s6 = List-reverse {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+  λ P.
+  let s7 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = P} in
+  λ f. λ xs.
+  let s8 : s1 = s4 xs in
+  λ H'.
+  let s9 : s1 → α → Ω = s2.mem in
+  let s10 = λ (xs1 : s1). List-pmap-reverse-proof_1 {ℓu_1} α cα xs1 in
+  List-rec {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α} {motive = λ xs1.
+  let s11 : s1 = s4 xs1 in
+  (H'1 : (a : α) → s3 s11 a → El (P a)) → ◌≡◌ {ℓu_2} {A = s5} (s7 f s11 H'1) (s6 (s7 f xs1 (λ a h. H'1
+  a (s10 xs1 a h))))} (λ _ _. List-nil-con) (λ head tail tail_ih H'1.
+  let s11 : s1 = s4 (List-cons-con head tail) in
+  let s12 : s1 = s4 tail in
+  let s13 : s1 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ s12 (List-cons-con head List-nil-con) in
+  let s14 : ◌≡◌ {ℓu_1} {A = s1} s11 s13 = List-reverse-cons {ℓu_1} α cα head tail in
+  let s15 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s9 s12 a)) (λ _. P a)) in
+  let s16 = El s15 in
+  let s17 : s16 → Ω = λ H'2. Eqᵖ {ℓu_2} s5 (s7 f s12 (λ a a1. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P
+  a) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0} (El (s9 s12 a2)) (λ _. P a2)) H'2 a) a1.out)) (s6 (s7 f tail (λ a h. ∀ᵖ_elim {0}
+  (El (s9 s12 a)) (λ _. P a) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El (s9 s12 a1)) (λ _. P a1)) H'2 a)
+  (s10 tail a h).out))) in
+  let s18 : s5 = s7 f s11 H'1 in
+  let s19 : (a : α) → s3 s13 a → El (P a) = coe 0 1 (i. (a : α) → s3 (s14 i) a → El (P a)) H'1 in
+  let s20 : ◌≡◌ {0} {A = Ω} s15 Trueᵖ = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s15 (implies_true {ℓu_1} α
+  i)) (λ i. Allᵖ {ℓu_1} α (λ a.
+  let s21 : Ω = s9 s12 a in
+  let s22 : Ω = s9 tail a in
+  let s23 : ◌≡◌ {0} {A = Ω} s21 s22 = List-mem-reverse-simp_1 {ℓu_1} α cα a tail in
+  let s24 : Ω = Eqᵖ {ℓu_1} α a head in
+  (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Allᵖ {0} (El s21) (λ _. P a)) (implies_true {0} (El s22) i1)) (implies_congr_ctx
+  s21 s22 (P a) Trueᵖ s23 (λ a1. eq_true {p = P a} (H'1 a (coe 1 0 (i1. s3 (s14 i1) a) (record { out = coe 1 0 (i1. El
+  (List-mem-append-simp_1 {ℓu_1} α cα a s12 (List-cons-con head List-nil-con) i1)) (coe 1 0 (i1. El (Orᵖ ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s21 (eq_true {p = s22} a1 i2)) s23) i1) ((coe 1 0 (i2. ◌≡◌ {0} {A = Ω} (List-mem-cons-simp_1 {ℓu_1}
+  α cα head List-nil-con a i2) s24) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Orᵖ s24 (s9 List-nil-con a)) (or_false
+  s24 i2)) (λ i2. Orᵖ s24 (List-not_mem-nil-simp_1 {ℓu_1} α cα a i2)))) i1))) (coe 1 0 (i1. El (true_or s24
+  i1)) ⊤ᵖ_intro)) })))))) i)) in
+  let s21 : s5 = s6 (s7 f tail (λ a h. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P a) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0}
+  (El (s9 s12 a1)) (λ _. P a1)) (Eq-substr {0} {α = Ω} {p = λ x. x} {a = Trueᵖ} {b = s15} s20 ⊤ᵖ_intro)
+  a) (s10 tail a h).out)) in
+  let s22 : s5 = List-cons-con (f head ((List-forall_mem-cons {ℓu_1} α cα P head List-nil-con).0 (λ a ha. s19
+  a (List-mem-append_right {ℓu_1} α cα a s12 (List-cons-con head List-nil-con) ha))).0) List-nil-con in
+  let s23 : (El (P head)) × ((a : α) → s3 tail a → El (P a)) = (List-forall_mem-cons {ℓu_1} α cα P head
+  tail).0 (λ a h. H'1 a (s10 (List-cons-con head tail) a h)) in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s5} ((coe 0 1 (i1. ◌≡◌ {ℓu_2} {A = s5} s18 (List-append {ℓu_2} {α = β}
+  ⦃cα = cβ⦄ (≡ᵖ_elim {ℓu_2} s5 (List-coded {ℓu_2} {α = β} ⦃cα = cβ⦄) (s7 f s12 (λ a a1. s19
+  a (List-mem-append_left {ℓu_1} α cα a s12 (List-cons-con head List-nil-con) a1))) s21 (∀ᵖ_elim {0} (El
+  Trueᵖ) (λ H'2.
+  let s24 : s16 = Eq-substr {0} {α = Ω} {p = λ x. x} {a = Trueᵖ} {b = s15} s20 H'2 in
+  Eqᵖ {ℓu_2} s5 (s7 f s12 (λ a a1. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P a) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0}
+  (El (s9 s12 a2)) (λ _. P a2)) s24 a) a1.out)) (s6 (s7 f tail (λ a h. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P
+  a) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El (s9 s12 a1)) (λ _. P a1)) s24 a) (s10 tail a h).out)))) (coe 0 1 (i2. El
+  (forall_prop_domain_congr s15 Trueᵖ s17 (λ H'2.
+  let s24 : s16 = Eq-substr {0} {α = Ω} {p = λ x. x} {a = Trueᵖ} {b = s15} s20 H'2 in
+  Eqᵖ {ℓu_2} s5 (s7 f s12 (λ a a1. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P a) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0}
+  (El (s9 s12 a2)) (λ _. P a2)) s24 a) a1.out)) (s6 (s7 f tail (λ a h. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P
+  a) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El (s9 s12 a1)) (λ _. P a1)) s24 a) (s10 tail a h).out)))) s20
+  (λ H'2 _.
+  let s24 : s16 = Eq-substr {0} {α = Ω} {p = λ x. x} {a = Trueᵖ} {b = s15} s20 H'2 in
+  Eqᵖ {ℓu_2} s5 (s7 f s12 (λ a a1. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P a) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0}
+  (El (s9 s12 a2)) (λ _. P a2)) s24 a) a1.out)) (s6 (s7 f tail (λ a h. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P
+  a) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El (s9 s12 a1)) (λ _. P a1)) s24 a) (s10 tail a h).out)))) i2))
+  (∀ᵖ_intro {0} s16 s17 (λ H'2.
+  let s24 : (a : α) → s3 s12 a → El (P a) = λ a a1. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P a) (∀ᵖ_elim {ℓu_1}
+  α (λ a2. Allᵖ {0} (El (s9 s12 a2)) (λ _. P a2)) H'2 a) a1.out in
+  ≡ᵖ_intro {ℓu_2} s5 (s7 f s12 s24) (s6 (s7 f tail (λ a h. ∀ᵖ_elim {0} (El (s9 s12 a)) (λ _. P a) (∀ᵖ_elim {ℓu_1}
+  α (λ a1. Allᵖ {0} (El (s9 s12 a1)) (λ _. P a1)) H'2 a) (s10 tail a h).out))) (tail_ih s24)))) ⊤ᵖ_intro)
+  i1) s22)) (coe 0 1 (i1. ◌≡◌ {ℓu_2} {A = s5} s18 (List-pmap-append {ℓu_1, ℓu_2} α cα β cβ P f s12
+  (List-cons-con head List-nil-con) s19 i1)) (List-pmap-congr_simp {ℓu_1, ℓu_2} α cα β cβ P f f (λ _. f)
+  s11 s13 s14 H'1))) i) (List-reverse-cons {ℓu_2} β cβ (f head s23.0) (s7 f tail s23.1) i)) (λ _. List-append {ℓu_2}
+  {α = β} ⦃cα = cβ⦄ s21 s22)) xs H'
+
+abbrev pub List-length-pmap {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (p : α → Ω) → (f : (a : α) →
+    El (p a) → β) → (l : List {ℓu_1} α) → (H' : (a : α) → s1 l a → El (p a)) → ◌≡◌ {0} {A = ℕ}
+    (List-length {ℓu_2} {α = β} (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+    {P = p} f l H')) (List-length {ℓu_1} {α = α} l)
+List-length-pmap = λ α.
+  let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ in
+  λ cα. λ β. λ cβ. λ p. λ f. λ l. λ H'. List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ l1. (H'1 : (a : α) →
+  s1 l1 a → El (p a)) → ◌≡◌ {0} {A = ℕ} (List-length {ℓu_2} {α = β} (List-pmap {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f l1 H'1)) (List-length {ℓu_1} {α = α} l1)} (λ H'1 _. List-length {ℓu_2}
+  {α = β} (List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} f List-nil-con
+  H'1)) (λ head tail tail_ih H'1.
+  let s2 : ℕ = Nat-add (List-length {ℓu_1} {α = α} tail) 1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-add (tail_ih (List-pmap-proof_2 {ℓu_1} α cα p head tail H'1) i) 1)
+  s2) (λ _. s2)) l H'
+
+abbrev pub List-attach_with-map-subtype_val {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (p : α → Ω) →
+    let s2 = Subtype {ℓu_1} {α = α} p in
+    let s3 = List-map {ℓu_1, ℓu_1} {α = s2} {β = α} ⦃cβ = cα⦄ in
+    (l : s1) → (H' : (a : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1}
+    {α = α}⦄ l a → El (p a)) →
+    let s4 : List {ℓu_1} s2 = List-attach_with {ℓu_1} {α = α} ⦃cα = cα⦄ l p H' in
+    ◌≡◌ {ℓu_1} {A = s1} (s3 (λ a. a.val) s4) l
+List-attach_with-map-subtype_val = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα. λ p.
+  let s2 = Subtype {ℓu_1} {α = α} p in
+  let s3 = List-map {ℓu_1, ℓu_1} {α = s2} {β = α} ⦃cβ = cα⦄ in
+  λ l. λ H'.
+  let s4 : List {ℓu_1} s2 = List-attach_with {ℓu_1} {α = α} ⦃cα = cα⦄ l p H' in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s1} (s3 (λ a. id {ℓu_1} {α = α} a.val) s4) (List-map-id {ℓu_1} α cα
+  l i)) (List-attach_with-map_val {ℓu_1, ℓu_1} α cα α cα p (id {ℓu_1} {α = α}) l H')
+
+abbrev pub List-get_elem-pmap {ℓu_1 ℓu_2} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    (α : Type ℓu_1) →
+    let s3 = List {ℓu_1} α in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s3} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ in
+    let s5 = List-length {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s6 : (l1 : s3) → (n : ℕ) → El (s2 n (s5 l1)) → α = (List-inst_get_elem_nat_lt_length {ℓu_1} {α = α}
+    ⦃cα = cα⦄).get_elem in
+    (β : Type ℓu_2) →
+    let s7 = List-length {ℓu_2} {α = β} in
+    let s8 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) →
+    let s9 : (xs : s8) → (i1 : ℕ) → El (s2 i1 (s7 xs)) → β = (List-inst_get_elem_nat_lt_length {ℓu_2}
+    {α = β} ⦃cα = cβ⦄).get_elem in
+    (p : α → Ω) →
+    let s10 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} in
+    (f : (a : α) → El (p a) → β) → (l : s3) → (h : (a : α) → s4 l a → El (p a)) →
+    let s11 : s8 = s10 f l h in
+    let s12 : ℕ = s7 s11 in
+    let s13 : ◌≡◌ {0} {A = ℕ} s12 (s5 l) = List-length-pmap {ℓu_1, ℓu_2} α cα β cβ p f l h in
+    (i : ℕ) → (hn : s1 i s12) →
+    let s14 : α = s6 l i (coe 0 1 (i1. El (s2 i (s13 i1))) hn.out) in
+    ◌≡◌ {ℓu_2} {A = β} (s9 s11 i hn.out) (f s14 (h s14 (List-get_elem-mem {ℓu_1} α cα l i (coe 0 1 (i1. s1
+    i (s13 i1)) hn))))
+List-get_elem-pmap =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  λ α.
+  let s3 = List {ℓu_1} α in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s3} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ in
+  let s5 = List-length {ℓu_1} {α = α} in
+  λ cα.
+  let s6 : (l1 : s3) → (n : ℕ) → El (s2 n (s5 l1)) → α = (List-inst_get_elem_nat_lt_length {ℓu_1} {α = α}
+  ⦃cα = cα⦄).get_elem in
+  λ β.
+  let s7 = List-length {ℓu_2} {α = β} in
+  let s8 = List {ℓu_2} β in
+  λ cβ.
+  let s9 : (xs : s8) → (i1 : ℕ) → El (s2 i1 (s7 xs)) → β = (List-inst_get_elem_nat_lt_length {ℓu_2} {α = β}
+  ⦃cα = cβ⦄).get_elem in
+  λ p.
+  let s10 = List-pmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = p} in
+  λ f. λ l. λ h.
+  let s11 : s8 = s10 f l h in
+  let s12 : ℕ = s7 s11 in
+  let s13 : ◌≡◌ {0} {A = ℕ} s12 (s5 l) = List-length-pmap {ℓu_1, ℓu_2} α cα β cβ p f l h in
+  λ i. λ hn.
+  let s14 : α = s6 l i (coe 0 1 (i1. El (s2 i (s13 i1))) hn.out) in
+  let s15 = λ (l1 : s3) (n : ℕ). List-get_elem-mem {ℓu_1} α cα l1 n in
+  let s16 = λ (p1 : α → Ω) (f1 : (a : α) → El (p1 a) → β) (l1 : s3) (h1 : (a : α) → s4 l1 a → El
+  (p1 a)). List-length-pmap {ℓu_1, ℓu_2} α cα β cβ p1 f1 l1 h1 in
+  List-rec {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α} {motive = λ l1. (h1 : (a : α) → s4 l1 a → El (p a)) →
+  let s17 : s8 = s10 f l1 h1 in
+  (i1 : ℕ) → (hn1 : s1 i1 (s7 s17)) →
+  let s18 : α = s6 l1 i1 (coe 0 1 (i2. El (s2 i1 (s16 p f l1 h1 i2))) hn1.out) in
+  ◌≡◌ {ℓu_2} {A = β} (s9 s17 i1 hn1.out) (f s18 (h1 s18 (s15 l1 i1 (coe 0 1 (i2. s1 i1 (s16 p f l1 h1 i2))
+  hn1))))} (λ h1 i1 hn1.
+  let s17 : α = s6 List-nil-con i1 (coe 0 1 (i2. El (s2 i1 (s16 p f List-nil-con h1 i2))) hn1.out) in
+  void {ℓu_2} (◌≡◌ {ℓu_2} {A = β} (s9 (s10 f List-nil-con h1) i1 hn1.out) (f s17 (h1 s17 (s15 List-nil-con
+  i1 (coe 0 1 (i2. s1 i1 (s16 p f List-nil-con h1 i2)) hn1))))) (Nat-not_lt_of_le 0 i1 (Nat-zero-le i1) hn1)) (λ hd tl hl h1 x hn1.
+  let s17 = (a : α) → s4 tl a → El (p a) in
+  let s18 : ℕ = s5 tl in
+  let s19 : s8 = s10 f (List-cons-con hd tl) h1 in
+  let s20 : ℕ = s7 s19 in
+  let s21 : (El (p hd)) × s17 = (List-forall_mem-cons {ℓu_1} α cα p hd tl).0 h1 in
+  let s22 : s8 = s10 f tl s21.1 in
+  let s23 : α = s6 (List-cons-con hd tl) x (coe 0 1 (i1. El (s2 x (s16 p f (List-cons-con hd tl) h1 i1))) hn1.out) in
+  Nat-cases_aux_on {ℓu_2} {motive = λ a. ◌≡◌ {0} {A = ℕ} x a → ◌≡◌ {ℓu_2} {A = β} (s9 s19
+  x hn1.out) (f s23 (h1 s23 (s15 (List-cons-con hd tl) x (coe 0 1 (i1. s1 x (s16 p f (List-cons-con hd tl) h1 i1))
+  hn1))))} x (λ h2. (coe 1 0 (i1. (hn2 : s1 (h2 i1) s20) →
+  let s24 = s6 (List-cons-con hd tl) (h2 i1) (coe 0 1 (i2. El (s2 (h2 i1) (s16 p f (List-cons-con hd tl) h1 i2)))
+  hn2.out) in
+  ◌≡◌ {ℓu_2} {A = β} (s9 s19 (h2 i1) hn2.out) (f s24 (h1 s24 (s15 (List-cons-con hd tl) (h2 i1) (coe 0 1 (i2. s1
+  (h2 i1) (s16 p f (List-cons-con hd tl) h1 i2)) hn2))))) (λ _ _. f hd s21.0)) hn1) (λ a h2.
+  let s24 : ℕ = Nat-add a 1 in
+  (coe 1 0 (i1. (hn2 : s1 (h2 i1) s20) →
+  let s25 = s6 (List-cons-con hd tl) (h2 i1) (coe 0 1 (i2. El (s2 (h2 i1) (s16 p f (List-cons-con hd tl) h1 i2)))
+  hn2.out) in
+  ◌≡◌ {ℓu_2} {A = β} (s9 s19 (h2 i1) hn2.out) (f s25 (h1 s25 (s15 (List-cons-con hd tl) (h2 i1) (coe 0 1 (i2. s1
+  (h2 i1) (s16 p f (List-cons-con hd tl) h1 i2)) hn2))))) (λ hn2.
+  let s25 = Nat-lt_of_succ-lt-succ a (s7 s22) hn2 in
+  let s26 : α = s6 tl a (coe 0 1 (i1. El (s2 a (s16 p f tl s21.1 i1))) s25.out) in
+  let s27 : β = f s26 (s21.1 s26 (s15 tl a (coe 0 1 (i1. s1 a (s16 p f tl s21.1 i1)) s25))) in
+  let s28 : s1 (suc a) (suc s18) = coe 0 1 (i1. s1 s24 (s16 p f (List-cons-con hd tl) h1 i1)) hn2 in
+  coe 1 0 (i1. ◌≡◌ {ℓu_2} {A = β} ((let a1 : ◌≡◌ {ℓu_2} {A = β} (s9 s22 a s25.out) s27 =
+  let h3 : s17 = s21.1 in hl h3 a s25 in a1) i1) (f (s6 tl a (Nat-lt_of_succ-lt-succ a s18 s28).out) (h1 (s6 (List-cons-con
+  hd tl) s24 (coe 0 1 (i2. El (s2 s24 (s16 p f (List-cons-con hd tl) h1 i2))) hn2.out)) (s15 (List-cons-con hd tl)
+  s24 s28)))) (λ _. s27))) hn1) (λ _. x)) l h i hn

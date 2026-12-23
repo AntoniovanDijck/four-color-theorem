@@ -1,0 +1,405 @@
+from ml.Base.Codes use U
+from ml.Base.Explicit use Eqᵖ, Trueᵖ, Π_coded', ∀ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_self
+from ml.Base.Primitives use funext
+from ml.Base.Prop use El
+from ml.Init.Control.Id use Id', Id-inst_monad
+from ml.Init.Prelude use Applicative, Function-comp, Functor, Monad, PUnit, const, id
+from ml.Init.SimpLemmas use implies_true
+from std.Path use ◌≡◌
+
+pub record LawfulFunctor {ℓu ℓv} (f : U {ℓu} → Type ℓv) ⦃i1 : Functor {ℓu, ℓv} f⦄ : Type ((ℓu + 1) ⊔ ℓv) where
+  pub map_const : (α : U {ℓu}) → (β : U {ℓu}) → El (Eqᵖ {ℓu ⊔ ℓv} (α.carrier → f β → f α)
+      (i1.map_const α β) (Function-comp {ℓu, ℓu, ℓv} {α = α.carrier} {β = β.carrier → α.carrier}
+      {δ = f β → f α} (i1.map β α) (const {ℓu, ℓu} {α = α.carrier} β.carrier)))
+  pub id_map : (α : U {ℓu}) → (x : f α) → El (Eqᵖ {ℓv} (f α) (i1.map α α (id {ℓu} {α = α.carrier})
+      x) x)
+  pub comp_map : (α : U {ℓu}) → (β : U {ℓu}) → (γ : U {ℓu}) → (g : α.carrier → β.carrier) →
+      (h : β.carrier → γ.carrier) → (x : f α) → El (Eqᵖ {ℓv} (f γ) (i1.map α γ (Function-comp {ℓu, ℓu, ℓu}
+      {α = α.carrier} {β = β.carrier} {δ = γ.carrier} h g) x) (i1.map β γ h (i1.map α β g x)))
+
+abbrev pub LawfulFunctor-mk {ℓu ℓv} : {f : U {ℓu} → Type ℓv} ⦃i1 : Functor {ℓu, ℓv} f⦄ (map_const : (α : U {ℓu}) →
+    (β : U {ℓu}) → El (Eqᵖ {ℓu ⊔ ℓv} (α.carrier → f β → f α) (i1.map_const α β) (Function-comp {ℓu, ℓu, ℓv}
+    {α = α.carrier} {β = β.carrier → α.carrier} {δ = f β → f α} (i1.map β α) (const {ℓu, ℓu} {α = α.carrier}
+    β.carrier)))) (id_map : (α : U {ℓu}) → (x : f α) → El (Eqᵖ {ℓv} (f α) (i1.map α α (id {ℓu}
+    {α = α.carrier}) x) x)) (comp_map : (α : U {ℓu}) → (β : U {ℓu}) → (γ : U {ℓu}) → (g : α.carrier →
+    β.carrier) → (h : β.carrier → γ.carrier) → (x : f α) → El (Eqᵖ {ℓv} (f γ) (i1.map α γ (Function-comp {ℓu, ℓu, ℓu}
+    {α = α.carrier} {β = β.carrier} {δ = γ.carrier} h g) x) (i1.map β γ h (i1.map α β g x)))) → LawfulFunctor {ℓu, ℓv}
+    f ⦃i1 = i1⦄
+LawfulFunctor-mk {f} ⦃i1⦄ map_const id_map comp_map = record { map_const = map_const; id_map = id_map; comp_map = comp_map }
+
+pub record LawfulApplicative {ℓu ℓv} (f : U {ℓu} → Type ℓv) ⦃i1 : Applicative {ℓu, ℓv} f⦄ : Type ((ℓu + 1) ⊔ ℓv) where
+  pub to_lawful_functor : LawfulFunctor {ℓu, ℓv} f ⦃i1 = i1.to_functor⦄
+  pub seq_left_eq : (α : U {ℓu}) → (β : U {ℓu}) → (x : f α) → (y : f β) → El (Eqᵖ {ℓv} (f α)
+      (i1.to_seq_left.seq_left α β x (λ _. y)) (i1.to_seq.seq β α (i1.to_functor.map α (record { carrier = β.carrier →
+      α.carrier; coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. α.carrier) β.coded (λ _. α.coded) }) (const {ℓu, ℓu}
+      {α = α.carrier} β.carrier) x) (λ _. y)))
+  pub seq_right_eq : (α : U {ℓu}) → (β : U {ℓu}) → (x : f α) → (y : f β) → El (Eqᵖ {ℓv} (f β)
+      (i1.to_seq_right.seq_right α β x (λ _. y)) (i1.to_seq.seq β β (i1.to_functor.map α (record { carrier = β.carrier →
+      β.carrier; coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. β.carrier) β.coded (λ _. β.coded) }) (const {ℓu, ℓu}
+      {α = β.carrier → β.carrier} α.carrier (id {ℓu} {α = β.carrier})) x) (λ _. y)))
+  pub pure_seq : (α : U {ℓu}) → (β : U {ℓu}) → (g : α.carrier → β.carrier) → (x : f α) → El (Eqᵖ {ℓv}
+      (f β) (i1.to_seq.seq α β (i1.to_pure.pure (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu}
+      α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) }) g) (λ _. x)) (i1.to_functor.map α β g x))
+  pub map_pure : (α : U {ℓu}) → (β : U {ℓu}) → (g : α.carrier → β.carrier) → (x : α.carrier) →
+      El (Eqᵖ {ℓv} (f β) (i1.to_functor.map α β g (i1.to_pure.pure α x)) (i1.to_pure.pure β (g x)))
+  pub seq_pure : (α : U {ℓu}) → (β : U {ℓu}) → (g : f (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu}
+      α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) })) → (x : α.carrier) → El (Eqᵖ {ℓv} (f β)
+      (i1.to_seq.seq α β g (λ _. i1.to_pure.pure α x)) (i1.to_functor.map (record { carrier = α.carrier →
+      β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) }) β (λ h. h
+      x) g))
+  pub seq_assoc : (α : U {ℓu}) → (β : U {ℓu}) → (γ : U {ℓu}) → (x : f α) → (g : f (record { carrier = α.carrier →
+      β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) })) →
+      (h : f (record { carrier = β.carrier → γ.carrier; coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. γ.carrier)
+      β.coded (λ _. γ.coded) })) → El (Eqᵖ {ℓv} (f γ) (i1.to_seq.seq β γ h (λ _. i1.to_seq.seq α β
+      g (λ _. x))) (i1.to_seq.seq α γ (i1.to_seq.seq (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu}
+      α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) }) (record { carrier = α.carrier → γ.carrier;
+      coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. γ.carrier) α.coded (λ _. γ.coded) }) (i1.to_functor.map
+      (record { carrier = β.carrier → γ.carrier; coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. γ.carrier)
+      β.coded (λ _. γ.coded) }) (record { carrier = (α.carrier → β.carrier) → α.carrier → γ.carrier;
+      coded = Π_coded' {ℓu, ℓu} (α.carrier → β.carrier) (λ _. α.carrier → γ.carrier) (Π_coded' {ℓu, ℓu}
+      α.carrier (λ _. β.carrier) α.coded (λ _. β.coded)) (λ _. Π_coded' {ℓu, ℓu} α.carrier (λ _. γ.carrier)
+      α.coded (λ _. γ.coded)) }) (Function-comp {ℓu, ℓu, ℓu} {α = α.carrier} {β = β.carrier} {δ = γ.carrier})
+      h) (λ _. g)) (λ _. x)))
+
+abbrev pub LawfulApplicative-mk {ℓu ℓv} : {f : U {ℓu} → Type ℓv} ⦃i1 : Applicative {ℓu, ℓv} f⦄
+    ⦃toLawfulFunctor : LawfulFunctor {ℓu, ℓv} f ⦃i1 = i1.to_functor⦄⦄ (seqLeft_eq : (α : U {ℓu}) →
+    (β : U {ℓu}) → (x : f α) → (y : f β) → El (Eqᵖ {ℓv} (f α) (i1.to_seq_left.seq_left α β x (λ _. y))
+    (i1.to_seq.seq β α (i1.to_functor.map α (record { carrier = β.carrier → α.carrier; coded = Π_coded' {ℓu, ℓu}
+    β.carrier (λ _. α.carrier) β.coded (λ _. α.coded) }) (const {ℓu, ℓu} {α = α.carrier} β.carrier)
+    x) (λ _. y)))) (seqRight_eq : (α : U {ℓu}) → (β : U {ℓu}) → (x : f α) → (y : f β) → El (Eqᵖ {ℓv}
+    (f β) (i1.to_seq_right.seq_right α β x (λ _. y)) (i1.to_seq.seq β β (i1.to_functor.map α (record { carrier = β.carrier →
+    β.carrier; coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. β.carrier) β.coded (λ _. β.coded) }) (const {ℓu, ℓu}
+    {α = β.carrier → β.carrier} α.carrier (id {ℓu} {α = β.carrier})) x) (λ _. y)))) (pure_seq : (α : U {ℓu}) →
+    (β : U {ℓu}) → (g : α.carrier → β.carrier) → (x : f α) → El (Eqᵖ {ℓv} (f β) (i1.to_seq.seq
+    α β (i1.to_pure.pure (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier
+    (λ _. β.carrier) α.coded (λ _. β.coded) }) g) (λ _. x)) (i1.to_functor.map α β g x))) (map_pure : (α : U {ℓu}) →
+    (β : U {ℓu}) → (g : α.carrier → β.carrier) → (x : α.carrier) → El (Eqᵖ {ℓv} (f β) (i1.to_functor.map
+    α β g (i1.to_pure.pure α x)) (i1.to_pure.pure β (g x)))) (seq_pure : (α : U {ℓu}) → (β : U {ℓu}) →
+    (g : f (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier)
+    α.coded (λ _. β.coded) })) → (x : α.carrier) → El (Eqᵖ {ℓv} (f β) (i1.to_seq.seq α β g (λ _. i1.to_pure.pure
+    α x)) (i1.to_functor.map (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier
+    (λ _. β.carrier) α.coded (λ _. β.coded) }) β (λ h. h x) g))) (seq_assoc : (α : U {ℓu}) → (β : U {ℓu}) →
+    (γ : U {ℓu}) → (x : f α) → (g : f (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu}
+    α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) })) → (h : f (record { carrier = β.carrier → γ.carrier;
+    coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. γ.carrier) β.coded (λ _. γ.coded) })) → El (Eqᵖ {ℓv}
+    (f γ) (i1.to_seq.seq β γ h (λ _. i1.to_seq.seq α β g (λ _. x))) (i1.to_seq.seq α γ (i1.to_seq.seq (record {
+    carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) })
+    (record { carrier = α.carrier → γ.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. γ.carrier)
+    α.coded (λ _. γ.coded) }) (i1.to_functor.map (record { carrier = β.carrier → γ.carrier; coded = Π_coded' {ℓu, ℓu}
+    β.carrier (λ _. γ.carrier) β.coded (λ _. γ.coded) }) (record { carrier = (α.carrier → β.carrier) →
+    α.carrier → γ.carrier; coded = Π_coded' {ℓu, ℓu} (α.carrier → β.carrier) (λ _. α.carrier →
+    γ.carrier) (Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier) α.coded (λ _. β.coded)) (λ _. Π_coded' {ℓu, ℓu}
+    α.carrier (λ _. γ.carrier) α.coded (λ _. γ.coded)) }) (Function-comp {ℓu, ℓu, ℓu} {α = α.carrier}
+    {β = β.carrier} {δ = γ.carrier}) h) (λ _. g)) (λ _. x)))) → LawfulApplicative {ℓu, ℓv} f ⦃i1 = i1⦄
+LawfulApplicative-mk {f} ⦃i1⦄ ⦃toLawfulFunctor⦄ seqLeft_eq seqRight_eq pure_seq map_pure seq_pure seq_assoc = record {
+  to_lawful_functor = toLawfulFunctor; seq_left_eq = seqLeft_eq; seq_right_eq = seqRight_eq; pure_seq = pure_seq;
+  map_pure = map_pure; seq_pure = seq_pure; seq_assoc = seq_assoc }
+
+pub record LawfulMonad {ℓu ℓv} (m : U {ℓu} → Type ℓv) ⦃i1 : Monad {ℓu, ℓv} m⦄ : Type ((ℓu + 1) ⊔ ℓv) where
+  pub to_lawful_applicative : LawfulApplicative {ℓu, ℓv} m ⦃i1 = i1.to_applicative⦄
+  pub bind_pure_comp : (α : U {ℓu}) → (β : U {ℓu}) → (f : α.carrier → β.carrier) → (x : m α) →
+      El (Eqᵖ {ℓv} (m β) (i1.to_bind.bind α β x (λ a. i1.to_applicative.to_pure.pure β (f a))) (i1.to_applicative.to_functor.map
+      α β f x))
+  pub bind_map : (α : U {ℓu}) → (β : U {ℓu}) → (f : m (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu}
+      α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) })) → (x : m α) → El (Eqᵖ {ℓv} (m β) (i1.to_bind.bind
+      (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier)
+      α.coded (λ _. β.coded) }) β f (λ x1. i1.to_applicative.to_functor.map α β x1 x)) (i1.to_applicative.to_seq.seq
+      α β f (λ _. x)))
+  pub pure_bind : (α : U {ℓu}) → (β : U {ℓu}) → (a : α.carrier) → (f : α.carrier → m β) → El
+      (Eqᵖ {ℓv} (m β) (i1.to_bind.bind α β (i1.to_applicative.to_pure.pure α a) f) (f a))
+  pub bind_assoc : (α : U {ℓu}) → (β : U {ℓu}) → (γ : U {ℓu}) → (x : m α) → (f : α.carrier →
+      m β) → (g : β.carrier → m γ) → El (Eqᵖ {ℓv} (m γ) (i1.to_bind.bind β γ (i1.to_bind.bind α
+      β x f) g) (i1.to_bind.bind α γ x (λ x1. i1.to_bind.bind β γ (f x1) g)))
+
+abbrev pub LawfulMonad-mk {ℓu ℓv} : {m : U {ℓu} → Type ℓv} ⦃i1 : Monad {ℓu, ℓv} m⦄ ⦃toLawfulApplicative : LawfulApplicative {ℓu, ℓv}
+    m ⦃i1 = i1.to_applicative⦄⦄ (bind_pure_comp : (α : U {ℓu}) → (β : U {ℓu}) → (f : α.carrier →
+    β.carrier) → (x : m α) → El (Eqᵖ {ℓv} (m β) (i1.to_bind.bind α β x (λ a. i1.to_applicative.to_pure.pure
+    β (f a))) (i1.to_applicative.to_functor.map α β f x))) (bind_map : (α : U {ℓu}) → (β : U {ℓu}) →
+    (f : m (record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier)
+    α.coded (λ _. β.coded) })) → (x : m α) → El (Eqᵖ {ℓv} (m β) (i1.to_bind.bind (record { carrier = α.carrier →
+    β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier (λ _. β.carrier) α.coded (λ _. β.coded) }) β f (λ x1. i1.to_applicative.to_functor.map
+    α β x1 x)) (i1.to_applicative.to_seq.seq α β f (λ _. x)))) (pure_bind : (α : U {ℓu}) → (β : U {ℓu}) →
+    (a : α.carrier) → (f : α.carrier → m β) → El (Eqᵖ {ℓv} (m β) (i1.to_bind.bind α β (i1.to_applicative.to_pure.pure
+    α a) f) (f a))) (bind_assoc : (α : U {ℓu}) → (β : U {ℓu}) → (γ : U {ℓu}) → (x : m α) → (f : α.carrier →
+    m β) → (g : β.carrier → m γ) → El (Eqᵖ {ℓv} (m γ) (i1.to_bind.bind β γ (i1.to_bind.bind α β
+    x f) g) (i1.to_bind.bind α γ x (λ x1. i1.to_bind.bind β γ (f x1) g)))) → LawfulMonad {ℓu, ℓv} m ⦃i1 = i1⦄
+LawfulMonad-mk {m} ⦃i1⦄ ⦃toLawfulApplicative⦄ bind_pure_comp bind_map pure_bind bind_assoc = record { to_lawful_applicative = toLawfulApplicative;
+  bind_pure_comp = bind_pure_comp; bind_map = bind_map; pure_bind = pure_bind; bind_assoc = bind_assoc }
+
+abbrev pub map-bind {ℓu_1 ℓu_2} : (m : U {ℓu_1} → Type ℓu_2) → (cm : (a : U {ℓu_1}) → Coded {ℓu_2}
+    (m a)) → (β : Type ℓu_1) → (cβ : Coded {ℓu_1} β) →
+    let s1 = m (record { carrier = β; coded = cβ }) in
+    (γ : Type ℓu_1) → (cγ : Coded {ℓu_1} γ) →
+    let s2 = m (record { carrier = γ; coded = cγ }) in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Monad {ℓu_1, ℓu_2} m) →
+    let s3 : Functor {ℓu_1, ℓu_2} m = i1.to_applicative.to_functor in
+    let s4 : (a : U {ℓu_1}) → (β1 : U {ℓu_1}) → m a → (a.carrier → m β1) → m β1 = i1.to_bind.bind in
+    (i2 : LawfulMonad {ℓu_1, ℓu_2} m ⦃i1 = i1⦄) → (f : β → γ) → (x : m (record { carrier = α; coded = cα })) →
+    (g : α → s1) →
+    let s5 : s1 = s4 (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ }) x g in
+    let s6 : s2 = s3.map (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) f s5 in
+    let s7 : s2 = s4 (record { carrier = α; coded = cα }) (record { carrier = γ; coded = cγ }) x (λ a. s3.map
+    (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) f (g a)) in
+    ◌≡◌ {ℓu_2} {A = s2} s6 s7
+map-bind = λ m. λ cm. λ β. λ cβ.
+  let s1 = m (record { carrier = β; coded = cβ }) in
+  λ γ. λ cγ.
+  let s2 = m (record { carrier = γ; coded = cγ }) in
+  λ α. λ cα. λ i1.
+  let s3 : Functor {ℓu_1, ℓu_2} m = i1.to_applicative.to_functor in
+  let s4 : (a : U {ℓu_1}) → (β1 : U {ℓu_1}) → m a → (a.carrier → m β1) → m β1 = i1.to_bind.bind in
+  λ i2. λ f. λ x. λ g.
+  let s5 : s1 = s4 (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ }) x g in
+  let s6 : s2 = s3.map (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) f s5 in
+  let s7 : s2 = s4 (record { carrier = α; coded = cα }) (record { carrier = γ; coded = cγ }) x (λ a. s3.map
+  (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) f (g a)) in
+  let s8 : Coded {ℓu_2} s2 = cm (record { carrier = γ; coded = cγ }) in
+  let s9 : β → s2 = λ a. i1.to_applicative.to_pure.pure (record { carrier = γ; coded = cγ }) (f a) in
+  let s10 : s2 = s4 (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) s5 s9 in
+  coe 0 1 (i. ◌≡◌ {ℓu_2} {A = s2} (≡ᵖ_elim {ℓu_2} s2 s8 s10 s6 (i2.bind_pure_comp (record { carrier = β;
+  coded = cβ }) (record { carrier = γ; coded = cγ }) f s5) i) s7) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s2} (≡ᵖ_elim {ℓu_2}
+  s2 s8 s10 (s4 (record { carrier = α; coded = cα }) (record { carrier = γ; coded = cγ }) x (λ a. s4 (record {
+  carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) (g a) s9)) (i2.bind_assoc (record { carrier = α;
+  coded = cα }) (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) x g s9) i) s7) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = s2} (s4 (record { carrier = α; coded = cα }) (record { carrier = γ; coded = cγ }) x (λ x1. ≡ᵖ_elim {ℓu_2}
+  s2 s8 (s4 (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) (g x1) s9) (s3.map (record {
+  carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) f (g x1)) (i2.bind_pure_comp (record { carrier = β;
+  coded = cβ }) (record { carrier = γ; coded = cγ }) f (g x1)) i)) s7) (λ _. s7)))
+
+abbrev pub LawfulMonad-mk' {ℓu ℓv} : (m : U {ℓu} → Type ℓv) → (i1 : Monad {ℓu, ℓv} m) →
+    let s1 : Applicative {ℓu, ℓv} m = i1.to_applicative in
+    let s2 : Functor {ℓu, ℓv} m = s1.to_functor in
+    let s3 : (a : U {ℓu}) → (α : U {ℓu}) → (a.carrier → α.carrier) → m a → m α = s2.map in
+    let s4 : (a : U {ℓu}) → (α : U {ℓu}) → m a → (a.carrier → m α) → m α = i1.to_bind.bind in
+    let s5 : (a : U {ℓu}) → a.carrier → m a = s1.to_pure.pure in
+    let s6 : (a : U {ℓu}) → (α : U {ℓu}) → m (record { carrier = a.carrier → α.carrier; coded = Π_coded' {ℓu, ℓu}
+    a.carrier (λ _. α.carrier) a.coded (λ _. α.coded) }) → (PUnit {0} → m a) → m α = s1.to_seq.seq in
+    (id_map : (α : U {ℓu}) → (x : m α) → ◌≡◌ {ℓv} {A = m α} (s3 α α (id {ℓu} {α = α.carrier})
+    x) x) → (pure_bind : (α : U {ℓu}) → (β : U {ℓu}) → (x : α.carrier) → (f : α.carrier → m β) →
+    ◌≡◌ {ℓv} {A = m β} (s4 α β (s5 α x) f) (f x)) → (bind_assoc : (α : U {ℓu}) → (β : U {ℓu}) →
+    (γ : U {ℓu}) → (x : m α) → (f : α.carrier → m β) → (g : β.carrier → m γ) → ◌≡◌ {ℓv}
+    {A = m γ} (s4 β γ (s4 α β x f) g) (s4 α γ x (λ x1. s4 β γ (f x1) g))) → (map_const : (α : U {ℓu}) →
+    (β : U {ℓu}) → (x : α.carrier) → (y : m β) → ◌≡◌ {ℓv} {A = m α} (s2.map_const α β x y)
+    (s3 β α (const {ℓu, ℓu} {α = α.carrier} β.carrier x) y)) → (seqLeft_eq : (α : U {ℓu}) → (β : U {ℓu}) →
+    (x : m α) → (y : m β) → ◌≡◌ {ℓv} {A = m α} (s1.to_seq_left.seq_left α β x (λ _. y)) (s4 α
+    α x (λ a. s4 β α y (λ _. s5 α a)))) → (seqRight_eq : (α : U {ℓu}) → (β : U {ℓu}) → (x : m
+    α) → (y : m β) → ◌≡◌ {ℓv} {A = m β} (s1.to_seq_right.seq_right α β x (λ _. y)) (s4 α β x
+    (λ _. y))) → (bind_pure_comp : (α : U {ℓu}) → (β : U {ℓu}) → (f : α.carrier → β.carrier) →
+    (x : m α) → ◌≡◌ {ℓv} {A = m β} (s4 α β x (λ a. s5 β (f a))) (s3 α β f x)) → (bind_map : (α : U {ℓu}) →
+    (β : U {ℓu}) →
+    let s7 : U {ℓu} = record { carrier = α.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} α.carrier
+    (λ _. β.carrier) α.coded (λ _. β.coded) } in
+    (f : m s7) → (x : m α) → ◌≡◌ {ℓv} {A = m β} (s4 s7 β f (λ x1. s3 α β x1 x)) (s6 α β f (λ _. x))) →
+    LawfulMonad {ℓu, ℓv} m ⦃i1 = i1⦄
+LawfulMonad-mk' = λ m. λ i1.
+  let s1 : Applicative {ℓu, ℓv} m = i1.to_applicative in
+  let s2 : Functor {ℓu, ℓv} m = s1.to_functor in
+  let s3 : (a : U {ℓu}) → (α : U {ℓu}) → (a.carrier → α.carrier) → m a → m α = s2.map in
+  let s4 : (a : U {ℓu}) → (α : U {ℓu}) → m a → (a.carrier → m α) → m α = i1.to_bind.bind in
+  let s5 : (a : U {ℓu}) → a.carrier → m a = s1.to_pure.pure in
+  let s6 : (a : U {ℓu}) → (α : U {ℓu}) → m (record { carrier = a.carrier → α.carrier; coded = Π_coded' {ℓu, ℓu}
+  a.carrier (λ _. α.carrier) a.coded (λ _. α.coded) }) → (PUnit {0} → m a) → m α = s1.to_seq.seq in
+  λ id_map. λ pure_bind. λ bind_assoc. λ map_const. λ seqLeft_eq. λ seqRight_eq. λ bind_pure_comp. λ bind_map.
+  let s7 = coe 1 0 (i. El (implies_true {ℓu + 1} (U {ℓu}) i)) ⊤ᵖ_intro in
+  let map_pure : (α : U {ℓu}) → (β : U {ℓu}) → (f : α.carrier → β.carrier) → (a : α.carrier) →
+  ◌≡◌ {ℓv} {A = m β} (s3 α β f (s5 α a)) (s5 β (f a)) = λ α β g x.
+  let s8 : m β = s5 β (g x) in
+  coe 0 1 (i. ◌≡◌ {ℓv} {A = m β} (bind_pure_comp α β g (s5 α x) i) s8) (coe 1 0 (i. ◌≡◌ {ℓv}
+  {A = m β} (pure_bind α β x (λ x1. s5 β (g x1)) i) s8) (λ _. s8)) in LawfulMonad-mk {ℓu, ℓv} {m = m}
+  ⦃i1 = i1⦄ ⦃toLawfulApplicative = LawfulApplicative-mk {ℓu, ℓv} {f = m} ⦃i1 = s1⦄ ⦃toLawfulFunctor = LawfulFunctor-mk {ℓu, ℓv}
+  {f = m} ⦃i1 = s2⦄ (λ α β.
+  let s8 = Function-comp {ℓu, ℓu, ℓv} {α = α.carrier} {β = β.carrier → α.carrier} {δ = m β → m
+  α} in
+  let s9 = s3 β α in
+  let s10 = const {ℓu, ℓu} {α = α.carrier} β.carrier in
+  ≡ᵖ_intro {ℓu ⊔ ℓv} (α.carrier → m β → m α) (s2.map_const α β) (s8 s9 s10) (λ i x. funext {ℓv, ℓv}
+  {α = m β} {β = λ _. m α} {f = s2.map_const α β x} {g = s8 s9 s10 x} (map_const α β x) i)) (λ β x. ≡ᵖ_intro {ℓv}
+  (m β) (s3 β β (id {ℓu} {α = β.carrier}) x) x (id_map β x)) (λ α β γ g h x.
+  let s8 = α.carrier → β.carrier in
+  let s9 = λ (a : m γ) (y : m γ). Eq-symm {ℓv} {α = m γ} {a = a} {b = y} in
+  let s10 = Function-comp {ℓu, ℓu, ℓu} {α = α.carrier} {β = β.carrier} {δ = γ.carrier} in
+  let s11 = β.carrier → γ.carrier in
+  let s12 : α.carrier → γ.carrier = s10 h g in
+  let s13 : m β = s3 α β g x in
+  let s14 : m β = s4 α β x (λ y. s5 β (g y)) in
+  let s15 : m γ = s4 β γ s14 (λ y. s5 γ (h y)) in
+  let s16 : m γ = s4 α γ x (λ a. s5 γ (h (g a))) in
+  coe 1 0 (i. El (Eqᵖ {ℓv} (m γ) (s9 (s4 α γ x (λ a. s5 γ (s10 h g a))) (s3 α γ s12 x) (bind_pure_comp
+  α γ s12 x) i) ((coe 1 0 (i2. ◌≡◌ {ℓv} {A = m γ} ((coe 0 1 (i3. ◌≡◌ {ℓv} {A = m γ} (s3 β γ
+  h s13) (s9 s15 (s3 β γ h s14) (bind_pure_comp β γ h s14) i3)) (λ i3. s3 β γ h ((λ (a : m β) (x1 : m β). Eq-symm {ℓv}
+  {α = m β} {a = a} {b = x1}) s14 s13 (bind_pure_comp α β g x) i3))) i2) s16) (coe 0 1 (i2. ◌≡◌ {ℓv}
+  {A = m γ} s15 (s4 α γ x (λ x1. pure_bind β γ (g x1) (λ y. s5 γ (h y)) i2))) (bind_assoc α β γ x (λ y. s5
+  β (g y)) (λ y. s5 γ (h y))))) i))) (coe 1 0 (i. El (eq_self {ℓv} {α = m γ} s16 i)) (∀ᵖ_elim {ℓv}
+  (m α) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓv} (m α) i)) (∀ᵖ_elim {ℓu} s11 (λ _. Trueᵖ)
+  (coe 1 0 (i. El (implies_true {ℓu} s11 i)) (∀ᵖ_elim {ℓu} s8 (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu}
+  s8 i)) (∀ᵖ_elim {ℓu + 1} (U {ℓu}) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu + 1} (U {ℓu})
+  i)) (∀ᵖ_elim {ℓu + 1} (U {ℓu}) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu + 1} (U {ℓu}) i))
+  ⊤ᵖ_intro) β)) γ)) g)) h)) x)))⦄ (λ β γ x y.
+  let s8 = const {ℓu, ℓu} {α = β.carrier} in
+  let s9 = λ (a : m β) (x1 : m β). Eq-symm {ℓv} {α = m β} {a = a} {b = x1} in
+  let s10 = γ.carrier → β.carrier in
+  let s11 : U {ℓu} = record { carrier = s10; coded = Π_coded' {ℓu, ℓu} γ.carrier (λ _. β.carrier) γ.coded
+  (λ _. β.coded) } in
+  let s12 = m s11 in
+  let s13 : β.carrier → s10 = s8 γ.carrier in
+  let s14 : β.carrier → s12 = λ a. s5 s11 (s8 γ.carrier a) in
+  let s15 : s12 = s3 β s11 s13 x in
+  let s16 : s12 = s4 β s11 x s14 in
+  let s17 : m β = s4 s11 β s16 (λ x1. s3 γ β x1 y) in
+  let s18 : m β = s4 β β x (λ y1. s4 γ β y (λ _. s5 β y1)) in
+  let s19 : s10 → m β = λ x1. s4 γ β y (λ x2. s5 β (x1 x2)) in
+  coe 1 0 (i. El (Eqᵖ {ℓv} (m β) (seqLeft_eq β γ x y i) ((coe 1 0 (i2. ◌≡◌ {ℓv} {A = m β} ((coe 0 1 (i3. ◌≡◌ {ℓv}
+  {A = m β} (s6 γ β s15 (λ _. y)) (s9 s17 (s6 γ β s16 (λ _. y)) (bind_map γ β s16 y) i3)) (λ i3. s6 γ
+  β (Eq-symm {ℓv} {α = s12} {a = s16} {b = s15} (bind_pure_comp β s11 s13 x) i3) (λ _. y))) i2) s18) (coe 0 1 (i2. ◌≡◌ {ℓv}
+  {A = m β} s17 (s4 β β x (λ x1. pure_bind s11 β (s8 γ.carrier x1) s19 i2))) (coe 0 1 (i2. ◌≡◌ {ℓv}
+  {A = m β} s17 (bind_assoc β s11 β x s14 s19 i2)) (λ i2. s4 s11 β s16 (λ x1. s9 (s4 γ β y (λ y1. s5 β
+  (x1 y1))) (s3 γ β x1 y) (bind_pure_comp γ β x1 y) i2))))) i))) (coe 1 0 (i. El (eq_self {ℓv} {α = m β}
+  s18 i)) (∀ᵖ_elim {ℓv} (m γ) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓv} (m γ) i)) (∀ᵖ_elim {ℓv}
+  (m β) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓv} (m β) i)) (∀ᵖ_elim {ℓu + 1} (U {ℓu}) (λ _. Trueᵖ)
+  s7 γ)) x)) y))) (λ β γ x y.
+  let s8 = γ.carrier → γ.carrier in
+  let s9 : U {ℓu} = record { carrier = s8; coded = Π_coded' {ℓu, ℓu} γ.carrier (λ _. γ.carrier) γ.coded
+  (λ _. γ.coded) } in
+  let s10 = const {ℓu, ℓu} {α = s8} in
+  let s11 : s8 = id {ℓu} {α = γ.carrier} in
+  let s12 : β.carrier → s8 = s10 β.carrier s11 in
+  let s13 : m s9 = s3 β s9 s12 x in
+  let s14 : m γ = s4 β γ x (λ _. y) in
+  coe 1 0 (i. El (Eqᵖ {ℓv} (m γ) (seqRight_eq β γ x y i) (s6 γ γ s13 (λ _. y)))) (coe 0 1 (i. El (Eqᵖ {ℓv}
+  (m γ) s14 (bind_map γ γ s13 y i))) (coe 0 1 (i. El (Eqᵖ {ℓv} (m γ) s14 (s4 s9 γ (bind_pure_comp β s9
+  s12 x i) (λ x1. s3 γ γ x1 y)))) (coe 1 0 (i. El (Eqᵖ {ℓv} (m γ) s14 (bind_assoc β s9 γ x (λ a. s5 s9
+  (s10 β.carrier s11 a)) (λ x1. s3 γ γ x1 y) i))) (coe 1 0 (i. El (Eqᵖ {ℓv} (m γ) s14 (s4 β γ x (λ _. (coe 0 1 (i2. ◌≡◌ {ℓv}
+  {A = m γ} (s4 s9 γ (s5 s9 s11) (λ x1. s3 γ γ x1 y)) (id_map γ y i2)) (pure_bind s9 γ s11 (λ x1. s3 γ
+  γ x1 y))) i)))) (≡ᵖ_intro {ℓv} (m γ) s14 s14 (λ _. s14))))))) (λ β γ a x.
+  let s8 : U {ℓu} = record { carrier = β.carrier → γ.carrier; coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. γ.carrier)
+  β.coded (λ _. γ.coded) } in
+  let s9 : m γ = s3 β γ a x in
+  coe 0 1 (i. El (Eqᵖ {ℓv} (m γ) (bind_map β γ (s5 s8 a) x i) s9)) (coe 1 0 (i. El (Eqᵖ {ℓv} (m γ) (pure_bind
+  s8 γ a (λ x1. s3 β γ x1 x) i) s9)) (≡ᵖ_intro {ℓv} (m γ) s9 s9 (λ _. s9)))) (λ γ β g x. ≡ᵖ_intro {ℓv}
+  (m β) (s3 γ β g (s5 γ x)) (s5 β (g x)) (map_pure γ β g x)) (λ γ β g x.
+  let s8 : U {ℓu} = record { carrier = γ.carrier → β.carrier; coded = Π_coded' {ℓu, ℓu} γ.carrier (λ _. β.carrier)
+  γ.coded (λ _. β.coded) } in
+  let s9 : m γ = s5 γ x in
+  let s10 : m β = s3 s8 β (λ h. h x) g in
+  coe 0 1 (i. El (Eqᵖ {ℓv} (m β) (bind_map γ β g s9 i) s10)) (coe 1 0 (i. El (Eqᵖ {ℓv} (m β) ((coe 0 1 (i2. ◌≡◌ {ℓv}
+  {A = m β} (s4 s8 β g (λ h. s3 γ β h s9)) (bind_pure_comp s8 β (λ h. h x) g i2)) (λ i2. s4 s8 β g (λ x1. map_pure
+  γ β x1 x i2))) i) s10)) (≡ᵖ_intro {ℓv} (m β) s10 s10 (λ _. s10)))) (λ β γ β1 x g h.
+  let s8 = β.carrier → γ.carrier in
+  let s9 : Coded {ℓu} s8 = Π_coded' {ℓu, ℓu} β.carrier (λ _. γ.carrier) β.coded (λ _. γ.coded) in
+  let s10 : U {ℓu} = record { carrier = s8; coded = s9 } in
+  let s11 = λ (a : m γ) (y : m γ). Eq-symm {ℓv} {α = m γ} {a = a} {b = y} in
+  let s12 = m s10 in
+  let s13 = γ.carrier → β1.carrier in
+  let s14 : U {ℓu} = record { carrier = s13; coded = Π_coded' {ℓu, ℓu} γ.carrier (λ _. β1.carrier) γ.coded
+  (λ _. β1.coded) } in
+  let s15 = λ (a : m β1) (b : m β1). Eq-symm {ℓv} {α = m β1} {a = a} {b = b} in
+  let s16 = β.carrier → β1.carrier in
+  let s17 : Coded {ℓu} s16 = Π_coded' {ℓu, ℓu} β.carrier (λ _. β1.carrier) β.coded (λ _. β1.coded) in
+  let s18 : U {ℓu} = record { carrier = s16; coded = s17 } in
+  let s19 = m s18 in
+  let s20 = s8 → s16 in
+  let s21 : U {ℓu} = record { carrier = s20; coded = Π_coded' {ℓu, ℓu} s8 (λ _. s16) s9 (λ _. s17) } in
+  let s22 = m s21 in
+  let s23 : s13 → s20 = Function-comp {ℓu, ℓu, ℓu} {α = β.carrier} {β = γ.carrier} {δ = β1.carrier} in
+  let s24 : s13 → s22 = λ g1. s5 s21 (s23 g1) in
+  let s25 = m s14 in
+  let s26 : s8 → m γ = λ x1. s4 β γ x (λ x2. s5 γ (x1 x2)) in
+  let s27 : s16 → m β1 = λ x1. s4 β β1 x (λ x2. s5 β1 (x1 x2)) in
+  let s28 : m γ = s6 β γ g (λ _. x) in
+  let s29 : m γ = s4 s10 γ g s26 in
+  let s30 : s13 → s19 = λ h1. s4 s10 s18 g (λ x1. s5 s18 (s23 h1 x1)) in
+  let s31 : s20 → s19 = λ x1. s4 s10 s18 g (λ x2. s5 s18 (x1 x2)) in
+  let s32 : m β1 = s6 γ β1 h (λ _. s28) in
+  let s33 : s22 = s3 s14 s21 s23 h in
+  let s34 : s19 = s6 s10 s18 s33 (λ _. g) in
+  let s35 : s19 = s4 s14 s18 h s30 in
+  let s36 : m β1 = s4 s18 β1 s35 (λ x1. s3 β β1 x1 x) in
+  let s37 : s22 = s4 s14 s21 h s24 in
+  let s38 : s19 = s4 s21 s18 s37 (λ x1. s3 s10 s18 x1 g) in
+  let s39 : m β1 = s4 s14 β1 h (λ h1. s4 s10 β1 g (λ x1. s4 β β1 x (λ y. s5 β1 (h1 (x1 y))))) in
+  coe 1 0 (i. El (Eqᵖ {ℓv} (m β1) ((coe 0 1 (i2. ◌≡◌ {ℓv} {A = m β1} s32 (s4 s14 β1 h (λ x1.
+  let s40 : m β1 = s4 γ β1 s29 (λ y. s5 β1 (x1 y)) in
+  (coe 1 0 (i3. ◌≡◌ {ℓv} {A = m β1} (s15 s40 (s3 γ β1 x1 s29) (bind_pure_comp γ β1 x1 s29) i3) (s4
+  s10 β1 g (λ x2. s4 β β1 x (λ x3. s5 β1 (x1 (x2 x3)))))) (coe 0 1 (i3. ◌≡◌ {ℓv} {A = m β1} s40 (s4
+  s10 β1 g (λ x2. (coe 0 1 (i4. ◌≡◌ {ℓv} {A = m β1} (s4 γ β1 (s4 β γ x (λ y. s5 γ (x2 y))) (λ y. s5
+  β1 (x1 y))) (s4 β β1 x (λ x3. pure_bind γ β1 (x2 x3) (λ y. s5 β1 (x1 y)) i4))) (bind_assoc β γ β1 x
+  (λ y. s5 γ (x2 y)) (λ y. s5 β1 (x1 y)))) i3))) (bind_assoc s10 γ β1 g s26 (λ y. s5 β1 (x1 y))))) i2)))
+  (coe 0 1 (i2. ◌≡◌ {ℓv} {A = m β1} s32 (s15 (s4 s14 β1 h (λ h1. s3 γ β1 h1 s29)) (s6 γ β1 h (λ _. s29))
+  (bind_map γ β1 h s29) i2)) (λ i2. s6 γ β1 h (λ _. (coe 0 1 (i3. ◌≡◌ {ℓv} {A = m γ} s28 (s4 s10
+  γ g (λ x1. s11 (s4 β γ x (λ y. s5 γ (x1 y))) (s3 β γ x1 x) (bind_pure_comp β γ x1 x) i3))) (s11 (s4
+  s10 γ g (λ x1. s3 β γ x1 x)) s28 (bind_map β γ g x))) i2)))) i) ((coe 1 0 (i2. ◌≡◌ {ℓv} {A = m β1}
+  ((coe 0 1 (i3. ◌≡◌ {ℓv} {A = m β1} (s6 β β1 s34 (λ _. x)) (s15 s36 (s6 β β1 s35 (λ _. x)) (bind_map
+  β β1 s35 x) i3)) (λ i3. s6 β β1 ((coe 1 0 (i4. ◌≡◌ {ℓv} {A = s19} ((coe 0 1 (i5. ◌≡◌ {ℓv}
+  {A = s19} s34 (Eq-symm {ℓv} {α = s19} {a = s38} {b = s6 s10 s18 s37 (λ _. g)} (bind_map s10 s18 s37 g) i5))
+  (λ i5. s6 s10 s18 (Eq-symm {ℓv} {α = s22} {a = s37} {b = s33} (bind_pure_comp s14 s21 s23 h) i5) (λ _. g)))
+  i4) s35) (coe 0 1 (i4. ◌≡◌ {ℓv} {A = s19} s38 (s4 s14 s18 h (λ x1. pure_bind s21 s18 (s23 x1) s31 i4)))
+  (coe 0 1 (i4. ◌≡◌ {ℓv} {A = s19} s38 (bind_assoc s14 s21 s18 h s24 s31 i4)) (λ i4. s4 s21 s18 s37 (λ x1. Eq-symm {ℓv}
+  {α = s19} {a = s4 s10 s18 g (λ x2. s5 s18 (x1 x2))} {b = s3 s10 s18 x1 g} (bind_pure_comp s10 s18 x1 g) i4)))))
+  i3) (λ _. x))) i2) s39) (coe 0 1 (i2. ◌≡◌ {ℓv} {A = m β1} s36 (s4 s14 β1 h (λ x1.
+  let s40 : s8 → s19 = λ x2. s5 s18 (s23 x1 x2) in
+  (coe 0 1 (i3. ◌≡◌ {ℓv} {A = m β1} (s4 s18 β1 (s4 s10 s18 g s40) s27) (s4 s10 β1 g (λ x2. pure_bind
+  s18 β1 (s23 x1 x2) s27 i3))) (bind_assoc s10 s18 β1 g s40 s27)) i2))) (coe 0 1 (i2. ◌≡◌ {ℓv} {A = m
+  β1} s36 (bind_assoc s14 s18 β1 h s30 s27 i2)) (λ i2. s4 s18 β1 s35 (λ x1. s15 (s4 β β1 x (λ y. s5 β1
+  (x1 y))) (s3 β β1 x1 x) (bind_pure_comp β β1 x1 x) i2))))) i))) (coe 1 0 (i. El (eq_self {ℓv} {α = m β1}
+  s39 i)) (∀ᵖ_elim {ℓv} s25 (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓv} s25 i)) (∀ᵖ_elim {ℓv}
+  s12 (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓv} s12 i)) (∀ᵖ_elim {ℓv} (m β) (λ _. Trueᵖ) (coe 1 0 (i. El
+  (implies_true {ℓv} (m β) i)) (∀ᵖ_elim {ℓu + 1} (U {ℓu}) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu + 1}
+  (U {ℓu}) i)) (∀ᵖ_elim {ℓu + 1} (U {ℓu}) (λ _. Trueᵖ) s7 γ)) β1)) x)) g)) h)))⦄ (λ α β g x. ≡ᵖ_intro {ℓv}
+  (m β) (s4 α β x (λ x1. s5 β (g x1))) (s3 α β g x) (bind_pure_comp α β g x)) (λ β γ a x. ≡ᵖ_intro {ℓv}
+  (m γ) (s4 (record { carrier = β.carrier → γ.carrier; coded = Π_coded' {ℓu, ℓu} β.carrier (λ _. γ.carrier)
+  β.coded (λ _. γ.coded) }) γ a (λ x1. s3 β γ x1 x)) (s6 β γ a (λ _. x)) (bind_map β γ a x)) (λ γ β x f. ≡ᵖ_intro {ℓv}
+  (m β) (s4 γ β (s5 γ x) f) (f x) (pure_bind γ β x f)) (λ β α β1 x f g. ≡ᵖ_intro {ℓv} (m β1) (s4
+  α β1 (s4 β α x f) g) (s4 β β1 x (λ x1. s4 α β1 (f x1) g)) (bind_assoc β α β1 x f g))
+
+abbrev pub Id-inst_lawful_monad {ℓu_1} : LawfulMonad {ℓu_1, ℓu_1} (λ a. Id' {ℓu_1} a.carrier) ⦃i1 = Id-inst_monad {ℓu_1}⦄
+Id-inst_lawful_monad =
+  let s1 : Applicative {ℓu_1, ℓu_1} (λ a. Id' {ℓu_1} a.carrier) = (Id-inst_monad {ℓu_1}).to_applicative in
+  LawfulMonad-mk' {ℓu_1, ℓu_1} (λ a. Id' {ℓu_1} a.carrier) (Id-inst_monad {ℓu_1}) (λ a x _. id {ℓu_1}
+  {α = a.carrier} x) (λ _ _ x f _. f x) (λ _ _ _ x f g _. g (f x)) (λ a β x y _. s1.to_functor.map_const a
+  β x y) (λ a β x y _. s1.to_seq_left.seq_left a β x (λ _. y)) (λ a β x y _. s1.to_seq_right.seq_right a
+  β x (λ _. y)) (λ _ _ f x _. f x) (λ _ _ f x _. f x)
+
+abbrev pub bind-pure {ℓu_1 ℓu_2} : (m : U {ℓu_1} → Type ℓu_2) → (cm : (a : U {ℓu_1}) → Coded {ℓu_2}
+    (m a)) → (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = m (record { carrier = α; coded = cα }) in
+    (i1 : Monad {ℓu_1, ℓu_2} m) →
+    let s2 = i1.to_applicative.to_pure.pure in
+    (i2 : LawfulMonad {ℓu_1, ℓu_2} m ⦃i1 = i1⦄) → (x : s1) → ◌≡◌ {ℓu_2} {A = s1} (i1.to_bind.bind
+    (record { carrier = α; coded = cα }) (record { carrier = α; coded = cα }) x (s2 (record { carrier = α;
+    coded = cα }))) x
+bind-pure = λ m. λ cm. λ α. λ cα.
+  let s1 = m (record { carrier = α; coded = cα }) in
+  λ i1.
+  let s2 = i1.to_applicative.to_pure.pure in
+  λ i2. λ x.
+  let s3 : α → α = id {ℓu_1} {α = α} in
+  let s4 : Coded {ℓu_2} s1 = cm (record { carrier = α; coded = cα }) in
+  let s5 : s1 = i1.to_applicative.to_functor.map (record { carrier = α; coded = cα }) (record { carrier = α;
+  coded = cα }) s3 x in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s1} (≡ᵖ_elim {ℓu_2} s1 s4 (i1.to_bind.bind (record { carrier = α; coded = cα })
+  (record { carrier = α; coded = cα }) x (λ a. s2 (record { carrier = α; coded = cα }) (s3 a))) s5 (i2.bind_pure_comp
+  (record { carrier = α; coded = cα }) (record { carrier = α; coded = cα }) s3 x) i) x) (≡ᵖ_elim {ℓu_2}
+  s1 s4 s5 x (i2.to_lawful_applicative.to_lawful_functor.id_map (record { carrier = α; coded = cα }) x))
+
+abbrev pub Functor-map-map {ℓu_1 ℓu_2} : (f : U {ℓu_1} → Type ℓu_2) → (cf : (a : U {ℓu_1}) → Coded {ℓu_2}
+    (f a)) → (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_1) → (cβ : Coded {ℓu_1}
+    β) → (γ : Type ℓu_1) → (cγ : Coded {ℓu_1} γ) →
+    let s1 = f (record { carrier = γ; coded = cγ }) in
+    (i1 : Functor {ℓu_1, ℓu_2} f) → (i2 : LawfulFunctor {ℓu_1, ℓu_2} f ⦃i1 = i1⦄) → (m : α →
+    β) → (g : β → γ) → (x : f (record { carrier = α; coded = cα })) →
+    let s2 : s1 = i1.map (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) g (i1.map
+    (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ }) m x) in
+    ◌≡◌ {ℓu_2} {A = s1} s2 (i1.map (record { carrier = α; coded = cα }) (record { carrier = γ; coded = cγ })
+    (λ a. g (m a)) x)
+Functor-map-map = λ f. λ cf. λ α. λ cα. λ β. λ cβ. λ γ. λ cγ.
+  let s1 = f (record { carrier = γ; coded = cγ }) in
+  λ i1. λ i2. λ m. λ g. λ x.
+  let s2 : s1 = i1.map (record { carrier = β; coded = cβ }) (record { carrier = γ; coded = cγ }) g (i1.map (record {
+  carrier = α; coded = cα }) (record { carrier = β; coded = cβ }) m x) in
+  let s3 : s1 = i1.map (record { carrier = α; coded = cα }) (record { carrier = γ; coded = cγ }) (Function-comp {ℓu_1, ℓu_1, ℓu_1}
+  {α = α} {β = β} {δ = γ} g m) x in
+  Eq-symm {ℓu_2} {α = s1} {a = s3} {b = s2} (≡ᵖ_elim {ℓu_2} s1 (cf (record { carrier = γ; coded = cγ }))
+  s3 s2 (i2.comp_map (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ }) (record { carrier = γ;
+  coded = cγ }) m g x))

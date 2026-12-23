@@ -1,0 +1,78 @@
+from ml.Base.Explicit use Eqᵖ, Π_coded', ∀ᵖ_intro, ∧ᵖ_intro, ≡ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Prop use El
+from ml.Init.Data.Function use Injective, Injectiveᵖ, LeftInverse, LeftInverse-injective, RightInverse, RightInverse-surjective, Surjective, Surjectiveᵖ
+from ml.Mathlib.Basic.FunLike.Basic use DFunLike
+from ml.Mathlib.Basic.FunLike.Embedding use EmbeddingLike, EmbeddingLike-apply_eq_iff_eq, EmbeddingLike-injective, EmbeddingLike-mk
+from ml.Mathlib.Logic.Function.Basic use LeftInverse-eq-RightInverse
+from ml.Mathlib.Logic.Function.Defs use Bijective
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record EquivLike {ℓu_1 ℓu_2 ℓu_3} (E : Type ℓu_1) (α : Type ℓu_2) (β : Type ℓu_3) : Type (ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3) where
+  pub coe' : E → α → β
+  pub inv : E → β → α
+  pub left_inv : (e : E) → LeftInverse {ℓu_2, ℓu_3} {α = α} {β = β} (inv e) (coe' e)
+  pub right_inv : (e : E) → RightInverse {ℓu_2, ℓu_3} {α = α} {β = β} (inv e) (coe' e)
+  pub coe_injective' : (e : E) → (g : E) → ◌≡◌ {ℓu_2 ⊔ ℓu_3} {A = α → β} (coe' e) (coe' g) →
+      ◌≡◌ {ℓu_2 ⊔ ℓu_3} {A = β → α} (inv e) (inv g) → El (Eqᵖ {ℓu_1} E e g)
+
+abbrev pub EquivLike-to_fun_like-proof_1 {ℓu_1 ℓu_2 ℓu_3} : (E : Type ℓu_3) → (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (i1 : EquivLike {ℓu_3, ℓu_1, ℓu_2} E α β) →
+    (e : E) → (g : E) → (h : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = α → β} (i1.coe' e) (i1.coe' g)) → El (Eqᵖ {ℓu_3}
+    E e g)
+EquivLike-to_fun_like-proof_1 = λ E. λ α. λ cα. λ β. λ cβ. λ i1. λ e. λ g. λ h. i1.coe_injective' e
+  g h (LeftInverse-eq-RightInverse {ℓu_1, ℓu_2} α cα β cβ (i1.coe' e) (i1.inv e) (i1.inv g) (i1.left_inv
+  e) (coe 1 0 (i. RightInverse {ℓu_1, ℓu_2} {α = α} {β = β} (i1.inv g) (h i)) (i1.right_inv g)))
+
+abbrev pub EquivLike-to_fun_like {ℓu_1 ℓu_3 ℓu_4} : {E : Type ℓu_1} {α : Type ℓu_3} ⦃cα : Coded {ℓu_3}
+    α⦄ {β : Type ℓu_4} ⦃cβ : Coded {ℓu_4} β⦄ ⦃i1 : EquivLike {ℓu_1, ℓu_3, ℓu_4} E α β⦄ →
+    DFunLike {ℓu_1, ℓu_3, ℓu_4} E α (λ _. β)
+EquivLike-to_fun_like {E} {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ =
+  let s1 = α → β in
+  record { coe' = i1.coe'; coe_injective = record { out = ∀ᵖ_intro {ℓu_1} E (λ e. Allᵖ {ℓu_1} E (λ g. Allᵖ {0}
+  (El (Eqᵖ {ℓu_3 ⊔ ℓu_4} s1 (i1.coe' e) (i1.coe' g))) (λ _. Eqᵖ {ℓu_1} E e g))) (λ e. ∀ᵖ_intro {ℓu_1}
+  E (λ g. Allᵖ {0} (El (Eqᵖ {ℓu_3 ⊔ ℓu_4} s1 (i1.coe' e) (i1.coe' g))) (λ _. Eqᵖ {ℓu_1} E e g))
+  (λ g. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_3 ⊔ ℓu_4} s1 (i1.coe' e) (i1.coe' g))) (λ _. Eqᵖ {ℓu_1} E e
+  g) (λ h. EquivLike-to_fun_like-proof_1 {ℓu_3, ℓu_4, ℓu_1} E α cα β cβ i1 e g (≡ᵖ_elim {ℓu_3 ⊔ ℓu_4}
+  s1 (Π_coded' {ℓu_3, ℓu_4} α (λ _. β) cα (λ _. cβ)) (i1.coe' e) (i1.coe' g) h)))) } }
+
+abbrev pub EquivLike-to_embedding_like {ℓu_1 ℓu_3 ℓu_4} : (E : Type ℓu_1) → (α : Type ℓu_3) → (cα : Coded {ℓu_3}
+    α) → (β : Type ℓu_4) → (cβ : Coded {ℓu_4} β) → (i1 : EquivLike {ℓu_1, ℓu_3, ℓu_4} E α β) →
+    let s1 : DFunLike {ℓu_1, ℓu_3, ℓu_4} E α (λ _. β) = EquivLike-to_fun_like {ℓu_1, ℓu_3, ℓu_4}
+    {E = E} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i1⦄ in
+    EmbeddingLike {ℓu_1, ℓu_3, ℓu_4} E α β ⦃i1 = s1⦄
+EquivLike-to_embedding_like = λ E. λ α. λ cα. λ β. λ cβ. λ i1.
+  let s1 : DFunLike {ℓu_1, ℓu_3, ℓu_4} E α (λ _. β) = EquivLike-to_fun_like {ℓu_1, ℓu_3, ℓu_4} {E = E}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i1⦄ in
+  EmbeddingLike-mk {ℓu_1, ℓu_3, ℓu_4} {F = E} {α = α} {β = β} ⦃i1 = s1⦄ (λ e. LeftInverse-injective {ℓu_3, ℓu_4}
+  α cα β cβ (i1.inv e) (i1.coe' e) (i1.left_inv e))
+
+abbrev pub EquivLike-injective {ℓu_1 ℓu_3 ℓu_4} : (E : Type ℓu_1) → (α : Type ℓu_3) → (cα : Coded {ℓu_3}
+    α) → (β : Type ℓu_4) → (cβ : Coded {ℓu_4} β) → (i1 : EquivLike {ℓu_1, ℓu_3, ℓu_4} E α β) →
+    (e : E) → Injective {ℓu_3, ℓu_4} {α = α} {β = β} (i1.coe' e)
+EquivLike-injective = λ E. λ α. λ cα. λ β. λ cβ. λ i1. λ e. EmbeddingLike-injective {ℓu_1, ℓu_3, ℓu_4}
+  E α β (EquivLike-to_fun_like {ℓu_1, ℓu_3, ℓu_4} {E = E} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  ⦃i1 = i1⦄) (EquivLike-to_embedding_like {ℓu_1, ℓu_3, ℓu_4} E α cα β cβ i1) e
+
+abbrev pub EquivLike-surjective {ℓu_1 ℓu_3 ℓu_4} : (E : Type ℓu_1) (α : Type ℓu_3) (β : Type ℓu_4)
+    (i1 : EquivLike {ℓu_1, ℓu_3, ℓu_4} E α β) (e : E) → Surjective {ℓu_3, ℓu_4} {α = α} {β = β}
+    (i1.coe' e)
+EquivLike-surjective E α β i1 e = RightInverse-surjective {ℓu_3, ℓu_4} α β (i1.coe' e) (i1.inv e) (i1.right_inv
+  e)
+
+abbrev pub EquivLike-bijective {ℓu_1 ℓu_3 ℓu_4} : (E : Type ℓu_1) → (α : Type ℓu_3) → (cα : Coded {ℓu_3}
+    α) → (β : Type ℓu_4) → (cβ : Coded {ℓu_4} β) → (i1 : EquivLike {ℓu_1, ℓu_3, ℓu_4} E α β) →
+    (e : E) → Bijective {ℓu_3, ℓu_4} {α = α} {β = β} (i1.coe' e)
+EquivLike-bijective = λ E. λ α. λ cα. λ β. λ cβ. λ i1. λ e. record { out = ∧ᵖ_intro (Injectiveᵖ {ℓu_3, ℓu_4}
+  {α = α} {β = β} (i1.coe' e)) (Surjectiveᵖ {ℓu_3, ℓu_4} {α = α} {β = β} (i1.coe' e)) (EquivLike-injective {ℓu_1, ℓu_3, ℓu_4}
+  E α cα β cβ i1 e).out (EquivLike-surjective {ℓu_1, ℓu_3, ℓu_4} E α β i1 e).out }
+
+abbrev pub EquivLike-apply_eq_iff_eq {ℓu_1 ℓu_3 ℓu_4} : (E : Type ℓu_1) → (α : Type ℓu_3) → (cα : Coded {ℓu_3}
+    α) → (β : Type ℓu_4) → (cβ : Coded {ℓu_4} β) → (i1 : EquivLike {ℓu_1, ℓu_3, ℓu_4} E α β) →
+    (f : E) → (x : α) → (y : α) → ◌↔◌ {ℓu_4, ℓu_3} (◌≡◌ {ℓu_4} {A = β} (i1.coe' f x)
+    (i1.coe' f y)) (◌≡◌ {ℓu_3} {A = α} x y)
+EquivLike-apply_eq_iff_eq = λ E. λ α. λ cα. λ β. λ cβ. λ i1. λ f. λ x. λ y. EmbeddingLike-apply_eq_iff_eq {ℓu_1, ℓu_3, ℓu_4}
+  E α cα β (EquivLike-to_fun_like {ℓu_1, ℓu_3, ℓu_4} {E = E} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  ⦃i1 = i1⦄) (EquivLike-to_embedding_like {ℓu_1, ℓu_3, ℓu_4} E α cα β cβ i1) f x y

@@ -1,0 +1,920 @@
+from ml.Base.Cases use ex_recᵖ, path-prop, void
+from ml.Base.Data use suc, ℕ
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Orᵖ, Trueᵖ, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_false, eq_self
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, LE, LT, NatCast, One, Zero, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Core use imp_self-simp_1
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Function use Injective-comp, Injective-eq_iff
+from ml.Init.Data.Nat.Basic use Nat-cases_aux_on, Nat-zero-add
+from ml.Init.Data.Zero use One-to_of_nat1, Zero-to_of_nat0
+from ml.Init.Prelude use Nat-cases_on, Option, Option-cases_on, Option-none-con, Option-some, Option-some-con, PUnit, Unit-unit, inst_nonempty_of_inhabited
+from ml.Init.PropLemmas use exists_const-simp_1
+from ml.Init.SimpLemmas use iff_self, or_false, or_self, or_true
+from ml.Mathlib.Algebra.CharZero.Defs use CharZero, CharZero-mk, Nat-cast_injective
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, AddZeroClass, NSMul-to_s_mul, add-zero, succ-nsmul, zero-add, zero-nsmul
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup, AddCommSemigroup-to_add_comm_magma, AddSemigroup, IsAddLeftRegular-all, IsLeftCancelAdd, add_assoc, add_comm
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use AddLECancellable, add-le-add_left, add-le-add_right, le_of_add-le-add_left
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono, AddLeftReflectLE, AddRightMono, CovariantClass-enc, CovariantClass-mk
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE use ExistsAddOfLE, ExistsAddOfLE-mk
+from ml.Mathlib.Algebra.Order.ZeroLEOne use ZeroLEOneClass, ZeroLEOneClass-mk, zero-le-one
+from ml.Mathlib.Algebra.Regular.Defs use IsAddLeftRegular
+from ml.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-add, Nat-cast-one, Nat-cast-zero
+from ml.Mathlib.Data.Option.NAry use Option-map₂, Option-map₂_assoc, Option-map₂_comm, Option-map₂_left_identity, Option-map₂_right_identity
+from ml.Mathlib.Logic.Function.Defs use Function-swap
+from ml.Mathlib.Order.Basic use LT-Lt-ne
+from ml.Mathlib.Order.BoundedOrder.Basic use le-top-simp_2
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.Order.TypeTags use WithTop, WithTop-coded, WithTop-inhabited, WithTop-rec_top_coe, WithTop-some
+from ml.Mathlib.Order.WithBot use WithTop-CanLift, WithTop-coe-eq-coe, WithTop-coe-le-coe, WithTop-coe-le-coe-simp_1, WithTop-coe-lt-top, WithTop-coe-ne-top-simp_1, WithTop-coe_inj-simp_1, WithTop-inst_le, WithTop-inst_lt, WithTop-inst_order_top, WithTop-inst_preorder, WithTop-map₂, WithTop-not_top-le-coe, WithTop-top-le_iff-simp_1, WithTop-top-ne-coe, WithTop-top-ne-coe-simp_1
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub WithTop-add {ℓu} : {α : Type ℓu} ⦃i1 : Add {ℓu} α⦄ → Add {ℓu} (WithTop {ℓu} α)
+WithTop-add {α} ⦃i1⦄ = record { add = WithTop-map₂ {ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} i1.add }
+
+abbrev pub WithTop-add-top {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (i1 : Add {ℓu} α) →
+    let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+    (x : s1) →
+    let s3 = ◌≡◌ {ℓu} {A = s1} (s2 x Option-none-con) Option-none-con in
+    s3
+WithTop-add-top = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ i1.
+  let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+  λ x.
+  let s3 = ◌≡◌ {ℓu} {A = s1} (s2 x Option-none-con) Option-none-con in
+  WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1} x a → s3} (λ h i. s2 (h i)
+  Option-none-con) (λ _ h i. s2 (h i) Option-none-con) x (λ _. x)
+
+abbrev pub WithTop-AddLeftMono {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) →
+    let s2 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+    (i2 : LE {ℓu} α) →
+    let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+    (i3 : AddLeftMono {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → AddLeftMono {ℓu} s1 ⦃i1 = s2⦄ ⦃i2 = s3⦄
+WithTop-AddLeftMono = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+  λ i2.
+  let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+  λ i3.
+  let s4 : El (Allᵖ {0} (El Trueᵖ) (λ _. Trueᵖ)) = coe 1 0 (i. El (imp_self-simp_1 Trueᵖ i)) ⊤ᵖ_intro in
+  let s5 = WithTop-some {ℓu} {α = α} in
+  let s6 : s1 → s1 → s1 = s2.add in
+  let s7 : s1 = s6 Option-none-con Option-none-con in
+  let s8 = WithTop-add-top {ℓu} α i1 in
+  let s9 : s1 → s1 → Ω = s3.le in
+  let s10 = λ (m : s1). le-top-simp_2 {ℓu} s1 s3 (WithTop-inst_order_top {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄)
+  m in
+  record { out = CovariantClass-enc {ℓu, ℓu} s1 s1 s6 s9 (CovariantClass-mk {ℓu, ℓu} {M = s1} {N = s1} {μ = s6}
+  {r = s9} (record { out = ∀ᵖ_intro {ℓu} s1 (λ m. Allᵖ {ℓu} s1 (λ x. Allᵖ {ℓu} s1 (λ y. Allᵖ {0}
+  (El (s9 x y)) (λ _. s9 (s6 m x) (s6 m y))))) (λ x. ∀ᵖ_intro {ℓu} s1 (λ y. Allᵖ {ℓu} s1 (λ z. Allᵖ {0}
+  (El (s9 y z)) (λ _. s9 (s6 x y) (s6 x z)))) (λ y.
+  let s11 = s6 x y in
+  ∀ᵖ_intro {ℓu} s1 (λ z. Allᵖ {0} (El (s9 y z)) (λ _. s9 s11 (s6 x z))) (λ z.
+  let s12 = El (s9 y z) in
+  let s13 : Ω = s9 s11 (s6 x z) in
+  let s14 : s1 = s6 Option-none-con z in
+  let s15 = El (s9 Option-none-con z) in
+  ∀ᵖ_intro {0} s12 (λ _. s13) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1}
+  x a → s12 → El s13} (λ h. coe 1 0 (i. s12 → El (s9 (s6 (h i) y) (s6 (h i) z))) (WithTop-rec_top_coe {ℓu, ℓu}
+  {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1} y a → s12 → El (s9 (s6 Option-none-con y) s14)} (λ h1. coe 1 0 (i. El
+  (s9 (h1 i) z) → El (s9 (s6 Option-none-con (h1 i)) s14)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu}
+  {A = s1} z a → s15 → El (s9 s7 s14)} (λ h2. coe 1 0 (i. El (s9 Option-none-con (h2 i)) → El (s9 s7 (s6
+  Option-none-con (h2 i)))) (λ x1. coe 1 0 (i.
+  let s16 = s8 Option-none-con i in
+  El (s9 s16 s16)) (coe 1 0 (i. El (s10 Option-none-con i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s4 (coe 0 1 (i. El
+  (s10 Option-none-con i)) x1))))) (λ _ h2. coe 1 0 (i. El (s9 Option-none-con (h2 i)) → El (s9 s7 (s6 Option-none-con
+  (h2 i)))) (λ _. coe 1 0 (i. El (s9 (s8 Option-none-con i) Option-none-con)) (coe 1 0 (i. El (s10 Option-none-con
+  i)) ⊤ᵖ_intro))) z (λ _. z))) (λ a h1.
+  let s16 : s1 = s5 a in
+  let s17 : s1 = s6 Option-none-con s16 in
+  coe 1 0 (i. El (s9 (h1 i) z) → El (s9 (s6 Option-none-con (h1 i)) s14)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α}
+  {C = λ a1. ◌≡◌ {ℓu} {A = s1} z a1 → El (s9 s16 z) → El (s9 s17 s14)} (λ h2. coe 1 0 (i. El (s9 s16
+  (h2 i)) → El (s9 s17 (s6 Option-none-con (h2 i)))) (λ x1. coe 1 0 (i. El (s9 Option-none-con (s8 Option-none-con
+  i))) (coe 1 0 (i. El (s10 Option-none-con i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s4 (coe 0 1 (i. El
+  (s10 s16 i)) x1))))) (λ _ h2. coe 1 0 (i. El (s9 s16 (h2 i)) → El (s9 s17 (s6 Option-none-con (h2 i)))) (λ _. coe 1 0 (i. El
+  (s10 Option-none-con i)) ⊤ᵖ_intro)) z (λ _. z))) y (λ _. y))) (λ a h.
+  let s16 : s1 = s5 a in
+  let s17 : s1 = s6 s16 z in
+  let s18 : s1 = s6 s16 Option-none-con in
+  coe 1 0 (i. s12 → El (s9 (s6 (h i) y) (s6 (h i) z))) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a1. ◌≡◌ {ℓu}
+  {A = s1} y a1 → s12 → El (s9 (s6 s16 y) s17)} (λ h1. coe 1 0 (i. El (s9 (h1 i) z) → El (s9 (s6 s16 (h1
+  i)) s17)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a1. ◌≡◌ {ℓu} {A = s1} z a1 → s15 → El
+  (s9 s18 s17)} (λ h2. coe 1 0 (i. El (s9 Option-none-con (h2 i)) → El (s9 s18 (s6 s16 (h2 i)))) (λ x1. coe 1 0 (i.
+  let s19 = s8 s16 i in
+  El (s9 s19 s19)) (coe 1 0 (i. El (s10 Option-none-con i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s4 (coe 0 1 (i. El
+  (s10 Option-none-con i)) x1))))) (λ a1 h2.
+  let s19 : s1 = s5 (i1.add a a1) in
+  coe 1 0 (i. El (s9 Option-none-con (h2 i)) → El (s9 s18 (s6 s16 (h2 i)))) (λ x1. coe 1 0 (i. El (s9 (s8 s16
+  i) s19)) (coe 1 0 (i. El (WithTop-top-le_iff-simp_1 {ℓu} α cα i2 s19 i)) (coe 1 0 (i. El (WithTop-coe-ne-top-simp_1 {ℓu}
+  α cα (i1.add a a1) i)) (∀ᵖ_elim {0} (El Falseᵖ) (λ _. Falseᵖ) (coe 1 0 (i. El (imp_self-simp_1 Falseᵖ
+  i)) ⊤ᵖ_intro) (coe 0 1 (i. El (WithTop-coe-ne-top-simp_1 {ℓu} α cα a1 i)) (coe 0 1 (i. El (WithTop-top-le_iff-simp_1 {ℓu}
+  α cα i2 (s5 a1) i)) x1))))))) z (λ _. z))) (λ a1 h1.
+  let s19 : s1 = s5 a1 in
+  let s20 : s1 = s6 s16 s19 in
+  let s21 : s1 = s5 (i1.add a a1) in
+  coe 1 0 (i. El (s9 (h1 i) z) → El (s9 (s6 s16 (h1 i)) s17)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ x1. ◌≡◌ {ℓu}
+  {A = s1} z x1 → El (s9 s19 z) → El (s9 s20 s17)} (λ h2. coe 1 0 (i. El (s9 s19 (h2 i)) → El (s9 s20 (s6
+  s16 (h2 i)))) (λ x1. coe 1 0 (i. El (s9 s21 (s8 s16 i))) (coe 1 0 (i. El (s10 s21 i)) (∀ᵖ_elim {0} (El Trueᵖ)
+  (λ _. Trueᵖ) s4 (coe 0 1 (i. El (s10 s19 i)) x1))))) (λ a2 h2. coe 1 0 (i. El (s9 s19 (h2 i)) → El (s9 s20
+  (s6 s16 (h2 i)))) (λ x1. coe 1 0 (i. El (WithTop-coe-le-coe-simp_1 {ℓu} α cα (i1.add a a2) (i1.add a a1)
+  i2 i)) (add-le-add_right {ℓu} α a1 a2 i1 i2 i3 (record { out = coe 0 1 (i. El (WithTop-coe-le-coe-simp_1 {ℓu}
+  α cα a2 a1 i2 i)) x1 }) a).out)) z (λ _. z))) y (λ _. y))) x (λ _. x))))) })) }
+
+abbrev pub IsAddLeftRegular-WithTop {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    let s2 = WithTop-some {ℓu} {α = α} in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) →
+    let s3 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+    (a : α) →
+    let s4 : s1 = s2 a in
+    (ha : IsAddLeftRegular {ℓu} {R = α} ⦃i1 = i1⦄ a) → IsAddLeftRegular {ℓu} {R = s1} ⦃i1 = s3⦄ s4
+IsAddLeftRegular-WithTop = λ α.
+  let s1 = WithTop {ℓu} α in
+  let s2 = WithTop-some {ℓu} {α = α} in
+  λ cα. λ i1.
+  let s3 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+  λ a.
+  let s4 : s1 = s2 a in
+  λ ha.
+  let s5 = λ (a1 : Ω). imp_self-simp_1 a1 in
+  let s6 : El (Allᵖ {0} (El Falseᵖ) (λ _. Falseᵖ)) = coe 1 0 (i. El (s5 Falseᵖ i)) ⊤ᵖ_intro in
+  let s7 : Coded {ℓu} s1 = WithTop-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s8 : s1 → s1 → s1 = s3.add in
+  let s9 = WithTop-add-top {ℓu} α i1 in
+  let s10 : s1 = s8 s4 Option-none-con in
+  record { out = ∀ᵖ_intro {ℓu} s1 (λ x. Allᵖ {ℓu} s1 (λ a₁. Allᵖ {0} (El (Eqᵖ {ℓu} s1 (s8 s4
+  x) (s8 s4 a₁))) (λ _. Eqᵖ {ℓu} s1 x a₁))) (λ a₁.
+  let s11 : s1 = s8 s4 a₁ in
+  ∀ᵖ_intro {ℓu} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu} s1 s11 (s8 s4 x))) (λ _. Eqᵖ {ℓu} s1 a₁ x))
+  (λ a₂.
+  let s12 : s1 = s8 s4 a₂ in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu} s1 s11 s12)) (λ _. Eqᵖ {ℓu} s1 a₁ a₂) (λ a1. ≡ᵖ_intro {ℓu}
+  s1 a₁ a₂ (Option-cases_on {ℓu, ℓu} {α = α} {motive = λ x. (a₁1 : s1) → ◌≡◌ {ℓu} {A = s1}
+  (s8 s4 x) (s8 s4 a₁1) → ◌≡◌ {ℓu} {A = s1} x a₁1} a₁ (λ x. Option-cases_on {ℓu, ℓu} {α = α}
+  {motive = λ x1. ◌≡◌ {ℓu} {A = s1} s10 (s8 s4 x1) → ◌≡◌ {ℓu} {A = s1} Option-none-con x1} x
+  (λ x1. ≡ᵖ_elim {ℓu} s1 s7 Option-none-con Option-none-con (coe 1 0 (i. El (eq_self {ℓu} {α = s1} Option-none-con
+  i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) (coe 1 0 (i. El (s5 Trueᵖ i)) ⊤ᵖ_intro) (coe 0 1 (i. El
+  (eq_self {ℓu} {α = s1} Option-none-con i)) (coe 0 1 (i.
+  let s13 = s9 s4 i in
+  El (Eqᵖ {ℓu} s1 s13 s13)) (≡ᵖ_intro {ℓu} s1 s10 s10 x1)))))) (λ c x1. ≡ᵖ_elim {ℓu} s1 s7 Option-none-con
+  (Option-some-con c) (coe 1 0 (i. El (WithTop-top-ne-coe-simp_1 {ℓu} α cα c i)) (∀ᵖ_elim {0} (El Falseᵖ)
+  (λ _. Falseᵖ) s6 (coe 0 1 (i. El (WithTop-top-ne-coe-simp_1 {ℓu} α cα (i1.add a c) i)) (coe 0 1 (i. El
+  (Eqᵖ {ℓu} s1 (s9 s4 i) (s2 (i1.add a c)))) (≡ᵖ_intro {ℓu} s1 s10 (s8 s4 (Option-some-con c)) x1)))))))
+  (λ b x.
+  let s13 : s1 = s8 s4 (Option-some-con b) in
+  let s14 : α = i1.add a b in
+  Option-cases_on {ℓu, ℓu} {α = α} {motive = λ x1. ◌≡◌ {ℓu} {A = s1} s13 (s8 s4 x1) → ◌≡◌ {ℓu}
+  {A = s1} (Option-some-con b) x1} x (λ x1. ≡ᵖ_elim {ℓu} s1 s7 (Option-some-con b) Option-none-con (coe 1 0 (i. El
+  (WithTop-coe-ne-top-simp_1 {ℓu} α cα b i)) (∀ᵖ_elim {0} (El Falseᵖ) (λ _. Falseᵖ) s6 (coe 0 1 (i. El
+  (WithTop-coe-ne-top-simp_1 {ℓu} α cα s14 i)) (coe 0 1 (i. El (Eqᵖ {ℓu} s1 (s2 s14) (s9 s4 i))) (≡ᵖ_intro {ℓu}
+  s1 s13 s10 x1)))))) (λ c x1.
+  let s15 : Ω = Eqᵖ {ℓu} α b c in
+  let s16 : α = i1.add a c in
+  let s17 : ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = α} s14 s16) (◌≡◌ {ℓu} {A = α} b c) = Injective-eq_iff {ℓu, ℓu}
+  α cα α (i1.add a) (record { out = ha.out }) b c in
+  ≡ᵖ_elim {ℓu} s1 s7 (Option-some-con b) (Option-some-con c) (coe 1 0 (i. El (WithTop-coe_inj-simp_1 {ℓu}
+  α cα b c i)) (∀ᵖ_elim {0} (El s15) (λ _. s15) (coe 1 0 (i. El (s5 s15 i)) ⊤ᵖ_intro) (coe 0 1 (i. El
+  (propext {a = Eqᵖ {ℓu} α s14 s16} {b = s15} (λ x2. ≡ᵖ_intro {ℓu} α b c (s17.0 (≡ᵖ_elim {ℓu}
+  α cα s14 s16 x2)), λ a2. ≡ᵖ_intro {ℓu} α s14 s16 (s17.1 (≡ᵖ_elim {ℓu} α cα b c a2))) i)) (coe 0 1 (i. El
+  (WithTop-coe_inj-simp_1 {ℓu} α cα s14 s16 i)) (≡ᵖ_intro {ℓu} s1 s13 (s8 s4 (Option-some-con c)) x1)))))))
+  a₂ (≡ᵖ_elim {ℓu} s1 s7 s11 s12 a1))))) }
+
+abbrev pub WithTop-add_left_inj {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) →
+    let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+    (x : s1) → (y : s1) →
+    let s3 : s1 = s2 x y in
+    (z : s1) →
+    let s4 : s1 = s2 x z in
+    let s5 = ◌≡◌ {ℓu} {A = s1} y z in
+    let s6 = ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} s3 s4) s5 in
+    (i2 : IsLeftCancelAdd {ℓu} α ⦃i1 = i1⦄) → (hx : ◌≡◌ {ℓu} {A = s1} x Option-none-con → ⊥) →
+    s6
+WithTop-add_left_inj = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+  λ x. λ y.
+  let s3 : s1 = s2 x y in
+  λ z.
+  let s4 : s1 = s2 x z in
+  let s5 = ◌≡◌ {ℓu} {A = s1} y z in
+  let s6 = ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} s3 s4) s5 in
+  λ i2. λ hx.
+  let s7 : Coded {ℓu} s1 = WithTop-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  ex_recᵖ {ℓu, ℓu} α (λ y1. Eqᵖ {ℓu} s1 (WithTop-some {ℓu} {α = α} y1) x) s6 (λ u v i. (λ x1. path-prop {ℓu}
+  s1 s7 y z (u.0 x1) (v.0 x1) i, λ x1. path-prop {ℓu} s1 s7 s3 s4 (u.1 x1) (v.1 x1) i)) ((WithTop-CanLift {ℓu}
+  α cα).prf x (¬ᵖ_intro (Eqᵖ {ℓu} s1 x Option-none-con) (λ x1. hx (≡ᵖ_elim {ℓu} s1 s7 x Option-none-con
+  x1)))) (λ x1 h.
+  let s8 : s1 = WithTop-some {ℓu} {α = α} x1 in
+  coe 0 1 (i.
+  let s9 = ≡ᵖ_elim {ℓu} s1 s7 s8 x h i in
+  ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 s9 y) (s2 s9 z)) s5) (Injective-eq_iff {ℓu, ℓu} s1 s7
+  s1 (s2 s8) (record { out = (IsAddLeftRegular-WithTop {ℓu} α cα i1 x1 (IsAddLeftRegular-all {ℓu} α i1 i2
+  x1)).out }) y z))
+
+abbrev pub WithTop-add_left_cancel {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Add {ℓu} α) (x y z : WithTop {ℓu}
+    α) (i2 : IsLeftCancelAdd {ℓu} α ⦃i1 = i1⦄) (hx : ◌≡◌ {ℓu} {A = WithTop {ℓu} α} x Option-none-con →
+    ⊥) (h : ◌≡◌ {ℓu} {A = WithTop {ℓu} α} ((WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add x y) ((WithTop-add {ℓu}
+    {α = α} ⦃i1 = i1⦄).add x z)) → ◌≡◌ {ℓu} {A = WithTop {ℓu} α} y z
+WithTop-add_left_cancel α cα i1 x y z i2 hx h = (WithTop-add_left_inj {ℓu} α cα i1 x y z i2 hx).0 h
+
+abbrev pub WithTop-zero {ℓu} : {α : Type ℓu} ⦃i1 : Zero {ℓu} α⦄ → Zero {ℓu} (WithTop {ℓu} α)
+WithTop-zero {α} ⦃i1⦄ = record { zero = WithTop-some {ℓu} {α = α} i1.zero }
+
+abbrev pub WithTop-top-ne-zero {ℓu} : (α : Type ℓu) (i1 : Zero {ℓu} α) → ◌≡◌ {ℓu} {A = WithTop {ℓu}
+    α} Option-none-con (WithTop-some {ℓu} {α = α} i1.zero) → ⊥
+WithTop-top-ne-zero α i1 = WithTop-top-ne-coe {ℓu} α i1.zero
+
+abbrev pub WithTop-add_semigroup {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddSemigroup {ℓu}
+    α⦄ → AddSemigroup {ℓu} (WithTop {ℓu} α)
+WithTop-add_semigroup {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Option-map₂ {ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} in
+  let s2 : α → α → α = i1.to_add.add in
+  record { to_add = WithTop-add {ℓu} {α = α} ⦃i1 = i1.to_add⦄; add_assoc = λ x x1 x2. ≡ᵖ_intro {ℓu}
+  (Option {ℓu} α) (s1 s2 (s1 s2 x x1) x2) (s1 s2 x (s1 s2 x1 x2)) (Option-map₂_assoc {ℓu, ℓu, ℓu, ℓu, ℓu, ℓu}
+  α α α α x x1 x2 α cα α s2 s2 s2 s2 (add_assoc {ℓu} α cα i1)) }
+
+abbrev pub WithTop-add_zero_class {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddZeroClass {ℓu}
+    α⦄ → AddZeroClass {ℓu} (WithTop {ℓu} α)
+WithTop-add_zero_class {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Option-map₂ {ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} in
+  let s2 : α → α → α = i1.to_add.add in
+  let s3 : α = i1.to_zero.zero in
+  record { to_zero = WithTop-zero {ℓu} {α = α} ⦃i1 = i1.to_zero⦄; to_add = WithTop-add {ℓu} {α = α}
+  ⦃i1 = i1.to_add⦄; zero_add = λ o. ≡ᵖ_intro {ℓu} (Option {ℓu} α) (s1 s2 (Option-some-con s3) o) o
+  (Option-map₂_left_identity {ℓu, ℓu} α α cα s2 s3 (zero-add {ℓu} α cα i1) o); add_zero = λ o. ≡ᵖ_intro {ℓu}
+  (Option {ℓu} α) (s1 s2 o (Option-some-con s3)) o (Option-map₂_right_identity {ℓu, ℓu} α cα α s2 s3
+  (add-zero {ℓu} α cα i1) o) }
+
+abbrev pub WithTop-add_monoid-proof_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddMonoid {ℓu_1}
+    α) → (a : WithTop {ℓu_1} α) → (b : WithTop {ℓu_1} α) → (c : WithTop {ℓu_1} α) → El (Eqᵖ {ℓu_1}
+    (WithTop {ℓu_1} α) ((WithTop-add {ℓu_1} {α = α} ⦃i1 = i1.to_add⦄).add ((WithTop-add {ℓu_1} {α = α}
+    ⦃i1 = i1.to_add⦄).add a b) c) ((WithTop-add {ℓu_1} {α = α} ⦃i1 = i1.to_add⦄).add a ((WithTop-add {ℓu_1}
+    {α = α} ⦃i1 = i1.to_add⦄).add b c)))
+WithTop-add_monoid-proof_1 α cα i1 = (WithTop-add_semigroup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = AddMonoid-to_add_semigroup {ℓu_1}
+  {M = α} ⦃self = i1⦄⦄).add_assoc
+
+abbrev pub WithTop-add_monoid-proof_2 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddMonoid {ℓu_1}
+    α) → (a : WithTop {ℓu_1} α) → El (Eqᵖ {ℓu_1} (WithTop {ℓu_1} α) ((WithTop-add {ℓu_1} {α = α}
+    ⦃i1 = i1.to_add⦄).add (WithTop-some {ℓu_1} {α = α} i1.to_zero.zero) a) a)
+WithTop-add_monoid-proof_2 α cα i1 = (WithTop-add_zero_class {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = AddMonoid-to_add_zero_class {ℓu_1}
+  {M = α} ⦃self = i1⦄⦄).zero_add
+
+abbrev pub WithTop-add_monoid-proof_3 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddMonoid {ℓu_1}
+    α) → (a : WithTop {ℓu_1} α) → El (Eqᵖ {ℓu_1} (WithTop {ℓu_1} α) ((WithTop-add {ℓu_1} {α = α}
+    ⦃i1 = i1.to_add⦄).add a (WithTop-some {ℓu_1} {α = α} i1.to_zero.zero)) a)
+WithTop-add_monoid-proof_3 α cα i1 = (WithTop-add_zero_class {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = AddMonoid-to_add_zero_class {ℓu_1}
+  {M = α} ⦃self = i1⦄⦄).add_zero
+
+abbrev pub WithTop-add_monoid-match_1 {ℓu_1 ℓu_2} : {α : Type ℓu_1} (motive : WithTop {ℓu_1} α → ℕ →
+    Type ℓu_2) (a : WithTop {ℓu_1} α) (n : ℕ) (h_1 : (a1 : α) → (n1 : ℕ) → motive (Option-some-con
+    a1) n1) (h_2 : PUnit {0} → motive Option-none-con 0) (h_3 : (x : ℕ) → motive Option-none-con (suc x)) →
+    motive a n
+WithTop-add_monoid-match_1 {α} motive a n h_1 h_2 h_3 = Option-cases_on {ℓu_2, ℓu_1} {α = α} {motive = λ x. motive
+  x n} a (Nat-cases_on {ℓu_2} {motive = λ x. motive Option-none-con x} n (h_2 Unit-unit) h_3) (λ val. h_1 val
+  n)
+
+abbrev pub WithTop-add_monoid-proof_4 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = WithTop {ℓu_1} α in
+    let s2 = WithTop-some {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (i1 : AddMonoid {ℓu_1} α) →
+    let s3 : α → ℕ → s1 = λ a1 n. s2 (i1.to_ns_mul.nsmul n a1) in
+    let s4 : s1 = s2 i1.to_zero.zero in
+    (a : s1) → El (Eqᵖ {ℓu_1} s1 ((NSMul-to_s_mul {ℓu_1} {M = s1} ⦃i1 = record { nsmul = λ n a1. WithTop-add_monoid-match_1 {ℓu_1, ℓu_1}
+    {α = α} (λ _ _. s1) a1 n s3 (λ _. s4) (λ _. Option-none-con) }⦄).smul 0 a) s4)
+WithTop-add_monoid-proof_4 = λ α.
+  let s1 = WithTop {ℓu_1} α in
+  let s2 = WithTop-some {ℓu_1} {α = α} in
+  λ cα. λ i1.
+  let s3 : α → ℕ → s1 = λ a1 n. s2 (i1.to_ns_mul.nsmul n a1) in
+  let s4 : s1 = s2 i1.to_zero.zero in
+  λ a.
+  let s5 : s1 = WithTop-add_monoid-match_1 {ℓu_1, ℓu_1} {α = α} (λ _ _. s1) a 0 s3 (λ _. s4) (λ _. Option-none-con) in
+  ≡ᵖ_intro {ℓu_1} s1 s5 s4 (WithTop-rec_top_coe {ℓu_1, ℓu_1} {α = α} {C = λ a1. ◌≡◌ {ℓu_1}
+  {A = s1} a a1 → ◌≡◌ {ℓu_1} {A = s1} s5 s4} (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (WithTop-add_monoid-match_1 {ℓu_1, ℓu_1}
+  {α = α} (λ _ _. s1) (h i) 0 s3 (λ _. s4) (λ _. Option-none-con)) s4) (λ _. s4)) (λ a1 h. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s1} (WithTop-add_monoid-match_1 {ℓu_1, ℓu_1} {α = α} (λ _ _. s1) (h i) 0 s3 (λ _. s4) (λ _. Option-none-con))
+  s4) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (s2 (zero-nsmul {ℓu_1} α cα i1 a1 i)) s4) (λ _. s4))) a (λ _. a))
+
+abbrev pub WithTop-add_monoid-proof_5 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = WithTop {ℓu_1} α in
+    let s2 = s1 → s1 in
+    let s3 = WithTop-add_monoid-match_1 {ℓu_1, ℓu_1} {α = α} in
+    let s4 = WithTop-some {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (i1 : AddMonoid {ℓu_1} α) →
+    let s5 : ℕ → α → α = i1.to_ns_mul.nsmul in
+    let s6 : α → ℕ → s1 = λ a1 n1. s4 (s5 n1 a1) in
+    let s7 = s4 i1.to_zero.zero in
+    let s8 : ℕ → s2 = (NSMul-to_s_mul {ℓu_1} {M = s1} ⦃i1 = record { nsmul = λ n1 a1. s3 (λ _ _. s1) a1
+    n1 s6 (λ _. s7) (λ _. Option-none-con) }⦄).smul in
+    let s9 : s1 → s2 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = i1.to_add⦄).add in
+    (n : ℕ) →
+    let s10 : ℕ = Nat-add n 1 in
+    (a : s1) → El (Eqᵖ {ℓu_1} s1 (s8 s10 a) (s9 (s8 n a) a))
+WithTop-add_monoid-proof_5 = λ α.
+  let s1 = WithTop {ℓu_1} α in
+  let s2 = s1 → s1 in
+  let s3 = WithTop-add_monoid-match_1 {ℓu_1, ℓu_1} {α = α} in
+  let s4 = WithTop-some {ℓu_1} {α = α} in
+  λ cα. λ i1.
+  let s5 : ℕ → α → α = i1.to_ns_mul.nsmul in
+  let s6 : α → ℕ → s1 = λ a1 n1. s4 (s5 n1 a1) in
+  let s7 = s4 i1.to_zero.zero in
+  let s8 : ℕ → s2 = (NSMul-to_s_mul {ℓu_1} {M = s1} ⦃i1 = record { nsmul = λ n1 a1. s3 (λ _ _. s1) a1
+  n1 s6 (λ _. s7) (λ _. Option-none-con) }⦄).smul in
+  let s9 : s1 → s2 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = i1.to_add⦄).add in
+  λ n.
+  let s10 : ℕ = Nat-add n 1 in
+  λ a.
+  let s11 : Coded {ℓu_1} s1 = WithTop-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s12 : AddZeroClass {ℓu_1} α = AddMonoid-to_add_zero_class {ℓu_1} {M = α} ⦃self = i1⦄ in
+  let s13 : AddZeroClass {ℓu_1} s1 = WithTop-add_zero_class {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s12⦄ in
+  let s14 : α → α → α = i1.to_add.add in
+  let s15 = zero-nsmul {ℓu_1} α cα i1 in
+  let s16 : s1 = s3 (λ _ _. s1) a s10 s6 (λ _. s7) (λ _. Option-none-con) in
+  let s17 : s1 = s9 (s3 (λ _ _. s1) a n s6 (λ _. s7) (λ _. Option-none-con)) a in
+  ≡ᵖ_intro {ℓu_1} s1 s16 s17 (WithTop-rec_top_coe {ℓu_1, ℓu_1} {α = α} {C = λ a1. ◌≡◌ {ℓu_1}
+  {A = s1} a a1 → ◌≡◌ {ℓu_1} {A = s1} s16 s17} (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (s3 (λ _ _. s1)
+  (h i) s10 s6 (λ _. s7) (λ _. Option-none-con)) (s9 (s3 (λ _ _. s1) (h i) n s6 (λ _. s7) (λ _. Option-none-con))
+  (h i))) (Nat-cases_aux_on {ℓu_1} {motive = λ n1. ◌≡◌ {0} {A = ℕ} n n1 → ◌≡◌ {ℓu_1} {A = s1}
+  (s3 (λ _ _. s1) Option-none-con s10 s6 (λ _. s7) (λ _. Option-none-con)) (s9 (s3 (λ _ _. s1) Option-none-con
+  n s6 (λ _. s7) (λ _. Option-none-con)) Option-none-con)} n (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (s3
+  (λ _ _. s1) Option-none-con (Nat-add (h1 i) 1) s6 (λ _. s7) (λ _. Option-none-con)) (s9 (s3 (λ _ _. s1) Option-none-con
+  (h1 i) s6 (λ _. s7) (λ _. Option-none-con)) Option-none-con)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} Option-none-con
+  (zero-add {ℓu_1} s1 s11 s13 Option-none-con i)) (λ _. Option-none-con))) (λ _ h1. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s1} (s3 (λ _ _. s1) Option-none-con (Nat-add (h1 i) 1) s6 (λ _. s7) (λ _. Option-none-con)) (s9 (s3 (λ _ _. s1)
+  Option-none-con (h1 i) s6 (λ _. s7) (λ _. Option-none-con)) Option-none-con)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s1} Option-none-con (WithTop-add-top {ℓu_1} α i1.to_add Option-none-con i)) (λ _. Option-none-con)))
+  (λ _. n))) (λ a1 h.
+  let s18 : s1 = s4 a1 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (s3 (λ _ _. s1) (h i) s10 s6 (λ _. s7) (λ _. Option-none-con)) (s9
+  (s3 (λ _ _. s1) (h i) n s6 (λ _. s7) (λ _. Option-none-con)) (h i))) (Nat-cases_aux_on {ℓu_1} {motive = λ x. ◌≡◌ {0}
+  {A = ℕ} n x → ◌≡◌ {ℓu_1} {A = s1} (s3 (λ _ _. s1) s18 s10 s6 (λ _. s7) (λ _. Option-none-con))
+  (s9 (s3 (λ _ _. s1) s18 n s6 (λ _. s7) (λ _. Option-none-con)) s18)} n (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s1} (s3 (λ _ _. s1) s18 (Nat-add (h1 i) 1) s6 (λ _. s7) (λ _. Option-none-con)) (s9 (s3 (λ _ _. s1) s18
+  (h1 i) s6 (λ _. s7) (λ _. Option-none-con)) s18)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (s4 ((coe 1 0 (i2. ◌≡◌ {ℓu_1}
+  {A = α} ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} (s5 (Nat-add 0 1) a1) (succ-nsmul {ℓu_1} α cα i1 a1 0
+  i3)) (λ i3. s5 (Nat-zero-add 1 i3) a1)) i2) a1) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s14 (s5 0 a1) a1)
+  (zero-add {ℓu_1} α cα s12 a1 i2)) (λ i2. s14 (s15 a1 i2) a1))) i)) ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = s1}
+  (s9 (s3 (λ _ _. s1) s18 0 s6 (λ _. s7) (λ _. Option-none-con)) s18) (zero-add {ℓu_1} s1 s11 s13 s18 i2))
+  (λ i2. s9 (s4 (s15 a1 i2)) s18)) i)) (λ _. s18))) (λ x h1. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (s3 (λ _ _. s1)
+  s18 (Nat-add (h1 i) 1) s6 (λ _. s7) (λ _. Option-none-con)) (s9 (s3 (λ _ _. s1) s18 (h1 i) s6 (λ _. s7) (λ _. Option-none-con))
+  s18)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (s4 ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s5 (Nat-add (Nat-add
+  x 1) 1) a1) (s14 (succ-nsmul {ℓu_1} α cα i1 a1 x i2) a1)) (succ-nsmul {ℓu_1} α cα i1 a1 (Nat-add x 1)))
+  i)) (s9 (s4 (succ-nsmul {ℓu_1} α cα i1 a1 x i)) s18)) (λ _. s9 (s9 (s4 (s5 x a1)) s18) s18))) (λ _. n)))
+  a (λ _. a))
+
+abbrev pub WithTop-add_monoid {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddMonoid {ℓu} α⦄ →
+    AddMonoid {ℓu} (WithTop {ℓu} α)
+WithTop-add_monoid {α} ⦃cα⦄ ⦃i1⦄ = record { to_zero = WithTop-zero {ℓu} {α = α} ⦃i1 = i1.to_zero⦄;
+  to_add = WithTop-add {ℓu} {α = α} ⦃i1 = i1.to_add⦄; add_assoc = WithTop-add_monoid-proof_1 {ℓu} α cα
+  i1; zero_add = WithTop-add_monoid-proof_2 {ℓu} α cα i1; add_zero = WithTop-add_monoid-proof_3 {ℓu} α cα
+  i1; to_ns_mul = record { nsmul = λ n a. WithTop-add_monoid-match_1 {ℓu, ℓu} {α = α} (λ _ _. WithTop {ℓu}
+  α) a n (λ a1 n1. WithTop-some {ℓu} {α = α} (i1.to_ns_mul.nsmul n1 a1)) (λ _. WithTop-some {ℓu} {α = α}
+  i1.to_zero.zero) (λ _. Option-none-con) }; nsmul_zero = WithTop-add_monoid-proof_4 {ℓu} α cα i1; nsmul_succ = WithTop-add_monoid-proof_5 {ℓu}
+  α cα i1 }
+
+abbrev pub WithTop-add_comm_semigroup {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddCommSemigroup {ℓu}
+    α⦄ → AddCommSemigroup {ℓu} (WithTop {ℓu} α)
+WithTop-add_comm_semigroup {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : α → α → α = i1.to_add_semigroup.to_add.add in
+  record { to_add_semigroup = WithTop-add_semigroup {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1.to_add_semigroup⦄;
+  add_comm = λ x x1. ≡ᵖ_intro {ℓu} (Option {ℓu} α) (Option-map₂ {ℓu, ℓu, ℓu} {α = α} {β = α}
+  {γ = α} s1 x x1) (Option-map₂ {ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} s1 x1 x) (Option-map₂_comm {ℓu, ℓu, ℓu}
+  α α α cα s1 x x1 s1 (add_comm {ℓu} α cα (AddCommSemigroup-to_add_comm_magma {ℓu} {G = α} ⦃self = i1⦄))) }
+
+abbrev pub WithTop-add_comm_monoid-proof_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : AddCommMonoid {ℓu_1}
+    α) → (a : WithTop {ℓu_1} α) → (b : WithTop {ℓu_1} α) → El (Eqᵖ {ℓu_1} (WithTop {ℓu_1} α)
+    ((WithTop-add {ℓu_1} {α = α} ⦃i1 = i1.to_add_monoid.to_add⦄).add a b) ((WithTop-add {ℓu_1} {α = α}
+    ⦃i1 = i1.to_add_monoid.to_add⦄).add b a))
+WithTop-add_comm_monoid-proof_1 α cα i1 = (WithTop-add_comm_semigroup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = AddCommMonoid-to_add_comm_semigroup {ℓu_1}
+  {M = α} ⦃self = i1⦄⦄).add_comm
+
+abbrev pub WithTop-add_comm_monoid {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddCommMonoid {ℓu}
+    α⦄ → AddCommMonoid {ℓu} (WithTop {ℓu} α)
+WithTop-add_comm_monoid {α} ⦃cα⦄ ⦃i1⦄ = record { to_add_monoid = WithTop-add_monoid {ℓu} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1.to_add_monoid⦄; add_comm = WithTop-add_comm_monoid-proof_1 {ℓu} α cα i1 }
+
+abbrev pub WithTop-one {ℓu} : {α : Type ℓu} ⦃i1 : One {ℓu} α⦄ → One {ℓu} (WithTop {ℓu} α)
+WithTop-one {α} ⦃i1⦄ = record { one = WithTop-some {ℓu} {α = α} i1.one }
+
+abbrev pub WithTop-coe-one {ℓu} : (α : Type ℓu) (i1 : One {ℓu} α) → ◌≡◌ {ℓu} {A = WithTop {ℓu}
+    α} (WithTop-some {ℓu} {α = α} (One-to_of_nat1 {ℓu} {α = α} ⦃i1 = i1⦄).of_nat) (One-to_of_nat1 {ℓu}
+    {α = WithTop {ℓu} α} ⦃i1 = WithTop-one {ℓu} {α = α} ⦃i1 = i1⦄⦄).of_nat
+WithTop-coe-one α i1 = λ _. WithTop-some {ℓu} {α = α} i1.one
+
+abbrev pub WithTop-ExistsAddOfLE-match_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = WithTop {ℓu_1} α in
+    (motive : s1 → s1 → Ω) → (a : s1) → (b : s1) → (h_1 : PUnit {0} → El (motive Option-none-con Option-none-con)) →
+    (h_2 : (a1 : α) → El (motive (Option-some-con a1) Option-none-con)) → (h_3 : (a1 : α) → (b1 : α) →
+    El (motive (Option-some-con a1) (Option-some-con b1))) → (h_4 : (a1 : α) → El (motive Option-none-con (Option-some-con
+    a1))) → El (motive a b)
+WithTop-ExistsAddOfLE-match_1 = λ α.
+  let s1 = WithTop {ℓu_1} α in
+  λ motive. λ a. λ b. λ h_1. λ h_2. λ h_3. λ h_4. Option-cases_on {0, ℓu_1} {α = α} {motive = λ x. El
+  (motive x b)} a (Option-cases_on {0, ℓu_1} {α = α} {motive = λ t. El (motive Option-none-con t)} b (h_1 Unit-unit)
+  h_4) (λ val. Option-cases_on {0, ℓu_1} {α = α} {motive = λ t. El (motive (Option-some-con val) t)} b (h_2
+  val) (h_3 val))
+
+abbrev pub WithTop-ExistsAddOfLE {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : LE {ℓu} α) →
+    let s2 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i1⦄ in
+    (i2 : Add {ℓu} α) →
+    let s3 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i2⦄ in
+    (i3 : ExistsAddOfLE {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) → ExistsAddOfLE {ℓu} s1 ⦃i1 = s3⦄ ⦃i2 = s2⦄
+WithTop-ExistsAddOfLE = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i1⦄ in
+  λ i2.
+  let s3 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i2⦄ in
+  λ i3.
+  let s4 = s1 → Ω in
+  let s5 = WithTop-some {ℓu} {α = α} in
+  let s6 : s1 → s4 = s2.le in
+  let s7 : s1 → s1 → s1 = s3.add in
+  ExistsAddOfLE-mk {ℓu} {α = s1} ⦃i1 = s3⦄ ⦃i2 = s2⦄ (λ a b a1. ∀ᵖ_elim {0} (El (s6 a b)) (λ _. Existsᵖ {ℓu}
+  s1 (λ c. Eqᵖ {ℓu} s1 b (s7 a c))) (WithTop-ExistsAddOfLE-match_1 {ℓu} α (λ a2 a3. Allᵖ {0} (El (s6
+  a2 a3)) (λ _. Existsᵖ {ℓu} s1 (λ b1. Eqᵖ {ℓu} s1 a3 (s7 a2 b1)))) a b (λ _. ∀ᵖ_intro {0} (El (s6
+  Option-none-con Option-none-con)) (λ _. Existsᵖ {ℓu} s1 (λ a2. Eqᵖ {ℓu} s1 Option-none-con (s7 Option-none-con
+  a2))) (λ x. coe 1 0 (i. El (Existsᵖ {ℓu} s1 (λ _. eq_self {ℓu} {α = s1} Option-none-con i))) (coe 1 0 (i. El
+  (exists_const-simp_1 {ℓu} Trueᵖ s1 (inst_nonempty_of_inhabited {ℓu} s1 (WithTop-inhabited {ℓu} {α = α}))
+  i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) (coe 1 0 (i. El (imp_self-simp_1 Trueᵖ i)) ⊤ᵖ_intro) (coe 0 1 (i. El
+  (le-top-simp_2 {ℓu} s1 s2 (WithTop-inst_order_top {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄) Option-none-con
+  i)) x))))) (λ a2.
+  let s8 : s4 = λ a3. Eqᵖ {ℓu} s1 Option-none-con (s7 (Option-some-con a2) a3) in
+  ∀ᵖ_intro {0} (El (s6 (Option-some-con a2) Option-none-con)) (λ _. Existsᵖ {ℓu} s1 s8) (λ _. ∃ᵖ_of {ℓu}
+  s1 s8 Option-none-con (≡ᵖ_intro {ℓu} s1 Option-none-con (s7 (Option-some-con a2) Option-none-con) (λ _. Option-none-con))))
+  (λ a2 b1.
+  let s8 : s1 = s5 a2 in
+  let s9 : Ω = Existsᵖ {ℓu} s1 (λ c. Eqᵖ {ℓu} s1 (Option-some-con b1) (s7 (Option-some-con a2) c)) in
+  ∀ᵖ_intro {0} (El (s6 (Option-some-con a2) (Option-some-con b1))) (λ _. s9) (λ h. ex_recᵖ {ℓu, 0} α
+  (λ c. Eqᵖ {ℓu} α b1 (i2.add a2 c)) (El s9) (λ x _ _. x) (i3.exists_add_of_le a2 b1 ((WithTop-coe-le-coe {ℓu}
+  α cα b1 a2 i1).0 (record { out = h }))) (λ c h1.
+  let s10 : s1 = s5 (i2.add a2 c) in
+  let s11 : s1 = s5 c in
+  coe 1 0 (i. El (Existsᵖ {ℓu} s1 (λ c1. Eqᵖ {ℓu} s1 (s5 (≡ᵖ_elim {ℓu} α cα b1 (i2.add a2 c) h1
+  i)) (s7 s8 c1)))) (∃ᵖ_of {ℓu} s1 (λ c1. Eqᵖ {ℓu} s1 s10 (s7 s8 c1)) s11 (≡ᵖ_intro {ℓu} s1 s10
+  (s7 s8 s11) (λ _. s10)))))) (λ a2.
+  let s8 : Ω = Existsᵖ {ℓu} s1 (λ a3. Eqᵖ {ℓu} s1 (Option-some-con a2) (s7 Option-none-con a3)) in
+  ∀ᵖ_intro {0} (El (s6 Option-none-con (Option-some-con a2))) (λ _. s8) (λ h. void {0} (El s8) (WithTop-not_top-le-coe {ℓu}
+  α cα i1 a2 (record { out = h }))))) a1.out)
+
+abbrev pub WithTop-AddRightMono {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) →
+    let s2 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+    (i2 : LE {ℓu} α) →
+    let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+    (i3 : AddRightMono {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → AddRightMono {ℓu} s1 ⦃i1 = s2⦄ ⦃i2 = s3⦄
+WithTop-AddRightMono = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+  λ i2.
+  let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+  λ i3.
+  let s4 : El (Allᵖ {0} (El Trueᵖ) (λ _. Trueᵖ)) = coe 1 0 (i. El (imp_self-simp_1 Trueᵖ i)) ⊤ᵖ_intro in
+  let s5 = s1 → s1 → s1 in
+  let s6 = WithTop-some {ℓu} {α = α} in
+  let s7 : s5 = s2.add in
+  let s8 : s5 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 in
+  let s9 : s1 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con Option-none-con in
+  let s10 = WithTop-add-top {ℓu} α i1 in
+  let s11 : s1 → s1 → Ω = s3.le in
+  let s12 = λ (m : s1). le-top-simp_2 {ℓu} s1 s3 (WithTop-inst_order_top {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄)
+  m in
+  record { out = CovariantClass-enc {ℓu, ℓu} s1 s1 s8 s11 (CovariantClass-mk {ℓu, ℓu} {M = s1} {N = s1}
+  {μ = s8} {r = s11} (record { out = ∀ᵖ_intro {ℓu} s1 (λ m. Allᵖ {ℓu} s1 (λ x. Allᵖ {ℓu} s1 (λ y. Allᵖ {0}
+  (El (s11 x y)) (λ _. s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 m x) (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 m y))))) (λ x. ∀ᵖ_intro {ℓu} s1 (λ y. Allᵖ {ℓu} s1 (λ z. Allᵖ {0}
+  (El (s11 y z)) (λ _. s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 x y) (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 x z)))) (λ y.
+  let s13 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 x y in
+  ∀ᵖ_intro {ℓu} s1 (λ z. Allᵖ {0} (El (s11 y z)) (λ _. s11 s13 (Function-swap {ℓu, ℓu, ℓu} {α = s1}
+  {β = s1} {φ = λ _ _. s1} s7 x z))) (λ z.
+  let s14 = El (s11 y z) in
+  let s15 : Ω = s11 s13 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 x z) in
+  let s16 : s1 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con z in
+  let s17 = El (s11 Option-none-con z) in
+  ∀ᵖ_intro {0} s14 (λ _. s15) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1}
+  x a → s14 → El s15} (λ h. coe 1 0 (i. s14 → El (s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1}
+  {φ = λ _ _. s1} s7 (h i) y) (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 (h i)
+  z))) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1} y a → s14 → El (s11
+  (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con y) s16)} (λ h1. coe 1 0 (i. El
+  (s11 (h1 i) z) → El (s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con
+  (h1 i)) s16)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1} z a → s17 →
+  El (s11 s9 s16)} (λ h2. coe 1 0 (i. El (s11 Option-none-con (h2 i)) → El (s11 s9 (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con (h2 i)))) (λ x1. coe 1 0 (i.
+  let s18 = s10 Option-none-con i in
+  El (s11 s18 s18)) (coe 1 0 (i. El (s12 Option-none-con i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s4 (coe 0 1 (i. El
+  (s12 Option-none-con i)) x1))))) (λ a h2. coe 1 0 (i. El (s11 Option-none-con (h2 i)) → El (s11 s9 (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con (h2 i)))) (λ _. coe 1 0 (i. El (s11 (s10 Option-none-con
+  i) (s10 (s6 a) i))) (coe 1 0 (i. El (s12 Option-none-con i)) ⊤ᵖ_intro))) z (λ _. z))) (λ a h1.
+  let s18 : s1 = s6 a in
+  let s19 : s1 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con s18 in
+  coe 1 0 (i. El (s11 (h1 i) z) → El (s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1}
+  s7 Option-none-con (h1 i)) s16)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a1. ◌≡◌ {ℓu} {A = s1}
+  z a1 → El (s11 s18 z) → El (s11 s19 s16)} (λ h2. coe 1 0 (i. El (s11 s18 (h2 i)) → El (s11 s19 (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con (h2 i)))) (λ x1. coe 1 0 (i. El (s11 (s10 s18 i) (s10
+  Option-none-con i))) (coe 1 0 (i. El (s12 Option-none-con i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s4
+  (coe 0 1 (i. El (s12 s18 i)) x1))))) (λ a1 h2. coe 1 0 (i. El (s11 s18 (h2 i)) → El (s11 s19 (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 Option-none-con (h2 i)))) (λ _. coe 1 0 (i. El (s11 (s10 s18 i) (s10
+  (s6 a1) i))) (coe 1 0 (i. El (s12 Option-none-con i)) ⊤ᵖ_intro))) z (λ _. z))) y (λ _. y))) (λ a h.
+  let s18 : s1 = s6 a in
+  let s19 : s1 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 z in
+  let s20 : s1 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 Option-none-con in
+  coe 1 0 (i. s14 → El (s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 (h i) y)
+  (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 (h i) z))) (WithTop-rec_top_coe {ℓu, ℓu}
+  {α = α} {C = λ a1. ◌≡◌ {ℓu} {A = s1} y a1 → s14 → El (s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1}
+  {β = s1} {φ = λ _ _. s1} s7 s18 y) s19)} (λ h1. coe 1 0 (i. El (s11 (h1 i) z) → El (s11 (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 (h1 i)) s19)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a1. ◌≡◌ {ℓu}
+  {A = s1} z a1 → s17 → El (s11 s20 s19)} (λ h2. coe 1 0 (i. El (s11 Option-none-con (h2 i)) → El (s11 s20
+  (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 (h2 i)))) (λ x1. coe 1 0 (i. El
+  (s12 Option-none-con i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s4 (coe 0 1 (i. El (s12 Option-none-con
+  i)) x1)))) (λ a1 h2. coe 1 0 (i. El (s11 Option-none-con (h2 i)) → El (s11 s20 (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 (h2 i)))) (λ x1. coe 1 0 (i. El (WithTop-top-le_iff-simp_1 {ℓu}
+  α cα i2 (s6 (i1.add a1 a)) i)) (coe 1 0 (i. El (WithTop-coe-ne-top-simp_1 {ℓu} α cα (i1.add a1 a) i)) (∀ᵖ_elim {0}
+  (El Falseᵖ) (λ _. Falseᵖ) (coe 1 0 (i. El (imp_self-simp_1 Falseᵖ i)) ⊤ᵖ_intro) (coe 0 1 (i. El (WithTop-coe-ne-top-simp_1 {ℓu}
+  α cα a1 i)) (coe 0 1 (i. El (WithTop-top-le_iff-simp_1 {ℓu} α cα i2 (s6 a1) i)) x1)))))) z (λ _. z))) (λ a1 h1.
+  let s21 : s1 = s6 a1 in
+  let s22 : s1 = Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 s21 in
+  coe 1 0 (i. El (s11 (h1 i) z) → El (s11 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1}
+  s7 s18 (h1 i)) s19)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ x1. ◌≡◌ {ℓu} {A = s1} z x1 →
+  El (s11 s21 z) → El (s11 s22 s19)} (λ h2. coe 1 0 (i. El (s11 s21 (h2 i)) → El (s11 s22 (Function-swap {ℓu, ℓu, ℓu}
+  {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 (h2 i)))) (λ x1. coe 1 0 (i. El (s12 (s6 (i1.add a1 a)) i)) (∀ᵖ_elim {0}
+  (El Trueᵖ) (λ _. Trueᵖ) s4 (coe 0 1 (i. El (s12 s21 i)) x1)))) (λ a2 h2. coe 1 0 (i. El (s11 s21 (h2 i)) →
+  El (s11 s22 (Function-swap {ℓu, ℓu, ℓu} {α = s1} {β = s1} {φ = λ _ _. s1} s7 s18 (h2 i)))) (λ x1. coe 1 0 (i. El
+  (WithTop-coe-le-coe-simp_1 {ℓu} α cα (i1.add a2 a) (i1.add a1 a) i2 i)) (add-le-add_left {ℓu} α a1 a2 i1
+  i2 i3 (record { out = coe 0 1 (i. El (WithTop-coe-le-coe-simp_1 {ℓu} α cα a2 a1 i2 i)) x1 }) a).out)) z (λ _. z)))
+  y (λ _. y))) x (λ _. x))))) })) }
+
+abbrev pub WithTop-coe-eq-zero {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Zero {ℓu} α) (a : α) →
+    ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = WithTop {ℓu} α} (WithTop-some {ℓu} {α = α} a) (WithTop-some {ℓu}
+    {α = α} i1.zero)) (◌≡◌ {ℓu} {A = α} a i1.zero)
+WithTop-coe-eq-zero α cα i1 a = WithTop-coe-eq-coe {ℓu} α cα a i1.zero
+
+abbrev pub WithTop-coe-zero {ℓu} : (α : Type ℓu) (i1 : Zero {ℓu} α) → ◌≡◌ {ℓu} {A = WithTop {ℓu}
+    α} (WithTop-some {ℓu} {α = α} (Zero-to_of_nat0 {ℓu} {α = α} ⦃i1 = i1⦄).of_nat) (Zero-to_of_nat0 {ℓu}
+    {α = WithTop {ℓu} α} ⦃i1 = WithTop-zero {ℓu} {α = α} ⦃i1 = i1⦄⦄).of_nat
+WithTop-coe-zero α i1 = λ _. WithTop-some {ℓu} {α = α} i1.zero
+
+abbrev pub WithTop-ZeroLEOneClass {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : One {ℓu} α) →
+    let s2 : One {ℓu} s1 = WithTop-one {ℓu} {α = α} ⦃i1 = i1⦄ in
+    (i2 : Zero {ℓu} α) →
+    let s3 : Zero {ℓu} s1 = WithTop-zero {ℓu} {α = α} ⦃i1 = i2⦄ in
+    (i3 : LE {ℓu} α) →
+    let s4 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i3⦄ in
+    (i4 : ZeroLEOneClass {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄ ⦃i3 = i3⦄) → ZeroLEOneClass {ℓu} s1 ⦃i1 = s3⦄
+    ⦃i2 = s2⦄ ⦃i3 = s4⦄
+WithTop-ZeroLEOneClass = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : One {ℓu} s1 = WithTop-one {ℓu} {α = α} ⦃i1 = i1⦄ in
+  λ i2.
+  let s3 : Zero {ℓu} s1 = WithTop-zero {ℓu} {α = α} ⦃i1 = i2⦄ in
+  λ i3.
+  let s4 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i3⦄ in
+  λ i4. ZeroLEOneClass-mk {ℓu} {α = s1} ⦃i1 = s3⦄ ⦃i2 = s2⦄ ⦃i3 = s4⦄ ((WithTop-coe-le-coe {ℓu}
+  α cα i1.one i2.zero i3).1 (zero-le-one {ℓu} α i2 i1 i3 i4))
+
+abbrev pub WithTop-nat_cast {ℓu} : {α : Type ℓu} ⦃i1 : NatCast {ℓu} α⦄ → NatCast {ℓu} (WithTop {ℓu}
+    α)
+WithTop-nat_cast {α} ⦃i1⦄ = record { nat_cast = λ n. WithTop-some {ℓu} {α = α} (Nat-cast {ℓu} {R = α}
+  ⦃i1 = i1⦄ n) }
+
+abbrev pub WithTop-add_monoid_with_one-proof_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = WithTop {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : AddMonoidWithOne {ℓu_1} α) →
+    let s2 : s1 = WithTop-some {ℓu_1} {α = α} i1.to_add_monoid.to_zero.zero in
+    El (Eqᵖ {ℓu_1} s1 ((WithTop-nat_cast {ℓu_1} {α = α} ⦃i1 = i1.to_nat_cast⦄).nat_cast 0) s2)
+WithTop-add_monoid_with_one-proof_1 = λ α.
+  let s1 = WithTop {ℓu_1} α in
+  λ cα. λ i1.
+  let s2 : s1 = WithTop-some {ℓu_1} {α = α} i1.to_add_monoid.to_zero.zero in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} s1 (WithTop-some {ℓu_1} {α = α} (Nat-cast-zero {ℓu_1} α cα i1 i)) s2))
+  (≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2))
+
+abbrev pub WithTop-add_monoid_with_one-proof_2 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = WithTop {ℓu_1} α in
+    let s2 = WithTop-some {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (i1 : AddMonoidWithOne {ℓu_1} α) →
+    let s3 : ℕ → s1 = (WithTop-nat_cast {ℓu_1} {α = α} ⦃i1 = i1.to_nat_cast⦄).nat_cast in
+    let s4 : Add {ℓu_1} α = i1.to_add_monoid.to_add in
+    let s5 : s1 → s1 → s1 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = s4⦄).add in
+    let s6 : s1 = s2 i1.to_one.one in
+    (n : ℕ) → El (Eqᵖ {ℓu_1} s1 (s3 (Nat-add n 1)) (s5 (s3 n) s6))
+WithTop-add_monoid_with_one-proof_2 = λ α.
+  let s1 = WithTop {ℓu_1} α in
+  let s2 = WithTop-some {ℓu_1} {α = α} in
+  λ cα. λ i1.
+  let s3 : ℕ → s1 = (WithTop-nat_cast {ℓu_1} {α = α} ⦃i1 = i1.to_nat_cast⦄).nat_cast in
+  let s4 : Add {ℓu_1} α = i1.to_add_monoid.to_add in
+  let s5 : s1 → s1 → s1 = (WithTop-add {ℓu_1} {α = α} ⦃i1 = s4⦄).add in
+  let s6 : s1 = s2 i1.to_one.one in
+  λ n.
+  let s7 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s8 : α → α → α = s4.add in
+  let s9 : α = s7 n in
+  let s10 : s1 = s5 (s2 s9) s6 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} s1 (s2 ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s7 (Nat-add n 1)) (s8 s9 (Nat-cast-one {ℓu_1}
+  α cα i1 i2))) (Nat-cast-add {ℓu_1} α cα i1 n 1)) i)) s10)) (≡ᵖ_intro {ℓu_1} s1 (s2 (s8 s9 i1.to_one.one))
+  s10 (λ _. s10))
+
+abbrev pub WithTop-add_monoid_with_one {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddMonoidWithOne {ℓu}
+    α⦄ → AddMonoidWithOne {ℓu} (WithTop {ℓu} α)
+WithTop-add_monoid_with_one {α} ⦃cα⦄ ⦃i1⦄ = record { to_nat_cast = WithTop-nat_cast {ℓu} {α = α} ⦃i1 = i1.to_nat_cast⦄;
+  to_add_monoid = WithTop-add_monoid {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1.to_add_monoid⦄; to_one = WithTop-one {ℓu}
+  {α = α} ⦃i1 = i1.to_one⦄; nat_cast_zero = WithTop-add_monoid_with_one-proof_1 {ℓu} α cα i1; nat_cast_succ = WithTop-add_monoid_with_one-proof_2 {ℓu}
+  α cα i1 }
+
+abbrev pub WithTop-le_of_add-le-add_left {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) →
+    let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+    (x : s1) → (y : s1) → (z : s1) → (i2 : LE {ℓu} α) →
+    let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+    let s4 = ◌≤◌ {ℓu} {α = s1} ⦃i = s3⦄ in
+    let s5 = s4 y z in
+    (i3 : AddLeftReflectLE {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (hx : ◌≡◌ {ℓu} {A = s1} x Option-none-con →
+    ⊥) → (a : s4 (s2 x y) (s2 x z)) → s5
+WithTop-le_of_add-le-add_left = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+  λ x. λ y. λ z. λ i2.
+  let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+  let s4 = ◌≤◌ {ℓu} {α = s1} ⦃i = s3⦄ in
+  let s5 = s4 y z in
+  λ i3. λ hx. λ a.
+  let s6 : El (Allᵖ {0} (El Trueᵖ) (λ _. Trueᵖ)) = coe 1 0 (i. El (imp_self-simp_1 Trueᵖ i)) ⊤ᵖ_intro in
+  let s7 = WithTop-some {ℓu} {α = α} in
+  let s8 : Coded {ℓu} s1 = WithTop-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s9 = WithTop-add-top {ℓu} α i1 in
+  let s10 = λ (a1 : s1). le-top-simp_2 {ℓu} s1 s3 (WithTop-inst_order_top {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄)
+  a1 in
+  let s11 : s1 → s1 → Ω = s3.le in
+  ex_recᵖ {ℓu, 0} α (λ y1. Eqᵖ {ℓu} s1 (s7 y1) x) s5 (λ x1 _ _. x1) ((WithTop-CanLift {ℓu} α cα).prf
+  x (¬ᵖ_intro (Eqᵖ {ℓu} s1 x Option-none-con) (λ x1. hx (≡ᵖ_elim {ℓu} s1 s8 x Option-none-con x1))))
+  (λ x1 h.
+  let s12 : s1 = s7 x1 in
+  let s13 : s1 = s2 s12 z in
+  let s14 : s1 = s2 s12 Option-none-con in
+  (coe 0 1 (i.
+  let s15 = ≡ᵖ_elim {ℓu} s1 s8 s12 x h i in
+  s4 (s2 s15 y) (s2 s15 z) → s5) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a1. ◌≡◌ {ℓu} {A = s1}
+  y a1 → s4 (s2 s12 y) s13 → s5} (λ h1. coe 1 0 (i. s4 (s2 s12 (h1 i)) s13 → s4 (h1 i) z) (WithTop-rec_top_coe {ℓu, ℓu}
+  {α = α} {C = λ a1. ◌≡◌ {ℓu} {A = s1} z a1 → s4 s14 s13 → s4 Option-none-con z} (λ h2. coe 1 0 (i. s4
+  s14 (s2 s12 (h2 i)) → s4 Option-none-con (h2 i)) (λ x2. record { out = coe 1 0 (i. El (s10 Option-none-con
+  i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s6 (coe 0 1 (i. El (s10 Option-none-con i)) (coe 0 1 (i.
+  let s15 = s9 s12 i in
+  El (s11 s15 s15)) x2.out))) })) (λ a1 h2.
+  let s15 : s1 = s7 (i1.add x1 a1) in
+  coe 1 0 (i. s4 s14 (s2 s12 (h2 i)) → s4 Option-none-con (h2 i)) (λ x2. record { out = coe 1 0 (i. El (WithTop-top-le_iff-simp_1 {ℓu}
+  α cα i2 (s7 a1) i)) (coe 1 0 (i. El (WithTop-coe-ne-top-simp_1 {ℓu} α cα a1 i)) (∀ᵖ_elim {0} (El Falseᵖ)
+  (λ _. Falseᵖ) (coe 1 0 (i. El (imp_self-simp_1 Falseᵖ i)) ⊤ᵖ_intro) (coe 0 1 (i. El (WithTop-coe-ne-top-simp_1 {ℓu}
+  α cα (i1.add x1 a1) i)) (coe 0 1 (i. El (WithTop-top-le_iff-simp_1 {ℓu} α cα i2 s15 i)) (coe 0 1 (i. El
+  (s11 (s9 s12 i) s15)) x2.out))))) })) z (λ _. z))) (λ a1 h1.
+  let s15 : s1 = s7 a1 in
+  let s16 : s1 = s2 s12 s15 in
+  let s17 : s1 = s7 (i1.add x1 a1) in
+  coe 1 0 (i. s4 (s2 s12 (h1 i)) s13 → s4 (h1 i) z) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a2. ◌≡◌ {ℓu}
+  {A = s1} z a2 → s4 s16 s13 → s4 s15 z} (λ h2. coe 1 0 (i. s4 s16 (s2 s12 (h2 i)) → s4 s15 (h2 i)) (λ x2. record {
+  out = coe 1 0 (i. El (s10 s15 i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) s6 (coe 0 1 (i. El (s10 s17 i))
+  (coe 0 1 (i. El (s11 s17 (s9 s12 i))) x2.out))) })) (λ a2 h2. coe 1 0 (i. s4 s16 (s2 s12 (h2 i)) → s4 s15 (h2
+  i)) (λ x2. record { out = coe 1 0 (i. El (WithTop-coe-le-coe-simp_1 {ℓu} α cα a2 a1 i2 i)) (le_of_add-le-add_left {ℓu}
+  α x1 a1 a2 i1 i2 i3 (record { out = coe 0 1 (i. El (WithTop-coe-le-coe-simp_1 {ℓu} α cα (i1.add x1 a2) (i1.add
+  x1 a1) i2 i)) x2.out })).out })) z (λ _. z))) y (λ _. y))) a)
+
+abbrev pub WithTop-AddLECancellable_of_ne-top {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) →
+    let s2 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+    (x : s1) → (i2 : LE {ℓu} α) →
+    let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+    (i3 : AddLeftReflectLE {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (hx : ◌≡◌ {ℓu} {A = s1} x Option-none-con →
+    ⊥) → AddLECancellable {ℓu} {α = s1} ⦃i1 = s2⦄ ⦃i2 = s3⦄ x
+WithTop-AddLECancellable_of_ne-top = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : Add {ℓu} s1 = WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄ in
+  λ x. λ i2.
+  let s3 : LE {ℓu} s1 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2⦄ in
+  λ i3. λ hx.
+  let s4 : s1 → s1 → s1 = s2.add in
+  let s5 : s1 → s1 → Ω = s3.le in
+  record { out = ∀ᵖ_intro {ℓu} s1 (λ b. Allᵖ {ℓu} s1 (λ c. Allᵖ {0} (El (s5 (s4 x b) (s4 x c))) (λ _. s5
+  b c))) (λ x1.
+  let s6 : s1 = s4 x x1 in
+  ∀ᵖ_intro {ℓu} s1 (λ x2. Allᵖ {0} (El (s5 s6 (s4 x x2))) (λ _. s5 x1 x2)) (λ x2. ∀ᵖ_intro {0} (El
+  (s5 s6 (s4 x x2))) (λ _. s5 x1 x2) (λ a. (WithTop-le_of_add-le-add_left {ℓu} α cα i1 x x1 x2 i2 i3 hx (record {
+  out = a })).out))) }
+
+abbrev pub WithTop-top_pos {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Zero {ℓu} α) (i2 : LT {ℓu}
+    α) → ◌<◌ {ℓu} {α = WithTop {ℓu} α} ⦃i = WithTop-inst_lt {ℓu} {α = α} ⦃i1 = i2⦄⦄ (WithTop-some {ℓu}
+    {α = α} i1.zero) Option-none-con
+WithTop-top_pos α cα i1 i2 = WithTop-coe-lt-top {ℓu} α cα i2 i1.zero
+
+abbrev pub WithTop-top-ne-zero-simp_1 {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Zero {ℓu} α) →
+    let s2 : s1 = WithTop-some {ℓu} {α = α} i1.zero in
+    let s3 : Ω = Eqᵖ {ℓu} s1 Option-none-con s2 in
+    ◌≡◌ {0} {A = Ω} s3 Falseᵖ
+WithTop-top-ne-zero-simp_1 = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : s1 = WithTop-some {ℓu} {α = α} i1.zero in
+  let s3 : Ω = Eqᵖ {ℓu} s1 Option-none-con s2 in
+  eq_false {p = s3} (λ x. WithTop-top-ne-zero {ℓu} α i1 (≡ᵖ_elim {ℓu} s1 (WithTop-coded {ℓu} {α = α}
+  ⦃cα = cα⦄) Option-none-con s2 x))
+
+abbrev pub WithTop-top-add {ℓu} : (α : Type ℓu) (i1 : Add {ℓu} α) (x : WithTop {ℓu} α) → ◌≡◌ {ℓu}
+    {A = WithTop {ℓu} α} ((WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add Option-none-con x) Option-none-con
+WithTop-top-add α i1 x = λ _. (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add Option-none-con x
+
+abbrev pub WithTop-add-eq-top {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) →
+    let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+    (x : s1) → (y : s1) →
+    let s3 = ◌≡◌ {ℓu} {A = s1} y Option-none-con in
+    let s4 = ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 x y) Option-none-con) (◌∨₁◌ {ℓu, ℓu}
+    (◌≡◌ {ℓu} {A = s1} x Option-none-con) s3) in
+    s4
+WithTop-add-eq-top = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : s1 → s1 → s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add in
+  λ x. λ y.
+  let s3 = ◌≡◌ {ℓu} {A = s1} y Option-none-con in
+  let s4 = ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 x y) Option-none-con) (◌∨₁◌ {ℓu, ℓu}
+  (◌≡◌ {ℓu} {A = s1} x Option-none-con) s3) in
+  let s5 : El (Iffᵖ Trueᵖ Trueᵖ) = coe 1 0 (i. El (iff_self Trueᵖ i)) ⊤ᵖ_intro in
+  let s6 = ◌≡◌ {ℓu} {A = s1} Option-none-con Option-none-con in
+  let s7 : Ω = Eqᵖ {ℓu} s1 Option-none-con Option-none-con in
+  let s8 : Ω = Orᵖ s7 s7 in
+  let s9 = eq_self {ℓu} {α = s1} in
+  let s10 = ≡ᵖ_intro {ℓu} s1 Option-none-con Option-none-con in
+  let s11 = WithTop-some {ℓu} {α = α} in
+  let s12 : Coded {ℓu} s1 = WithTop-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s13 = ≡ᵖ_elim {ℓu} s1 s12 Option-none-con Option-none-con in
+  let s14 = λ (a : α). WithTop-coe-ne-top-simp_1 {ℓu} α cα a in
+  let s15 : s1 = s2 Option-none-con Option-none-con in
+  let s16 : Ω = Eqᵖ {ℓu} s1 s15 Option-none-con in
+  let s17 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s16 (s9 Option-none-con i2)) (λ i2. Eqᵖ {ℓu}
+  s1 (WithTop-add-top {ℓu} α i1 Option-none-con i2) Option-none-con)) i) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s8 (or_self Trueᵖ i2)) (λ i2.
+  let s18 = s9 Option-none-con i2 in
+  Orᵖ s18 s18)) i))) s5 in
+  WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1} x a → s4} (λ h. coe 1 0 (i. ◌↔◌ {ℓu, ℓu}
+  (◌≡◌ {ℓu} {A = s1} (s2 (h i) y) Option-none-con) (◌∨₁◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1}
+  (h i) Option-none-con) s3)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a. ◌≡◌ {ℓu} {A = s1} y
+  a → ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 Option-none-con y) Option-none-con) (◌∨₁◌ {ℓu, ℓu}
+  s6 s3)} (λ h1. coe 1 0 (i. ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 Option-none-con (h1 i)) Option-none-con)
+  (◌∨₁◌ {ℓu, ℓu} s6 (◌≡◌ {ℓu} {A = s1} (h1 i) Option-none-con))) (λ x1. ∨ᵖ_elim {ℓu, ℓu}
+  s7 s7 s6 s6 s13 s13 (↔ᵖ_mp s16 s8 s17 (≡ᵖ_intro {ℓu} s1 s15 Option-none-con x1)), λ x1. ≡ᵖ_elim {ℓu}
+  s1 s12 s15 Option-none-con (↔ᵖ_mpr s16 s8 s17 (∨ᵖ_intro {ℓu, ℓu} s7 s7 s6 s6 s10 s10 x1)))) (λ a h1.
+  let s18 : s1 = s11 a in
+  let s19 : Ω = Eqᵖ {ℓu} s1 s18 Option-none-con in
+  let s20 = ◌≡◌ {ℓu} {A = s1} s18 Option-none-con in
+  let s21 : s1 = s2 Option-none-con s18 in
+  let s22 : Ω = Eqᵖ {ℓu} s1 s21 Option-none-con in
+  let s23 : Ω = Orᵖ s7 s19 in
+  let s24 = coe 1 0 (i. El (Iffᵖ (s9 Option-none-con i) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s23 (or_false Trueᵖ
+  i2)) (λ i2. Orᵖ (s9 Option-none-con i2) (s14 a i2))) i))) s5 in
+  coe 1 0 (i. ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 Option-none-con (h1 i)) Option-none-con) (◌∨₁◌ {ℓu, ℓu}
+  s6 (◌≡◌ {ℓu} {A = s1} (h1 i) Option-none-con))) (λ x1. ∨ᵖ_elim {ℓu, ℓu} s7 s19 s6 s20 s13 (≡ᵖ_elim {ℓu}
+  s1 s12 s18 Option-none-con) (↔ᵖ_mp s22 s23 s24 (≡ᵖ_intro {ℓu} s1 s21 Option-none-con x1)), λ x1. ≡ᵖ_elim {ℓu}
+  s1 s12 s21 Option-none-con (↔ᵖ_mpr s22 s23 s24 (∨ᵖ_intro {ℓu, ℓu} s7 s19 s6 s20 s10 (≡ᵖ_intro {ℓu}
+  s1 s18 Option-none-con) x1)))) y (λ _. y))) (λ a h.
+  let s18 : s1 = s11 a in
+  let s19 = ◌≡◌ {ℓu} {A = s1} s18 Option-none-con in
+  let s20 : Ω = Eqᵖ {ℓu} s1 s18 Option-none-con in
+  let s21 = ≡ᵖ_elim {ℓu} s1 s12 s18 Option-none-con in
+  let s22 : s1 = s2 s18 Option-none-con in
+  let s23 : Ω = Eqᵖ {ℓu} s1 s22 Option-none-con in
+  let s24 : Ω = Orᵖ s20 s7 in
+  let s25 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s23 (s9 Option-none-con i2)) (λ i2. Eqᵖ {ℓu}
+  s1 (WithTop-add-top {ℓu} α i1 s18 i2) Option-none-con)) i) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s24 (or_true
+  Falseᵖ i2)) (λ i2. Orᵖ (s14 a i2) (s9 Option-none-con i2))) i))) s5 in
+  let s26 = ≡ᵖ_intro {ℓu} s1 s18 Option-none-con in
+  coe 1 0 (i. ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 (h i) y) Option-none-con) (◌∨₁◌ {ℓu, ℓu}
+  (◌≡◌ {ℓu} {A = s1} (h i) Option-none-con) s3)) (WithTop-rec_top_coe {ℓu, ℓu} {α = α} {C = λ a1. ◌≡◌ {ℓu}
+  {A = s1} y a1 → ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 s18 y) Option-none-con) (◌∨₁◌ {ℓu, ℓu}
+  s19 s3)} (λ h1. coe 1 0 (i. ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 s18 (h1 i)) Option-none-con)
+  (◌∨₁◌ {ℓu, ℓu} s19 (◌≡◌ {ℓu} {A = s1} (h1 i) Option-none-con))) (λ x1. ∨ᵖ_elim {ℓu, ℓu}
+  s20 s7 s19 s6 s21 s13 (↔ᵖ_mp s23 s24 s25 (≡ᵖ_intro {ℓu} s1 s22 Option-none-con x1)), λ x1. ≡ᵖ_elim {ℓu}
+  s1 s12 s22 Option-none-con (↔ᵖ_mpr s23 s24 s25 (∨ᵖ_intro {ℓu, ℓu} s20 s7 s19 s6 s26 s10 x1)))) (λ a1 h1.
+  let s27 : s1 = s11 a1 in
+  let s28 : Ω = Eqᵖ {ℓu} s1 s27 Option-none-con in
+  let s29 = ◌≡◌ {ℓu} {A = s1} s27 Option-none-con in
+  let s30 : s1 = s2 s18 s27 in
+  let s31 : Ω = Eqᵖ {ℓu} s1 s30 Option-none-con in
+  let s32 : Ω = Orᵖ s20 s28 in
+  let s33 = coe 1 0 (i. El (Iffᵖ (s14 (i1.add a a1) i) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s32 (or_self Falseᵖ
+  i2)) (λ i2. Orᵖ (s14 a i2) (s14 a1 i2))) i))) (coe 1 0 (i. El (iff_self Falseᵖ i)) ⊤ᵖ_intro) in
+  coe 1 0 (i. ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = s1} (s2 s18 (h1 i)) Option-none-con) (◌∨₁◌ {ℓu, ℓu}
+  s19 (◌≡◌ {ℓu} {A = s1} (h1 i) Option-none-con))) (λ x1. ∨ᵖ_elim {ℓu, ℓu} s20 s28 s19 s29 s21
+  (≡ᵖ_elim {ℓu} s1 s12 s27 Option-none-con) (↔ᵖ_mp s31 s32 s33 (≡ᵖ_intro {ℓu} s1 s30 Option-none-con
+  x1)), λ x1. ≡ᵖ_elim {ℓu} s1 s12 s30 Option-none-con (↔ᵖ_mpr s31 s32 s33 (∨ᵖ_intro {ℓu, ℓu}
+  s20 s28 s19 s29 s26 (≡ᵖ_intro {ℓu} s1 s27 Option-none-con) x1)))) y (λ _. y))) x (λ _. x)
+
+abbrev pub WithTop-CharZero {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : AddMonoidWithOne {ℓu} α) →
+    let s2 : AddMonoidWithOne {ℓu} s1 = WithTop-add_monoid_with_one {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (i2 : CharZero {ℓu} α ⦃i1 = i1⦄) → CharZero {ℓu} s1 ⦃i1 = s2⦄
+WithTop-CharZero = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : AddMonoidWithOne {ℓu} s1 = WithTop-add_monoid_with_one {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ i2. CharZero-mk {ℓu} {R = s1} ⦃i1 = s2⦄ (Injective-comp {0, ℓu, ℓu} ℕ α s1 (Option-some {ℓu}
+  {α = α}) (Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄) (record { out = ∀ᵖ_intro {ℓu} α (λ x. Allᵖ {ℓu}
+  α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu} s1 (Option-some-con x) (Option-some-con x1))) (λ _. Eqᵖ {ℓu} α x
+  x1))) (λ x.
+  let s3 : s1 = WithTop-some {ℓu} {α = α} x in
+  ∀ᵖ_intro {ℓu} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu} s1 (Option-some-con x) (Option-some-con x1))) (λ _. Eqᵖ {ℓu}
+  α x x1)) (λ x1.
+  let s4 : s1 = WithTop-some {ℓu} {α = α} x1 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu} s1 s3 s4)) (λ _. Eqᵖ {ℓu} α x x1) (λ a. ≡ᵖ_intro {ℓu} α x x1
+  ((WithTop-coe-eq-coe {ℓu} α cα x x1).0 (≡ᵖ_elim {ℓu} s1 (WithTop-coded {ℓu} {α = α} ⦃cα = cα⦄)
+  s3 s4 a))))) }) (Nat-cast_injective {ℓu} α i1 i2))
+
+abbrev pub WithTop-coe-eq-zero-simp_1 {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Zero {ℓu} α) →
+    let s2 : s1 = WithTop-some {ℓu} {α = α} i1.zero in
+    (a : α) →
+    let s3 : s1 = WithTop-some {ℓu} {α = α} a in
+    let s4 : Ω = Eqᵖ {ℓu} s1 s3 s2 in
+    let s5 : Ω = Eqᵖ {ℓu} α a i1.zero in
+    ◌≡◌ {0} {A = Ω} s4 s5
+WithTop-coe-eq-zero-simp_1 = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1.
+  let s2 : s1 = WithTop-some {ℓu} {α = α} i1.zero in
+  λ a.
+  let s3 : s1 = WithTop-some {ℓu} {α = α} a in
+  let s4 : Ω = Eqᵖ {ℓu} s1 s3 s2 in
+  let s5 : Ω = Eqᵖ {ℓu} α a i1.zero in
+  propext {a = s4} {b = s5} (λ x. ≡ᵖ_intro {ℓu} α a i1.zero ((WithTop-coe-eq-zero {ℓu} α cα i1 a).0
+  (≡ᵖ_elim {ℓu} s1 (WithTop-coded {ℓu} {α = α} ⦃cα = cα⦄) s3 s2 x)), λ x. ≡ᵖ_intro {ℓu} s1
+  s3 s2 ((WithTop-coe-eq-zero {ℓu} α cα i1 a).1 (≡ᵖ_elim {ℓu} α cα a i1.zero x)))
+
+abbrev pub WithTop-AddLECancellable_of_lt-top {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) → (x : s1) → (i2 : Preorder {ℓu} α) → (i3 : AddLeftReflectLE {ℓu}
+    α ⦃i1 = i1⦄ ⦃i2 = i2.to_le⦄) → (hx : ◌<◌ {ℓu} {α = s1} ⦃i = WithTop-inst_lt {ℓu} {α = α}
+    ⦃i1 = i2.to_lt⦄⦄ x Option-none-con) → AddLECancellable {ℓu} {α = s1} ⦃i1 = WithTop-add {ℓu} {α = α}
+    ⦃i1 = i1⦄⦄ ⦃i2 = WithTop-inst_le {ℓu} {α = α} ⦃i1 = i2.to_le⦄⦄ x
+WithTop-AddLECancellable_of_lt-top = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1. λ x. λ i2. λ i3. λ hx. WithTop-AddLECancellable_of_ne-top {ℓu} α cα i1 x i2.to_le i3 (LT-Lt-ne {ℓu}
+  s1 (WithTop-inst_preorder {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄) x Option-none-con hx)
+
+abbrev pub WithTop-add-eq-top-simp_1 {ℓu} : (α : Type ℓu) →
+    let s1 = WithTop {ℓu} α in
+    (cα : Coded {ℓu} α) → (i1 : Add {ℓu} α) → (x : s1) →
+    let s2 : Ω = Eqᵖ {ℓu} s1 x Option-none-con in
+    (y : s1) →
+    let s3 : s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add x y in
+    let s4 : Ω = Eqᵖ {ℓu} s1 s3 Option-none-con in
+    let s5 : Ω = Eqᵖ {ℓu} s1 y Option-none-con in
+    let s6 : Ω = Orᵖ s2 s5 in
+    ◌≡◌ {0} {A = Ω} s4 s6
+WithTop-add-eq-top-simp_1 = λ α.
+  let s1 = WithTop {ℓu} α in
+  λ cα. λ i1. λ x.
+  let s2 : Ω = Eqᵖ {ℓu} s1 x Option-none-con in
+  λ y.
+  let s3 : s1 = (WithTop-add {ℓu} {α = α} ⦃i1 = i1⦄).add x y in
+  let s4 : Ω = Eqᵖ {ℓu} s1 s3 Option-none-con in
+  let s5 : Ω = Eqᵖ {ℓu} s1 y Option-none-con in
+  let s6 : Ω = Orᵖ s2 s5 in
+  let s7 : Coded {ℓu} s1 = WithTop-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s8 = ◌≡◌ {ℓu} {A = s1} x Option-none-con in
+  let s9 = ◌≡◌ {ℓu} {A = s1} y Option-none-con in
+  propext {a = s4} {b = s6} (λ x1. ∨ᵖ_intro {ℓu, ℓu} s2 s5 s8 s9 (≡ᵖ_intro {ℓu} s1 x Option-none-con)
+  (≡ᵖ_intro {ℓu} s1 y Option-none-con) ((WithTop-add-eq-top {ℓu} α cα i1 x y).0 (≡ᵖ_elim {ℓu} s1
+  s7 s3 Option-none-con x1)), λ x1. ≡ᵖ_intro {ℓu} s1 s3 Option-none-con ((WithTop-add-eq-top {ℓu} α cα
+  i1 x y).1 (∨ᵖ_elim {ℓu, ℓu} s2 s5 s8 s9 (≡ᵖ_elim {ℓu} s1 s7 x Option-none-con) (≡ᵖ_elim {ℓu}
+  s1 s7 y Option-none-con) x1)))

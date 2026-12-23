@@ -1,0 +1,138 @@
+-- Turns a configuration into its quiz.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, drop, false, leb, length, ltb, not, take, true, ℕ, ◌%◌, ◌&&◌, ◌++◌, ◌+◌, ◌-◌, ◌∷◌, ◌||◌
+from Rattle.trees.specs.Program use A, Back, H, K, R, Step, U, Y, kernel_size, ring_size
+from Rattle.trees.specs.Contract use Config, all_true, near, one_face
+from Rattle.rules.specs.Quiz use Ask0, Ask1, AskL, AskLL, AskLR, AskR, AskRR, Question, Quiz, Table, add, no_entries, quiz_of
+
+-- What is known of one edge of the ring: whether its face is inside, how many faces it has met, and the question
+-- for what is behind it.
+pub record Edge : Type 0 where
+  pub inside : Bool
+  pub arity : ℕ
+  pub question : Question
+
+abbrev pub edge : Bool → ℕ → Question → Edge
+edge i a q = record { inside = i; arity = a; question = q }
+
+abbrev pub Edges : Type 0
+Edges = List Edge
+
+abbrev pub small_arity : ℕ → ℕ
+small_arity n =
+  cond (eqb n 3) 5 (cond (eqb n 4) 6 (cond (eqb n 5) 7 (cond (eqb n 6) 8 (cond (eqb n 7) 10 9))))
+
+abbrev pub large_arity : ℕ → ℕ
+large_arity n = cond (eqb n 7) 9 (cond (eqb n 8) 10 (cond (eqb n 9) 11 (small_arity n)))
+
+abbrev pub is_none : Question → Bool
+is_none Ask0 = true
+is_none (Ask1 _) = false
+is_none (AskL _ _) = false
+is_none (AskR _ _) = false
+is_none (AskLR _ _ _) = false
+is_none (AskLL _ _) = false
+is_none (AskRR _ _) = false
+
+abbrev pub more : Edge → Question → Edge
+more e q = edge e.inside (e.arity + 1) q
+
+abbrev pub merged : ℕ → Question → Question → Question
+merged a q1 q2 =
+  cond (is_none q1) (cond (is_none q2) (Ask1 a) (AskL a q2)) (cond (is_none q2) (AskR a q1) (AskLR a q2 q1))
+
+abbrev pub y_edges : Edge → Edge → Edges → Question → Edges
+y_edges e1 e3 rest q = more e1 q ∷ more e3 e3.question ∷ rest
+
+abbrev pub is_outer : ℕ → Bool
+is_outer n = not (eqb n 0) && ltb n 5
+
+-- The question on the two outer faces that a Y joins, if there is one: past a face on the left, or on the right.
+abbrev pub y_outer : Edge → Edge → Edges → Question → Question → Edges
+y_outer e1 e3 rest Ask0 Ask0 = y_edges e1 e3 rest Ask0
+y_outer e1 e3 rest Ask0 (AskL a q) = y_edges e1 e3 rest (AskLL a q)
+y_outer e1 e3 rest Ask0 (Ask1 _) = []
+y_outer e1 e3 rest Ask0 (AskR _ _) = []
+y_outer e1 e3 rest Ask0 (AskLR _ _ _) = []
+y_outer e1 e3 rest Ask0 (AskLL _ _) = []
+y_outer e1 e3 rest Ask0 (AskRR _ _) = []
+y_outer e1 e3 rest (AskR a q) other = cond (is_none other) (y_edges e1 e3 rest (AskRR a q)) []
+y_outer e1 e3 rest (Ask1 _) _ = []
+y_outer e1 e3 rest (AskL _ _) _ = []
+y_outer e1 e3 rest (AskLR _ _ _) _ = []
+y_outer e1 e3 rest (AskLL _ _) _ = []
+y_outer e1 e3 rest (AskRR _ _) _ = []
+
+abbrev pub after_y : Edge → Edge → Edge → Edges → Edges
+after_y e1 e2 e3 rest =
+  cond e2.inside
+    (cond (ltb 8 (small_arity e2.arity)) []
+      (y_edges e1 e3 rest (merged (small_arity e2.arity) e1.question e2.question)))
+    (cond (is_outer e2.arity) (y_outer e1 e3 rest e1.question e2.question) [])
+
+abbrev pub h_edges : Edge → Edge → Edges → Question → Question → Edges
+h_edges e1 e3 rest p q = more e1 p ∷ edge true 1 q ∷ more e3 e3.question ∷ rest
+
+abbrev pub h_inner : Edge → Edge → Edges → ℕ → Question → Question → Edges
+h_inner e1 e3 rest a q1 q2 =
+  cond (is_none q1)
+    (cond (is_none q2)
+      (cond e1.inside (h_edges e1 e3 rest (Ask1 a) Ask0) (h_edges e1 e3 rest Ask0 (Ask1 a)))
+      (h_edges e1 e3 rest Ask0 (AskL a q2)))
+    (cond (is_none q2) (h_edges e1 e3 rest (AskR a q1) Ask0) [])
+
+abbrev pub after_h : Edge → Edge → Edge → Edges → Edges
+after_h e1 e2 e3 rest =
+  cond e2.inside
+    (cond (ltb 8 (small_arity (e2.arity + 1))) [] (h_inner e1 e3 rest (small_arity (e2.arity + 1)) e1.question e2.question))
+    (cond (ltb (e2.arity + 1) 5 && is_none e1.question && is_none e2.question) (h_edges e1 e3 rest Ask0 Ask0) [])
+
+abbrev pub no_quiz : Quiz
+no_quiz = quiz_of Ask0 Ask0
+
+abbrev pub last_quiz : Edges → Quiz
+last_quiz [] = no_quiz
+last_quiz (_ ∷ []) = no_quiz
+last_quiz (e1 ∷ e2 ∷ _) =
+  cond (e1.inside && e2.inside && eqb (large_arity (e1.arity - 1)) (e1.arity + 1) && leb (small_arity (e2.arity - 1)) 8)
+    (quiz_of (AskR (large_arity (e1.arity - 1)) e2.question) (AskR (small_arity (e2.arity - 1)) e1.question))
+    no_quiz
+
+abbrev pub turned : ℕ → Edges → Edges
+turned n edges = drop (length edges - n % length edges) edges ++ take (length edges - n % length edges) edges
+
+abbrev pub compile : List Step → Edges → Quiz
+compile [] edges = last_quiz edges
+compile (_ ∷ _) [] = no_quiz
+compile (_ ∷ _) (_ ∷ []) = no_quiz
+compile (_ ∷ _) (_ ∷ _ ∷ []) = no_quiz
+compile (R n ∷ r) (e1 ∷ e2 ∷ e3 ∷ rest) = compile r (turned n (e1 ∷ e2 ∷ e3 ∷ rest))
+compile (Y ∷ r) (e1 ∷ e2 ∷ e3 ∷ rest) = compile r (after_y e1 e2 e3 rest)
+compile (H ∷ r) (e1 ∷ e2 ∷ e3 ∷ rest) = compile r (after_h e1 e2 e3 rest)
+compile (Back ∷ _) (_ ∷ _ ∷ _ ∷ _) = no_quiz
+compile (U ∷ _) (_ ∷ _ ∷ _ ∷ _) = no_quiz
+compile (K ∷ _) (_ ∷ _ ∷ _ ∷ _) = no_quiz
+compile (A ∷ _) (_ ∷ _ ∷ _ ∷ _) = no_quiz
+
+-- Whether all inner faces are within two steps of face `i`.
+abbrev pub is_center : List Step → ℕ → Bool
+is_center p i = all_true (near p ((one_face p i).0, (near p (one_face p i)).1)).1
+
+abbrev pub has_center : List Step → ℕ → Bool
+has_center _ zero = false
+has_center p (suc i) = is_center p i || has_center p i
+
+abbrev pub first_edges : ℕ → Edges
+first_edges zero = []
+first_edges (suc n) = edge false 0 Ask0 ∷ first_edges n
+
+abbrev pub quiz : Config → Quiz
+quiz c =
+  cond (has_center c.program (kernel_size c.program)) (compile c.program (first_edges (ring_size c.program))) no_quiz
+
+abbrev pub add_all : List Config → Table → Table
+add_all [] t = t
+add_all (c ∷ r) t = add_all r (add (quiz c) c.symmetric t)
+
+abbrev pub table : List Config → Table
+table configs = add_all configs no_entries

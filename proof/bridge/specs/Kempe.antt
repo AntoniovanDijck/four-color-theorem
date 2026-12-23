@@ -1,0 +1,32 @@
+-- The functions of specs/Kempe.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, ℕ
+from Rattle.trees.specs.Tree use Ctree
+from Rattle.trees.specs.Gram use Gtree
+from std.Path use ◌∙◌
+from Rattle.trees.specs.Kempe use State
+from Rattle.bridge.specs.Maps use to_pair, to_tree, to_grams, to_state
+use Rattle.trees.specs.Kempe as our
+use Rattle.trees.specs.Start as specStart
+use Rattle.bridge.specs.Gram as bGram
+use Rattle.bridge.specs.Restrict as bRestrict
+use Rattle.bridge.specs.Start as bStart
+use Rattle.bridge.specs.Tree as bTree
+use ml.FourColor.Twin.Trees as wTrees
+
+pub close-to : (x0 : Ctree) (x1 : Ctree) (x2 : Gtree) → to_state (our.close x0 x1 x2) ≡ wTrees.close (to_tree x0) (to_tree x1) (to_grams x2)
+close-to left reached remain = simp (bRestrict.restrict_grams-to, bRestrict.add_colorings-to)
+
+pub close_pair-to : (x0 : Ctree × Ctree) (x1 : Gtree) → to_state (our.close_pair x0 x1) ≡ wTrees.close_pair (to_pair to_tree to_tree x0) (to_grams x1)
+close_pair-to p remain = simp (close-to, bTree.union_rotated-to)
+
+pub cycle-to : (x0 : ℕ) (x1 : State) → to_state (our.cycle x0 x1) ≡ wTrees.cycle x0 (to_state x1)
+cycle-to h s = grind (bTree.is_empty-to, bGram.no_grams-to, close_pair-to, bRestrict.restrict-to, bRestrict.add_grams-to)
+
+pub cycles-to : (x0 : ℕ) (x1 : ℕ) (x2 : State) → to_state (our.cycles x0 x1 x2) ≡ wTrees.cycles x0 x1 (to_state x2)
+cycles-to u1 zero s = refl
+cycles-to h (suc n) s = rw (cycles-to h n (our.cycle h s)) (simp (cycle-to))
+
+pub unreached-to : (x0 : ℕ) (x1 : ℕ) (x2 : Ctree) → to_tree (our.unreached x0 x1 x2) ≡ wTrees.unreached x0 x1 (to_tree x2)
+unreached-to h n reached = λ i0. ((cycles-to h n (our.close (specStart.colorings (suc h)) reached (specStart.chromograms (suc h))) ∙ (λ i1. wTrees.cycles h n ((close-to (specStart.colorings (suc h)) reached (specStart.chromograms (suc h)) ∙ (λ i4. wTrees.close ((bStart.colorings-to (suc h)) i4) (to_tree reached) ((bStart.chromograms-to (suc h)) i4))) i1))) i0).0
+

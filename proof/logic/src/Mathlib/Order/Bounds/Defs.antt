@@ -1,0 +1,68 @@
+from ml.Base.Explicit use Andᵖ
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Data.Set.Defs use Set, Set-Nonemptyᵖ, Set-inst_membership, Set-of_pred
+
+pub record InfSet {ℓu_2} (α : Type ℓu_2) : Type ℓu_2 where
+  pub s_inf : Set {ℓu_2} α → α
+
+abbrev pub upper_bounds {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) → Set {ℓu_1}
+    α
+upper_bounds {α} ⦃i1⦄ s = Set-of_pred {ℓu_1} {α = α} (λ x. Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El ((Set-inst_membership {ℓu_1}
+  {α = α}).mem s a)) (λ _. i1.le a x)))
+
+abbrev pub IsGreatestᵖ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) →
+    Ω
+IsGreatestᵖ {α} ⦃i1⦄ s a = Andᵖ ((Set-inst_membership {ℓu_1} {α = α}).mem s a) ((Set-inst_membership {ℓu_1}
+  {α = α}).mem (upper_bounds {ℓu_1} {α = α} ⦃i1 = i1⦄ s) a)
+
+pub record IsGreatest {ℓu_1} {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) : Type 0 where
+  pub out : El (IsGreatestᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ s a)
+
+abbrev pub lower_bounds {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) → Set {ℓu_1}
+    α
+lower_bounds {α} ⦃i1⦄ s = Set-of_pred {ℓu_1} {α = α} (λ x. Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El ((Set-inst_membership {ℓu_1}
+  {α = α}).mem s a)) (λ _. i1.le x a)))
+
+abbrev pub IsGLBᵖ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) → Ω
+IsGLBᵖ {α} ⦃i1⦄ s a = IsGreatestᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ (lower_bounds {ℓu_1} {α = α} ⦃i1 = i1⦄
+  s) a
+
+pub record IsGLB {ℓu_1} {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) : Type 0 where
+  pub out : El (IsGLBᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ s a)
+
+pub record OrderInfSet {ℓu_2} (α : Type ℓu_2) ⦃i1 : LE {ℓu_2} α⦄ : Type ℓu_2 where
+  pub to_inf_set : InfSet {ℓu_2} α
+  pub is_glb_s_inf_of_is_glb : (s : Set {ℓu_2} α) → (a : α) → IsGLB {ℓu_2} {α = α} ⦃i1 = i1⦄ s a →
+      IsGLB {ℓu_2} {α = α} ⦃i1 = i1⦄ s (to_inf_set.s_inf s)
+
+pub record SupSet {ℓu_2} (α : Type ℓu_2) : Type ℓu_2 where
+  pub s_sup : Set {ℓu_2} α → α
+
+abbrev pub IsLeastᵖ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) →
+    Ω
+IsLeastᵖ {α} ⦃i1⦄ s a = Andᵖ ((Set-inst_membership {ℓu_1} {α = α}).mem s a) ((Set-inst_membership {ℓu_1}
+  {α = α}).mem (lower_bounds {ℓu_1} {α = α} ⦃i1 = i1⦄ s) a)
+
+pub record IsLeast {ℓu_1} {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) : Type 0 where
+  pub out : El (IsLeastᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ s a)
+
+abbrev pub IsLUBᵖ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) → Ω
+IsLUBᵖ {α} ⦃i1⦄ s a = IsLeastᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ (upper_bounds {ℓu_1} {α = α} ⦃i1 = i1⦄
+  s) a
+
+pub record IsLUB {ℓu_1} {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) (a : α) : Type 0 where
+  pub out : El (IsLUBᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ s a)
+
+pub record OrderSupSet {ℓu_2} (α : Type ℓu_2) ⦃i1 : LE {ℓu_2} α⦄ : Type ℓu_2 where
+  pub to_sup_set : SupSet {ℓu_2} α
+  pub is_lub_s_sup_of_is_lub : (s : Set {ℓu_2} α) → (a : α) → IsLUB {ℓu_2} {α = α} ⦃i1 = i1⦄ s a →
+      IsLUB {ℓu_2} {α = α} ⦃i1 = i1⦄ s (to_sup_set.s_sup s)
+
+abbrev pub BddAboveᵖ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) → Ω
+BddAboveᵖ {α} ⦃i1⦄ s = Set-Nonemptyᵖ {ℓu_1} {α = α} (upper_bounds {ℓu_1} {α = α} ⦃i1 = i1⦄
+  s)
+
+pub record BddAbove {ℓu_1} {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (s : Set {ℓu_1} α) : Type 0 where
+  pub out : El (BddAboveᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ s)

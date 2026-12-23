@@ -1,0 +1,37 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Bits ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, inl, inr, leb, refl, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌∷◌, ◌≡◌, ◌≤◌, ◌⊎◌
+from Rattle.trees.crate.needs use bits-impl-Bits-push-returns-goal
+from Rattle.trees.specs.Restrict use stack, stack_from
+from std.Path use ap, sym, ◌∙◌
+
+pub enough : (fuel w : ℕ) → w < 2 ^ fuel → stack_from fuel w ≡ stack_from (suc fuel) w
+enough zero w small = grind (small)
+enough (suc fuel) w small =
+  let half : w / 2 < 2 ^ fuel = omega in
+  ap (λ tail. cond (leb w 1) [] (eqb (w % 2) 1 ∷ tail)) (enough fuel (w / 2) half)
+
+pub pushed : (w b : ℕ) → 1 ≤ w → w < 2 ^ 62 → b ≤ 1 → stack (w * 2 + b) ≡ eqb b 1 ∷ stack w
+pushed w b positive small bit =
+  let large : leb (w * 2 + b) 1 ≡ false = grind in
+  let low : (w * 2 + b) % 2 ≡ b = omega in
+  let high : (w * 2 + b) / 2 ≡ w = omega in
+  let less : w < 2 ^ 63 = omega in
+  ap (λ test. cond test [] (eqb ((w * 2 + b) % 2) 1 ∷ stack_from 63 ((w * 2 + b) / 2))) large
+    ∙ ap (λ n. eqb n 1 ∷ stack_from 63 ((w * 2 + b) / 2)) low
+    ∙ ap (λ n. eqb b 1 ∷ stack_from 63 n) high
+    ∙ ap (λ tail. eqb b 1 ∷ tail) (enough 63 w less)
+
+pub bits-impl-Bits-push-returns {𝓁} : bits-impl-Bits-push-returns-goal {𝓁}
+bits-impl-Bits-push-returns known =
+  let w = known.fields_of-self.word in
+  let bit = known.if-bit.value in
+  let bound : bit ≤ 1 = elim known.if-bit.branch [ inl way ↦ omega way.value-is | inr way ↦ omega way.value-is ] in
+  let same : eqb bit 1 ≡ known.args.bit = elim known.if-bit.branch [
+    | inl way ↦ ap (λ n. eqb n 1) way.value-is ∙ sym way.if-bit.is
+    | inr way ↦ ap (λ n. eqb n 1) way.value-is ∙ sym way.if-bit.is
+  ] in
+  let small : w < 2 ^ 62 = omega known.«assert!if-word-lt4611686018427387904».is in
+  pushed w bit known.invariant_of-self.ends small bound ∙ ap (λ b. b ∷ stack w) same ∙ ap (λ s. known.args.bit ∷ s) (sym known.fields_of-self.is)

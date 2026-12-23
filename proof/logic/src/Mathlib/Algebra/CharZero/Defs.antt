@@ -1,0 +1,243 @@
+from ml.Base.Data use true, ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Falseᵖ, Iffᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl, Ne-symm, eq_false
+from ml.Base.Logic use ◌≢ᵖ◌
+from ml.Base.Notation use Zero
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use not_congr
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Function use Injective, Injective-eq_iff
+from ml.Init.Data.NeZero use NeZero, NeZero-mk, NeZero-ne
+from ml.Init.Data.Zero use closed-0b6aa586508d
+from ml.Init.Prelude use inst_decidable_eq_nat, inst_decidable_not, of_decide-eq_true
+from ml.Mathlib.Basic.Logic.Basic use Iff-not
+from ml.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-one, Nat-cast-zero
+from ml.Mathlib.Data.Nat.Init use Nat-AtLeastTwo, Nat-AtLeastTwo-ne-one, Nat-AtLeastTwo-to_ne_zero
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record CharZero {ℓu_1} (R : Type ℓu_1) ⦃i1 : AddMonoidWithOne {ℓu_1} R⦄ : Type 0 where
+  pub cast_injective : Injective {0, ℓu_1} {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)
+
+abbrev pub CharZero-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : AddMonoidWithOne {ℓu_1} R⦄ (cast_injective : Injective {0, ℓu_1}
+    {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)) → CharZero {ℓu_1} R ⦃i1 = i1⦄
+CharZero-mk {R} ⦃i1⦄ cast_injective = record { cast_injective = cast_injective }
+
+abbrev pub Nat-cast_injective {ℓu_1} : (R : Type ℓu_1) (i1 : AddMonoidWithOne {ℓu_1} R) (i2 : CharZero {ℓu_1}
+    R ⦃i1 = i1⦄) → Injective {0, ℓu_1} {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)
+Nat-cast_injective R i1 i2 = i2.cast_injective
+
+abbrev pub Nat-cast_inj {ℓu_1} : (R : Type ℓu_1) → (i1 : AddMonoidWithOne {ℓu_1} R) →
+    let s1 : ℕ → R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (m : ℕ) → (n : ℕ) → ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1}
+    {A = R} (s1 m) (s1 n)) (◌≡◌ {0} {A = ℕ} m n)
+Nat-cast_inj = λ R. λ i1.
+  let s1 : ℕ → R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2. λ m. λ n. Injective-eq_iff {0, ℓu_1} ℕ ℕ_coded R s1 (Nat-cast_injective {ℓu_1} R i1 i2) m n
+
+abbrev pub Nat-cast-eq-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = s1 n in
+    let s3 = ◌≡◌ {0} {A = ℕ} n 0 in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 i1.to_add_monoid.to_zero.zero) s3
+Nat-cast-eq-zero = λ R. λ cR. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2. λ n.
+  let s2 : R = s1 n in
+  let s3 = ◌≡◌ {0} {A = ℕ} n 0 in
+  let s4 : R = s1 0 in
+  let s5 : Ω = Eqᵖ {ℓu_1} R s2 s4 in
+  let s6 : Ω = Eqᵖ {0} ℕ n 0 in
+  let s7 : ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 s4) s3 = Nat-cast_inj {ℓu_1} R i1 i2 n 0 in
+  let s8 = coe 1 0 (i. El (Iffᵖ (propext {a = s5} {b = s6} (λ x. ≡ᵖ_intro {0} ℕ n 0 (s7.0 (≡ᵖ_elim {ℓu_1}
+  R cR s2 s4 x)), λ x. ≡ᵖ_intro {ℓu_1} R s2 s4 (s7.1 (≡ᵖ_elim {0} ℕ ℕ_coded n 0 x))) i) s6)) (↔ᵖ_intro
+  s6 s6 (Iff-rfl {a = s6}).0 (Iff-rfl {a = s6}).1) in
+  coe 0 1 (i. ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 (Nat-cast-zero {ℓu_1} R cR i1 i)) s3) (λ x. ≡ᵖ_elim {0}
+  ℕ ℕ_coded n 0 (↔ᵖ_mp s5 s6 s8 (≡ᵖ_intro {ℓu_1} R s2 s4 x)), λ x. ≡ᵖ_elim {ℓu_1} R cR s2 s4
+  (↔ᵖ_mpr s5 s6 s8 (≡ᵖ_intro {0} ℕ n 0 x)))
+
+abbrev pub Nat-cast-ne-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_add_monoid.to_zero.zero in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 s1 → ⊥) (◌≡◌ {0} {A = ℕ} n 0 → ⊥)
+Nat-cast-ne-zero = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_add_monoid.to_zero.zero in
+  λ i2. λ n.
+  let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s3 : Ω = Eqᵖ {ℓu_1} R s2 s1 in
+  let s4 : ◌↔◌ {0, 0} (El s3 → ⊥) (El (Eqᵖ {0} ℕ n 0) → ⊥) = not_congr s3 (Eqᵖ {0} ℕ n 0)
+  (λ x. ≡ᵖ_intro {0} ℕ n 0 ((Nat-cast-eq-zero {ℓu_1} R cR i1 i2 n).0 (≡ᵖ_elim {ℓu_1} R cR s2 s1 x)),
+  λ x. ≡ᵖ_intro {ℓu_1} R s2 s1 ((Nat-cast-eq-zero {ℓu_1} R cR i1 i2 n).1 (≡ᵖ_elim {0} ℕ ℕ_coded
+  n 0 x))) in
+  (λ x x1. s4.0 (λ x2. x (≡ᵖ_elim {ℓu_1} R cR s2 s1 x2)) (≡ᵖ_intro {0} ℕ n 0 x1), λ x x1. s4.1 (λ x2. x
+  (≡ᵖ_elim {0} ℕ ℕ_coded n 0 x2)) (≡ᵖ_intro {ℓu_1} R s2 s1 x1))
+
+abbrev pub OfNat-of_nat-ne-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) → (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) → (i3 : Nat-AtLeastTwo n) → ◌≡◌ {ℓu_1}
+    {A = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n) i1.to_add_monoid.to_zero.zero → ⊥
+OfNat-of_nat-ne-zero = λ R. λ cR. λ i1. λ i2. λ n. λ i3. (Nat-cast-ne-zero {ℓu_1} R cR i1 i2 n).1 (NeZero-ne {0}
+  ℕ closed-0b6aa586508d n (Nat-AtLeastTwo-to_ne_zero n i3))
+
+abbrev pub Nat-cast-eq-one {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = s1 n in
+    let s3 = ◌≡◌ {0} {A = ℕ} n 1 in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 i1.to_one.one) s3
+Nat-cast-eq-one = λ R. λ cR. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2. λ n.
+  let s2 : R = s1 n in
+  let s3 = ◌≡◌ {0} {A = ℕ} n 1 in
+  let s4 : R = s1 1 in
+  let s5 : Ω = Eqᵖ {ℓu_1} R s2 s4 in
+  let s6 : Ω = Eqᵖ {0} ℕ n 1 in
+  let s7 : ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 s4) s3 = Nat-cast_inj {ℓu_1} R i1 i2 n 1 in
+  let s8 = coe 1 0 (i. El (Iffᵖ (propext {a = s5} {b = s6} (λ x. ≡ᵖ_intro {0} ℕ n 1 (s7.0 (≡ᵖ_elim {ℓu_1}
+  R cR s2 s4 x)), λ x. ≡ᵖ_intro {ℓu_1} R s2 s4 (s7.1 (≡ᵖ_elim {0} ℕ ℕ_coded n 1 x))) i) s6)) (↔ᵖ_intro
+  s6 s6 (Iff-rfl {a = s6}).0 (Iff-rfl {a = s6}).1) in
+  coe 0 1 (i. ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 (Nat-cast-one {ℓu_1} R cR i1 i)) s3) (λ x. ≡ᵖ_elim {0}
+  ℕ ℕ_coded n 1 (↔ᵖ_mp s5 s6 s8 (≡ᵖ_intro {ℓu_1} R s2 s4 x)), λ x. ≡ᵖ_elim {ℓu_1} R cR s2 s4
+  (↔ᵖ_mpr s5 s6 s8 (≡ᵖ_intro {0} ℕ n 1 x)))
+
+abbrev pub Nat-cast-ne-one {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_one.one in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 s1 → ⊥) (◌≡◌ {0} {A = ℕ} n 1 → ⊥)
+Nat-cast-ne-one = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_one.one in
+  λ i2. λ n.
+  let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s3 : Ω = Eqᵖ {ℓu_1} R s2 s1 in
+  let s4 : ◌↔◌ {0, 0} (El s3 → ⊥) (El (Eqᵖ {0} ℕ n 1) → ⊥) = Iff-not s3 (Eqᵖ {0} ℕ n 1) (λ x. ≡ᵖ_intro {0}
+  ℕ n 1 ((Nat-cast-eq-one {ℓu_1} R cR i1 i2 n).0 (≡ᵖ_elim {ℓu_1} R cR s2 s1 x)), λ x. ≡ᵖ_intro {ℓu_1}
+  R s2 s1 ((Nat-cast-eq-one {ℓu_1} R cR i1 i2 n).1 (≡ᵖ_elim {0} ℕ ℕ_coded n 1 x))) in
+  (λ x x1. s4.0 (λ x2. x (≡ᵖ_elim {ℓu_1} R cR s2 s1 x2)) (≡ᵖ_intro {0} ℕ n 1 x1), λ x x1. s4.1 (λ x2. x
+  (≡ᵖ_elim {0} ℕ ℕ_coded n 1 x2)) (≡ᵖ_intro {ℓu_1} R s2 s1 x1))
+
+abbrev pub OfNat-of_nat-ne-one {ℓu_1} : (R : Type ℓu_1) (cR : Coded {ℓu_1} R) (i1 : AddMonoidWithOne {ℓu_1}
+    R) (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) (n : ℕ) (i3 : Nat-AtLeastTwo n) → ◌≡◌ {ℓu_1} {A = R}
+    (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n) i1.to_one.one → ⊥
+OfNat-of_nat-ne-one R cR i1 i2 n i3 = (Nat-cast-ne-one {ℓu_1} R cR i1 i2 n).1 (Nat-AtLeastTwo-ne-one n i3)
+
+abbrev pub OfNat-one-ne-of_nat {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) → (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s1 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    (i3 : Nat-AtLeastTwo n) → ◌≡◌ {ℓu_1} {A = R} i1.to_one.one s1 → ⊥
+OfNat-one-ne-of_nat = λ R. λ cR. λ i1. λ i2. λ n.
+  let s1 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  λ i3. Ne-symm {ℓu_1} {α = R} {a = s1} {b = i1.to_one.one} (OfNat-of_nat-ne-one {ℓu_1} R cR i1 i2 n i3)
+
+abbrev pub OfNat-of_nat-ne-one-simp_1 {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) → (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s1 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    let s2 : Ω = Eqᵖ {ℓu_1} R s1 i1.to_one.one in
+    (i3 : Nat-AtLeastTwo n) → ◌≡◌ {0} {A = Ω} s2 Falseᵖ
+OfNat-of_nat-ne-one-simp_1 = λ R. λ cR. λ i1. λ i2. λ n.
+  let s1 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s2 : Ω = Eqᵖ {ℓu_1} R s1 i1.to_one.one in
+  λ i3. eq_false {p = s2} (λ x. OfNat-of_nat-ne-one {ℓu_1} R cR i1 i2 n i3 (≡ᵖ_elim {ℓu_1} R cR s1 i1.to_one.one
+  x))
+
+abbrev pub OfNat-zero-ne-of_nat {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_add_monoid.to_zero.zero in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    (i3 : Nat-AtLeastTwo n) → ◌≡◌ {ℓu_1} {A = R} s1 s2 → ⊥
+OfNat-zero-ne-of_nat = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_add_monoid.to_zero.zero in
+  λ i2. λ n.
+  let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  λ i3. Ne-symm {ℓu_1} {α = R} {a = s2} {b = s1} (OfNat-of_nat-ne-zero {ℓu_1} R cR i1 i2 n i3)
+
+abbrev pub OfNat-zero-ne-of_nat-simp_1 {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_add_monoid.to_zero.zero in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    let s3 : Ω = Eqᵖ {ℓu_1} R s1 s2 in
+    (i3 : Nat-AtLeastTwo n) → ◌≡◌ {0} {A = Ω} s3 Falseᵖ
+OfNat-zero-ne-of_nat-simp_1 = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_add_monoid.to_zero.zero in
+  λ i2. λ n.
+  let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s3 : Ω = Eqᵖ {ℓu_1} R s1 s2 in
+  λ i3. eq_false {p = s3} (λ x. OfNat-zero-ne-of_nat {ℓu_1} R cR i1 i2 n i3 (≡ᵖ_elim {ℓu_1} R cR s1 s2
+  x))
+
+abbrev pub OfNat-one-ne-of_nat-simp_1 {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) → (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s1 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    let s2 : Ω = Eqᵖ {ℓu_1} R i1.to_one.one s1 in
+    (i3 : Nat-AtLeastTwo n) → ◌≡◌ {0} {A = Ω} s2 Falseᵖ
+OfNat-one-ne-of_nat-simp_1 = λ R. λ cR. λ i1. λ i2. λ n.
+  let s1 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s2 : Ω = Eqᵖ {ℓu_1} R i1.to_one.one s1 in
+  λ i3. eq_false {p = s2} (λ x. OfNat-one-ne-of_nat {ℓu_1} R cR i1 i2 n i3 (≡ᵖ_elim {ℓu_1} R cR i1.to_one.one
+  s1 x))
+
+abbrev pub Nat-cast_inj-simp_1 {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (m : ℕ) →
+    let s2 : R = s1 m in
+    (n : ℕ) →
+    let s3 : R = s1 n in
+    let s4 : Ω = Eqᵖ {ℓu_1} R s2 s3 in
+    ◌≡◌ {0} {A = Ω} s4 (Eqᵖ {0} ℕ m n)
+Nat-cast_inj-simp_1 = λ R. λ cR. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2. λ m.
+  let s2 : R = s1 m in
+  λ n.
+  let s3 : R = s1 n in
+  let s4 : Ω = Eqᵖ {ℓu_1} R s2 s3 in
+  let s5 : ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 s3) (◌≡◌ {0} {A = ℕ} m n) = Nat-cast_inj {ℓu_1}
+  R i1 i2 m n in
+  propext {a = s4} {b = Eqᵖ {0} ℕ m n} (λ x. ≡ᵖ_intro {0} ℕ m n (s5.0 (≡ᵖ_elim {ℓu_1} R cR s2 s3
+  x)), λ x. ≡ᵖ_intro {ℓu_1} R s2 s3 (s5.1 (≡ᵖ_elim {0} ℕ ℕ_coded m n x)))
+
+abbrev pub OfNat-of_nat-ne-zero-simp_1 {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_add_monoid.to_zero.zero in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    let s3 : Ω = Eqᵖ {ℓu_1} R s2 s1 in
+    (i3 : Nat-AtLeastTwo n) → ◌≡◌ {0} {A = Ω} s3 Falseᵖ
+OfNat-of_nat-ne-zero-simp_1 = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_add_monoid.to_zero.zero in
+  λ i2. λ n.
+  let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s3 : Ω = Eqᵖ {ℓu_1} R s2 s1 in
+  λ i3. eq_false {p = s3} (λ x. OfNat-of_nat-ne-zero {ℓu_1} R cR i1 i2 n i3 (≡ᵖ_elim {ℓu_1} R cR s2 s1
+  x))
+
+abbrev pub NeZero-CharZero-one {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : AddMonoidWithOne {ℓu_2}
+    M) →
+    let s1 : Zero {ℓu_2} M = i1.to_add_monoid.to_zero in
+    (i2 : CharZero {ℓu_2} M ⦃i1 = i1⦄) → NeZero {ℓu_2} {R = M} ⦃i1 = s1⦄ i1.to_one.one
+NeZero-CharZero-one = λ M. λ cM. λ i1.
+  let s1 : Zero {ℓu_2} M = i1.to_add_monoid.to_zero in
+  λ i2.
+  let s2 : Ω = ◌≢ᵖ◌ {0} {A = ℕ} 1 0 in
+  let s3 : Ω = Eqᵖ {0} ℕ 1 0 in
+  let s4 : M = s1.zero in
+  let s5 : M = Nat-cast {ℓu_2} {R = M} ⦃i1 = i1.to_nat_cast⦄ 1 in
+  let s6 : Ω = Eqᵖ {ℓu_2} M s5 s4 in
+  NeZero-mk {ℓu_2} {R = M} ⦃i1 = s1⦄ {n = i1.to_one.one} (coe 0 1 (i. ◌≡◌ {ℓu_2} {A = M} (Nat-cast-one {ℓu_2}
+  M cM i1 i) s4 → ⊥) (λ x. ¬ᵖ_elim s6 (coe 1 0 (i. El (propext {a = ◌≢ᵖ◌ {ℓu_2} {A = M} s5 s4}
+  {b = s2} (λ x1. ¬ᵖ_intro s3 (λ x2. (Nat-cast-ne-zero {ℓu_2} M cM i1 i2 1).0 (λ x3. ¬ᵖ_elim s6 x1 (≡ᵖ_intro {ℓu_2}
+  M s5 s4 x3)) (≡ᵖ_elim {0} ℕ ℕ_coded 1 0 x2)), λ x1. ¬ᵖ_intro s6 (λ x2. (Nat-cast-ne-zero {ℓu_2}
+  M cM i1 i2 1).1 (λ x3. ¬ᵖ_elim s3 x1 (≡ᵖ_intro {0} ℕ 1 0 x3)) (≡ᵖ_elim {ℓu_2} M cM s5 s4 x2)))
+  i)) (of_decide-eq_true s2 (inst_decidable_not {p = s3} ⦃dp = inst_decidable_eq_nat 1 0⦄) (λ _. true))) (≡ᵖ_intro {ℓu_2}
+  M s5 s4 x)))

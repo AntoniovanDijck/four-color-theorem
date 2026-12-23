@@ -1,0 +1,350 @@
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl, congr_arg
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Add, Mul
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Commutative, Commutative-mk
+from ml.Init.Data.Function use Injective, Injective-eq_iff, Injective-ne_iff
+from ml.Mathlib.Algebra.Regular.Defs use IsAddLeftRegular, IsAddRightRegular, IsLeftRegular, IsRightRegular
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record Semigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_mul : Mul {ℓu_2} G
+  pub mul_assoc : (a : G) → (b : G) → (c : G) → El (Eqᵖ {ℓu_2} G (to_mul.mul (to_mul.mul a b) c) (to_mul.mul
+      a (to_mul.mul b c)))
+
+pub record IsRightCancelMul {ℓu_2} (G : Type ℓu_2) ⦃i1 : Mul {ℓu_2} G⦄ : Type ℓu_2 where
+  pub mul_right_cancel : (a : G) → IsRightRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a
+
+abbrev pub IsRightCancelMul-mk {ℓu_2} : {G : Type ℓu_2} ⦃i1 : Mul {ℓu_2} G⦄ (mul_right_cancel' : (a : G) →
+    IsRightRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a) → IsRightCancelMul {ℓu_2} G ⦃i1 = i1⦄
+IsRightCancelMul-mk {G} ⦃i1⦄ mul_right_cancel' = record { mul_right_cancel = mul_right_cancel' }
+
+pub record AddCommMagma {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add : Add {ℓu_2} G
+  pub add_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_add.add a b) (to_add.add b a))
+
+pub record CommSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_semigroup : Semigroup {ℓu_2} G
+  pub mul_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_semigroup.to_mul.mul a b) (to_semigroup.to_mul.mul
+      b a))
+
+pub record AddSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add : Add {ℓu_2} G
+  pub add_assoc : (a : G) → (b : G) → (c : G) → El (Eqᵖ {ℓu_2} G (to_add.add (to_add.add a b) c) (to_add.add
+      a (to_add.add b c)))
+
+pub record AddCommSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_semigroup : AddSemigroup {ℓu_2} G
+  pub add_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_add_semigroup.to_add.add a b) (to_add_semigroup.to_add.add
+      b a))
+
+abbrev pub AddCommSemigroup-to_add_comm_magma {ℓu_2} : {G : Type ℓu_2} ⦃self : AddCommSemigroup {ℓu_2} G⦄ →
+    AddCommMagma {ℓu_2} G
+AddCommSemigroup-to_add_comm_magma {G} ⦃self⦄ = record { to_add = self.to_add_semigroup.to_add; add_comm = self.add_comm }
+
+abbrev pub add_assoc {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : AddSemigroup {ℓu_1} G) (a b c : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_add.add (i1.to_add.add a b) c) (i1.to_add.add a (i1.to_add.add b c))
+add_assoc G cG i1 a b c = ≡ᵖ_elim {ℓu_1} G cG (i1.to_add.add (i1.to_add.add a b) c) (i1.to_add.add a (i1.to_add.add
+  b c)) (i1.add_assoc a b c)
+
+pub record RightCancelSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_semigroup : Semigroup {ℓu_2} G
+  pub to_is_right_cancel_mul : IsRightCancelMul {ℓu_2} G ⦃i1 = to_semigroup.to_mul⦄
+
+pub record IsLeftCancelAdd {ℓu_2} (G : Type ℓu_2) ⦃i1 : Add {ℓu_2} G⦄ : Type ℓu_2 where
+  pub add_left_cancel : (a : G) → IsAddLeftRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a
+
+abbrev pub IsLeftCancelAdd-mk {ℓu_2} : {G : Type ℓu_2} ⦃i1 : Add {ℓu_2} G⦄ (add_left_cancel' : (a : G) →
+    IsAddLeftRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a) → IsLeftCancelAdd {ℓu_2} G ⦃i1 = i1⦄
+IsLeftCancelAdd-mk {G} ⦃i1⦄ add_left_cancel' = record { add_left_cancel = add_left_cancel' }
+
+pub record AddLeftCancelSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_semigroup : AddSemigroup {ℓu_2} G
+  pub to_is_left_cancel_add : IsLeftCancelAdd {ℓu_2} G ⦃i1 = to_add_semigroup.to_add⦄
+
+pub record IsRightCancelAdd {ℓu_2} (G : Type ℓu_2) ⦃i1 : Add {ℓu_2} G⦄ : Type ℓu_2 where
+  pub add_right_cancel : (a : G) → IsAddRightRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a
+
+abbrev pub IsRightCancelAdd-mk {ℓu_2} : {G : Type ℓu_2} ⦃i1 : Add {ℓu_2} G⦄ (add_right_cancel' : (a : G) →
+    IsAddRightRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a) → IsRightCancelAdd {ℓu_2} G ⦃i1 = i1⦄
+IsRightCancelAdd-mk {G} ⦃i1⦄ add_right_cancel' = record { add_right_cancel = add_right_cancel' }
+
+pub record AddRightCancelSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_semigroup : AddSemigroup {ℓu_2} G
+  pub to_is_right_cancel_add : IsRightCancelAdd {ℓu_2} G ⦃i1 = to_add_semigroup.to_add⦄
+
+pub record IsMulCommutative {ℓu_2} (M : Type ℓu_2) ⦃i1 : Mul {ℓu_2} M⦄ : Type ℓu_2 where
+  pub is_comm : Commutative {ℓu_2} {α = M} i1.mul
+
+abbrev pub IsMulCommutative-mk {ℓu_2} : {M : Type ℓu_2} ⦃i1 : Mul {ℓu_2} M⦄ (is_comm : Commutative {ℓu_2}
+    {α = M} i1.mul) → IsMulCommutative {ℓu_2} M ⦃i1 = i1⦄
+IsMulCommutative-mk {M} ⦃i1⦄ is_comm = record { is_comm = is_comm }
+
+abbrev pub mul_comm' {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Mul {ℓu_2} M) (i2 : IsMulCommutative {ℓu_2}
+    M ⦃i1 = i1⦄) (a b : M) → ◌≡◌ {ℓu_2} {A = M} (i1.mul a b) (i1.mul b a)
+mul_comm' M cM i1 i2 a b = ≡ᵖ_elim {ℓu_2} M cM (i1.mul a b) (i1.mul b a) (i2.is_comm.comm a b)
+
+pub record CommMagma {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_mul : Mul {ℓu_2} G
+  pub mul_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_mul.mul a b) (to_mul.mul b a))
+
+abbrev pub add_comm {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : AddCommMagma {ℓu_1} G) (a b : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_add.add a b) (i1.to_add.add b a)
+add_comm G cG i1 a b = ≡ᵖ_elim {ℓu_1} G cG (i1.to_add.add a b) (i1.to_add.add b a) (i1.add_comm a b)
+
+pub record IsCancelAdd {ℓu_2} (G : Type ℓu_2) ⦃i1 : Add {ℓu_2} G⦄ : Type ℓu_2 where
+  pub to_is_left_cancel_add : IsLeftCancelAdd {ℓu_2} G ⦃i1 = i1⦄
+  pub to_is_right_cancel_add : IsRightCancelAdd {ℓu_2} G ⦃i1 = i1⦄
+
+abbrev pub IsCancelAdd-mk {ℓu_2} : {G : Type ℓu_2} ⦃i1 : Add {ℓu_2} G⦄ ⦃toIsLeftCancelAdd : IsLeftCancelAdd {ℓu_2}
+    G ⦃i1 = i1⦄⦄ ⦃toIsRightCancelAdd : IsRightCancelAdd {ℓu_2} G ⦃i1 = i1⦄⦄ → IsCancelAdd {ℓu_2}
+    G ⦃i1 = i1⦄
+IsCancelAdd-mk {G} ⦃i1⦄ ⦃toIsLeftCancelAdd⦄ ⦃toIsRightCancelAdd⦄ = record { to_is_left_cancel_add = toIsLeftCancelAdd;
+  to_is_right_cancel_add = toIsRightCancelAdd }
+
+abbrev pub add_right_cancel {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsRightCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) →
+    let s1 : G = i1.add a b in
+    (c : G) →
+    let s2 : G = i1.add c b in
+    (a' : ◌≡◌ {ℓu_1} {A = G} s1 s2) → ◌≡◌ {ℓu_1} {A = G} a c
+add_right_cancel = λ G. λ cG. λ i1. λ i2. λ a. λ b.
+  let s1 : G = i1.add a b in
+  λ c.
+  let s2 : G = i1.add c b in
+  λ a'. ≡ᵖ_elim {ℓu_1} G cG a c (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} G s1 s2)) (λ _. Eqᵖ {ℓu_1} G a
+  c) (∀ᵖ_elim {ℓu_1} G (λ c1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G s1 (i1.add c1 b))) (λ _. Eqᵖ {ℓu_1} G
+  a c1)) (∀ᵖ_elim {ℓu_1} G (λ c1. Allᵖ {ℓu_1} G (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1} G (i1.add c1
+  b) (i1.add a₂ b))) (λ _. Eqᵖ {ℓu_1} G c1 a₂))) (i2.add_right_cancel b).out a) c) (≡ᵖ_intro {ℓu_1}
+  G s1 s2 a'))
+
+pub record IsAddCommutative {ℓu_2} (M : Type ℓu_2) ⦃i1 : Add {ℓu_2} M⦄ : Type ℓu_2 where
+  pub is_comm : Commutative {ℓu_2} {α = M} i1.add
+
+abbrev pub IsAddCommutative-mk {ℓu_2} : {M : Type ℓu_2} ⦃i1 : Add {ℓu_2} M⦄ (is_comm : Commutative {ℓu_2}
+    {α = M} i1.add) → IsAddCommutative {ℓu_2} M ⦃i1 = i1⦄
+IsAddCommutative-mk {M} ⦃i1⦄ is_comm = record { is_comm = is_comm }
+
+pub record IsLeftCancelMul {ℓu_2} (G : Type ℓu_2) ⦃i1 : Mul {ℓu_2} G⦄ : Type ℓu_2 where
+  pub mul_left_cancel : (a : G) → IsLeftRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a
+
+abbrev pub IsLeftCancelMul-mk {ℓu_2} : {G : Type ℓu_2} ⦃i1 : Mul {ℓu_2} G⦄ (mul_left_cancel' : (a : G) →
+    IsLeftRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a) → IsLeftCancelMul {ℓu_2} G ⦃i1 = i1⦄
+IsLeftCancelMul-mk {G} ⦃i1⦄ mul_left_cancel' = record { mul_left_cancel = mul_left_cancel' }
+
+pub record LeftCancelSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_semigroup : Semigroup {ℓu_2} G
+  pub to_is_left_cancel_mul : IsLeftCancelMul {ℓu_2} G ⦃i1 = to_semigroup.to_mul⦄
+
+abbrev pub add_left_cancel {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsLeftCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) →
+    let s1 : G = i1.add a b in
+    (c : G) →
+    let s2 : G = i1.add a c in
+    (a' : ◌≡◌ {ℓu_1} {A = G} s1 s2) → ◌≡◌ {ℓu_1} {A = G} b c
+add_left_cancel = λ G. λ cG. λ i1. λ i2. λ a. λ b.
+  let s1 : G = i1.add a b in
+  λ c.
+  let s2 : G = i1.add a c in
+  λ a'. ≡ᵖ_elim {ℓu_1} G cG b c (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} G s1 s2)) (λ _. Eqᵖ {ℓu_1} G b
+  c) (∀ᵖ_elim {ℓu_1} G (λ c1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G s1 (i1.add a c1))) (λ _. Eqᵖ {ℓu_1} G
+  b c1)) (∀ᵖ_elim {ℓu_1} G (λ b1. Allᵖ {ℓu_1} G (λ c1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G (i1.add a b1)
+  (i1.add a c1))) (λ _. Eqᵖ {ℓu_1} G b1 c1))) (i2.add_left_cancel a).out b) c) (≡ᵖ_intro {ℓu_1} G s1
+  s2 a'))
+
+abbrev pub add_right_injective {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsLeftCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → Injective {ℓu_1, ℓu_1} {α = G} {β = G}
+    (i1.add a)
+add_right_injective = λ G. λ cG. λ i1. λ i2. λ a. record { out = ∀ᵖ_intro {ℓu_1} G (λ x. Allᵖ {ℓu_1}
+  G (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G (i1.add a x) (i1.add a x1))) (λ _. Eqᵖ {ℓu_1} G x x1))) (λ x.
+  let s1 : G = i1.add a x in
+  ∀ᵖ_intro {ℓu_1} G (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G s1 (i1.add a x1))) (λ _. Eqᵖ {ℓu_1} G x
+  x1)) (λ x1. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} G s1 (i1.add a x1))) (λ _. Eqᵖ {ℓu_1} G x x1) (λ a1. ≡ᵖ_intro {ℓu_1}
+  G x x1 (add_left_cancel {ℓu_1} G cG i1 i2 a x x1 (≡ᵖ_elim {ℓu_1} G cG s1 (i1.add a x1) a1))))) }
+
+abbrev pub add_right_inj {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsLeftCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) → (c : G) → ◌↔◌ {ℓu_1, ℓu_1}
+    (◌≡◌ {ℓu_1} {A = G} (i1.add a b) (i1.add a c)) (◌≡◌ {ℓu_1} {A = G} b c)
+add_right_inj = λ G. λ cG. λ i1. λ i2. λ a. λ b. λ c. Injective-eq_iff {ℓu_1, ℓu_1} G cG G (i1.add a)
+  (add_right_injective {ℓu_1} G cG i1 i2 a) b c
+
+abbrev pub add_right_inj-simp_1 {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1}
+    G) → (i2 : IsLeftCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) →
+    let s1 : G = i1.add a b in
+    (c : G) →
+    let s2 : G = i1.add a c in
+    let s3 : Ω = Eqᵖ {ℓu_1} G s1 s2 in
+    let s4 : Ω = Eqᵖ {ℓu_1} G b c in
+    ◌≡◌ {0} {A = Ω} s3 s4
+add_right_inj-simp_1 = λ G. λ cG. λ i1. λ i2. λ a. λ b.
+  let s1 : G = i1.add a b in
+  λ c.
+  let s2 : G = i1.add a c in
+  let s3 : Ω = Eqᵖ {ℓu_1} G s1 s2 in
+  let s4 : Ω = Eqᵖ {ℓu_1} G b c in
+  let s5 : ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = G} s1 s2) (◌≡◌ {ℓu_1} {A = G} b c) = add_right_inj {ℓu_1}
+  G cG i1 i2 a b c in
+  propext {a = s3} {b = s4} (λ a1. ≡ᵖ_intro {ℓu_1} G b c (s5.0 (≡ᵖ_elim {ℓu_1} G cG s1 s2 a1)), λ x. ≡ᵖ_intro {ℓu_1}
+  G s1 s2 (s5.1 (≡ᵖ_elim {ℓu_1} G cG b c x)))
+
+abbrev pub SemiconjByᵖ {ℓu_2} : {M : Type ℓu_2} ⦃i1 : Mul {ℓu_2} M⦄ (a x y : M) → Ω
+SemiconjByᵖ {M} ⦃i1⦄ a x y = Eqᵖ {ℓu_2} M (i1.mul a x) (i1.mul y a)
+
+pub record SemiconjBy {ℓu_2} {M : Type ℓu_2} ⦃i1 : Mul {ℓu_2} M⦄ (a x y : M) : Type 0 where
+  pub out : El (SemiconjByᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a x y)
+
+abbrev pub add_comm' {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Add {ℓu_2} M) (i2 : IsAddCommutative {ℓu_2}
+    M ⦃i1 = i1⦄) (a b : M) → ◌≡◌ {ℓu_2} {A = M} (i1.add a b) (i1.add b a)
+add_comm' M cM i1 i2 a b = ≡ᵖ_elim {ℓu_2} M cM (i1.add a b) (i1.add b a) (i2.is_comm.comm a b)
+
+abbrev pub Commuteᵖ {ℓu_2} : {M : Type ℓu_2} ⦃i1 : Mul {ℓu_2} M⦄ (a b : M) → Ω
+Commuteᵖ {M} ⦃i1⦄ a b = SemiconjByᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a b b
+
+pub record Commute {ℓu_2} {M : Type ℓu_2} ⦃i1 : Mul {ℓu_2} M⦄ (a b : M) : Type 0 where
+  pub out : El (Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a b)
+
+abbrev pub Commute-eq_1 {ℓu_2} : (M : Type ℓu_2) (i1 : Mul {ℓu_2} M) (a b : M) → ◌≡◌ {0} {A = Ω}
+    (Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a b) (SemiconjByᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a b b)
+Commute-eq_1 M i1 a b = λ _. Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a b
+
+abbrev pub mul_comm {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : CommMagma {ℓu_1} G) (a b : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_mul.mul a b) (i1.to_mul.mul b a)
+mul_comm G cG i1 a b = ≡ᵖ_elim {ℓu_1} G cG (i1.to_mul.mul a b) (i1.to_mul.mul b a) (i1.mul_comm a b)
+
+abbrev pub CommMagma-to_is_commutative {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : CommMagma {ℓu_1}
+    G) → IsMulCommutative {ℓu_1} G ⦃i1 = i1.to_mul⦄
+CommMagma-to_is_commutative = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_mul.mul in
+  IsMulCommutative-mk {ℓu_1} {M = G} ⦃i1 = i1.to_mul⦄ (Commutative-mk {ℓu_1} {α = G} {op = s1} (λ a b. ≡ᵖ_intro {ℓu_1}
+  G (s1 a b) (s1 b a) (mul_comm {ℓu_1} G cG i1 a b)))
+
+abbrev pub mul_left_cancel {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Mul {ℓu_1} G) →
+    (i2 : IsLeftCancelMul {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) →
+    let s1 : G = i1.mul a b in
+    (c : G) →
+    let s2 : G = i1.mul a c in
+    (a' : ◌≡◌ {ℓu_1} {A = G} s1 s2) → ◌≡◌ {ℓu_1} {A = G} b c
+mul_left_cancel = λ G. λ cG. λ i1. λ i2. λ a. λ b.
+  let s1 : G = i1.mul a b in
+  λ c.
+  let s2 : G = i1.mul a c in
+  λ a'. ≡ᵖ_elim {ℓu_1} G cG b c (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} G s1 s2)) (λ _. Eqᵖ {ℓu_1} G b
+  c) (∀ᵖ_elim {ℓu_1} G (λ c1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G s1 (i1.mul a c1))) (λ _. Eqᵖ {ℓu_1} G
+  b c1)) (∀ᵖ_elim {ℓu_1} G (λ b1. Allᵖ {ℓu_1} G (λ c1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G (i1.mul a b1)
+  (i1.mul a c1))) (λ _. Eqᵖ {ℓu_1} G b1 c1))) (i2.mul_left_cancel a).out b) c) (≡ᵖ_intro {ℓu_1} G s1
+  s2 a'))
+
+abbrev pub add_left_injective {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsRightCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → Injective {ℓu_1, ℓu_1} {α = G} {β = G}
+    (λ x. i1.add x a)
+add_left_injective = λ G. λ cG. λ i1. λ i2. λ a. record { out = ∀ᵖ_intro {ℓu_1} G (λ x. Allᵖ {ℓu_1}
+  G (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G (i1.add x a) (i1.add x1 a))) (λ _. Eqᵖ {ℓu_1} G x x1))) (λ x.
+  let s1 : G = i1.add x a in
+  ∀ᵖ_intro {ℓu_1} G (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G s1 (i1.add x1 a))) (λ _. Eqᵖ {ℓu_1} G x
+  x1)) (λ x1. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} G s1 (i1.add x1 a))) (λ _. Eqᵖ {ℓu_1} G x x1) (λ a1. ≡ᵖ_intro {ℓu_1}
+  G x x1 (add_right_cancel {ℓu_1} G cG i1 i2 x a x1 (≡ᵖ_elim {ℓu_1} G cG s1 (i1.add x1 a) a1))))) }
+
+abbrev pub add_right_cancel_iff {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1}
+    G) → (i2 : IsRightCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) → (c : G) → ◌↔◌ {ℓu_1, ℓu_1}
+    (◌≡◌ {ℓu_1} {A = G} (i1.add b a) (i1.add c a)) (◌≡◌ {ℓu_1} {A = G} b c)
+add_right_cancel_iff = λ G. λ cG. λ i1. λ i2. λ a. λ b. λ c. (add_right_cancel {ℓu_1} G cG i1 i2 b a c,
+  congr_arg {ℓu_1, ℓu_1} {α = G} {β = G} {a₁ = b} {a₂ = c} (λ b1. i1.add b1 a))
+
+abbrev pub commute_iff_eq {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Mul {ℓu_2} M) →
+    (a : M) → (b : M) →
+    let s1 : M = i1.mul a b in
+    let s2 : M = i1.mul b a in
+    ◌↔◌ {0, ℓu_2} (Commute {ℓu_2} {M = M} ⦃i1 = i1⦄ a b) (◌≡◌ {ℓu_2} {A = M} s1 s2)
+commute_iff_eq = λ M. λ cM. λ i1. λ a. λ b.
+  let s1 : M = i1.mul a b in
+  let s2 : M = i1.mul b a in
+  let s3 : Ω = Commuteᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a b in
+  (λ x. ≡ᵖ_elim {ℓu_2} M cM s1 s2 ((Iff-rfl {a = s3}).0 x.out), λ x. record { out = (Iff-rfl {a = s3}).1
+  (≡ᵖ_intro {ℓu_2} M s1 s2 x) })
+
+abbrev pub SemiconjBy-eq {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Mul {ℓu_2} M) (a x y : M)
+    (h : SemiconjBy {ℓu_2} {M = M} ⦃i1 = i1⦄ a x y) → ◌≡◌ {ℓu_2} {A = M} (i1.mul a x) (i1.mul y
+    a)
+SemiconjBy-eq M cM i1 a x y h = ≡ᵖ_elim {ℓu_2} M cM (i1.mul a x) (i1.mul y a) h.out
+
+abbrev pub mul_assoc {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : Semigroup {ℓu_1} G) (a b c : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_mul.mul (i1.to_mul.mul a b) c) (i1.to_mul.mul a (i1.to_mul.mul b c))
+mul_assoc G cG i1 a b c = ≡ᵖ_elim {ℓu_1} G cG (i1.to_mul.mul (i1.to_mul.mul a b) c) (i1.to_mul.mul a (i1.to_mul.mul
+  b c)) (i1.mul_assoc a b c)
+
+abbrev pub IsLeftCancelAdd_iff {ℓu_2} : (G : Type ℓu_2) (i1 : Add {ℓu_2} G) → ◌↔◌ {ℓu_2, ℓu_2}
+    (IsLeftCancelAdd {ℓu_2} G ⦃i1 = i1⦄) ((a : G) → IsAddLeftRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a)
+IsLeftCancelAdd_iff G i1 = (λ a. a.add_left_cancel, IsLeftCancelAdd-mk {ℓu_2} {G = G} ⦃i1 = i1⦄)
+
+abbrev pub add_left_cancel_iff {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsLeftCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) → (c : G) → ◌↔◌ {ℓu_1, ℓu_1}
+    (◌≡◌ {ℓu_1} {A = G} (i1.add a b) (i1.add a c)) (◌≡◌ {ℓu_1} {A = G} b c)
+add_left_cancel_iff = λ G. λ cG. λ i1. λ i2. λ a. λ b. λ c. (add_left_cancel {ℓu_1} G cG i1 i2 a b c, congr_arg {ℓu_1, ℓu_1}
+  {α = G} {β = G} {a₁ = b} {a₂ = c} (i1.add a))
+
+abbrev pub Commute-eq {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Mul {ℓu_2} M) (a b : M) (h : Commute {ℓu_2}
+    {M = M} ⦃i1 = i1⦄ a b) → ◌≡◌ {ℓu_2} {A = M} (i1.mul a b) (i1.mul b a)
+Commute-eq M cM i1 a b h = ≡ᵖ_elim {ℓu_2} M cM (i1.mul a b) (i1.mul b a) h.out
+
+abbrev pub IsAddLeftRegular-all {ℓu_2} : (R : Type ℓu_2) (i1 : Add {ℓu_2} R) (i2 : IsLeftCancelAdd {ℓu_2}
+    R ⦃i1 = i1⦄) (g : R) → IsAddLeftRegular {ℓu_2} {R = R} ⦃i1 = i1⦄ g
+IsAddLeftRegular-all R i1 i2 g = (IsLeftCancelAdd_iff {ℓu_2} R i1).0 i2 g
+
+abbrev pub CommSemigroup-to_comm_magma {ℓu_2} : {G : Type ℓu_2} ⦃self : CommSemigroup {ℓu_2} G⦄ → CommMagma {ℓu_2}
+    G
+CommSemigroup-to_comm_magma {G} ⦃self⦄ = record { to_mul = self.to_semigroup.to_mul; mul_comm = self.mul_comm }
+
+abbrev pub add-ne-add_left {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsRightCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) → (c : G) → ◌↔◌ {ℓu_1, ℓu_1}
+    (◌≡◌ {ℓu_1} {A = G} (i1.add b a) (i1.add c a) → ⊥) (◌≡◌ {ℓu_1} {A = G} b c → ⊥)
+add-ne-add_left = λ G. λ cG. λ i1. λ i2. λ a. λ b. λ c. Injective-ne_iff {ℓu_1, ℓu_1} G cG G cG (λ b1. i1.add
+  b1 a) (add_left_injective {ℓu_1} G cG i1 i2 a) b c
+
+abbrev pub SemiconjBy-eq_1 {ℓu_2} : (M : Type ℓu_2) (i1 : Mul {ℓu_2} M) (a x y : M) → ◌≡◌ {0} {A = Ω}
+    (SemiconjByᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a x y) (Eqᵖ {ℓu_2} M (i1.mul a x) (i1.mul y a))
+SemiconjBy-eq_1 M i1 a x y = λ _. SemiconjByᵖ {ℓu_2} {M = M} ⦃i1 = i1⦄ a x y
+
+abbrev pub AddCommMagma-to_is_commutative {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : AddCommMagma {ℓu_1}
+    G) → IsAddCommutative {ℓu_1} G ⦃i1 = i1.to_add⦄
+AddCommMagma-to_is_commutative = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_add.add in
+  IsAddCommutative-mk {ℓu_1} {M = G} ⦃i1 = i1.to_add⦄ (Commutative-mk {ℓu_1} {α = G} {op = s1} (λ a b. ≡ᵖ_intro {ℓu_1}
+  G (s1 a b) (s1 b a) (add_comm {ℓu_1} G cG i1 a b)))
+
+abbrev pub mul_right_cancel {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Mul {ℓu_1} G) →
+    (i2 : IsRightCancelMul {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) →
+    let s1 : G = i1.mul a b in
+    (c : G) →
+    let s2 : G = i1.mul c b in
+    (a' : ◌≡◌ {ℓu_1} {A = G} s1 s2) → ◌≡◌ {ℓu_1} {A = G} a c
+mul_right_cancel = λ G. λ cG. λ i1. λ i2. λ a. λ b.
+  let s1 : G = i1.mul a b in
+  λ c.
+  let s2 : G = i1.mul c b in
+  λ a'. ≡ᵖ_elim {ℓu_1} G cG a c (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} G s1 s2)) (λ _. Eqᵖ {ℓu_1} G a
+  c) (∀ᵖ_elim {ℓu_1} G (λ c1. Allᵖ {0} (El (Eqᵖ {ℓu_1} G s1 (i1.mul c1 b))) (λ _. Eqᵖ {ℓu_1} G
+  a c1)) (∀ᵖ_elim {ℓu_1} G (λ c1. Allᵖ {ℓu_1} G (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1} G (i1.mul c1
+  b) (i1.mul a₂ b))) (λ _. Eqᵖ {ℓu_1} G c1 a₂))) (i2.mul_right_cancel b).out a) c) (≡ᵖ_intro {ℓu_1}
+  G s1 s2 a'))
+
+abbrev pub mul_right_cancel_iff {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Mul {ℓu_1}
+    G) → (i2 : IsRightCancelMul {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) → (c : G) → ◌↔◌ {ℓu_1, ℓu_1}
+    (◌≡◌ {ℓu_1} {A = G} (i1.mul b a) (i1.mul c a)) (◌≡◌ {ℓu_1} {A = G} b c)
+mul_right_cancel_iff = λ G. λ cG. λ i1. λ i2. λ a. λ b. λ c. (mul_right_cancel {ℓu_1} G cG i1 i2 b a c,
+  congr_arg {ℓu_1, ℓu_1} {α = G} {β = G} {a₁ = b} {a₂ = c} (λ b1. i1.mul b1 a))
+
+abbrev pub add-ne-add_right {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Add {ℓu_1} G) →
+    (i2 : IsLeftCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) → (c : G) → ◌↔◌ {ℓu_1, ℓu_1}
+    (◌≡◌ {ℓu_1} {A = G} (i1.add a b) (i1.add a c) → ⊥) (◌≡◌ {ℓu_1} {A = G} b c → ⊥)
+add-ne-add_right = λ G. λ cG. λ i1. λ i2. λ a. λ b. λ c. Injective-ne_iff {ℓu_1, ℓu_1} G cG G cG (i1.add
+  a) (add_right_injective {ℓu_1} G cG i1 i2 a) b c
+
+abbrev pub mul_left_cancel_iff {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Mul {ℓu_1} G) →
+    (i2 : IsLeftCancelMul {ℓu_1} G ⦃i1 = i1⦄) → (a : G) → (b : G) → (c : G) → ◌↔◌ {ℓu_1, ℓu_1}
+    (◌≡◌ {ℓu_1} {A = G} (i1.mul a b) (i1.mul a c)) (◌≡◌ {ℓu_1} {A = G} b c)
+mul_left_cancel_iff = λ G. λ cG. λ i1. λ i2. λ a. λ b. λ c. (mul_left_cancel {ℓu_1} G cG i1 i2 a b c, congr_arg {ℓu_1, ℓu_1}
+  {α = G} {β = G} {a₁ = b} {a₂ = c} (i1.mul a))

@@ -1,0 +1,76 @@
+//! The checks that together give the theorem.
+
+use rules::compile::table;
+use rules::quiz::Table;
+use rules::script;
+use rules::script::Script;
+use std::thread;
+use trees::contract;
+use trees::contract::Config;
+
+/// How often `all_reducible` splits its work over two threads.
+const SPLITS: usize = 5;
+
+fn all_reducible(configs: &[Config]) -> bool
+    ensures { result ≡ all_reducible configs.now }
+{
+    match configs.split_first() {
+        None => true,
+        Some((config, rest)) => contract::is_reducible(1000, config) && all_reducible(rest),
+    }
+}
+
+/// The same as `all_reducible`, on up to 2 to the power `splits` threads.
+fn all_reducible_on_threads(splits: usize, configs: &[Config]) -> bool
+    ensures { result ≡ all_reducible configs.now }
+{
+    if splits == 0 || configs.len() < 2 {
+        return all_reducible(configs);
+    }
+    let half = configs.len() / 2;
+    let (first, second) = configs.split_at(half);
+    let splits = splits - 1;
+    let (one, two) = thread::join(
+        || ensures { result ≡ all_reducible first.now } { all_reducible_on_threads(splits, first) },
+        || ensures { result ≡ all_reducible second.now } { all_reducible_on_threads(splits, second) },
+    );
+    one && two
+}
+
+fn all_excluded(table: &Table, arity: usize, scripts: &[Script]) -> bool
+    ensures { result ≡ all_excluded table.now arity scripts.now }
+{
+    assert!(arity < 1000);
+    match scripts.split_first() {
+        None => true,
+        Some((script, rest)) => script::excludes(table, arity, script) && all_excluded(table, arity + 1, rest),
+    }
+}
+
+fn all_give_five(table: &Table) -> bool
+    ensures { result ≡ all_give_five table.now }
+{
+    script::gives_five(table, 5)
+        && script::gives_five(table, 6)
+        && script::gives_five(table, 7)
+        && script::gives_five(table, 8)
+}
+
+ghost { from Rattle.bridge.specs.Theorem use FourColorTheorem, accepts, all_excluded, all_give_five, all_reducible };
+
+fn decide(configs: &[Config], scripts: &[Script]) -> bool
+    ensures { result ≡ accepts configs.now scripts.now }
+{
+    let table = table(configs);
+    scripts.len() == 7
+        && all_give_five(&table)
+        && all_excluded(&table, 5, scripts)
+        && all_reducible_on_threads(SPLITS, configs)
+}
+
+/// Whether the certificate proves the theorem.
+pub fn accepts(configs: &[Config], scripts: &[Script]) -> bool
+    ensures { result ≡ true → FourColorTheorem }
+{
+    decide(configs, scripts)
+}

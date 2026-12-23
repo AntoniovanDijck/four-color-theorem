@@ -1,0 +1,2329 @@
+from ml.Base.Cases use by_cases, eq-along, heq-any, or-prop, or_rec, some_rec, void
+from ml.Base.Codes use U, U-coded, Ω-coded
+from ml.Base.Data use Bool, Bool-coded, Bool-rec, Prod, Prod-coded, Prod-mk, false, suc, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, Prf-elim, Prf-intro, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Π_coded', Σ_coded', ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Inductive use ind_field, ind_field_path, ind_law, ind_tag, same_apart, same_field, same_refl, same_untag
+from ml.Base.Iter use Coded, V⁰, by_paths
+from ml.Base.Lemmas use Eq-ndrec_on⁰, Eq-symm, False-elim⁰, Iff-of_eq, Iff-rfl, Iff-symm, Iff-trans, Ne-symm, Quot-induction_on, absurd', absurd⁰, congr_arg, eq_of_heq, heq_of_eq, no_confusion_of_nat
+from ml.Base.Logic use Allᵖ, HEqᵖ, Nonemptyᵖ
+from ml.Base.Nat use Nat-add, Nat-beq
+from ml.Base.Notation use LE, LT, ◌<◌, ◌>ᵖ◌, ◌>◌, ◌≤◌, ◌≥ᵖ◌, ◌≥◌
+from ml.Base.Paths use El-cast, P-sym
+from ml.Base.Primitives use And-intro, Eq-ndrec, Eq-ndrec⁰, Eq-rec, Eq-rec_refl, HEq-rec, HEq-refl, Nonempty-intro, Or-inl, Or-inr, True-intro, propext
+from ml.Base.Prop use El, Prf, Ω, ⟪◌⟫
+from ml.Base.Quot use Quot, Quot-coded, Quot-ind, Quot-lift, Quot-mk, Quot-rec, Quot-sound
+from ml.Base.Short use ∃ᵖ_of, ∨ᵖ_left
+from ml.Init.Prelude use BEq, Bool-Reflects, Bool-Reflectsᵖ, Bool-and, Bool-beq, Bool-cases_on, Bool-ctor_idx, Decidable, Decidable-coded, Decidable-is_false, Decidable-is_true, DecidableEq, Empty, Fin, Fin-coded, Fin-mk-no_confusion, Function-comp, HEq-rfl, Inhabited, List, List-coded, List-cons-con, List-cons-no_confusion, Nat-ne_of_beq-eq_false, Nat-no_confusion-⁰, Option, Option-coded, Option-some-con, Option-some-no_confusion, PUnit, PUnit-cases_on, PUnit-unit, Prod-cases_on, Prod-mk-no_confusion, Prod-no_confusion-⁰ˢˢ, Quot-lift_on, Subtype, Subtype-cases_on, Subtype-coded, Subtype-mk, Subtype-mk-no_confusion, Subtype-no_confusion-⁰ˢ, Trans-ˢˢ⁰ˢˢˢ, Unit-unit, cast, closed-73e429e0c7af, dite', id, inst_b_eq_of_decidable_eq, inst_decidable_eq_bool, inst_lt_nat, inst_nonempty_of_inhabited, ite, of_decide-eq_self_eq_true, of_decide-eq_true
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub imp_false : (a : Ω) → ◌↔◌ {0, 0} (El a → ⊥) (El a → ⊥)
+imp_false = λ a.
+  let s1 : Ω = Allᵖ {0} (El a) (λ _. Falseᵖ) in
+  (λ x. ¬ᵖ_elim a ((Iff-rfl {a = s1}).0 (∀ᵖ_intro {0} (El a) (λ _. Falseᵖ) (λ a1. ⊥ᵖ_intro (x a1)))),
+  λ x a1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El a) (λ _. Falseᵖ) ((Iff-rfl {a = s1}).1 (¬ᵖ_intro a x)) a1))
+
+abbrev pub imp_false-simp_1 : (a : Ω) →
+    let s1 : Ω = Allᵖ {0} (El a) (λ _. Falseᵖ) in
+    ◌≡◌ {0} {A = Ω} s1 (Notᵖ a)
+imp_false-simp_1 = λ a.
+  let s1 : Ω = Allᵖ {0} (El a) (λ _. Falseᵖ) in
+  propext {a = s1} {b = Notᵖ a} (λ x. ¬ᵖ_intro a ((imp_false a).0 (λ a1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El
+  a) (λ _. Falseᵖ) x a1))), λ x. ∀ᵖ_intro {0} (El a) (λ _. Falseᵖ) (λ a1. ⊥ᵖ_intro ((imp_false a).1
+  (¬ᵖ_elim a x) a1)))
+
+pub record Equivalence {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub refl : (x : α) → El (r x x)
+  pub symm : (x : α) → (y : α) → El (r x y) → El (r y x)
+  pub trans : (x : α) → (y : α) → (z : α) → El (r x y) → El (r y z) → El (r x z)
+
+abbrev pub Equivalence-mk {ℓu} : {α : Type ℓu} {r : α → α → Ω} (refl'' : (x : α) → El (r x x)) (symm' : (x : α) →
+    (y : α) → El (r x y) → El (r y x)) (trans' : (x : α) → (y : α) → (z : α) → El (r x y) → El (r
+    y z) → El (r x z)) → Equivalence {ℓu} {α = α} r
+Equivalence-mk {α} {r} refl'' symm' trans' = record { refl = refl''; symm = symm'; trans = trans' }
+
+pub record Setoid {ℓu} (α : Type ℓu) : Type ℓu where
+  pub r : α → α → Ω
+  pub iseqv : Equivalence {ℓu} {α = α} r
+
+abbrev pub Setoid-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → Coded {ℓu} (Setoid {ℓu} α)
+Setoid-coded {α} ⦃cα⦄ =
+  let s1 = Π_coded' {ℓu, ℓu} α (λ _. α → Ω) cα (λ _. Π_coded' {ℓu, 0} α (λ _. Ω) cα (λ _. Ω-coded)) in
+  by_paths {ℓu} {α = Setoid {ℓu} α} (λ s. ind_field {ℓu, ℓu} (α → α → Ω) s1 s.r) (λ s t p.
+  let e = ind_field_path {ℓu, ℓu} (λ _. α → α → Ω) (λ _. s1) s.r t.r p in
+  let e1 = ind_law {ℓu} (λ i. Equivalence {ℓu} {α = α} (e i)) s.iseqv in λ i. record { r = e i; iseqv = e1
+  i })
+
+abbrev pub Setoid-mk {ℓu} : {α : Type ℓu} (r : α → α → Ω) (iseqv : Equivalence {ℓu} {α = α} r) →
+    Setoid {ℓu} α
+Setoid-mk {α} r iseqv = record { r = r; iseqv = iseqv }
+
+abbrev pub Setoid-Rᵖ {ℓu} : {α : Type ℓu} ⦃self : Setoid {ℓu} α⦄ (a a' : α) → Ω
+Setoid-Rᵖ {α} ⦃self⦄ a a' = self.r a a'
+
+pub record Setoid-R {ℓu} {α : Type ℓu} ⦃self : Setoid {ℓu} α⦄ (a a' : α) : Type 0 where
+  pub out : El (Setoid-Rᵖ {ℓu} {α = α} ⦃self = self⦄ a a')
+
+abbrev pub Quotient {ℓu} : {α : Type ℓu} (s : Setoid {ℓu} α) → Type ℓu
+Quotient {α} s = Quot {ℓu} {α = α} s.r
+
+abbrev pub Quotient-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {s : Setoid {ℓu} α} → Coded {ℓu}
+    (Quotient {ℓu} {α = α} s)
+Quotient-coded {α} ⦃cα⦄ {s} = Quot-coded {ℓu} {α = α} ⦃cα = cα⦄ s.r
+
+pub record HasEquiv-ˢ⁰ {ℓu} (α : Type ℓu) : Type ℓu where
+  pub equiv : α → α → Ω
+
+abbrev pub HasEquiv-Equiv-ˢ⁰ᵖ {ℓu} : {α : Type ℓu} ⦃self : HasEquiv-ˢ⁰ {ℓu} α⦄ (a a' : α) →
+    Ω
+HasEquiv-Equiv-ˢ⁰ᵖ {α} ⦃self⦄ a a' = self.equiv a a'
+
+pub record HasEquiv-Equiv-ˢ⁰ {ℓu} {α : Type ℓu} ⦃self : HasEquiv-ˢ⁰ {ℓu} α⦄ (a a' : α) : Type 0 where
+  pub out : El (HasEquiv-Equiv-ˢ⁰ᵖ {ℓu} {α = α} ⦃self = self⦄ a a')
+
+abbrev pub inst_has_equiv_of_setoid {ℓu} : {α : Type ℓu} ⦃i1 : Setoid {ℓu} α⦄ → HasEquiv-ˢ⁰ {ℓu}
+    α
+inst_has_equiv_of_setoid {α} ⦃i1⦄ = record { equiv = i1.r }
+
+abbrev pub Quotient-lift_on {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} ⦃cβ : Coded {ℓv} β⦄ {s : Setoid {ℓu}
+    α} (q : Quotient {ℓu} {α = α} s) (f : α → β) (c : (a : α) → (b : α) → HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = s⦄⦄ a b → El (Eqᵖ {ℓv} β (f
+    a) (f b))) → β
+Quotient-lift_on {α} {β} ⦃cβ⦄ {s} q f c = Quot-lift_on {ℓu, ℓv} {α = α} {β = β} ⦃cβ = cβ⦄ {r = s.r}
+  q f (λ b b1 a. c b b1 (record { out = a }))
+
+pub record ReflBEq {ℓu_1} (α : Type ℓu_1) ⦃i1 : BEq {ℓu_1} α⦄ : Type ℓu_1 where
+  pub rfl : (a : α) → El (Eqᵖ {0} Bool (i1.beq a a) true)
+
+abbrev pub ReflBEq-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : BEq {ℓu_1} α⦄ (rfl' : (a : α) → El (Eqᵖ {0}
+    Bool (i1.beq a a) true)) → ReflBEq {ℓu_1} α ⦃i1 = i1⦄
+ReflBEq-mk {α} ⦃i1⦄ rfl' = record { rfl = rfl' }
+
+abbrev pub decide_false-match_1_1 : (motive : Decidable Falseᵖ → Ω) → (h : Decidable Falseᵖ) → (h_1 : (reflects_decide : ⊥ →
+    ⊥) → El (motive (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro Falseᵖ (λ x. reflects_decide
+    (⊥ᵖ_elim x)) } }))) → (h_2 : (h1 : ⊥) → El (motive (record { decide = true; reflects_decide = record {
+    out = ⊥ᵖ_intro h1 } }))) → El (motive h)
+decide_false-match_1_1 = λ motive. λ h. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x Falseᵖ) → El (motive (record { decide = x; reflects_decide = reflects_decide }))} h.decide (λ reflects_decide. h_1
+  (λ x. ¬ᵖ_elim Falseᵖ reflects_decide.out (⊥ᵖ_intro x))) (λ reflects_decide. h_2 (⊥ᵖ_elim reflects_decide.out))
+  h.reflects_decide
+
+abbrev pub inst_decidable_eq_prod-match_3 {ℓu_1 ℓu_2 ℓu_3} : {α : Type ℓu_1} {β : Type ℓu_2} (motive : Prod {ℓu_1, ℓu_2}
+    α β → Type ℓu_3) (x : Prod {ℓu_1, ℓu_2} α β) (h_1 : (a' : α) → (b' : β) → motive (record {
+    0 = a'; 1 = b' })) → motive x
+inst_decidable_eq_prod-match_3 {α} {β} motive x h_1 = Prod-cases_on {ℓu_3, ℓu_1, ℓu_2} {α = α} {β = β}
+  {motive = motive} x h_1
+
+abbrev pub inst_b_eq_prod {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃i1 : BEq {ℓu_1} α⦄ ⦃i2 : BEq {ℓu_2}
+    β⦄ → BEq {ℓu_1 ⊔ ℓu_2} (Prod {ℓu_1, ℓu_2} α β)
+inst_b_eq_prod {α} {β} ⦃i1⦄ ⦃i2⦄ = record { beq = λ x x1. inst_decidable_eq_prod-match_3 {ℓu_1, ℓu_2, 0}
+  {α = α} {β = β} (λ _. Bool) x (λ a₁ b₁. inst_decidable_eq_prod-match_3 {ℓu_1, ℓu_2, 0} {α = α}
+  {β = β} (λ _. Bool) x1 (λ a₂ b₂. Bool-and (i1.beq a₁ a₂) (i2.beq b₁ b₂))) }
+
+abbrev pub Prod-mk-inj {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (fst : α) → (snd : β) → (fst' : α) → (snd' : β) →
+    let s2 = (◌≡◌ {ℓu} {A = α} fst fst') × ◌≡◌ {ℓv} {A = β} snd snd' in
+    (x : ◌≡◌ {ℓu ⊔ ℓv} {A = s1} (record { 0 = fst; 1 = snd }) (record { 0 = fst'; 1 = snd' })) → s2
+Prod-mk-inj = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu, ℓv} α β in
+  λ cβ. λ fst. λ snd. λ fst'. λ snd'.
+  let s2 = (◌≡◌ {ℓu} {A = α} fst fst') × ◌≡◌ {ℓv} {A = β} snd snd' in
+  λ x. Prod-mk-no_confusion {ℓu ⊔ ℓv, ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = s2}
+  {fst = fst} {snd = snd} {fst' = fst'} {snd' = snd'} (≡ᵖ_intro {ℓu ⊔ ℓv} s1 (record { 0 = fst; 1 = snd })
+  (record { 0 = fst'; 1 = snd' }) x) (λ fst_eq snd_eq. (eq_of_heq {ℓu} {α = α} ⦃cα = cα⦄ {a = fst} {a' = fst'}
+  fst_eq, eq_of_heq {ℓv} {α = β} ⦃cα = cβ⦄ {a = snd} {a' = snd'} snd_eq))
+
+abbrev pub decidable_of_decidable_of_iff-match_1 : (p : Ω) → (motive : Decidable p → Ω) → (dp : Decidable
+    p) → (h_1 : (hp : El p) → El (motive (record { decide = true; reflects_decide = record { out = hp } }))) →
+    (h_2 : (hp : El p → ⊥) → El (motive (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro
+    p hp } }))) → El (motive dp)
+decidable_of_decidable_of_iff-match_1 = λ p. λ motive. λ dp. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x p) → El (motive (record { decide = x; reflects_decide = reflects_decide }))} dp.decide (λ reflects_decide. h_2
+  (¬ᵖ_elim p reflects_decide.out)) (λ reflects_decide. h_1 reflects_decide.out) dp.reflects_decide
+
+abbrev pub ite-eq_left {ℓu} : (c : Ω) → (h : Decidable c) → (hc : El c) → (α : Type ℓu) → (cα : Coded {ℓu}
+    α) → (t : α) → (e : α) →
+    let s1 : α = ite {ℓu} {α = α} c ⦃h = h⦄ t e in
+    ◌≡◌ {ℓu} {A = α} s1 t
+ite-eq_left = λ c. λ h. λ hc. λ α. λ cα. λ t. λ e.
+  let s1 : α = ite {ℓu} {α = α} c ⦃h = h⦄ t e in
+  ≡ᵖ_elim {ℓu} α cα s1 t (decidable_of_decidable_of_iff-match_1 c (λ h1. Eqᵖ {ℓu} α (ite {ℓu} {α = α}
+  c ⦃h = h1⦄ t e) t) h (λ reflects_decide. ≡ᵖ_intro {ℓu} α (ite {ℓu} {α = α} c ⦃h = record { decide = true;
+  reflects_decide = record { out = reflects_decide } }⦄ t e) t (λ _. ite {ℓu} {α = α} c ⦃h = Decidable-is_true
+  {p = c} reflects_decide⦄ t e)) (λ hnc. void {0} (El (Eqᵖ {ℓu} α (ite {ℓu} {α = α} c ⦃h = record {
+  decide = false; reflects_decide = record { out = ¬ᵖ_intro c hnc } }⦄ t e) t)) (hnc hc)))
+
+pub record PSigma {ℓu ℓv} {α : Type ℓu} (β : α → Type ℓv) : Type (ℓu ⊔ ℓv) where
+  pub fst : α
+  pub snd : β fst
+
+abbrev pub PSigma-coded {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : α → Type ℓv} ⦃cβ : (a : α) →
+    Coded {ℓv} (β a)⦄ → Coded {ℓu ⊔ ℓv} (PSigma {ℓu, ℓv} {α = α} β)
+PSigma-coded {α} ⦃cα⦄ {β} ⦃cβ⦄ =
+  let s1 = (fst : α) × β fst in
+  let s2 = Σ_coded' {ℓu, ℓv} α (λ fst. β fst) cα (λ fst. cβ fst) in
+  let s3 = PSigma {ℓu, ℓv} {α = α} β in
+  record { code = λ s. ind_field {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s1 s2 (s.fst, s.snd); inj = λ s t p. J {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  s1 (s.fst, s.snd) (λ w _. Id {ℓu ⊔ ℓv} s3 s (record { fst = w.0; snd = w.1 })) (same_refl {ℓu ⊔ ℓv}
+  s3 s) (t.fst, t.snd) (same_field {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s1 s2 (s.fst, s.snd) (t.fst, t.snd) p) }
+
+abbrev pub PSigma-rec {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : α → Type ℓv} {motive : PSigma {ℓu, ℓv}
+    {α = α} β → Type ℓu_1} (mk : (fst : α) → (snd : β fst) → motive (record { fst = fst; snd = snd }))
+    (t : PSigma {ℓu, ℓv} {α = α} β) → motive t
+PSigma-rec {α} {β} {motive} mk t = mk t.fst t.snd
+
+pub record Subsingleton {ℓu} (α : Type ℓu) : Type ℓu where
+  pub all_eq : (a : α) → (b : α) → El (Eqᵖ {ℓu} α a b)
+
+unfoldable pub Subsingletonᵖ {ℓu} : (α : Type ℓu) → Ω
+Subsingletonᵖ α = ⟪◌⟫ {ℓu} (Subsingleton {ℓu} α)
+
+pub Subsingleton-enc {ℓu} : (α : Type ℓu) → Subsingleton {ℓu} α → El (Subsingletonᵖ {ℓu} α)
+unfolding Subsingletonᵖ
+Subsingleton-enc α = Prf-intro {ℓu} (Subsingleton {ℓu} α)
+
+pub Subsingleton-dec {ℓu} : (α : Type ℓu) → El (Subsingletonᵖ {ℓu} α) → Subsingleton {ℓu} α
+unfolding Subsingletonᵖ
+Subsingleton-dec α = Prf-elim {ℓu} (Subsingleton {ℓu} α) (λ h _ _. h)
+
+abbrev pub Subsingleton-intro {ℓu} : {α : Type ℓu} (allEq : (a : α) → (b : α) → El (Eqᵖ {ℓu} α a
+    b)) → Subsingleton {ℓu} α
+Subsingleton-intro {α} allEq = record { all_eq = allEq }
+
+abbrev pub Subsingleton-elim {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (h : Subsingleton {ℓu} α) (a b : α) →
+    ◌≡◌ {ℓu} {A = α} a b
+Subsingleton-elim α cα h a b = ≡ᵖ_elim {ℓu} α cα a b (h.all_eq a b)
+
+abbrev pub Quot-rec_on_subsingleton-proof_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) →
+    (r : α → α → Ω) →
+    let s1 = Quot {ℓu_2} {α = α} r in
+    let s2 : Coded {ℓu_2} s1 = Quot-coded {ℓu_2} {α = α} ⦃cα = cα⦄ r in
+    (motive : s1 → Type ℓu_1) → (cmotive : (a1 : s1) → Coded {ℓu_1} (motive a1)) → (h : (a1 : α) →
+    Subsingleton {ℓu_1} (motive (Quot-mk {ℓu_2} {α = α} r a1))) → (f : (a1 : α) → motive (Quot-mk {ℓu_2}
+    {α = α} r a1)) → (a : α) →
+    let s3 : s1 = Quot-mk {ℓu_2} {α = α} r a in
+    (b : α) →
+    let s4 : s1 = Quot-mk {ℓu_2} {α = α} r b in
+    let s5 = motive s4 in
+    (p : El (r a b)) →
+    let s6 : El (Eqᵖ {ℓu_2} s1 s3 s4) = ≡ᵖ_intro {ℓu_2} s1 s3 s4 (Quot-sound {ℓu_2} {α = α} {r = r}
+    {a = a} {b = b} p) in
+    El (Eqᵖ {ℓu_1} s5 (Eq-ndrec {ℓu_1, ℓu_2} {α = s1} ⦃cα = s2⦄ {a = s3} {motive = λ a1. motive a1}
+    (f a) {b = s4} s6) (f b))
+Quot-rec_on_subsingleton-proof_1 = λ α. λ cα. λ r.
+  let s1 = Quot {ℓu_2} {α = α} r in
+  let s2 : Coded {ℓu_2} s1 = Quot-coded {ℓu_2} {α = α} ⦃cα = cα⦄ r in
+  λ motive. λ cmotive. λ h. λ f. λ a.
+  let s3 : s1 = Quot-mk {ℓu_2} {α = α} r a in
+  λ b.
+  let s4 : s1 = Quot-mk {ℓu_2} {α = α} r b in
+  let s5 = motive s4 in
+  λ p.
+  let s6 : El (Eqᵖ {ℓu_2} s1 s3 s4) = ≡ᵖ_intro {ℓu_2} s1 s3 s4 (Quot-sound {ℓu_2} {α = α} {r = r}
+  {a = a} {b = b} p) in
+  let s7 : s5 = Eq-ndrec {ℓu_1, ℓu_2} {α = s1} ⦃cα = s2⦄ {a = s3} {motive = motive} (f a) {b = s4} s6 in
+  ≡ᵖ_intro {ℓu_1} s5 s7 (f b) (Subsingleton-elim {ℓu_1} s5 (cmotive s4) (h b) s7 (f b))
+
+abbrev pub Quot-rec_on_subsingleton {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {r : α → α →
+    Ω} {motive : Quot {ℓu} {α = α} r → Type ℓv} ⦃cmotive : (a : Quot {ℓu} {α = α} r) → Coded {ℓv}
+    (motive a)⦄ ⦃h : (a : α) → Subsingleton {ℓv} (motive (Quot-mk {ℓu} {α = α} r a))⦄ (q : Quot {ℓu}
+    {α = α} r) (f : (a : α) → motive (Quot-mk {ℓu} {α = α} r a)) → motive q
+Quot-rec_on_subsingleton {α} ⦃cα⦄ {r} {motive} ⦃cmotive⦄ ⦃h⦄ q f =
+  let s1 = Quot {ℓu} {α = α} r in
+  let s2 = Quot-coded {ℓu} {α = α} ⦃cα = cα⦄ r in
+  Quot-rec {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {r = r} {motive = motive} ⦃cmotive = cmotive⦄ f (∀ᵖ_intro {ℓu}
+  α (λ a.
+  let s3 : s1 = Quot-mk {ℓu} {α = α} r a in
+  Allᵖ {ℓu} α (λ b.
+  let s4 : s1 = Quot-mk {ℓu} {α = α} r b in
+  Allᵖ {0} (El (r a b)) (λ p. Eqᵖ {ℓv} (motive s4) (Eq-ndrec {ℓv, ℓu} {α = s1} ⦃cα = s2⦄ {a = s3}
+  {motive = λ a1. motive a1} (f a) {b = s4} (≡ᵖ_intro {ℓu} s1 s3 s4 (Quot-sound {ℓu} {α = α} {r = r}
+  {a = a} {b = b} p))) (f b)))) (λ a.
+  let s3 : s1 = Quot-mk {ℓu} {α = α} r a in
+  ∀ᵖ_intro {ℓu} α (λ b.
+  let s4 : s1 = Quot-mk {ℓu} {α = α} r b in
+  Allᵖ {0} (El (r a b)) (λ p. Eqᵖ {ℓv} (motive s4) (Eq-ndrec {ℓv, ℓu} {α = s1} ⦃cα = s2⦄ {a = s3}
+  {motive = λ a1. motive a1} (f a) {b = s4} (≡ᵖ_intro {ℓu} s1 s3 s4 (Quot-sound {ℓu} {α = α} {r = r}
+  {a = a} {b = b} p))) (f b))) (λ b.
+  let s4 : s1 = Quot-mk {ℓu} {α = α} r b in
+  ∀ᵖ_intro {0} (El (r a b)) (λ p. Eqᵖ {ℓv} (motive s4) (Eq-ndrec {ℓv, ℓu} {α = s1} ⦃cα = s2⦄
+  {a = s3} {motive = λ a1. motive a1} (f a) {b = s4} (≡ᵖ_intro {ℓu} s1 s3 s4 (Quot-sound {ℓu} {α = α}
+  {r = r} {a = a} {b = b} p))) (f b)) (Quot-rec_on_subsingleton-proof_1 {ℓv, ℓu} α cα r motive cmotive h f
+  a b)))) q
+
+abbrev pub HEq-symm {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓu) → (cβ : Coded {ℓu}
+    β) → (a : α) → (b : β) → (h : El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a {β = β} ⦃d = cβ⦄ b)) →
+    El (HEqᵖ {ℓu} {α = β} ⦃c = cβ⦄ b {β = α} ⦃d = cα⦄ a)
+HEq-symm = λ α. λ cα. λ β. λ cβ. λ a. λ b. λ h. HEq-rec {0, ℓu} {α = α} ⦃cα = cα⦄ {a = a} {motive = λ x x1 _. El
+  (HEqᵖ {ℓu} {α = x.carrier} ⦃c = x.coded⦄ x1 {β = α} ⦃d = cα⦄ a)} (HEq-refl {ℓu} {α = α} ⦃cα = cα⦄
+  a) {β = β} ⦃cβ = cβ⦄ {b = b} h
+
+abbrev pub no_confusion_enum-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (f : α →
+    ℕ) → (x : α) → (y : α) →
+    let s1 : Bool = Nat-beq (f x) (f y) in
+    (h : El (Eqᵖ {ℓu_1} α x y)) → (h' : El (Eqᵖ {0} Bool s1 false)) → El Falseᵖ
+no_confusion_enum-proof_1 = λ α. λ cα. λ f. λ x. λ y.
+  let s1 : Bool = Nat-beq (f x) (f y) in
+  λ h. λ h'. ⊥ᵖ_intro (Nat-ne_of_beq-eq_false (f x) (f y) (≡ᵖ_elim {0} Bool Bool-coded s1 false h') (λ i. f
+  (≡ᵖ_elim {ℓu_1} α cα x y h i)))
+
+abbrev pub iff_not_self : (a : Ω) → ◌↔◌ {0, 0} (El a) (El a → ⊥) → ⊥
+iff_not_self a = λ x. let f : El a → ⊥ = λ h. x.0 h h in f (x.1 f)
+
+pub record Sigma {ℓu ℓv} {α : Type ℓu} (β : α → Type ℓv) : Type (ℓu ⊔ ℓv) where
+  pub fst : α
+  pub snd : β fst
+
+abbrev pub Sigma-coded {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : α → Type ℓv} ⦃cβ : (a : α) →
+    Coded {ℓv} (β a)⦄ → Coded {ℓu ⊔ ℓv} (Sigma {ℓu, ℓv} {α = α} β)
+Sigma-coded {α} ⦃cα⦄ {β} ⦃cβ⦄ =
+  let s1 = (fst : α) × β fst in
+  let s2 = Σ_coded' {ℓu, ℓv} α (λ fst. β fst) cα (λ fst. cβ fst) in
+  let s3 = Sigma {ℓu, ℓv} {α = α} β in
+  record { code = λ s. ind_field {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s1 s2 (s.fst, s.snd); inj = λ s t p. J {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  s1 (s.fst, s.snd) (λ w _. Id {ℓu ⊔ ℓv} s3 s (record { fst = w.0; snd = w.1 })) (same_refl {ℓu ⊔ ℓv}
+  s3 s) (t.fst, t.snd) (same_field {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s1 s2 (s.fst, s.snd) (t.fst, t.snd) p) }
+
+abbrev pub Sigma-mk {ℓu ℓv} : {α : Type ℓu} {β : α → Type ℓv} (fst : α) (snd : β fst) → Sigma {ℓu, ℓv}
+    {α = α} β
+Sigma-mk {α} {β} fst snd = record { fst = fst; snd = snd }
+
+abbrev pub Sigma-rec {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : α → Type ℓv} {motive : Sigma {ℓu, ℓv}
+    {α = α} β → Type ℓu_1} (mk : (fst : α) → (snd : β fst) → motive (record { fst = fst; snd = snd }))
+    (t : Sigma {ℓu, ℓv} {α = α} β) → motive t
+Sigma-rec {α} {β} {motive} mk t = mk t.fst t.snd
+
+pub record Std-Symm {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub symm : (x : α) → (y : α) → El (r x y) → El (r y x)
+
+abbrev pub Symm-mk {ℓu} : {α : Type ℓu} {r : α → α → Ω} (symm' : (x : α) → (y : α) → El (r x y) →
+    El (r y x)) → Std-Symm {ℓu} {α = α} r
+Symm-mk {α} {r} symm' = record { symm = symm' }
+
+pub record Std-Refl {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub refl : (x : α) → El (r x x)
+
+abbrev pub Refl-mk {ℓu} : {α : Type ℓu} {r : α → α → Ω} (refl'' : (x : α) → El (r x x)) → Std-Refl {ℓu}
+    {α = α} r
+Refl-mk {α} {r} refl'' = record { refl = refl'' }
+
+abbrev pub NoConfusionTypeEnum-ˢ⁰ᵖ {ℓu} : {α : Type ℓu} (f : α → ℕ) (P : Ω) (x y : α) → Ω
+NoConfusionTypeEnum-ˢ⁰ᵖ {α} f P x y = elim (Nat-beq (f x) (f y)) as (λ _. Ω) [ false ↦ P | true ↦ Allᵖ {0}
+  (El P) (λ _. P) ]
+
+pub record NoConfusionTypeEnum-ˢ⁰ {ℓu} {α : Type ℓu} (f : α → ℕ) (P : Ω) (x y : α) : Type 0 where
+  pub out : El (NoConfusionTypeEnum-ˢ⁰ᵖ {ℓu} {α = α} f P x y)
+
+abbrev pub PSigma-cases_on {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : α → Type ℓv} {motive : PSigma {ℓu, ℓv}
+    {α = α} β → Type ℓu_1} (t : PSigma {ℓu, ℓv} {α = α} β) (mk : (fst : α) → (snd : β fst) →
+    motive (record { fst = fst; snd = snd })) → motive t
+PSigma-cases_on {α} {β} {motive} t mk = PSigma-rec {ℓu_1, ℓu, ℓv} {α = α} {β = β} {motive = motive}
+  (λ fst snd. mk fst snd) t
+
+abbrev pub Bool-of_not_eq_true-match_1_1 : (motive : (x1 : Bool) → El (Notᵖ (Eqᵖ {0} Bool x1 true)) → Ω) →
+    (x : Bool) → (x' : ◌≡◌ {0} {A = Bool} x true → ⊥) → (h_1 : (h : ◌≡◌ {0} {A = Bool} true
+    true → ⊥) → El (motive true (¬ᵖ_intro (Eqᵖ {0} Bool true true) (λ x1. h (≡ᵖ_elim {0} Bool Bool-coded
+    true true x1))))) → (h_2 : (x1 : ◌≡◌ {0} {A = Bool} false true → ⊥) → El (motive false (¬ᵖ_intro
+    (Eqᵖ {0} Bool false true) (λ x2. x1 (≡ᵖ_elim {0} Bool Bool-coded false true x2))))) → El (motive x
+    (¬ᵖ_intro (Eqᵖ {0} Bool x true) (λ x1. x' (≡ᵖ_elim {0} Bool Bool-coded x true x1))))
+Bool-of_not_eq_true-match_1_1 = λ motive. λ x. λ x'. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x1. (x'1 : ◌≡◌ {0}
+  {A = Bool} x1 true → ⊥) → El (motive x1 (¬ᵖ_intro (Eqᵖ {0} Bool x1 true) (λ x2. x'1 (≡ᵖ_elim {0}
+  Bool Bool-coded x1 true x2))))} x h_2 h_1 x'
+
+abbrev pub PUnit-ext {ℓu_1} : (a : PUnit {ℓu_1}) → (b : PUnit {ℓu_1}) →
+    let s1 = ◌≡◌ {ℓu_1} {A = PUnit {ℓu_1}} a b in
+    s1
+PUnit-ext = λ a. λ b.
+  let s1 = ◌≡◌ {ℓu_1} {A = PUnit {ℓu_1}} a b in
+  PUnit-cases_on {ℓu_1, ℓu_1} {motive = λ t. ◌≡◌ {ℓu_1} {A = PUnit {ℓu_1}} a t → s1} a (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = PUnit {ℓu_1}} (h i) b) (PUnit-cases_on {ℓu_1, ℓu_1} {motive = λ t. ◌≡◌ {ℓu_1} {A = PUnit {ℓu_1}}
+  b t → ◌≡◌ {ℓu_1} {A = PUnit {ℓu_1}} (PUnit-unit {ℓu_1}) b} b (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = PUnit {ℓu_1}} (PUnit-unit {ℓu_1}) (h1 i)) (λ _. PUnit-unit {ℓu_1})) (λ _. b))) (λ _. a)
+
+abbrev pub inst_subsingleton_p_unit {ℓu_1} : Subsingleton {ℓu_1} (PUnit {ℓu_1})
+inst_subsingleton_p_unit = Subsingleton-intro {ℓu_1} {α = PUnit {ℓu_1}} (λ a b. ≡ᵖ_intro {ℓu_1} (PUnit {ℓu_1})
+  a b (PUnit-ext {ℓu_1} a b))
+
+abbrev pub no_confusion_enum-proof_2 {ℓu_1} : (α : Type ℓu_1) (f : α → ℕ) (x y : α) → El (Eqᵖ {0}
+    Bool (Nat-beq (f x) (f y)) (Nat-beq (f x) (f y)))
+no_confusion_enum-proof_2 α f x y = ≡ᵖ_intro {0} Bool (Nat-beq (f x) (f y)) (Nat-beq (f x) (f y)) (λ _. Nat-beq
+  (f x) (f y))
+
+abbrev pub iff_iff_implies_and_implies : (a b : Ω) → ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b)) ((El a →
+    El b) × (El b → El a))
+iff_iff_implies_and_implies a b = (λ h. (h.0, h.1), λ h. (h.0, h.1))
+
+pub record Irrefl {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub irrefl : (a : α) → El (r a a) → ⊥
+
+abbrev pub Irrefl-mk {ℓu} : {α : Type ℓu} {r : α → α → Ω} (irrefl' : (a : α) → El (r a a) → ⊥) →
+    Irrefl {ℓu} {α = α} r
+Irrefl-mk {α} {r} irrefl' = record { irrefl = irrefl' }
+
+abbrev pub Quotient-mk {ℓu} : {α : Type ℓu} (s : Setoid {ℓu} α) (a : α) → Quotient {ℓu} {α = α} s
+Quotient-mk {α} s a = Quot-mk {ℓu} {α = α} s.r a
+
+abbrev pub proof_irrel : (a : Ω) (h₁ h₂ : El a) → ◌≡◌ {0} {A = El a} h₁ h₂
+proof_irrel a h₁ h₂ = λ _. h₁
+
+abbrev pub inst_subsingleton : (p : Ω) → Subsingleton {0} (El p)
+inst_subsingleton p = Subsingleton-intro {0} {α = El p} (λ h₁ h₂. ≡ᵖ_intro {0} (El p) h₁ h₂ (proof_irrel
+  p h₁ h₂))
+
+abbrev pub Quotient-rec_on_subsingleton₂ {ℓuA ℓuB ℓuC} : {α : Type ℓuA} ⦃cα : Coded {ℓuA} α⦄
+    {β : Type ℓuB} ⦃cβ : Coded {ℓuB} β⦄ {s₁ : Setoid {ℓuA} α} {s₂ : Setoid {ℓuB} β} {motive : Quotient {ℓuA}
+    {α = α} s₁ → Quotient {ℓuB} {α = β} s₂ → Type ℓuC} ⦃cmotive : (a : Quotient {ℓuA} {α = α}
+    s₁) → (a1 : Quotient {ℓuB} {α = β} s₂) → Coded {ℓuC} (motive a a1)⦄ ⦃s : (a : α) → (b : β) →
+    Subsingleton {ℓuC} (motive (Quotient-mk {ℓuA} {α = α} s₁ a) (Quotient-mk {ℓuB} {α = β} s₂ b))⦄
+    (q₁ : Quotient {ℓuA} {α = α} s₁) (q₂ : Quotient {ℓuB} {α = β} s₂) (g : (a : α) → (b : β) →
+    motive (Quotient-mk {ℓuA} {α = α} s₁ a) (Quotient-mk {ℓuB} {α = β} s₂ b)) → motive q₁ q₂
+Quotient-rec_on_subsingleton₂ {α} ⦃cα⦄ {β} ⦃cβ⦄ {s₁} {s₂} {motive} ⦃cmotive⦄ ⦃s⦄ q₁ q₂ g = Quot-rec_on_subsingleton {ℓuA, ℓuC}
+  {α = α} ⦃cα = cα⦄ {r = s₁.r} {motive = λ q₁1. motive q₁1 q₂} ⦃cmotive = λ q₁1. cmotive q₁1
+  q₂⦄ ⦃h = λ a. Subsingleton-dec {ℓuC} (motive (Quot-mk {ℓuA} {α = α} s₁.r a) q₂) (∀ᵖ_elim {ℓuA}
+  α (λ a1. Subsingletonᵖ {ℓuC} (motive (Quot-mk {ℓuA} {α = α} s₁.r a1) q₂)) (Quot-rec_on_subsingleton {ℓuB, 0}
+  {α = β} ⦃cα = cβ⦄ {r = s₂.r} {motive = λ q₂1. El (Allᵖ {ℓuA} α (λ a1. Subsingletonᵖ {ℓuC}
+  (motive (Quot-mk {ℓuA} {α = α} s₁.r a1) q₂1)))} ⦃cmotive = λ q₂1. El-coded' (Allᵖ {ℓuA} α (λ a1. Subsingletonᵖ {ℓuC}
+  (motive (Quot-mk {ℓuA} {α = α} s₁.r a1) q₂1)))⦄ ⦃h = λ a1. inst_subsingleton (Allᵖ {ℓuA} α (λ a2. Subsingletonᵖ {ℓuC}
+  (motive (Quot-mk {ℓuA} {α = α} s₁.r a2) (Quot-mk {ℓuB} {α = β} s₂.r a1))))⦄ q₂ (λ b. ∀ᵖ_intro {ℓuA}
+  α (λ a1. Subsingletonᵖ {ℓuC} (motive (Quot-mk {ℓuA} {α = α} s₁.r a1) (Quot-mk {ℓuB} {α = β} s₂.r
+  b))) (λ a1. Subsingleton-enc {ℓuC} (motive (Quotient-mk {ℓuA} {α = α} s₁ a1) (Quotient-mk {ℓuB} {α = β}
+  s₂ b)) (s a1 b)))) a)⦄ q₁ (λ a.
+  let s2 : Quotient {ℓuA} {α = α} s₁ = Quot-mk {ℓuA} {α = α} s₁.r a in
+  Quot-rec_on_subsingleton {ℓuB, ℓuC} {α = β} ⦃cα = cβ⦄ {r = s₂.r} {motive = λ a1. motive s2 a1}
+  ⦃cmotive = λ a1. cmotive s2 a1⦄ ⦃h = s a⦄ q₂ (g a))
+
+abbrev pub inst_subsingleton_decidable : (p : Ω) →
+    let s1 = Decidable p in
+    Subsingleton {0} s1
+inst_subsingleton_decidable = λ p.
+  let s1 = Decidable p in
+  Subsingleton-intro {0} {α = s1} (λ x. ∀ᵖ_elim {0} s1 (Eqᵖ {0} s1 x) (decidable_of_decidable_of_iff-match_1
+  p (λ x1. Allᵖ {0} s1 (Eqᵖ {0} s1 x1)) x (λ t₁.
+  let s2 : s1 = Decidable-is_true {p = p} t₁ in
+  ∀ᵖ_intro {0} s1 (Eqᵖ {0} s1 (record { decide = true; reflects_decide = record { out = t₁ } })) (λ b. decidable_of_decidable_of_iff-match_1
+  p (Eqᵖ {0} s1 s2) b (λ reflects_decide. ≡ᵖ_intro {0} s1 s2 (record { decide = true; reflects_decide = record {
+  out = reflects_decide } }) (λ _. s2)) (λ f₂. void {0} (El (Eqᵖ {0} s1 s2 (record { decide = false; reflects_decide = record {
+  out = ¬ᵖ_intro p f₂ } }))) (f₂ t₁)))) (λ f₁.
+  let s2 : s1 = Decidable-is_false {p = p} f₁ in
+  ∀ᵖ_intro {0} s1 (Eqᵖ {0} s1 (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro p f₁ } }))
+  (λ b. decidable_of_decidable_of_iff-match_1 p (Eqᵖ {0} s1 s2) b (λ reflects_decide. void {0} (El (Eqᵖ {0}
+  s1 s2 (record { decide = true; reflects_decide = record { out = reflects_decide } }))) (f₁ reflects_decide))
+  (λ f₂. ≡ᵖ_intro {0} s1 s2 (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro p f₂ } })
+  (λ _. s2))))))
+
+abbrev pub Quotient-decidable_eq-match_1 {ℓu_1} : (α : Type ℓu_1) → (s : Setoid {ℓu_1} α) →
+    let s2 : HasEquiv-ˢ⁰ {ℓu_1} α = inst_has_equiv_of_setoid {ℓu_1} {α = α} ⦃i1 = s⦄ in
+    (a₁ : α) → (a₂ : α) →
+    let s3 : Ω = s2.equiv a₁ a₂ in
+    let s4 = Decidable s3 in
+    let s5 = HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = α} ⦃self = s2⦄ a₁ a₂ in
+    (motive : s4 → Ω) → (x : s4) → (h_1 : (h₁ : s5) → El (motive (record { decide = true; reflects_decide = record {
+    out = h₁.out } }))) → (h_2 : (h₂ : s5 → ⊥) → El (motive (record { decide = false; reflects_decide = record {
+    out = ¬ᵖ_intro s3 (λ x1. h₂ (record { out = x1 })) } }))) → El (motive x)
+Quotient-decidable_eq-match_1 = λ α. λ s.
+  let s2 : HasEquiv-ˢ⁰ {ℓu_1} α = inst_has_equiv_of_setoid {ℓu_1} {α = α} ⦃i1 = s⦄ in
+  λ a₁. λ a₂.
+  let s3 : Ω = s2.equiv a₁ a₂ in
+  let s4 = Decidable s3 in
+  let s5 = HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = α} ⦃self = s2⦄ a₁ a₂ in
+  λ motive. λ x. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x1. (reflects_decide : Bool-Reflects x1 s3) →
+  El (motive (record { decide = x1; reflects_decide = reflects_decide }))} x.decide (λ reflects_decide. h_2 (λ x1. ¬ᵖ_elim
+  s3 reflects_decide.out x1.out)) (λ reflects_decide. h_1 (record { out = reflects_decide.out })) x.reflects_decide
+
+abbrev pub Quotient-sound {ℓu} : (α : Type ℓu) (s : Setoid {ℓu} α) (a b : α) (a' : HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = s⦄⦄ a b) → ◌≡◌ {ℓu} {A = Quotient {ℓu}
+    {α = α} s} (Quotient-mk {ℓu} {α = α} s a) (Quotient-mk {ℓu} {α = α} s b)
+Quotient-sound α s a b a' = Quot-sound {ℓu} {α = α} {r = (inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = s⦄).equiv}
+  {a = a} {b = b} a'.out
+
+abbrev pub Quotient-lift {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} ⦃cβ : Coded {ℓv} β⦄ {s : Setoid {ℓu}
+    α} (f : α → β) (a : (a1 : α) → (b : α) → HasEquiv-Equiv-ˢ⁰ {ℓu} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu}
+    {α = α} ⦃i1 = s⦄⦄ a1 b → El (Eqᵖ {ℓv} β (f a1) (f b))) (a' : Quotient {ℓu} {α = α} s) →
+    β
+Quotient-lift {α} {β} ⦃cβ⦄ {s} f a a' =
+  let s2 : α → α → Ω = (inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = s⦄).equiv in
+  Quot-lift {ℓu, ℓv} {α = α} {r = s2} {β = β} ⦃cβ = cβ⦄ f (∀ᵖ_intro {ℓu} α (λ a1. Allᵖ {ℓu}
+  α (λ b. Allᵖ {0} (El (s2 a1 b)) (λ _. Eqᵖ {ℓv} β (f a1) (f b)))) (λ b. ∀ᵖ_intro {ℓu} α (λ b1. Allᵖ {0}
+  (El (s2 b b1)) (λ _. Eqᵖ {ℓv} β (f b) (f b1))) (λ b1. ∀ᵖ_intro {0} (El (s2 b b1)) (λ _. Eqᵖ {ℓv}
+  β (f b) (f b1)) (λ a1. a b b1 (record { out = a1 }))))) a'
+
+abbrev pub Setoid-refl {ℓu} : (α : Type ℓu) (i1 : Setoid {ℓu} α) (a : α) → HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = i1⦄⦄ a a
+Setoid-refl α i1 a = record { out = i1.iseqv.refl a }
+
+abbrev pub Quotient-lift₂-proof_1 {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_3) (β : Type ℓu_1) (φ : Type ℓu_2)
+    (s₁ : Setoid {ℓu_3} α) (s₂ : Setoid {ℓu_1} β) (f : α → β → φ) (c : (a₁ : α) → (b₁ : β) →
+    (a₂ : α) → (b₂ : β) → HasEquiv-Equiv-ˢ⁰ {ℓu_3} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu_3}
+    {α = α} ⦃i1 = s₁⦄⦄ a₁ a₂ → HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = β} ⦃self = inst_has_equiv_of_setoid {ℓu_1}
+    {α = β} ⦃i1 = s₂⦄⦄ b₁ b₂ → El (Eqᵖ {ℓu_2} φ (f a₁ b₁) (f a₂ b₂))) (a₁ : α) →
+    (a : β) → (b₂ : β) → HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = β} ⦃self = inst_has_equiv_of_setoid {ℓu_1}
+    {α = β} ⦃i1 = s₂⦄⦄ a b₂ → El (Eqᵖ {ℓu_2} φ (f a₁ a) (f a₁ b₂))
+Quotient-lift₂-proof_1 α β φ s₁ s₂ f c a₁ = λ a b₂. c a₁ a a₁ b₂ (Setoid-refl {ℓu_3} α s₁
+  a₁)
+
+abbrev pub Quotient-ind {ℓu} : (α : Type ℓu) (s : Setoid {ℓu} α) (motive : Quotient {ℓu} {α = α} s →
+    Ω) (a : (a1 : α) → El (motive (Quotient-mk {ℓu} {α = α} s a1))) (q : Quotient {ℓu} {α = α} s) →
+    El (motive q)
+Quotient-ind α s motive a q = Quot-ind {ℓu} {α = α} {r = s.r} {β = motive} a q
+
+abbrev pub Quotient-lift₂-proof_2 {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (β : Type ℓu_3) → (φ : Type ℓu_2) →
+    (cφ : Coded {ℓu_2} φ) → (s₁ : Setoid {ℓu_1} α) →
+    let s1 = HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu_1} {α = α} ⦃i1 = s₁⦄⦄ in
+    (s₂ : Setoid {ℓu_3} β) → (f : α → β → φ) → (c : (a₁ : α) → (b₁ : β) → (a₂1 : α) →
+    (b₂ : β) → s1 a₁ a₂1 → HasEquiv-Equiv-ˢ⁰ {ℓu_3} {α = β} ⦃self = inst_has_equiv_of_setoid {ℓu_3}
+    {α = β} ⦃i1 = s₂⦄⦄ b₁ b₂ → El (Eqᵖ {ℓu_2} φ (f a₁ b₁) (f a₂1 b₂))) → (q₂ : Quotient {ℓu_3}
+    {α = β} s₂) → (a₂ : α) → (b : α) → (a : s1 a₂ b) → El (Eqᵖ {ℓu_2} φ (Quotient-lift {ℓu_3, ℓu_2}
+    {α = β} {β = φ} ⦃cβ = cφ⦄ {s = s₂} (f a₂) (Quotient-lift₂-proof_1 {ℓu_3, ℓu_2, ℓu_1} α
+    β φ s₁ s₂ f c a₂) q₂) (Quotient-lift {ℓu_3, ℓu_2} {α = β} {β = φ} ⦃cβ = cφ⦄ {s = s₂}
+    (f b) (Quotient-lift₂-proof_1 {ℓu_3, ℓu_2, ℓu_1} α β φ s₁ s₂ f c b) q₂))
+Quotient-lift₂-proof_2 = λ α. λ β. λ φ. λ cφ. λ s₁.
+  let s1 = HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu_1} {α = α} ⦃i1 = s₁⦄⦄ in
+  λ s₂. λ f. λ c. λ q₂. λ a₂. λ b. λ a. Quotient-ind {ℓu_3} β s₂ (λ q₂1. Eqᵖ {ℓu_2} φ
+  (Quotient-lift {ℓu_3, ℓu_2} {α = β} {β = φ} ⦃cβ = cφ⦄ {s = s₂} (f a₂) (λ b₂ b1. c a₂ b₂
+  a₂ b1 (Setoid-refl {ℓu_1} α s₁ a₂)) q₂1) (Quotient-lift {ℓu_3, ℓu_2} {α = β} {β = φ} ⦃cβ = cφ⦄
+  {s = s₂} (f b) (λ b1 b2. c b b1 b b2 (Setoid-refl {ℓu_1} α s₁ b)) q₂1)) (λ b1. c a₂ b1 b b1 a (Setoid-refl {ℓu_3}
+  β s₂ b1)) q₂
+
+abbrev pub Quotient-lift₂ {ℓuA ℓuB ℓuC} : {α : Type ℓuA} {β : Type ℓuB} {φ : Type ℓuC} ⦃cφ : Coded {ℓuC}
+    φ⦄ {s₁ : Setoid {ℓuA} α} {s₂ : Setoid {ℓuB} β} (f : α → β → φ) (c : (a₁ : α) → (b₁ : β) →
+    (a₂ : α) → (b₂ : β) → HasEquiv-Equiv-ˢ⁰ {ℓuA} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓuA}
+    {α = α} ⦃i1 = s₁⦄⦄ a₁ a₂ → HasEquiv-Equiv-ˢ⁰ {ℓuB} {α = β} ⦃self = inst_has_equiv_of_setoid {ℓuB}
+    {α = β} ⦃i1 = s₂⦄⦄ b₁ b₂ → El (Eqᵖ {ℓuC} φ (f a₁ b₁) (f a₂ b₂))) (q₁ : Quotient {ℓuA}
+    {α = α} s₁) (q₂ : Quotient {ℓuB} {α = β} s₂) → φ
+Quotient-lift₂ {α} {β} {φ} ⦃cφ⦄ {s₁} {s₂} f c q₁ q₂ = Quotient-lift {ℓuA, ℓuC} {α = α} {β = φ}
+  ⦃cβ = cφ⦄ {s = s₁} (λ a₁. Quotient-lift {ℓuB, ℓuC} {α = β} {β = φ} ⦃cβ = cφ⦄ {s = s₂}
+  (f a₁) (Quotient-lift₂-proof_1 {ℓuB, ℓuC, ℓuA} α β φ s₁ s₂ f c a₁) q₂) (Quotient-lift₂-proof_2 {ℓuA, ℓuC, ℓuB}
+  α β φ cφ s₁ s₂ f c q₂) q₁
+
+abbrev pub Quotient-lift_on₂ {ℓuA ℓuB ℓuC} : {α : Type ℓuA} {β : Type ℓuB} {φ : Type ℓuC} ⦃cφ : Coded {ℓuC}
+    φ⦄ {s₁ : Setoid {ℓuA} α} {s₂ : Setoid {ℓuB} β} (q₁ : Quotient {ℓuA} {α = α} s₁) (q₂ : Quotient {ℓuB}
+    {α = β} s₂) (f : α → β → φ) (c : (a₁ : α) → (b₁ : β) → (a₂ : α) → (b₂ : β) →
+    HasEquiv-Equiv-ˢ⁰ {ℓuA} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓuA} {α = α} ⦃i1 = s₁⦄⦄
+    a₁ a₂ → HasEquiv-Equiv-ˢ⁰ {ℓuB} {α = β} ⦃self = inst_has_equiv_of_setoid {ℓuB} {α = β} ⦃i1 = s₂⦄⦄
+    b₁ b₂ → El (Eqᵖ {ℓuC} φ (f a₁ b₁) (f a₂ b₂))) → φ
+Quotient-lift_on₂ {α} {β} {φ} ⦃cφ⦄ {s₁} {s₂} q₁ q₂ f c = Quotient-lift₂ {ℓuA, ℓuB, ℓuC}
+  {α = α} {β = β} {φ = φ} ⦃cφ = cφ⦄ {s₁ = s₁} {s₂ = s₂} f c q₁ q₂
+
+abbrev pub Setoid-trans {ℓu} : (α : Type ℓu) (i1 : Setoid {ℓu} α) (a b c : α) (hab : HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = i1⦄⦄ a b) (hbc : HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = i1⦄⦄ b c) → HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = i1⦄⦄ a c
+Setoid-trans α i1 a b c hab hbc = record { out = i1.iseqv.trans a b c hab.out hbc.out }
+
+abbrev pub Setoid-symm {ℓu} : (α : Type ℓu) (i1 : Setoid {ℓu} α) (a b : α) (hab : HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = i1⦄⦄ a b) → HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = i1⦄⦄ b a
+Setoid-symm α i1 a b hab = record { out = i1.iseqv.symm a b hab.out }
+
+abbrev pub Quotient-Relᵖ {ℓu} : {α : Type ℓu} {s : Setoid {ℓu} α} (q₁ q₂ : Quotient {ℓu} {α = α}
+    s) → Ω
+Quotient-Relᵖ {α} {s} q₁ q₂ =
+  let s2 = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = s⦄ in
+  let s3 = λ (x : α) (x1 : α) (x2 : α). Setoid-trans {ℓu} α s x x1 x2 in
+  Quotient-lift_on₂ {ℓu, ℓu, 0} {α = α} {β = α} {φ = Ω} ⦃cφ = Ω-coded⦄ {s₁ = s} {s₂ = s} q₁
+  q₂ s2.equiv (λ x x1 x2 x3 a₁b₁ a₂b₂.
+  let s4 : Ω = s2.equiv x x1 in
+  let s5 : Ω = s2.equiv x2 x3 in
+  ≡ᵖ_intro {0} Ω s4 s5 (propext {a = s4} {b = s5} (λ a₁a₂. (s3 x2 x x3 (Setoid-symm {ℓu} α s x x2 a₁b₁)
+  (s3 x x1 x3 (record { out = a₁a₂ }) a₂b₂)).out, λ b₁b₂. (s3 x x2 x1 a₁b₁ (s3 x2 x3 x1 (record {
+  out = b₁b₂ }) (Setoid-symm {ℓu} α s x1 x3 a₂b₂))).out)))
+
+pub record Quotient-Rel {ℓu} {α : Type ℓu} {s : Setoid {ℓu} α} (q₁ q₂ : Quotient {ℓu} {α = α} s) : Type 0 where
+  pub out : El (Quotient-Relᵖ {ℓu} {α = α} {s = s} q₁ q₂)
+
+abbrev pub Quotient-induction_on {ℓu} : (α : Type ℓu) (s : Setoid {ℓu} α) (motive : Quotient {ℓu} {α = α}
+    s → Ω) (q : Quotient {ℓu} {α = α} s) (h : (a : α) → El (motive (Quotient-mk {ℓu} {α = α} s a))) →
+    El (motive q)
+Quotient-induction_on α s motive q h = Quot-induction_on {ℓu} {α = α} {r = s.r} {motive = motive} q h
+
+abbrev pub Quotient-refl {ℓu} : (α : Type ℓu) → (s : Setoid {ℓu} α) → (q : Quotient {ℓu} {α = α}
+    s) → Quotient-Rel {ℓu} {α = α} {s = s} q q
+Quotient-refl = λ α. λ s. λ q. record { out = Quotient-induction_on {ℓu} α s (λ q1. Quotient-Relᵖ {ℓu}
+  {α = α} {s = s} q1 q1) q (λ a. (Setoid-refl {ℓu} α s a).out) }
+
+abbrev pub Quotient-rel_of_eq {ℓu} : (α : Type ℓu) → (s : Setoid {ℓu} α) →
+    let s2 = Quotient {ℓu} {α = α} s in
+    (q₁ : s2) → (q₂ : s2) → (a : ◌≡◌ {ℓu} {A = s2} q₁ q₂) → Quotient-Rel {ℓu} {α = α}
+    {s = s} q₁ q₂
+Quotient-rel_of_eq = λ α. λ s.
+  let s2 = Quotient {ℓu} {α = α} s in
+  λ q₁. λ q₂. λ a. record { out = Eq-ndrec_on⁰ {ℓu} {α = s2} {a = q₁} {motive = Quotient-Relᵖ {ℓu}
+  {α = α} {s = s} q₁} {b = q₂} a (Quotient-refl {ℓu} α s q₁).out }
+
+abbrev pub Quotient-exact {ℓu} : (α : Type ℓu) → (s : Setoid {ℓu} α) →
+    let s2 = Quotient {ℓu} {α = α} s in
+    (a : α) →
+    let s3 : s2 = Quotient-mk {ℓu} {α = α} s a in
+    (b : α) →
+    let s4 : s2 = Quotient-mk {ℓu} {α = α} s b in
+    (a' : ◌≡◌ {ℓu} {A = s2} s3 s4) → HasEquiv-Equiv-ˢ⁰ {ℓu} {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu}
+    {α = α} ⦃i1 = s⦄⦄ a b
+Quotient-exact = λ α. λ s.
+  let s2 = Quotient {ℓu} {α = α} s in
+  λ a.
+  let s3 : s2 = Quotient-mk {ℓu} {α = α} s a in
+  λ b.
+  let s4 : s2 = Quotient-mk {ℓu} {α = α} s b in
+  λ a'. record { out = (Quotient-rel_of_eq {ℓu} α s s3 s4 a').out }
+
+abbrev pub Quotient-decidable_eq {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {s : Setoid {ℓu} α} ⦃d : (a : α) →
+    (b : α) → Decidable ((inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = s⦄).equiv a b)⦄ → DecidableEq {ℓu}
+    (Quotient {ℓu} {α = α} s)
+Quotient-decidable_eq {α} ⦃cα⦄ {s} ⦃d⦄ =
+  let s2 = Quotient {ℓu} {α = α} s in
+  λ q₁ q₂. Quotient-rec_on_subsingleton₂ {ℓu, ℓu, 0} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄
+  {s₁ = s} {s₂ = s} {motive = λ x q₁1. Decidable (Eqᵖ {ℓu} s2 x q₁1)} ⦃cmotive = λ x q₁1. Decidable-coded
+  {p = Eqᵖ {ℓu} s2 x q₁1}⦄ ⦃s = λ a b. inst_subsingleton_decidable (Eqᵖ {ℓu} s2 (Quotient-mk {ℓu}
+  {α = α} s a) (Quotient-mk {ℓu} {α = α} s b))⦄ q₁ q₂ (λ b a₂.
+  let s3 = Quotient-mk {ℓu} {α = α} s b in
+  let s4 = Quotient-mk {ℓu} {α = α} s a₂ in
+  let s5 : Ω = Eqᵖ {ℓu} s2 s3 s4 in
+  record { decide = (d b a₂).decide; reflects_decide = record { out = Quotient-decidable_eq-match_1 {ℓu} α
+  s b a₂ (λ x. Bool-Reflectsᵖ x.decide s5) (d b a₂) (λ h₁. ≡ᵖ_intro {ℓu} s2 s3 s4 (Quotient-sound {ℓu}
+  α s b a₂ h₁)) (λ h₂. ∀ᵖ_intro {0} (El s5) (λ _. Falseᵖ) (λ h. void {0} (El Falseᵖ) (h₂ (Quotient-exact {ℓu}
+  α s b a₂ (≡ᵖ_elim {ℓu} s2 (Quotient-coded {ℓu} {α = α} ⦃cα = cα⦄ {s = s}) s3 s4 h))))) } })
+
+abbrev pub mt : (a b : Ω) (h₁ : El a → El b) (h₂ : El b → ⊥) → El a → ⊥
+mt a b h₁ h₂ = λ ha. h₂ (h₁ ha)
+
+abbrev pub Not-imp : (a b : Ω) (H2 : El b → ⊥) (H1 : El a → El b) → El a → ⊥
+Not-imp a b H2 H1 = mt a b H1 H2
+
+abbrev pub Decidable-em : (p : Ω) →
+    let s1 = El p → ⊥ in
+    let s2 = ◌∨₁◌ {0, 0} (El p) s1 in
+    (i1 : Decidable p) → s2
+Decidable-em = λ p.
+  let s1 = El p → ⊥ in
+  let s2 = ◌∨₁◌ {0, 0} (El p) s1 in
+  λ i1. by_cases {0, 0} (El p) (λ x _ _. x) s2 (λ x. ∨ᵖ_elim {0, 0} p (Notᵖ p) (El p) s1 (λ x1. x1) (¬ᵖ_elim
+  p) (∨ᵖ_intro {0, 0} p (Notᵖ p) (El p) (El (Notᵖ p)) (λ x1. x1) (λ x1. x1) (Or-inl {a = p} {b = Notᵖ
+  p} x))) (λ x. ∨ᵖ_elim {0, 0} p (Notᵖ p) (El p) s1 (λ x1. x1) (¬ᵖ_elim p) (∨ᵖ_intro {0, 0} p (Notᵖ
+  p) (El p) (El (Notᵖ p)) (λ x1. x1) (λ x1. x1) (Or-inr {a = p} {b = Notᵖ p} (¬ᵖ_intro p x))))
+
+abbrev pub Not-elim {ℓu_1} : {a : Ω} {α : Type ℓu_1} (H1 : El a → ⊥) (H2 : El a) → α
+Not-elim {a} {α} H1 H2 = absurd' {ℓu_1} {a = a} {b = α} H2 (¬ᵖ_intro a H1)
+
+abbrev pub Eq-prop_intro : (a b : Ω) (h₁ : El a → El b) (h₂ : El b → El a) → ◌≡◌ {0} {A = Ω} a
+    b
+Eq-prop_intro a b h₁ h₂ = propext {a = a} {b = b} (h₁, h₂)
+
+abbrev pub Option-some-inj {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (val : α) → (val' : α) →
+    (x : ◌≡◌ {ℓu} {A = Option {ℓu} α} (Option-some-con val) (Option-some-con val')) → ◌≡◌ {ℓu}
+    {A = α} val val'
+Option-some-inj = λ α. λ cα. λ val. λ val'. λ x.
+  let s1 : Ω = Eqᵖ {ℓu} α val val' in
+  ≡ᵖ_elim {ℓu} α cα val val' (Option-some-no_confusion {0, ℓu} {α = α} ⦃cα = cα⦄ {P = El s1} ⦃cP = El-coded'
+  s1⦄ {val = val} {val' = val'} (≡ᵖ_intro {ℓu} (Option {ℓu} α) (Option-some-con val) (Option-some-con
+  val') x) (λ val_eq. ≡ᵖ_intro {ℓu} α val val' (eq_of_heq {ℓu} {α = α} ⦃cα = cα⦄ {a = val} {a' = val'}
+  val_eq)))
+
+abbrev pub Option-some-inj_eq {ℓu} : (α : Type ℓu) →
+    let s1 = Option {ℓu} α in
+    (cα : Coded {ℓu} α) → (val : α) → (val' : α) →
+    let s2 : Ω = Eqᵖ {ℓu} s1 (Option-some-con val) (Option-some-con val') in
+    let s3 : Ω = Eqᵖ {ℓu} α val val' in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Option-some-inj_eq = λ α.
+  let s1 = Option {ℓu} α in
+  λ cα. λ val. λ val'.
+  let s2 : Ω = Eqᵖ {ℓu} s1 (Option-some-con val) (Option-some-con val') in
+  let s3 : Ω = Eqᵖ {ℓu} α val val' in
+  Eq-prop_intro s2 s3 (λ a. ≡ᵖ_intro {ℓu} α val val' (Option-some-inj {ℓu} α cα val val' (≡ᵖ_elim {ℓu}
+  s1 (Option-coded {ℓu} {α = α} ⦃cα = cα⦄) (Option-some-con val) (Option-some-con val') a))) (λ a. Eq-ndrec⁰ {ℓu}
+  {α = α} {a = val} {motive = λ val'1. Eqᵖ {ℓu} s1 (Option-some-con val) (Option-some-con val'1)} (≡ᵖ_intro {ℓu}
+  s1 (Option-some-con val) (Option-some-con val) (λ _. Option-some-con val)) {b = val'} (≡ᵖ_elim {ℓu} α
+  cα val val' a))
+
+abbrev pub decide_true-match_1_1 : (motive : Decidable Trueᵖ → Ω) → (h : Decidable Trueᵖ) → (h_1 : Unit {0} →
+    El (motive (record { decide = true; reflects_decide = record { out = ⊤ᵖ_intro } }))) → (h_2 : (h1 : Unit {0} →
+    ⊥) → El (motive (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro Trueᵖ (λ _. h1
+    (tt {0})) } }))) → El (motive h)
+decide_true-match_1_1 = λ motive. λ h. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x Trueᵖ) → El (motive (record { decide = x; reflects_decide = reflects_decide }))} h.decide (λ reflects_decide. h_2
+  (λ _. ¬ᵖ_elim Trueᵖ reflects_decide.out ⊤ᵖ_intro)) (λ _. h_1 (tt {0})) h.reflects_decide
+
+abbrev pub Subtype-mk-inj {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (p : α → Ω) →
+    let s1 = Subtype {ℓu} {α = α} p in
+    (val : α) → (property : El (p val)) → (val' : α) →
+    let s2 = ◌≡◌ {ℓu} {A = α} val val' in
+    (property' : El (p val')) → (x : ◌≡◌ {ℓu} {A = s1} (record { val = val; property = property }) (record {
+    val = val'; property = property' })) → s2
+Subtype-mk-inj = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ val. λ property. λ val'.
+  let s2 = ◌≡◌ {ℓu} {A = α} val val' in
+  λ property'. λ x. Subtype-mk-no_confusion {ℓu, ℓu} {α = α} ⦃cα = cα⦄ {p = p} {P = s2} {val = val}
+  {property = property} {val' = val'} {property' = property'} (≡ᵖ_intro {ℓu} s1 (record { val = val; property = property })
+  (record { val = val'; property = property' }) x) (eq_of_heq {ℓu} {α = α} ⦃cα = cα⦄ {a = val} {a' = val'})
+
+abbrev pub Subtype-mk-inj_eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (p : α → Ω) →
+    let s1 = Subtype {ℓu} {α = α} p in
+    (val : α) → (property : El (p val)) → (val' : α) →
+    let s2 : Ω = Eqᵖ {ℓu} α val val' in
+    (property' : El (p val')) →
+    let s3 : Ω = Eqᵖ {ℓu} s1 (record { val = val; property = property }) (record { val = val'; property = property' }) in
+    ◌≡◌ {0} {A = Ω} s3 s2
+Subtype-mk-inj_eq = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ val. λ property. λ val'.
+  let s2 : Ω = Eqᵖ {ℓu} α val val' in
+  λ property'.
+  let s3 : Ω = Eqᵖ {ℓu} s1 (record { val = val; property = property }) (record { val = val'; property = property' }) in
+  Eq-prop_intro s3 s2 (λ a. ≡ᵖ_intro {ℓu} α val val' (Subtype-mk-inj {ℓu} α cα p val property val' property'
+  (≡ᵖ_elim {ℓu} s1 (Subtype-coded {ℓu} {α = α} ⦃cα = cα⦄ {p = p}) (record { val = val; property = property })
+  (record { val = val'; property = property' }) a))) (λ a. ≡ᵖ_intro {ℓu} s1 (record { val = val; property = property })
+  (record { val = val'; property = property' }) ((coe 0 1 (i.
+  let s4 = ≡ᵖ_elim {ℓu} α cα val val' a i in
+  (property1 : El (p s4)) → ◌≡◌ {ℓu} {A = s1} (record { val = val; property = property }) (record { val = s4;
+  property = property1 })) (λ _ _. record { val = val; property = property })) property'))
+
+pub record LawfulBEq {ℓu} (α : Type ℓu) ⦃i1 : BEq {ℓu} α⦄ : Type ℓu where
+  pub to_refl_b_eq : ReflBEq {ℓu} α ⦃i1 = i1⦄
+  pub eq_of_beq : (a : α) → (b : α) → ◌≡◌ {0} {A = Bool} (i1.beq a b) true → El (Eqᵖ {ℓu} α a
+      b)
+
+abbrev pub LawfulBEq-mk {ℓu} : {α : Type ℓu} ⦃i1 : BEq {ℓu} α⦄ ⦃toReflBEq : ReflBEq {ℓu} α ⦃i1 = i1⦄⦄
+    (eq_of_beq : (a : α) → (b : α) → ◌≡◌ {0} {A = Bool} (i1.beq a b) true → El (Eqᵖ {ℓu} α a
+    b)) → LawfulBEq {ℓu} α ⦃i1 = i1⦄
+LawfulBEq-mk {α} ⦃i1⦄ ⦃toReflBEq⦄ eq_of_beq = record { to_refl_b_eq = toReflBEq; eq_of_beq = eq_of_beq }
+
+abbrev pub inst_lawful_b_eq_bool : LawfulBEq {0} Bool ⦃i1 = closed-73e429e0c7af⦄
+inst_lawful_b_eq_bool =
+  let s1 : Bool = Bool-beq false false in
+  let s2 : Bool = Bool-beq true true in
+  LawfulBEq-mk {0} {α = Bool} ⦃i1 = closed-73e429e0c7af⦄ ⦃toReflBEq = ReflBEq-mk {0} {α = Bool} ⦃i1 = closed-73e429e0c7af⦄
+  (λ a. ≡ᵖ_intro {0} Bool (Bool-beq a a) true (Bool-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = Bool} a
+  t → ◌≡◌ {0} {A = Bool} (Bool-beq a a) true} a (λ h. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Bool-beq (h
+  i) (h i)) true) (≡ᵖ_elim {0} Bool Bool-coded s1 true (of_decide-eq_true (Eqᵖ {0} Bool s1 true) (inst_decidable_eq_bool
+  s1 true) (λ _. true)))) (λ h. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Bool-beq (h i) (h i)) true) (≡ᵖ_elim {0}
+  Bool Bool-coded s2 true (of_decide-eq_true (Eqᵖ {0} Bool s2 true) (inst_decidable_eq_bool s2 true) (λ _. true))))
+  (λ _. a)))⦄ (λ a t h. ≡ᵖ_intro {0} Bool a t (Bool-cases_on {0} {motive = λ t1. ◌≡◌ {0} {A = Bool}
+  a t1 → ◌≡◌ {0} {A = Bool} a t} a (λ h1. (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Bool-beq (h1 i) t) true →
+  ◌≡◌ {0} {A = Bool} (h1 i) t) (λ h2. Bool-cases_on {0} {motive = λ t1. ◌≡◌ {0} {A = Bool} t t1 →
+  ◌≡◌ {0} {A = Bool} false t} t (λ h3. coe 1 0 (i. ◌≡◌ {0} {A = Bool} false (h3 i)) (λ _. false))
+  (λ h3. (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Bool-beq false (h3 i)) true → ◌≡◌ {0} {A = Bool} false
+  (h3 i)) (λ h4. void {0} (◌≡◌ {0} {A = Bool} false true) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool}
+  Bool-ctor_idx {a = Bool-beq false true} {b = true} h4)))) h2) (λ _. t))) h) (λ h1. (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Bool-beq (h1 i) t) true → ◌≡◌ {0} {A = Bool} (h1 i) t) (λ h2. Bool-cases_on {0} {motive = λ t1. ◌≡◌ {0}
+  {A = Bool} t t1 → ◌≡◌ {0} {A = Bool} true t} t (λ h3. (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Bool-beq
+  true (h3 i)) true → ◌≡◌ {0} {A = Bool} true (h3 i)) (λ h4. void {0} (◌≡◌ {0} {A = Bool} true false)
+  (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = Bool-beq true false} {b = true} h4)))) h2)
+  (λ h3. coe 1 0 (i. ◌≡◌ {0} {A = Bool} true (h3 i)) (λ _. true)) (λ _. t))) h) (λ _. a)))
+
+pub record Associative {ℓu} {α : Type ℓu} (op : α → α → α) : Type ℓu where
+  pub assoc : (a : α) → (b : α) → (c : α) → El (Eqᵖ {ℓu} α (op (op a b) c) (op a (op b c)))
+
+abbrev pub Associative-mk {ℓu} : {α : Type ℓu} {op : α → α → α} (assoc : (a : α) → (b : α) → (c : α) →
+    El (Eqᵖ {ℓu} α (op (op a b) c) (op a (op b c)))) → Associative {ℓu} {α = α} op
+Associative-mk {α} {op} assoc = record { assoc = assoc }
+
+abbrev pub Quotient-induction_on₂ {ℓuA ℓuB} : (α : Type ℓuA) → (β : Type ℓuB) → (s₁ : Setoid {ℓuA}
+    α) →
+    let s1 = Quotient {ℓuA} {α = α} s₁ in
+    (s₂ : Setoid {ℓuB} β) →
+    let s2 = Quotient {ℓuB} {α = β} s₂ in
+    (motive : s1 → s2 → Ω) → (q₁ : s1) → (q₂ : s2) → (h : (a : α) → (b : β) → El (motive (Quotient-mk {ℓuA}
+    {α = α} s₁ a) (Quotient-mk {ℓuB} {α = β} s₂ b))) → El (motive q₁ q₂)
+Quotient-induction_on₂ = λ α. λ β. λ s₁.
+  let s1 = Quotient {ℓuA} {α = α} s₁ in
+  λ s₂.
+  let s2 = Quotient {ℓuB} {α = β} s₂ in
+  λ motive. λ q₁. λ q₂. λ h. Quotient-ind {ℓuA} α s₁ (λ q₁1. motive q₁1 q₂) (λ a. Quotient-ind {ℓuB}
+  β s₂ (motive (Quotient-mk {ℓuA} {α = α} s₁ a)) (h a) q₂) q₁
+
+abbrev pub Fin-mk-inj :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (val : ℕ) → (isLt : s1 val n) → (val' : ℕ) →
+    let s2 = ◌≡◌ {0} {A = ℕ} val val' in
+    (isLt' : s1 val' n) → (x : ◌≡◌ {0} {A = Fin n} (record { val = val; is_lt = isLt }) (record { val = val';
+    is_lt = isLt' })) → s2
+Fin-mk-inj =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ val. λ isLt. λ val'.
+  let s2 = ◌≡◌ {0} {A = ℕ} val val' in
+  λ isLt'. λ x. Fin-mk-no_confusion {0} {n = n} {P = s2} {val = val} {isLt = isLt} {val' = val'} {isLt' = isLt'}
+  (≡ᵖ_intro {0} (Fin n) (record { val = val; is_lt = isLt }) (record { val = val'; is_lt = isLt' }) x) (≡ᵖ_elim {0}
+  ℕ ℕ_coded val val')
+
+abbrev pub Fin-mk-inj_eq :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (val : ℕ) → (isLt : s1 val n) → (val' : ℕ) → (isLt' : s1 val' n) →
+    let s2 : Ω = Eqᵖ {0} (Fin n) (record { val = val; is_lt = isLt }) (record { val = val'; is_lt = isLt' }) in
+    ◌≡◌ {0} {A = Ω} s2 (Eqᵖ {0} ℕ val val')
+Fin-mk-inj_eq =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ val. λ isLt. λ val'. λ isLt'.
+  let s2 : Ω = Eqᵖ {0} (Fin n) (record { val = val; is_lt = isLt }) (record { val = val'; is_lt = isLt' }) in
+  Eq-prop_intro s2 (Eqᵖ {0} ℕ val val') (λ a. ≡ᵖ_intro {0} ℕ val val' (Fin-mk-inj n val isLt val' isLt'
+  (≡ᵖ_elim {0} (Fin n) (Fin-coded {n = n}) (record { val = val; is_lt = isLt }) (record { val = val'; is_lt = isLt' })
+  a))) (λ a. ≡ᵖ_intro {0} (Fin n) (record { val = val; is_lt = isLt }) (record { val = val'; is_lt = isLt' })
+  ((coe 0 1 (i.
+  let s3 = ≡ᵖ_elim {0} ℕ ℕ_coded val val' a i in
+  (isLt1 : s1 s3 n) → ◌≡◌ {0} {A = Fin n} (record { val = val; is_lt = isLt }) (record { val = s3; is_lt = isLt1 }))
+  (λ _ _. record { val = val; is_lt = isLt })) isLt'))
+
+pub record LeftIdentity {ℓu ℓu_1} {α : Type ℓu} {β : Type ℓu_1} (op : α → β → β) (o : α) : Type 0 where
+
+abbrev pub LeftIdentity-mk {ℓu ℓu_1} : {α : Type ℓu} {β : Type ℓu_1} {op : α → β → β} {o : α} →
+    LeftIdentity {ℓu, ℓu_1} {α = α} {β = β} op o
+LeftIdentity-mk {α} {β} {op} {o} = record {}
+
+pub record LawfulLeftIdentity {ℓu ℓu_1} {α : Type ℓu} {β : Type ℓu_1} (op : α → β → β) (o : α) : Type ℓu_1 where
+  pub to_left_identity : LeftIdentity {ℓu, ℓu_1} {α = α} {β = β} op o
+  pub left_id : (a : β) → El (Eqᵖ {ℓu_1} β (op o a) a)
+
+abbrev pub LawfulLeftIdentity-mk {ℓu ℓu_1} : {α : Type ℓu} {β : Type ℓu_1} {op : α → β → β} {o : α}
+    ⦃toLeftIdentity : LeftIdentity {ℓu, ℓu_1} {α = α} {β = β} op o⦄ (left_id : (a : β) → El (Eqᵖ {ℓu_1}
+    β (op o a) a)) → LawfulLeftIdentity {ℓu, ℓu_1} {α = α} {β = β} op o
+LawfulLeftIdentity-mk {α} {β} {op} {o} ⦃toLeftIdentity⦄ left_id = record { to_left_identity = toLeftIdentity;
+  left_id = left_id }
+
+unfoldable pub opaque_id {ℓu} : {α : Type ℓu} (x : α) → α
+opaque_id {α} x = x
+
+abbrev pub inst_inhabited_true : Inhabited {0} (El Trueᵖ)
+inst_inhabited_true = record { default = ⊤ᵖ_intro }
+
+abbrev pub closed-29b813fe8572 : El (Nonemptyᵖ {0} (El Trueᵖ))
+closed-29b813fe8572 = inst_nonempty_of_inhabited {0} (El Trueᵖ) inst_inhabited_true
+
+abbrev pub Not-intro : (a : Ω) (h : El a → ⊥) → El a → ⊥
+Not-intro a h = h
+
+abbrev pub iff_of_true' : (a b : Ω) (ha : El a) (hb : El b) → ◌↔◌ {0, 0} (El a) (El b)
+iff_of_true' a b ha hb = (λ _. hb, λ _. ha)
+
+abbrev pub iff_true_intro : (a : Ω) (h : El a) → ◌↔◌ {0, 0} (El a) (Unit {0})
+iff_true_intro a h = (λ _. tt {0}, λ _. (iff_of_true' a Trueᵖ h ⊤ᵖ_intro).1 ⊤ᵖ_intro)
+
+abbrev pub eq_iff_true_of_subsingleton {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Subsingleton {ℓu_1}
+    α) → (x : α) → (y : α) → ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = α} x y) (Unit {0})
+eq_iff_true_of_subsingleton = λ α. λ cα. λ i1. λ x. λ y.
+  let s1 : Ω = Eqᵖ {ℓu_1} α x y in
+  let s2 : ◌↔◌ {0, 0} (El s1) (Unit {0}) = iff_true_intro s1 (≡ᵖ_intro {ℓu_1} α x y (Subsingleton-elim {ℓu_1}
+  α cα i1 x y)) in
+  (λ x1. s2.0 (≡ᵖ_intro {ℓu_1} α x y x1), λ x1. ≡ᵖ_elim {ℓu_1} α cα x y (s2.1 x1))
+
+abbrev pub imp_congr_right : (a b c : Ω) (h : El a → ◌↔◌ {0, 0} (El b) (El c)) → ◌↔◌ {0, 0} (El
+    a → El b) (El a → El c)
+imp_congr_right a b c h = (λ hab ha. (h ha).0 (hab ha), λ hcd ha. (h ha).1 (hcd ha))
+
+abbrev pub List-cons-inj {ℓu} : (α : Type ℓu) →
+    let s1 = List {ℓu} α in
+    (cα : Coded {ℓu} α) → (head : α) → (tail : s1) → (head' : α) → (tail' : s1) → (x : ◌≡◌ {ℓu}
+    {A = s1} (List-cons-con head tail) (List-cons-con head' tail')) → (◌≡◌ {ℓu} {A = α} head head') ×
+    ◌≡◌ {ℓu} {A = s1} tail tail'
+List-cons-inj = λ α.
+  let s1 = List {ℓu} α in
+  λ cα. λ head. λ tail. λ head'. λ tail'. λ x.
+  let s2 : Coded {ℓu} s1 = List-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s3 : Ω = Eqᵖ {ℓu} α head head' in
+  let s4 : Ω = Eqᵖ {ℓu} s1 tail tail' in
+  let s5 : Ω = Andᵖ s3 s4 in
+  let s6 = El s5 in
+  let s7 : s6 = List-cons-no_confusion {0, ℓu} {α = α} ⦃cα = cα⦄ {P = s6} ⦃cP = El-coded' s5⦄ {head = head}
+  {tail = tail} {head' = head'} {tail' = tail'} (≡ᵖ_intro {ℓu} s1 (List-cons-con head tail) (List-cons-con
+  head' tail') x) (λ head_eq tail_eq. ∧ᵖ_intro s3 s4 (≡ᵖ_intro {ℓu} α head head' (eq_of_heq {ℓu} {α = α}
+  ⦃cα = cα⦄ {a = head} {a' = head'} head_eq)) (≡ᵖ_intro {ℓu} s1 tail tail' (eq_of_heq {ℓu} {α = s1}
+  ⦃cα = s2⦄ {a = tail} {a' = tail'} tail_eq))) in
+  (≡ᵖ_elim {ℓu} α cα head head' (∧ᵖ_left s3 s4 s7), ≡ᵖ_elim {ℓu} s1 s2 tail tail' (∧ᵖ_right
+  s3 s4 s7))
+
+pub record Antisymm {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub antisymm : (a : α) → (b : α) → El (r a b) → El (r b a) → El (Eqᵖ {ℓu} α a b)
+
+abbrev pub Antisymm-mk {ℓu} : {α : Type ℓu} {r : α → α → Ω} (antisymm' : (a : α) → (b : α) → El
+    (r a b) → El (r b a) → El (Eqᵖ {ℓu} α a b)) → Antisymm {ℓu} {α = α} r
+Antisymm-mk {α} {r} antisymm' = record { antisymm = antisymm' }
+
+abbrev pub id-comp {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (f : α → β) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = α → β} (Function-comp {ℓu_1, ℓu_2, ℓu_2} {α = α} {β = β} {δ = β} (id {ℓu_2} {α = β})
+    f) f
+id-comp α β f = λ _. Function-comp {ℓu_1, ℓu_2, ℓu_2} {α = α} {β = β} {δ = β} (id {ℓu_2} {α = β})
+  f
+
+pub record Identity {ℓu} {α : Type ℓu} (op : α → α → α) (o : α) : Type 0 where
+  pub to_left_identity : LeftIdentity {ℓu, ℓu} {α = α} {β = α} op o
+
+abbrev pub Identity-mk {ℓu} : {α : Type ℓu} {op : α → α → α} {o : α} ⦃toLeftIdentity : LeftIdentity {ℓu, ℓu}
+    {α = α} {β = α} op o⦄ → Identity {ℓu} {α = α} op o
+Identity-mk {α} {op} {o} ⦃toLeftIdentity⦄ = record { to_left_identity = toLeftIdentity }
+
+pub record RightIdentity {ℓu ℓu_1} {α : Type ℓu} {β : Type ℓu_1} (op : α → β → α) (o : β) : Type 0 where
+
+abbrev pub RightIdentity-mk {ℓu ℓu_1} : {α : Type ℓu} {β : Type ℓu_1} {op : α → β → α} {o : β} →
+    RightIdentity {ℓu, ℓu_1} {α = α} {β = β} op o
+RightIdentity-mk {α} {β} {op} {o} = record {}
+
+pub record LawfulRightIdentity {ℓu ℓu_1} {α : Type ℓu} {β : Type ℓu_1} (op : α → β → α) (o : β) : Type ℓu where
+  pub to_right_identity : RightIdentity {ℓu, ℓu_1} {α = α} {β = β} op o
+  pub right_id : (a : α) → El (Eqᵖ {ℓu} α (op a o) a)
+
+abbrev pub LawfulRightIdentity-mk {ℓu ℓu_1} : {α : Type ℓu} {β : Type ℓu_1} {op : α → β → α} {o : β}
+    ⦃toRightIdentity : RightIdentity {ℓu, ℓu_1} {α = α} {β = β} op o⦄ (right_id : (a : α) → El (Eqᵖ {ℓu}
+    α (op a o) a)) → LawfulRightIdentity {ℓu, ℓu_1} {α = α} {β = β} op o
+LawfulRightIdentity-mk {α} {β} {op} {o} ⦃toRightIdentity⦄ right_id = record { to_right_identity = toRightIdentity;
+  right_id = right_id }
+
+pub record LawfulIdentity {ℓu} {α : Type ℓu} (op : α → α → α) (o : α) : Type ℓu where
+  pub to_identity : Identity {ℓu} {α = α} op o
+  pub to_lawful_left_identity : LawfulLeftIdentity {ℓu, ℓu} {α = α} {β = α} op o
+  pub to_lawful_right_identity : LawfulRightIdentity {ℓu, ℓu} {α = α} {β = α} op o
+
+unfoldable pub LawfulIdentityᵖ {ℓu} : {α : Type ℓu} (op : α → α → α) (o : α) → Ω
+LawfulIdentityᵖ {α} op o = ⟪◌⟫ {ℓu} (LawfulIdentity {ℓu} {α = α} op o)
+
+pub LawfulIdentity-dec {ℓu} : {α : Type ℓu} (op : α → α → α) (o : α) → El (LawfulIdentityᵖ {ℓu}
+    {α = α} op o) → LawfulIdentity {ℓu} {α = α} op o
+unfolding LawfulIdentityᵖ
+LawfulIdentity-dec {α} op o = Prf-elim {ℓu} (LawfulIdentity {ℓu} {α = α} op o) (λ h _ _. h)
+
+abbrev pub LawfulIdentity-mk {ℓu} : {α : Type ℓu} {op : α → α → α} {o : α} ⦃toIdentity : Identity {ℓu}
+    {α = α} op o⦄ ⦃toLawfulLeftIdentity : LawfulLeftIdentity {ℓu, ℓu} {α = α} {β = α} op o⦄ ⦃toLawfulRightIdentity : LawfulRightIdentity {ℓu, ℓu}
+    {α = α} {β = α} op o⦄ → LawfulIdentity {ℓu} {α = α} op o
+LawfulIdentity-mk {α} {op} {o} ⦃toIdentity⦄ ⦃toLawfulLeftIdentity⦄ ⦃toLawfulRightIdentity⦄ = record {
+  to_identity = toIdentity; to_lawful_left_identity = toLawfulLeftIdentity; to_lawful_right_identity = toLawfulRightIdentity }
+
+abbrev pub comp_def {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) (β : Type ℓu_2) (δ : Type ℓu_3) (f : β →
+    δ) (g : α → β) → ◌≡◌ {ℓu_1 ⊔ ℓu_3} {A = α → δ} (Function-comp {ℓu_1, ℓu_2, ℓu_3}
+    {α = α} {β = β} {δ = δ} f g) (λ x. f (g x))
+comp_def α β δ f g = λ _. Function-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {δ = δ} f g
+
+abbrev pub Decidable-not_and_iff_or_not-match_1_1 : (p : Ω) → (q : Ω) → (motive : Decidable p → Decidable
+    q → Ω) → (d₁ : Decidable p) → (d₂ : Decidable q) → (h_1 : (h₁ : El p) → (h₂ : El q) → El
+    (motive (record { decide = true; reflects_decide = record { out = h₁ } }) (record { decide = true; reflects_decide = record {
+    out = h₂ } }))) → (h_2 : (d₁1 : Decidable p) → (h₂ : El q → ⊥) → El (motive d₁1 (record {
+    decide = false; reflects_decide = record { out = ¬ᵖ_intro q h₂ } }))) → (h_3 : (h₁ : El p → ⊥) →
+    (d₂1 : Decidable q) → El (motive (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro
+    p h₁ } }) d₂1)) → El (motive d₁ d₂)
+Decidable-not_and_iff_or_not-match_1_1 = λ p. λ q. λ motive. λ d₁. λ d₂. λ h_1. λ h_2. λ h_3. Bool-cases_on {0}
+  {motive = λ x. (reflects_decide : Bool-Reflects x p) → El (motive (record { decide = x; reflects_decide = reflects_decide })
+  d₂)} d₁.decide (λ reflects_decide. Bool-cases_on {0} {motive = λ x. (reflects_decide1 : Bool-Reflects x
+  q) → El (motive (record { decide = false; reflects_decide = reflects_decide }) (record { decide = x; reflects_decide = reflects_decide1 }))}
+  d₂.decide (λ reflects_decide1. h_2 (record { decide = false; reflects_decide = reflects_decide }) (¬ᵖ_elim
+  q reflects_decide1.out)) (λ reflects_decide1. h_3 (¬ᵖ_elim p reflects_decide.out) (record { decide = true;
+  reflects_decide = reflects_decide1 })) d₂.reflects_decide) (λ reflects_decide. Bool-cases_on {0} {motive = λ x. (reflects_decide1 : Bool-Reflects
+  x q) → El (motive (record { decide = true; reflects_decide = reflects_decide }) (record { decide = x; reflects_decide = reflects_decide1 }))}
+  d₂.decide (λ reflects_decide1. h_2 (record { decide = true; reflects_decide = reflects_decide }) (¬ᵖ_elim
+  q reflects_decide1.out)) (λ reflects_decide1. h_1 reflects_decide.out reflects_decide1.out) d₂.reflects_decide)
+  d₁.reflects_decide
+
+abbrev pub beq_of_eq-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (a : α) →
+    let s1 : Ω = Eqᵖ {ℓu_1} α a a in
+    let s2 = El s1 in
+    let s3 : s2 = ≡ᵖ_intro {ℓu_1} α a a (λ _. a) in
+    (motive : (b1 : α) → El (Eqᵖ {ℓu_1} α a b1) → Ω) → (b : α) →
+    let s4 : Ω = Eqᵖ {ℓu_1} α a b in
+    let s5 = El s4 in
+    (x : ◌≡◌ {ℓu_1} {A = α} a b) →
+    let s6 : s5 = ≡ᵖ_intro {ℓu_1} α a b x in
+    (h_1 : PUnit {0} → El (motive a s3)) → El (motive b s6)
+beq_of_eq-match_1_1 = λ α. λ a.
+  let s1 : Ω = Eqᵖ {ℓu_1} α a a in
+  let s2 = El s1 in
+  let s3 : s2 = ≡ᵖ_intro {ℓu_1} α a a (λ _. a) in
+  λ motive. λ b.
+  let s4 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s5 = El s4 in
+  λ x.
+  let s6 : s5 = ≡ᵖ_intro {ℓu_1} α a b x in
+  λ h_1.
+  let s7 : Coded {0} s2 = El-coded' s1 in
+  let h : El (HEqᵖ {0} {α = s5} ⦃c = El-coded' s4⦄ s6 {β = s2} ⦃d = s7⦄ s3) = heq-any s4 s6 s1 s3 in
+  (coe 0 1 (i.
+  let s8 = Eqᵖ {ℓu_1} α a (x i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = α} a (x i)) →
+  let s9 = ≡ᵖ_intro {ℓu_1} α a (x i) x1 in
+  El (HEqᵖ {0} {α = El s8} ⦃c = El-coded' s8⦄ s9 {β = s2} ⦃d = s7⦄ s3) → El (motive (x i) s9)) (λ _ _. h_1
+  Unit-unit)) x h
+
+abbrev pub BEq-rfl {ℓu_1} : (α : Type ℓu_1) (i1 : BEq {ℓu_1} α) (i2 : ReflBEq {ℓu_1} α ⦃i1 = i1⦄)
+    (a : α) → ◌≡◌ {0} {A = Bool} (i1.beq a a) true
+BEq-rfl α i1 i2 a = ≡ᵖ_elim {0} Bool Bool-coded (i1.beq a a) true (i2.rfl a)
+
+abbrev pub beq_of_eq {ℓu_1} : (α : Type ℓu_1) → (i1 : BEq {ℓu_1} α) → (i2 : ReflBEq {ℓu_1} α ⦃i1 = i1⦄) →
+    (a : α) → (b : α) → (a' : ◌≡◌ {ℓu_1} {A = α} a b) → ◌≡◌ {0} {A = Bool} (i1.beq a b) true
+beq_of_eq = λ α. λ i1. λ i2. λ a. λ b. λ a'. ≡ᵖ_elim {0} Bool Bool-coded (i1.beq a b) true (beq_of_eq-match_1_1 {ℓu_1}
+  α a (λ b1 _. Eqᵖ {0} Bool (i1.beq a b1) true) b a' (λ _. ≡ᵖ_intro {0} Bool (i1.beq a a) true (BEq-rfl {ℓu_1}
+  α i1 i2 a)))
+
+abbrev pub beq_iff_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : BEq {ℓu_1} α) →
+    (i2 : LawfulBEq {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) → ◌↔◌ {0, ℓu_1} (◌≡◌ {0}
+    {A = Bool} (i1.beq a b) true) (◌≡◌ {ℓu_1} {A = α} a b)
+beq_iff_eq = λ α. λ cα. λ i1. λ i2. λ a. λ b. (λ a1. ≡ᵖ_elim {ℓu_1} α cα a b (i2.eq_of_beq a b
+  a1), beq_of_eq {ℓu_1} α i1 i2.to_refl_b_eq a b)
+
+abbrev pub beq_iff_eq-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : BEq {ℓu_1}
+    α) → (i2 : LawfulBEq {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) →
+    let s1 : Bool = i1.beq a b in
+    let s2 : Ω = Eqᵖ {0} Bool s1 true in
+    let s3 : Ω = Eqᵖ {ℓu_1} α a b in
+    ◌≡◌ {0} {A = Ω} s2 s3
+beq_iff_eq-simp_1 = λ α. λ cα. λ i1. λ i2. λ a. λ b.
+  let s1 : Bool = i1.beq a b in
+  let s2 : Ω = Eqᵖ {0} Bool s1 true in
+  let s3 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s4 : ◌↔◌ {0, ℓu_1} (◌≡◌ {0} {A = Bool} s1 true) (◌≡◌ {ℓu_1} {A = α} a b) = beq_iff_eq {ℓu_1}
+  α cα i1 i2 a b in
+  propext {a = s2} {b = s3} (λ a1. ≡ᵖ_intro {ℓu_1} α a b (s4.0 (≡ᵖ_elim {0} Bool Bool-coded s1 true
+  a1)), λ a1. ≡ᵖ_intro {0} Bool s1 true (s4.1 (≡ᵖ_elim {ℓu_1} α cα a b a1)))
+
+abbrev pub flip {ℓu ℓv ℓw} : {α : Type ℓu} {β : Type ℓv} {φ : Type ℓw} (f : α → β → φ) (a : β)
+    (a' : α) → φ
+flip {α} {β} {φ} f a a' = f a' a
+
+abbrev pub Subtype-inst_decidable_eq-match_1 {ℓu_1 ℓu_2} : {α : Type ℓu_1} {p : α → Ω} (motive : Subtype {ℓu_1}
+    {α = α} p → Type ℓu_2) (x : Subtype {ℓu_1} {α = α} p) (h_1 : (b : α) → (h₂ : El (p b)) → motive
+    (record { val = b; property = h₂ })) → motive x
+Subtype-inst_decidable_eq-match_1 {α} {p} motive x h_1 = Subtype-cases_on {ℓu_2, ℓu_1} {α = α} {p = p} {motive = motive}
+  x h_1
+
+abbrev pub Subtype-inst_decidable_eq-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (p : α →
+    Ω) →
+    let s1 = Subtype {ℓu_1} {α = α} p in
+    (a : α) → (h₁ : El (p a)) → (b : α) → (h₂ : El (p b)) → (h : ◌≡◌ {ℓu_1} {A = α} a b →
+    ⊥) → ◌≡◌ {ℓu_1} {A = s1} (record { val = a; property = h₁ }) (record { val = b; property = h₂ }) →
+    El Falseᵖ
+Subtype-inst_decidable_eq-proof_1 = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu_1} {α = α} p in
+  λ a. λ h₁. λ b. λ h₂. λ h.
+  let s2 = El (HEqᵖ {ℓu_1} {α = α} ⦃c = cα⦄ (Subtype-mk {ℓu_1} {α = α} {p = p} a h₁).val {β = α}
+  ⦃d = cα⦄ (Subtype-mk {ℓu_1} {α = α} {p = p} b h₂).val) in
+  λ h'. ∀ᵖ_elim {0} (El (Allᵖ {0} s2 (λ _. Falseᵖ))) (λ _. Falseᵖ) (Subtype-no_confusion-⁰ˢ {ℓu_1}
+  Falseᵖ α cα p (record { val = a; property = h₁ }) α cα p (record { val = b; property = h₂ }) (λ _. record {
+  carrier = α; coded = cα }) (HEq-rfl {ℓu_1} (α → Ω) (Π_coded' {ℓu_1, 0} α (λ _. Ω) cα (λ _. Ω-coded))
+  p) (heq_of_eq {ℓu_1} {α = s1} ⦃cα = Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = p}⦄ {a = record {
+  val = a; property = h₁ }} {a' = record { val = b; property = h₂ }} h')).out (∀ᵖ_intro {0} s2 (λ _. Falseᵖ)
+  (λ h'1. void {0} (El Falseᵖ) (h (eq_of_heq {ℓu_1} {α = α} ⦃cα = cα⦄ {a = a} {a' = b} h'1))))
+
+abbrev pub Subtype-inst_decidable_eq {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {p : α → Ω} ⦃i1 : DecidableEq {ℓu}
+    α⦄ → DecidableEq {ℓu} (Subtype {ℓu} {α = α} p)
+Subtype-inst_decidable_eq {α} ⦃cα⦄ {p} ⦃i1⦄ =
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ x x1. Subtype-inst_decidable_eq-match_1 {ℓu, 0} {α = α} {p = p} (λ x2. Decidable (Eqᵖ {ℓu} s1 x2 x1))
+  x (λ a h₁. Subtype-inst_decidable_eq-match_1 {ℓu, 0} {α = α} {p = p} (λ x2. Decidable (Eqᵖ {ℓu} s1
+  (record { val = a; property = h₁ }) x2)) x1 (λ b h₂.
+  let s2 : Ω = Eqᵖ {ℓu} α a b in
+  let s3 : Ω = Eqᵖ {ℓu} s1 (record { val = a; property = h₁ }) (record { val = b; property = h₂ }) in
+  dite' {0} {α = Decidable s3} s2 ⦃h = i1 a b⦄ (λ h. Decidable-is_true {p = s3} (≡ᵖ_intro {ℓu} s1 (record {
+  val = a; property = h₁ }) (record { val = b; property = h₂ }) ((coe 0 1 (i.
+  let s4 = ≡ᵖ_elim {ℓu} α cα a b h i in
+  (h₂1 : El (p s4)) → ◌≡◌ {ℓu} {A = s1} (record { val = a; property = h₁ }) (record { val = s4; property = h₂1 }))
+  (λ _ _. record { val = a; property = h₁ })) h₂))) (λ h. Decidable-is_false {p = s3} (λ h'. ⊥ᵖ_elim
+  (Subtype-inst_decidable_eq-proof_1 {ℓu} α cα p a h₁ b h₂ (λ x2. ¬ᵖ_elim s2 h (≡ᵖ_intro {ℓu}
+  α a b x2)) (≡ᵖ_elim {ℓu} s1 (Subtype-coded {ℓu} {α = α} ⦃cα = cα⦄ {p = p}) (record { val = a;
+  property = h₁ }) (record { val = b; property = h₂ }) h'))))))
+
+abbrev pub inj_eq_helper-match_1_1 : (P Q : Ω) (motive : El (Andᵖ P Q) → Ω) (h : (El P) × El Q) (h_1 : (h₁ : El
+    P) → (h₂ : El Q) → El (motive (∧ᵖ_intro P Q (And-intro {a = P} {b = Q} h₁ h₂).0 (And-intro {a = P}
+    {b = Q} h₁ h₂).1))) → El (motive (∧ᵖ_intro P Q h.0 h.1))
+inj_eq_helper-match_1_1 P Q motive h h_1 = h_1 h.0 h.1
+
+abbrev pub inj_eq_helper : (P Q R : Ω) (a : El P → El Q → El R) (a' : (El P) × El Q) → El R
+inj_eq_helper P Q R a a' = inj_eq_helper-match_1_1 P Q (λ _. R) a' a
+
+abbrev pub Prod-mk-inj_eq {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (fst : α) → (snd : β) → (fst' : α) →
+    let s2 : Ω = Eqᵖ {ℓu} α fst fst' in
+    (snd' : β) →
+    let s3 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (record { 0 = fst; 1 = snd }) (record { 0 = fst'; 1 = snd' }) in
+    let s4 : Ω = Eqᵖ {ℓv} β snd snd' in
+    let s5 : Ω = Andᵖ s2 s4 in
+    ◌≡◌ {0} {A = Ω} s3 s5
+Prod-mk-inj_eq = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu, ℓv} α β in
+  λ cβ. λ fst. λ snd. λ fst'.
+  let s2 : Ω = Eqᵖ {ℓu} α fst fst' in
+  λ snd'.
+  let s3 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (record { 0 = fst; 1 = snd }) (record { 0 = fst'; 1 = snd' }) in
+  let s4 : Ω = Eqᵖ {ℓv} β snd snd' in
+  let s5 : Ω = Andᵖ s2 s4 in
+  let s6 = El s4 in
+  Eq-prop_intro s3 s5 (λ a.
+  let s7 = Prod-mk-inj {ℓu, ℓv} α cα β cβ fst snd fst' snd' (≡ᵖ_elim {ℓu ⊔ ℓv} s1 (Prod-coded {ℓu, ℓv}
+  α ⦃cα = cα⦄ β ⦃cβ = cβ⦄) (record { 0 = fst; 1 = snd }) (record { 0 = fst'; 1 = snd' }) a) in
+  ∧ᵖ_intro s2 s4 (≡ᵖ_intro {ℓu} α fst fst' s7.0) (≡ᵖ_intro {ℓv} β snd snd' s7.1)) (λ a. inj_eq_helper
+  s2 s4 s3 (λ a1. ∀ᵖ_elim {0} s6 (λ _. s3) (Eq-ndrec⁰ {ℓu} {α = α} {a = fst} {motive = λ fst1. Allᵖ {0}
+  s6 (λ _. Eqᵖ {ℓu ⊔ ℓv} s1 (record { 0 = fst; 1 = snd }) (record { 0 = fst1; 1 = snd' }))} (∀ᵖ_intro {0}
+  s6 (λ _. Eqᵖ {ℓu ⊔ ℓv} s1 (record { 0 = fst; 1 = snd }) (record { 0 = fst; 1 = snd' })) (λ a2. Eq-ndrec⁰ {ℓv}
+  {α = β} {a = snd} {motive = λ snd1. Eqᵖ {ℓu ⊔ ℓv} s1 (record { 0 = fst; 1 = snd }) (record { 0 = fst;
+  1 = snd1 })} (≡ᵖ_intro {ℓu ⊔ ℓv} s1 (record { 0 = fst; 1 = snd }) (record { 0 = fst; 1 = snd }) (λ _. record {
+  0 = fst; 1 = snd })) {b = snd'} (≡ᵖ_elim {ℓv} β cβ snd snd' a2))) {b = fst'} (≡ᵖ_elim {ℓu} α cα
+  fst fst' a1))) (∧ᵖ_left s2 s4 a, ∧ᵖ_right s2 s4 a))
+
+abbrev pub inst_inhabited_p_unit {ℓu_1} : Inhabited {ℓu_1} (PUnit {ℓu_1})
+inst_inhabited_p_unit = record { default = PUnit-unit {ℓu_1} }
+
+abbrev pub ge_iff_le {ℓu_1} : (α : Type ℓu_1) → (i1 : LE {ℓu_1} α) → (x : α) → (y : α) → ◌↔◌ {0, 0}
+    (◌≥◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y) (◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ y x)
+ge_iff_le = λ α. λ i1. λ x. λ y.
+  let s1 : Ω = ◌≥ᵖ◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y in
+  (λ x1. record { out = (Iff-rfl {a = s1}).0 x1.out }, λ x1. record { out = (Iff-rfl {a = s1}).1 x1.out })
+
+abbrev pub ge_iff_le-simp_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : LE {ℓu_1} α) → (x : α) → (y : α) →
+    let s1 : Ω = ◌≥ᵖ◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y in
+    ◌≡◌ {0} {A = Ω} s1 (i1.le y x)
+ge_iff_le-simp_1 = λ α. λ i1. λ x. λ y.
+  let s1 : Ω = ◌≥ᵖ◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y in
+  propext {a = s1} {b = i1.le y x} (λ x1. ((ge_iff_le {ℓu_1} α i1 x y).0 (record { out = x1 })).out, λ x1. ((ge_iff_le {ℓu_1}
+  α i1 x y).1 (record { out = x1 })).out)
+
+abbrev pub HEq-ndrec_on {ℓu1 ℓu2} : {α : Type ℓu2} ⦃cα : Coded {ℓu2} α⦄ {a : α} {motive : (β : U {ℓu2}) →
+    β.carrier → Type ℓu1} {β : Type ℓu2} ⦃cβ : Coded {ℓu2} β⦄ {b : β} (h : El (HEqᵖ {ℓu2} {α = α}
+    ⦃c = cα⦄ a {β = β} ⦃d = cβ⦄ b)) (m : motive (record { carrier = α; coded = cα }) a) → motive
+    (record { carrier = β; coded = cβ }) b
+HEq-ndrec_on {α} ⦃cα⦄ {a} {motive} {β} ⦃cβ⦄ {b} h m = HEq-rec {ℓu1, ℓu2} {α = α} ⦃cα = cα⦄
+  {a = a} {motive = λ β1 a1 _. motive β1 a1} m {β = β} ⦃cβ = cβ⦄ {b = b} h
+
+pub data Sum {ℓu ℓv} (α : Type ℓu) (β : Type ℓv) : Type (ℓu ⊔ ℓv) where
+  Sum-inl-con : α → Sum α β
+  Sum-inr-con : β → Sum α β
+
+abbrev pub Sum-vcode {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ → Sum {ℓu, ℓv} α β → V⁰ {ℓu ⊔ ℓv}
+Sum-vcode {α} ⦃cα⦄ {β} ⦃cβ⦄ = λ x. elim x as (λ _. V⁰ {ℓu ⊔ ℓv}) [ Sum-inl-con val ↦ ind_tag {ℓu ⊔ ℓv}
+  0 (ind_field {ℓu, ℓu ⊔ ℓv} α cα val) | Sum-inr-con val ↦ ind_tag {ℓu ⊔ ℓv} 1 (ind_field {ℓv, ℓu ⊔ ℓv}
+  β cβ val) ]
+
+abbrev pub Sum-vinj {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ → (x : Sum {ℓu, ℓv} α β) → (x1 : Sum {ℓu, ℓv} α β) → Prf {(ℓu + 1) ⊔ (ℓv + 1)}
+    (◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = V⁰ {ℓu ⊔ ℓv}} (Sum-vcode {ℓu, ℓv} {α = α} ⦃cα = cα⦄
+    {β = β} ⦃cβ = cβ⦄ x) (Sum-vcode {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ x1)) →
+    Id {ℓu ⊔ ℓv} (Sum {ℓu, ℓv} α β) x x1
+Sum-vinj {α} ⦃cα⦄ {β} ⦃cβ⦄ =
+  let s1 = Sum {ℓu, ℓv} α β in
+  let s2 = Sum-vcode {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  λ x. elim x as (λ x1. (x2 : s1) → Prf {(ℓu + 1) ⊔ (ℓv + 1)} (◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = V⁰ {ℓu ⊔ ℓv}}
+  (s2 x1) (s2 x2)) → Id {ℓu ⊔ ℓv} s1 x1 x2) [ Sum-inl-con val ↦ λ x1. elim x1 as (λ x2. Prf {(ℓu + 1) ⊔ (ℓv + 1)}
+  (◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = V⁰ {ℓu ⊔ ℓv}} (s2 (Sum-inl-con val)) (s2 x2)) → Id {ℓu ⊔ ℓv}
+  s1 (Sum-inl-con val) x2) [ Sum-inl-con val1 ↦ λ p. J {ℓu, ℓu ⊔ ℓv} α val (λ w _. Id {ℓu ⊔ ℓv}
+  s1 (Sum-inl-con val) (Sum-inl-con w)) (same_refl {ℓu ⊔ ℓv} s1 (Sum-inl-con val)) val1 (same_field {ℓu, ℓu ⊔ ℓv}
+  α cα val val1 (same_untag {ℓu ⊔ ℓv} _ _ _ p)) | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] | Sum-inr-con val ↦ λ x1. elim x1 as
+  (λ x2. Prf {(ℓu + 1) ⊔ (ℓv + 1)} (◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = V⁰ {ℓu ⊔ ℓv}} (s2
+  (Sum-inr-con val)) (s2 x2)) → Id {ℓu ⊔ ℓv} s1 (Sum-inr-con val) x2) [ Sum-inr-con val1 ↦ λ p. J {ℓv, ℓu ⊔ ℓv}
+  β val (λ w _. Id {ℓu ⊔ ℓv} s1 (Sum-inr-con val) (Sum-inr-con w)) (same_refl {ℓu ⊔ ℓv} s1 (Sum-inr-con
+  val)) val1 (same_field {ℓv, ℓu ⊔ ℓv} β cβ val val1 (same_untag {ℓu ⊔ ℓv} _ _ _ p)) | _ ↦ λ p. same_apart
+  _ _ _ _ _ p tt ] ]
+
+abbrev pub Sum-coded {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ → Coded {ℓu ⊔ ℓv} (Sum {ℓu, ℓv} α β)
+Sum-coded {α} ⦃cα⦄ {β} ⦃cβ⦄ = record { code = Sum-vcode {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄; inj = Sum-vinj {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ }
+
+abbrev pub Sum-inl {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (val : α) → Sum {ℓu, ℓv} α β
+Sum-inl {α} {β} val = Sum-inl-con val
+
+abbrev pub Sum-inr {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (val : β) → Sum {ℓu, ℓv} α β
+Sum-inr {α} {β} val = Sum-inr-con val
+
+abbrev pub Sum-rec {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {motive : Sum {ℓu, ℓv} α β → Type ℓu_1}
+    (inl' : (val : α) → motive (Sum-inl-con val)) (inr' : (val : β) → motive (Sum-inr-con val)) (t : Sum {ℓu, ℓv}
+    α β) → motive t
+Sum-rec {α} {β} {motive} inl' inr' t = elim t as (λ t1. motive t1) [ Sum-inl-con val ↦ inl' val | Sum-inr-con val ↦ inr'
+  val ]
+
+abbrev pub Sum-cases_on {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {motive : Sum {ℓu, ℓv} α β →
+    Type ℓu_1} (t : Sum {ℓu, ℓv} α β) (inl' : (val : α) → motive (Sum-inl-con val)) (inr' : (val : β) →
+    motive (Sum-inr-con val)) → motive t
+Sum-cases_on {α} {β} {motive} t inl' inr' = elim t as (λ t1. motive t1) [ Sum-inl-con val ↦ inl' val | Sum-inr-con val ↦ inr'
+  val ]
+
+abbrev pub Sum-NoConfusionType {ℓu_1 ℓu ℓv} : (P : Type ℓu_1) ⦃cP : Coded {ℓu_1} P⦄ {α : Type ℓu}
+    ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv} β⦄ (t : Sum {ℓu, ℓv} α β) {α' : Type ℓu}
+    ⦃cα' : Coded {ℓu} α'⦄ {β' : Type ℓv} ⦃cβ' : Coded {ℓv} β'⦄ (t' : Sum {ℓu, ℓv} α' β') →
+    Type ℓu_1
+Sum-NoConfusionType P ⦃cP⦄ {α} ⦃cα⦄ {β} ⦃cβ⦄ t {α'} ⦃cα'⦄ {β'} ⦃cβ'⦄ t' = (Sum-rec {ℓu_1 + 1, ℓu, ℓv}
+  {α = α} {β = β} {motive = λ _. U {ℓu_1}} (λ val. Sum-rec {ℓu_1 + 1, ℓu, ℓv} {α = α'} {β = β'}
+  {motive = λ _. U {ℓu_1}} (λ val1.
+  let s1 : Ω = HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ val {β = α'} ⦃d = cα'⦄ val1 in
+  let s2 = El s1 in
+  let s3 = s2 → P in
+  record { carrier = s3 → P; coded = Π_coded' {ℓu_1, ℓu_1} s3 (λ _. P) (Π_coded' {0, ℓu_1} s2 (λ _. P)
+  (El-coded' s1) (λ _. cP)) (λ _. cP) }) (λ _. record { carrier = P; coded = cP }) t') (λ val. Sum-rec {ℓu_1 + 1, ℓu, ℓv}
+  {α = α'} {β = β'} {motive = λ _. U {ℓu_1}} (λ _. record { carrier = P; coded = cP }) (λ val1.
+  let s1 : Ω = HEqᵖ {ℓv} {α = β} ⦃c = cβ⦄ val {β = β'} ⦃d = cβ'⦄ val1 in
+  let s2 = El s1 in
+  let s3 = s2 → P in
+  record { carrier = s3 → P; coded = Π_coded' {ℓu_1, ℓu_1} s3 (λ _. P) (Π_coded' {0, ℓu_1} s2 (λ _. P)
+  (El-coded' s1) (λ _. cP)) (λ _. cP) }) t') t).carrier
+
+abbrev pub Sum-no_confusion {ℓu_1 ℓu ℓv} : {P : Type ℓu_1} ⦃cP : Coded {ℓu_1} P⦄ {α : Type ℓu}
+    ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv} β⦄ {t : Sum {ℓu, ℓv} α β} {α' : Type ℓu}
+    ⦃cα' : Coded {ℓu} α'⦄ {β' : Type ℓv} ⦃cβ' : Coded {ℓv} β'⦄ {t' : Sum {ℓu, ℓv} α' β'}
+    (eq_1 : El (Eqᵖ {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α'; coded = cα' })))
+    (eq_2 : El (Eqᵖ {ℓv + 1} (U {ℓv}) (record { carrier = β; coded = cβ }) (record { carrier = β'; coded = cβ' })))
+    (eq_3 : El (HEqᵖ {ℓu ⊔ ℓv} {α = Sum {ℓu, ℓv} α β} ⦃c = Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄
+    {β = β} ⦃cβ = cβ⦄⦄ t {β = Sum {ℓu, ℓv} α' β'} ⦃d = Sum-coded {ℓu, ℓv} {α = α'} ⦃cα = cα'⦄
+    {β = β'} ⦃cβ = cβ'⦄⦄ t')) → Sum-NoConfusionType {ℓu_1, ℓu, ℓv} P ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄
+    {β = β} ⦃cβ = cβ⦄ t {α' = α'} ⦃cα' = cα'⦄ {β' = β'} ⦃cβ' = cβ'⦄ t'
+Sum-no_confusion {P} ⦃cP⦄ {α} ⦃cα⦄ {β} ⦃cβ⦄ {t} {α'} ⦃cα'⦄ {β'} ⦃cβ'⦄ {t'} eq_1 eq_2 eq_3 =
+  let s1 = Sum {ℓu, ℓv} α β in
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  Eq-ndrec {ℓu ⊔ ℓu_1 ⊔ ℓv, ℓu + 1} {α = U {ℓu}} ⦃cα = U-coded {ℓu}⦄ {a = record { carrier = α;
+  coded = cα }} {motive = λ α'1.
+  let s3 = Sum {ℓu, ℓv} α'1.carrier β' in
+  (t'1 : s3) → El (HEqᵖ {ℓu ⊔ ℓv} {α = s1} ⦃c = s2⦄ t {β = s3} ⦃d = Sum-coded {ℓu, ℓv} {α = α'1.carrier}
+  ⦃cα = α'1.coded⦄ {β = β'} ⦃cβ = cβ'⦄⦄ t'1) → Sum-NoConfusionType {ℓu_1, ℓu, ℓv} P ⦃cP = cP⦄
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ t {α' = α'1.carrier} ⦃cα' = α'1.coded⦄ {β' = β'}
+  ⦃cβ' = cβ'⦄ t'1} (λ t'1 eq_3_1. Eq-ndrec {ℓu ⊔ ℓu_1 ⊔ ℓv, ℓv + 1} {α = U {ℓv}} ⦃cα = U-coded {ℓv}⦄
+  {a = record { carrier = β; coded = cβ }} {motive = λ β'1.
+  let s3 = Sum {ℓu, ℓv} α β'1.carrier in
+  (t'2 : s3) → El (HEqᵖ {ℓu ⊔ ℓv} {α = s1} ⦃c = s2⦄ t {β = s3} ⦃d = Sum-coded {ℓu, ℓv} {α = α}
+  ⦃cα = cα⦄ {β = β'1.carrier} ⦃cβ = β'1.coded⦄⦄ t'2) → Sum-NoConfusionType {ℓu_1, ℓu, ℓv}
+  P ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ t {α' = α} ⦃cα' = cα⦄ {β' = β'1.carrier}
+  ⦃cβ' = β'1.coded⦄ t'2} (λ t'2 eq_3_2. Eq-ndrec {ℓu_1, ℓu ⊔ ℓv} {α = s1} ⦃cα = s2⦄ {a = t}
+  {motive = λ t'3. Sum-NoConfusionType {ℓu_1, ℓu, ℓv} P ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ t {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ t'3} (Sum-cases_on {ℓu_1, ℓu, ℓv}
+  {α = α} {β = β} {motive = λ t1. Sum-NoConfusionType {ℓu_1, ℓu, ℓv} P ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄
+  {β = β} ⦃cβ = cβ⦄ t1 {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ t1} t (λ val k. k (HEq-refl {ℓu}
+  {α = α} ⦃cα = cα⦄ val)) (λ val k. k (HEq-refl {ℓv} {α = β} ⦃cα = cβ⦄ val))) {b = t'2} (≡ᵖ_intro {ℓu ⊔ ℓv}
+  s1 t t'2 (eq_of_heq {ℓu ⊔ ℓv} {α = s1} ⦃cα = s2⦄ {a = t} {a' = t'2} eq_3_2))) {b = record { carrier = β';
+  coded = cβ' }} eq_2 t'1 eq_3_1) {b = record { carrier = α'; coded = cα' }} eq_1 t' eq_3
+
+abbrev pub Sum-inr-no_confusion {ℓu_1 ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv}
+    ⦃cβ : Coded {ℓv} β⦄ {P : Type ℓu_1} ⦃cP : Coded {ℓu_1} P⦄ {val val' : β} (eq' : El (Eqᵖ {ℓu ⊔ ℓv}
+    (Sum {ℓu, ℓv} α β) (Sum-inr-con val) (Sum-inr-con val'))) (k : El (HEqᵖ {ℓv} {α = β} ⦃c = cβ⦄
+    val {β = β} ⦃d = cβ⦄ val') → P) → P
+Sum-inr-no_confusion {α} ⦃cα⦄ {β} ⦃cβ⦄ {P} ⦃cP⦄ {val} {val'} eq' k =
+  let s1 = Sum {ℓu, ℓv} α β in
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  id {ℓu_1} {α = P} (Sum-no_confusion {ℓu_1, ℓu, ℓv} {P = P} ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ {t = Sum-inr-con val} {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ {t' = Sum-inr-con
+  val'} (≡ᵖ_intro {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α; coded = cα })
+  (λ _. record { carrier = α; coded = cα })) (≡ᵖ_intro {ℓv + 1} (U {ℓv}) (record { carrier = β; coded = cβ })
+  (record { carrier = β; coded = cβ }) (λ _. record { carrier = β; coded = cβ })) (heq_of_eq {ℓu ⊔ ℓv}
+  {α = s1} ⦃cα = s2⦄ {a = Sum-inr-con val} {a' = Sum-inr-con val'} (≡ᵖ_elim {ℓu ⊔ ℓv} s1 s2 (Sum-inr-con
+  val) (Sum-inr-con val') eq')) k)
+
+abbrev pub Sum-inr-inj {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Sum {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (val : β) → (val' : β) → (x : ◌≡◌ {ℓu ⊔ ℓv} {A = s1} (Sum-inr-con
+    val) (Sum-inr-con val')) → ◌≡◌ {ℓv} {A = β} val val'
+Sum-inr-inj = λ α. λ cα. λ β.
+  let s1 = Sum {ℓu, ℓv} α β in
+  λ cβ. λ val. λ val'. λ x.
+  let s2 : Ω = Eqᵖ {ℓv} β val val' in
+  ≡ᵖ_elim {ℓv} β cβ val val' (Sum-inr-no_confusion {0, ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  {P = El s2} ⦃cP = El-coded' s2⦄ {val = val} {val' = val'} (≡ᵖ_intro {ℓu ⊔ ℓv} s1 (Sum-inr-con val)
+  (Sum-inr-con val') x) (λ val_eq. ≡ᵖ_intro {ℓv} β val val' (eq_of_heq {ℓv} {α = β} ⦃cα = cβ⦄
+  {a = val} {a' = val'} val_eq)))
+
+abbrev pub inst_lawful_b_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1}
+    α) →
+    let s1 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    LawfulBEq {ℓu_1} α ⦃i1 = s1⦄
+inst_lawful_b_eq = λ α. λ cα. λ i1.
+  let s1 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  LawfulBEq-mk {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃toReflBEq = ReflBEq-mk {ℓu_1} {α = α} ⦃i1 = s1⦄ (λ a. ≡ᵖ_intro {0}
+  Bool (i1 a a).decide true (of_decide-eq_self_eq_true {ℓu_1} α cα i1 a))⦄ (λ a b. of_decide-eq_true (Eqᵖ {ℓu_1}
+  α a b) (i1 a b))
+
+abbrev pub BEq-refl {ℓu_1} : (α : Type ℓu_1) (i1 : BEq {ℓu_1} α) (i2 : ReflBEq {ℓu_1} α ⦃i1 = i1⦄)
+    (a : α) → ◌≡◌ {0} {A = Bool} (i1.beq a a) true
+BEq-refl α i1 i2 a = BEq-rfl {ℓu_1} α i1 i2 a
+
+abbrev pub Subtype-ext-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 = Subtype {ℓu_1} {α = α} p in
+    (motive : (x1 : s1) → (x2 : s1) → El (Eqᵖ {ℓu_1} α x1.val x2.val) → Ω) → (x : s1) → (x' : s1) →
+    let s2 = ◌≡◌ {ℓu_1} {A = α} x.val x'.val in
+    (x'' : s2) → (h_1 : (val : α) → (property : El (p val)) → (property1 : El (p val)) → El (motive (record {
+    val = val; property = property }) (record { val = val; property = property1 }) (≡ᵖ_intro {ℓu_1} α (Subtype-mk {ℓu_1}
+    {α = α} {p = p} val property).val (Subtype-mk {ℓu_1} {α = α} {p = p} val property1).val (λ _. val)))) →
+    El (motive x x' (≡ᵖ_intro {ℓu_1} α x.val x'.val x''))
+Subtype-ext-match_1_1 = λ α. λ p.
+  let s1 = Subtype {ℓu_1} {α = α} p in
+  λ motive. λ x. λ x'.
+  let s2 = ◌≡◌ {ℓu_1} {A = α} x.val x'.val in
+  λ x''. λ h_1.
+  let s3 : Ω = Eqᵖ {ℓu_1} α x.val x.val in
+  let s4 = El s3 in
+  let s5 : Coded {0} s4 = El-coded' s3 in
+  let s6 : s4 = ≡ᵖ_intro {ℓu_1} α x.val x.val (λ _. x.val) in
+  let s7 : Ω = Eqᵖ {ℓu_1} α x.val x'.val in
+  let s8 = El s7 in
+  let x1 : s2 = x'' in
+  let s9 : s8 = ≡ᵖ_intro {ℓu_1} α x.val x'.val x1 in
+  let h : El (HEqᵖ {0} {α = s8} ⦃c = El-coded' s7⦄ s9 {β = s4} ⦃d = s5⦄ s6) = heq-any s7 s9 s3 s6 in
+  (coe 0 1 (i.
+  let s10 = Eqᵖ {ℓu_1} α x.val (x1 i) in
+  (property : El (p (x1 i))) → (x2 : ◌≡◌ {ℓu_1} {A = α} x.val (x1 i)) →
+  let s11 = ≡ᵖ_intro {ℓu_1} α x.val (x1 i) x2 in
+  El (HEqᵖ {0} {α = El s10} ⦃c = El-coded' s10⦄ s11 {β = s4} ⦃d = s5⦄ s6) → El (motive (record { val = x.val;
+  property = x.property }) (record { val = x1 i; property = property }) s11)) (λ property _ _. h_1 x.val x.property
+  property)) x'.property x1 h
+
+abbrev pub Subtype-ext {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (p : α → Ω) →
+    let s1 = Subtype {ℓu} {α = α} p in
+    (a1 : s1) → (a2 : s1) → (a : ◌≡◌ {ℓu} {A = α} a1.val a2.val) → ◌≡◌ {ℓu} {A = s1} a1 a2
+Subtype-ext = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ a1. λ a2. λ a. ≡ᵖ_elim {ℓu} s1 (Subtype-coded {ℓu} {α = α} ⦃cα = cα⦄ {p = p}) a1 a2 (Subtype-ext-match_1_1 {ℓu}
+  α p (λ a1_1 a2_1 _. Eqᵖ {ℓu} s1 a1_1 a2_1) a1 a2 a (λ val property property1. ≡ᵖ_intro {ℓu} s1 (record {
+  val = val; property = property }) (record { val = val; property = property1 }) (λ _. record { val = val; property = property })))
+
+abbrev pub And-symm-match_1_1 : (a b : Ω) (motive : El (Andᵖ a b) → Ω) (x : (El a) × El b) (h_1 : (h₁ : El
+    a) → (h₂ : El b) → El (motive (∧ᵖ_intro a b (And-intro {a = a} {b = b} h₁ h₂).0 (And-intro {a = a}
+    {b = b} h₁ h₂).1))) → El (motive (∧ᵖ_intro a b x.0 x.1))
+And-symm-match_1_1 a b motive x h_1 = h_1 x.0 x.1
+
+abbrev pub And-symm : (a : Ω) → (b : Ω) → (a' : (El a) × El b) → (El b) × El a
+And-symm = λ a. λ b. λ a'.
+  let s1 : El (Andᵖ b a) = And-symm-match_1_1 a b (λ _. Andᵖ b a) a' (λ ha hb. ∧ᵖ_intro b a hb ha) in
+  (∧ᵖ_left b a s1, ∧ᵖ_right b a s1)
+
+abbrev pub And-comm : (a b : Ω) → ◌↔◌ {0, 0} ((El a) × El b) ((El b) × El a)
+And-comm a b = (And-symm a b, And-symm b a)
+
+abbrev pub decide_false : (h : Decidable Falseᵖ) → ◌≡◌ {0} {A = Bool} h.decide false
+decide_false = λ h. ≡ᵖ_elim {0} Bool Bool-coded h.decide false (decide_false-match_1_1 (λ h1. Eqᵖ {0} Bool
+  h1.decide false) h (λ _. ≡ᵖ_intro {0} Bool false false (λ _. false)) (False-elim⁰ {C = Eqᵖ {0} Bool
+  true false}))
+
+abbrev pub decidable_of_decidable_of_iff-proof_1 : (p : Ω) → (q : Ω) → (dp : Decidable p) → (h : El (Iffᵖ
+    p q)) → Bool-Reflects dp.decide q
+decidable_of_decidable_of_iff-proof_1 = λ p. λ q. λ dp. λ h. record { out = decidable_of_decidable_of_iff-match_1
+  p (λ dp1. Bool-Reflectsᵖ dp1.decide q) dp (↔ᵖ_mp p (Bool-Reflectsᵖ true q) h) (λ hp. ∀ᵖ_intro {0}
+  (El q) (λ _. Falseᵖ) (λ hq. void {0} (El Falseᵖ) (hp (↔ᵖ_mpr p q h hq)))) }
+
+abbrev pub Eq-comm {ℓu_1} : (α : Type ℓu_1) (a b : α) → ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α}
+    a b) (◌≡◌ {ℓu_1} {A = α} b a)
+Eq-comm α a b = (Eq-symm {ℓu_1} {α = α} {a = a} {b = b}, Eq-symm {ℓu_1} {α = α} {a = b} {b = a})
+
+abbrev pub Nat-succ-inj : (m : ℕ) → (n : ℕ) →
+    let s1 = ◌≡◌ {0} {A = ℕ} m n in
+    (a : ◌≡◌ {0} {A = ℕ} (suc m) (suc n)) → s1
+Nat-succ-inj = λ m. λ n.
+  let s1 = ◌≡◌ {0} {A = ℕ} m n in
+  λ a.
+  let s2 : Ω = Eqᵖ {0} ℕ m n in
+  let s3 = El s2 in
+  ≡ᵖ_elim {0} ℕ ℕ_coded m n (∀ᵖ_elim {0} (El (Allᵖ {0} s3 (λ _. s2))) (λ _. s2) (Nat-no_confusion-⁰
+  s2 (suc m) (suc n) a).out (∀ᵖ_intro {0} s3 (λ _. s2) (λ x. ≡ᵖ_intro {0} ℕ m n (id {0} {α = s1} (≡ᵖ_elim {0}
+  ℕ ℕ_coded m n x)))))
+
+abbrev pub inst_decidable_eq_prod-match_1 {ℓu_1} : (β : Type ℓu_1) → (cβ : Coded {ℓu_1} β) → (b : β) →
+    (b' : β) →
+    let s1 : Ω = Eqᵖ {ℓu_1} β b b' in
+    let s2 = Decidable s1 in
+    let s3 = ◌≡◌ {ℓu_1} {A = β} b b' in
+    (motive : s2 → Ω) → (x : s2) → (h_1 : (e₂ : s3) → El (motive (record { decide = true; reflects_decide = record {
+    out = ≡ᵖ_intro {ℓu_1} β b b' e₂ } }))) → (h_2 : (n₂ : s3 → ⊥) → El (motive (record { decide = false;
+    reflects_decide = record { out = ¬ᵖ_intro s1 (λ x1. n₂ (≡ᵖ_elim {ℓu_1} β cβ b b' x1)) } }))) →
+    El (motive x)
+inst_decidable_eq_prod-match_1 = λ β. λ cβ. λ b. λ b'.
+  let s1 : Ω = Eqᵖ {ℓu_1} β b b' in
+  let s2 = Decidable s1 in
+  let s3 = ◌≡◌ {ℓu_1} {A = β} b b' in
+  λ motive. λ x. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x1. (reflects_decide : Bool-Reflects x1 s1) →
+  El (motive (record { decide = x1; reflects_decide = reflects_decide }))} x.decide (λ reflects_decide. h_2 (λ x1. ¬ᵖ_elim
+  s1 reflects_decide.out (≡ᵖ_intro {ℓu_1} β b b' x1))) (λ reflects_decide. h_1 (≡ᵖ_elim {ℓu_1} β
+  cβ b b' reflects_decide.out)) x.reflects_decide
+
+abbrev pub Sum-inl-no_confusion {ℓu_1 ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv}
+    ⦃cβ : Coded {ℓv} β⦄ {P : Type ℓu_1} ⦃cP : Coded {ℓu_1} P⦄ {val val' : α} (eq' : El (Eqᵖ {ℓu ⊔ ℓv}
+    (Sum {ℓu, ℓv} α β) (Sum-inl-con val) (Sum-inl-con val'))) (k : El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄
+    val {β = α} ⦃d = cα⦄ val') → P) → P
+Sum-inl-no_confusion {α} ⦃cα⦄ {β} ⦃cβ⦄ {P} ⦃cP⦄ {val} {val'} eq' k =
+  let s1 = Sum {ℓu, ℓv} α β in
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  id {ℓu_1} {α = P} (Sum-no_confusion {ℓu_1, ℓu, ℓv} {P = P} ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ {t = Sum-inl-con val} {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ {t' = Sum-inl-con
+  val'} (≡ᵖ_intro {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α; coded = cα })
+  (λ _. record { carrier = α; coded = cα })) (≡ᵖ_intro {ℓv + 1} (U {ℓv}) (record { carrier = β; coded = cβ })
+  (record { carrier = β; coded = cβ }) (λ _. record { carrier = β; coded = cβ })) (heq_of_eq {ℓu ⊔ ℓv}
+  {α = s1} ⦃cα = s2⦄ {a = Sum-inl-con val} {a' = Sum-inl-con val'} (≡ᵖ_elim {ℓu ⊔ ℓv} s1 s2 (Sum-inl-con
+  val) (Sum-inl-con val') eq')) k)
+
+abbrev pub Sum-inl-inj {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Sum {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (val : α) → (val' : α) → (x : ◌≡◌ {ℓu ⊔ ℓv} {A = s1} (Sum-inl-con
+    val) (Sum-inl-con val')) → ◌≡◌ {ℓu} {A = α} val val'
+Sum-inl-inj = λ α. λ cα. λ β.
+  let s1 = Sum {ℓu, ℓv} α β in
+  λ cβ. λ val. λ val'. λ x.
+  let s2 : Ω = Eqᵖ {ℓu} α val val' in
+  ≡ᵖ_elim {ℓu} α cα val val' (Sum-inl-no_confusion {0, ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  {P = El s2} ⦃cP = El-coded' s2⦄ {val = val} {val' = val'} (≡ᵖ_intro {ℓu ⊔ ℓv} s1 (Sum-inl-con val)
+  (Sum-inl-con val') x) (λ val_eq. ≡ᵖ_intro {ℓu} α val val' (eq_of_heq {ℓu} {α = α} ⦃cα = cα⦄
+  {a = val} {a' = val'} val_eq)))
+
+abbrev pub Sum-inl-inj_eq {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Sum {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (val : α) → (val' : α) →
+    let s2 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (Sum-inl-con val) (Sum-inl-con val') in
+    let s3 : Ω = Eqᵖ {ℓu} α val val' in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Sum-inl-inj_eq = λ α. λ cα. λ β.
+  let s1 = Sum {ℓu, ℓv} α β in
+  λ cβ. λ val. λ val'.
+  let s2 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (Sum-inl-con val) (Sum-inl-con val') in
+  let s3 : Ω = Eqᵖ {ℓu} α val val' in
+  Eq-prop_intro s2 s3 (λ a. ≡ᵖ_intro {ℓu} α val val' (Sum-inl-inj {ℓu, ℓv} α cα β cβ val val' (≡ᵖ_elim {ℓu ⊔ ℓv}
+  s1 (Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄) (Sum-inl-con val) (Sum-inl-con
+  val') a))) (λ a. Eq-ndrec⁰ {ℓu} {α = α} {a = val} {motive = λ val'1. Eqᵖ {ℓu ⊔ ℓv} s1 (Sum-inl-con
+  val) (Sum-inl-con val'1)} (≡ᵖ_intro {ℓu ⊔ ℓv} s1 (Sum-inl-con val) (Sum-inl-con val) (λ _. Sum-inl-con
+  val)) {b = val'} (≡ᵖ_elim {ℓu} α cα val val' a))
+
+abbrev pub bne {ℓu} : {α : Type ℓu} ⦃i1 : BEq {ℓu} α⦄ (a b : α) → Bool
+bne {α} ⦃i1⦄ a b = elim (i1.beq a b) as (λ _. Bool) [ false ↦ true | true ↦ false ]
+
+abbrev pub inst_nonempty_prod {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    let s2 = El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} s1) in
+    (h1 : El (Nonemptyᵖ {ℓu_1} α)) → (h2 : El (Nonemptyᵖ {ℓu_2} β)) → s2
+inst_nonempty_prod = λ α. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  let s2 = El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} s1) in
+  λ h1. λ h2. some_rec {ℓu_1, 0} α s2 (λ x _ _. x) h1 (λ x. some_rec {ℓu_2, 0} β s2 (λ x1 _ _. x1) h2
+  (λ y. Nonempty-intro {ℓu_1 ⊔ ℓu_2} {α = s1} (record { 0 = x; 1 = y })))
+
+abbrev pub Sum-rec_on {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {motive : Sum {ℓu, ℓv} α β →
+    Type ℓu_1} (t : Sum {ℓu, ℓv} α β) (inl' : (val : α) → motive (Sum-inl-con val)) (inr' : (val : β) →
+    motive (Sum-inr-con val)) → motive t
+Sum-rec_on {α} {β} {motive} t inl' inr' = elim t as (λ t1. motive t1) [ Sum-inl-con val ↦ inl' val | Sum-inr-con val ↦ inr'
+  val ]
+
+pub record Total {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub total : (a : α) → (b : α) → El (Orᵖ (r a b) (r b a))
+
+abbrev pub Total-mk {ℓu} : {α : Type ℓu} {r : α → α → Ω} (total : (a : α) → (b : α) → El (Orᵖ
+    (r a b) (r b a))) → Total {ℓu} {α = α} r
+Total-mk {α} {r} total = record { total = total }
+
+pub record Trichotomous {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub trichotomous : (a : α) → (b : α) → (El (r a b) → ⊥) → (El (r b a) → ⊥) → El (Eqᵖ {ℓu}
+      α a b)
+
+abbrev pub Trichotomous-mk {ℓu} : {α : Type ℓu} {r : α → α → Ω} (trichotomous : (a : α) → (b : α) →
+    (El (r a b) → ⊥) → (El (r b a) → ⊥) → El (Eqᵖ {ℓu} α a b)) → Trichotomous {ℓu} {α = α}
+    r
+Trichotomous-mk {α} {r} trichotomous = record { trichotomous = trichotomous }
+
+abbrev pub HEq-subst {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (β : Type ℓu) (cβ : Coded {ℓu} β)
+    (a : α) (b : β) (p : (β1 : U {ℓu}) → β1.carrier → Ω) (h₁ : El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄
+    a {β = β} ⦃d = cβ⦄ b)) (h₂ : El (p (record { carrier = α; coded = cα }) a)) → El (p (record { carrier = β;
+    coded = cβ }) b)
+HEq-subst α cα β cβ a b p h₁ h₂ = HEq-ndrec_on {0, ℓu} {α = α} ⦃cα = cα⦄ {a = a} {motive = λ β1 a1. El
+  (p β1 a1)} {β = β} ⦃cβ = cβ⦄ {b = b} h₁ h₂
+
+abbrev pub HEq-trans {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓu) → (cβ : Coded {ℓu}
+    β) → (φ : Type ℓu) → (cφ : Coded {ℓu} φ) → (a : α) → (b : β) → (c : φ) → (h₁ : El (HEqᵖ {ℓu}
+    {α = α} ⦃c = cα⦄ a {β = β} ⦃d = cβ⦄ b)) → (h₂ : El (HEqᵖ {ℓu} {α = β} ⦃c = cβ⦄
+    b {β = φ} ⦃d = cφ⦄ c)) → El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a {β = φ} ⦃d = cφ⦄ c)
+HEq-trans = λ α. λ cα. λ β. λ cβ. λ φ. λ cφ. λ a. λ b. λ c. λ h₁. λ h₂. HEq-subst {ℓu} β
+  cβ φ cφ b c (λ β1. HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a {β = β1.carrier} ⦃d = β1.coded⦄) h₂ h₁
+
+pub record Commutative {ℓu} {α : Type ℓu} (op : α → α → α) : Type ℓu where
+  pub comm : (a : α) → (b : α) → El (Eqᵖ {ℓu} α (op a b) (op b a))
+
+unfoldable pub Commutativeᵖ {ℓu} : {α : Type ℓu} (op : α → α → α) → Ω
+Commutativeᵖ {α} op = ⟪◌⟫ {ℓu} (Commutative {ℓu} {α = α} op)
+
+pub Commutative-enc {ℓu} : {α : Type ℓu} (op : α → α → α) → Commutative {ℓu} {α = α} op → El
+    (Commutativeᵖ {ℓu} {α = α} op)
+unfolding Commutativeᵖ
+Commutative-enc {α} op = Prf-intro {ℓu} (Commutative {ℓu} {α = α} op)
+
+pub Commutative-dec {ℓu} : {α : Type ℓu} (op : α → α → α) → El (Commutativeᵖ {ℓu} {α = α} op) →
+    Commutative {ℓu} {α = α} op
+unfolding Commutativeᵖ
+Commutative-dec {α} op = Prf-elim {ℓu} (Commutative {ℓu} {α = α} op) (λ h _ _. h)
+
+abbrev pub Commutative-mk {ℓu} : {α : Type ℓu} {op : α → α → α} (comm : (a : α) → (b : α) → El
+    (Eqᵖ {ℓu} α (op a b) (op b a))) → Commutative {ℓu} {α = α} op
+Commutative-mk {α} {op} comm = record { comm = comm }
+
+abbrev pub dite-eq_right {ℓu} : (c : Ω) → (h : Decidable c) → (hnc : El c → ⊥) → (α : Type ℓu) →
+    (cα : Coded {ℓu} α) → (t : El c → α) → (e : El (Notᵖ c) → α) →
+    let s1 : α = dite' {ℓu} {α = α} c ⦃h = h⦄ t e in
+    let s2 : α = e (¬ᵖ_intro c hnc) in
+    ◌≡◌ {ℓu} {A = α} s1 s2
+dite-eq_right = λ c. λ h. λ hnc. λ α. λ cα. λ t. λ e.
+  let s1 : α = dite' {ℓu} {α = α} c ⦃h = h⦄ t e in
+  let s2 : α = e (¬ᵖ_intro c hnc) in
+  ≡ᵖ_elim {ℓu} α cα s1 s2 (decidable_of_decidable_of_iff-match_1 c (λ h1. Eqᵖ {ℓu} α (dite' {ℓu}
+  {α = α} c ⦃h = h1⦄ t e) s2) h (λ hc. void {0} (El (Eqᵖ {ℓu} α (dite' {ℓu} {α = α} c ⦃h = record {
+  decide = true; reflects_decide = record { out = hc } }⦄ t e) s2)) (hnc hc)) (λ reflects_decide. ≡ᵖ_intro {ℓu}
+  α (dite' {ℓu} {α = α} c ⦃h = record { decide = false; reflects_decide = record { out = ¬ᵖ_intro c reflects_decide } }⦄
+  t e) s2 (λ _. dite' {ℓu} {α = α} c ⦃h = Decidable-is_false {p = c} reflects_decide⦄ t e)))
+
+abbrev pub imp_self : (a : Ω) → ◌↔◌ {0, 0} (El a → El a) (Unit {0})
+imp_self = λ a.
+  let s1 : Ω = Allᵖ {0} (El a) (λ _. a) in
+  let s2 : ◌↔◌ {0, 0} (El s1) (Unit {0}) = iff_true_intro s1 (∀ᵖ_intro {0} (El a) (λ _. a) (id {0} {α = El
+  a})) in
+  (λ x. s2.0 (∀ᵖ_intro {0} (El a) (λ _. a) x), λ x. ∀ᵖ_elim {0} (El a) (λ _. a) (s2.1 x))
+
+abbrev pub InvImageᵖ {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (r : β → β → Ω) (f : α → β) (a a' : α) →
+    Ω
+InvImageᵖ {α} {β} r f a a' = r (f a) (f a')
+
+pub record InvImage {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} (r : β → β → Ω) (f : α → β) (a a' : α) : Type 0 where
+  pub out : El (InvImageᵖ {ℓu, ℓv} {α = α} {β = β} r f a a')
+
+abbrev pub Sum-inr-inj_eq {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Sum {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) → (val : β) → (val' : β) →
+    let s2 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (Sum-inr-con val) (Sum-inr-con val') in
+    let s3 : Ω = Eqᵖ {ℓv} β val val' in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Sum-inr-inj_eq = λ α. λ cα. λ β.
+  let s1 = Sum {ℓu, ℓv} α β in
+  λ cβ. λ val. λ val'.
+  let s2 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (Sum-inr-con val) (Sum-inr-con val') in
+  let s3 : Ω = Eqᵖ {ℓv} β val val' in
+  Eq-prop_intro s2 s3 (λ a. ≡ᵖ_intro {ℓv} β val val' (Sum-inr-inj {ℓu, ℓv} α cα β cβ val val' (≡ᵖ_elim {ℓu ⊔ ℓv}
+  s1 (Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄) (Sum-inr-con val) (Sum-inr-con
+  val') a))) (λ a. Eq-ndrec⁰ {ℓv} {α = β} {a = val} {motive = λ val'1. Eqᵖ {ℓu ⊔ ℓv} s1 (Sum-inr-con
+  val) (Sum-inr-con val'1)} (≡ᵖ_intro {ℓu ⊔ ℓv} s1 (Sum-inr-con val) (Sum-inr-con val) (λ _. Sum-inr-con
+  val)) {b = val'} (≡ᵖ_elim {ℓv} β cβ val val' a))
+
+abbrev pub Sigma-cases_on {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : α → Type ℓv} {motive : Sigma {ℓu, ℓv}
+    {α = α} β → Type ℓu_1} (t : Sigma {ℓu, ℓv} {α = α} β) (mk : (fst : α) → (snd : β fst) →
+    motive (record { fst = fst; snd = snd })) → motive t
+Sigma-cases_on {α} {β} {motive} t mk = Sigma-rec {ℓu_1, ℓu, ℓv} {α = α} {β = β} {motive = motive} (λ val property. mk
+  val property) t
+
+abbrev pub Sigma-NoConfusionType {ℓu_1 ℓu ℓv} : (P : Type ℓu_1) {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄
+    {β : α → Type ℓv} ⦃cβ : (a : α) → Coded {ℓv} (β a)⦄ (t : Sigma {ℓu, ℓv} {α = α} β) {α' : Type ℓu}
+    ⦃cα' : Coded {ℓu} α'⦄ {β' : α' → Type ℓv} ⦃cβ' : (a : α') → Coded {ℓv} (β' a)⦄ (t' : Sigma {ℓu, ℓv}
+    {α = α'} β') → Type ℓu_1
+Sigma-NoConfusionType P {α} ⦃cα⦄ {β} ⦃cβ⦄ t {α'} ⦃cα'⦄ {β'} ⦃cβ'⦄ t' = (El (HEqᵖ {ℓu}
+  {α = α} ⦃c = cα⦄ t.fst {β = α'} ⦃d = cα'⦄ t'.fst) → El (HEqᵖ {ℓv} {α = β t.fst} ⦃c = cβ
+  t.fst⦄ t.snd {β = β' t'.fst} ⦃d = cβ' t'.fst⦄ t'.snd) → P) → P
+
+abbrev pub Sigma-no_confusion {ℓu_1 ℓu ℓv} : {P : Type ℓu_1} {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄
+    {β : α → Type ℓv} ⦃cβ : (a : α) → Coded {ℓv} (β a)⦄ {t : Sigma {ℓu, ℓv} {α = α} β} {α' : Type ℓu}
+    ⦃cα' : Coded {ℓu} α'⦄ {β' : α' → Type ℓv} ⦃cβ' : (a : α') → Coded {ℓv} (β' a)⦄ {t' : Sigma {ℓu, ℓv}
+    {α = α'} β'} (eq_1 : El (Eqᵖ {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α';
+    coded = cα' }))) (eq_2 : El (HEqᵖ {ℓu ⊔ (ℓv + 1)} {α = α → U {ℓv}} ⦃c = Π_coded' {ℓu, ℓv + 1}
+    α (λ _. U {ℓv}) cα (λ _. U-coded {ℓv})⦄ (λ a. record { carrier = β a; coded = cβ a }) {β = α' →
+    U {ℓv}} ⦃d = Π_coded' {ℓu, ℓv + 1} α' (λ _. U {ℓv}) cα' (λ _. U-coded {ℓv})⦄ (λ a. record {
+    carrier = β' a; coded = cβ' a }))) (eq_3 : El (HEqᵖ {ℓu ⊔ ℓv} {α = Sigma {ℓu, ℓv} {α = α} β}
+    ⦃c = Sigma-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄⦄ t {β = Sigma {ℓu, ℓv}
+    {α = α'} β'} ⦃d = Sigma-coded {ℓu, ℓv} {α = α'} ⦃cα = cα'⦄ {β = β'} ⦃cβ = cβ'⦄⦄ t')) →
+    Sigma-NoConfusionType {ℓu_1, ℓu, ℓv} P {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ t {α' = α'}
+    ⦃cα' = cα'⦄ {β' = β'} ⦃cβ' = cβ'⦄ t'
+Sigma-no_confusion {P} {α} ⦃cα⦄ {β} ⦃cβ⦄ {t} {α'} ⦃cα'⦄ {β'} ⦃cβ'⦄ {t'} eq_1 eq_2 eq_3 =
+  let s1 = α → U {ℓv} in
+  let s2 : Coded {ℓu ⊔ (ℓv + 1)} s1 = Π_coded' {ℓu, ℓv + 1} α (λ _. U {ℓv}) cα (λ _. U-coded {ℓv}) in
+  let s3 = Sigma {ℓu, ℓv} {α = α} β in
+  let s4 : Coded {ℓu ⊔ ℓv} s3 = Sigma-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  Eq-ndrec {ℓu ⊔ ℓu_1 ⊔ (ℓv + 1), ℓu + 1} {α = U {ℓu}} ⦃cα = U-coded {ℓu}⦄ {a = record { carrier = α;
+  coded = cα }} {motive = λ α'1.
+  let s5 = α'1.carrier → U {ℓv} in
+  (β'1 : s5) →
+  let s6 = Sigma {ℓu, ℓv} {α = α'1.carrier} (λ a. (β'1 a).carrier) in
+  (t'1 : s6) → El (HEqᵖ {ℓu ⊔ (ℓv + 1)} {α = s1} ⦃c = s2⦄ (λ a. record { carrier = β a; coded = cβ
+  a }) {β = s5} ⦃d = Π_coded' {ℓu, ℓv + 1} α'1.carrier (λ _. U {ℓv}) α'1.coded (λ _. U-coded {ℓv})⦄
+  β'1) → El (HEqᵖ {ℓu ⊔ ℓv} {α = s3} ⦃c = s4⦄ t {β = s6} ⦃d = Sigma-coded {ℓu, ℓv} {α = α'1.carrier}
+  ⦃cα = α'1.coded⦄ {β = λ a. (β'1 a).carrier} ⦃cβ = λ a. (β'1 a).coded⦄⦄ t'1) → Sigma-NoConfusionType {ℓu_1, ℓu, ℓv}
+  P {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ t {α' = α'1.carrier} ⦃cα' = α'1.coded⦄ {β' = λ a. (β'1
+  a).carrier} ⦃cβ' = λ a. (β'1 a).coded⦄ t'1} (λ β'1 t'1 eq_2_1 eq_3_1. Eq-ndrec {ℓu ⊔ ℓu_1 ⊔ ℓv, ℓu ⊔ (ℓv + 1)}
+  {α = s1} ⦃cα = s2⦄ {a = λ a. record { carrier = β a; coded = cβ a }} {motive = λ β'2.
+  let s5 = Sigma {ℓu, ℓv} {α = α} (λ a. (β'2 a).carrier) in
+  (t'2 : s5) → El (HEqᵖ {ℓu ⊔ ℓv} {α = s3} ⦃c = s4⦄ t {β = s5} ⦃d = Sigma-coded {ℓu, ℓv} {α = α}
+  ⦃cα = cα⦄ {β = λ a. (β'2 a).carrier} ⦃cβ = λ a. (β'2 a).coded⦄⦄ t'2) → Sigma-NoConfusionType {ℓu_1, ℓu, ℓv}
+  P {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ t {α' = α} ⦃cα' = cα⦄ {β' = λ a. (β'2 a).carrier}
+  ⦃cβ' = λ a. (β'2 a).coded⦄ t'2} (λ t'2 eq_3_2. Eq-ndrec {ℓu_1, ℓu ⊔ ℓv} {α = s3} ⦃cα = s4⦄
+  {a = t} {motive = λ t'3. Sigma-NoConfusionType {ℓu_1, ℓu, ℓv} P {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  t {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ t'3} (Sigma-cases_on {ℓu_1, ℓu, ℓv} {α = α}
+  {β = β} {motive = λ t1. Sigma-NoConfusionType {ℓu_1, ℓu, ℓv} P {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  t1 {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ t1} t (λ a snd k. k (HEq-refl {ℓu} {α = α} ⦃cα = cα⦄
+  a) (HEq-refl {ℓv} {α = β a} ⦃cα = cβ a⦄ snd))) {b = t'2} (≡ᵖ_intro {ℓu ⊔ ℓv} s3 t t'2 (eq_of_heq {ℓu ⊔ ℓv}
+  {α = s3} ⦃cα = s4⦄ {a = t} {a' = t'2} eq_3_2))) {b = β'1} (≡ᵖ_intro {ℓu ⊔ (ℓv + 1)} s1 (λ a. record {
+  carrier = β a; coded = cβ a }) β'1 (eq_of_heq {ℓu ⊔ (ℓv + 1)} {α = s1} ⦃cα = s2⦄ {a = λ a. record {
+  carrier = β a; coded = cβ a }} {a' = β'1} eq_2_1)) t'1 eq_3_1) {b = record { carrier = α'; coded = cα' }}
+  eq_1 (λ a. record { carrier = β' a; coded = cβ' a }) t' eq_2 eq_3
+
+abbrev pub inst_decidable_iff-match_1 : (p : Ω) →
+    let s1 = El p → ⊥ in
+    (q : Ω) → (motive : Decidable p → Decidable q → Ω) → (dp : Decidable p) → (dq : Decidable q) →
+    (h_1 : (h₁ : El p) → (h₂ : El q) → El (motive (record { decide = true; reflects_decide = record { out = h₁ } })
+    (record { decide = true; reflects_decide = record { out = h₂ } }))) → (h_2 : (h₁ : El p) → (hq : El
+    q → ⊥) → El (motive (record { decide = true; reflects_decide = record { out = h₁ } }) (record { decide = false;
+    reflects_decide = record { out = ¬ᵖ_intro q hq } }))) → (h_3 : (hp : s1) → (h₂ : El q) → El (motive
+    (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro p hp } }) (record { decide = true; reflects_decide = record {
+    out = h₂ } }))) → (h_4 : (hp : s1) → (hq : El q → ⊥) → El (motive (record { decide = false; reflects_decide = record {
+    out = ¬ᵖ_intro p hp } }) (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro q hq } }))) →
+    El (motive dp dq)
+inst_decidable_iff-match_1 = λ p.
+  let s1 = El p → ⊥ in
+  λ q. λ motive. λ dp. λ dq. λ h_1. λ h_2. λ h_3. λ h_4. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x p) → El (motive (record { decide = x; reflects_decide = reflects_decide }) dq)} dp.decide (λ reflects_decide.
+  let s2 : s1 = ¬ᵖ_elim p reflects_decide.out in
+  Bool-cases_on {0} {motive = λ x. (reflects_decide1 : Bool-Reflects x q) → El (motive (record { decide = false;
+  reflects_decide = reflects_decide }) (record { decide = x; reflects_decide = reflects_decide1 }))} dq.decide (λ reflects_decide1. h_4
+  s2 (¬ᵖ_elim q reflects_decide1.out)) (λ reflects_decide1. h_3 s2 reflects_decide1.out) dq.reflects_decide)
+  (λ reflects_decide. Bool-cases_on {0} {motive = λ x. (reflects_decide1 : Bool-Reflects x q) → El (motive (record {
+  decide = true; reflects_decide = reflects_decide }) (record { decide = x; reflects_decide = reflects_decide1 }))}
+  dq.decide (λ reflects_decide1. h_2 reflects_decide.out (¬ᵖ_elim q reflects_decide1.out)) (λ reflects_decide1. h_1
+  reflects_decide.out reflects_decide1.out) dq.reflects_decide) dp.reflects_decide
+
+abbrev pub inst_decidable_iff : {p q : Ω} ⦃dp : Decidable p⦄ ⦃dq : Decidable q⦄ → Decidable (Iffᵖ p
+    q)
+inst_decidable_iff {p} {q} ⦃dp⦄ ⦃dq⦄ =
+  let s1 = Iffᵖ p q in
+  record { decide = Bool-beq dp.decide dq.decide; reflects_decide = record { out = inst_decidable_iff-match_1 p
+  q (λ dp1 dq1. Bool-Reflectsᵖ (Bool-beq dp1.decide dq1.decide) s1) dp dq (λ hp hq. ↔ᵖ_intro p q (λ _. hq)
+  (λ _. hp)) (λ hp hq. ∀ᵖ_intro {0} (El s1) (λ _. Falseᵖ) (λ h. ⊥ᵖ_intro (hq (↔ᵖ_mp p q h hp))))
+  (λ hp hq. ∀ᵖ_intro {0} (El s1) (λ _. Falseᵖ) (λ h. ⊥ᵖ_intro (hp (↔ᵖ_mpr p q h hq)))) (λ hp hq. ↔ᵖ_intro
+  p q (λ h. void {0} (El q) (hp h)) (λ h. void {0} (El p) (hq h))) } }
+
+abbrev pub Quot-exists_rep {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (r : α → α → Ω) →
+    let s1 = Quot {ℓu} {α = α} r in
+    (q : s1) → ∥◌∥₁ {ℓu} ((a : α) × ◌≡◌ {ℓu} {A = s1} (Quot-mk {ℓu} {α = α} r a) q)
+Quot-exists_rep = λ α. λ cα. λ r.
+  let s1 = Quot {ℓu} {α = α} r in
+  λ q. ∃ᵖ_elim {ℓu, ℓu} α (λ a. Eqᵖ {ℓu} s1 (Quot-mk {ℓu} {α = α} r a) q) (λ a. ◌≡◌ {ℓu}
+  {A = s1} (Quot-mk {ℓu} {α = α} r a) q) (λ a. ≡ᵖ_elim {ℓu} s1 (Quot-coded {ℓu} {α = α} ⦃cα = cα⦄
+  r) (Quot-mk {ℓu} {α = α} r a) q) (Quot-induction_on {ℓu} {α = α} {r = r} {motive = λ q1. Existsᵖ {ℓu}
+  α (λ a. Eqᵖ {ℓu} s1 (Quot-mk {ℓu} {α = α} r a) q1)} q (λ a.
+  let s2 : s1 = Quot-mk {ℓu} {α = α} r a in
+  ∃ᵖ_of {ℓu} α (λ a1. Eqᵖ {ℓu} s1 (Quot-mk {ℓu} {α = α} r a1) s2) a (≡ᵖ_intro {ℓu} s1 s2 s2
+  (λ _. s2))))
+
+abbrev pub Quotient-exists_rep {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (s : Setoid {ℓu} α) (q : Quotient {ℓu}
+    {α = α} s) → ∥◌∥₁ {ℓu} ((a : α) × ◌≡◌ {ℓu} {A = Quotient {ℓu} {α = α} s} (Quotient-mk {ℓu}
+    {α = α} s a) q)
+Quotient-exists_rep α cα s q = Quot-exists_rep {ℓu} α cα s.r q
+
+abbrev pub not_of_not_imp : (b a : Ω) (a' : (El a → El b) → ⊥) → El b → ⊥
+not_of_not_imp b a a' = mt b (Allᵖ {0} (El a) (λ _. b)) (λ h. ∀ᵖ_intro {0} (El a) (λ _. b) (λ _. h)) (λ x. a'
+  (∀ᵖ_elim {0} (El a) (λ _. b) x))
+
+abbrev pub ne_comm {ℓu_1} : (α : Type ℓu_1) (a b : α) → ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α}
+    a b → ⊥) (◌≡◌ {ℓu_1} {A = α} b a → ⊥)
+ne_comm α a b = (Ne-symm {ℓu_1} {α = α} {a = a} {b = b}, Ne-symm {ℓu_1} {α = α} {a = b} {b = a})
+
+abbrev pub decide_true : (h : Decidable Trueᵖ) → ◌≡◌ {0} {A = Bool} h.decide true
+decide_true = λ h. ≡ᵖ_elim {0} Bool Bool-coded h.decide true (decide_true-match_1_1 (λ h1. Eqᵖ {0} Bool
+  h1.decide true) h (λ _. ≡ᵖ_intro {0} Bool true true (λ _. true)) (λ h1. void {0} (El (Eqᵖ {0} Bool false
+  true)) (h1 True-intro)))
+
+abbrev pub Nat-succ-inj_eq : (u : ℕ) → (v : ℕ) →
+    let s1 : Ω = Eqᵖ {0} ℕ (suc u) (suc v) in
+    ◌≡◌ {0} {A = Ω} s1 (Eqᵖ {0} ℕ u v)
+Nat-succ-inj_eq = λ u. λ v.
+  let s1 : Ω = Eqᵖ {0} ℕ (suc u) (suc v) in
+  Eq-prop_intro s1 (Eqᵖ {0} ℕ u v) (λ a. ≡ᵖ_intro {0} ℕ u v (Nat-succ-inj u v (≡ᵖ_elim {0} ℕ ℕ_coded
+  (suc u) (suc v) a))) (λ a. ≡ᵖ_intro {0} ℕ (suc u) (suc v) (congr_arg {0, 0} {α = ℕ} {β = ℕ} {a₁ = u}
+  {a₂ = v} suc (≡ᵖ_elim {0} ℕ ℕ_coded u v a)))
+
+abbrev pub not_not_intro : (p : Ω) (h : El p) → (El p → ⊥) → ⊥
+not_not_intro p h = λ hn. hn h
+
+abbrev pub iff_iff_eq : (a b : Ω) → ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b)) (◌≡◌ {0} {A = Ω}
+    a b)
+iff_iff_eq a b = (propext {a = a} {b = b}, Iff-of_eq {a = a} {b = b})
+
+abbrev pub eq_iff_iff : (a : Ω) → (b : Ω) → ◌↔◌ {0, 0} (◌≡◌ {0} {A = Ω} a b) (◌↔◌ {0, 0}
+    (El a) (El b))
+eq_iff_iff = λ a. λ b.
+  let s1 : ◌↔◌ {0, 0} (El (Eqᵖ {0} Ω a b)) (El (Iffᵖ a b)) = Iff-symm {a = Iffᵖ a b} {b = Eqᵖ {0}
+  Ω a b} (λ a1. ≡ᵖ_intro {0} Ω a b ((iff_iff_eq a b).0 (↔ᵖ_mp a b a1, ↔ᵖ_mpr a b a1)), λ h.
+  let s2 = (iff_iff_eq a b).1 (≡ᵖ_elim {0} Ω Ω-coded a b h) in
+  ↔ᵖ_intro a b s2.0 s2.1) in
+  (λ h.
+  let s2 = s1.0 (≡ᵖ_intro {0} Ω a b h) in
+  (↔ᵖ_mp a b s2, ↔ᵖ_mpr a b s2), λ a1. ≡ᵖ_elim {0} Ω Ω-coded a b (s1.1 (↔ᵖ_intro a b a1.0 a1.1)))
+
+abbrev pub eq_iff_iff-simp_1 : (a : Ω) → (b : Ω) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Ω a b) (Iffᵖ a b)
+eq_iff_iff-simp_1 = λ a. λ b. propext {a = Eqᵖ {0} Ω a b} {b = Iffᵖ a b} (λ h.
+  let s1 = (eq_iff_iff a b).0 (≡ᵖ_elim {0} Ω Ω-coded a b h) in
+  ↔ᵖ_intro a b s1.0 s1.1, λ a1. ≡ᵖ_intro {0} Ω a b ((eq_iff_iff a b).1 (↔ᵖ_mp a b a1, ↔ᵖ_mpr a
+  b a1)))
+
+abbrev pub inst_decidable_true : Decidable Trueᵖ
+inst_decidable_true = Decidable-is_true {p = Trueᵖ} ⊤ᵖ_intro
+
+pub record IdempotentOp {ℓu} {α : Type ℓu} (op : α → α → α) : Type ℓu where
+  pub idempotent : (x : α) → El (Eqᵖ {ℓu} α (op x x) x)
+
+unfoldable pub IdempotentOpᵖ {ℓu} : {α : Type ℓu} (op : α → α → α) → Ω
+IdempotentOpᵖ {α} op = ⟪◌⟫ {ℓu} (IdempotentOp {ℓu} {α = α} op)
+
+pub IdempotentOp-enc {ℓu} : {α : Type ℓu} (op : α → α → α) → IdempotentOp {ℓu} {α = α} op →
+    El (IdempotentOpᵖ {ℓu} {α = α} op)
+unfolding IdempotentOpᵖ
+IdempotentOp-enc {α} op = Prf-intro {ℓu} (IdempotentOp {ℓu} {α = α} op)
+
+pub IdempotentOp-dec {ℓu} : {α : Type ℓu} (op : α → α → α) → El (IdempotentOpᵖ {ℓu} {α = α}
+    op) → IdempotentOp {ℓu} {α = α} op
+unfolding IdempotentOpᵖ
+IdempotentOp-dec {α} op = Prf-elim {ℓu} (IdempotentOp {ℓu} {α = α} op) (λ h _ _. h)
+
+abbrev pub IdempotentOp-mk {ℓu} : {α : Type ℓu} {op : α → α → α} (idempotent : (x : α) → El (Eqᵖ {ℓu}
+    α (op x x) x)) → IdempotentOp {ℓu} {α = α} op
+IdempotentOp-mk {α} {op} idempotent = record { idempotent = idempotent }
+
+abbrev pub Quotient-mk' {ℓu} : {α : Type ℓu} ⦃s : Setoid {ℓu} α⦄ (a : α) → Quotient {ℓu} {α = α}
+    s
+Quotient-mk' {α} ⦃s⦄ a = Quotient-mk {ℓu} {α = α} s a
+
+abbrev pub Quot-rec_on {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {r : α → α → Ω} {motive : Quot {ℓu}
+    {α = α} r → Type ℓv} ⦃cmotive : (q : Quot {ℓu} {α = α} r) → Coded {ℓv} (motive q)⦄ (q : Quot {ℓu}
+    {α = α} r) (f : (a : α) → motive (Quot-mk {ℓu} {α = α} r a)) (h : (a : α) → (b : α) → (p : El
+    (r a b)) → El (Eqᵖ {ℓv} (motive (Quot-mk {ℓu} {α = α} r b)) (Eq-ndrec {ℓv, ℓu} {α = Quot {ℓu}
+    {α = α} r} ⦃cα = Quot-coded {ℓu} {α = α} ⦃cα = cα⦄ r⦄ {a = Quot-mk {ℓu} {α = α} r a} {motive = motive}
+    (f a) {b = Quot-mk {ℓu} {α = α} r b} (≡ᵖ_intro {ℓu} (Quot {ℓu} {α = α} r) (Quot-mk {ℓu} {α = α}
+    r a) (Quot-mk {ℓu} {α = α} r b) (Quot-sound {ℓu} {α = α} {r = r} {a = a} {b = b} p))) (f b))) → motive
+    q
+Quot-rec_on {α} ⦃cα⦄ {r} {motive} ⦃cmotive⦄ q f h =
+  let s1 = Quot {ℓu} {α = α} r in
+  let s2 : Coded {ℓu} s1 = Quot-coded {ℓu} {α = α} ⦃cα = cα⦄ r in
+  Quot-rec {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {r = r} {motive = motive} ⦃cmotive = cmotive⦄ f (∀ᵖ_intro {ℓu}
+  α (λ a.
+  let s3 : s1 = Quot-mk {ℓu} {α = α} r a in
+  Allᵖ {ℓu} α (λ b.
+  let s4 : s1 = Quot-mk {ℓu} {α = α} r b in
+  Allᵖ {0} (El (r a b)) (λ p. Eqᵖ {ℓv} (motive s4) (Eq-ndrec {ℓv, ℓu} {α = s1} ⦃cα = s2⦄ {a = s3}
+  {motive = motive} (f a) {b = s4} (≡ᵖ_intro {ℓu} s1 s3 s4 (Quot-sound {ℓu} {α = α} {r = r} {a = a} {b = b}
+  p))) (f b)))) (λ b.
+  let s3 : s1 = Quot-mk {ℓu} {α = α} r b in
+  ∀ᵖ_intro {ℓu} α (λ b1.
+  let s4 : s1 = Quot-mk {ℓu} {α = α} r b1 in
+  Allᵖ {0} (El (r b b1)) (λ p. Eqᵖ {ℓv} (motive s4) (Eq-ndrec {ℓv, ℓu} {α = s1} ⦃cα = s2⦄ {a = s3}
+  {motive = motive} (f b) {b = s4} (≡ᵖ_intro {ℓu} s1 s3 s4 (Quot-sound {ℓu} {α = α} {r = r} {a = b} {b = b1}
+  p))) (f b1))) (λ b1.
+  let s4 : s1 = Quot-mk {ℓu} {α = α} r b1 in
+  ∀ᵖ_intro {0} (El (r b b1)) (λ p. Eqᵖ {ℓv} (motive s4) (Eq-ndrec {ℓv, ℓu} {α = s1} ⦃cα = s2⦄
+  {a = s3} {motive = motive} (f b) {b = s4} (≡ᵖ_intro {ℓu} s1 s3 s4 (Quot-sound {ℓu} {α = α} {r = r} {a = b}
+  {b = b1} p))) (f b1)) (h b b1)))) q
+
+abbrev pub eq_rec_heq_iff {ℓu ℓv} : (β : Type ℓv) → (cβ : Coded {ℓv} β) → (α : Type ℓu) → (cα : Coded {ℓu}
+    α) → (a : α) →
+    let s1 : El (Eqᵖ {ℓu} α a a) = ≡ᵖ_intro {ℓu} α a a (λ _. a) in
+    (motive : (b1 : α) → El (Eqᵖ {ℓu} α a b1) → Type ℓv) →
+    let s2 = motive a s1 in
+    (cmotive : (b1 : α) → (a1 : El (Eqᵖ {ℓu} α a b1)) → Coded {ℓv} (motive b1 a1)) →
+    let s3 : Coded {ℓv} s2 = cmotive a s1 in
+    (b : α) → (refl'' : s2) →
+    let s4 = HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ refl'' {β = β} ⦃d = cβ⦄ in
+    (h : ◌≡◌ {ℓu} {A = α} a b) →
+    let s5 : El (Eqᵖ {ℓu} α a b) = ≡ᵖ_intro {ℓu} α a b h in
+    (c : β) → ◌↔◌ {0, 0} (El (HEqᵖ {ℓv} {α = motive b s5} ⦃c = cmotive b s5⦄ (Eq-rec {ℓv, ℓu}
+    {α = α} ⦃cα = cα⦄ {a = a} {motive = motive} refl'' {b = b} s5) {β = β} ⦃d = cβ⦄ c)) (El (s4 c))
+eq_rec_heq_iff = λ β. λ cβ. λ α. λ cα. λ a.
+  let s1 : El (Eqᵖ {ℓu} α a a) = ≡ᵖ_intro {ℓu} α a a (λ _. a) in
+  λ motive.
+  let s2 = motive a s1 in
+  λ cmotive.
+  let s3 : Coded {ℓv} s2 = cmotive a s1 in
+  λ b. λ refl''.
+  let s4 = HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ refl'' {β = β} ⦃d = cβ⦄ in
+  λ h.
+  let s5 : El (Eqᵖ {ℓu} α a b) = ≡ᵖ_intro {ℓu} α a b h in
+  λ c.
+  let s6 : s2 = Eq-rec {ℓv, ℓu} {α = α} ⦃cα = cα⦄ {a = a} {motive = motive} refl'' {b = a} s1 in
+  (coe 0 1 (i.
+  let s7 = eq-along {ℓu} α a b h i in
+  (x : β) → ◌↔◌ {0, 0} (El (HEqᵖ {ℓv} {α = motive (h i) s7} ⦃c = cmotive (h i) s7⦄ (Eq-rec {ℓv, ℓu}
+  {α = α} ⦃cα = cα⦄ {a = a} {motive = motive} refl'' {b = h i} s7) {β = β} ⦃d = cβ⦄ x)) (El (s4 x)))
+  (λ x.
+  let s7 : Ω = HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ s6 {β = β} ⦃d = cβ⦄ x in
+  let s8 : Ω = s4 x in
+  (λ a1. El-cast s7 s8 (let a2 : ◌≡◌ {0} {A = Ω} s7 s8 = λ i.
+  let x1 : s2 = Eq-rec_refl {ℓv, ℓu} α cα a motive refl'' s1 i in HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ x1
+  {β = β} ⦃d = cβ⦄ x in a2) (id {0} {α = El s7} a1), λ a1. El-cast s8 s7 (let a2 : ◌≡◌ {0} {A = Ω}
+  s8 s7 = λ i.
+  let x1 : s2 = P-sym {ℓv} s2 s6 refl'' (Eq-rec_refl {ℓv, ℓu} α cα a motive refl'' s1) i in HEqᵖ {ℓv}
+  {α = s2} ⦃c = s3⦄ x1 {β = β} ⦃d = cβ⦄ x in a2) (id {0} {α = El s8} a1)))) c
+
+abbrev pub Quot-hrec_on {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {r : α → α → Ω} {motive : Quot {ℓu}
+    {α = α} r → Type ℓv} ⦃cmotive : (q : Quot {ℓu} {α = α} r) → Coded {ℓv} (motive q)⦄ (q : Quot {ℓu}
+    {α = α} r) (f : (a : α) → motive (Quot-mk {ℓu} {α = α} r a)) (c : (a : α) → (b : α) → El (r a
+    b) → El (HEqᵖ {ℓv} {α = motive (Quot-mk {ℓu} {α = α} r a)} ⦃c = cmotive (Quot-mk {ℓu} {α = α}
+    r a)⦄ (f a) {β = motive (Quot-mk {ℓu} {α = α} r b)} ⦃d = cmotive (Quot-mk {ℓu} {α = α} r b)⦄
+    (f b))) → motive q
+Quot-hrec_on {α} ⦃cα⦄ {r} {motive} ⦃cmotive⦄ q f c =
+  let s1 = Quot {ℓu} {α = α} r in
+  let s2 : Coded {ℓu} s1 = Quot-coded {ℓu} {α = α} ⦃cα = cα⦄ r in
+  Quot-rec_on {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {r = r} {motive = motive} ⦃cmotive = cmotive⦄ q f (λ b b1 p.
+  let s3 : s1 = Quot-mk {ℓu} {α = α} r b in
+  let s4 : s1 = Quot-mk {ℓu} {α = α} r b1 in
+  let s5 = motive s4 in
+  let s6 : Coded {ℓv} s5 = cmotive s4 in
+  let s7 : ◌≡◌ {ℓu} {A = s1} s3 s4 = Quot-sound {ℓu} {α = α} {r = r} {a = b} {b = b1} p in
+  let s8 : s5 = Eq-ndrec {ℓv, ℓu} {α = s1} ⦃cα = s2⦄ {a = s3} {motive = motive} (f b) {b = s4} (≡ᵖ_intro {ℓu}
+  s1 s3 s4 s7) in
+  ≡ᵖ_intro {ℓv} s5 s8 (f b1) (eq_of_heq {ℓv} {α = s5} ⦃cα = s6⦄ {a = s8} {a' = f b1} ((eq_rec_heq_iff {ℓu, ℓv}
+  s5 s6 s1 s2 s3 (λ x _. motive x) (λ x _. cmotive x) s4 (f b) s7 (f b1)).1 (c b b1 p))))
+
+abbrev pub dite-eq_left {ℓu} : (c : Ω) → (h : Decidable c) → (hc : El c) → (α : Type ℓu) → (cα : Coded {ℓu}
+    α) → (t : El c → α) → (e : El (Notᵖ c) → α) →
+    let s1 : α = dite' {ℓu} {α = α} c ⦃h = h⦄ t e in
+    ◌≡◌ {ℓu} {A = α} s1 (t hc)
+dite-eq_left = λ c. λ h. λ hc. λ α. λ cα. λ t. λ e.
+  let s1 : α = dite' {ℓu} {α = α} c ⦃h = h⦄ t e in
+  ≡ᵖ_elim {ℓu} α cα s1 (t hc) (decidable_of_decidable_of_iff-match_1 c (λ h1. Eqᵖ {ℓu} α (dite' {ℓu}
+  {α = α} c ⦃h = h1⦄ t e) (t hc)) h (λ reflects_decide. ≡ᵖ_intro {ℓu} α (dite' {ℓu} {α = α} c
+  ⦃h = record { decide = true; reflects_decide = record { out = reflects_decide } }⦄ t e) (t hc) (λ _. dite' {ℓu}
+  {α = α} c ⦃h = Decidable-is_true {p = c} reflects_decide⦄ t e)) (λ hnc. void {0} (El (Eqᵖ {ℓu} α (dite' {ℓu}
+  {α = α} c ⦃h = record { decide = false; reflects_decide = record { out = ¬ᵖ_intro c hnc } }⦄ t e) (t
+  hc))) (hnc hc)))
+
+abbrev pub Decidable-by_contradiction : (p : Ω) (dec' : Decidable p) (h : (El p → ⊥) → ⊥) → El p
+Decidable-by_contradiction p dec' h = by_cases {0, 0} (El p) (λ x _ _. x) (El p) (λ x. x) (λ np. void {0} (El
+  p) (h np))
+
+abbrev pub Decidable-of_not_not : (p : Ω) (i1 : Decidable p) (a : (El p → ⊥) → ⊥) → El p
+Decidable-of_not_not p i1 a = Decidable-by_contradiction p i1 a
+
+abbrev pub inst_decidable_forall-proof_1 : (p q : Ω) (hp : El p) (hq : El q → ⊥) → (El p → El q) → El
+    Falseᵖ
+inst_decidable_forall-proof_1 p q hp hq = λ h. void {0} (El Falseᵖ) (hq (h hp))
+
+abbrev pub inst_decidable_forall : {p q : Ω} ⦃i1 : Decidable p⦄ ⦃i2 : Decidable q⦄ → Decidable (Allᵖ {0}
+    (El p) (λ _. q))
+inst_decidable_forall {p} {q} ⦃i1⦄ ⦃i2⦄ =
+  let s1 : Ω = Allᵖ {0} (El p) (λ _. q) in
+  let s2 = Decidable s1 in
+  dite' {0} {α = s2} p ⦃h = i1⦄ (λ hp. dite' {0} {α = s2} q ⦃h = i2⦄ (λ hq. Decidable-is_true {p = s1}
+  (∀ᵖ_intro {0} (El p) (λ _. q) (λ _. hq))) (λ hq. Decidable-is_false {p = s1} (λ h. ⊥ᵖ_elim (inst_decidable_forall-proof_1
+  p q hp (¬ᵖ_elim q hq) (λ a. ∀ᵖ_elim {0} (El p) (λ _. q) h a))))) (λ hp. Decidable-is_true {p = s1} (∀ᵖ_intro {0}
+  (El p) (λ _. q) (λ x. void {0} (El q) (⊥ᵖ_elim (∀ᵖ_elim {0} (El p) (λ _. Falseᵖ) hp x)))))
+
+abbrev pub type_eq_of_heq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓu) → (cβ : Coded {ℓu}
+    β) → (a : α) → (b : β) → (h : El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a {β = β} ⦃d = cβ⦄ b)) →
+    ◌≡◌ {ℓu + 1} {A = U {ℓu}} (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ })
+type_eq_of_heq = λ α. λ cα. λ β. λ cβ. λ a. λ b. λ h. HEq-rec {ℓu + 1, ℓu} {α = α} ⦃cα = cα⦄
+  {a = a} {motive = λ x _ _. ◌≡◌ {ℓu + 1} {A = U {ℓu}} (record { carrier = α; coded = cα }) x} (λ _. record {
+  carrier = α; coded = cα }) {β = β} ⦃cβ = cβ⦄ {b = b} h
+
+abbrev pub Sum-ctor_idx {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (x : Sum {ℓu, ℓv} α β) → ℕ
+Sum-ctor_idx {α} {β} x = elim x as (λ _. ℕ) [ Sum-inl-con _ ↦ 0 | Sum-inr-con _ ↦ 1 ]
+
+abbrev pub Quotient-rec_on_subsingleton {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {s : Setoid {ℓu}
+    α} {motive : Quotient {ℓu} {α = α} s → Type ℓv} ⦃cmotive : (a : Quotient {ℓu} {α = α} s) →
+    Coded {ℓv} (motive a)⦄ ⦃h : (a : α) → Subsingleton {ℓv} (motive (Quotient-mk {ℓu} {α = α} s a))⦄
+    (q : Quotient {ℓu} {α = α} s) (f : (a : α) → motive (Quotient-mk {ℓu} {α = α} s a)) → motive q
+Quotient-rec_on_subsingleton {α} ⦃cα⦄ {s} {motive} ⦃cmotive⦄ ⦃h⦄ q f = Quot-rec_on_subsingleton {ℓu, ℓv}
+  {α = α} ⦃cα = cα⦄ {r = s.r} {motive = motive} ⦃cmotive = cmotive⦄ ⦃h = h⦄ q f
+
+abbrev pub HEq-homo_ndrec {ℓu1 ℓu2} : {α : Type ℓu2} ⦃cα : Coded {ℓu2} α⦄ {a : α} {motive : α →
+    Type ℓu1} (m : motive a) {b : α} (h : El (HEqᵖ {ℓu2} {α = α} ⦃c = cα⦄ a {β = α} ⦃d = cα⦄
+    b)) → motive b
+HEq-homo_ndrec {α} ⦃cα⦄ {a} {motive} m {b} h = Eq-ndrec {ℓu1, ℓu2} {α = α} ⦃cα = cα⦄ {a = a} {motive = motive}
+  m {b = b} (≡ᵖ_intro {ℓu2} α a b (eq_of_heq {ℓu2} {α = α} ⦃cα = cα⦄ {a = a} {a' = b} h))
+
+abbrev pub not_false : ⊥ → ⊥
+not_false = id {0} {α = ⊥}
+
+abbrev pub inst_decidable_false : Decidable Falseᵖ
+inst_decidable_false = Decidable-is_false {p = Falseᵖ} (λ a. not_false (⊥ᵖ_elim a))
+
+abbrev pub not_eq_of_beq-eq_false {ℓu_1} : (α : Type ℓu_1) → (i1 : BEq {ℓu_1} α) → (i2 : ReflBEq {ℓu_1}
+    α ⦃i1 = i1⦄) → (a : α) → (b : α) → (h : ◌≡◌ {0} {A = Bool} (i1.beq a b) false) → ◌≡◌ {ℓu_1}
+    {A = α} a b → ⊥
+not_eq_of_beq-eq_false = λ α. λ i1. λ i2. λ a. λ b. λ h. λ h'. (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (i1.beq
+  a (h' i)) false → ⊥) (λ h1. ⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = true} {b = false}
+  (coe 0 1 (i. ◌≡◌ {0} {A = Bool} true (h1 i)) (Eq-symm {0} {α = Bool} {a = i1.beq a a} {b = true} (BEq-rfl {ℓu_1}
+  α i1 i2 a)))))) h
+
+abbrev pub comp_apply {ℓu_1 ℓu_2 ℓu_3} : (β : Type ℓu_1) (δ : Type ℓu_2) (α : Type ℓu_3) (f : β →
+    δ) (g : α → β) (x : α) → ◌≡◌ {ℓu_2} {A = δ} (Function-comp {ℓu_3, ℓu_1, ℓu_2} {α = α}
+    {β = β} {δ = δ} f g x) (f (g x))
+comp_apply β δ α f g x = λ _. Function-comp {ℓu_3, ℓu_1, ℓu_2} {α = α} {β = β} {δ = δ} f g x
+
+abbrev pub and_comm : (a b : Ω) → ◌↔◌ {0, 0} ((El a) × El b) ((El b) × El a)
+and_comm a b = And-comm a b
+
+abbrev pub iff_of_false : (a b : Ω) (ha : El a → ⊥) (hb : El b → ⊥) → ◌↔◌ {0, 0} (El a) (El b)
+iff_of_false a b ha hb = (Not-elim {0} {a = a} {α = El b} ha, Not-elim {0} {a = b} {α = El a} hb)
+
+abbrev pub iff_false_intro : (a : Ω) → (h : El a → ⊥) → ◌↔◌ {0, 0} (El a) ⊥
+iff_false_intro = λ a. λ h.
+  let s1 : ◌↔◌ {0, 0} (El a) (El Falseᵖ) = iff_of_false a Falseᵖ h (λ a1. id {0} {α = ⊥} (⊥ᵖ_elim
+  a1)) in
+  (λ a1. ⊥ᵖ_elim (s1.0 a1), λ x. s1.1 (⊥ᵖ_intro x))
+
+abbrev pub Eq-mpr {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓu} ⦃cβ : Coded {ℓu} β⦄
+    (h : El (Eqᵖ {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ })))
+    (b : β) → α
+Eq-mpr {α} ⦃cα⦄ {β} ⦃cβ⦄ h b = Eq-rec {ℓu, ℓu + 1} {α = U {ℓu}} ⦃cα = U-coded {ℓu}⦄ {a = record {
+  carrier = β; coded = cβ }} {motive = λ x _. x.carrier} b {b = record { carrier = α; coded = cα }} (≡ᵖ_intro {ℓu + 1}
+  (U {ℓu}) (record { carrier = β; coded = cβ }) (record { carrier = α; coded = cα }) (Eq-symm {ℓu + 1} {α = U {ℓu}}
+  {a = record { carrier = α; coded = cα }} {b = record { carrier = β; coded = cβ }} (≡ᵖ_elim {ℓu + 1}
+  (U {ℓu}) (U-coded {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ }) h)))
+
+abbrev pub Bool-of_not_eq_true : (b : Bool) → (a : ◌≡◌ {0} {A = Bool} b true → ⊥) → ◌≡◌ {0}
+    {A = Bool} b false
+Bool-of_not_eq_true = λ b. λ a. ≡ᵖ_elim {0} Bool Bool-coded b false (Bool-of_not_eq_true-match_1_1 (λ b1 _. Eqᵖ {0}
+  Bool b1 false) b a (λ h. absurd⁰ {a = Eqᵖ {0} Bool true true} {b = Eqᵖ {0} Bool true false} (≡ᵖ_intro {0}
+  Bool true true (λ _. true)) (λ x. h (≡ᵖ_elim {0} Bool Bool-coded true true x))) (λ _. ≡ᵖ_intro {0}
+  Bool false false (λ _. false)))
+
+abbrev pub if_pos {ℓu} : (c : Ω) (h : Decidable c) (hc : El c) (α : Type ℓu) (cα : Coded {ℓu} α) (t e : α) →
+    ◌≡◌ {ℓu} {A = α} (ite {ℓu} {α = α} c ⦃h = h⦄ t e) t
+if_pos c h hc α cα t e = ite-eq_left {ℓu} c h hc α cα t e
+
+abbrev pub gt_iff_lt {ℓu_1} : (α : Type ℓu_1) → (i1 : LT {ℓu_1} α) → (x : α) → (y : α) → ◌↔◌ {0, 0}
+    (◌>◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y) (◌<◌ {ℓu_1} {α = α} ⦃i = i1⦄ y x)
+gt_iff_lt = λ α. λ i1. λ x. λ y.
+  let s1 : Ω = ◌>ᵖ◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y in
+  (λ x1. record { out = (Iff-rfl {a = s1}).0 x1.out }, λ x1. record { out = (Iff-rfl {a = s1}).1 x1.out })
+
+abbrev pub imp-swap : (a b c : Ω) → ◌↔◌ {0, 0} (El a → El b → El c) (El b → El a → El c)
+imp-swap a b c = (flip {0, 0, 0} {α = El a} {β = El b} {φ = El c}, flip {0, 0, 0} {α = El b} {β = El a} {φ = El
+  c})
+
+abbrev pub not_not_of_not_imp : (a : Ω) → (b : Ω) → (a' : (El a → El b) → ⊥) → (El a → ⊥) →
+    ⊥
+not_not_of_not_imp = λ a. λ b. λ a'. λ a1. mt (Notᵖ a) (Allᵖ {0} (El a) (λ _. b)) (λ a2. ∀ᵖ_intro {0}
+  (El a) (λ _. b) (Not-elim {0} {a = a} {α = El b} (¬ᵖ_elim a a2))) (λ h. a' (∀ᵖ_elim {0} (El a) (λ _. b)
+  h)) (¬ᵖ_intro a a1)
+
+abbrev pub cast_heq-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 : Ω = Eqᵖ {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = α;
+    coded = cα }) in
+    let s2 = El s1 in
+    let s3 : s2 = ≡ᵖ_intro {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = α;
+    coded = cα }) (λ _. record { carrier = α; coded = cα }) in
+    (motive : (β1 : U {ℓu_1}) → El (Eqᵖ {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα })
+    β1) → α → Ω) → (β : Type ℓu_1) → (cβ : Coded {ℓu_1} β) →
+    let s4 : Ω = Eqᵖ {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = β;
+    coded = cβ }) in
+    let s5 = El s4 in
+    (x : ◌≡◌ {ℓu_1 + 1} {A = U {ℓu_1}} (record { carrier = α; coded = cα }) (record { carrier = β;
+    coded = cβ })) →
+    let s6 : s5 = ≡ᵖ_intro {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = β;
+    coded = cβ }) x in
+    (x' : α) → (h_1 : (a : α) → El (motive (record { carrier = α; coded = cα }) s3 a)) → El (motive (record {
+    carrier = β; coded = cβ }) s6 x')
+cast_heq-match_1_1 = λ α. λ cα.
+  let s1 : Ω = Eqᵖ {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = α; coded = cα }) in
+  let s2 = El s1 in
+  let s3 : s2 = ≡ᵖ_intro {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = α;
+  coded = cα }) (λ _. record { carrier = α; coded = cα }) in
+  λ motive. λ β. λ cβ.
+  let s4 : Ω = Eqᵖ {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ }) in
+  let s5 = El s4 in
+  λ x.
+  let s6 : s5 = ≡ᵖ_intro {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (record { carrier = β;
+  coded = cβ }) x in
+  λ x'. λ h_1.
+  let s7 : Coded {0} s2 = El-coded' s1 in
+  let h : El (HEqᵖ {0} {α = s5} ⦃c = El-coded' s4⦄ s6 {β = s2} ⦃d = s7⦄ s3) = heq-any s4 s6 s1 s3 in
+  (coe 0 1 (i.
+  let s8 = Eqᵖ {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (x i) in
+  (x1 : ◌≡◌ {ℓu_1 + 1} {A = U {ℓu_1}} (record { carrier = α; coded = cα }) (x i)) →
+  let s9 = ≡ᵖ_intro {ℓu_1 + 1} (U {ℓu_1}) (record { carrier = α; coded = cα }) (x i) x1 in
+  El (HEqᵖ {0} {α = El s8} ⦃c = El-coded' s8⦄ s9 {β = s2} ⦃d = s7⦄ s3) → El (motive (x i) s9 x'))
+  (λ _ _. h_1 x')) x h
+
+abbrev pub cast_heq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓu) → (cβ : Coded {ℓu}
+    β) → (h : ◌≡◌ {ℓu + 1} {A = U {ℓu}} (record { carrier = α; coded = cα }) (record { carrier = β;
+    coded = cβ })) → (a : α) → El (HEqᵖ {ℓu} {α = β} ⦃c = cβ⦄ (cast {ℓu} {α = α} ⦃cα = cα⦄
+    {β = β} ⦃cβ = cβ⦄ (≡ᵖ_intro {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record {
+    carrier = β; coded = cβ }) h) a) {β = α} ⦃d = cα⦄ a)
+cast_heq = λ α. λ cα. λ β. λ cβ. λ h. λ a.
+  let s1 : El (Eqᵖ {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α; coded = cα })) = ≡ᵖ_intro {ℓu + 1}
+  (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α; coded = cα }) (λ _. record { carrier = α;
+  coded = cα }) in
+  cast_heq-match_1_1 {ℓu} α cα (λ β1 x a1. HEqᵖ {ℓu} {α = β1.carrier} ⦃c = β1.coded⦄ (cast {ℓu}
+  {α = α} ⦃cα = cα⦄ {β = β1.carrier} ⦃cβ = β1.coded⦄ x a1) {β = α} ⦃d = cα⦄ a1) β cβ h
+  a (λ a1.
+  let s2 : Ω = HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a1 {β = α} ⦃d = cα⦄ a1 in
+  let s3 : Ω = HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ (cast {ℓu} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄
+  s1 a1) {β = α} ⦃d = cα⦄ a1 in
+  El-cast s2 s3 (let a2 : ◌≡◌ {0} {A = Ω} s2 s3 = λ i.
+  let a3 : α = P-sym {ℓu} α (Eq-rec {ℓu, ℓu + 1} {α = U {ℓu}} ⦃cα = U-coded {ℓu}⦄ {a = record {
+  carrier = α; coded = cα }} {motive = λ β1 _. β1.carrier} a1 {b = record { carrier = α; coded = cα }} s1)
+  a1 (Eq-rec_refl {ℓu, ℓu + 1} (U {ℓu}) (U-coded {ℓu}) (record { carrier = α; coded = cα }) (λ β1 _. β1.carrier)
+  a1 s1) i in HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ a3 {β = α} ⦃d = cα⦄ a1 in a2) (HEq-refl {ℓu} {α = α}
+  ⦃cα = cα⦄ a1))
+
+abbrev pub Decidable-not_and_iff_or_not-match_1_3 : (p : Ω) →
+    let s1 = El p → ⊥ in
+    (q : Ω) →
+    let s2 = El q → ⊥ in
+    (motive : El (Orᵖ (Notᵖ p) (Notᵖ q)) → Ω) → (h : ◌∨₁◌ {0, 0} s1 s2) →
+    let s3 = El (motive (∨ᵖ_intro {0, 0} (Notᵖ p) (Notᵖ q) s1 s2 (λ x. ¬ᵖ_intro p x) (λ x. ¬ᵖ_intro
+    q x) h)) in
+    (h_1 : (h1 : s1) → El (motive (∨ᵖ_intro {0, 0} (Notᵖ p) (Notᵖ q) (El (Notᵖ p)) (El (Notᵖ q)) (λ x. x)
+    (λ x. x) (Or-inl {a = Notᵖ p} {b = Notᵖ q} (¬ᵖ_intro p h1))))) → (h_2 : (h1 : s2) → El (motive (∨ᵖ_intro {0, 0}
+    (Notᵖ p) (Notᵖ q) (El (Notᵖ p)) (El (Notᵖ q)) (λ x. x) (λ x. x) (Or-inr {a = Notᵖ p} {b = Notᵖ
+    q} (¬ᵖ_intro q h1))))) → s3
+Decidable-not_and_iff_or_not-match_1_3 = λ p.
+  let s1 = El p → ⊥ in
+  λ q.
+  let s2 = El q → ⊥ in
+  λ motive. λ h.
+  let s3 = El (motive (∨ᵖ_intro {0, 0} (Notᵖ p) (Notᵖ q) s1 s2 (λ x. ¬ᵖ_intro p x) (λ x. ¬ᵖ_intro
+  q x) h)) in
+  λ h_1. λ h_2. or_rec {0, 0, 0} s1 s2 s3 (λ x _ _. x) h h_1 h_2
+
+abbrev pub no_confusion_enum-ˢ⁰ {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (f : α → ℕ) →
+    (P : Ω) → (x : α) → (y : α) → (h : ◌≡◌ {ℓu} {A = α} x y) → NoConfusionTypeEnum-ˢ⁰ {ℓu}
+    {α = α} f P x y
+no_confusion_enum-ˢ⁰ = λ α. λ cα. λ f. λ P. λ x. λ y. λ h.
+  let s1 : Ω = Allᵖ {0} (El P) (λ _. P) in
+  let s2 : Bool = Nat-beq (f x) (f y) in
+  record { out = Bool-cases_on {0} {motive = λ b. ◌≡◌ {0} {A = Bool} s2 b → El (Bool-rec {0} {motive = λ _. Ω}
+  P s1 b)} s2 (λ h'. void {0} (El (Bool-rec {0} {motive = λ _. Ω} P s1 false)) (⊥ᵖ_elim (no_confusion_enum-proof_1 {ℓu}
+  α cα f x y (≡ᵖ_intro {ℓu} α x y h) (≡ᵖ_intro {0} Bool s2 false h')))) (λ _. ∀ᵖ_intro {0} (El
+  P) (λ _. P) (λ a. a)) (≡ᵖ_elim {0} Bool Bool-coded s2 s2 (no_confusion_enum-proof_2 {ℓu} α f x y)) }
+
+abbrev pub not_congr : (a b : Ω) (h : ◌↔◌ {0, 0} (El a) (El b)) → ◌↔◌ {0, 0} (El a → ⊥) (El b →
+    ⊥)
+not_congr a b h = (mt b a h.1, mt a b h.0)
+
+abbrev pub Or-symm : (a : Ω) → (b : Ω) →
+    let s1 = ◌∨₁◌ {0, 0} (El b) (El a) in
+    (a' : ◌∨₁◌ {0, 0} (El a) (El b)) → s1
+Or-symm = λ a. λ b.
+  let s1 = ◌∨₁◌ {0, 0} (El b) (El a) in
+  λ a'. or_rec {0, 0, 0} (El a) (El b) s1 (or-prop {0, 0} (El b) (El a)) a' (Or-inr {a = b} {b = a}) (Or-inl {a = b}
+  {b = a})
+
+abbrev pub imp_iff_right : (b a : Ω) (ha : El a) → ◌↔◌ {0, 0} (El a → El b) (El b)
+imp_iff_right b a ha = (λ x. x ha, λ a1 _. a1)
+
+abbrev pub ne_of_beq_false {ℓu_1} : (α : Type ℓu_1) (i1 : BEq {ℓu_1} α) (i2 : ReflBEq {ℓu_1} α ⦃i1 = i1⦄)
+    (a b : α) (h : ◌≡◌ {0} {A = Bool} (i1.beq a b) false) → ◌≡◌ {ℓu_1} {A = α} a b → ⊥
+ne_of_beq_false α i1 i2 a b h = not_eq_of_beq-eq_false {ℓu_1} α i1 i2 a b h
+
+abbrev pub Prod-map {ℓu₁ ℓu₂ ℓv₁ ℓv₂} : {α₁ : Type ℓu₁} {α₂ : Type ℓu₂} {β₁ : Type ℓv₁}
+    {β₂ : Type ℓv₂} (f : α₁ → α₂) (g : β₁ → β₂) (a : Prod {ℓu₁, ℓv₁} α₁ β₁) →
+    Prod {ℓu₂, ℓv₂} α₂ β₂
+Prod-map {α₁} {α₂} {β₁} {β₂} f g a = record { 0 = f a.0; 1 = g a.1 }
+
+abbrev pub inst_trans_iff : Trans-ˢˢ⁰ˢˢˢ {0, 0, 0, 0, 0} {α = Ω} {β = Ω} {γ = Ω} (λ a b. El (Iffᵖ
+    a b)) (λ a b. El (Iffᵖ a b)) (λ a b. Iffᵖ a b)
+inst_trans_iff = record { trans = λ a b c a1 a2.
+  let s1 = (let a3 : (a4 : Ω) → (b1 : Ω) → (c1 : Ω) → ◌↔◌ {0, 0} (El a4) (El b1) → ◌↔◌ {0, 0}
+  (El b1) (El c1) → ◌↔◌ {0, 0} (El a4) (El c1) = λ a4 b1 c1. Iff-trans {a = a4} {b = b1} {c = c1} in a3)
+  a b c (↔ᵖ_mp a b a1, ↔ᵖ_mpr a b a1) (↔ᵖ_mp b c a2, ↔ᵖ_mpr b c a2) in
+  ↔ᵖ_intro a c s1.0 s1.1 }
+
+abbrev pub inst_decidable_eq_prod {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃h : DecidableEq {ℓu_1} α⦄ ⦃h' : DecidableEq {ℓu_2} β⦄ → DecidableEq {ℓu_1 ⊔ ℓu_2}
+    (Prod {ℓu_1, ℓu_2} α β)
+inst_decidable_eq_prod {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃h⦄ ⦃h'⦄ =
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  let s2 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  λ x x1. inst_decidable_eq_prod-match_3 {ℓu_1, ℓu_2, 0} {α = α} {β = β} (λ x2. Decidable (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 x2 x1)) x (λ a b.
+  let s3 : s1 = Prod-mk {ℓu_1, ℓu_2} {α = α} {β = β} a b in
+  inst_decidable_eq_prod-match_3 {ℓu_1, ℓu_2, 0} {α = α} {β = β} (λ x2. Decidable (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (record { 0 = a; 1 = b }) x2)) x1 (λ a' b'.
+  let s4 = Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (record { 0 = a; 1 = b }) (record { 0 = a'; 1 = b' }) in
+  let s5 = El s4 in
+  let s6 : s1 = Prod-mk {ℓu_1, ℓu_2} {α = α} {β = β} a' b' in
+  let s7 = El (HEqᵖ {ℓu_1} {α = α} ⦃c = cα⦄ s3.0 {β = α} ⦃d = cα⦄ s6.0) in
+  let s8 = El (HEqᵖ {ℓu_2} {α = β} ⦃c = cβ⦄ s3.1 {β = β} ⦃d = cβ⦄ s6.1) in
+  let s9 : Ω = Allᵖ {0} s8 (λ _. Falseᵖ) in
+  let s10 = El (Allᵖ {0} s7 (λ _. s9)) in
+  let s11 = heq_of_eq {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃cα = s2⦄ {a = record { 0 = a; 1 = b }} {a' = record {
+  0 = a'; 1 = b' }} in
+  record { decide = Bool-and (h a a').decide (h' b b').decide; reflects_decide = record { out = inst_decidable_eq_prod-match_1 {ℓu_1}
+  α cα a a' (λ x2. Bool-Reflectsᵖ (Bool-and x2.decide (h' b b').decide) s4) (h a a') (λ e₁. inst_decidable_eq_prod-match_1 {ℓu_2}
+  β cβ b b' (λ x2. Bool-Reflectsᵖ (Bool-and true x2.decide) s4) (h' b b') (λ e₂. coe 0 1 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (record { 0 = a; 1 = b }) (record { 0 = e₁ i; 1 = b' }))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (record {
+  0 = a; 1 = b }) (record { 0 = a; 1 = b' }) (λ i. record { 0 = a; 1 = e₂ i }))) (λ n₂. ∀ᵖ_intro {0} s5
+  (λ _. Falseᵖ) (λ h1. ∀ᵖ_elim {0} s10 (λ _. Falseᵖ) (Prod-no_confusion-⁰ˢˢ {ℓu_1, ℓu_2} Falseᵖ
+  α cα β cβ (record { 0 = a; 1 = b }) α cα β cβ (record { 0 = a'; 1 = b' }) (λ _. record { carrier = α;
+  coded = cα }) (λ _. record { carrier = β; coded = cβ }) (s11 (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 s2 (record {
+  0 = a; 1 = b }) (record { 0 = a'; 1 = b' }) h1))).out (∀ᵖ_intro {0} s7 (λ _. s9) (λ _. ∀ᵖ_intro {0}
+  s8 (λ _. Falseᵖ) (λ e₂'. void {0} (El Falseᵖ) (n₂ (eq_of_heq {ℓu_2} {α = β} ⦃cα = cβ⦄ {a = b}
+  {a' = b'} e₂')))))))) (λ n₁. ∀ᵖ_intro {0} s5 (λ _. Falseᵖ) (λ h1. ∀ᵖ_elim {0} s10 (λ _. Falseᵖ)
+  (Prod-no_confusion-⁰ˢˢ {ℓu_1, ℓu_2} Falseᵖ α cα β cβ (record { 0 = a; 1 = b }) α cα β cβ (record {
+  0 = a'; 1 = b' }) (λ _. record { carrier = α; coded = cα }) (λ _. record { carrier = β; coded = cβ }) (s11
+  (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 s2 (record { 0 = a; 1 = b }) (record { 0 = a'; 1 = b' }) h1))).out (∀ᵖ_intro {0}
+  s7 (λ _. s9) (λ x2. ∀ᵖ_intro {0} s8 (λ _. Falseᵖ) (λ _. void {0} (El Falseᵖ) (n₁ (eq_of_heq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {a = a} {a' = a'} x2))))))) } }))
+
+abbrev pub Decidable-not_and_iff_or_not-match_1_5 : (p q : Ω) (motive : El (Andᵖ p q) → Ω) (x : (El p) ×
+    El q) (h_1 : (hp : El p) → (hq : El q) → El (motive (∧ᵖ_intro p q (And-intro {a = p} {b = q} hp hq).0
+    (And-intro {a = p} {b = q} hp hq).1))) → El (motive (∧ᵖ_intro p q x.0 x.1))
+Decidable-not_and_iff_or_not-match_1_5 p q motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Or-comm : (a b : Ω) → ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} (El a) (El b)) (◌∨₁◌ {0, 0} (El
+    b) (El a))
+Or-comm a b = (Or-symm a b, Or-symm b a)
+
+abbrev pub imp_not_comm : (a : Ω) → (b : Ω) → ◌↔◌ {0, 0} (El a → El b → ⊥) (El b → El a →
+    ⊥)
+imp_not_comm = λ a. λ b. (λ x a1 a2. ⊥ᵖ_elim ((imp-swap a b Falseᵖ).0 (λ a3 a4. ⊥ᵖ_intro (x a3 a4))
+  a1 a2), λ x a1 a2. ⊥ᵖ_elim ((imp-swap a b Falseᵖ).1 (λ a3 a4. ⊥ᵖ_intro (x a3 a4)) a1 a2))
+
+abbrev pub gt_iff_lt-simp_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : LT {ℓu_1} α) → (x : α) → (y : α) →
+    let s1 : Ω = ◌>ᵖ◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y in
+    ◌≡◌ {0} {A = Ω} s1 (i1.lt y x)
+gt_iff_lt-simp_1 = λ α. λ i1. λ x. λ y.
+  let s1 : Ω = ◌>ᵖ◌ {ℓu_1} {α = α} ⦃i = i1⦄ x y in
+  propext {a = s1} {b = i1.lt y x} (λ x1. ((gt_iff_lt {ℓu_1} α i1 x y).0 (record { out = x1 })).out, λ x1. ((gt_iff_lt {ℓu_1}
+  α i1 x y).1 (record { out = x1 })).out)
+
+abbrev pub Empty-elim {ℓu} : {C : Type ℓu} (a : Empty) → C
+Empty-elim {C} a = elim a as (λ _. C) [ ]
+
+abbrev pub And-elim {ℓu_1} : {a b : Ω} {α : Type ℓu_1} (f : El a → El b → α) (h : (El a) × El b) →
+    α
+And-elim {a} {b} {α} f h = f h.0 h.1
+
+abbrev pub ite_induction {ℓu_1 ℓu_2} : {α : Type ℓu_1} {c : Ω} ⦃i1 : Decidable c⦄ {motive : α → Type ℓu_2}
+    {t e : α} (hpos : El c → motive t) (hneg : El (Notᵖ c) → motive e) → motive (ite {ℓu_1} {α = α}
+    c ⦃h = i1⦄ t e)
+ite_induction {α} {c} ⦃i1⦄ {motive} {t} {e} hpos hneg = (elim i1.decide as (λ t1. (reflects_decide : El (Bool-Reflectsᵖ
+  t1 c)) → motive (ite {ℓu_1} {α = α} c ⦃h = record { decide = t1; reflects_decide = record { out = reflects_decide } }⦄
+  t e)) [ false ↦ hneg | true ↦ hpos ]) i1.reflects_decide.out
+
+abbrev pub Sigma-mk-no_confusion {ℓu_1 ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : α →
+    Type ℓv} ⦃cβ : (a : α) → Coded {ℓv} (β a)⦄ {P : Type ℓu_1} {fst : α} {snd : β fst} {fst' : α}
+    {snd' : β fst'} (eq' : El (Eqᵖ {ℓu ⊔ ℓv} (Sigma {ℓu, ℓv} {α = α} β) (record { fst = fst; snd = snd })
+    (record { fst = fst'; snd = snd' }))) (k : El (HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ fst {β = α} ⦃d = cα⦄
+    fst') → El (HEqᵖ {ℓv} {α = β fst} ⦃c = cβ fst⦄ snd {β = β fst'} ⦃d = cβ fst'⦄ snd') →
+    P) → P
+Sigma-mk-no_confusion {α} ⦃cα⦄ {β} ⦃cβ⦄ {P} {fst} {snd} {fst'} {snd'} eq' k =
+  let s1 = Sigma {ℓu, ℓv} {α = α} β in
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Sigma-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  id {ℓu_1} {α = P} (Sigma-no_confusion {ℓu_1, ℓu, ℓv} {P = P} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  {t = record { fst = fst; snd = snd }} {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ {t' = record { fst = fst';
+  snd = snd' }} (≡ᵖ_intro {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α;
+  coded = cα }) (λ _. record { carrier = α; coded = cα })) (HEq-refl {ℓu ⊔ (ℓv + 1)} {α = α → U {ℓv}}
+  ⦃cα = Π_coded' {ℓu, ℓv + 1} α (λ _. U {ℓv}) cα (λ _. U-coded {ℓv})⦄ (λ a. record { carrier = β
+  a; coded = cβ a })) (heq_of_eq {ℓu ⊔ ℓv} {α = s1} ⦃cα = s2⦄ {a = record { fst = fst; snd = snd }}
+  {a' = record { fst = fst'; snd = snd' }} (≡ᵖ_elim {ℓu ⊔ ℓv} s1 s2 (record { fst = fst; snd = snd })
+  (record { fst = fst'; snd = snd' }) eq')) k)
+
+abbrev pub Sigma-mk-inj {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : α → Type ℓv) →
+    let s1 = Sigma {ℓu, ℓv} {α = α} β in
+    (cβ : (fst1 : α) → Coded {ℓv} (β fst1)) → (fst : α) → (snd : β fst) → (fst' : α) → (snd' : β
+    fst') →
+    let s2 : Ω = HEqᵖ {ℓv} {α = β fst} ⦃c = cβ fst⦄ snd {β = β fst'} ⦃d = cβ fst'⦄ snd' in
+    let s3 = (◌≡◌ {ℓu} {A = α} fst fst') × El s2 in
+    (x : ◌≡◌ {ℓu ⊔ ℓv} {A = s1} (record { fst = fst; snd = snd }) (record { fst = fst'; snd = snd' })) →
+    s3
+Sigma-mk-inj = λ α. λ cα. λ β.
+  let s1 = Sigma {ℓu, ℓv} {α = α} β in
+  λ cβ. λ fst. λ snd. λ fst'. λ snd'.
+  let s2 : Ω = HEqᵖ {ℓv} {α = β fst} ⦃c = cβ fst⦄ snd {β = β fst'} ⦃d = cβ fst'⦄ snd' in
+  let s3 = (◌≡◌ {ℓu} {A = α} fst fst') × El s2 in
+  λ x. Sigma-mk-no_confusion {ℓu, ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = s3} {fst = fst}
+  {snd = snd} {fst' = fst'} {snd' = snd'} (≡ᵖ_intro {ℓu ⊔ ℓv} s1 (record { fst = fst; snd = snd }) (record {
+  fst = fst'; snd = snd' }) x) (λ fst_eq snd_eq.
+  let s4 = And-intro {a = Eqᵖ {ℓu} α fst fst'} {b = s2} (≡ᵖ_intro {ℓu} α fst fst' (eq_of_heq {ℓu}
+  {α = α} ⦃cα = cα⦄ {a = fst} {a' = fst'} fst_eq)) snd_eq in
+  (≡ᵖ_elim {ℓu} α cα fst fst' s4.0, s4.1))
+
+abbrev pub Sigma-mk-inj_eq {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : α → Type ℓv) →
+    let s1 = Sigma {ℓu, ℓv} {α = α} β in
+    (cβ : (fst1 : α) → Coded {ℓv} (β fst1)) → (fst : α) → (snd : β fst) → (fst' : α) →
+    let s2 : Ω = Eqᵖ {ℓu} α fst fst' in
+    (snd' : β fst') →
+    let s3 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (record { fst = fst; snd = snd }) (record { fst = fst'; snd = snd' }) in
+    let s4 : Ω = HEqᵖ {ℓv} {α = β fst} ⦃c = cβ fst⦄ snd {β = β fst'} ⦃d = cβ fst'⦄ snd' in
+    let s5 : Ω = Andᵖ s2 s4 in
+    ◌≡◌ {0} {A = Ω} s3 s5
+Sigma-mk-inj_eq = λ α. λ cα. λ β.
+  let s1 = Sigma {ℓu, ℓv} {α = α} β in
+  λ cβ. λ fst. λ snd. λ fst'.
+  let s2 : Ω = Eqᵖ {ℓu} α fst fst' in
+  λ snd'.
+  let s3 : Ω = Eqᵖ {ℓu ⊔ ℓv} s1 (record { fst = fst; snd = snd }) (record { fst = fst'; snd = snd' }) in
+  let s4 : Ω = HEqᵖ {ℓv} {α = β fst} ⦃c = cβ fst⦄ snd {β = β fst'} ⦃d = cβ fst'⦄ snd' in
+  let s5 : Ω = Andᵖ s2 s4 in
+  Eq-prop_intro s3 s5 (λ a.
+  let s6 = Sigma-mk-inj {ℓu, ℓv} α cα β cβ fst snd fst' snd' (≡ᵖ_elim {ℓu ⊔ ℓv} s1 (Sigma-coded {ℓu, ℓv}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄) (record { fst = fst; snd = snd }) (record { fst = fst'; snd = snd' })
+  a) in
+  ∧ᵖ_intro s2 s4 (≡ᵖ_intro {ℓu} α fst fst' s6.0) s6.1) (λ a. inj_eq_helper s2 s4 s3 (λ a1 a2. ≡ᵖ_intro {ℓu ⊔ ℓv}
+  s1 (record { fst = fst; snd = snd }) (record { fst = fst'; snd = snd' }) ((coe 0 1 (i.
+  let s6 = ≡ᵖ_elim {ℓu} α cα fst fst' a1 i in
+  let s7 = β s6 in
+  (snd1 : s7) → El (HEqᵖ {ℓv} {α = β fst} ⦃c = cβ fst⦄ snd {β = s7} ⦃d = cβ s6⦄ snd1) → ◌≡◌ {ℓu ⊔ ℓv}
+  {A = s1} (record { fst = fst; snd = snd }) (record { fst = s6; snd = snd1 })) (λ snd1. HEq-homo_ndrec {ℓu ⊔ ℓv, ℓv}
+  {α = β fst} ⦃cα = cβ fst⦄ {a = snd} {motive = λ snd2. ◌≡◌ {ℓu ⊔ ℓv} {A = s1} (record { fst = fst;
+  snd = snd }) (record { fst = fst; snd = snd2 })} (λ _. record { fst = fst; snd = snd }) {b = snd1})) snd' a2))
+  (∧ᵖ_left s2 s4 a, ∧ᵖ_right s2 s4 a))
+
+abbrev pub Decidable-not_and_iff_or_not : (p : Ω) → (q : Ω) → (d₁ : Decidable p) → (d₂ : Decidable q) →
+    ◌↔◌ {0, 0} (((El p) × El q) → ⊥) (◌∨₁◌ {0, 0} (El p → ⊥) (El q → ⊥))
+Decidable-not_and_iff_or_not = λ p. λ q. λ d₁. λ d₂.
+  let s1 : Ω = Orᵖ (Notᵖ p) (Notᵖ q) in
+  (λ h. ∨ᵖ_elim {0, 0} (Notᵖ p) (Notᵖ q) (El p → ⊥) (El q → ⊥) (¬ᵖ_elim p) (¬ᵖ_elim q) (Decidable-not_and_iff_or_not-match_1_1
+  p q (λ _ _. s1) d₁ d₂ (λ h₁ h₂. void {0} (El s1) (h (h₁, h₂))) (λ _ h₂. ∨ᵖ_intro {0, 0} (Notᵖ
+  p) (Notᵖ q) (El (Notᵖ p)) (El (Notᵖ q)) (λ x. x) (λ x. x) (Or-inr {a = Notᵖ p} {b = Notᵖ q} (¬ᵖ_intro
+  q h₂))) (λ h₁ _. ∨ᵖ_left (Notᵖ p) (Notᵖ q) (¬ᵖ_intro p h₁))), λ h x. ⊥ᵖ_elim (Decidable-not_and_iff_or_not-match_1_5
+  p q (λ _. Falseᵖ) x (λ hp hq. Decidable-not_and_iff_or_not-match_1_3 p q (λ _. Falseᵖ) h (λ h1. ⊥ᵖ_intro
+  (h1 hp)) (λ h1. ⊥ᵖ_intro (h1 hq)))))
+
+abbrev pub Nat-add-zero : (n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-add n 0) n
+Nat-add-zero n = λ _. Nat-add n 0
+
+abbrev pub Quotient-induction_on₃ {ℓuA ℓuB ℓuC} : (α : Type ℓuA) → (β : Type ℓuB) → (φ : Type ℓuC) →
+    (s₁ : Setoid {ℓuA} α) →
+    let s1 = Quotient {ℓuA} {α = α} s₁ in
+    (s₂ : Setoid {ℓuB} β) →
+    let s2 = Quotient {ℓuB} {α = β} s₂ in
+    (s₃ : Setoid {ℓuC} φ) →
+    let s3 = Quotient {ℓuC} {α = φ} s₃ in
+    (motive : s1 → s2 → s3 → Ω) → (q₁ : s1) → (q₂ : s2) → (q₃ : s3) → (h : (a : α) → (b : β) →
+    (c : φ) → El (motive (Quotient-mk {ℓuA} {α = α} s₁ a) (Quotient-mk {ℓuB} {α = β} s₂ b) (Quotient-mk {ℓuC}
+    {α = φ} s₃ c))) → El (motive q₁ q₂ q₃)
+Quotient-induction_on₃ = λ α. λ β. λ φ. λ s₁.
+  let s1 = Quotient {ℓuA} {α = α} s₁ in
+  λ s₂.
+  let s2 = Quotient {ℓuB} {α = β} s₂ in
+  λ s₃.
+  let s3 = Quotient {ℓuC} {α = φ} s₃ in
+  λ motive. λ q₁. λ q₂. λ q₃. λ h. Quotient-ind {ℓuA} α s₁ (λ q₁1. motive q₁1 q₂ q₃) (λ a.
+  let s4 : s1 = Quotient-mk {ℓuA} {α = α} s₁ a in
+  Quotient-ind {ℓuB} β s₂ (λ q₂1. motive s4 q₂1 q₃) (λ a1. Quotient-ind {ℓuC} φ s₃ (motive s4
+  (Quotient-mk {ℓuB} {α = β} s₂ a1)) (h a a1) q₃) q₂) q₁
+
+abbrev pub inline {ℓu} : {α : Type ℓu} (a : α) → α
+inline {α} a = a
+
+abbrev pub imp_self-simp_1 : (a : Ω) → ◌≡◌ {0} {A = Ω} (Allᵖ {0} (El a) (λ _. a)) Trueᵖ
+imp_self-simp_1 a = propext {a = Allᵖ {0} (El a) (λ _. a)} {b = Trueᵖ} (λ _. ⊤ᵖ_intro, λ _. ∀ᵖ_intro {0}
+  (El a) (λ _. a) ((imp_self a).1 (tt {0})))
+
+abbrev pub beq_false_of_ne {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : BEq {ℓu_1} α) →
+    (i2 : LawfulBEq {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) → (h : ◌≡◌ {ℓu_1} {A = α} a
+    b → ⊥) → ◌≡◌ {0} {A = Bool} (i1.beq a b) false
+beq_false_of_ne = λ α. λ cα. λ i1. λ i2. λ a. λ b. λ h. Bool-of_not_eq_true (i1.beq a b) (λ h'. (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} (≡ᵖ_elim {ℓu_1} α cα a b (i2.eq_of_beq a b h') i) b → ⊥) h) (λ _. b))
+
+abbrev pub decidable_of_decidable_of_iff : {p q : Ω} ⦃dp : Decidable p⦄ (h : El (Iffᵖ p q)) → Decidable
+    q
+decidable_of_decidable_of_iff {p} {q} ⦃dp⦄ h = record { decide = dp.decide; reflects_decide = decidable_of_decidable_of_iff-proof_1
+  p q dp h }
+
+abbrev pub inst_decidable_eq_of_iff : {p q : Ω} ⦃d : Decidable (Iffᵖ p q)⦄ → Decidable (Eqᵖ {0} Ω p
+    q)
+inst_decidable_eq_of_iff {p} {q} ⦃d⦄ = decidable_of_decidable_of_iff {p = Iffᵖ p q} {q = Eqᵖ {0} Ω p q}
+  ⦃dp = d⦄ (↔ᵖ_intro (Iffᵖ p q) (Eqᵖ {0} Ω p q) (λ a. ≡ᵖ_intro {0} Ω p q (propext {a = p} {b = q}
+  (↔ᵖ_mp p q a, ↔ᵖ_mpr p q a))) (λ h.
+  let s1 = Iff-of_eq {a = p} {b = q} (≡ᵖ_elim {0} Ω Ω-coded p q h) in
+  ↔ᵖ_intro p q s1.0 s1.1))
+
+abbrev pub Iff-comm : (a b : Ω) → ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b)) (◌↔◌ {0, 0} (El b)
+    (El a))
+Iff-comm a b = (Iff-symm {a = a} {b = b}, Iff-symm {a = b} {b = a})
+
+abbrev pub ite-eq_right {ℓu} : (c : Ω) → (h : Decidable c) → (hnc : El c → ⊥) → (α : Type ℓu) →
+    (cα : Coded {ℓu} α) → (t : α) → (e : α) →
+    let s1 : α = ite {ℓu} {α = α} c ⦃h = h⦄ t e in
+    ◌≡◌ {ℓu} {A = α} s1 e
+ite-eq_right = λ c. λ h. λ hnc. λ α. λ cα. λ t. λ e.
+  let s1 : α = ite {ℓu} {α = α} c ⦃h = h⦄ t e in
+  ≡ᵖ_elim {ℓu} α cα s1 e (decidable_of_decidable_of_iff-match_1 c (λ h1. Eqᵖ {ℓu} α (ite {ℓu} {α = α}
+  c ⦃h = h1⦄ t e) e) h (λ hc. void {0} (El (Eqᵖ {ℓu} α (ite {ℓu} {α = α} c ⦃h = record { decide = true;
+  reflects_decide = record { out = hc } }⦄ t e) e)) (hnc hc)) (λ reflects_decide. ≡ᵖ_intro {ℓu} α (ite {ℓu}
+  {α = α} c ⦃h = record { decide = false; reflects_decide = record { out = ¬ᵖ_intro c reflects_decide } }⦄
+  t e) e (λ _. ite {ℓu} {α = α} c ⦃h = Decidable-is_false {p = c} reflects_decide⦄ t e)))
+
+abbrev pub not_true : ◌↔◌ {0, 0} (Unit {0} → ⊥) ⊥
+not_true =
+  let s1 : ◌↔◌ {0, 0} (El (Notᵖ Trueᵖ)) ⊥ = iff_false_intro (Notᵖ Trueᵖ) (λ x. not_not_intro Trueᵖ
+  ⊤ᵖ_intro (¬ᵖ_elim Trueᵖ x)) in
+  (λ x. s1.0 (¬ᵖ_intro Trueᵖ (λ _. x (tt {0}))), λ x _. ¬ᵖ_elim Trueᵖ (s1.1 x) ⊤ᵖ_intro)
+
+abbrev pub or_comm : (a b : Ω) → ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} (El a) (El b)) (◌∨₁◌ {0, 0} (El
+    b) (El a))
+or_comm a b = Or-comm a b
+
+abbrev pub iff_def : (a b : Ω) → ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b)) ((El a → El b) × (El b →
+    El a))
+iff_def a b = iff_iff_implies_and_implies a b
+
+abbrev pub List-cons-inj_eq {ℓu} : (α : Type ℓu) →
+    let s1 = List {ℓu} α in
+    (cα : Coded {ℓu} α) → (head : α) → (tail : s1) → (head' : α) →
+    let s2 : Ω = Eqᵖ {ℓu} α head head' in
+    (tail' : s1) →
+    let s3 : Ω = Eqᵖ {ℓu} s1 (List-cons-con head tail) (List-cons-con head' tail') in
+    let s4 : Ω = Eqᵖ {ℓu} s1 tail tail' in
+    let s5 : Ω = Andᵖ s2 s4 in
+    ◌≡◌ {0} {A = Ω} s3 s5
+List-cons-inj_eq = λ α.
+  let s1 = List {ℓu} α in
+  λ cα. λ head. λ tail. λ head'.
+  let s2 : Ω = Eqᵖ {ℓu} α head head' in
+  λ tail'.
+  let s3 : Ω = Eqᵖ {ℓu} s1 (List-cons-con head tail) (List-cons-con head' tail') in
+  let s4 : Ω = Eqᵖ {ℓu} s1 tail tail' in
+  let s5 : Ω = Andᵖ s2 s4 in
+  let s6 : Coded {ℓu} s1 = List-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s7 = El s4 in
+  Eq-prop_intro s3 s5 (λ a.
+  let s8 = List-cons-inj {ℓu} α cα head tail head' tail' (≡ᵖ_elim {ℓu} s1 s6 (List-cons-con head tail)
+  (List-cons-con head' tail') a) in
+  ∧ᵖ_intro s2 s4 (≡ᵖ_intro {ℓu} α head head' s8.0) (≡ᵖ_intro {ℓu} s1 tail tail' s8.1)) (λ a. inj_eq_helper
+  s2 s4 s3 (λ a1. ∀ᵖ_elim {0} s7 (λ _. s3) (Eq-ndrec⁰ {ℓu} {α = α} {a = head} {motive = λ head1. Allᵖ {0}
+  s7 (λ _. Eqᵖ {ℓu} s1 (List-cons-con head tail) (List-cons-con head1 tail'))} (∀ᵖ_intro {0} s7 (λ _. Eqᵖ {ℓu}
+  s1 (List-cons-con head tail) (List-cons-con head tail')) (λ a2. Eq-ndrec⁰ {ℓu} {α = s1} {a = tail} {motive = λ tail1. Eqᵖ {ℓu}
+  s1 (List-cons-con head tail) (List-cons-con head tail1)} (≡ᵖ_intro {ℓu} s1 (List-cons-con head tail) (List-cons-con
+  head tail) (λ _. List-cons-con head tail)) {b = tail'} (≡ᵖ_elim {ℓu} s1 s6 tail tail' a2))) {b = head'}
+  (≡ᵖ_elim {ℓu} α cα head head' a1))) (∧ᵖ_left s2 s4 a, ∧ᵖ_right s2 s4 a))
+
+abbrev pub if_neg {ℓu} : (c : Ω) (h : Decidable c) (hnc : El c → ⊥) (α : Type ℓu) (cα : Coded {ℓu}
+    α) (t e : α) → ◌≡◌ {ℓu} {A = α} (ite {ℓu} {α = α} c ⦃h = h⦄ t e) e
+if_neg c h hnc α cα t e = ite-eq_right {ℓu} c h hnc α cα t e
+
+abbrev pub iff_def' : (a : Ω) → (b : Ω) →
+    let s1 = ◌↔◌ {0, 0} (El a) (El b) in
+    ◌↔◌ {0, 0} s1 ((El b → El a) × (El a → El b))
+iff_def' = λ a. λ b.
+  let s1 = ◌↔◌ {0, 0} (El a) (El b) in
+  let s2 : Ω = Allᵖ {0} (El b) (λ _. a) in
+  let s3 : Ω = Allᵖ {0} (El a) (λ _. b) in
+  let s4 : Ω = Andᵖ s2 s3 in
+  let s5 : ◌↔◌ {0, 0} s1 ((El a → El b) × (El b → El a)) = iff_def a b in
+  let s6 = El s3 in
+  let s7 = El s2 in
+  let s8 : ◌↔◌ {0, 0} (s6 × s7) (s7 × s6) = And-comm s3 s2 in
+  let s9 : ◌↔◌ {0, 0} (El (Iffᵖ a b)) (El s4) = Iff-trans {a = Iffᵖ a b} {b = Andᵖ s3 s2} {c = s4} (λ x.
+  let s10 = s5.0 (↔ᵖ_mp a b x, ↔ᵖ_mpr a b x) in
+  ∧ᵖ_intro s3 s2 (∀ᵖ_intro {0} (El a) (λ _. b) s10.0) (∀ᵖ_intro {0} (El b) (λ _. a) s10.1), λ x.
+  let s10 = s5.1 (∀ᵖ_elim {0} (El a) (λ _. b) (∧ᵖ_left s3 s2 x), ∀ᵖ_elim {0} (El b) (λ _. a) (∧ᵖ_right
+  s3 s2 x)) in
+  ↔ᵖ_intro a b s10.0 s10.1) (λ x.
+  let s10 = s8.0 (∧ᵖ_left s3 s2 x, ∧ᵖ_right s3 s2 x) in
+  ∧ᵖ_intro s2 s3 s10.0 s10.1, λ x.
+  let s10 = s8.1 (∧ᵖ_left s2 s3 x, ∧ᵖ_right s2 s3 x) in
+  ∧ᵖ_intro s3 s2 s10.0 s10.1) in
+  (λ x.
+  let s10 = s9.0 (↔ᵖ_intro a b x.0 x.1) in
+  (∀ᵖ_elim {0} (El b) (λ _. a) (∧ᵖ_left s2 s3 s10), ∀ᵖ_elim {0} (El a) (λ _. b) (∧ᵖ_right s2 s3
+  s10)), λ x.
+  let s10 = s9.1 (∧ᵖ_intro s2 s3 (∀ᵖ_intro {0} (El b) (λ _. a) x.0) (∀ᵖ_intro {0} (El a) (λ _. b)
+  x.1)) in
+  (↔ᵖ_mp a b s10, ↔ᵖ_mpr a b s10))
+
+abbrev pub comp-id {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (f : α → β) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = α → β} (Function-comp {ℓu_1, ℓu_1, ℓu_2} {α = α} {β = α} {δ = β} f (id {ℓu_1} {α = α}))
+    f
+comp-id α β f = λ _. Function-comp {ℓu_1, ℓu_1, ℓu_2} {α = α} {β = α} {δ = β} f (id {ℓu_1} {α = α})
+
+abbrev pub Quotient-hrec_on {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {s : Setoid {ℓu} α} {motive : Quotient {ℓu}
+    {α = α} s → Type ℓv} ⦃cmotive : (q : Quotient {ℓu} {α = α} s) → Coded {ℓv} (motive q)⦄ (q : Quotient {ℓu}
+    {α = α} s) (f : (a : α) → motive (Quotient-mk {ℓu} {α = α} s a)) (c : (a : α) → (b : α) → HasEquiv-Equiv-ˢ⁰ {ℓu}
+    {α = α} ⦃self = inst_has_equiv_of_setoid {ℓu} {α = α} ⦃i1 = s⦄⦄ a b → El (HEqᵖ {ℓv} {α = motive
+    (Quotient-mk {ℓu} {α = α} s a)} ⦃c = cmotive (Quotient-mk {ℓu} {α = α} s a)⦄ (f a) {β = motive
+    (Quotient-mk {ℓu} {α = α} s b)} ⦃d = cmotive (Quotient-mk {ℓu} {α = α} s b)⦄ (f b))) → motive
+    q
+Quotient-hrec_on {α} ⦃cα⦄ {s} {motive} ⦃cmotive⦄ q f c = Quot-hrec_on {ℓu, ℓv} {α = α} ⦃cα = cα⦄
+  {r = s.r} {motive = motive} ⦃cmotive = cmotive⦄ q f (λ b b1 p. c b b1 (record { out = p }))
+
+abbrev pub Pi-inst_subsingleton {ℓu ℓv} : (α : Type ℓu) → (β : α → Type ℓv) →
+    let s1 = (a : α) → β a in
+    (cβ : (a : α) → Coded {ℓv} (β a)) → (i1 : (a : α) → Subsingleton {ℓv} (β a)) → Subsingleton {ℓu ⊔ ℓv}
+    s1
+Pi-inst_subsingleton = λ α. λ β.
+  let s1 = (a : α) → β a in
+  λ cβ. λ i1. Subsingleton-intro {ℓu ⊔ ℓv} {α = s1} (λ f g. ≡ᵖ_intro {ℓu ⊔ ℓv} s1 f g (λ i a. Subsingleton-elim {ℓv}
+  (β a) (cβ a) (i1 a) (f a) (g a) i))
+
+abbrev pub not_false_iff : ◌↔◌ {0, 0} (⊥ → ⊥) (Unit {0})
+not_false_iff =
+  let s1 : ◌↔◌ {0, 0} (El (Notᵖ Falseᵖ)) (Unit {0}) = iff_true_intro (Notᵖ Falseᵖ) (¬ᵖ_intro Falseᵖ
+  (λ x. not_false (⊥ᵖ_elim x))) in
+  (λ x. s1.0 (¬ᵖ_intro Falseᵖ (λ x1. x (⊥ᵖ_elim x1))), λ x x1. ¬ᵖ_elim Falseᵖ (s1.1 x) (⊥ᵖ_intro
+  x1))

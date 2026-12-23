@@ -1,0 +1,777 @@
+from ml.Base.Cases use by_cases, eq-along
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Π_coded', ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, Membership, Zero, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Associative, Commutative, mt
+from ml.Init.Data.List.Basic use List-Nodup, List-Nodupᵖ, List-inst_membership, List-map-cons, List-map-nil, List-sum
+from ml.Init.Data.List.Pairwise use List-nodup_cons
+from ml.Init.Prelude use DecidableEq, List, List-Below, List-brec_on, List-cases_on, List-cons-con, List-map, const, inst_decidable_eq_nat, inst_trans_eq-⁰ˢˢ
+from ml.Init.SimpLemmas use and_imp, and_imp-simp_1
+from ml.Mathlib.Algebra.BigOperators.Group.Finset.Defs use Finset-prod, Finset-prod-const-one, Finset-sum, Finset-sum-const-zero
+from ml.Mathlib.Algebra.BigOperators.Group.Multiset.Defs use Multiset-sum, Multiset-sum-proof_1, Multiset-sum-replicate
+from ml.Mathlib.Algebra.Group.Basic use AddSemigroup-to_is_associative, Semigroup-to_is_associative
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, CommMonoid, CommMonoid-to_comm_semigroup, Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, add-zero, mul-one, one-mul, zero-add
+from ml.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_comm_monoid, Nat-inst_mul_one_class, Nat-inst_one
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommMagma-to_is_commutative, AddCommSemigroup-to_add_comm_magma, CommMagma-to_is_commutative, CommSemigroup-to_comm_magma, add_comm
+from ml.Mathlib.Algebra.Notation.Pi.Defs use inst_one
+from ml.Mathlib.Basic.Logic.Basic use Classical-dec_eq
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Basic use Finset-sdiff-disjoint
+from ml.Mathlib.Data.Finset.Card use Finset-card
+from ml.Mathlib.Data.Finset.Dedup use List-mem-to_finset, List-to_finset
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_partial_order, Finset-inst_set_like
+from ml.Mathlib.Data.Finset.Empty use Finset-inst_order_bot
+from ml.Mathlib.Data.Finset.Fold use Finset-fold, Finset-fold-insert, Finset-fold-op-distrib, Finset-fold-singleton, Finset-fold-union-inter, Finset-fold_congr
+from ml.Mathlib.Data.Finset.Insert use Finset-inst_insert, Finset-inst_singleton, Finset-mem-singleton, List-to_finset-cons
+from ml.Mathlib.Data.Finset.Lattice.Basic use Finset-inst_inter, Finset-inst_union
+from ml.Mathlib.Data.Finset.Lattice.Lemmas use Finset-disjoint_iff_inter-eq-empty
+from ml.Mathlib.Data.Finset.Range use Finset-not_mem_range_self, Finset-range, Finset-range-add-one
+from ml.Mathlib.Data.Finset.SDiff use Finset-inst_s_diff, Finset-mem-sdiff, Finset-mem-sdiff-simp_1, Finset-sdiff-union_of_subset
+from ml.Mathlib.Data.Finset.Union use Finset-bi_union, Finset-disji_union, Finset-disji_union-eq-bi_union, Finset-fold-disji_union
+from ml.Mathlib.Data.Multiset.Bind use Multiset-bind
+from ml.Mathlib.Data.Multiset.Defs use Multiset
+from ml.Mathlib.Data.Multiset.MapFold use Multiset-foldr, Multiset-map, Multiset-map-const
+from ml.Mathlib.Data.Set.Pairwise.Basic use Set-PairwiseDisjoint
+from ml.Mathlib.Logic.OpClass use LeftCommutative, inst_left_commutative_of_commutative_of_associative
+from ml.Mathlib.Order.Disjoint use Disjoint
+from std.Path use ◌≡◌
+
+abbrev pub Finset-sum-union-inter {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s2 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+    let s3 : M → M → M = s2.to_add.add in
+    let s4 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (i2 : DecidableEq {ℓu_1} ι) → ◌≡◌ {ℓu_4} {A = M} (s3 (s4 ((Finset-inst_union {ℓu_1}
+    {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).union s₁ s₂) f) (s4 ((Finset-inst_inter {ℓu_1} {α = ι} ⦃cα = cι⦄
+    ⦃i1 = i2⦄).inter s₁ s₂) f)) (s3 (s4 s₁ f) (s4 s₂ f))
+Finset-sum-union-inter = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  let s3 : M → M → M = s2.to_add.add in
+  let s4 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ i2.
+  let s5 : M = s2.to_zero.zero in
+  Finset-fold-union-inter {ℓu_1, ℓu_4} ι cι M cM s3 (AddCommMagma-to_is_commutative {ℓu_4} M cM (AddCommSemigroup-to_add_comm_magma {ℓu_4}
+  {G = M} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_4} {M = M} ⦃self = i1⦄⦄)).is_comm (AddSemigroup-to_is_associative {ℓu_4}
+  M cM (AddMonoid-to_add_semigroup {ℓu_4} {M = M} ⦃self = s2⦄)) f i2 s₁ s₂ s5 s5
+
+abbrev pub Finset-sum-union {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s3 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+    let s4 : M → M → M = s3.to_add.add in
+    (f : ι → M) → (i2 : DecidableEq {ℓu_1} ι) →
+    let s5 : M = s2 ((Finset-inst_union {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).union s₁ s₂) f in
+    (h : Disjoint {ℓu_1} {α = s1} ⦃i1 = Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄⦄ ⦃i2 = Finset-inst_order_bot {ℓu_1}
+    {α = ι} ⦃cα = cι⦄⦄ s₁ s₂) → ◌≡◌ {ℓu_4} {A = M} s5 (s4 (s2 s₁ f) (s2 s₂ f))
+Finset-sum-union = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s3 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  let s4 : M → M → M = s3.to_add.add in
+  λ f. λ i2.
+  let s5 : M = s2 ((Finset-inst_union {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).union s₁ s₂) f in
+  λ h. coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s5 (Finset-sum-union-inter {ℓu_1, ℓu_4} ι cι M cM s₁ s₂
+  i1 f i2 i)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s5 (s4 s5 (s2 ((Finset-disjoint_iff_inter-eq-empty {ℓu_1}
+  ι cι i2 s₁ s₂).0 h i) f))) (Eq-symm {ℓu_4} {α = M} {a = s4 s5 s3.to_zero.zero} {b = s5} (add-zero {ℓu_4}
+  M cM (AddMonoid-to_add_zero_class {ℓu_4} {M = M} ⦃self = s3⦄) s5)))
+
+abbrev pub Finset-sum-sdiff {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) →
+    let s3 : M = s2 s₂ f in
+    (i2 : DecidableEq {ℓu_1} ι) →
+    let s4 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+    (h : ◌≤◌ {ℓu_1} {α = s1} ⦃i = (Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄).to_preorder.to_le⦄
+    s₁ s₂) → ◌≡◌ {ℓu_4} {A = M} (i1.to_add_monoid.to_add.add (s2 s4 f) (s2 s₁ f)) s3
+Finset-sum-sdiff = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f.
+  let s3 : M = s2 s₂ f in
+  λ i2.
+  let s4 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+  λ h. coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} (Finset-sum-union {ℓu_1, ℓu_4} ι cι M cM s4 s₁ i1 f i2 (Finset-sdiff-disjoint {ℓu_1}
+  ι cι i2 s₁ s₂) i) s3) (λ i. s2 (Finset-sdiff-union_of_subset {ℓu_1} ι cι i2 s₁ s₂ h i) f)
+
+abbrev pub Finset-sum-insert {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s : s2) → (a : ι) → (i1 : AddCommMonoid {ℓu_4} M) →
+    let s3 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s4 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+    let s5 : M → M → M = s4.to_add.add in
+    (f : ι → M) → (i2 : DecidableEq {ℓu_1} ι) → (a' : Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2}
+    ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι}
+    ⦃cα = cι⦄⦄⦄ s a → ⊥) → ◌≡◌ {ℓu_4} {A = M} (s3 ((Finset-inst_insert {ℓu_1} {α = ι}
+    ⦃cα = cι⦄ ⦃i1 = i2⦄).insert a s) f) (s5 (f a) (s3 s f))
+Finset-sum-insert = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s. λ a. λ i1.
+  let s3 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s4 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  let s5 : M → M → M = s4.to_add.add in
+  λ f. λ i2. λ a'. Finset-fold-insert {ℓu_1, ℓu_4} ι cι M cM s5 (AddCommMagma-to_is_commutative {ℓu_4}
+  M cM (AddCommSemigroup-to_add_comm_magma {ℓu_4} {G = M} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_4}
+  {M = M} ⦃self = i1⦄⦄)).is_comm (AddSemigroup-to_is_associative {ℓu_4} M cM (AddMonoid-to_add_semigroup {ℓu_4}
+  {M = M} ⦃self = s4⦄)) f s4.to_zero.zero s a i2 a'
+
+abbrev pub Finset-sum-range-succ_comm {ℓu_4} : (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s1 = Finset-sum {0, ℓu_4} {ι = ℕ} ⦃cι = ℕ_coded⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ℕ → M) → (n : ℕ) →
+    let s2 : M = i1.to_add_monoid.to_add.add (f n) (s1 (Finset-range n) f) in
+    ◌≡◌ {ℓu_4} {A = M} (s1 (Finset-range (Nat-add n 1)) f) s2
+Finset-sum-range-succ_comm = λ M. λ cM. λ i1.
+  let s1 = Finset-sum {0, ℓu_4} {ι = ℕ} ⦃cι = ℕ_coded⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ n.
+  let s2 : M = i1.to_add_monoid.to_add.add (f n) (s1 (Finset-range n) f) in
+  coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} (s1 (Finset-range-add-one n i) f) s2) (Finset-sum-insert {0, ℓu_4} ℕ
+  ℕ_coded M cM (Finset-range n) n i1 f inst_decidable_eq_nat (Finset-not_mem_range_self n))
+
+abbrev pub Finset-sum-range-succ {ℓu_4} : (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s1 = Finset-sum {0, ℓu_4} {ι = ℕ} ⦃cι = ℕ_coded⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s2 : M → M → M = i1.to_add_monoid.to_add.add in
+    (f : ℕ → M) → (n : ℕ) →
+    let s3 : M = s1 (Finset-range n) f in
+    ◌≡◌ {ℓu_4} {A = M} (s1 (Finset-range (Nat-add n 1)) f) (s2 s3 (f n))
+Finset-sum-range-succ = λ M. λ cM. λ i1.
+  let s1 = Finset-sum {0, ℓu_4} {ι = ℕ} ⦃cι = ℕ_coded⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s2 : M → M → M = i1.to_add_monoid.to_add.add in
+  λ f. λ n.
+  let s3 : M = s1 (Finset-range n) f in
+  coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} (Finset-sum-range-succ_comm {ℓu_4} M cM i1 f n i) (add_comm {ℓu_4}
+  M cM (AddCommSemigroup-to_add_comm_magma {ℓu_4} {G = M} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_4}
+  {M = M} ⦃self = i1⦄⦄) s3 (f n) i)) (λ _. s2 (f n) s3)
+
+abbrev pub Finset-sum_congr {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (g : ι → M) →
+    let s3 = (x : ι) → Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ s₂ x → ◌≡◌ {ℓu_4}
+    {A = M} (f x) (g x) in
+    let s4 : M = s2 s₂ g in
+    (h : ◌≡◌ {ℓu_1} {A = s1} s₁ s₂) → (a : s3) → ◌≡◌ {ℓu_4} {A = M} (s2 s₁ f) s4
+Finset-sum_congr = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ g.
+  let s3 = (x : ι) → Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+  {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ s₂ x → ◌≡◌ {ℓu_4}
+  {A = M} (f x) (g x) in
+  let s4 : M = s2 s₂ g in
+  λ h. λ a.
+  let s5 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  (coe 1 0 (i. s3 → ◌≡◌ {ℓu_4} {A = M} (s2 (h i) f) s4) (Finset-fold_congr {ℓu_1, ℓu_4} ι cι M cM
+  s5.to_add.add (AddCommMagma-to_is_commutative {ℓu_4} M cM (AddCommSemigroup-to_add_comm_magma {ℓu_4} {G = M}
+  ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_4} {M = M} ⦃self = i1⦄⦄)).is_comm (AddSemigroup-to_is_associative {ℓu_4}
+  M cM (AddMonoid-to_add_semigroup {ℓu_4} {M = M} ⦃self = s5⦄)) f s5.to_zero.zero s₂ g)) a
+
+abbrev pub Finset-sum-eq-zero {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s : s2) → (i1 : AddCommMonoid {ℓu_4} M) →
+    let s3 : M = i1.to_add_monoid.to_zero.zero in
+    let s4 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) →
+    let s5 : M = s4 s f in
+    (h : (x : ι) → Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ s x → ◌≡◌ {ℓu_4}
+    {A = M} (f x) s3) → ◌≡◌ {ℓu_4} {A = M} s5 s3
+Finset-sum-eq-zero = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s. λ i1.
+  let s3 : M = i1.to_add_monoid.to_zero.zero in
+  let s4 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f.
+  let s5 : M = s4 s f in
+  λ h.
+  let s6 : M = s4 s (λ _. s3) in
+  ≡ᵖ_elim {ℓu_4} M cM s5 s3 ((inst_trans_eq-⁰ˢˢ {ℓu_4, ℓu_4} {α = M} ⦃cα = cM⦄ {γ = M} (Eqᵖ {ℓu_4}
+  M)).trans s5 s6 s3 (≡ᵖ_intro {ℓu_4} M s5 s6 (Finset-sum_congr {ℓu_1, ℓu_4} ι cι M cM s s i1 f (λ _. s3)
+  (λ _. s) h)) (≡ᵖ_intro {ℓu_4} M s6 s3 (Finset-sum-const-zero {ℓu_1, ℓu_4} ι cι M cM s i1)))
+
+abbrev pub Finset-sum-subset-zero_on_sdiff {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    let s2 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s3 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+    let s4 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) →
+    let s5 : M = s4 s₁ f in
+    (g : ι → M) → (i2 : DecidableEq {ℓu_1} ι) →
+    let s6 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+    (h : ◌≤◌ {ℓu_1} {α = s1} ⦃i = (Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄).to_preorder.to_le⦄
+    s₁ s₂) → (hg : (x : ι) → s2 s6 x → ◌≡◌ {ℓu_4} {A = M} (g x) s3.to_zero.zero) → (hfg : (x : ι) →
+    s2 s₁ x → ◌≡◌ {ℓu_4} {A = M} (f x) (g x)) → ◌≡◌ {ℓu_4} {A = M} s5 (s4 s₂ g)
+Finset-sum-subset-zero_on_sdiff = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  let s2 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1}
+  {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s3 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  let s4 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f.
+  let s5 : M = s4 s₁ f in
+  λ g. λ i2.
+  let s6 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+  λ h. λ hg. λ hfg.
+  let s7 : M = s4 s₁ g in
+  coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s5 (Finset-sum-sdiff {ℓu_1, ℓu_4} ι cι M cM s₁ s₂ i1 g i2 h i))
+  (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s5 (s3.to_add.add (Finset-sum-eq-zero {ℓu_1, ℓu_4} ι cι M cM s6
+  i1 g hg i) s7)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s5 (zero-add {ℓu_4} M cM (AddMonoid-to_add_zero_class {ℓu_4}
+  {M = M} ⦃self = s3⦄) s7 i)) (Finset-sum_congr {ℓu_1, ℓu_4} ι cι M cM s₁ s₁ i1 f g (λ _. s₁) hfg)))
+
+abbrev pub Finset-sum-subset {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    let s2 : Membership {ℓu_1, ℓu_1} ι s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = ι} ⦃cα = cι⦄⦄ in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = s2⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s4 : M = i1.to_add_monoid.to_zero.zero in
+    let s5 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (h : ◌≤◌ {ℓu_1} {α = s1} ⦃i = (Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄).to_preorder.to_le⦄
+    s₁ s₂) → (hf : (x : ι) → s3 s₂ x → (s3 s₁ x → ⊥) → ◌≡◌ {ℓu_4} {A = M} (f x) s4) →
+    ◌≡◌ {ℓu_4} {A = M} (s5 s₁ f) (s5 s₂ f)
+Finset-sum-subset = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  let s2 : Membership {ℓu_1, ℓu_1} ι s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = ι} ⦃cα = cι⦄⦄ in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = s2⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s4 : M = i1.to_add_monoid.to_zero.zero in
+  let s5 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ h. λ hf.
+  let s6 : DecidableEq {ℓu_1} ι = Classical-dec_eq {ℓu_1} ι in
+  Finset-sum-subset-zero_on_sdiff {ℓu_1, ℓu_4} ι cι M cM s₁ s₂ i1 f f s6 h (λ x x1.
+  let s7 : Ω = s2.mem s₁ x in
+  let s8 : (s3 s₂ x) × (s3 s₁ x → ⊥) = (Finset-mem-sdiff {ℓu_1} ι cι s6 s₂ s₁ x).0 x1 in
+  ≡ᵖ_elim {ℓu_4} M cM (f x) s4 ((and_imp (s2.mem s₂ x) (Notᵖ s7) (Eqᵖ {ℓu_4} M (f x) s4)).1 (λ a a1. ≡ᵖ_intro {ℓu_4}
+  M (f x) s4 (hf x (record { out = a }) (λ x2. ¬ᵖ_elim s7 a1 x2.out))) (s8.0.out, ¬ᵖ_intro s7 (λ x2. s8.1
+  (record { out = x2 }))))) (λ x _ _. f x)
+
+abbrev pub Finset-sum-singleton {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) → (M : Type ℓu_4) →
+    (cM : Coded {ℓu_4} M) → (i1 : AddCommMonoid {ℓu_4} M) → (f : ι → M) → (a : ι) →
+    let s1 : M = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ ((Finset-inst_singleton {ℓu_1}
+    {α = ι} ⦃cα = cι⦄).singleton a) f in
+    ◌≡◌ {ℓu_4} {A = M} s1 (f a)
+Finset-sum-singleton = λ ι. λ cι. λ M. λ cM. λ i1. λ f. λ a.
+  let s1 : M = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ ((Finset-inst_singleton {ℓu_1}
+  {α = ι} ⦃cα = cι⦄).singleton a) f in
+  let s2 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s1 (add-zero {ℓu_4} M cM (AddMonoid-to_add_zero_class {ℓu_4} {M = M}
+  ⦃self = s2⦄) (f a) i)) (Finset-fold-singleton {ℓu_1, ℓu_4} ι cι M cM s2.to_add.add (AddCommMagma-to_is_commutative {ℓu_4}
+  M cM (AddCommSemigroup-to_add_comm_magma {ℓu_4} {G = M} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_4}
+  {M = M} ⦃self = i1⦄⦄)).is_comm (AddSemigroup-to_is_associative {ℓu_4} M cM (AddMonoid-to_add_semigroup {ℓu_4}
+  {M = M} ⦃self = s2⦄)) f s2.to_zero.zero a)
+
+abbrev pub Finset-sum-eq-single_of_mem {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} ι s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = ι} ⦃cα = cι⦄⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2} ⦃i = s3⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (i1 : AddCommMonoid {ℓu_4} M) →
+    let s5 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (s : s2) → (f : ι → M) →
+    let s6 : M = s5 s f in
+    (a : ι) → (h : s4 s a) → (h₀ : (b : ι) → s4 s b → (◌≡◌ {ℓu_1} {A = ι} b a → ⊥) →
+    ◌≡◌ {ℓu_4} {A = M} (f b) i1.to_add_monoid.to_zero.zero) → ◌≡◌ {ℓu_4} {A = M} s6 (f a)
+Finset-sum-eq-single_of_mem = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} ι s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = ι} ⦃cα = cι⦄⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2} ⦃i = s3⦄ in
+  λ M. λ cM. λ i1.
+  let s5 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ s. λ f.
+  let s6 : M = s5 s f in
+  λ a. λ h. λ h₀.
+  let s7 : s2 → ι → Ω = s3.mem in
+  let s8 : s2 = (Finset-inst_singleton {ℓu_1} {α = ι} ⦃cα = cι⦄).singleton a in
+  let s9 : M = s5 s8 f in
+  ≡ᵖ_elim {ℓu_4} M cM s6 (f a) ((inst_trans_eq-⁰ˢˢ {ℓu_4, ℓu_4} {α = M} ⦃cα = cM⦄ {γ = M} (Eqᵖ {ℓu_4}
+  M)).trans s6 s9 (f a) (≡ᵖ_intro {ℓu_4} M s6 s9 (Eq-symm {ℓu_4} {α = M} {a = s9} {b = s6} (Finset-sum-subset {ℓu_1, ℓu_4}
+  ι cι M cM s8 s i1 f (record { out = ∀ᵖ_intro {ℓu_1} ι (λ b. Allᵖ {0} (El (s7 s8 b)) (λ _. s7 s b))
+  (λ x. ∀ᵖ_intro {0} (El (s7 s8 x)) (λ _. s7 s x) (λ H'. coe 1 0 (i. El (s7 s ((Finset-mem-singleton {ℓu_1}
+  ι cι a x).0 (record { out = H' }) i))) h.out)) }) (λ x x1 x2. h₀ x x1 (λ x3. x2 ((Finset-mem-singleton {ℓu_1}
+  ι cι a x).1 x3)))))) (≡ᵖ_intro {ℓu_4} M s9 (f a) (Finset-sum-singleton {ℓu_1, ℓu_4} ι cι M cM i1
+  f a)))
+
+abbrev pub Finset-sum-eq-single {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (i1 : AddCommMonoid {ℓu_4} M) →
+    let s4 : M = i1.to_add_monoid.to_zero.zero in
+    let s5 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (s : s2) → (f : ι → M) → (a : ι) →
+    let s6 = s3 s a in
+    let s7 = ◌≡◌ {ℓu_4} {A = M} (s5 s f) (f a) in
+    (h₀ : (b : ι) → s3 s b → (◌≡◌ {ℓu_1} {A = ι} b a → ⊥) → ◌≡◌ {ℓu_4} {A = M} (f
+    b) s4) → (h₁ : (s6 → ⊥) → ◌≡◌ {ℓu_4} {A = M} (f a) s4) → s7
+Finset-sum-eq-single = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+  {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ in
+  λ M. λ cM. λ i1.
+  let s4 : M = i1.to_add_monoid.to_zero.zero in
+  let s5 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ s. λ f. λ a.
+  let s6 = s3 s a in
+  let s7 = ◌≡◌ {ℓu_4} {A = M} (s5 s f) (f a) in
+  λ h₀. λ h₁. by_cases {0, ℓu_4} s6 (λ x _ _. x) s7 (λ x. Finset-sum-eq-single_of_mem {ℓu_1, ℓu_4}
+  ι cι M cM i1 s f a x h₀) (λ this. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} (Finset-sum_congr {ℓu_1, ℓu_4}
+  ι cι M cM s s i1 f (λ _. s4) (λ _. s) (λ b hb. h₀ b hb (λ a1. (coe 0 1 (i2. (s3 s (a1 i2) → ⊥) →
+  ⊥) (λ this1. this1 hb)) this)) i) (f a)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} (s5 s (λ _. s4)) (h₁ this
+  i)) (Finset-sum-const-zero {ℓu_1, ℓu_4} ι cι M cM s i1)))
+
+abbrev pub Finset-prod-union-inter {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : CommMonoid {ℓu_4}
+    M) →
+    let s2 : M → M → M = i1.to_monoid.to_mul.mul in
+    let s3 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (i2 : DecidableEq {ℓu_1} ι) → ◌≡◌ {ℓu_4} {A = M} (s2 (s3 ((Finset-inst_union {ℓu_1}
+    {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).union s₁ s₂) f) (s3 ((Finset-inst_inter {ℓu_1} {α = ι} ⦃cα = cι⦄
+    ⦃i1 = i2⦄).inter s₁ s₂) f)) (s2 (s3 s₁ f) (s3 s₂ f))
+Finset-prod-union-inter = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 : M → M → M = i1.to_monoid.to_mul.mul in
+  let s3 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ i2.
+  let s4 : M = i1.to_monoid.to_one.one in
+  Finset-fold-union-inter {ℓu_1, ℓu_4} ι cι M cM s2 (CommMagma-to_is_commutative {ℓu_4} M cM (CommSemigroup-to_comm_magma {ℓu_4}
+  {G = M} ⦃self = CommMonoid-to_comm_semigroup {ℓu_4} {M = M} ⦃self = i1⦄⦄)).is_comm (Semigroup-to_is_associative {ℓu_4}
+  M cM (Monoid-to_semigroup {ℓu_4} {M = M} ⦃self = i1.to_monoid⦄)) f i2 s₁ s₂ s4 s4
+
+abbrev pub Finset-prod-union {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : CommMonoid {ℓu_4}
+    M) →
+    let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s3 : M → M → M = i1.to_monoid.to_mul.mul in
+    (f : ι → M) → (i2 : DecidableEq {ℓu_1} ι) →
+    let s4 : M = s2 ((Finset-inst_union {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).union s₁ s₂) f in
+    (h : Disjoint {ℓu_1} {α = s1} ⦃i1 = Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄⦄ ⦃i2 = Finset-inst_order_bot {ℓu_1}
+    {α = ι} ⦃cα = cι⦄⦄ s₁ s₂) → ◌≡◌ {ℓu_4} {A = M} s4 (s3 (s2 s₁ f) (s2 s₂ f))
+Finset-prod-union = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s3 : M → M → M = i1.to_monoid.to_mul.mul in
+  λ f. λ i2.
+  let s4 : M = s2 ((Finset-inst_union {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).union s₁ s₂) f in
+  λ h. coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s4 (Finset-prod-union-inter {ℓu_1, ℓu_4} ι cι M cM s₁ s₂
+  i1 f i2 i)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s4 (s3 s4 (s2 ((Finset-disjoint_iff_inter-eq-empty {ℓu_1}
+  ι cι i2 s₁ s₂).0 h i) f))) (Eq-symm {ℓu_4} {α = M} {a = s3 s4 i1.to_monoid.to_one.one} {b = s4} (mul-one {ℓu_4}
+  M cM (Monoid-to_mul_one_class {ℓu_4} {M = M} ⦃self = i1.to_monoid⦄) s4)))
+
+abbrev pub Finset-prod-sdiff {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : CommMonoid {ℓu_4}
+    M) →
+    let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) →
+    let s3 : M = s2 s₂ f in
+    (i2 : DecidableEq {ℓu_1} ι) →
+    let s4 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+    (h : ◌≤◌ {ℓu_1} {α = s1} ⦃i = (Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄).to_preorder.to_le⦄
+    s₁ s₂) → ◌≡◌ {ℓu_4} {A = M} (i1.to_monoid.to_mul.mul (s2 s4 f) (s2 s₁ f)) s3
+Finset-prod-sdiff = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f.
+  let s3 : M = s2 s₂ f in
+  λ i2.
+  let s4 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+  λ h. coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} (Finset-prod-union {ℓu_1, ℓu_4} ι cι M cM s4 s₁ i1 f i2 (Finset-sdiff-disjoint {ℓu_1}
+  ι cι i2 s₁ s₂) i) s3) (λ i. s2 (Finset-sdiff-union_of_subset {ℓu_1} ι cι i2 s₁ s₂ h i) f)
+
+abbrev pub Finset-sum-const {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) → (M : Type ℓu_4) →
+    (cM : Coded {ℓu_4} M) → (s : Finset {ℓu_1} ι ⦃cα = cι⦄) →
+    let s2 : ℕ = Finset-card {ℓu_1} {α = ι} ⦃cα = cι⦄ s in
+    (i1 : AddCommMonoid {ℓu_4} M) → (b : M) → ◌≡◌ {ℓu_4} {A = M} (Finset-sum {ℓu_1, ℓu_4} {ι = ι}
+    ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ s (λ _. b)) (i1.to_add_monoid.to_ns_mul.nsmul s2 b)
+Finset-sum-const = λ ι. λ cι. λ M. λ cM. λ s.
+  let s2 : ℕ = Finset-card {ℓu_1} {α = ι} ⦃cα = cι⦄ s in
+  λ i1. λ b.
+  let s3 = Multiset-sum {ℓu_4} {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} (s3 (Multiset-map {ℓu_4, ℓu_1} {α = ι} {β = M} ⦃cβ = cM⦄ (const {ℓu_4, ℓu_1}
+  {α = M} ι b) s.val)) (Multiset-sum-replicate {ℓu_4} M cM i1 s2 b i)) (λ i. s3 (Multiset-map-const {ℓu_4, ℓu_1}
+  ι cι M cM s.val b i))
+
+abbrev pub Finset-prod_congr {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : CommMonoid {ℓu_4}
+    M) →
+    let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (g : ι → M) →
+    let s3 = (x : ι) → Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ s₂ x → ◌≡◌ {ℓu_4}
+    {A = M} (f x) (g x) in
+    let s4 : M = s2 s₂ g in
+    (h : ◌≡◌ {ℓu_1} {A = s1} s₁ s₂) → (a : s3) → ◌≡◌ {ℓu_4} {A = M} (s2 s₁ f) s4
+Finset-prod_congr = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ g.
+  let s3 = (x : ι) → Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+  {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ s₂ x → ◌≡◌ {ℓu_4}
+  {A = M} (f x) (g x) in
+  let s4 : M = s2 s₂ g in
+  λ h. λ a. (coe 1 0 (i. s3 → ◌≡◌ {ℓu_4} {A = M} (s2 (h i) f) s4) (Finset-fold_congr {ℓu_1, ℓu_4}
+  ι cι M cM i1.to_monoid.to_mul.mul (CommMagma-to_is_commutative {ℓu_4} M cM (CommSemigroup-to_comm_magma {ℓu_4}
+  {G = M} ⦃self = CommMonoid-to_comm_semigroup {ℓu_4} {M = M} ⦃self = i1⦄⦄)).is_comm (Semigroup-to_is_associative {ℓu_4}
+  M cM (Monoid-to_semigroup {ℓu_4} {M = M} ⦃self = i1.to_monoid⦄)) f i1.to_monoid.to_one.one s₂ g)) a
+
+abbrev pub Finset-prod-eq-one {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s : s2) → (i1 : CommMonoid {ℓu_4} M) →
+    let s3 : M = i1.to_monoid.to_one.one in
+    let s4 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) →
+    let s5 : M = s4 s f in
+    (h : (x : ι) → Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ s x → ◌≡◌ {ℓu_4}
+    {A = M} (f x) s3) → ◌≡◌ {ℓu_4} {A = M} s5 s3
+Finset-prod-eq-one = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ M. λ cM. λ s. λ i1.
+  let s3 : M = i1.to_monoid.to_one.one in
+  let s4 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f.
+  let s5 : M = s4 s f in
+  λ h.
+  let s6 : M = s4 s (λ _. s3) in
+  ≡ᵖ_elim {ℓu_4} M cM s5 s3 ((inst_trans_eq-⁰ˢˢ {ℓu_4, ℓu_4} {α = M} ⦃cα = cM⦄ {γ = M} (Eqᵖ {ℓu_4}
+  M)).trans s5 s6 s3 (≡ᵖ_intro {ℓu_4} M s5 s6 (Finset-prod_congr {ℓu_1, ℓu_4} ι cι M cM s s i1 f (λ _. s3)
+  (λ _. s) h)) (≡ᵖ_intro {ℓu_4} M s6 s3 (Finset-prod-const-one {ℓu_1, ℓu_4} ι cι M cM s i1)))
+
+abbrev pub Finset-prod-subset-one_on_sdiff {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    let s2 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : CommMonoid {ℓu_4}
+    M) →
+    let s3 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) →
+    let s4 : M = s3 s₁ f in
+    (g : ι → M) → (i2 : DecidableEq {ℓu_1} ι) →
+    let s5 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+    (h : ◌≤◌ {ℓu_1} {α = s1} ⦃i = (Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄).to_preorder.to_le⦄
+    s₁ s₂) → (hg : (x : ι) → s2 s5 x → ◌≡◌ {ℓu_4} {A = M} (g x) i1.to_monoid.to_one.one) →
+    (hfg : (x : ι) → s2 s₁ x → ◌≡◌ {ℓu_4} {A = M} (f x) (g x)) → ◌≡◌ {ℓu_4} {A = M} s4
+    (s3 s₂ g)
+Finset-prod-subset-one_on_sdiff = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  let s2 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1}
+  {B = ι} ⦃i = Finset-inst_set_like {ℓu_1} {α = ι} ⦃cα = cι⦄⦄⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s3 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f.
+  let s4 : M = s3 s₁ f in
+  λ g. λ i2.
+  let s5 : s1 = (Finset-inst_s_diff {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i2⦄).sdiff s₂ s₁ in
+  λ h. λ hg. λ hfg.
+  let s6 : M = s3 s₁ g in
+  coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s4 (Finset-prod-sdiff {ℓu_1, ℓu_4} ι cι M cM s₁ s₂ i1 g i2 h
+  i)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s4 (i1.to_monoid.to_mul.mul (Finset-prod-eq-one {ℓu_1, ℓu_4} ι
+  cι M cM s5 i1 g hg i) s6)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s4 (one-mul {ℓu_4} M cM (Monoid-to_mul_one_class {ℓu_4}
+  {M = M} ⦃self = i1.to_monoid⦄) s6 i)) (Finset-prod_congr {ℓu_1, ℓu_4} ι cι M cM s₁ s₁ i1 f g (λ _. s₁)
+  hfg)))
+
+abbrev pub Finset-prod-subset {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    let s2 : Membership {ℓu_1, ℓu_1} ι s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = ι} ⦃cα = cι⦄⦄ in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = s2⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (s₁ : s1) → (s₂ : s1) → (i1 : CommMonoid {ℓu_4}
+    M) →
+    let s4 : M = i1.to_monoid.to_one.one in
+    let s5 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (h : ◌≤◌ {ℓu_1} {α = s1} ⦃i = (Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄).to_preorder.to_le⦄
+    s₁ s₂) → (hf : (x : ι) → s3 s₂ x → (s3 s₁ x → ⊥) → ◌≡◌ {ℓu_4} {A = M} (f x) s4) →
+    ◌≡◌ {ℓu_4} {A = M} (s5 s₁ f) (s5 s₂ f)
+Finset-prod-subset = λ ι. λ cι.
+  let s1 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  let s2 : Membership {ℓu_1, ℓu_1} ι s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = ι} ⦃cα = cι⦄⦄ in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = s2⦄ in
+  λ M. λ cM. λ s₁. λ s₂. λ i1.
+  let s4 : M = i1.to_monoid.to_one.one in
+  let s5 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ h. λ hf.
+  let s6 : DecidableEq {ℓu_1} ι = Classical-dec_eq {ℓu_1} ι in
+  Finset-prod-subset-one_on_sdiff {ℓu_1, ℓu_4} ι cι M cM s₁ s₂ i1 f f s6 h (λ x x1.
+  let s7 : Ω = s2.mem s₂ x in
+  let s8 : Ω = s2.mem s₁ x in
+  let s9 : Ω = Notᵖ s8 in
+  let s10 : Ω = Eqᵖ {ℓu_4} M (f x) s4 in
+  let s11 = El s9 in
+  ≡ᵖ_elim {ℓu_4} M cM (f x) s4 (∀ᵖ_elim {0} (El (Andᵖ s7 s9)) (λ _. s10) (coe 1 0 (i. El (and_imp-simp_1
+  s7 s9 s10 i)) (∀ᵖ_intro {0} (El s7) (λ _. Allᵖ {0} s11 (λ _. s10)) (λ a. ∀ᵖ_intro {0} s11 (λ _. s10)
+  (λ a1. ≡ᵖ_intro {ℓu_4} M (f x) s4 (hf x (record { out = a }) (λ x2. ¬ᵖ_elim s8 a1 x2.out)))))) (coe 0 1 (i. El
+  (Finset-mem-sdiff-simp_1 {ℓu_1} ι cι s6 s₂ s₁ x i)) x1.out))) (λ x _ _. f x)
+
+abbrev pub Finset-prod-mul-distrib {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) → (M : Type ℓu_4) →
+    (cM : Coded {ℓu_4} M) → (s : Finset {ℓu_1} ι ⦃cα = cι⦄) → (i1 : CommMonoid {ℓu_4} M) →
+    let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s3 : Monoid {ℓu_4} M = i1.to_monoid in
+    let s4 : M → M → M = s3.to_mul.mul in
+    (f : ι → M) → (g : ι → M) →
+    let s5 : M = s2 s (λ x. s4 (f x) (g x)) in
+    ◌≡◌ {ℓu_4} {A = M} s5 (s4 (s2 s f) (s2 s g))
+Finset-prod-mul-distrib = λ ι. λ cι. λ M. λ cM. λ s. λ i1.
+  let s2 = Finset-prod {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s3 : Monoid {ℓu_4} M = i1.to_monoid in
+  let s4 : M → M → M = s3.to_mul.mul in
+  λ f. λ g.
+  let s5 : M = s2 s (λ x. s4 (f x) (g x)) in
+  let s6 : Commutative {ℓu_4} {α = M} s4 = (CommMagma-to_is_commutative {ℓu_4} M cM (CommSemigroup-to_comm_magma {ℓu_4}
+  {G = M} ⦃self = CommMonoid-to_comm_semigroup {ℓu_4} {M = M} ⦃self = i1⦄⦄)).is_comm in
+  let s7 : Associative {ℓu_4} {α = M} s4 = Semigroup-to_is_associative {ℓu_4} M cM (Monoid-to_semigroup {ℓu_4}
+  {M = M} ⦃self = s3⦄) in
+  let s8 : M = s3.to_one.one in
+  coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s5 (Finset-fold-op-distrib {ℓu_1, ℓu_4} ι cι M cM s4 s6 s7 s f g
+  s8 s8 i)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s5 (Finset-fold {ℓu_1, ℓu_4} {α = ι} ⦃cα = cι⦄ {β = M}
+  ⦃cβ = cM⦄ s4 ⦃hc = s6⦄ ⦃ha = s7⦄ (one-mul {ℓu_4} M cM (Monoid-to_mul_one_class {ℓu_4} {M = M}
+  ⦃self = s3⦄) s8 i) (λ x. s4 (f x) (g x)) s)) (λ _. s5))
+
+abbrev pub Finset-sum-disji_union {ℓu_1 ℓu_2 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (κ : Type ℓu_2) → (cκ : Coded {ℓu_2} κ) → (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s3 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s4 = Finset-sum {ℓu_2, ℓu_4} {ι = κ} ⦃cι = cκ⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (s : Finset {ℓu_2} κ ⦃cα = cκ⦄) → (t : κ → s2) → (h : Set-PairwiseDisjoint {ℓu_1, ℓu_2}
+    {α = s2} {ι = κ} ⦃i1 = Finset-inst_partial_order {ℓu_1} {α = ι} ⦃cα = cι⦄⦄ ⦃i2 = Finset-inst_order_bot {ℓu_1}
+    {α = ι} ⦃cα = cι⦄⦄ ((Finset-inst_set_like {ℓu_2} {α = κ} ⦃cα = cκ⦄).coe' s) t) →
+    let s5 : M = s3 (Finset-disji_union {ℓu_2, ℓu_1} {α = κ} ⦃cα = cκ⦄ {β = ι} ⦃cβ = cι⦄ s t
+    h) f in
+    ◌≡◌ {ℓu_4} {A = M} s5 (s4 s (λ i. s3 (t i) f))
+Finset-sum-disji_union = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ κ. λ cκ. λ M. λ cM. λ i1.
+  let s3 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s4 = Finset-sum {ℓu_2, ℓu_4} {ι = κ} ⦃cι = cκ⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ s. λ t. λ h.
+  let s5 : M = s3 (Finset-disji_union {ℓu_2, ℓu_1} {α = κ} ⦃cα = cκ⦄ {β = ι} ⦃cβ = cι⦄ s t h)
+  f in
+  let s6 = M → M → M in
+  let s7 = Multiset {ℓu_4} M in
+  let s8 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  let s9 : s6 = s8.to_add.add in
+  let s10 : Commutative {ℓu_4} {α = M} s9 = (AddCommMagma-to_is_commutative {ℓu_4} M cM (AddCommSemigroup-to_add_comm_magma {ℓu_4}
+  {G = M} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_4} {M = M} ⦃self = i1⦄⦄)).is_comm in
+  let s11 : Associative {ℓu_4} {α = M} s9 = AddSemigroup-to_is_associative {ℓu_4} M cM (AddMonoid-to_add_semigroup {ℓu_4}
+  {M = M} ⦃self = s8⦄) in
+  let s12 : M = s8.to_zero.zero in
+  let s13 : ◌≡◌ {ℓu_4} {A = s6} s9 s9 = λ _. s9 in
+  let s14 : s7 = Multiset-map {ℓu_4, ℓu_1} {α = ι} {β = M} ⦃cβ = cM⦄ f (Multiset-bind {ℓu_1, ℓu_2}
+  {α = κ} {β = ι} ⦃cβ = cι⦄ s.val (λ i. (t i).val)) in
+  coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s5 (Finset-fold-disji_union {ℓu_1, ℓu_4, ℓu_2} ι cι M cM f s9 s10
+  s11 κ cκ s t (λ _. s12) s12 h i)) ((coe 0 1 (i.
+  let s15 = s13 i in
+  (inst : LeftCommutative {ℓu_4, ℓu_4} {α = M} {β = M} s9) → (b : M) → (x : M) → ◌≡◌ {ℓu_4}
+  {A = M} b x → (s16 : s7) → (s17 : s7) → ◌≡◌ {ℓu_4} {A = s7} s16 s17 → ◌≡◌ {ℓu_4} {A = M}
+  (Multiset-foldr {ℓu_4, ℓu_4} {α = M} {β = M} ⦃cβ = cM⦄ s9 ⦃i1 = inst⦄ b s16) (Multiset-foldr {ℓu_4, ℓu_4}
+  {α = M} {β = M} ⦃cβ = cM⦄ s15 ⦃i1 = coe 0 1 (i2. LeftCommutative {ℓu_4, ℓu_4} {α = M} {β = M} (≡ᵖ_elim {ℓu_4}
+  s6 (Π_coded' {ℓu_4, ℓu_4} M (λ _. M → M) cM (λ _. Π_coded' {ℓu_4, ℓu_4} M (λ _. M) cM (λ _. cM)))
+  s9 s15 (eq-along {ℓu_4} s6 s9 s9 s13 i) i2)) inst⦄ x s17)) (λ inst b _ e_b.
+  let s15 = Multiset-foldr {ℓu_4, ℓu_4} {α = M} {β = M} ⦃cβ = cM⦄ s9 ⦃i1 = inst⦄ in
+  coe 0 1 (i. (s16 : s7) → (s17 : s7) → ◌≡◌ {ℓu_4} {A = s7} s16 s17 → ◌≡◌ {ℓu_4} {A = M} (s15
+  b s16) (s15 (e_b i) s17)) (λ _ _ e_s i. s15 b (e_s i)))) (Multiset-sum-proof_1 {ℓu_4} M cM i1) s12 (Multiset-foldr {ℓu_4, ℓu_4}
+  {α = M} {β = M} ⦃cβ = cM⦄ s9 ⦃i1 = inst_left_commutative_of_commutative_of_associative {ℓu_4} M cM
+  s9 s10 s11⦄ s12 (Multiset-map {ℓu_4, ℓu_2} {α = κ} {β = M} ⦃cβ = cM⦄ (λ _. s12) s.val)) (Eq-symm {ℓu_4}
+  {α = M} {a = s4 s (λ _. s12)} {b = s12} (Finset-sum-const-zero {ℓu_2, ℓu_4} κ cκ M cM s i1)) s14 s14 (λ _. s14))
+
+abbrev pub Finset-sum-add-distrib {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) → (M : Type ℓu_4) →
+    (cM : Coded {ℓu_4} M) → (s : Finset {ℓu_1} ι ⦃cα = cι⦄) → (i1 : AddCommMonoid {ℓu_4} M) →
+    let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    let s3 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+    let s4 : M → M → M = s3.to_add.add in
+    (f : ι → M) → (g : ι → M) →
+    let s5 : M = s2 s (λ x. s4 (f x) (g x)) in
+    ◌≡◌ {ℓu_4} {A = M} s5 (s4 (s2 s f) (s2 s g))
+Finset-sum-add-distrib = λ ι. λ cι. λ M. λ cM. λ s. λ i1.
+  let s2 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  let s3 : AddMonoid {ℓu_4} M = i1.to_add_monoid in
+  let s4 : M → M → M = s3.to_add.add in
+  λ f. λ g.
+  let s5 : M = s2 s (λ x. s4 (f x) (g x)) in
+  let s6 : Commutative {ℓu_4} {α = M} s4 = (AddCommMagma-to_is_commutative {ℓu_4} M cM (AddCommSemigroup-to_add_comm_magma {ℓu_4}
+  {G = M} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_4} {M = M} ⦃self = i1⦄⦄)).is_comm in
+  let s7 : Associative {ℓu_4} {α = M} s4 = AddSemigroup-to_is_associative {ℓu_4} M cM (AddMonoid-to_add_semigroup {ℓu_4}
+  {M = M} ⦃self = s3⦄) in
+  let s8 : M = s3.to_zero.zero in
+  coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} s5 (Finset-fold-op-distrib {ℓu_1, ℓu_4} ι cι M cM s4 s6 s7 s f g
+  s8 s8 i)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = M} s5 (Finset-fold {ℓu_1, ℓu_4} {α = ι} ⦃cα = cι⦄ {β = M}
+  ⦃cβ = cM⦄ s4 ⦃hc = s6⦄ ⦃ha = s7⦄ (zero-add {ℓu_4} M cM (AddMonoid-to_add_zero_class {ℓu_4} {M = M}
+  ⦃self = s3⦄) s8 i) (λ x. s4 (f x) (g x)) s)) (λ _. s5))
+
+abbrev pub List-sum-to_finset-f {ℓu_1 ℓu_5} : (ι : Type ℓu_1) →
+    let s1 = List {ℓu_1} ι in
+    let s2 = List-Nodup {ℓu_1} {α = ι} in
+    (cι : Coded {ℓu_1} ι) → (M : Type ℓu_5) → (cM : Coded {ℓu_5} M) → (i1 : DecidableEq {ℓu_1} ι) →
+    let s3 = List-to_finset {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i1⦄ in
+    (i2 : AddCommMonoid {ℓu_5} M) →
+    let s4 = Finset-sum {ℓu_1, ℓu_5} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i2⦄ in
+    let s5 : Add {ℓu_5} M = i2.to_add_monoid.to_add in
+    let s6 : Zero {ℓu_5} M = i2.to_add_monoid.to_zero in
+    let s7 = List-sum {ℓu_5} {α = M} ⦃cα = cM⦄ ⦃i1 = s5⦄ ⦃i2 = s6⦄ in
+    (f : ι → M) → (x : s1) → (f' : List-Below {0, ℓu_1} {α = ι} {motive = λ x1. El (Allᵖ {0} (El (List-Nodupᵖ {ℓu_1}
+    {α = ι} x1)) (λ _. Eqᵖ {ℓu_5} M (s4 (s3 x1) f) (s7 (List-map {ℓu_1, ℓu_5} {α = ι} {β = M} ⦃cβ = cM⦄
+    f x1))))} ⦃cmotive = λ x1. El-coded' (Allᵖ {0} (El (List-Nodupᵖ {ℓu_1} {α = ι} x1)) (λ _. Eqᵖ {ℓu_5}
+    M (s4 (s3 x1) f) (s7 (List-map {ℓu_1, ℓu_5} {α = ι} {β = M} ⦃cβ = cM⦄ f x1))))⦄ x) → (x' : s2
+    x) → ◌≡◌ {ℓu_5} {A = M} (s4 (s3 x) f) (s7 (List-map {ℓu_1, ℓu_5} {α = ι} {β = M} ⦃cβ = cM⦄
+    f x))
+List-sum-to_finset-f = λ ι.
+  let s1 = List {ℓu_1} ι in
+  let s2 = List-Nodup {ℓu_1} {α = ι} in
+  λ cι. λ M. λ cM. λ i1.
+  let s3 = List-to_finset {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i1⦄ in
+  λ i2.
+  let s4 = Finset-sum {ℓu_1, ℓu_5} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i2⦄ in
+  let s5 : Add {ℓu_5} M = i2.to_add_monoid.to_add in
+  let s6 : Zero {ℓu_5} M = i2.to_add_monoid.to_zero in
+  let s7 = List-sum {ℓu_5} {α = M} ⦃cα = cM⦄ ⦃i1 = s5⦄ ⦃i2 = s6⦄ in
+  λ f. λ x. λ f'. λ x'.
+  let s8 : Membership {ℓu_1, ℓu_1} ι s1 = List-inst_membership {ℓu_1} {α = ι} in
+  let s9 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  let s10 : M = s6.zero in
+  let s11 : M → M → M = s5.add in
+  List-cases_on {ℓu_1 ⊔ ℓu_5, ℓu_1} {α = ι} {motive = λ x1. s2 x1 → List-Below {0, ℓu_1} {α = ι}
+  {motive = λ x2. El (Allᵖ {0} (El (List-Nodupᵖ {ℓu_1} {α = ι} x2)) (λ _. Eqᵖ {ℓu_5} M (s4 (s3 x2)
+  f) (s7 (List-map {ℓu_1, ℓu_5} {α = ι} {β = M} ⦃cβ = cM⦄ f x2))))} ⦃cmotive = λ x2. El-coded' (Allᵖ {0}
+  (El (List-Nodupᵖ {ℓu_1} {α = ι} x2)) (λ _. Eqᵖ {ℓu_5} M (s4 (s3 x2) f) (s7 (List-map {ℓu_1, ℓu_5}
+  {α = ι} {β = M} ⦃cβ = cM⦄ f x2))))⦄ x1 → ◌≡◌ {ℓu_5} {A = M} (s4 (s3 x1) f) (s7 (List-map {ℓu_1, ℓu_5}
+  {α = ι} {β = M} ⦃cβ = cM⦄ f x1))} x (λ _ _. coe 1 0 (i. ◌≡◌ {ℓu_5} {A = M} s10 (s7 (List-map-nil {ℓu_1, ℓu_5}
+  ι M cM f i))) (λ _. s10)) (λ a l hl x1.
+  let s12 : M = s4 (s3 (List-cons-con a l)) f in
+  let s13 : s9 = s3 l in
+  let s14 : M = s4 s13 f in
+  let s15 : M = s7 (List-map {ℓu_1, ℓu_5} {α = ι} {β = M} ⦃cβ = cM⦄ f l) in
+  let s16 : (Membership-mem {ℓu_1, ℓu_1} {α = ι} {γ = s1} ⦃i = s8⦄ l a → ⊥) × s2 l = (List-nodup_cons {ℓu_1}
+  ι cι a l).0 hl in
+  coe 1 0 (i. ◌≡◌ {ℓu_5} {A = M} ((coe 0 1 (i3. ◌≡◌ {ℓu_5} {A = M} s12 (s11 (f a) (≡ᵖ_elim {ℓu_5}
+  M cM s14 s15 (∀ᵖ_elim {0} (El (List-Nodupᵖ {ℓu_1} {α = ι} l)) (λ _. Eqᵖ {ℓu_5} M s14 s15) x1.fst
+  s16.1.out) i3))) (coe 0 1 (i3. ◌≡◌ {ℓu_5} {A = M} s12 (Finset-sum-insert {ℓu_1, ℓu_5} ι cι M cM
+  s13 a i2 f i1 (λ x2. mt ((SetLike-inst_membership {ℓu_1, ℓu_1} {A = s9} {B = ι} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = ι} ⦃cα = cι⦄⦄).mem s13 a) (s8.mem l a) (λ a1. ((List-mem-to_finset {ℓu_1} ι cι i1 l a).0 (record {
+  out = a1 })).out) (λ x3. s16.0 (record { out = x3 })) x2.out) i3)) (λ i3. s4 (List-to_finset-cons {ℓu_1} ι
+  cι i1 l a i3) (λ x2. f x2)))) i) (s7 (List-map-cons {ℓu_1, ℓu_5} ι M cM f a l i))) (λ _. s11 (f a) s15))
+  x' f'
+
+abbrev pub Finset-sum-bi_union {ℓu_1 ℓu_2 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+    (κ : Type ℓu_2) → (cκ : Coded {ℓu_2} κ) → (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) → (i1 : AddCommMonoid {ℓu_4}
+    M) →
+    let s3 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+    (f : ι → M) → (i2 : DecidableEq {ℓu_1} ι) → (s : Finset {ℓu_2} κ ⦃cα = cκ⦄) → (t : κ →
+    s2) →
+    let s4 : M = Finset-sum {ℓu_2, ℓu_4} {ι = κ} ⦃cι = cκ⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ s (λ x. s3
+    (t x) f) in
+    (hs : Set-PairwiseDisjoint {ℓu_1, ℓu_2} {α = s2} {ι = κ} ⦃i1 = Finset-inst_partial_order {ℓu_1} {α = ι}
+    ⦃cα = cι⦄⦄ ⦃i2 = Finset-inst_order_bot {ℓu_1} {α = ι} ⦃cα = cι⦄⦄ ((Finset-inst_set_like {ℓu_2}
+    {α = κ} ⦃cα = cκ⦄).coe' s) t) → ◌≡◌ {ℓu_4} {A = M} (s3 (Finset-bi_union {ℓu_2, ℓu_1} {α = κ}
+    ⦃cα = cκ⦄ {β = ι} ⦃cβ = cι⦄ ⦃i1 = i2⦄ s t) f) s4
+Finset-sum-bi_union = λ ι. λ cι.
+  let s2 = Finset {ℓu_1} ι ⦃cα = cι⦄ in
+  λ κ. λ cκ. λ M. λ cM. λ i1.
+  let s3 = Finset-sum {ℓu_1, ℓu_4} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ in
+  λ f. λ i2. λ s. λ t.
+  let s4 : M = Finset-sum {ℓu_2, ℓu_4} {ι = κ} ⦃cι = cκ⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i1⦄ s (λ x. s3
+  (t x) f) in
+  λ hs. coe 0 1 (i. ◌≡◌ {ℓu_4} {A = M} (s3 (Finset-disji_union-eq-bi_union {ℓu_2, ℓu_1} κ cκ ι cι
+  i2 s t hs i) f) s4) (Finset-sum-disji_union {ℓu_1, ℓu_2, ℓu_4} ι cι κ cκ M cM i1 f s t hs)
+
+abbrev pub Finset-card-bi_union {ℓu_1 ℓu_4} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) →
+    let s2 = Finset-sum {ℓu_1, 0} {ι = ι} ⦃cι = cι⦄ {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+    (M : Type ℓu_4) → (cM : Coded {ℓu_4} M) →
+    let s3 = Finset {ℓu_4} M ⦃cα = cM⦄ in
+    let s4 = Finset-card {ℓu_4} {α = M} ⦃cα = cM⦄ in
+    (s : Finset {ℓu_1} ι ⦃cα = cι⦄) → (i1 : DecidableEq {ℓu_4} M) → (t : ι → s3) →
+    let s5 : s3 = Finset-bi_union {ℓu_1, ℓu_4} {α = ι} ⦃cα = cι⦄ {β = M} ⦃cβ = cM⦄ ⦃i1 = i1⦄
+    s t in
+    let s6 : ℕ = s4 s5 in
+    (h : Set-PairwiseDisjoint {ℓu_4, ℓu_1} {α = s3} {ι = ι} ⦃i1 = Finset-inst_partial_order {ℓu_4} {α = M}
+    ⦃cα = cM⦄⦄ ⦃i2 = Finset-inst_order_bot {ℓu_4} {α = M} ⦃cα = cM⦄⦄ ((Finset-inst_set_like {ℓu_1}
+    {α = ι} ⦃cα = cι⦄).coe' s) t) → ◌≡◌ {0} {A = ℕ} s6 (s2 s (λ u. s4 (t u)))
+Finset-card-bi_union = λ ι. λ cι.
+  let s2 = Finset-sum {ℓu_1, 0} {ι = ι} ⦃cι = cι⦄ {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+  λ M. λ cM.
+  let s3 = Finset {ℓu_4} M ⦃cα = cM⦄ in
+  let s4 = Finset-card {ℓu_4} {α = M} ⦃cα = cM⦄ in
+  λ s. λ i1. λ t.
+  let s5 : s3 = Finset-bi_union {ℓu_1, ℓu_4} {α = ι} ⦃cα = cι⦄ {β = M} ⦃cβ = cM⦄ ⦃i1 = i1⦄
+  s t in
+  let s6 : ℕ = s4 s5 in
+  λ h.
+  let s7 = Finset-sum {ℓu_4, 0} {ι = M} ⦃cι = cM⦄ {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+  let s8 : ℕ = s7 s5 (λ _. 1) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i2. ◌≡◌ {0} {A = ℕ} s8 (mul-one {0} ℕ ℕ_coded Nat-inst_mul_one_class
+  s6 i2)) (coe 0 1 (i2. ◌≡◌ {0} {A = ℕ} s8 (Finset-sum-const {ℓu_4, 0} M cM ℕ ℕ_coded s5 Nat-inst_add_comm_monoid
+  1 i2)) (λ _. s7 s5 (λ _. 1)))) i) (s2 s (λ x.
+  let s9 : ℕ = s7 (t x) (λ _. 1) in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = ℕ} s9 (mul-one {0} ℕ ℕ_coded Nat-inst_mul_one_class (s4 (t x)) i2)) (coe 0 1 (i2. ◌≡◌ {0}
+  {A = ℕ} s9 (Finset-sum-const {ℓu_4, 0} M cM ℕ ℕ_coded (t x) Nat-inst_add_comm_monoid 1 i2)) (λ _. s7
+  (t x) (λ _. 1)))) i))) (Finset-sum-bi_union {ℓu_4, ℓu_1, 0} M cM ι cι ℕ ℕ_coded Nat-inst_add_comm_monoid
+  (inst_one {ℓu_4, 0} {ι = M} {M = λ _. ℕ} ⦃i1 = λ _. Nat-inst_one⦄).one i1 s t h)
+
+abbrev pub List-sum-to_finset {ℓu_1 ℓu_5} : (ι : Type ℓu_1) → (cι : Coded {ℓu_1} ι) → (M : Type ℓu_5) →
+    (cM : Coded {ℓu_5} M) →
+    let s1 = List-map {ℓu_1, ℓu_5} {α = ι} {β = M} ⦃cβ = cM⦄ in
+    (i1 : DecidableEq {ℓu_1} ι) →
+    let s2 = List-to_finset {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i1⦄ in
+    (i2 : AddCommMonoid {ℓu_5} M) →
+    let s3 = Finset-sum {ℓu_1, ℓu_5} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i2⦄ in
+    let s4 = List-sum {ℓu_5} {α = M} ⦃cα = cM⦄ ⦃i1 = i2.to_add_monoid.to_add⦄ ⦃i2 = i2.to_add_monoid.to_zero⦄ in
+    (f : ι → M) → (l : List {ℓu_1} ι) →
+    let s5 : M = s3 (s2 l) f in
+    let s6 : M = s4 (s1 f l) in
+    (h : List-Nodup {ℓu_1} {α = ι} l) → ◌≡◌ {ℓu_5} {A = M} s5 s6
+List-sum-to_finset = λ ι. λ cι. λ M. λ cM.
+  let s1 = List-map {ℓu_1, ℓu_5} {α = ι} {β = M} ⦃cβ = cM⦄ in
+  λ i1.
+  let s2 = List-to_finset {ℓu_1} {α = ι} ⦃cα = cι⦄ ⦃i1 = i1⦄ in
+  λ i2.
+  let s3 = Finset-sum {ℓu_1, ℓu_5} {ι = ι} ⦃cι = cι⦄ {M = M} ⦃cM = cM⦄ ⦃i1 = i2⦄ in
+  let s4 = List-sum {ℓu_5} {α = M} ⦃cα = cM⦄ ⦃i1 = i2.to_add_monoid.to_add⦄ ⦃i2 = i2.to_add_monoid.to_zero⦄ in
+  λ f. λ l.
+  let s5 : M = s3 (s2 l) f in
+  let s6 : M = s4 (s1 f l) in
+  λ h.
+  let s7 = List-Nodupᵖ {ℓu_1} {α = ι} in
+  ≡ᵖ_elim {ℓu_5} M cM s5 s6 (∀ᵖ_elim {0} (El (s7 l)) (λ _. Eqᵖ {ℓu_5} M s5 s6) (List-brec_on {0, ℓu_1}
+  {α = ι} {motive = λ l1. El (Allᵖ {0} (El (s7 l1)) (λ _. Eqᵖ {ℓu_5} M (s3 (s2 l1) f) (s4 (s1 f l1))))}
+  ⦃cmotive = λ l1. El-coded' (Allᵖ {0} (El (s7 l1)) (λ _. Eqᵖ {ℓu_5} M (s3 (s2 l1) f) (s4 (s1 f l1))))⦄
+  l (λ l1 f1.
+  let s8 : M = s3 (s2 l1) f in
+  let s9 : M = s4 (s1 f l1) in
+  ∀ᵖ_intro {0} (El (s7 l1)) (λ _. Eqᵖ {ℓu_5} M s8 s9) (λ x. ≡ᵖ_intro {ℓu_5} M s8 s9 (List-sum-to_finset-f {ℓu_1, ℓu_5}
+  ι cι M cM i1 i2 f l1 f1 (record { out = x }))))) h.out)

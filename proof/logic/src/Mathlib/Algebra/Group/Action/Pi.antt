@@ -1,0 +1,49 @@
+from ml.Base.Explicit use ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Notation use SMul
+from ml.Mathlib.Algebra.Group.Action.Defs use IsScalarTower, IsScalarTower-mk, smul_assoc
+from ml.Mathlib.Algebra.Notation.Pi.Defs use inst_s_mul
+
+abbrev pub has_s_mul {ℓu_1 ℓu_2 ℓu_7} : {ι : Type ℓu_1} {M : Type ℓu_2} {α : Type ℓu_7} ⦃i1 : SMul {ℓu_2, ℓu_7}
+    M α⦄ → SMul {ℓu_2, ℓu_1 ⊔ ℓu_7} M (ι → α)
+has_s_mul {ι} {M} {α} ⦃i1⦄ = inst_s_mul {ℓu_1, ℓu_2, ℓu_7} {ι = ι} {α = M} {M = λ _. α} ⦃i1 = λ _. i1⦄
+
+abbrev pub smul' {ℓu_1 ℓu_4 ℓu_5} : {ι : Type ℓu_1} {α : ι → Type ℓu_4} {β : ι → Type ℓu_5}
+    ⦃i1 : (a : ι) → SMul {ℓu_4, ℓu_5} (α a) (β a)⦄ → SMul {ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_5}
+    ((a : ι) → α a) ((a : ι) → β a)
+smul' {ι} {α} {β} ⦃i1⦄ = record { smul = λ s x i. (i1 i).smul (s i) (x i) }
+
+abbrev pub IsScalarTower' {ℓu_1 ℓu_2 ℓu_4 ℓu_5} : (ι : Type ℓu_1) → (M : Type ℓu_2) → (α : ι →
+    Type ℓu_4) →
+    let s1 = (a : ι) → α a in
+    (β : ι → Type ℓu_5) →
+    let s2 = (a : ι) → β a in
+    (cβ : (a : ι) → Coded {ℓu_5} (β a)) → (i1 : (a : ι) → SMul {ℓu_2, ℓu_4} M (α a)) →
+    let s3 : SMul {ℓu_2, ℓu_1 ⊔ ℓu_4} M s1 = inst_s_mul {ℓu_1, ℓu_2, ℓu_4} {ι = ι} {α = M} {M = α}
+    ⦃i1 = i1⦄ in
+    (i2 : (a : ι) → SMul {ℓu_4, ℓu_5} (α a) (β a)) →
+    let s4 : SMul {ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_5} s1 s2 = smul' {ℓu_1, ℓu_4, ℓu_5} {ι = ι} {α = α}
+    {β = β} ⦃i1 = i2⦄ in
+    (i3 : (a : ι) → SMul {ℓu_2, ℓu_5} M (β a)) →
+    let s5 : SMul {ℓu_2, ℓu_1 ⊔ ℓu_5} M s2 = inst_s_mul {ℓu_1, ℓu_2, ℓu_5} {ι = ι} {α = M} {M = β}
+    ⦃i1 = i3⦄ in
+    (i4 : (i : ι) → IsScalarTower {ℓu_2, ℓu_4, ℓu_5} M (α i) (β i) ⦃i1 = i1 i⦄ ⦃i2 = i2 i⦄ ⦃i3 = i3
+    i⦄) → IsScalarTower {ℓu_2, ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_5} M s1 s2 ⦃i1 = s3⦄ ⦃i2 = s4⦄ ⦃i3 = s5⦄
+IsScalarTower' = λ ι. λ M. λ α.
+  let s1 = (a : ι) → α a in
+  λ β.
+  let s2 = (a : ι) → β a in
+  λ cβ. λ i1.
+  let s3 : SMul {ℓu_2, ℓu_1 ⊔ ℓu_4} M s1 = inst_s_mul {ℓu_1, ℓu_2, ℓu_4} {ι = ι} {α = M} {M = α}
+  ⦃i1 = i1⦄ in
+  λ i2.
+  let s4 : SMul {ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_5} s1 s2 = smul' {ℓu_1, ℓu_4, ℓu_5} {ι = ι} {α = α}
+  {β = β} ⦃i1 = i2⦄ in
+  λ i3.
+  let s5 : SMul {ℓu_2, ℓu_1 ⊔ ℓu_5} M s2 = inst_s_mul {ℓu_1, ℓu_2, ℓu_5} {ι = ι} {α = M} {M = β}
+  ⦃i1 = i3⦄ in
+  λ i4.
+  let s6 : s1 → s2 → s2 = s4.smul in
+  IsScalarTower-mk {ℓu_2, ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_5} {M = M} {N = s1} {α = s2} ⦃i1 = s3⦄ ⦃i2 = s4⦄
+  ⦃i3 = s5⦄ (λ x y z. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_5} s2 (s6 (s3.smul x y) z) (s5.smul x (s6 y z)) (λ i i5. smul_assoc {ℓu_5, ℓu_2, ℓu_4}
+  (β i5) (cβ i5) M (α i5) (i1 i5) (i2 i5) (i3 i5) (i4 i5) x (y i5) (z i5) i))

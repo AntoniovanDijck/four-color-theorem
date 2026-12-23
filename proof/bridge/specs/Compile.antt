@@ -1,0 +1,126 @@
+-- The functions of specs/Compile.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, List, [], cond, eqb, drop, false, leb, length, ltb, not, take, true, ℕ, ◌%◌, ◌&&◌, ◌+◌, ◌-◌, ◌∷◌
+from Rattle.trees.specs.Program use A, Back, H, K, R, Step, U, Y
+from Rattle.trees.specs.Contract use Config
+from Rattle.rules.specs.Quiz use Ask0, Ask1, AskL, AskLL, AskLR, AskR, AskRR, Question, Table
+from std.Path use sym, ◌∙◌
+from Rattle.rules.specs.Compile use Edge, Edges
+from Rattle.bridge.specs.Base use to_list, add-is, sub-is, ble-is, beq-is, append-to, length-to, drop-to, take-to, choose, cond-out, or-is, and-is, and-assoc, not-is, mod-is
+from Rattle.bridge.specs.Maps use to_step, to_config, coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+from Rattle.bridge.specs.RuleMaps use to_question, mk_quiz, to_quiz, to_entries, mk_edge, to_edge, coded_sector, coded_edge
+use Rattle.rules.specs.Compile as our
+use Rattle.trees.specs.Contract as specContract
+use Rattle.trees.specs.Program as specProgram
+use Rattle.rules.specs.Quiz as specQuiz
+use Rattle.bridge.specs.Contract as bContract
+use Rattle.bridge.specs.Program as bProgram
+use Rattle.bridge.specs.Quiz as bQuiz
+use ml.FourColor.Twin.Trees as wTrees
+use ml.FourColor.Twin.Quizzes as wQuizzes
+use ml.Init.Prelude as prelude
+use ml.Init.Data.List.Basic as lists
+use ml.Base.Nat as numbers
+
+pub edge-to : (x0 : Bool) (x1 : ℕ) (x2 : Question) → to_edge (our.edge x0 x1 x2) ≡ mk_edge x0 x1 (to_question x2)
+edge-to i a q = refl
+
+pub small_arity-to : (x0 : ℕ) → (our.small_arity x0) ≡ wQuizzes.small_arity x0
+small_arity-to n = cond-out (λ x. x) (eqb n 3) 5 (cond (eqb n 4) 6 (cond (eqb n 5) 7 (cond (eqb n 6) 8 (cond (eqb n 7) 10 9)))) ∙ (λ i1. choose ((sym (beq-is n 3)) i1) 5 ((cond-out (λ x. x) (eqb n 4) 6 (cond (eqb n 5) 7 (cond (eqb n 6) 8 (cond (eqb n 7) 10 9))) ∙ (λ i6. choose ((sym (beq-is n 4)) i6) 6 ((cond-out (λ x. x) (eqb n 5) 7 (cond (eqb n 6) 8 (cond (eqb n 7) 10 9)) ∙ (λ i11. choose ((sym (beq-is n 5)) i11) 7 ((cond-out (λ x. x) (eqb n 6) 8 (cond (eqb n 7) 10 9) ∙ (λ i16. choose ((sym (beq-is n 6)) i16) 8 ((cond-out (λ x. x) (eqb n 7) 10 9 ∙ (λ i21. choose ((sym (beq-is n 7)) i21) 10 9)) i16))) i11))) i6))) i1))
+
+pub large_arity-to : (x0 : ℕ) → (our.large_arity x0) ≡ wQuizzes.large_arity x0
+large_arity-to n = cond-out (λ x. x) (eqb n 7) 9 (cond (eqb n 8) 10 (cond (eqb n 9) 11 (our.small_arity n))) ∙ (λ i27. choose ((sym (beq-is n 7)) i27) 9 ((cond-out (λ x. x) (eqb n 8) 10 (cond (eqb n 9) 11 (our.small_arity n)) ∙ (λ i32. choose ((sym (beq-is n 8)) i32) 10 ((cond-out (λ x. x) (eqb n 9) 11 (our.small_arity n) ∙ (λ i37. choose ((sym (beq-is n 9)) i37) 11 ((small_arity-to n) i37))) i32))) i27))
+
+pub is_none-to : (x0 : Question) → (our.is_none x0) ≡ wQuizzes.is_none (to_question x0)
+is_none-to Ask0 = refl
+is_none-to (Ask1 u1) = refl
+is_none-to (AskL u1 u2) = refl
+is_none-to (AskR u1 u2) = refl
+is_none-to (AskLR u1 u2 u3) = refl
+is_none-to (AskLL u1 u2) = refl
+is_none-to (AskRR u1 u2) = refl
+
+pub more-to : (x0 : Edge) (x1 : Question) → to_edge (our.more x0 x1) ≡ wQuizzes.more_of (to_edge x0) (to_question x1)
+more-to e q = edge-to e.inside (e.arity + 1) q ∙ (λ i51. mk_edge e.inside ((sym (add-is e.arity 1)) i51) (to_question q))
+
+pub merged-to : (x0 : ℕ) (x1 : Question) (x2 : Question) → to_question (our.merged x0 x1 x2) ≡ wQuizzes.merged_ask x0 (to_question x1) (to_question x2)
+merged-to a q1 q2 = cond-out to_question (our.is_none q1) (cond (our.is_none q2) (Ask1 a) (AskL a q2)) (cond (our.is_none q2) (AskR a q1) (AskLR a q2 q1)) ∙ (λ i57. choose ((is_none-to q1) i57) ((cond-out to_question (our.is_none q2) (Ask1 a) (AskL a q2) ∙ (λ i60. choose ((is_none-to q2) i60) (to_question (Ask1 a)) (to_question (AskL a q2)))) i57) ((cond-out to_question (our.is_none q2) (AskR a q1) (AskLR a q2 q1) ∙ (λ i68. choose ((is_none-to q2) i68) (to_question (AskR a q1)) (to_question (AskLR a q2 q1)))) i57))
+
+pub y_edges-to : (x0 : Edge) (x1 : Edge) (x2 : Edges) (x3 : Question) → (to_list to_edge) (our.y_edges x0 x1 x2 x3) ≡ wQuizzes.y_edges (to_edge x0) (to_edge x1) (to_list to_edge x2) (to_question x3)
+y_edges-to e1 e3 rest q = λ i78. prelude.List-cons-con ((more-to e1 q) i78) (prelude.List-cons-con ((more-to e3 e3.question) i78) (to_list to_edge rest))
+
+pub is_outer-to : (x0 : ℕ) → (our.is_outer x0) ≡ wQuizzes.is_outer x0
+is_outer-to n = and-is (not (eqb n 0)) (ltb n 5) ∙ (λ i87. prelude.Bool-and ((not-is (eqb n 0) ∙ (λ i88. prelude.Bool-not ((sym (beq-is n 0)) i88))) i87) ((sym (ble-is (suc n) 5)) i87))
+
+pub y_outer-to : (x0 : Edge) (x1 : Edge) (x2 : Edges) (x3 : Question) (x4 : Question) → (to_list to_edge) (our.y_outer x0 x1 x2 x3 x4) ≡ wQuizzes.y_outer (to_edge x0) (to_edge x1) (to_list to_edge x2) (to_question x3) (to_question x4)
+y_outer-to e1 e3 rest Ask0 Ask0 = y_edges-to e1 e3 rest Ask0
+y_outer-to e1 e3 rest Ask0 (AskL a q) = y_edges-to e1 e3 rest (AskLL a q)
+y_outer-to e1 e3 rest Ask0 (Ask1 u1) = refl
+y_outer-to e1 e3 rest Ask0 (AskR u1 u2) = refl
+y_outer-to e1 e3 rest Ask0 (AskLR u1 u2 u3) = refl
+y_outer-to e1 e3 rest Ask0 (AskLL u1 u2) = refl
+y_outer-to e1 e3 rest Ask0 (AskRR u1 u2) = refl
+y_outer-to e1 e3 rest (AskR a q) other = cond-out (to_list to_edge) (our.is_none other) (our.y_edges e1 e3 rest (AskRR a q)) [] ∙ (λ i112. choose ((is_none-to other) i112) ((y_edges-to e1 e3 rest (AskRR a q)) i112) (to_list to_edge []))
+y_outer-to e1 e3 rest (Ask1 u1) u2 = refl
+y_outer-to e1 e3 rest (AskL u1 u2) u3 = refl
+y_outer-to e1 e3 rest (AskLR u1 u2 u3) u4 = refl
+y_outer-to e1 e3 rest (AskLL u1 u2) u3 = refl
+y_outer-to e1 e3 rest (AskRR u1 u2) u3 = refl
+
+pub after_y-to : (x0 : Edge) (x1 : Edge) (x2 : Edge) (x3 : Edges) → (to_list to_edge) (our.after_y x0 x1 x2 x3) ≡ wQuizzes.after_y (to_edge x0) (to_edge x1) (to_edge x2) (to_list to_edge x3)
+after_y-to e1 e2 e3 rest = cond-out (to_list to_edge) e2.inside (cond (ltb 8 (our.small_arity e2.arity)) [] (our.y_edges e1 e3 rest (our.merged (our.small_arity e2.arity) e1.question e2.question))) (cond (our.is_outer e2.arity) (our.y_outer e1 e3 rest e1.question e2.question) []) ∙ (λ i128. choose e2.inside ((cond-out (to_list to_edge) (ltb 8 (our.small_arity e2.arity)) [] (our.y_edges e1 e3 rest (our.merged (our.small_arity e2.arity) e1.question e2.question)) ∙ (λ i130. choose ((sym (ble-is (suc 8) (our.small_arity e2.arity)) ∙ (λ i131. numbers.Nat-ble (suc 8) ((small_arity-to e2.arity) i131))) i130) (to_list to_edge []) ((y_edges-to e1 e3 rest (our.merged (our.small_arity e2.arity) e1.question e2.question) ∙ (λ i136. wQuizzes.y_edges (to_edge e1) (to_edge e3) (to_list to_edge rest) ((merged-to (our.small_arity e2.arity) e1.question e2.question ∙ (λ i140. wQuizzes.merged_ask ((small_arity-to e2.arity) i140) (to_question e1.question) (to_question e2.question))) i136))) i130))) i128) ((cond-out (to_list to_edge) (our.is_outer e2.arity) (our.y_outer e1 e3 rest e1.question e2.question) [] ∙ (λ i145. choose ((is_outer-to e2.arity) i145) ((y_outer-to e1 e3 rest e1.question e2.question) i145) (to_list to_edge []))) i128))
+
+pub h_edges-to : (x0 : Edge) (x1 : Edge) (x2 : Edges) (x3 : Question) (x4 : Question) → (to_list to_edge) (our.h_edges x0 x1 x2 x3 x4) ≡ wQuizzes.h_edges (to_edge x0) (to_edge x1) (to_list to_edge x2) (to_question x3) (to_question x4)
+h_edges-to e1 e3 rest p q = λ i155. prelude.List-cons-con ((more-to e1 p) i155) (prelude.List-cons-con ((edge-to true 1 q) i155) (prelude.List-cons-con ((more-to e3 e3.question) i155) (to_list to_edge rest)))
+
+pub h_inner-to : (x0 : Edge) (x1 : Edge) (x2 : Edges) (x3 : ℕ) (x4 : Question) (x5 : Question) → (to_list to_edge) (our.h_inner x0 x1 x2 x3 x4 x5) ≡ wQuizzes.h_inner (to_edge x0) (to_edge x1) (to_list to_edge x2) x3 (to_question x4) (to_question x5)
+h_inner-to e1 e3 rest a q1 q2 = cond-out (to_list to_edge) (our.is_none q1) (cond (our.is_none q2) (cond e1.inside (our.h_edges e1 e3 rest (Ask1 a) Ask0) (our.h_edges e1 e3 rest Ask0 (Ask1 a))) (our.h_edges e1 e3 rest Ask0 (AskL a q2))) (cond (our.is_none q2) (our.h_edges e1 e3 rest (AskR a q1) Ask0) []) ∙ (λ i169. choose ((is_none-to q1) i169) ((cond-out (to_list to_edge) (our.is_none q2) (cond e1.inside (our.h_edges e1 e3 rest (Ask1 a) Ask0) (our.h_edges e1 e3 rest Ask0 (Ask1 a))) (our.h_edges e1 e3 rest Ask0 (AskL a q2)) ∙ (λ i172. choose ((is_none-to q2) i172) ((cond-out (to_list to_edge) e1.inside (our.h_edges e1 e3 rest (Ask1 a) Ask0) (our.h_edges e1 e3 rest Ask0 (Ask1 a)) ∙ (λ i175. choose e1.inside ((h_edges-to e1 e3 rest (Ask1 a) Ask0) i175) ((h_edges-to e1 e3 rest Ask0 (Ask1 a)) i175))) i172) ((h_edges-to e1 e3 rest Ask0 (AskL a q2)) i172))) i169) ((cond-out (to_list to_edge) (our.is_none q2) (our.h_edges e1 e3 rest (AskR a q1) Ask0) [] ∙ (λ i199. choose ((is_none-to q2) i199) ((h_edges-to e1 e3 rest (AskR a q1) Ask0) i199) (to_list to_edge []))) i169))
+
+pub after_h-to : (x0 : Edge) (x1 : Edge) (x2 : Edge) (x3 : Edges) → (to_list to_edge) (our.after_h x0 x1 x2 x3) ≡ wQuizzes.after_h (to_edge x0) (to_edge x1) (to_edge x2) (to_list to_edge x3)
+after_h-to e1 e2 e3 rest = cond-out (to_list to_edge) e2.inside (cond (ltb 8 (our.small_arity (e2.arity + 1))) [] (our.h_inner e1 e3 rest (our.small_arity (e2.arity + 1)) e1.question e2.question)) (cond (ltb (e2.arity + 1) 5 && our.is_none e1.question && our.is_none e2.question) (our.h_edges e1 e3 rest Ask0 Ask0) []) ∙ (λ i211. choose e2.inside ((cond-out (to_list to_edge) (ltb 8 (our.small_arity (e2.arity + 1))) [] (our.h_inner e1 e3 rest (our.small_arity (e2.arity + 1)) e1.question e2.question) ∙ (λ i213. choose ((sym (ble-is (suc 8) (our.small_arity (e2.arity + 1))) ∙ (λ i214. numbers.Nat-ble (suc 8) ((small_arity-to (e2.arity + 1) ∙ (λ i216. wQuizzes.small_arity ((sym (add-is e2.arity 1)) i216))) i214))) i213) (to_list to_edge []) ((h_inner-to e1 e3 rest (our.small_arity (e2.arity + 1)) e1.question e2.question ∙ (λ i221. wQuizzes.h_inner (to_edge e1) (to_edge e3) (to_list to_edge rest) ((small_arity-to (e2.arity + 1) ∙ (λ i225. wQuizzes.small_arity ((sym (add-is e2.arity 1)) i225))) i221) (to_question e1.question) (to_question e2.question))) i213))) i211) ((cond-out (to_list to_edge) (ltb (e2.arity + 1) 5 && our.is_none e1.question && our.is_none e2.question) (our.h_edges e1 e3 rest Ask0 Ask0) [] ∙ (λ i231. choose ((and-assoc (ltb (e2.arity + 1) 5) (our.is_none e1.question) (our.is_none e2.question) ∙ (and-is (ltb (e2.arity + 1) 5) (our.is_none e1.question && our.is_none e2.question) ∙ (λ i233. prelude.Bool-and ((sym (ble-is (suc (e2.arity + 1)) 5) ∙ (λ i234. numbers.Nat-ble (suc ((sym (add-is e2.arity 1)) i234)) 5)) i233) ((and-is (our.is_none e1.question) (our.is_none e2.question) ∙ (λ i239. prelude.Bool-and ((is_none-to e1.question) i239) ((is_none-to e2.question) i239))) i233)))) i231) ((h_edges-to e1 e3 rest Ask0 Ask0) i231) (to_list to_edge []))) i211))
+
+pub no_quiz-to : to_quiz our.no_quiz ≡ wQuizzes.no_quiz
+no_quiz-to = bQuiz.quiz_of-to Ask0 Ask0
+
+pub last_quiz-to : (x0 : Edges) → to_quiz (our.last_quiz x0) ≡ wQuizzes.last_quiz (to_list to_edge x0)
+last_quiz-to [] = no_quiz-to
+last_quiz-to (u1 ∷ []) = no_quiz-to
+last_quiz-to (e1 ∷ e2 ∷ u1) = cond-out to_quiz (e1.inside && e2.inside && eqb (our.large_arity (e1.arity - 1)) (e1.arity + 1) && leb (our.small_arity (e2.arity - 1)) 8) (specQuiz.quiz_of (AskR (our.large_arity (e1.arity - 1)) e2.question) (AskR (our.small_arity (e2.arity - 1)) e1.question)) our.no_quiz ∙ (λ i256. choose ((and-assoc (e1.inside && e2.inside) (eqb (our.large_arity (e1.arity - 1)) (e1.arity + 1)) (leb (our.small_arity (e2.arity - 1)) 8) ∙ and-assoc e1.inside e2.inside (eqb (our.large_arity (e1.arity - 1)) (e1.arity + 1) && leb (our.small_arity (e2.arity - 1)) 8) ∙ (and-is e1.inside (e2.inside && (eqb (our.large_arity (e1.arity - 1)) (e1.arity + 1) && leb (our.small_arity (e2.arity - 1)) 8)) ∙ (λ i258. prelude.Bool-and e1.inside ((and-is e2.inside (eqb (our.large_arity (e1.arity - 1)) (e1.arity + 1) && leb (our.small_arity (e2.arity - 1)) 8) ∙ (λ i260. prelude.Bool-and e2.inside ((and-is (eqb (our.large_arity (e1.arity - 1)) (e1.arity + 1)) (leb (our.small_arity (e2.arity - 1)) 8) ∙ (λ i262. prelude.Bool-and ((sym (beq-is (our.large_arity (e1.arity - 1)) (e1.arity + 1)) ∙ (λ i263. numbers.Nat-beq ((large_arity-to (e1.arity - 1) ∙ (λ i264. wQuizzes.large_arity ((sym (sub-is e1.arity 1)) i264))) i263) ((sym (add-is e1.arity 1)) i263))) i262) ((sym (ble-is (our.small_arity (e2.arity - 1)) 8) ∙ (λ i271. numbers.Nat-ble ((small_arity-to (e2.arity - 1) ∙ (λ i272. wQuizzes.small_arity ((sym (sub-is e2.arity 1)) i272))) i271) 8)) i262))) i260))) i258)))) i256) ((bQuiz.quiz_of-to (AskR (our.large_arity (e1.arity - 1)) e2.question) (AskR (our.small_arity (e2.arity - 1)) e1.question) ∙ (λ i277. mk_quiz (wQuizzes.Ask-ask_r-con ((large_arity-to (e1.arity - 1) ∙ (λ i279. wQuizzes.large_arity ((sym (sub-is e1.arity 1)) i279))) i277) (to_question e2.question)) (wQuizzes.Ask-ask_r-con ((small_arity-to (e2.arity - 1) ∙ (λ i285. wQuizzes.small_arity ((sym (sub-is e2.arity 1)) i285))) i277) (to_question e1.question)))) i256) (no_quiz-to i256))
+
+pub turned-to : (x0 : ℕ) (x1 : Edges) → (to_list to_edge) (our.turned x0 x1) ≡ wQuizzes.turned_edges x0 (to_list to_edge x1)
+turned-to n edges = append-to to_edge (drop (length edges - n % length edges) edges) (take (length edges - n % length edges) edges) ∙ (λ i291. prelude.List-append ((drop-to to_edge (length edges - n % length edges) edges ∙ (λ i292. lists.List-drop ((sym (sub-is (length edges) (n % length edges)) ∙ (λ i293. numbers.Nat-sub ((sym (length-to to_edge edges)) i293) ((sym (mod-is n (length edges)) ∙ (λ i296. prelude.Nat-mod n ((sym (length-to to_edge edges)) i296))) i293))) i292) (to_list to_edge edges))) i291) ((take-to to_edge (length edges - n % length edges) edges ∙ (λ i301. lists.List-take ((sym (sub-is (length edges) (n % length edges)) ∙ (λ i302. numbers.Nat-sub ((sym (length-to to_edge edges)) i302) ((sym (mod-is n (length edges)) ∙ (λ i305. prelude.Nat-mod n ((sym (length-to to_edge edges)) i305))) i302))) i301) (to_list to_edge edges))) i291))
+
+pub compile-to : (x0 : List Step) (x1 : Edges) → to_quiz (our.compile x0 x1) ≡ wQuizzes.compile (to_list to_step x0) (to_list to_edge x1)
+compile-to [] edges = last_quiz-to edges
+compile-to (u1 ∷ u2) [] = no_quiz-to
+compile-to (u1 ∷ u2) (u3 ∷ []) = no_quiz-to
+compile-to (u1 ∷ u2) (u3 ∷ u4 ∷ []) = no_quiz-to
+compile-to (R n ∷ r) (e1 ∷ e2 ∷ e3 ∷ rest) = compile-to r (our.turned n (e1 ∷ e2 ∷ e3 ∷ rest)) ∙ (λ i315. wQuizzes.compile (to_list to_step r) ((turned-to n (e1 ∷ e2 ∷ e3 ∷ rest)) i315))
+compile-to (Y ∷ r) (e1 ∷ e2 ∷ e3 ∷ rest) = compile-to r (our.after_y e1 e2 e3 rest) ∙ (λ i326. wQuizzes.compile (to_list to_step r) ((after_y-to e1 e2 e3 rest) i326))
+compile-to (H ∷ r) (e1 ∷ e2 ∷ e3 ∷ rest) = compile-to r (our.after_h e1 e2 e3 rest) ∙ (λ i333. wQuizzes.compile (to_list to_step r) ((after_h-to e1 e2 e3 rest) i333))
+compile-to (Back ∷ u1) (u2 ∷ u3 ∷ u4 ∷ u5) = no_quiz-to
+compile-to (U ∷ u1) (u2 ∷ u3 ∷ u4 ∷ u5) = no_quiz-to
+compile-to (K ∷ u1) (u2 ∷ u3 ∷ u4 ∷ u5) = no_quiz-to
+compile-to (A ∷ u1) (u2 ∷ u3 ∷ u4 ∷ u5) = no_quiz-to
+
+pub is_center-to : (x0 : List Step) (x1 : ℕ) → (our.is_center x0 x1) ≡ wQuizzes.is_center (to_list to_step x0) x1
+is_center-to p i = bContract.all_true-to ((specContract.near p ((specContract.one_face p i).0, (specContract.near p (specContract.one_face p i)).1)).1) ∙ (λ i344. wTrees.all_true (((bContract.near-to p ((specContract.one_face p i).0, (specContract.near p (specContract.one_face p i)).1) ∙ (λ i346. wTrees.FourColor-Twin-near (to_list to_step p) (((bContract.one_face-to p i) i346).0, ((bContract.near-to p (specContract.one_face p i) ∙ (λ i354. wTrees.FourColor-Twin-near (to_list to_step p) ((bContract.one_face-to p i) i354))) i346).1))) i344).1))
+
+pub has_center-to : (x0 : List Step) (x1 : ℕ) → (our.has_center x0 x1) ≡ wQuizzes.has_center (to_list to_step x0) x1
+has_center-to u1 zero = refl
+has_center-to p (suc i) = or-is (our.is_center p i) (our.has_center p i) ∙ (λ i360. prelude.Bool-or ((is_center-to p i) i360) ((has_center-to p i) i360))
+
+pub first_edges-to : (x0 : ℕ) → (to_list to_edge) (our.first_edges x0) ≡ wQuizzes.first_edges x0
+first_edges-to zero = refl
+first_edges-to (suc n) = λ i368. prelude.List-cons-con ((edge-to false 0 Ask0) i368) ((first_edges-to n) i368)
+
+pub quiz-to : (x0 : Config) → to_quiz (our.quiz x0) ≡ wQuizzes.FourColor-Twin-quiz (to_config x0)
+quiz-to c = cond-out to_quiz (our.has_center c.program (specProgram.kernel_size c.program)) (our.compile c.program (our.first_edges (specProgram.ring_size c.program))) our.no_quiz ∙ (λ i375. choose ((has_center-to c.program (specProgram.kernel_size c.program) ∙ (λ i376. wQuizzes.has_center (to_list to_step c.program) ((bProgram.kernel_size-to c.program) i376))) i375) ((compile-to c.program (our.first_edges (specProgram.ring_size c.program)) ∙ (λ i380. wQuizzes.compile (to_list to_step c.program) ((first_edges-to (specProgram.ring_size c.program) ∙ (λ i382. wQuizzes.first_edges ((bProgram.ring_size-to c.program) i382))) i380))) i375) (no_quiz-to i375))
+
+pub add_all-to : (x0 : List Config) (x1 : Table) → (to_list to_entries) (our.add_all x0 x1) ≡ wQuizzes.add_all (to_list to_config x0) (to_list to_entries x1)
+add_all-to [] t = refl
+add_all-to (c ∷ r) t = add_all-to r (specQuiz.add (our.quiz c) c.symmetric t) ∙ (λ i387. wQuizzes.add_all (to_list to_config r) ((bQuiz.add-to (our.quiz c) c.symmetric t ∙ (λ i389. wQuizzes.add_quiz ((quiz-to c) i389) c.symmetric (to_list to_entries t))) i387))
+
+pub table-to : (x0 : List Config) → (to_list to_entries) (our.table x0) ≡ wQuizzes.table (to_list to_config x0)
+table-to configs = add_all-to configs specQuiz.no_entries ∙ (λ i394. wQuizzes.add_all (to_list to_config configs) (bQuiz.no_entries-to i394))
+

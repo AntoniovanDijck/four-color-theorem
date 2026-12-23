@@ -1,0 +1,211 @@
+from ml.Base.Cases use by_cases, path-prop
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, Mul, NatCast, Zero
+from ml.Base.Prop use El
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, inst_nat_cast_int
+from ml.Init.Data.Int.Lemmas use Int-nat_cast-add-one
+from ml.Init.Data.Nat.Basic use Nat-inst_ne_zero_succ
+from ml.Init.Data.NeZero use NeZero
+from ml.Init.Grind.Ring.Field use Lean-Grind-Field
+from ml.Mathlib.Algebra.Field.Defs use DivisionRing, DivisionRing-to_div_inv_monoid, DivisionRing-to_division_semiring, DivisionSemiring, DivisionSemiring-to_group_with_zero, Field, Field-to_division_ring, Field-to_semifield, Semifield-to_comm_group_with_zero, Semifield-to_division_semiring
+from ml.Mathlib.Algebra.Group.Basic use zpow-neg
+from ml.Mathlib.Algebra.Group.DivInvMonoid use DivInvMonoid, div-eq-mul-inv, zpow-nat_cast, zpow-of_nat
+from ml.Mathlib.Algebra.Group.Monoid use AddMonoid, pow-succ, pow-zero
+from ml.Mathlib.Algebra.Group.Semigroup use Commute, Commute-eq
+from ml.Mathlib.Algebra.GroupWithZero.Basic use zpow-add_one₀
+from ml.Mathlib.Algebra.GroupWithZero.Defs use GroupWithZero, GroupWithZero-to_div_inv_monoid, GroupWithZero-to_mul_div_cancel_class, mul-div_cancel_right₀
+from ml.Mathlib.Algebra.GroupWithZero.Invertible use invertible_of_nonzero
+from ml.Mathlib.Algebra.GroupWithZero.NeZero use NeZero-one
+from ml.Mathlib.Algebra.GroupWithZero.Units.Basic use CommGroupWithZero-to_division_comm_monoid, GroupWithZero-NoZeroDivisors, mul-div-mul_right
+from ml.Mathlib.Algebra.NeZero use two-ne-zero, zero-ne-one
+from ml.Mathlib.Algebra.Ring.Basic use NoZeroDivisors-to_IsDomain
+from ml.Mathlib.Algebra.Ring.Defs use Distrib-RightDistribClass, IsDomain, Semiring, Semiring-to_monoid_with_zero, Semiring-to_non_assoc_semiring, add-mul, inst_distrib_of_semiring, inst_mul_zero_one_class_of_semiring, mul-two
+from ml.Mathlib.Algebra.Ring.GrindInstances use CommRing-to_grind_comm_ring, Semiring-to_grind_semiring
+from ml.Mathlib.Algebra.Ring.Invertible use inv_of-sub-inv_of
+from ml.Mathlib.Data.Nat.Cast.Defs use inst_of_nat_at_least_two
+from ml.Mathlib.Data.Nat.Init use Nat-inst_at_least_two_h_add_of_nat
+from std.Path use ◌≡◌
+
+abbrev pub add-div {ℓu_1} : (K : Type ℓu_1) →
+    let s1 = K → K → K in
+    (cK : Coded {ℓu_1} K) → (i1 : DivisionSemiring {ℓu_1} K) →
+    let s2 : s1 = i1.to_div.div in
+    let s3 : Semiring {ℓu_1} K = i1.to_semiring in
+    let s4 : Add {ℓu_1} K = s3.to_add_comm_monoid.to_add_monoid.to_add in
+    let s5 : s1 = s4.add in
+    (a : K) → (b : K) →
+    let s6 : K = s5 a b in
+    (c : K) → ◌≡◌ {ℓu_1} {A = K} (s2 s6 c) (s5 (s2 a c) (s2 b c))
+add-div = λ K.
+  let s1 = K → K → K in
+  λ cK. λ i1.
+  let s2 : s1 = i1.to_div.div in
+  let s3 : Semiring {ℓu_1} K = i1.to_semiring in
+  let s4 : Add {ℓu_1} K = s3.to_add_comm_monoid.to_add_monoid.to_add in
+  let s5 : s1 = s4.add in
+  λ a. λ b.
+  let s6 : K = s5 a b in
+  λ c.
+  let s7 : DivInvMonoid {ℓu_1} K = GroupWithZero-to_div_inv_monoid {ℓu_1} {G₀ = K} ⦃self = DivisionSemiring-to_group_with_zero {ℓu_1}
+  {K = K} ⦃self = i1⦄⦄ in
+  let s8 : Mul {ℓu_1} K = s3.to_monoid.to_mul in
+  let s9 : s1 = s8.mul in
+  let s10 : K = i1.to_inv.inv c in
+  let s11 : K = s5 (s9 a s10) (s9 b s10) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = K} (div-eq-mul-inv {ℓu_1} K cK s7 s6 c i) (s5 (div-eq-mul-inv {ℓu_1} K
+  cK s7 a c i) (div-eq-mul-inv {ℓu_1} K cK s7 b c i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = K} (add-mul {ℓu_1}
+  K cK s8 s4 (Distrib-RightDistribClass {ℓu_1} K (inst_distrib_of_semiring {ℓu_1} {α = K} ⦃i1 = s3⦄)) a
+  b s10 i) s11) (λ _. s11))
+
+abbrev pub add_self_div-two {ℓu_1} : (K : Type ℓu_1) → (cK : Coded {ℓu_1} K) → (i1 : DivisionSemiring {ℓu_1}
+    K) →
+    let s1 : Semiring {ℓu_1} K = i1.to_semiring in
+    let s2 : AddMonoid {ℓu_1} K = s1.to_add_comm_monoid.to_add_monoid in
+    let s3 : Zero {ℓu_1} K = s2.to_zero in
+    let s4 : NatCast {ℓu_1} K = s1.to_nat_cast in
+    let s5 : K = Nat-cast {ℓu_1} {R = K} ⦃i1 = s4⦄ 2 in
+    (i2 : NeZero {ℓu_1} {R = K} ⦃i1 = s3⦄ s5) → (a : K) → ◌≡◌ {ℓu_1} {A = K} (i1.to_div.div (s2.to_add.add
+    a a) s5) a
+add_self_div-two = λ K. λ cK. λ i1.
+  let s1 : Semiring {ℓu_1} K = i1.to_semiring in
+  let s2 : AddMonoid {ℓu_1} K = s1.to_add_comm_monoid.to_add_monoid in
+  let s3 : Zero {ℓu_1} K = s2.to_zero in
+  let s4 : NatCast {ℓu_1} K = s1.to_nat_cast in
+  let s5 : K = Nat-cast {ℓu_1} {R = K} ⦃i1 = s4⦄ 2 in
+  λ i2. λ a. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = K} (i1.to_div.div (mul-two {ℓu_1} K cK (Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = K} ⦃self = s1⦄) a i) s5) a) (mul-div_cancel_right₀ {ℓu_1} K cK (Semiring-to_monoid_with_zero {ℓu_1}
+  {α = K} ⦃self = s1⦄) i1.to_div (GroupWithZero-to_mul_div_cancel_class {ℓu_1} K cK (DivisionSemiring-to_group_with_zero {ℓu_1}
+  {K = K} ⦃self = i1⦄)) a s5 (two-ne-zero {ℓu_1} K s3 (inst_of_nat_at_least_two {ℓu_1} {R = K} {n = 2} ⦃i1 = s4⦄
+  ⦃i2 = Nat-inst_at_least_two_h_add_of_nat 1 (Nat-inst_ne_zero_succ 0)⦄) i2))
+
+abbrev pub add_halves {ℓu_1} : (K : Type ℓu_1) → (cK : Coded {ℓu_1} K) → (i1 : DivisionSemiring {ℓu_1}
+    K) →
+    let s1 : AddMonoid {ℓu_1} K = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+    let s2 : K = Nat-cast {ℓu_1} {R = K} ⦃i1 = i1.to_semiring.to_nat_cast⦄ 2 in
+    (i2 : NeZero {ℓu_1} {R = K} ⦃i1 = s1.to_zero⦄ s2) → (a : K) →
+    let s3 : K = i1.to_div.div a s2 in
+    ◌≡◌ {ℓu_1} {A = K} (s1.to_add.add s3 s3) a
+add_halves = λ K. λ cK. λ i1.
+  let s1 : AddMonoid {ℓu_1} K = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+  let s2 : K = Nat-cast {ℓu_1} {R = K} ⦃i1 = i1.to_semiring.to_nat_cast⦄ 2 in
+  λ i2. λ a.
+  let s3 : K = i1.to_div.div a s2 in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = K} (add-div {ℓu_1} K cK i1 a a s2 i) a) (add_self_div-two {ℓu_1} K cK
+  i1 i2 a)
+
+abbrev pub Commute-div-add-div {ℓu_1} : (K : Type ℓu_1) →
+    let s1 = K → K → K in
+    (cK : Coded {ℓu_1} K) → (i1 : DivisionSemiring {ℓu_1} K) →
+    let s2 : Mul {ℓu_1} K = i1.to_semiring.to_monoid.to_mul in
+    let s3 : AddMonoid {ℓu_1} K = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+    let s4 : K = s3.to_zero.zero in
+    let s5 : s1 = s3.to_add.add in
+    let s6 : s1 = i1.to_div.div in
+    let s7 : s1 = s2.mul in
+    (a : K) → (b : K) →
+    let s8 : K = s6 a b in
+    (c : K) →
+    let s9 : K = s7 b c in
+    (d : K) →
+    let s10 : K = s5 s8 (s6 c d) in
+    let s11 : K = s7 a d in
+    let s12 : K = s7 b d in
+    (hbc : Commute {ℓu_1} {M = K} ⦃i1 = s2⦄ b c) → (hbd : Commute {ℓu_1} {M = K} ⦃i1 = s2⦄ b d) →
+    (hb : ◌≡◌ {ℓu_1} {A = K} b s4 → ⊥) → (hd : ◌≡◌ {ℓu_1} {A = K} d s4 → ⊥) → ◌≡◌ {ℓu_1}
+    {A = K} s10 (s6 (s5 s11 s9) s12)
+Commute-div-add-div = λ K.
+  let s1 = K → K → K in
+  λ cK. λ i1.
+  let s2 : Mul {ℓu_1} K = i1.to_semiring.to_monoid.to_mul in
+  let s3 : AddMonoid {ℓu_1} K = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+  let s4 : K = s3.to_zero.zero in
+  let s5 : s1 = s3.to_add.add in
+  let s6 : s1 = i1.to_div.div in
+  let s7 : s1 = s2.mul in
+  λ a. λ b.
+  let s8 : K = s6 a b in
+  λ c.
+  let s9 : K = s7 b c in
+  λ d.
+  let s10 : K = s5 s8 (s6 c d) in
+  let s11 : K = s7 a d in
+  let s12 : K = s7 b d in
+  λ hbc. λ hbd. λ hb. λ hd.
+  let s13 : GroupWithZero {ℓu_1} K = DivisionSemiring-to_group_with_zero {ℓu_1} {K = K} ⦃self = i1⦄ in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = K} s10 (add-div {ℓu_1} K cK i1 s11 s9 s12 i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = K} s10 (s5 (mul-div-mul_right {ℓu_1} K cK s13 d a b hd i) (s6 s9 s12))) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = K} s10 (s5 s8 (s6 (Commute-eq {ℓu_1} K cK s2 b c hbc i) s12))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = K}
+  s10 (s5 s8 (s6 (s7 c b) (Commute-eq {ℓu_1} K cK s2 b d hbd i)))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = K} s10
+  (s5 s8 (mul-div-mul_right {ℓu_1} K cK s13 b c d hb i))) (λ _. s10)))))
+
+abbrev pub Field-to_grind_field {ℓu_1} : {K : Type ℓu_1} ⦃cK : Coded {ℓu_1} K⦄ ⦃i1 : Field {ℓu_1}
+    K⦄ → Lean-Grind-Field {ℓu_1} K
+Field-to_grind_field {K} ⦃cK⦄ ⦃i1⦄ =
+  let s1 = i1.to_z_pow.zpow in
+  let s2 : Semiring {ℓu_1} K = i1.to_comm_ring.to_ring.to_semiring in
+  let s3 : Zero {ℓu_1} K = s2.to_add_comm_monoid.to_add_monoid.to_zero in
+  let s4 = s2.to_monoid in
+  let s5 = Field-to_division_ring {ℓu_1} {K = K} ⦃self = i1⦄ in
+  let s6 : K = ((Semiring-to_grind_semiring {ℓu_1} K ⦃cα = cK⦄ ⦃s = s2⦄).of_nat 1).of_nat in
+  let s7 = DivisionRing-to_div_inv_monoid {ℓu_1} {K = K} ⦃self = s5⦄ in
+  let s8 : K = s4.to_one.one in
+  let s9 : K → K → K = s4.to_mul.mul in
+  let s10 : K = s3.zero in
+  let s11 : ℕ → K → K = s4.to_n_pow.npow in
+  let s12 = Field-to_semifield {ℓu_1} {K = K} ⦃i1 = i1⦄ in
+  record { to_comm_ring = CommRing-to_grind_comm_ring {ℓu_1} K ⦃cα = cK⦄ ⦃s = i1.to_comm_ring⦄; to_inv = i1.to_inv;
+  to_div = i1.to_div; zpow = record { h_pow = λ a n. s1 n a }; div_eq_mul_inv = i1.div_eq_mul_inv; zero_ne_one = zero-ne-one {ℓu_1}
+  K s3 s4.to_one (NeZero-one {ℓu_1} K cK (inst_mul_zero_one_class_of_semiring {ℓu_1} {α = K} ⦃i1 = s2⦄)
+  s5.to_nontrivial); inv_zero = i1.inv_zero; mul_inv_cancel = i1.mul_inv_cancel; zpow_zero = λ a. coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} K ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = K} (s1 (ℤ.of_nat 0) a) (pow-zero {ℓu_1} K cK s4 a
+  i2)) (zpow-of_nat {ℓu_1} K cK s7 a 0)) i) s6)) (≡ᵖ_intro {ℓu_1} K s8 s6 (λ _. s8)); zpow_succ = λ a n.
+  let s13 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s14 : K = s1 (Int-add s13 (ℤ.of_nat 1)) a in
+  let s15 : K = s9 (s1 s13 a) a in
+  let s16 : K = s11 (Nat-add n 1) a in
+  by_cases {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = K} a s10) (path-prop {ℓu_1} K cK a s10) (El (Eqᵖ {ℓu_1} K
+  s14 s15)) (λ _. coe 0 1 (i. El (Eqᵖ {ℓu_1} K (s1 (Int-nat_cast-add-one n i) a) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  K (zpow-nat_cast {ℓu_1} K cK s7 a (Nat-add n 1) i) s15)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} K s16 (s9 (zpow-nat_cast {ℓu_1}
+  K cK s7 a n i) a))) (≡ᵖ_intro {ℓu_1} K s16 (s9 (s11 n a) a) (pow-succ {ℓu_1} K cK s4 a n))))) (λ h. ≡ᵖ_intro {ℓu_1}
+  K s14 s15 (zpow-add_one₀ {ℓu_1} K cK (DivisionSemiring-to_group_with_zero {ℓu_1} {K = K} ⦃self = Semifield-to_division_semiring {ℓu_1}
+  {K = K} ⦃self = s12⦄⦄) a h s13)); zpow_neg = λ a n.
+  let s13 : K = i1.to_inv.inv (s1 n a) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} K (zpow-neg {ℓu_1} K cK (CommGroupWithZero-to_division_comm_monoid {ℓu_1} {G₀ = K}
+  ⦃cG₀ = cK⦄ ⦃i1 = Semifield-to_comm_group_with_zero {ℓu_1} {K = K} ⦃self = s12⦄⦄).to_division_monoid
+  a n i) s13)) (≡ᵖ_intro {ℓu_1} K s13 s13 (λ _. s13)) }
+
+abbrev pub DivisionRing-IsDomain {ℓu_1} : (K : Type ℓu_1) → (cK : Coded {ℓu_1} K) → (i1 : DivisionRing {ℓu_1}
+    K) → IsDomain {ℓu_1} K ⦃i1 = i1.to_ring.to_semiring⦄
+DivisionRing-IsDomain = λ K. λ cK. λ i1. NoZeroDivisors-to_IsDomain {ℓu_1} K cK i1.to_ring i1.to_nontrivial
+  (GroupWithZero-NoZeroDivisors {ℓu_1} K cK (DivisionSemiring-to_group_with_zero {ℓu_1} {K = K} ⦃self = DivisionRing-to_division_semiring {ℓu_1}
+  {K = K} ⦃i1 = i1⦄⦄))
+
+abbrev pub Field-IsDomain {ℓu_1} : (K : Type ℓu_1) (cK : Coded {ℓu_1} K) (i1 : Field {ℓu_1} K) → IsDomain {ℓu_1}
+    K ⦃i1 = i1.to_comm_ring.to_ring.to_semiring⦄
+Field-IsDomain K cK i1 = DivisionRing-IsDomain {ℓu_1} K cK (Field-to_division_ring {ℓu_1} {K = K} ⦃self = i1⦄)
+
+abbrev pub inv-sub-inv' {ℓu_1} : (K : Type ℓu_1) → (cK : Coded {ℓu_1} K) → (i1 : DivisionRing {ℓu_1}
+    K) →
+    let s1 : Semiring {ℓu_1} K = i1.to_ring.to_semiring in
+    let s2 : K = s1.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+    let s3 : K → K → K = i1.to_ring.to_sub.sub in
+    let s4 : K → K = i1.to_inv.inv in
+    let s5 : K → K → K = s1.to_monoid.to_mul.mul in
+    (a : K) → (b : K) → (ha : ◌≡◌ {ℓu_1} {A = K} a s2 → ⊥) → (hb : ◌≡◌ {ℓu_1} {A = K}
+    b s2 → ⊥) → ◌≡◌ {ℓu_1} {A = K} (s3 (s4 a) (s4 b)) (s5 (s5 (s4 a) (s3 b a)) (s4 b))
+inv-sub-inv' = λ K. λ cK. λ i1.
+  let s1 : Semiring {ℓu_1} K = i1.to_ring.to_semiring in
+  let s2 : K = s1.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  let s3 : K → K → K = i1.to_ring.to_sub.sub in
+  let s4 : K → K = i1.to_inv.inv in
+  let s5 : K → K → K = s1.to_monoid.to_mul.mul in
+  λ a. λ b. λ ha. λ hb.
+  let s6 : GroupWithZero {ℓu_1} K = DivisionSemiring-to_group_with_zero {ℓu_1} {K = K} ⦃self = DivisionRing-to_division_semiring {ℓu_1}
+  {K = K} ⦃i1 = i1⦄⦄ in
+  inv_of-sub-inv_of {ℓu_1} K cK i1.to_ring a b (invertible_of_nonzero {ℓu_1} {α = K} ⦃cα = cK⦄ ⦃i1 = s6⦄
+  {a = a} ha) (invertible_of_nonzero {ℓu_1} {α = K} ⦃cα = cK⦄ ⦃i1 = s6⦄ {a = b} hb)

@@ -1,0 +1,808 @@
+from ml.Base.Cases use void
+from ml.Base.Data use Bool, false, suc, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Σ_coded', ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Inductive use ind_field, same_field, same_refl
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, no_confusion_of_nat
+from ml.Base.Logic use ◌≢ᵖ◌
+from ml.Base.Nat use Nat-add, Nat-div, Nat-mul, Nat-pow
+from ml.Base.Notation use Add, Div, IntCast, Inv, LE, LT, Max, Min, Mul, NatCast, Neg, OfNat, Sub, ◌<◌, ◌>ᵖ◌, ◌>◌, ◌∣◌
+from ml.Base.Primitives use And-intro, Eq-ndrec, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Eq-prop_intro, inj_eq_helper, inline
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-dec_le, Int-dec_lt, Int-inst_decidable_eq, Int-inst_dvd, Int-inst_lt_int, Int-mul, Int-nat_abs, Int-neg, Int-pow, Int-sub, inst_nat_cast_int
+from ml.Init.Data.Int.DivMod.Basic use Int-div_exact, Int-ediv, Int-tdiv
+from ml.Init.Data.Int.DivMod.Bootstrap use Int-of_nat-dvd
+from ml.Init.Data.Int.DivMod.Lemmas use Int-div_exact-eq-tdiv, Int-dvd-nat_abs, Int-dvd_iff_dvd_of_dvd-add, Int-ediv-one, Int-nat_abs-ediv_of_dvd, Int-nat_abs-tdiv
+from ml.Init.Data.Int.Lemmas use Int-neg-mul
+from ml.Init.Data.Int.Order use Int-nat_abs-mul, Int-nat_abs-nat_cast, Int-nat_abs-neg, Int-nat_abs_pos, Int-ne_of_gt, Int-ne_of_lt
+from ml.Init.Data.Int.Pow use Int-nat_abs-pow
+from ml.Init.Data.Nat.Basic use Nat-mul_assoc, Nat-ne_of_gt, Nat-pos_of_ne-zero
+from ml.Init.Data.Nat.Coprime use Nat-Coprime, Nat-Coprime-coprime_div_left, Nat-Coprime-coprime_div_right, Nat-Coprime-coprime_dvd_left, Nat-Coprime-dvd_of_dvd-mul_right, Nat-Coprime-gcd-eq-one, Nat-Coprime-gcd-mul_left_cancel_right, Nat-Coprime-mul_left, Nat-Coprime-pow, Nat-Coprime-symm, Nat-Coprimeᵖ, Nat-coprime_div-gcd-div-gcd, Nat-coprime_mul_iff_left, Nat-coprime_mul_iff_right, Nat-coprime_one_right, Nat-inst_decidable_coprime
+from ml.Init.Data.Nat.Div.Basic use Nat-div-one, Nat-div_exact, Nat-inst_dvd
+from ml.Init.Data.Nat.Dvd use Nat-div-mul_cancel, Nat-dvd-mul_left, Nat-dvd-mul_right, Nat-dvd_trans, Nat-eq-one_of_dvd-one
+from ml.Init.Data.Nat.Gcd use Nat-div-gcd_pos_of_pos_left, Nat-div-gcd_pos_of_pos_right, Nat-dvd-gcd, Nat-gcd, Nat-gcd-dvd_left, Nat-gcd-dvd_right, Nat-gcd-one_right, Nat-gcd_pos_of_pos_left, Nat-gcd_pos_of_pos_right
+from ml.Init.Data.Nat.Lemmas use Nat-pow-eq-zero-simp_1
+from ml.Init.Prelude use Decidable, Decidable-is_false, Decidable-is_true, DecidableEq, Nat-ctor_idx, Nat-mul_pos, dite', id, inst_decidable_eq_bool, inst_decidable_eq_nat, inst_decidable_not, inst_lt_nat, ite, max_of_le, min_of_le, of_decide-eq_true
+from ml.Init.SimpLemmas use false_and
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record Rat : Type 0 where
+  pub num : ℤ
+  pub den : ℕ
+  pub den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥
+  pub reduced : Nat-Coprime (Int-nat_abs num) den
+
+abbrev pub Rat-coded : Coded {0} Rat
+Rat-coded =
+  let s1 = ℤ × ℕ in
+  let s2 = Σ_coded' {0, 0} ℤ (λ _. ℕ) ℤ_coded (λ _. ℕ_coded) in
+  record { code = λ s. ind_field {0, 0} s1 s2 (s.num, s.den); inj = λ s t p. J {0, 0} s1 (s.num, s.den) (λ w _. (h : ◌≡◌ {0}
+  {A = ℕ} w.1 0 → ⊥) → (h1 : Nat-Coprime (Int-nat_abs w.0) w.1) → Id {0} Rat s (record { num = w.0; den = w.1;
+  den_nz = h; reduced = h1 })) (λ _ _. same_refl {0} Rat s) (t.num, t.den) (same_field {0, 0} s1 s2 (s.num, s.den)
+  (t.num, t.den) p) t.den_nz t.reduced }
+
+abbrev pub Rat-mk' : (num : ℤ) (den : ℕ) (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) (reduced : Nat-Coprime
+    (Int-nat_abs num) den) → Rat
+Rat-mk' num den den_nz reduced = record { num = num; den = den; den_nz = den_nz; reduced = reduced }
+
+abbrev pub Rat-rec {ℓu} : {motive : Rat → Type ℓu} (mk' : (num : ℤ) → (den : ℕ) → (den_nz : El (◌≢ᵖ◌ {0}
+    {A = ℕ} den 0)) → (reduced : El (Nat-Coprimeᵖ (Int-nat_abs num) den)) → motive (record { num = num;
+    den = den; den_nz = λ x. ¬ᵖ_elim (Eqᵖ {0} ℕ den 0) den_nz (≡ᵖ_intro {0} ℕ den 0 x); reduced = record {
+    out = reduced } })) (t : Rat) → motive t
+Rat-rec {motive} mk' t = mk' t.num t.den (¬ᵖ_intro (Eqᵖ {0} ℕ t.den 0) (λ x. t.den_nz (≡ᵖ_elim {0} ℕ
+  ℕ_coded t.den 0 x))) t.reduced.out
+
+abbrev pub Rat-maybe_normalize-proof_1 : (den : ℕ) → (g : ℕ) → (den_nz : ◌≡◌ {0} {A = ℕ} (Nat-div
+    den g) 0 → ⊥) → (hg : El (Eqᵖ {0} ℕ g 1)) → ◌≡◌ {0} {A = ℕ} den 0 → ⊥
+Rat-maybe_normalize-proof_1 = λ den. λ g. λ den_nz. λ hg. coe 0 1 (i. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℕ} (Nat-div den g) (Nat-div-one den i1)) (λ i1. Nat-div den (≡ᵖ_elim {0} ℕ ℕ_coded g 1 hg i1)))
+  i) 0 → ⊥) den_nz
+
+abbrev pub Rat-maybe_normalize-proof_2 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (num : ℤ) → (den : ℕ) → (g : ℕ) →
+    let s2 : ℤ = Int-ediv num (s1 g) in
+    (reduced : Nat-Coprime (Int-nat_abs s2) (Nat-div den g)) → (hg : El (Eqᵖ {0} ℕ g 1)) → Nat-Coprime (Int-nat_abs
+    num) den
+Rat-maybe_normalize-proof_2 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ num. λ den. λ g.
+  let s2 : ℤ = Int-ediv num (s1 g) in
+  λ reduced. λ hg. coe 0 1 (i. Nat-Coprime (Int-nat_abs ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} s2 (Int-ediv-one
+  num i1)) (λ i1. Int-ediv num (s1 (≡ᵖ_elim {0} ℕ ℕ_coded g 1 hg i1)))) i)) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℕ} (Nat-div den g) (Nat-div-one den i1)) (λ i1. Nat-div den (≡ᵖ_elim {0} ℕ ℕ_coded g 1 hg i1)))
+  i)) reduced
+
+abbrev pub Rat-maybe_normalize : (num : ℤ) (den g : ℕ) (dvd_num : ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ g) num) (dvd_den : ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄
+    g den) (den_nz : ◌≡◌ {0} {A = ℕ} (Nat-div den g) 0 → ⊥) (reduced : Nat-Coprime (Int-nat_abs (Int-ediv
+    num (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ g))) (Nat-div den g)) → Rat
+Rat-maybe_normalize num den g dvd_num dvd_den den_nz reduced = dite' {0} {α = Rat} (Eqᵖ {0} ℕ g 1) ⦃h = inst_decidable_eq_nat
+  g 1⦄ (λ hg. record { num = num; den = den; den_nz = Rat-maybe_normalize-proof_1 den g den_nz hg; reduced = Rat-maybe_normalize-proof_2
+  num den g reduced hg }) (λ _. record { num = Int-div_exact num (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+  g) dvd_num; den = Nat-div_exact den g dvd_den; den_nz = den_nz; reduced = reduced })
+
+abbrev pub Rat-normalize-dvd-num :
+    let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (num : ℤ) →
+    let s3 : ℕ = Int-nat_abs num in
+    (den : ℕ) →
+    let s4 : ℕ = Nat-gcd s3 den in
+    (g : ℕ) → (e : ◌≡◌ {0} {A = ℕ} g s4) → s1 (s2 g) num
+Rat-normalize-dvd-num =
+  let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ num.
+  let s3 : ℕ = Int-nat_abs num in
+  λ den.
+  let s4 : ℕ = Nat-gcd s3 den in
+  λ g. λ e.
+  let s5 : ℤ = s2 s4 in
+  let s6 : Ω = (Int-inst_dvd).dvd s5 (s2 s3) in
+  coe 1 0 (i. s1 (s2 (e i)) num) (record { out = coe 0 1 (i. El (propext {a = s6} {b = (Int-inst_dvd).dvd s5 num}
+  (λ x. ((Int-dvd-nat_abs s5 num).0 (record { out = x })).out, λ x. ((Int-dvd-nat_abs s5 num).1 (record { out = x })).out)
+  i)) (coe 1 0 (i. El (propext {a = s6} {b = (Nat-inst_dvd).dvd s4 s3} (λ x. ((Int-of_nat-dvd s4 s3).0 (record {
+  out = x })).out, λ x. ((Int-of_nat-dvd s4 s3).1 (record { out = x })).out) i)) (Nat-gcd-dvd_left s3 den).out) })
+
+abbrev pub Rat-normalize-reduced : (num : ℤ) →
+    let s1 : ℕ = Int-nat_abs num in
+    (den : ℕ) → (g : ℕ) →
+    let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ g in
+    (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) → (e : ◌≡◌ {0} {A = ℕ} g (Nat-gcd s1 den)) → Nat-Coprime
+    (Int-nat_abs (Int-ediv num s2)) (Nat-div den g)
+Rat-normalize-reduced = λ num.
+  let s1 : ℕ = Int-nat_abs num in
+  λ den. λ g.
+  let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ g in
+  λ den_nz. λ e. coe 1 0 (i. Nat-Coprime ((coe 1 0 (i1. ◌≡◌ {0} {A = ℕ} (Int-nat_abs-ediv_of_dvd num s2
+  (Rat-normalize-dvd-num num den g e) i1) (Nat-div s1 g)) (λ i1. Nat-div s1 (Int-nat_abs-nat_cast g i1))) i) (Nat-div
+  den g)) (coe 1 0 (i. Nat-Coprime (Nat-div s1 (e i)) (Nat-div den (e i))) (Nat-coprime_div-gcd-div-gcd s1 den (Nat-gcd_pos_of_pos_right
+  s1 den (Nat-pos_of_ne-zero den den_nz))))
+
+abbrev pub Rat-cases_on {ℓu} : {motive : Rat → Type ℓu} (t : Rat) (mk' : (num : ℤ) → (den : ℕ) → (den_nz : El
+    (◌≢ᵖ◌ {0} {A = ℕ} den 0)) → (reduced : El (Nat-Coprimeᵖ (Int-nat_abs num) den)) → motive (record {
+    num = num; den = den; den_nz = λ x. ¬ᵖ_elim (Eqᵖ {0} ℕ den 0) den_nz (≡ᵖ_intro {0} ℕ den 0 x);
+    reduced = record { out = reduced } })) → motive t
+Rat-cases_on {motive} t mk' = Rat-rec {ℓu} {motive = motive} (λ num den den_nz reduced. mk' num den den_nz reduced)
+  t
+
+abbrev pub Rat-NoConfusionType {ℓu} : (P : Type ℓu) (t t' : Rat) → Type ℓu
+Rat-NoConfusionType P t t' = (El (Eqᵖ {0} ℤ t.num t'.num) → El (Eqᵖ {0} ℕ t.den t'.den) → P) → P
+
+abbrev pub Rat-no_confusion {ℓu} : {P : Type ℓu} {t t' : Rat} (eq' : El (Eqᵖ {0} Rat t t')) → Rat-NoConfusionType {ℓu}
+    P t t'
+Rat-no_confusion {P} {t} {t'} eq' = Eq-ndrec {ℓu, 0} {α = Rat} ⦃cα = Rat-coded⦄ {a = t} {motive = λ t'1. Rat-NoConfusionType {ℓu}
+  P t t'1} (Rat-cases_on {ℓu} {motive = λ t1. Rat-NoConfusionType {ℓu} P t1 t1} t (λ num den _ _ k. k (≡ᵖ_intro {0}
+  ℤ num num (λ _. num)) (≡ᵖ_intro {0} ℕ den den (λ _. den)))) {b = t'} eq'
+
+abbrev pub Rat-den_pos : (self : Rat) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 self.den
+Rat-den_pos self = Nat-pos_of_ne-zero self.den self.den_nz
+
+abbrev pub Rat-add-proof_1 : (a b : Rat) → ◌≡◌ {0} {A = ℕ} (Nat-mul a.den b.den) 0 → ⊥
+Rat-add-proof_1 a b = Nat-ne_of_gt (Nat-mul a.den b.den) 0 (Nat-mul_pos a.den b.den (Rat-den_pos a) (Rat-den_pos
+  b))
+
+abbrev pub Rat-add-aux :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : Rat) → (b : Rat) → (g : ℕ) → (ad : ℕ) →
+    let s2 : ℤ = s1 ad in
+    let s3 : ℤ = Int-mul b.num s2 in
+    let s4 : ℕ = Nat-mul ad b.den in
+    (bd : ℕ) →
+    let s5 : ℤ = s1 bd in
+    let s6 : ℤ = Int-mul a.num s5 in
+    let s7 : ℤ = Int-add s6 s3 in
+    let s8 : ℕ = Int-nat_abs s7 in
+    let s9 : ℕ = Nat-gcd s8 g in
+    (hg : ◌≡◌ {0} {A = ℕ} g (Nat-gcd a.den b.den)) → (had : ◌≡◌ {0} {A = ℕ} ad (Nat-div a.den
+    g)) → (hbd : ◌≡◌ {0} {A = ℕ} bd (Nat-div b.den g)) → El (Eqᵖ {0} ℕ s9 (Nat-gcd s8 s4))
+Rat-add-aux =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b. λ g. λ ad.
+  let s2 : ℤ = s1 ad in
+  let s3 : ℤ = Int-mul b.num s2 in
+  let s4 : ℕ = Nat-mul ad b.den in
+  λ bd.
+  let s5 : ℤ = s1 bd in
+  let s6 : ℤ = Int-mul a.num s5 in
+  let s7 : ℤ = Int-add s6 s3 in
+  let s8 : ℕ = Int-nat_abs s7 in
+  let s9 : ℕ = Nat-gcd s8 g in
+  λ hg. λ had. λ hbd.
+  let s10 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  let s11 : ℕ → ℕ → Ω = (Nat-inst_dvd).dvd in
+  let s12 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s13 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+  let s14 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  let s15 = λ (a1 : ℕ) (b1 : ℕ). Int-of_nat-dvd a1 b1 in
+  let s16 = λ (a1 : ℤ) (b1 : ℤ). Int-dvd-nat_abs a1 b1 in
+  let s17 = λ (a1 : ℕ) (b1 : ℕ) (g1 : ℕ). Nat-dvd_trans a1 b1 g1 in
+  let s18 : ℕ = Int-nat_abs a.num in
+  let s19 : ℕ = Int-nat_abs b.num in
+  let s20 : ℕ = Nat-mul s19 ad in
+  let s21 : ℕ = Int-nat_abs s3 in
+  let s22 : ℤ = s1 s21 in
+  let s23 : ℕ = Nat-mul s18 bd in
+  let s24 : ℕ = Nat-mul s18 (Int-nat_abs s5) in
+  let s25 : ℕ = Int-nat_abs s6 in
+  let s26 : ℤ = s1 s25 in
+  let s27 : ℤ = s1 s8 in
+  let s28 : ℕ = Nat-gcd ad s8 in
+  let s29 : s10 s28 ad = Nat-gcd-dvd_left ad s8 in
+  let s30 : ℕ = Nat-gcd bd s8 in
+  let s31 : s10 s30 bd = Nat-gcd-dvd_left bd s8 in
+  let be : ◌≡◌ {0} {A = ℕ} (Nat-mul bd g) b.den = coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-mul (hbd i) g)
+  b.den) (Nat-div-mul_cancel g b.den (coe 1 0 (i. s10 (hg i) b.den) (Nat-gcd-dvd_right a.den b.den))) in coe 1 0 (i. El
+  (Eqᵖ {0} ℕ s9 (Nat-gcd s8 ((coe 1 0 (i1. ◌≡◌ {0} {A = ℕ} s4 (Nat-mul_assoc ad bd g i1)) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℕ} s4 (Nat-mul ad (be i1))) (λ _. s4))) i)))) (coe 1 0 (i. El (Eqᵖ {0} ℕ s9 (Nat-Coprime-gcd-mul_left_cancel_right
+  (Nat-mul ad bd) s8 g (let cop : Nat-Coprime ad bd = coe 1 0 (i1. Nat-Coprime (had i1) bd) (coe 1 0 (i1. Nat-Coprime
+  (Nat-div a.den g) (hbd i1)) (coe 1 0 (i1. Nat-Coprime (Nat-div a.den (hg i1)) (Nat-div b.den (hg i1))) (Nat-coprime_div-gcd-div-gcd
+  a.den b.den (Nat-gcd_pos_of_pos_left a.den b.den (Rat-den_pos a))))) in
+  let H1 : (d : ℕ) →
+  let s32 : ℕ = Nat-gcd d s8 in
+  ◌↔◌ {0, 0} (s10 s32 s23) (s10 s32 s20) = λ d.
+  let s32 : ℕ = Nat-gcd d s8 in
+  let s33 : Ω = s11 s32 s24 in
+  let s34 : Ω = s11 s32 s21 in
+  let s35 : ℤ = s1 s32 in
+  let s36 : Ω = s13 s35 s22 in
+  let s37 = s14 s35 s22 in
+  let s38 : ◌↔◌ {0, 0} s37 (s10 s32 s21) = s15 s32 s21 in
+  let s39 : Ω = s13 s35 s3 in
+  let s40 = s14 s35 s3 in
+  let s41 : ◌↔◌ {0, 0} s37 s40 = s16 s35 s3 in
+  let s42 : Ω = s13 s35 s26 in
+  let s43 = s14 s35 s26 in
+  let s44 : ◌↔◌ {0, 0} s43 (s10 s32 s25) = s15 s32 s25 in
+  let s45 : Ω = s13 s35 s6 in
+  let s46 = s14 s35 s6 in
+  let s47 : ◌↔◌ {0, 0} s43 s46 = s16 s35 s6 in
+  let s48 : Ω = s13 s35 s27 in
+  let s49 = s14 s35 s27 in
+  let s50 : ◌↔◌ {0, 0} s49 (s14 s35 s7) = s16 s35 s7 in
+  let s51 : ◌↔◌ {0, 0} s49 (s10 s32 s8) = s15 s32 s8 in
+  let s52 : ◌↔◌ {0, 0} s46 s40 = Int-dvd_iff_dvd_of_dvd-add s35 s6 s3 (record { out = coe 0 1 (i1. El (s12
+  s48 (s13 s35 s7) (λ x. (s50.0 (record { out = x })).out, λ x. (s50.1 (record { out = x })).out) i1)) (coe 1 0 (i1. El
+  (s12 s48 (s11 s32 s8) (λ x. (s51.0 (record { out = x })).out, λ x. (s51.1 (record { out = x })).out) i1)) (Nat-gcd-dvd_right
+  d s8).out) }) in
+  let s53 = coe 0 1 (i1. El (Iffᵖ s33 (s12 s36 s34 (λ x. (s38.0 (record { out = x })).out, λ x. (s38.1 (record {
+  out = x })).out) i1))) (coe 1 0 (i1. El (Iffᵖ s33 (s12 s36 s39 (λ x. (s41.0 (record { out = x })).out, λ x. (s41.1
+  (record { out = x })).out) i1))) (coe 0 1 (i1. El (Iffᵖ (s11 s32 (Int-nat_abs-mul a.num s5 i1)) s39)) (coe 0 1 (i1. El
+  (Iffᵖ (s12 s42 (s11 s32 s25) (λ x. (s44.0 (record { out = x })).out, λ x. (s44.1 (record { out = x })).out)
+  i1) s39)) (coe 1 0 (i1. El (Iffᵖ (s12 s42 s45 (λ x. (s47.0 (record { out = x })).out, λ x. (s47.1 (record {
+  out = x })).out) i1) s39)) (↔ᵖ_intro s45 s39 (λ x. (s52.0 (record { out = x })).out) (λ x. (s52.1 (record {
+  out = x })).out)))))) in
+  coe 0 1 (i1. ◌↔◌ {0, 0} (s10 s32 s24) (s10 s32 (Int-nat_abs-mul b.num s2 i1))) (λ x. record { out = ↔ᵖ_mp
+  s33 s34 s53 x.out }, λ x. record { out = ↔ᵖ_mpr s33 s34 s53 x.out }) in Nat-Coprime-mul_left ad s8 bd (record {
+  out = ≡ᵖ_intro {0} ℕ s28 1 (Nat-eq-one_of_dvd-one s28 ((coe 0 1 (i1. s10 s28 a.den → s10 s28 (Nat-Coprime-gcd-eq-one
+  s18 a.den a.reduced i1)) (Nat-dvd-gcd s28 s18 a.den (Nat-Coprime-dvd_of_dvd-mul_right s28 bd s18 (Nat-Coprime-coprime_dvd_left
+  s28 ad bd s29 cop) ((H1 ad).1 (s17 s28 ad s20 s29 (Nat-dvd-mul_left ad s19)))))) (s17 s28 ad a.den s29 (coe 0 1 (i1. s10
+  ad ((coe 1 0 (i2. ◌≡◌ {0} {A = ℕ} (Nat-mul (had i2) g) a.den) (Nat-div-mul_cancel g a.den (coe 1 0 (i2. s10
+  (hg i2) a.den) (Nat-gcd-dvd_left a.den b.den)))) i1)) (Nat-dvd-mul_right ad g))))) }) (record { out = ≡ᵖ_intro {0}
+  ℕ s30 1 (Nat-eq-one_of_dvd-one s30 ((coe 0 1 (i1. s10 s30 b.den → s10 s30 (Nat-Coprime-gcd-eq-one s19 b.den
+  b.reduced i1)) (Nat-dvd-gcd s30 s19 b.den (Nat-Coprime-dvd_of_dvd-mul_right s30 ad s19 (Nat-Coprime-coprime_dvd_left
+  s30 bd ad s31 (Nat-Coprime-symm ad bd cop)) ((H1 bd).0 (s17 s30 bd s23 s31 (Nat-dvd-mul_left bd s18)))))) (s17
+  s30 bd b.den s31 (coe 0 1 (i1. s10 bd (be i1)) (Nat-dvd-mul_right bd g))))) })) i))) (≡ᵖ_intro {0} ℕ s9
+  s9 (λ _. s9)))
+
+abbrev pub Rat-add-proof_4 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : Rat) → (b : Rat) →
+    let s2 : ℕ = Nat-gcd a.den b.den in
+    let s3 : ℕ = Nat-div b.den s2 in
+    let s4 : ℕ = Nat-div a.den s2 in
+    let s5 : ℕ = Int-nat_abs (Int-add (Int-mul a.num (s1 s3)) (Int-mul b.num (s1 s4))) in
+    El (Eqᵖ {0} ℕ (Nat-gcd s5 s2) (Nat-gcd s5 (Nat-mul s4 b.den)))
+Rat-add-proof_4 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ = Nat-gcd a.den b.den in
+  let s3 : ℕ = Nat-div b.den s2 in
+  let s4 : ℕ = Nat-div a.den s2 in
+  let s5 : ℕ = Int-nat_abs (Int-add (Int-mul a.num (s1 s3)) (Int-mul b.num (s1 s4))) in
+  Rat-add-aux a b s2 s4 s3 (λ _. s2) (λ _. s4) (λ _. s3)
+
+abbrev pub Rat-blt : (a b : Rat) → Bool
+Rat-blt a b =
+  let s1 = ℤ.of_nat 0 in
+  let s2 : Bool = elim (Int-dec_lt a.num s1).decide as (λ _. Bool) [ false ↦ false | true ↦ (Int-dec_le s1
+  b.num).decide ] in
+  let s3 : Bool = elim (Int-dec_lt s1 a.num).decide as (λ _. Bool) [ false ↦ false | true ↦ (Int-dec_le b.num
+  s1).decide ] in
+  let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  ite {0} {α = Bool} (Eqᵖ {0} Bool s2 true) ⦃h = inst_decidable_eq_bool s2 true⦄ true (ite {0} {α = Bool}
+  (Eqᵖ {0} ℤ a.num s1) ⦃h = Int-inst_decidable_eq a.num s1⦄ (Int-dec_lt s1 b.num).decide (ite {0} {α = Bool}
+  (Eqᵖ {0} Bool s3 true) ⦃h = inst_decidable_eq_bool s3 true⦄ false (Int-dec_lt (Int-mul a.num (s4 b.den))
+  (Int-mul b.num (s4 a.den))).decide))
+
+abbrev pub Rat-inst_le : LE {0} Rat
+Rat-inst_le = record { le = λ a b. Eqᵖ {0} Bool (Rat-blt b a) false }
+
+abbrev pub Rat-inst_decidable_le : (a b : Rat) → Decidable ((Rat-inst_le).le a b)
+Rat-inst_decidable_le a b = inst_decidable_eq_bool (Rat-blt b a) false
+
+abbrev pub Rat-inst_min : Min {0} Rat
+Rat-inst_min = min_of_le {0} {α = Rat} ⦃i1 = Rat-inst_le⦄ ⦃i2 = Rat-inst_decidable_le⦄
+
+abbrev pub Rat-normalize-dvd-den : (num : ℤ) (den g : ℕ) (e : ◌≡◌ {0} {A = ℕ} g (Nat-gcd (Int-nat_abs
+    num) den)) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ g den
+Rat-normalize-dvd-den num den g e = coe 1 0 (i. ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ (e i) den) (Nat-gcd-dvd_right
+  (Int-nat_abs num) den)
+
+abbrev pub Rat-mul-proof_4 : (a b : Rat) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ (Nat-gcd (Int-nat_abs
+    b.num) a.den) a.den
+Rat-mul-proof_4 a b = Rat-normalize-dvd-den b.num a.den (Nat-gcd (Int-nat_abs b.num) a.den) (λ _. Nat-gcd (Int-nat_abs
+  b.num) a.den)
+
+abbrev pub Rat-mul-proof_5 : (a b : Rat) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ (Nat-gcd (Int-nat_abs
+    a.num) b.den) b.den
+Rat-mul-proof_5 a b = Rat-normalize-dvd-den a.num b.den (Nat-gcd (Int-nat_abs a.num) b.den) (λ _. Nat-gcd (Int-nat_abs
+  a.num) b.den)
+
+abbrev pub Rat-mul-proof_6 : (a : Rat) → (b : Rat) →
+    let s1 : ℕ = Nat-gcd (Int-nat_abs b.num) a.den in
+    let s2 : ℕ = Nat-gcd (Int-nat_abs a.num) b.den in
+    ◌≡◌ {0} {A = ℕ} (Nat-mul (Nat-div_exact a.den s1 (Rat-mul-proof_4 a b)) (Nat-div_exact b.den s2 (Rat-mul-proof_5
+    a b))) 0 → ⊥
+Rat-mul-proof_6 = λ a. λ b.
+  let s1 : ℕ = Nat-gcd (Int-nat_abs b.num) a.den in
+  let s2 : ℕ = Nat-gcd (Int-nat_abs a.num) b.den in
+  let s3 : ℕ = Nat-div_exact a.den s1 (Rat-normalize-dvd-den b.num a.den s1 (λ _. s1)) in
+  let s4 : ℕ = Nat-div_exact b.den s2 (Rat-normalize-dvd-den a.num b.den s2 (λ _. s2)) in
+  Nat-ne_of_gt (Nat-mul s3 s4) 0 (Nat-mul_pos s3 s4 (Nat-div-gcd_pos_of_pos_right a.den (Int-nat_abs b.num) (Rat-den_pos
+  a)) (Nat-div-gcd_pos_of_pos_right b.den (Int-nat_abs a.num) (Rat-den_pos b)))
+
+abbrev pub Rat-mk'-no_confusion {ℓu} : {P : Type ℓu} {num : ℤ} {den : ℕ} {den_nz : ◌≡◌ {0} {A = ℕ}
+    den 0 → ⊥} {reduced : Nat-Coprime (Int-nat_abs num) den} {num' : ℤ} {den' : ℕ} {den_nz' : ◌≡◌ {0}
+    {A = ℕ} den' 0 → ⊥} {reduced' : Nat-Coprime (Int-nat_abs num') den'} (eq' : El (Eqᵖ {0} Rat (record {
+    num = num; den = den; den_nz = den_nz; reduced = reduced }) (record { num = num'; den = den'; den_nz = den_nz';
+    reduced = reduced' }))) (k : El (Eqᵖ {0} ℤ num num') → El (Eqᵖ {0} ℕ den den') → P) → P
+Rat-mk'-no_confusion {P} {num} {den} {den_nz} {reduced} {num'} {den'} {den_nz'} {reduced'} eq' k = id {ℓu} {α = P}
+  (Rat-no_confusion {ℓu} {P = P} {t = record { num = num; den = den; den_nz = den_nz; reduced = reduced }} {t' = record {
+  num = num'; den = den'; den_nz = den_nz'; reduced = reduced' }} eq' k)
+
+abbrev pub Rat-mul-proof_1 : (a b : Rat) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ (Nat-cast {0} {R = ℤ}
+    ⦃i1 = inst_nat_cast_int⦄ (Nat-gcd (Int-nat_abs a.num) b.den)) a.num
+Rat-mul-proof_1 a b = Rat-normalize-dvd-num a.num b.den (Nat-gcd (Int-nat_abs a.num) b.den) (λ _. Nat-gcd (Int-nat_abs
+  a.num) b.den)
+
+abbrev pub Rat-mul-proof_2 : (a b : Rat) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ (Nat-cast {0} {R = ℤ}
+    ⦃i1 = inst_nat_cast_int⦄ (Nat-gcd (Int-nat_abs b.num) a.den)) b.num
+Rat-mul-proof_2 a b = Rat-normalize-dvd-num b.num a.den (Nat-gcd (Int-nat_abs b.num) a.den) (λ _. Nat-gcd (Int-nat_abs
+  b.num) a.den)
+
+abbrev pub Rat-mul-simp_1 : (m : ℕ) → (n : ℕ) → (k : ℕ) →
+    let s1 : Ω = Nat-Coprimeᵖ (Nat-mul m n) k in
+    let s2 : Ω = Nat-Coprimeᵖ m k in
+    let s3 : Ω = Nat-Coprimeᵖ n k in
+    let s4 : Ω = Andᵖ s2 s3 in
+    ◌≡◌ {0} {A = Ω} s1 s4
+Rat-mul-simp_1 = λ m. λ n. λ k.
+  let s1 : Ω = Nat-Coprimeᵖ (Nat-mul m n) k in
+  let s2 : Ω = Nat-Coprimeᵖ m k in
+  let s3 : Ω = Nat-Coprimeᵖ n k in
+  let s4 : Ω = Andᵖ s2 s3 in
+  let s5 : ◌↔◌ {0, 0} (Nat-Coprime (Nat-mul m n) k) ((Nat-Coprime m k) × Nat-Coprime n k) = Nat-coprime_mul_iff_left
+  m n k in
+  propext {a = s1} {b = s4} (λ x.
+  let s6 = s5.0 (record { out = x }) in
+  ∧ᵖ_intro s2 s3 s6.0.out s6.1.out, λ x. (s5.1 (record { out = ∧ᵖ_left s2 s3 x }, record { out = ∧ᵖ_right
+  s2 s3 x })).out)
+
+abbrev pub Rat-mul-proof_3 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s2 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    (a : Rat) →
+    let s3 : ℕ = Int-nat_abs a.num in
+    (b : Rat) →
+    let s4 : ℕ = Nat-gcd s3 b.den in
+    let s5 : ℤ = s1 s4 in
+    let s6 : s2 s5 a.num = Rat-normalize-dvd-num a.num b.den s4 (λ _. s4) in
+    let s7 : ℕ = Int-nat_abs b.num in
+    let s8 : ℕ = Nat-gcd s7 a.den in
+    let s9 : ℤ = s1 s8 in
+    let s10 : s2 s9 b.num = Rat-normalize-dvd-num b.num a.den s8 (λ _. s8) in
+    let s11 : ℕ = Int-nat_abs (Int-mul (Int-div_exact a.num s5 s6) (Int-div_exact b.num s9 s10)) in
+    let s12 : ℕ = Nat-div_exact a.den s8 (Rat-normalize-dvd-den b.num a.den s8 (λ _. s8)) in
+    let s13 : ℕ = Nat-div_exact b.den s4 (Rat-normalize-dvd-den a.num b.den s4 (λ _. s4)) in
+    let s14 : ℕ = Nat-mul s12 s13 in
+    Nat-Coprime s11 s14
+Rat-mul-proof_3 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  λ a.
+  let s3 : ℕ = Int-nat_abs a.num in
+  λ b.
+  let s4 : ℕ = Nat-gcd s3 b.den in
+  let s5 : ℤ = s1 s4 in
+  let s6 : s2 s5 a.num = Rat-normalize-dvd-num a.num b.den s4 (λ _. s4) in
+  let s7 : ℕ = Int-nat_abs b.num in
+  let s8 : ℕ = Nat-gcd s7 a.den in
+  let s9 : ℤ = s1 s8 in
+  let s10 : s2 s9 b.num = Rat-normalize-dvd-num b.num a.den s8 (λ _. s8) in
+  let s11 : ℕ = Int-nat_abs (Int-mul (Int-div_exact a.num s5 s6) (Int-div_exact b.num s9 s10)) in
+  let s12 : ℕ = Nat-div_exact a.den s8 (Rat-normalize-dvd-den b.num a.den s8 (λ _. s8)) in
+  let s13 : ℕ = Nat-div_exact b.den s4 (Rat-normalize-dvd-den a.num b.den s4 (λ _. s4)) in
+  let s14 : ℕ = Nat-mul s12 s13 in
+  let s15 : ℕ = Nat-div s3 (Int-nat_abs s5) in
+  let s16 : ℕ = Nat-div s7 (Int-nat_abs s9) in
+  coe 1 0 (i. Nat-Coprime ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} s11 (Nat-mul (Int-nat_abs-tdiv a.num s5 i1) (Int-nat_abs-tdiv
+  b.num s9 i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} s11 (Int-nat_abs-mul (Int-tdiv a.num s5) (Int-tdiv b.num
+  s9) i1)) (λ i1. Int-nat_abs (Int-mul (Int-div_exact-eq-tdiv a.num s5 s6 i1) (Int-div_exact-eq-tdiv b.num s9 s10
+  i1))))) i) s14) (record { out = coe 1 0 (i. El (Rat-mul-simp_1 s15 s16 s14 i)) (∧ᵖ_intro (Nat-Coprimeᵖ s15
+  s14) (Nat-Coprimeᵖ s16 s14) ((Nat-coprime_mul_iff_right s15 s12 s13).1 (Nat-Coprime-coprime_div_right (Nat-div
+  s3 s4) a.den s8 (Nat-Coprime-coprime_div_left s3 a.den s4 a.reduced (Nat-gcd-dvd_left s3 b.den)) (Nat-gcd-dvd_right
+  s7 a.den), Nat-coprime_div-gcd-div-gcd s3 b.den (Nat-gcd_pos_of_pos_right s3 b.den (Rat-den_pos b)))).out ((Nat-coprime_mul_iff_right
+  s16 s12 s13).1 (Nat-coprime_div-gcd-div-gcd s7 a.den (Nat-gcd_pos_of_pos_right s7 a.den (Rat-den_pos a)), Nat-Coprime-coprime_div_right
+  (Nat-div s7 s8) b.den s4 (Nat-Coprime-coprime_div_left s7 b.den s8 b.reduced (Nat-gcd-dvd_left s7 a.den)) (Nat-gcd-dvd_right
+  s3 b.den))).out) })
+
+unfoldable pub Rat-mul : (a b : Rat) → Rat
+Rat-mul a b =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 : ℕ = Nat-gcd (Int-nat_abs a.num) b.den in
+  let s3 : ℕ = Nat-gcd (Int-nat_abs b.num) a.den in
+  Rat-mk' (Int-mul (Int-div_exact a.num (s1 s2) (Rat-mul-proof_1 a b)) (Int-div_exact b.num (s1 s3) (Rat-mul-proof_2
+  a b))) (Nat-mul (Nat-div_exact a.den s3 (Rat-mul-proof_4 a b)) (Nat-div_exact b.den s2 (Rat-mul-proof_5 a b)))
+  (Rat-mul-proof_6 a b) (Rat-mul-proof_3 a b)
+
+abbrev pub Rat-inst_mul : Mul {0} Rat
+Rat-inst_mul = record { mul = Rat-mul }
+
+abbrev pub Rat-inv-proof_1 : (a : Rat) (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a.num (ℤ.of_nat 0)) →
+    ◌≡◌ {0} {A = ℕ} (Int-nat_abs a.num) 0 → ⊥
+Rat-inv-proof_1 a h = Nat-ne_of_gt (Int-nat_abs a.num) 0 ((Int-nat_abs_pos a.num).1 (Int-ne_of_lt a.num (ℤ.of_nat
+  0) h))
+
+abbrev pub Rat-inv-proof_2 : (a : Rat) →
+    let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a.den in
+    let s2 : ℕ = Int-nat_abs a.num in
+    Nat-Coprime (Int-nat_abs (Int-neg s1)) s2
+Rat-inv-proof_2 = λ a.
+  let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a.den in
+  let s2 : ℕ = Int-nat_abs a.num in
+  coe 1 0 (i. Nat-Coprime (Int-nat_abs-neg s1 i) s2) (Nat-Coprime-symm s2 a.den a.reduced)
+
+abbrev pub Rat-inv-proof_3 : (a : Rat) → (h : ◌>◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a.num (ℤ.of_nat
+    0)) → ◌≡◌ {0} {A = ℕ} (Int-nat_abs a.num) 0 → ⊥
+Rat-inv-proof_3 = λ a. λ h. Nat-ne_of_gt (Int-nat_abs a.num) 0 ((Int-nat_abs_pos a.num).1 (Int-ne_of_gt a.num
+  (ℤ.of_nat 0) (record { out = h.out })))
+
+abbrev pub Rat-inv-proof_4 : (a : Rat) → Nat-Coprime (Int-nat_abs (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    a.den)) (Int-nat_abs a.num)
+Rat-inv-proof_4 a = Nat-Coprime-symm (Int-nat_abs a.num) a.den a.reduced
+
+unfoldable pub Rat-inv : (a : Rat) → Rat
+Rat-inv a =
+  let s1 = ℤ.of_nat 0 in
+  let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a.den in
+  dite' {0} {α = Rat} ((Int-inst_lt_int).lt a.num s1) ⦃h = Int-dec_lt a.num s1⦄ (λ h. record { num = Int-neg
+  s2; den = Int-nat_abs a.num; den_nz = Rat-inv-proof_1 a (record { out = h }); reduced = Rat-inv-proof_2 a }) (λ _. dite' {0}
+  {α = Rat} (◌>ᵖ◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a.num s1) ⦃h = Int-dec_lt s1 a.num⦄ (λ h. record {
+  num = s2; den = Int-nat_abs a.num; den_nz = Rat-inv-proof_3 a (record { out = h }); reduced = Rat-inv-proof_4
+  a }) (λ _. a))
+
+abbrev pub Rat-div : (a a' : Rat) → Rat
+Rat-div a a' = Rat-mul a (Rat-inv a')
+
+abbrev pub Rat-inst_div : Div {0} Rat
+Rat-inst_div = record { div = Rat-div }
+
+abbrev pub instInhabitedRat-proof_1 : ◌≡◌ {0} {A = ℕ} 1 0 → ⊥
+instInhabitedRat-proof_1 = λ x. ¬ᵖ_elim (Eqᵖ {0} ℕ 1 0) (of_decide-eq_true (◌≢ᵖ◌ {0} {A = ℕ} 1
+  0) (inst_decidable_not {p = Eqᵖ {0} ℕ 1 0} ⦃dp = inst_decidable_eq_nat 1 0⦄) (λ _. true)) (≡ᵖ_intro {0}
+  ℕ 1 0 x)
+
+abbrev pub Rat-of_int-proof_1 : (num : ℤ) → Nat-Coprime (Int-nat_abs num) 1
+Rat-of_int-proof_1 num = Nat-coprime_one_right (Int-nat_abs num)
+
+abbrev pub Rat-of_int : (num : ℤ) → Rat
+Rat-of_int num = record { num = num; den = 1; den_nz = instInhabitedRat-proof_1; reduced = Rat-of_int-proof_1 num }
+
+abbrev pub Rat-inst_int_cast : IntCast {0} Rat
+Rat-inst_int_cast = record { int_cast = Rat-of_int }
+
+abbrev pub Rat-pow : (q : Rat) (n : ℕ) → Rat
+Rat-pow q n =
+  let s1 : Ω = Notᵖ (Eqᵖ {0} ℕ n 0) in
+  let s2 : Ω = Eqᵖ {0} ℕ q.den 0 in
+  let s3 : Ω = ◌≢ᵖ◌ {0} {A = ℕ} n 0 in
+  record { num = Int-pow q.num n; den = Nat-pow q.den n; den_nz = λ x.
+  let s4 : El (Andᵖ s2 s3) = coe 0 1 (i. El (Nat-pow-eq-zero-simp_1 q.den n i)) (≡ᵖ_intro {0} ℕ (Nat-pow
+  q.den n) 0 x) in
+  ⊥ᵖ_elim (coe 0 1 (i. El (false_and s1 i)) (∧ᵖ_intro Falseᵖ s1 (⊥ᵖ_intro (q.den_nz (≡ᵖ_elim {0}
+  ℕ ℕ_coded q.den 0 (∧ᵖ_left s2 s3 s4)))) (∧ᵖ_right s2 s3 s4))); reduced = coe 1 0 (i. Nat-Coprime (Int-nat_abs-pow
+  q.num n i) (Nat-pow q.den n)) (Nat-Coprime-pow (Int-nat_abs q.num) q.den n n q.reduced) }
+
+abbrev pub Rat-normalize-proof_4 : (num : ℤ) (den : ℕ) (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) →
+    Nat-Coprime (Int-nat_abs (Int-ediv num (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (Nat-gcd (Int-nat_abs
+    num) den)))) (Nat-div den (Nat-gcd (Int-nat_abs num) den))
+Rat-normalize-proof_4 num den den_nz = Rat-normalize-reduced num den (Nat-gcd (Int-nat_abs num) den) den_nz (λ _. Nat-gcd
+  (Int-nat_abs num) den)
+
+abbrev pub Rat-normalize-proof_1 : (num : ℤ) (den : ℕ) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ (Nat-cast {0}
+    {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (Nat-gcd (Int-nat_abs num) den)) num
+Rat-normalize-proof_1 num den = Rat-normalize-dvd-num num den (Nat-gcd (Int-nat_abs num) den) (λ _. Nat-gcd (Int-nat_abs
+  num) den)
+
+abbrev pub inst_decidable_eq_rat-dec_eq-proof_3 : (a : ℤ) → (a' : ℕ) → (a'' : ◌≡◌ {0} {A = ℕ} a'
+    0 → ⊥) → (a''' : Nat-Coprime (Int-nat_abs a) a') → (b : ℕ) → (b' : ◌≡◌ {0} {A = ℕ} b 0 →
+    ⊥) → (xb'' : Nat-Coprime (Int-nat_abs a) b) → (h : ◌≡◌ {0} {A = ℕ} a' b → ⊥) → ◌≡◌ {0}
+    {A = Rat} (record { num = a; den = a'; den_nz = a''; reduced = a''' }) (record { num = a; den = b; den_nz = b';
+    reduced = xb'' }) → ⊥
+inst_decidable_eq_rat-dec_eq-proof_3 = λ a. λ a'. λ a''. λ a'''. λ b. λ b'. λ xb''. λ h. λ n. Rat-mk'-no_confusion {0}
+  {P = ⊥} {num = a} {den = a'} {den_nz = a''} {reduced = a'''} {num' = a} {den' = b} {den_nz' = b'} {reduced' = xb''}
+  (≡ᵖ_intro {0} Rat (record { num = a; den = a'; den_nz = a''; reduced = a''' }) (record { num = a; den = b;
+  den_nz = b'; reduced = xb'' }) n) (λ _ den_eq. h (≡ᵖ_elim {0} ℕ ℕ_coded a' b den_eq))
+
+abbrev pub Rat-normalize-proof_2 : (num : ℤ) (den : ℕ) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ (Nat-gcd
+    (Int-nat_abs num) den) den
+Rat-normalize-proof_2 num den = Rat-normalize-dvd-den num den (Nat-gcd (Int-nat_abs num) den) (λ _. Nat-gcd (Int-nat_abs
+  num) den)
+
+abbrev pub inst_decidable_eq_rat-dec_eq-proof_5 : (a : ℤ) → (a' : ℕ) → (a'' : ◌≡◌ {0} {A = ℕ} a'
+    0 → ⊥) → (a''' : Nat-Coprime (Int-nat_abs a) a') → El (Eqᵖ {0} Rat (record { num = a; den = a'; den_nz = a'';
+    reduced = a''' }) (record { num = a; den = a'; den_nz = a''; reduced = a''' }))
+inst_decidable_eq_rat-dec_eq-proof_5 = λ a. λ a'. λ a''. λ a'''. ≡ᵖ_intro {0} Rat (record { num = a; den = a';
+  den_nz = a''; reduced = a''' }) (record { num = a; den = a'; den_nz = a''; reduced = a''' }) (λ _. record { num = a;
+  den = a'; den_nz = a''; reduced = a''' })
+
+abbrev pub inst_decidable_eq_rat-dec_eq-proof_4 : (a : ℤ) → (a' : ℕ) → (a'' : ◌≡◌ {0} {A = ℕ} a'
+    0 → ⊥) → (a''' : Nat-Coprime (Int-nat_abs a) a') → (b : ℤ) → (b' : ℕ) → (xb'' : ◌≡◌ {0}
+    {A = ℕ} b' 0 → ⊥) → (xb''' : Nat-Coprime (Int-nat_abs b) b') → (h : ◌≡◌ {0} {A = ℤ} a b →
+    ⊥) → ◌≡◌ {0} {A = Rat} (record { num = a; den = a'; den_nz = a''; reduced = a''' }) (record { num = b;
+    den = b'; den_nz = xb''; reduced = xb''' }) → ⊥
+inst_decidable_eq_rat-dec_eq-proof_4 = λ a. λ a'. λ a''. λ a'''. λ b. λ b'. λ xb''. λ xb'''. λ h. λ n. Rat-mk'-no_confusion {0}
+  {P = ⊥} {num = a} {den = a'} {den_nz = a''} {reduced = a'''} {num' = b} {den' = b'} {den_nz' = xb''} {reduced' = xb'''}
+  (≡ᵖ_intro {0} Rat (record { num = a; den = a'; den_nz = a''; reduced = a''' }) (record { num = b; den = b';
+  den_nz = xb''; reduced = xb''' }) n) (λ num_eq _. h (≡ᵖ_elim {0} ℤ ℤ_coded a b num_eq))
+
+abbrev pub inst_decidable_eq_rat-dec_eq : (x x' : Rat) → Decidable (Eqᵖ {0} Rat x x')
+inst_decidable_eq_rat-dec_eq x x' =
+  let s1 : Rat = record { num = x.num; den = x.den; den_nz = x.den_nz; reduced = x.reduced } in
+  let s2 : Rat = record { num = x'.num; den = x'.den; den_nz = x'.den_nz; reduced = x'.reduced } in
+  let s3 : Ω = Eqᵖ {0} Rat s1 s2 in
+  let s4 : Ω = Eqᵖ {0} ℤ x.num x'.num in
+  let s5 : Ω = Eqᵖ {0} ℕ x.den x'.den in
+  dite' {0} {α = Decidable s3} s4 ⦃h = Int-inst_decidable_eq x.num x'.num⦄ (λ h. Eq-ndrec {0, 0} {α = ℤ}
+  ⦃cα = ℤ_coded⦄ {a = x.num} {motive = λ b. (b1 : El (Nat-Coprimeᵖ (Int-nat_abs b) x'.den)) → Decidable
+  (Eqᵖ {0} Rat s1 (record { num = b; den = x'.den; den_nz = x'.den_nz; reduced = record { out = b1 } }))} (λ b.
+  let s6 : Rat = record { num = x.num; den = x'.den; den_nz = x'.den_nz; reduced = record { out = b } } in
+  let s7 : Ω = Eqᵖ {0} Rat s1 s6 in
+  dite' {0} {α = Decidable s7} s5 ⦃h = inst_decidable_eq_nat x.den x'.den⦄ (λ h1. Eq-ndrec {0, 0} {α = ℕ}
+  ⦃cα = ℕ_coded⦄ {a = x.den} {motive = λ b1. (b2 : El (◌≢ᵖ◌ {0} {A = ℕ} b1 0)) → (b3 : El (Nat-Coprimeᵖ
+  (Int-nat_abs x.num) b1)) → Decidable (Eqᵖ {0} Rat s1 (record { num = x.num; den = b1; den_nz = λ x1. ¬ᵖ_elim
+  (Eqᵖ {0} ℕ b1 0) b2 (≡ᵖ_intro {0} ℕ b1 0 x1); reduced = record { out = b3 } }))} (λ _ _. Decidable-is_true
+  {p = Eqᵖ {0} Rat s1 s1} (inst_decidable_eq_rat-dec_eq-proof_5 x.num x.den x.den_nz x.reduced)) {b = x'.den}
+  h1 (¬ᵖ_intro (Eqᵖ {0} ℕ x'.den 0) (λ x1. x'.den_nz (≡ᵖ_elim {0} ℕ ℕ_coded x'.den 0 x1))) b) (λ h1. Decidable-is_false
+  {p = s7} (λ x1. inst_decidable_eq_rat-dec_eq-proof_3 x.num x.den x.den_nz x.reduced x'.den x'.den_nz (record {
+  out = b }) (λ x2. ¬ᵖ_elim s5 h1 (≡ᵖ_intro {0} ℕ x.den x'.den x2)) (≡ᵖ_elim {0} Rat Rat-coded s1
+  s6 x1)))) {b = x'.num} h x'.reduced.out) (λ h. Decidable-is_false {p = s3} (λ x1. inst_decidable_eq_rat-dec_eq-proof_4
+  x.num x.den x.den_nz x.reduced x'.num x'.den x'.den_nz x'.reduced (λ x2. ¬ᵖ_elim s4 h (≡ᵖ_intro {0} ℤ
+  x.num x'.num x2)) (≡ᵖ_elim {0} Rat Rat-coded s1 s2 x1)))
+
+abbrev pub Rat-normalize-den_nz : (num : ℤ) → (den : ℕ) →
+    let s1 : ℕ = Nat-gcd (Int-nat_abs num) den in
+    (g : ℕ) → (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) → (e : ◌≡◌ {0} {A = ℕ} g s1) → ◌≡◌ {0}
+    {A = ℕ} (Nat-div den g) 0 → ⊥
+Rat-normalize-den_nz = λ num. λ den.
+  let s1 : ℕ = Nat-gcd (Int-nat_abs num) den in
+  λ g. λ den_nz. λ e. coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-div den (e i)) 0 → ⊥) (Nat-ne_of_gt (Nat-div
+  den s1) 0 (Nat-div-gcd_pos_of_pos_right den (Int-nat_abs num) (Nat-pos_of_ne-zero den den_nz)))
+
+abbrev pub Rat-normalize-proof_3 : (num : ℤ) (den : ℕ) (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) →
+    ◌≡◌ {0} {A = ℕ} (Nat-div den (Nat-gcd (Int-nat_abs num) den)) 0 → ⊥
+Rat-normalize-proof_3 num den den_nz = Rat-normalize-den_nz num den (Nat-gcd (Int-nat_abs num) den) den_nz (λ _. Nat-gcd
+  (Int-nat_abs num) den)
+
+abbrev pub Rat-neg : (a : Rat) → Rat
+Rat-neg a = record { num = Int-neg a.num; den = a.den; den_nz = a.den_nz; reduced = coe 1 0 (i. Nat-Coprime (Int-nat_abs-neg
+  a.num i) a.den) a.reduced }
+
+abbrev pub Rat-inst_neg : Neg {0} Rat
+Rat-inst_neg = record { neg = Rat-neg }
+
+abbrev pub Rat-sub-aux :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : Rat) → (b : Rat) → (g : ℕ) → (ad : ℕ) →
+    let s2 : ℤ = s1 ad in
+    (bd : ℕ) →
+    let s3 : ℤ = Int-mul a.num (s1 bd) in
+    let s4 : ℕ = Int-nat_abs (Int-sub s3 (Int-mul b.num s2)) in
+    (hg : ◌≡◌ {0} {A = ℕ} g (Nat-gcd a.den b.den)) → (had : ◌≡◌ {0} {A = ℕ} ad (Nat-div a.den
+    g)) → (hbd : ◌≡◌ {0} {A = ℕ} bd (Nat-div b.den g)) → El (Eqᵖ {0} ℕ (Nat-gcd s4 g) (Nat-gcd s4
+    (Nat-mul ad b.den)))
+Rat-sub-aux =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b. λ g. λ ad.
+  let s2 : ℤ = s1 ad in
+  λ bd.
+  let s3 : ℤ = Int-mul a.num (s1 bd) in
+  let s4 : ℕ = Int-nat_abs (Int-sub s3 (Int-mul b.num s2)) in
+  λ hg. λ had. λ hbd.
+  let s5 : ℤ = Int-neg b.num in
+  coe 0 1 (i.
+  let s6 = Int-nat_abs (Int-add s3 ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-mul s5 s2) (Int-neg-mul b.num s2
+  i1)) (λ i1. Int-mul ((let a1 : ◌≡◌ {0} {A = ℤ} s5 s5 = λ _. s5 in a1) i1) s2)) i)) in
+  El (Eqᵖ {0} ℕ (Nat-gcd s6 g) (Nat-gcd s6 (Nat-mul ad b.den)))) (Rat-add-aux a (Rat-neg b) g ad bd hg had hbd)
+
+abbrev pub Rat-sub-proof_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : Rat) → (b : Rat) →
+    let s2 : ℕ = Nat-gcd a.den b.den in
+    let s3 : ℕ = Int-nat_abs (Int-sub (Int-mul a.num (s1 b.den)) (Int-mul b.num (s1 a.den))) in
+    let s4 : ℕ = Nat-gcd s3 (Nat-mul a.den b.den) in
+    (hg : El (Eqᵖ {0} ℕ s2 1)) → El (Eqᵖ {0} ℕ s4 1)
+Rat-sub-proof_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ = Nat-gcd a.den b.den in
+  let s3 : ℕ = Int-nat_abs (Int-sub (Int-mul a.num (s1 b.den)) (Int-mul b.num (s1 a.den))) in
+  let s4 : ℕ = Nat-gcd s3 (Nat-mul a.den b.den) in
+  λ hg.
+  let s5 = λ (a1 : ℕ) (b1 : ℕ). Eq-symm {0} {α = ℕ} {a = a1} {b = b1} in
+  let s6 : ℕ = Nat-gcd s3 1 in
+  coe 0 1 (i. El (Eqᵖ {0} ℕ s4 (Nat-gcd-one_right s3 i))) (≡ᵖ_intro {0} ℕ s4 s6 (s5 s6 s4 (≡ᵖ_elim {0}
+  ℕ ℕ_coded s6 s4 (Rat-sub-aux a b 1 a.den b.den (s5 s2 1 (≡ᵖ_elim {0} ℕ ℕ_coded s2 1 hg)) (s5 (Nat-div
+  a.den 1) a.den (Nat-div-one a.den)) (s5 (Nat-div b.den 1) b.den (Nat-div-one b.den))))))
+
+abbrev pub Rat-div_int-match_1 : (d : ℕ) → (motive : El (Eqᵖ {0} ℕ (suc d) 0) → Ω) → (a : ◌≡◌ {0}
+    {A = ℕ} (suc d) 0) →
+    let s1 = El (motive (≡ᵖ_intro {0} ℕ (suc d) 0 a)) in
+    s1
+Rat-div_int-match_1 = λ d. λ motive. λ a.
+  let s1 = El (motive (≡ᵖ_intro {0} ℕ (suc d) 0 a)) in
+  void {0} s1 (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx {a = 0} {b = suc d} (Eq-symm {0} {α = ℕ}
+  {a = suc d} {b = 0} a)))
+
+abbrev pub Rat-div_int-proof_1 : (d : ℕ) → ◌≡◌ {0} {A = ℕ} (suc d) 0 → El Falseᵖ
+Rat-div_int-proof_1 d = λ a. Rat-div_int-match_1 d (λ _. Falseᵖ) a
+
+abbrev pub Rat-add-proof_3 : (a : Rat) → (b : Rat) →
+    let s1 : ℕ = Nat-div a.den (Nat-gcd a.den b.den) in
+    let s2 : ℕ = Nat-mul s1 b.den in
+    ◌≡◌ {0} {A = ℕ} s2 0 → ⊥
+Rat-add-proof_3 = λ a. λ b.
+  let s1 : ℕ = Nat-div a.den (Nat-gcd a.den b.den) in
+  let s2 : ℕ = Nat-mul s1 b.den in
+  Nat-ne_of_gt s2 0 (Nat-mul_pos s1 b.den (Nat-div-gcd_pos_of_pos_left a.den b.den (Rat-den_pos a)) (Rat-den_pos
+  b))
+
+abbrev pub Rat-sub-proof_2 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : Rat) → (b : Rat) →
+    let s2 : ℕ = Nat-gcd a.den b.den in
+    let s3 : ℕ = Nat-div b.den s2 in
+    let s4 : ℕ = Nat-div a.den s2 in
+    let s5 : ℕ = Int-nat_abs (Int-sub (Int-mul a.num (s1 s3)) (Int-mul b.num (s1 s4))) in
+    El (Eqᵖ {0} ℕ (Nat-gcd s5 s2) (Nat-gcd s5 (Nat-mul s4 b.den)))
+Rat-sub-proof_2 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ = Nat-gcd a.den b.den in
+  let s3 : ℕ = Nat-div b.den s2 in
+  let s4 : ℕ = Nat-div a.den s2 in
+  let s5 : ℕ = Int-nat_abs (Int-sub (Int-mul a.num (s1 s3)) (Int-mul b.num (s1 s4))) in
+  Rat-sub-aux a b s2 s4 s3 (λ _. s2) (λ _. s4) (λ _. s3)
+
+unfoldable pub Rat-sub : (a b : Rat) → Rat
+Rat-sub a b =
+  let s1 : ℕ = Nat-gcd a.den b.den in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 : ℕ = Nat-div a.den s1 in
+  let s4 : ℤ = Int-sub (Int-mul a.num (s2 (Nat-div b.den s1))) (Int-mul b.num (s2 s3)) in
+  let s5 : ℕ = Nat-mul s3 b.den in
+  let s6 : ℕ = Int-nat_abs s4 in
+  let s7 : ℕ = Nat-gcd s6 s1 in
+  let s8 : ℕ = Nat-gcd s6 s5 in
+  let s9 : ◌≡◌ {0} {A = ℕ} s7 s8 = ≡ᵖ_elim {0} ℕ ℕ_coded s7 s8 (Rat-sub-proof_2 a b) in
+  dite' {0} {α = Rat} (Eqᵖ {0} ℕ s1 1) ⦃h = Nat-inst_decidable_coprime a.den b.den⦄ (λ hg. Rat-mk' (Int-sub
+  (Int-mul a.num (s2 b.den)) (Int-mul b.num (s2 a.den))) (Nat-mul a.den b.den) (Rat-add-proof_1 a b) (record { out = Rat-sub-proof_1
+  a b hg })) (λ _. Rat-maybe_normalize s4 s5 s7 (Rat-normalize-dvd-num s4 s5 s7 s9) (Rat-normalize-dvd-den s4 s5
+  s7 s9) (Rat-normalize-den_nz s4 s5 s7 (Rat-add-proof_3 a b) s9) (Rat-normalize-reduced s4 s5 s7 (Rat-add-proof_3
+  a b) s9))
+
+pub instInhabitedRat-proof_2 : Nat-Coprime (Int-nat_abs (ℤ.of_nat 0)) 1
+unfolding Nat-gcd
+instInhabitedRat-proof_2 = record { out = of_decide-eq_true (Nat-Coprimeᵖ (Int-nat_abs (ℤ.of_nat 0)) 1) (Nat-inst_decidable_coprime
+  (Int-nat_abs (ℤ.of_nat 0)) 1) (λ _. true) }
+
+abbrev pub Rat-normalize : (num : ℤ) (den : ℕ) (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) → Rat
+Rat-normalize num den den_nz = Rat-maybe_normalize num den (Nat-gcd (Int-nat_abs num) den) (Rat-normalize-proof_1
+  num den) (Rat-normalize-proof_2 num den) (Rat-normalize-proof_3 num den den_nz) (Rat-normalize-proof_4 num den
+  den_nz)
+
+abbrev pub mk_rat : (num : ℤ) (den : ℕ) → Rat
+mk_rat num den = dite' {0} {α = Rat} (Eqᵖ {0} ℕ den 0) ⦃h = inst_decidable_eq_nat den 0⦄ (λ _. record {
+  num = ℤ.of_nat 0; den = 1; den_nz = instInhabitedRat-proof_1; reduced = instInhabitedRat-proof_2 }) (λ den_nz. Rat-normalize
+  num den (λ x. ¬ᵖ_elim (Eqᵖ {0} ℕ den 0) den_nz (≡ᵖ_intro {0} ℕ den 0 x)))
+
+abbrev pub Rat-div_int : (a a' : ℤ) → Rat
+Rat-div_int a a' = elim a' as (λ _. Rat) [ ℤ.of_nat n ↦ inline {0} {α = Rat} (mk_rat a n) | ℤ.neg_succ n ↦ Rat-normalize
+  (Int-neg a) (suc n) (λ a1. ⊥ᵖ_elim (Rat-div_int-proof_1 n a1)) ]
+
+abbrev pub Rat-add-proof_2 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : Rat) → (b : Rat) →
+    let s2 : ℕ = Nat-gcd a.den b.den in
+    let s3 : ℕ = Int-nat_abs (Int-add (Int-mul a.num (s1 b.den)) (Int-mul b.num (s1 a.den))) in
+    let s4 : ℕ = Nat-gcd s3 (Nat-mul a.den b.den) in
+    (hg : El (Eqᵖ {0} ℕ s2 1)) → El (Eqᵖ {0} ℕ s4 1)
+Rat-add-proof_2 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ = Nat-gcd a.den b.den in
+  let s3 : ℕ = Int-nat_abs (Int-add (Int-mul a.num (s1 b.den)) (Int-mul b.num (s1 a.den))) in
+  let s4 : ℕ = Nat-gcd s3 (Nat-mul a.den b.den) in
+  λ hg.
+  let s5 = λ (a1 : ℕ) (b1 : ℕ). Eq-symm {0} {α = ℕ} {a = a1} {b = b1} in
+  let s6 : ℕ = Nat-gcd s3 1 in
+  coe 0 1 (i. El (Eqᵖ {0} ℕ s4 (Nat-gcd-one_right s3 i))) (≡ᵖ_intro {0} ℕ s4 s6 (s5 s6 s4 (≡ᵖ_elim {0}
+  ℕ ℕ_coded s6 s4 (Rat-add-aux a b 1 a.den b.den (s5 s2 1 (≡ᵖ_elim {0} ℕ ℕ_coded s2 1 hg)) (s5 (Nat-div
+  a.den 1) a.den (Nat-div-one a.den)) (s5 (Nat-div b.den 1) b.den (Nat-div-one b.den))))))
+
+unfoldable pub Rat-add : (a b : Rat) → Rat
+Rat-add a b =
+  let s1 : ℕ = Nat-gcd a.den b.den in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 : ℕ = Nat-div a.den s1 in
+  let s4 : ℤ = Int-add (Int-mul a.num (s2 (Nat-div b.den s1))) (Int-mul b.num (s2 s3)) in
+  let s5 : ℕ = Nat-mul s3 b.den in
+  let s6 : ℕ = Int-nat_abs s4 in
+  let s7 : ℕ = Nat-gcd s6 s1 in
+  let s8 : ℕ = Nat-gcd s6 s5 in
+  let s9 : ◌≡◌ {0} {A = ℕ} s7 s8 = ≡ᵖ_elim {0} ℕ ℕ_coded s7 s8 (Rat-add-proof_4 a b) in
+  dite' {0} {α = Rat} (Eqᵖ {0} ℕ s1 1) ⦃h = Nat-inst_decidable_coprime a.den b.den⦄ (λ hg. Rat-mk' (Int-add
+  (Int-mul a.num (s2 b.den)) (Int-mul b.num (s2 a.den))) (Nat-mul a.den b.den) (Rat-add-proof_1 a b) (record { out = Rat-add-proof_2
+  a b hg })) (λ _. Rat-maybe_normalize s4 s5 s7 (Rat-normalize-dvd-num s4 s5 s7 s9) (Rat-normalize-dvd-den s4 s5
+  s7 s9) (Rat-normalize-den_nz s4 s5 s7 (Rat-add-proof_3 a b) s9) (Rat-normalize-reduced s4 s5 s7 (Rat-add-proof_3
+  a b) s9))
+
+abbrev pub Rat-inst_sub : Sub {0} Rat
+Rat-inst_sub = record { sub = Rat-sub }
+
+abbrev pub Rat-inst_lt : LT {0} Rat
+Rat-inst_lt = record { lt = λ x1 x2. Eqᵖ {0} Bool (Rat-blt x1 x2) true }
+
+abbrev pub Rat-inst_decidable_lt : (a b : Rat) → Decidable ((Rat-inst_lt).lt a b)
+Rat-inst_decidable_lt a b = inst_decidable_eq_bool (Rat-blt a b) true
+
+abbrev pub Rat-inst_inv : Inv {0} Rat
+Rat-inst_inv = record { inv = Rat-inv }
+
+abbrev pub Rat-zpow : (q : Rat) (i : ℤ) → Rat
+Rat-zpow q i = elim i as (λ _. Rat) [ ℤ.of_nat n ↦ Rat-pow q n | ℤ.neg_succ n ↦ Rat-inv (Rat-pow q (Nat-add
+  n 1)) ]
+
+abbrev pub Rat-inst_nat_cast : NatCast {0} Rat
+Rat-inst_nat_cast = record { nat_cast = λ n. Rat-of_int (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) }
+
+abbrev pub Rat-mk'-inj : (num : ℤ) → (den : ℕ) → (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) → (reduced : Nat-Coprime
+    (Int-nat_abs num) den) → (num' : ℤ) → (den' : ℕ) →
+    let s1 = (◌≡◌ {0} {A = ℤ} num num') × ◌≡◌ {0} {A = ℕ} den den' in
+    (den_nz' : ◌≡◌ {0} {A = ℕ} den' 0 → ⊥) → (reduced' : Nat-Coprime (Int-nat_abs num') den') →
+    (x : ◌≡◌ {0} {A = Rat} (record { num = num; den = den; den_nz = den_nz; reduced = reduced }) (record {
+    num = num'; den = den'; den_nz = den_nz'; reduced = reduced' })) → s1
+Rat-mk'-inj = λ num. λ den. λ den_nz. λ reduced. λ num'. λ den'.
+  let s1 = (◌≡◌ {0} {A = ℤ} num num') × ◌≡◌ {0} {A = ℕ} den den' in
+  λ den_nz'. λ reduced'. λ x. Rat-mk'-no_confusion {0} {P = s1} {num = num} {den = den} {den_nz = den_nz} {reduced = reduced}
+  {num' = num'} {den' = den'} {den_nz' = den_nz'} {reduced' = reduced'} (≡ᵖ_intro {0} Rat (record { num = num;
+  den = den; den_nz = den_nz; reduced = reduced }) (record { num = num'; den = den'; den_nz = den_nz'; reduced = reduced' })
+  x) (λ num_eq den_eq.
+  let s2 = And-intro {a = Eqᵖ {0} ℤ num num'} {b = Eqᵖ {0} ℕ den den'} num_eq den_eq in
+  (≡ᵖ_elim {0} ℤ ℤ_coded num num' s2.0, ≡ᵖ_elim {0} ℕ ℕ_coded den den' s2.1))
+
+abbrev pub Rat-inst_of_nat : {n : ℕ} → OfNat {0} Rat n
+Rat-inst_of_nat {n} = record { of_nat = Nat-cast {0} {R = Rat} ⦃i1 = Rat-inst_nat_cast⦄ n }
+
+abbrev pub Rat-mk'-inj_eq : (num : ℤ) → (den : ℕ) → (den_nz : ◌≡◌ {0} {A = ℕ} den 0 → ⊥) →
+    (reduced : Nat-Coprime (Int-nat_abs num) den) → (num' : ℤ) →
+    let s1 : Ω = Eqᵖ {0} ℤ num num' in
+    (den' : ℕ) →
+    let s2 : Ω = Eqᵖ {0} ℕ den den' in
+    let s3 : Ω = Andᵖ s1 s2 in
+    (den_nz' : ◌≡◌ {0} {A = ℕ} den' 0 → ⊥) → (reduced' : Nat-Coprime (Int-nat_abs num') den') →
+    let s4 : Ω = Eqᵖ {0} Rat (record { num = num; den = den; den_nz = den_nz; reduced = reduced }) (record {
+    num = num'; den = den'; den_nz = den_nz'; reduced = reduced' }) in
+    ◌≡◌ {0} {A = Ω} s4 s3
+Rat-mk'-inj_eq = λ num. λ den. λ den_nz. λ reduced. λ num'.
+  let s1 : Ω = Eqᵖ {0} ℤ num num' in
+  λ den'.
+  let s2 : Ω = Eqᵖ {0} ℕ den den' in
+  let s3 : Ω = Andᵖ s1 s2 in
+  λ den_nz'. λ reduced'.
+  let s4 : Ω = Eqᵖ {0} Rat (record { num = num; den = den; den_nz = den_nz; reduced = reduced }) (record { num = num';
+  den = den'; den_nz = den_nz'; reduced = reduced' }) in
+  Eq-prop_intro s4 s3 (λ a.
+  let s5 = Rat-mk'-inj num den den_nz reduced num' den' den_nz' reduced' (≡ᵖ_elim {0} Rat Rat-coded (record {
+  num = num; den = den; den_nz = den_nz; reduced = reduced }) (record { num = num'; den = den'; den_nz = den_nz';
+  reduced = reduced' }) a) in
+  ∧ᵖ_intro s1 s2 (≡ᵖ_intro {0} ℤ num num' s5.0) (≡ᵖ_intro {0} ℕ den den' s5.1)) (λ a. inj_eq_helper
+  s1 s2 s4 (λ a1 a2. ≡ᵖ_intro {0} Rat (record { num = num; den = den; den_nz = den_nz; reduced = reduced })
+  (record { num = num'; den = den'; den_nz = den_nz'; reduced = reduced' }) ((coe 0 1 (i.
+  let s5 = ≡ᵖ_elim {0} ℤ ℤ_coded num num' a1 i in
+  (reduced1 : Nat-Coprime (Int-nat_abs s5) den') → ◌≡◌ {0} {A = ℕ} den den' → ◌≡◌ {0} {A = Rat}
+  (record { num = num; den = den; den_nz = den_nz; reduced = reduced }) (record { num = s5; den = den'; den_nz = den_nz';
+  reduced = reduced1 })) (λ reduced1 a3. (coe 0 1 (i. (den_nz1 : ◌≡◌ {0} {A = ℕ} (a3 i) 0 → ⊥) →
+  (reduced2 : Nat-Coprime (Int-nat_abs num) (a3 i)) → ◌≡◌ {0} {A = Rat} (record { num = num; den = den;
+  den_nz = den_nz; reduced = reduced }) (record { num = num; den = a3 i; den_nz = den_nz1; reduced = reduced2 }))
+  (λ _ _ _. record { num = num; den = den; den_nz = den_nz; reduced = reduced })) den_nz' reduced1)) reduced' (≡ᵖ_elim {0}
+  ℕ ℕ_coded den den' a2))) (∧ᵖ_left s1 s2 a, ∧ᵖ_right s1 s2 a))
+
+abbrev pub Rat-inst_add : Add {0} Rat
+Rat-inst_add = record { add = Rat-add }
+
+abbrev pub inst_decidable_eq_rat : DecidableEq {0} Rat
+inst_decidable_eq_rat = inst_decidable_eq_rat-dec_eq
+
+abbrev pub Rat-inst_max : Max {0} Rat
+Rat-inst_max = max_of_le {0} {α = Rat} ⦃i1 = Rat-inst_le⦄ ⦃i2 = Rat-inst_decidable_le⦄
+
+abbrev pub Rat-floor : (a : Rat) → ℤ
+Rat-floor a = ite {0} {α = ℤ} (Eqᵖ {0} ℕ a.den 1) ⦃h = inst_decidable_eq_nat a.den 1⦄ a.num (Int-ediv
+  a.num (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a.den))

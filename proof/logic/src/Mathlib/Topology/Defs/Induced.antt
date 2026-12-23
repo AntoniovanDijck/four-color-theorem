@@ -1,0 +1,232 @@
+from ml.Base.Cases use ex_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Nonemptyᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use choose, choose_spec
+from ml.Init.Prelude use inst_nonempty_of_inhabited
+from ml.Mathlib.Data.Set.Basic use Set-inst_inhabited
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-image, Set-inst_membership, Set-inter, Set-univ
+from ml.Mathlib.Data.Set.Image use Set-forall_mem-image, Set-preimage-inter, Set-preimage-univ
+from ml.Mathlib.Data.Set.Lattice.Bounded use Set-s_union-eq-bi_union
+from ml.Mathlib.Data.Set.Lattice.Image use Set-bi_union-image, Set-preimage-s_union
+from ml.Mathlib.Data.Set.Lattice.Indexed use Set-i_union₂_congr
+from ml.Mathlib.Data.Set.Operations use Set-preimage
+from ml.Mathlib.Logic.Function.Basic use sometimes, sometimes_spec
+from ml.Mathlib.Order.SetNotation use Set-i_union, Set-s_union
+from ml.Mathlib.Topology.Basic use is_open-bi_union
+from ml.Mathlib.Topology.Defs.Basic use IsOpen, IsOpen-inter, IsOpenᵖ, TopologicalSpace, is_open-s_union, is_open-univ
+from std.Path use ◌≡◌
+
+abbrev pub TopologicalSpace-coinduced-proof_2 {ℓu_1 ℓu_2} : (X : Type ℓu_2) (Y : Type ℓu_1) (f : X → Y)
+    (t : TopologicalSpace {ℓu_2} X) → (x : Set {ℓu_1} Y) → (x1 : Set {ℓu_1} Y) → IsOpen {ℓu_2} {X = X}
+    ⦃i1 = t⦄ (Set-preimage {ℓu_2, ℓu_1} {α = X} {β = Y} f x) → IsOpen {ℓu_2} {X = X} ⦃i1 = t⦄
+    (Set-preimage {ℓu_2, ℓu_1} {α = X} {β = Y} f x1) → IsOpen {ℓu_2} {X = X} ⦃i1 = t⦄ (Set-inter {ℓu_2}
+    {α = X} (Set-preimage {ℓu_2, ℓu_1} {α = X} {β = Y} f x) (λ x2. x1 (f x2)))
+TopologicalSpace-coinduced-proof_2 X Y f t = λ x x1 h₁. IsOpen-inter {ℓu_2} X t (Set-preimage {ℓu_2, ℓu_1}
+  {α = X} {β = Y} f x) (λ x2. x1 (f x2)) h₁
+
+abbrev pub TopologicalSpace-coinduced-proof_1 {ℓu_1 ℓu_2} : (X : Type ℓu_1) → (cX : Coded {ℓu_1} X) →
+    (Y : Type ℓu_2) →
+    let s2 = Set {ℓu_2} Y in
+    let s3 = Set {ℓu_2} s2 in
+    let s4 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} in
+    (cY : Coded {ℓu_2} Y) → (f : X → Y) → (t : TopologicalSpace {ℓu_1} X) →
+    let s5 = IsOpen {ℓu_1} {X = X} ⦃i1 = t⦄ in
+    (s : s3) → (h : (t1 : s2) → Membership-mem {ℓu_2, ℓu_2} {α = s2} {γ = s3} ⦃i = Set-inst_membership {ℓu_2}
+    {α = s2}⦄ s t1 → s5 (s4 f t1)) → s5 (s4 f (Set-s_union {ℓu_2} {α = Y} s))
+TopologicalSpace-coinduced-proof_1 = λ X. λ cX. λ Y.
+  let s2 = Set {ℓu_2} Y in
+  let s3 = Set {ℓu_2} s2 in
+  let s4 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} in
+  λ cY. λ f. λ t.
+  let s5 = IsOpen {ℓu_1} {X = X} ⦃i1 = t⦄ in
+  λ s. λ h. coe 1 0 (i. s5 (Set-preimage-s_union {ℓu_1, ℓu_2} X cX Y cY f s i)) (is_open-bi_union {ℓu_1, ℓu_2}
+  X cX s2 t s (s4 f) h)
+
+abbrev pub TopologicalSpace-coinduced {ℓu_1 ℓu_2} : {X : Type ℓu_1} ⦃cX : Coded {ℓu_1} X⦄ {Y : Type ℓu_2}
+    ⦃cY : Coded {ℓu_2} Y⦄ (f : X → Y) (t : TopologicalSpace {ℓu_1} X) → TopologicalSpace {ℓu_2} Y
+TopologicalSpace-coinduced {X} ⦃cX⦄ {Y} ⦃cY⦄ f t = record { is_open = λ s. IsOpenᵖ {ℓu_1} {X = X} ⦃i1 = t⦄
+  (Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} f s); is_open_univ = t.is_open_univ; is_open_inter = λ s t1 a a1. (TopologicalSpace-coinduced-proof_2 {ℓu_2, ℓu_1}
+  X Y f t s t1 (record { out = a }) (record { out = a1 })).out; is_open_s_union = λ s h. (TopologicalSpace-coinduced-proof_1 {ℓu_1, ℓu_2}
+  X cX Y cY f t s (λ t1 a. record { out = h t1 a })).out }
+
+abbrev pub TopologicalSpace-induced-proof_2 {ℓu_1 ℓu_2} : (X : Type ℓu_2) →
+    let s1 = Set {ℓu_2} X in
+    let s2 = Set {ℓu_2} s1 in
+    let s3 : Membership {ℓu_2, ℓu_2} s1 s2 = Set-inst_membership {ℓu_2} {α = s1} in
+    let s4 = Membership-mem {ℓu_2, ℓu_2} {α = s1} {γ = s2} ⦃i = s3⦄ in
+    (cX : Coded {ℓu_2} X) → (Y : Type ℓu_1) →
+    let s5 = Set {ℓu_1} Y in
+    let s6 = Set-preimage {ℓu_2, ℓu_1} {α = X} {β = Y} in
+    let s7 = s5 → Ω in
+    (cY : Coded {ℓu_1} Y) → (f : X → Y) → (t : TopologicalSpace {ℓu_1} Y) →
+    let s8 = IsOpen {ℓu_1} {X = Y} ⦃i1 = t⦄ in
+    let s9 : s7 = IsOpenᵖ {ℓu_1} {X = Y} ⦃i1 = t⦄ in
+    (S : s2) →
+    let s10 : s1 = Set-s_union {ℓu_2} {α = X} S in
+    let s11 : s7 = λ t1. Andᵖ (s9 t1) (Eqᵖ {ℓu_2} s1 (s6 f t1) s10) in
+    (h : (t1 : s1) → s4 S t1 → ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((t2 : s5) × ((s8 t2) × ◌≡◌ {ℓu_2}
+    {A = s1} (s6 f t2) t1))) → El (Existsᵖ {ℓu_1} s5 s11)
+TopologicalSpace-induced-proof_2 = λ X.
+  let s1 = Set {ℓu_2} X in
+  let s2 = Set {ℓu_2} s1 in
+  let s3 : Membership {ℓu_2, ℓu_2} s1 s2 = Set-inst_membership {ℓu_2} {α = s1} in
+  let s4 = Membership-mem {ℓu_2, ℓu_2} {α = s1} {γ = s2} ⦃i = s3⦄ in
+  λ cX. λ Y.
+  let s5 = Set {ℓu_1} Y in
+  let s6 = Set-preimage {ℓu_2, ℓu_1} {α = X} {β = Y} in
+  let s7 = s5 → Ω in
+  λ cY. λ f. λ t.
+  let s8 = IsOpen {ℓu_1} {X = Y} ⦃i1 = t⦄ in
+  let s9 : s7 = IsOpenᵖ {ℓu_1} {X = Y} ⦃i1 = t⦄ in
+  λ S.
+  let s10 : s1 = Set-s_union {ℓu_2} {α = X} S in
+  let s11 : s7 = λ t1. Andᵖ (s9 t1) (Eqᵖ {ℓu_2} s1 (s6 f t1) s10) in
+  λ h.
+  let s12 : El (Nonemptyᵖ {ℓu_1} s5) = inst_nonempty_of_inhabited {ℓu_1} s5 (Set-inst_inhabited {ℓu_1} {α = Y}) in
+  let s13 : Coded {ℓu_1} s5 = Set-coded {ℓu_1} {α = Y} ⦃cα = cY⦄ in
+  let s14 : s1 → s5 = λ t1.
+  let s15 : Ω = s3.mem S t1 in
+  let s16 : s7 = λ t2. Andᵖ (s9 t2) (Eqᵖ {ℓu_2} s1 (s6 f t2) t1) in
+  sometimes {0, ℓu_1} {α = El s15} ⦃cα = El-coded' s15⦄ {β = s5} ⦃cβ = s13⦄ ⦃i1 = s12⦄ (λ a. choose {ℓu_1}
+  {α = s5} ⦃cα = s13⦄ {p = s16} (∃ᵖ_intro {ℓu_1, ℓu_2} s5 s16 (λ t2. (s8 t2) × ◌≡◌ {ℓu_2}
+  {A = s1} (s6 f t2) t1) (λ t2 x.
+  let s17 : s1 = s6 f t2 in
+  ∧ᵖ_intro (s9 t2) (Eqᵖ {ℓu_2} s1 s17 t1) x.0.out (≡ᵖ_intro {ℓu_2} s1 s17 t1 x.1)) (h t1 (record {
+  out = a })))) in
+  let s15 : Set {ℓu_1} s5 = Set-image {ℓu_2, ℓu_1} {α = s1} {β = s5} s14 S in
+  let s16 : s5 = Set-s_union {ℓu_1} {α = Y} s15 in
+  let s17 : s1 = Set-i_union {ℓu_2, ℓu_2} {α = X} {ι = s1} (λ t1.
+  let s18 : Ω = s3.mem S t1 in
+  let s19 = El s18 in
+  let s20 : s7 = λ t2. Andᵖ (s9 t2) (Eqᵖ {ℓu_2} s1 (s6 f t2) t1) in
+  Set-i_union {ℓu_2, 0} {α = X} {ι = s19} (λ _. s6 f (sometimes {0, ℓu_1} {α = s19} ⦃cα = El-coded' s18⦄
+  {β = s5} ⦃cβ = s13⦄ ⦃i1 = s12⦄ (λ a. choose {ℓu_1} {α = s5} ⦃cα = s13⦄ {p = s20} (∃ᵖ_intro {ℓu_1, ℓu_2}
+  s5 s20 (λ t2. (s8 t2) × ◌≡◌ {ℓu_2} {A = s1} (s6 f t2) t1) (λ t2 x.
+  let s21 : s1 = s6 f t2 in
+  ∧ᵖ_intro (s9 t2) (Eqᵖ {ℓu_2} s1 s21 t1) x.0.out (≡ᵖ_intro {ℓu_2} s1 s21 t1 x.1)) (h t1 (record {
+  out = a }))))))) in
+  let x : (t1 : s1) →
+  let s18 : Ω = s3.mem S t1 in
+  let s19 : s7 = λ t2. Andᵖ (s9 t2) (Eqᵖ {ℓu_2} s1 (s6 f t2) t1) in
+  let s20 : s5 = sometimes {0, ℓu_1} {α = El s18} ⦃cα = El-coded' s18⦄ {β = s5} ⦃cβ = s13⦄ ⦃i1 = s12⦄
+  (λ a. choose {ℓu_1} {α = s5} ⦃cα = s13⦄ {p = s19} (∃ᵖ_intro {ℓu_1, ℓu_2} s5 s19 (λ t2. (s8 t2) ×
+  ◌≡◌ {ℓu_2} {A = s1} (s6 f t2) t1) (λ t2 x1.
+  let s21 : s1 = s6 f t2 in
+  ∧ᵖ_intro (s9 t2) (Eqᵖ {ℓu_2} s1 s21 t1) x1.0.out (≡ᵖ_intro {ℓu_2} s1 s21 t1 x1.1)) (h t1 (record {
+  out = a })))) in
+  s4 S t1 → (s8 s20) × ◌≡◌ {ℓu_2} {A = s1} (s6 f s20) t1 = λ t1 a.
+  let s18 : Ω = s3.mem S t1 in
+  let s19 = El s18 in
+  let s20 : s7 = λ t2. Andᵖ (s9 t2) (Eqᵖ {ℓu_2} s1 (s6 f t2) t1) in
+  let s21 : s19 → s5 = λ a1. choose {ℓu_1} {α = s5} ⦃cα = s13⦄ {p = s20} (∃ᵖ_intro {ℓu_1, ℓu_2}
+  s5 s20 (λ t2. (s8 t2) × ◌≡◌ {ℓu_2} {A = s1} (s6 f t2) t1) (λ t2 x1.
+  let s22 : s1 = s6 f t2 in
+  ∧ᵖ_intro (s9 t2) (Eqᵖ {ℓu_2} s1 s22 t1) x1.0.out (≡ᵖ_intro {ℓu_2} s1 s22 t1 x1.1)) (h t1 (record {
+  out = a1 }))) in
+  let s22 : s5 = sometimes {0, ℓu_1} {α = s19} ⦃cα = El-coded' s18⦄ {β = s5} ⦃cβ = s13⦄ ⦃i1 = s12⦄
+  s21 in
+  let s23 : Ω = s9 s22 in
+  let s24 : s1 = s6 f s22 in
+  let s25 : Ω = Eqᵖ {ℓu_2} s1 s24 t1 in
+  let s26 : El (Andᵖ s23 s25) = sometimes_spec {ℓu_1} s18 s5 s13 s12 s20 s21 a.out (choose_spec {ℓu_1} s5
+  s13 s20 (∃ᵖ_elim {ℓu_1, 0} s5 s20 (λ t2. El (Andᵖ (s9 t2) (Eqᵖ {ℓu_2} s1 (s6 f t2) t1))) (λ _ x1. x1)
+  (∃ᵖ_intro {ℓu_1, ℓu_2} s5 s20 (λ t2. (s8 t2) × ◌≡◌ {ℓu_2} {A = s1} (s6 f t2) t1) (λ t2 x1.
+  let s27 : s1 = s6 f t2 in
+  ∧ᵖ_intro (s9 t2) (Eqᵖ {ℓu_2} s1 s27 t1) x1.0.out (≡ᵖ_intro {ℓu_2} s1 s27 t1 x1.1)) (h t1 a)))) in
+  (record { out = ∧ᵖ_left s23 s25 s26 }, ≡ᵖ_elim {ℓu_2} s1 (Set-coded {ℓu_2} {α = X} ⦃cα = cX⦄)
+  s24 t1 (∧ᵖ_right s23 s25 s26)) in ∃ᵖ_of {ℓu_1} s5 s11 s16 (∧ᵖ_intro (s9 s16) (Eqᵖ {ℓu_2} s1
+  (s6 f s16) s10) (is_open-s_union {ℓu_1} Y t s15 (λ y a. record { out = (Set-forall_mem-image {ℓu_2, ℓu_1}
+  s1 s5 s13 s14 S s9).1 (λ t1 a1. (x t1 a1).0.out) y a })).out (coe 1 0 (i. El (Eqᵖ {ℓu_2} s1 (Set-preimage-s_union {ℓu_2, ℓu_1}
+  X cX Y cY f s15 i) s10)) (coe 1 0 (i. El (Eqᵖ {ℓu_2} s1 (Set-bi_union-image {ℓu_1, ℓu_2, ℓu_2} s5 s13
+  X cX s1 S s14 (s6 f) i) s10)) (coe 1 0 (i. El (Eqᵖ {ℓu_2} s1 s17 (Set-s_union-eq-bi_union {ℓu_2} X cX S
+  i))) (≡ᵖ_intro {ℓu_2} s1 s17 (Set-i_union {ℓu_2, ℓu_2} {α = X} {ι = s1} (λ t1. Set-i_union {ℓu_2, 0}
+  {α = X} {ι = El (s3.mem S t1)} (λ _. t1))) (Set-i_union₂_congr {ℓu_2, ℓu_2, 0} X s1 (λ t1. El (s3.mem
+  S t1)) (λ t1 _.
+  let s18 : Ω = s3.mem S t1 in
+  let s19 : s7 = λ t2. Andᵖ (s9 t2) (Eqᵖ {ℓu_2} s1 (s6 f t2) t1) in
+  s6 f (sometimes {0, ℓu_1} {α = El s18} ⦃cα = El-coded' s18⦄ {β = s5} ⦃cβ = s13⦄ ⦃i1 = s12⦄ (λ a. choose {ℓu_1}
+  {α = s5} ⦃cα = s13⦄ {p = s19} (∃ᵖ_intro {ℓu_1, ℓu_2} s5 s19 (λ t2. (s8 t2) × ◌≡◌ {ℓu_2}
+  {A = s1} (s6 f t2) t1) (λ t2 x1.
+  let s20 : s1 = s6 f t2 in
+  ∧ᵖ_intro (s9 t2) (Eqᵖ {ℓu_2} s1 s20 t1) x1.0.out (≡ᵖ_intro {ℓu_2} s1 s20 t1 x1.1)) (h t1 (record {
+  out = a })))))) (λ t1 _. t1) (λ t1 a. (x t1 (record { out = a })).1)))))))
+
+abbrev pub TopologicalSpace-induced-proof_1 {ℓu_1 ℓu_2} : (X : Type ℓu_1) →
+    let s2 = Set {ℓu_1} X in
+    let s3 = Set-inter {ℓu_1} {α = X} in
+    (Y : Type ℓu_2) →
+    let s4 = Set {ℓu_2} Y in
+    let s5 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} in
+    (f : X → Y) → (t : TopologicalSpace {ℓu_2} Y) →
+    let s6 = IsOpen {ℓu_2} {X = Y} ⦃i1 = t⦄ in
+    let s7 = IsOpenᵖ {ℓu_2} {X = Y} ⦃i1 = t⦄ in
+    (s : s2) → (t1 : s2) →
+    let s8 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((t2 : s4) × ((s6 t2) × ◌≡◌ {ℓu_1} {A = s2} (s5 f t2) t1)) in
+    let s9 = s8 → El (Existsᵖ {ℓu_2} s4 (λ t2. Andᵖ (s7 t2) (Eqᵖ {ℓu_1} s2 (s5 f t2) (s3 s t1)))) in
+    (a : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((t2 : s4) × ((s6 t2) × ◌≡◌ {ℓu_1} {A = s2} (s5 f t2) s))) →
+    s9
+TopologicalSpace-induced-proof_1 = λ X.
+  let s2 = Set {ℓu_1} X in
+  let s3 = Set-inter {ℓu_1} {α = X} in
+  λ Y.
+  let s4 = Set {ℓu_2} Y in
+  let s5 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} in
+  λ f. λ t.
+  let s6 = IsOpen {ℓu_2} {X = Y} ⦃i1 = t⦄ in
+  let s7 = IsOpenᵖ {ℓu_2} {X = Y} ⦃i1 = t⦄ in
+  λ s. λ t1.
+  let s8 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((t2 : s4) × ((s6 t2) × ◌≡◌ {ℓu_1} {A = s2} (s5 f t2) t1)) in
+  let s9 = s8 → El (Existsᵖ {ℓu_2} s4 (λ t2. Andᵖ (s7 t2) (Eqᵖ {ℓu_1} s2 (s5 f t2) (s3 s t1)))) in
+  λ a. ex_rec {ℓu_2, ℓu_1, ℓu_1 ⊔ ℓu_2} s4 (λ t2. (s6 t2) × ◌≡◌ {ℓu_1} {A = s2} (s5 f t2) s)
+  s9 (λ x _ _. x) a (λ s'₁ h.
+  let s10 : s2 = s5 f s'₁ in
+  coe 0 1 (i. s8 → El (Existsᵖ {ℓu_2} s4 (λ t2. Andᵖ (s7 t2) (Eqᵖ {ℓu_1} s2 (s5 f t2) (s3 (h.1 i) t1)))))
+  (λ a1. ex_rec {ℓu_2, ℓu_1, 0} s4 (λ t2. (s6 t2) × ◌≡◌ {ℓu_1} {A = s2} (s5 f t2) t1) (El (Existsᵖ {ℓu_2}
+  s4 (λ t2. Andᵖ (s7 t2) (Eqᵖ {ℓu_1} s2 (s5 f t2) (s3 s10 t1))))) (λ x _ _. x) a1 (λ s'₂ h1.
+  let s11 : s2 = s3 s10 (s5 f s'₂) in
+  let s12 : s4 = Set-inter {ℓu_2} {α = Y} s'₁ s'₂ in
+  let s13 : s2 = s5 f s12 in
+  coe 0 1 (i. El (Existsᵖ {ℓu_2} s4 (λ t2. Andᵖ (s7 t2) (Eqᵖ {ℓu_1} s2 (s5 f t2) (s3 s10 (h1.1 i))))))
+  (∃ᵖ_of {ℓu_2} s4 (λ t2. Andᵖ (s7 t2) (Eqᵖ {ℓu_1} s2 (s5 f t2) s11)) s12 (∧ᵖ_intro (s7 s12) (Eqᵖ {ℓu_1}
+  s2 s13 s11) (IsOpen-inter {ℓu_2} Y t s'₁ s'₂ h.0 h1.0).out (≡ᵖ_intro {ℓu_1} s2 s13 s11 (Set-preimage-inter {ℓu_1, ℓu_2}
+  X Y f s'₁ s'₂)))))))
+
+abbrev pub TopologicalSpace-induced {ℓu_1 ℓu_2} : {X : Type ℓu_1} ⦃cX : Coded {ℓu_1} X⦄ {Y : Type ℓu_2}
+    ⦃cY : Coded {ℓu_2} Y⦄ (f : X → Y) (t : TopologicalSpace {ℓu_2} Y) → TopologicalSpace {ℓu_1} X
+TopologicalSpace-induced {X} ⦃cX⦄ {Y} ⦃cY⦄ f t =
+  let s1 = Set {ℓu_2} Y in
+  let s2 = IsOpenᵖ {ℓu_2} {X = Y} ⦃i1 = t⦄ in
+  let s3 = Set {ℓu_1} X in
+  let s4 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} in
+  let s5 : s3 = Set-univ {ℓu_1} {α = X} in
+  let s6 : s1 = Set-univ {ℓu_2} {α = Y} in
+  let s7 : s3 = s4 f s6 in
+  let s8 = IsOpen {ℓu_2} {X = Y} ⦃i1 = t⦄ in
+  let s9 : Coded {ℓu_1} s3 = Set-coded {ℓu_1} {α = X} ⦃cα = cX⦄ in
+  record { is_open = λ s. Existsᵖ {ℓu_2} s1 (λ t1. Andᵖ (s2 t1) (Eqᵖ {ℓu_1} s3 (s4 f t1) s)); is_open_univ = ∃ᵖ_of {ℓu_2}
+  s1 (λ t1. Andᵖ (s2 t1) (Eqᵖ {ℓu_1} s3 (s4 f t1) s5)) s6 (∧ᵖ_intro (s2 s6) (Eqᵖ {ℓu_1} s3 s7 s5)
+  (is_open-univ {ℓu_2} Y t).out (≡ᵖ_intro {ℓu_1} s3 s7 s5 (Set-preimage-univ {ℓu_1, ℓu_2} X Y f)));
+  is_open_inter = λ s t1 a a1. TopologicalSpace-induced-proof_1 {ℓu_1, ℓu_2} X Y f t s t1 (∃ᵖ_elim {ℓu_2, ℓu_1}
+  s1 (λ t2. Andᵖ (s2 t2) (Eqᵖ {ℓu_1} s3 (s4 f t2) s)) (λ t2. (s8 t2) × ◌≡◌ {ℓu_1} {A = s3} (s4
+  f t2) s) (λ t2 x.
+  let s11 : Ω = s2 t2 in
+  let s12 : s3 = s4 f t2 in
+  let s13 : Ω = Eqᵖ {ℓu_1} s3 s12 s in
+  (record { out = ∧ᵖ_left s11 s13 x }, ≡ᵖ_elim {ℓu_1} s3 s9 s12 s (∧ᵖ_right s11 s13 x))) a) (∃ᵖ_elim {ℓu_2, ℓu_1}
+  s1 (λ t2. Andᵖ (s2 t2) (Eqᵖ {ℓu_1} s3 (s4 f t2) t1)) (λ t2. (s8 t2) × ◌≡◌ {ℓu_1} {A = s3} (s4
+  f t2) t1) (λ t2 x.
+  let s11 : Ω = s2 t2 in
+  let s12 : s3 = s4 f t2 in
+  let s13 : Ω = Eqᵖ {ℓu_1} s3 s12 t1 in
+  (record { out = ∧ᵖ_left s11 s13 x }, ≡ᵖ_elim {ℓu_1} s3 s9 s12 t1 (∧ᵖ_right s11 s13 x))) a1); is_open_s_union = λ s a. TopologicalSpace-induced-proof_2 {ℓu_2, ℓu_1}
+  X cX Y cY f t s (λ t1 a1. ∃ᵖ_elim {ℓu_2, ℓu_1} s1 (λ t2. Andᵖ (s2 t2) (Eqᵖ {ℓu_1} s3 (s4 f t2)
+  t1)) (λ t2. (s8 t2) × ◌≡◌ {ℓu_1} {A = s3} (s4 f t2) t1) (λ t2 x.
+  let s11 : Ω = s2 t2 in
+  let s12 : s3 = s4 f t2 in
+  let s13 : Ω = Eqᵖ {ℓu_1} s3 s12 t1 in
+  (record { out = ∧ᵖ_left s11 s13 x }, ≡ᵖ_elim {ℓu_1} s3 s9 s12 t1 (∧ᵖ_right s11 s13 x))) (a t1 a1)) }

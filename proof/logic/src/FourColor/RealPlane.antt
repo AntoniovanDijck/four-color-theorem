@@ -1,0 +1,533 @@
+from ml.Base.Cases use ex_rec, ex_recᵖ
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Prod, Prod-coded, ℕ
+from ml.Base.Explicit use Andᵖ, Existsᵖ, Iffᵖ, Notᵖ, Prf-elim, Prf-intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right
+from ml.Base.Inductive use ind_field, ind_field_path, ind_fst, ind_pair, ind_snd
+from ml.Base.Iter use Coded, by_paths
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Prelude use inst_lt_nat
+from ml.Mathlib.Algebra.Order.Ring.Defs use inst_no_max_order_of_nontrivial, inst_no_min_order_of_nontrivial
+from ml.Mathlib.Basic.Real.Basic use Real, Real-coded, Real-inst_is_ordered_ring, Real-inst_lt, Real-inst_nontrivial, Real-inst_preorder, Real-inst_ring, Real-linear_order, Real-partial_order, closed-1452a5f7b75b, closed-1cc320a085b9, closed-26decf1f8549, closed-bb4aba988707, closed-e720f97c3cc1
+from ml.Mathlib.Data.Set.Defs use Set, Set-Nonemptyᵖ, Set-ext, Set-inst_le, Set-inst_membership, Set-inter, Set-of_pred, Set-union
+from ml.Mathlib.Data.Set.Operations use Set-mem-prod, Set-mem_set_of_eq, Set-prod
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.Order.Interval.Set.Defs use Set-ioo, Set-mem-ioo
+from ml.Mathlib.Order.Max use NoMaxOrder, NoMinOrder
+from ml.Mathlib.Topology.Closure use is_open_iff_forall_mem_open
+from ml.Mathlib.Topology.Constructions.SumProd use IsOpen-prod, inst_topological_space_prod, is_open-prod_iff
+from ml.Mathlib.Topology.Defs.Basic use IsOpen, IsOpenᵖ, TopologicalSpace
+from ml.Mathlib.Topology.MetricSpace.Pseudo.Defs use Real-PseudoMetricSpace
+from ml.Mathlib.Topology.MetricSpace.Pseudo.Lemmas use inst_order_topology_real
+from ml.Mathlib.Topology.Neighborhoods use IsOpen-mem-nhds
+from ml.Mathlib.Topology.Order.Basic use OrderTopology-to_OrderClosedTopology, mem-nhds_iff_exists_ioo-subset
+from ml.Mathlib.Topology.Order.OrderClosed use OrderClosedTopology, is_open-ioo
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub PlaneMap : Type 0
+PlaneMap = closed-1452a5f7b75b → closed-e720f97c3cc1
+
+pub record PlainMap (m : PlaneMap) : Type 0 where
+  pub symm : (z₁ : Prod {0, 0} Real Real) → (z₂ : Prod {0, 0} Real Real) → Membership-mem {0, 0} {α = Prod {0, 0}
+      Real Real} {γ = Set {0} (Prod {0, 0} Real Real)} ⦃i = Set-inst_membership {0} {α = Prod {0, 0} Real Real}⦄
+      (m z₁) z₂ → Membership-mem {0, 0} {α = Prod {0, 0} Real Real} {γ = Set {0} (Prod {0, 0} Real Real)}
+      ⦃i = Set-inst_membership {0} {α = Prod {0, 0} Real Real}⦄ (m z₂) z₁
+  pub trans : (z₁ : Prod {0, 0} Real Real) → (z₂ : Prod {0, 0} Real Real) → Membership-mem {0, 0} {α = Prod {0, 0}
+      Real Real} {γ = Set {0} (Prod {0, 0} Real Real)} ⦃i = Set-inst_membership {0} {α = Prod {0, 0} Real Real}⦄
+      (m z₁) z₂ → ◌≤◌ {0} {α = Set {0} (Prod {0, 0} Real Real)} ⦃i = Set-inst_le {0} {α = Prod {0, 0}
+      Real Real}⦄ (m z₂) (m z₁)
+
+abbrev pub PlainMap-mk : {m : PlaneMap} (symm' : (z₁ : closed-1452a5f7b75b) → (z₂ : closed-1452a5f7b75b) →
+    Membership-mem {0, 0} {α = closed-1452a5f7b75b} {γ = closed-e720f97c3cc1} ⦃i = closed-26decf1f8549⦄ (m
+    z₁) z₂ → Membership-mem {0, 0} {α = closed-1452a5f7b75b} {γ = closed-e720f97c3cc1} ⦃i = closed-26decf1f8549⦄
+    (m z₂) z₁) (trans' : (z₁ : closed-1452a5f7b75b) → (z₂ : closed-1452a5f7b75b) → Membership-mem {0, 0}
+    {α = closed-1452a5f7b75b} {γ = closed-e720f97c3cc1} ⦃i = closed-26decf1f8549⦄ (m z₁) z₂ → ◌≤◌ {0}
+    {α = closed-e720f97c3cc1} ⦃i = closed-bb4aba988707⦄ (m z₂) (m z₁)) → PlainMap m
+PlainMap-mk {m} symm' trans' = record { symm = symm'; trans = trans' }
+
+pub record FourColor-Rect : Type 0 where
+  pub x₀ : Real
+  pub x₁ : Real
+  pub y₀ : Real
+  pub y₁ : Real
+
+abbrev pub FourColor-Rect-coded : Coded {0} FourColor-Rect
+FourColor-Rect-coded = by_paths {0} {α = FourColor-Rect} (λ s. ind_pair {0} (ind_field {0, 0} Real Real-coded
+  s.x₀) (ind_pair {0} (ind_field {0, 0} Real Real-coded s.x₁) (ind_pair {0} (ind_field {0, 0} Real Real-coded
+  s.y₀) (ind_field {0, 0} Real Real-coded s.y₁)))) (λ s t p.
+  let p1 = ind_snd {0} p in
+  let e = ind_field_path {0, 0} (λ _. Real) (λ _. Real-coded) s.x₀ t.x₀ (ind_fst {0} p) in
+  let p2 = ind_snd {0} p1 in
+  let e1 = ind_field_path {0, 0} (λ _. Real) (λ _. Real-coded) s.x₁ t.x₁ (ind_fst {0} p1) in
+  let p3 = ind_snd {0} p2 in
+  let e2 = ind_field_path {0, 0} (λ _. Real) (λ _. Real-coded) s.y₀ t.y₀ (ind_fst {0} p2) in
+  let e3 = ind_field_path {0, 0} (λ _. Real) (λ _. Real-coded) s.y₁ t.y₁ p3 in λ i. record { x₀ = e i;
+  x₁ = e1 i; y₀ = e2 i; y₁ = e3 i })
+
+abbrev pub Rect-mk : (x₀ x₁ y₀ y₁ : Real) → FourColor-Rect
+Rect-mk x₀ x₁ y₀ y₁ = record { x₀ = x₀; x₁ = x₁; y₀ = y₀; y₁ = y₁ }
+
+abbrev pub Rect-to_region : (r : FourColor-Rect) → closed-e720f97c3cc1
+Rect-to_region r = Set-of_pred {0} {α = closed-1452a5f7b75b} (λ z. Andᵖ ((Real-inst_lt).lt r.x₀ z.0) (Andᵖ
+  ((Real-inst_lt).lt z.0 r.x₁) (Andᵖ ((Real-inst_lt).lt r.y₀ z.1) ((Real-inst_lt).lt z.1 r.y₁))))
+
+abbrev pub IsOpenRegionᵖ : (r : closed-e720f97c3cc1) → Ω
+IsOpenRegionᵖ r = Allᵖ {0} closed-1452a5f7b75b (λ z. Allᵖ {0} (El (closed-1cc320a085b9 r z)) (λ _. Existsᵖ {0}
+  FourColor-Rect (λ u. Andᵖ (closed-1cc320a085b9 (Rect-to_region u) z) ((closed-bb4aba988707).le (Rect-to_region
+  u) r))))
+
+pub record IsOpenRegion (r : Set {0} (Prod {0, 0} Real Real)) : Type 0 where
+  pub out : El (IsOpenRegionᵖ r)
+
+abbrev pub IsConnectedRegionᵖ : (r : closed-e720f97c3cc1) → Ω
+IsConnectedRegionᵖ r =
+  let s1 = Set-Nonemptyᵖ {0} {α = closed-1452a5f7b75b} in
+  Allᵖ {0} closed-e720f97c3cc1 (λ u. Allᵖ {0} closed-e720f97c3cc1 (λ v. Allᵖ {0} (El (IsOpenRegionᵖ u))
+  (λ _. Allᵖ {0} (El (IsOpenRegionᵖ v)) (λ _. Allᵖ {0} (El ((closed-bb4aba988707).le r (Set-union {0} {α = closed-1452a5f7b75b}
+  u v))) (λ _. Allᵖ {0} (El (s1 (Set-inter {0} {α = closed-1452a5f7b75b} u r))) (λ _. Allᵖ {0} (El (s1 (Set-inter {0}
+  {α = closed-1452a5f7b75b} v r))) (λ _. s1 (Set-inter {0} {α = closed-1452a5f7b75b} u v))))))))
+
+pub record IsConnectedRegion (r : Set {0} (Prod {0, 0} Real Real)) : Type 0 where
+  pub out : El (IsConnectedRegionᵖ r)
+
+pub record SimpleMap (m : PlaneMap) : Type 0 where
+  pub plain : PlainMap m
+  pub is_open : (z : Prod {0, 0} Real Real) → IsOpenRegion (m z)
+  pub is_connected : (z : Prod {0, 0} Real Real) → IsConnectedRegion (m z)
+
+unfoldable pub SimpleMapᵖ : (m : PlaneMap) → Ω
+SimpleMapᵖ m = ⟪◌⟫ {0} (SimpleMap m)
+
+pub SimpleMap-dec : (m : PlaneMap) → El (SimpleMapᵖ m) → SimpleMap m
+unfolding SimpleMapᵖ
+SimpleMap-dec m = Prf-elim {0} (SimpleMap m) (λ h _ _. h)
+
+abbrev pub SimpleMap-mk : {m : PlaneMap} (plain' : PlainMap m) (isOpen : (z : closed-1452a5f7b75b) → IsOpenRegion
+    (m z)) (isConnected : (z : closed-1452a5f7b75b) → IsConnectedRegion (m z)) → SimpleMap m
+SimpleMap-mk {m} plain' isOpen isConnected = record { plain = plain'; is_open = isOpen; is_connected = isConnected }
+
+abbrev pub FourColor-cover : (m : PlaneMap) → closed-e720f97c3cc1
+FourColor-cover m = Set-of_pred {0} {α = closed-1452a5f7b75b} (λ z. closed-1cc320a085b9 (m z) z)
+
+abbrev pub AtMostRegionsᵖ : (n : ℕ) (m : PlaneMap) → Ω
+AtMostRegionsᵖ n m = Existsᵖ {0} (ℕ → closed-1452a5f7b75b) (λ f. Allᵖ {0} closed-1452a5f7b75b (λ z. Allᵖ {0}
+  (El (closed-1cc320a085b9 (FourColor-cover m) z)) (λ _. Existsᵖ {0} ℕ (λ i. Andᵖ ((inst_lt_nat).lt i n)
+  (closed-1cc320a085b9 (m (f i)) z)))))
+
+pub record AtMostRegions (n : ℕ) (m : PlaneMap) : Type 0 where
+  pub out : El (AtMostRegionsᵖ n m)
+
+abbrev pub region_closure : (r : closed-e720f97c3cc1) → closed-e720f97c3cc1
+region_closure r = Set-of_pred {0} {α = closed-1452a5f7b75b} (λ z. Allᵖ {0} closed-e720f97c3cc1 (λ u. Allᵖ {0}
+  (El (IsOpenRegionᵖ u)) (λ _. Allᵖ {0} (El (closed-1cc320a085b9 u z)) (λ _. Set-Nonemptyᵖ {0} {α = closed-1452a5f7b75b}
+  (Set-inter {0} {α = closed-1452a5f7b75b} r u)))))
+
+abbrev pub corner_map : (m : PlaneMap) (z : closed-1452a5f7b75b) → PlaneMap
+corner_map m z = λ z₁. Set-of_pred {0} {α = closed-1452a5f7b75b} (λ z₂. Andᵖ (closed-1cc320a085b9 (m z₁)
+  z₂) (closed-1cc320a085b9 (region_closure (m z₁)) z))
+
+abbrev pub not_corner : (m : PlaneMap) → closed-e720f97c3cc1
+not_corner m = Set-of_pred {0} {α = closed-1452a5f7b75b} (λ z. AtMostRegionsᵖ 2 (corner_map m z))
+
+abbrev pub border : (m : PlaneMap) (z₁ z₂ : closed-1452a5f7b75b) → closed-e720f97c3cc1
+border m z₁ z₂ = Set-inter {0} {α = closed-1452a5f7b75b} (region_closure (m z₁)) (region_closure (m z₂))
+
+abbrev pub Adjacentᵖ : (m : PlaneMap) (z₁ z₂ : closed-1452a5f7b75b) → Ω
+Adjacentᵖ m z₁ z₂ = Andᵖ (Notᵖ (closed-1cc320a085b9 (m z₁) z₂)) (Set-Nonemptyᵖ {0} {α = closed-1452a5f7b75b}
+  (Set-inter {0} {α = closed-1452a5f7b75b} (not_corner m) (border m z₁ z₂)))
+
+pub record Adjacent (m : PlaneMap) (z₁ z₂ : Prod {0, 0} Real Real) : Type 0 where
+  pub out : El (Adjacentᵖ m z₁ z₂)
+
+abbrev pub Submapᵖ : (m₁ m₂ : PlaneMap) → Ω
+Submapᵖ m₁ m₂ = Allᵖ {0} closed-1452a5f7b75b (λ z. (closed-bb4aba988707).le (m₁ z) (m₂ z))
+
+pub record Submap (m₁ m₂ : PlaneMap) : Type 0 where
+  pub out : El (Submapᵖ m₁ m₂)
+
+pub record Coloring (m k : PlaneMap) : Type 0 where
+  pub plain : PlainMap k
+  pub cover_subset : ◌≤◌ {0} {α = Set {0} (Prod {0, 0} Real Real)} ⦃i = Set-inst_le {0} {α = Prod {0, 0}
+      Real Real}⦄ (FourColor-cover k) (FourColor-cover m)
+  pub consistent : Submap m k
+  pub adjacent : (z₁ : Prod {0, 0} Real Real) → (z₂ : Prod {0, 0} Real Real) → Adjacent m z₁ z₂ →
+      Membership-mem {0, 0} {α = Prod {0, 0} Real Real} {γ = Set {0} (Prod {0, 0} Real Real)} ⦃i = Set-inst_membership {0}
+      {α = Prod {0, 0} Real Real}⦄ (k z₁) z₂ → ⊥
+
+unfoldable pub Coloringᵖ : (m k : PlaneMap) → Ω
+Coloringᵖ m k = ⟪◌⟫ {0} (Coloring m k)
+
+pub Coloring-enc : (m k : PlaneMap) → Coloring m k → El (Coloringᵖ m k)
+unfolding Coloringᵖ
+Coloring-enc m k = Prf-intro {0} (Coloring m k)
+
+pub Coloring-dec : (m k : PlaneMap) → El (Coloringᵖ m k) → Coloring m k
+unfolding Coloringᵖ
+Coloring-dec m k = Prf-elim {0} (Coloring m k) (λ h _ _. h)
+
+abbrev pub Coloring-mk : {m k : PlaneMap} (plain' : PlainMap k) (cover_subset : ◌≤◌ {0} {α = closed-e720f97c3cc1}
+    ⦃i = closed-bb4aba988707⦄ (FourColor-cover k) (FourColor-cover m)) (consistent : Submap m k) (adjacent : (z₁ : closed-1452a5f7b75b) →
+    (z₂ : closed-1452a5f7b75b) → Adjacent m z₁ z₂ → Membership-mem {0, 0} {α = closed-1452a5f7b75b} {γ = closed-e720f97c3cc1}
+    ⦃i = closed-26decf1f8549⦄ (k z₁) z₂ → ⊥) → Coloring m k
+Coloring-mk {m} {k} plain' cover_subset consistent adjacent = record { plain = plain'; cover_subset = cover_subset;
+  consistent = consistent; adjacent = adjacent }
+
+pub record FiniteSimpleMap (m : PlaneMap) : Type 0 where
+  pub simple : SimpleMap m
+  pub finite : El (Existsᵖ {0} ℕ (λ n. AtMostRegionsᵖ n m))
+
+unfoldable pub FiniteSimpleMapᵖ : (m : PlaneMap) → Ω
+FiniteSimpleMapᵖ m = ⟪◌⟫ {0} (FiniteSimpleMap m)
+
+pub FiniteSimpleMap-enc : (m : PlaneMap) → FiniteSimpleMap m → El (FiniteSimpleMapᵖ m)
+unfolding FiniteSimpleMapᵖ
+FiniteSimpleMap-enc m = Prf-intro {0} (FiniteSimpleMap m)
+
+pub FiniteSimpleMap-dec : (m : PlaneMap) → El (FiniteSimpleMapᵖ m) → FiniteSimpleMap m
+unfolding FiniteSimpleMapᵖ
+FiniteSimpleMap-dec m = Prf-elim {0} (FiniteSimpleMap m) (λ h _ _. h)
+
+abbrev pub FiniteSimpleMap-mk : {m : PlaneMap} (simple : SimpleMap m) (finite' : El (Existsᵖ {0} ℕ (λ n. AtMostRegionsᵖ
+    n m))) → FiniteSimpleMap m
+FiniteSimpleMap-mk {m} simple finite' = record { simple = simple; finite = finite' }
+
+abbrev pub ColorableWithᵖ : (n : ℕ) (m : PlaneMap) → Ω
+ColorableWithᵖ n m = Existsᵖ {0} PlaneMap (λ k. Andᵖ (Coloringᵖ m k) (AtMostRegionsᵖ n k))
+
+pub record ColorableWith (n : ℕ) (m : PlaneMap) : Type 0 where
+  pub out : El (ColorableWithᵖ n m)
+
+abbrev pub is_open-rect-simp_1_2 {ℓu ℓv} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+    (β : Type ℓv) →
+    let s4 = Set {ℓv} β in
+    let s5 = Prod {ℓu, ℓv} α β in
+    let s6 = Set {ℓu ⊔ ℓv} s5 in
+    let s7 : Membership {ℓv, ℓv} β s4 = Set-inst_membership {ℓv} {α = β} in
+    (s : s2) → (t : s4) →
+    let s8 : s6 = Set-prod {ℓu, ℓv} {α = α} {β = β} s t in
+    (p : s5) →
+    let s9 : Ω = (Set-inst_membership {ℓu ⊔ ℓv} {α = s5}).mem s8 p in
+    let s10 : Ω = s3.mem s p.0 in
+    let s11 : Ω = s7.mem t p.1 in
+    let s12 : Ω = Andᵖ s10 s11 in
+    ◌≡◌ {0} {A = Ω} s9 s12
+is_open-rect-simp_1_2 = λ α.
+  let s2 = Set {ℓu} α in
+  let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  λ β.
+  let s4 = Set {ℓv} β in
+  let s5 = Prod {ℓu, ℓv} α β in
+  let s6 = Set {ℓu ⊔ ℓv} s5 in
+  let s7 : Membership {ℓv, ℓv} β s4 = Set-inst_membership {ℓv} {α = β} in
+  λ s. λ t.
+  let s8 : s6 = Set-prod {ℓu, ℓv} {α = α} {β = β} s t in
+  λ p.
+  let s9 : Ω = (Set-inst_membership {ℓu ⊔ ℓv} {α = s5}).mem s8 p in
+  let s10 : Ω = s3.mem s p.0 in
+  let s11 : Ω = s7.mem t p.1 in
+  let s12 : Ω = Andᵖ s10 s11 in
+  let s13 : ◌↔◌ {0, 0} (Membership-mem {ℓu ⊔ ℓv, ℓu ⊔ ℓv} {α = s5} {γ = s6} ⦃i = Set-inst_membership {ℓu ⊔ ℓv}
+  {α = s5}⦄ s8 p) ((Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ s p.0) × Membership-mem {ℓv, ℓv}
+  {α = β} {γ = s4} ⦃i = s7⦄ t p.1) = Set-mem-prod {ℓu, ℓv} α β s t p in
+  propext {a = s9} {b = s12} (λ x.
+  let s14 = s13.0 (record { out = x }) in
+  ∧ᵖ_intro s10 s11 s14.0.out s14.1.out, λ x. (s13.1 (record { out = ∧ᵖ_left s10 s11 x }, record { out = ∧ᵖ_right
+  s10 s11 x })).out)
+
+abbrev pub is_open-rect-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (i1 : Preorder {ℓu_1} α) → (a : α) →
+    (b : α) →
+    let s1 : Set {ℓu_1} α = Set-ioo {ℓu_1} {α = α} ⦃i1 = i1⦄ a b in
+    (x : α) →
+    let s2 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem s1 x in
+    let s3 : Ω = i1.to_lt.lt a x in
+    let s4 : Ω = i1.to_lt.lt x b in
+    let s5 : Ω = Andᵖ s3 s4 in
+    ◌≡◌ {0} {A = Ω} s2 s5
+is_open-rect-simp_1_3 = λ α. λ i1. λ a. λ b.
+  let s1 : Set {ℓu_1} α = Set-ioo {ℓu_1} {α = α} ⦃i1 = i1⦄ a b in
+  λ x.
+  let s2 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem s1 x in
+  let s3 : Ω = i1.to_lt.lt a x in
+  let s4 : Ω = i1.to_lt.lt x b in
+  let s5 : Ω = Andᵖ s3 s4 in
+  let s6 : ◌↔◌ {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+  {α = α}⦄ s1 x) ((◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ a x) × ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄
+  x b) = Set-mem-ioo {ℓu_1} α i1 a b x in
+  propext {a = s2} {b = s5} (λ x1.
+  let s7 = s6.0 (record { out = x1 }) in
+  ∧ᵖ_intro s3 s4 s7.0.out s7.1.out, λ x1. (s6.1 (record { out = ∧ᵖ_left s3 s4 x1 }, record { out = ∧ᵖ_right
+  s3 s4 x1 })).out)
+
+abbrev pub is_open-rect :
+    let s1 : TopologicalSpace {0} Real = (Real-PseudoMetricSpace).to_uniform_space.to_topological_space in
+    let s2 = IsOpen {0} {X = closed-1452a5f7b75b} ⦃i1 = inst_topological_space_prod {0, 0} {X = Real} ⦃cX = Real-coded⦄
+    {Y = Real} ⦃cY = Real-coded⦄ ⦃t₁ = s1⦄ ⦃t₂ = s1⦄⦄ in
+    (u : FourColor-Rect) →
+    let s3 : closed-e720f97c3cc1 = Rect-to_region u in
+    s2 s3
+is_open-rect =
+  let s1 : TopologicalSpace {0} Real = (Real-PseudoMetricSpace).to_uniform_space.to_topological_space in
+  let s2 = IsOpen {0} {X = closed-1452a5f7b75b} ⦃i1 = inst_topological_space_prod {0, 0} {X = Real} ⦃cX = Real-coded⦄
+  {Y = Real} ⦃cY = Real-coded⦄ ⦃t₁ = s1⦄ ⦃t₂ = s1⦄⦄ in
+  λ u.
+  let s3 : closed-e720f97c3cc1 = Rect-to_region u in
+  let s4 = Set-ioo {0} {α = Real} ⦃i1 = Real-inst_preorder⦄ in
+  let s5 : Real → Real → Ω = (Real-inst_lt).lt in
+  let s6 : Preorder {0} Real = (Real-partial_order).to_preorder in
+  let s7 : OrderClosedTopology {0} Real ⦃cα = Real-coded⦄ ⦃i1 = s1⦄ ⦃i2 = s6⦄ = OrderTopology-to_OrderClosedTopology {0}
+  Real Real-coded s1 Real-linear_order inst_order_topology_real in
+  let s8 : Set {0} Real = s4 u.x₀ u.x₁ in
+  let s9 : Set {0} Real = s4 u.y₀ u.y₁ in
+  let s10 : closed-e720f97c3cc1 = Set-prod {0, 0} {α = Real} {β = Real} s8 s9 in
+  coe 1 0 (i. s2 (Set-ext {0} closed-1452a5f7b75b s3 s10 (λ z.
+  let s11 : Ω = closed-1cc320a085b9 s3 z in
+  let s12 : Ω = closed-1cc320a085b9 s10 z in
+  let s13 : Ω = s5 u.x₀ z.0 in
+  let s14 : Ω = s5 z.0 u.x₁ in
+  let s15 : Ω = Andᵖ s13 s14 in
+  let s16 : Ω = s5 u.y₀ z.1 in
+  let s17 : Ω = s5 z.1 u.y₁ in
+  let s18 : Ω = Andᵖ s16 s17 in
+  let s19 : Ω = Andᵖ s14 s18 in
+  let s20 = El s18 in
+  let s21 = coe 1 0 (i1. El (Iffᵖ (Set-mem_set_of_eq {0} closed-1452a5f7b75b z (λ z1. Andᵖ (s5 u.x₀ z1.0)
+  (Andᵖ (s5 z1.0 u.x₁) (Andᵖ (s5 u.y₀ z1.1) (s5 z1.1 u.y₁)))) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s12 (Andᵖ (is_open-rect-simp_1_3 {0} Real Real-inst_preorder u.x₀ u.x₁ z.0 i2) (is_open-rect-simp_1_3 {0}
+  Real Real-inst_preorder u.y₀ u.y₁ z.1 i2))) (is_open-rect-simp_1_2 {0, 0} Real Real s8 s9 z)) i1))) (↔ᵖ_intro
+  (Andᵖ s13 s19) (Andᵖ s15 s18) (λ a.
+  let s22 : El s19 = ∧ᵖ_right s13 s19 a in
+  let s23 : s20 = ∧ᵖ_right s14 s18 s22 in
+  ∧ᵖ_intro s15 s18 (∧ᵖ_intro s13 s14 (∧ᵖ_left s13 s19 a) (∧ᵖ_left s14 s18 s22)) (∧ᵖ_intro s16
+  s17 (∧ᵖ_left s16 s17 s23) (∧ᵖ_right s16 s17 s23))) (λ a.
+  let s22 : El s15 = ∧ᵖ_left s15 s18 a in
+  let s23 : s20 = ∧ᵖ_right s15 s18 a in
+  ∧ᵖ_intro s13 s19 (∧ᵖ_left s13 s14 s22) (∧ᵖ_intro s14 s18 (∧ᵖ_right s13 s14 s22) (∧ᵖ_intro
+  s16 s17 (∧ᵖ_left s16 s17 s23) (∧ᵖ_right s16 s17 s23))))) in
+  (λ x. record { out = ↔ᵖ_mp s11 s12 s21 x.out }, λ x. record { out = ↔ᵖ_mpr s11 s12 s21 x.out })) i))
+  (IsOpen-prod {0, 0} Real Real-coded Real Real-coded s1 s1 (Set-ioo {0} {α = Real} ⦃i1 = s6⦄ u.x₀ u.x₁)
+  s9 (is_open-ioo {0} Real Real-coded s1 Real-linear_order s7 u.x₀ u.x₁) (is_open-ioo {0} Real Real-coded s1
+  Real-linear_order s7 u.y₀ u.y₁))
+
+abbrev pub IsOpenRegion_iff :
+    let s1 : TopologicalSpace {0} Real = (Real-PseudoMetricSpace).to_uniform_space.to_topological_space in
+    let s2 : TopologicalSpace {0} closed-1452a5f7b75b = inst_topological_space_prod {0, 0} {X = Real} ⦃cX = Real-coded⦄
+    {Y = Real} ⦃cY = Real-coded⦄ ⦃t₁ = s1⦄ ⦃t₂ = s1⦄ in
+    let s3 = IsOpen {0} {X = closed-1452a5f7b75b} ⦃i1 = s2⦄ in
+    (r : closed-e720f97c3cc1) →
+    let s4 = s3 r in
+    ◌↔◌ {0, 0} (IsOpenRegion r) s4
+IsOpenRegion_iff =
+  let s1 : TopologicalSpace {0} Real = (Real-PseudoMetricSpace).to_uniform_space.to_topological_space in
+  let s2 : TopologicalSpace {0} closed-1452a5f7b75b = inst_topological_space_prod {0, 0} {X = Real} ⦃cX = Real-coded⦄
+  {Y = Real} ⦃cY = Real-coded⦄ ⦃t₁ = s1⦄ ⦃t₂ = s1⦄ in
+  let s3 = IsOpen {0} {X = closed-1452a5f7b75b} ⦃i1 = s2⦄ in
+  λ r.
+  let s4 = s3 r in
+  let s5 = IsOpenᵖ {0} {X = closed-1452a5f7b75b} ⦃i1 = s2⦄ in
+  let s6 = closed-e720f97c3cc1 → Ω in
+  let s7 : closed-e720f97c3cc1 → s6 = (closed-bb4aba988707).le in
+  let s8 = ◌≤◌ {0} {α = closed-e720f97c3cc1} ⦃i = closed-bb4aba988707⦄ in
+  let s9 = Membership-mem {0, 0} {α = closed-1452a5f7b75b} {γ = closed-e720f97c3cc1} ⦃i = closed-26decf1f8549⦄ in
+  let s10 = FourColor-Rect → Ω in
+  let s11 = Set {0} Real in
+  let s12 = s11 → Ω in
+  let s13 = IsOpenᵖ {0} {X = Real} ⦃i1 = s1⦄ in
+  let s14 : Membership {0, 0} Real s11 = Set-inst_membership {0} {α = Real} in
+  let s15 : s11 → Real → Ω = s14.mem in
+  let s16 = Set-prod {0, 0} {α = Real} {β = Real} in
+  let s17 = IsOpen {0} {X = Real} ⦃i1 = s1⦄ in
+  let s18 = Membership-mem {0, 0} {α = Real} {γ = s11} ⦃i = s14⦄ in
+  let s19 = Set-ioo {0} {α = Real} ⦃i1 = (Real-partial_order).to_preorder⦄ in
+  let s20 = ◌≤◌ {0} {α = s11} ⦃i = Set-inst_le {0} {α = Real}⦄ in
+  let s21 : NoMaxOrder {0} Real ⦃i1 = Real-inst_lt⦄ = inst_no_max_order_of_nontrivial {0} Real Real-coded Real-inst_ring
+  Real-partial_order Real-inst_is_ordered_ring Real-inst_nontrivial in
+  let s22 : NoMinOrder {0} Real ⦃i1 = Real-inst_lt⦄ = inst_no_min_order_of_nontrivial {0} Real Real-coded Real-inst_ring
+  Real-partial_order Real-inst_is_ordered_ring Real-inst_nontrivial in
+  let s23 : Real → Real → Ω = (Real-inst_lt).lt in
+  let s24 : Ω = s5 r in
+  let s25 : ◌↔◌ {0, 0} s4 ((x : closed-1452a5f7b75b) → s9 r x → ∥◌∥₁ {0} ((t : closed-e720f97c3cc1) ×
+  ((s8 t r) × ((s3 t) × s9 t x)))) = is_open_iff_forall_mem_open {0} closed-1452a5f7b75b (Prod-coded {0, 0} Real
+  ⦃cα = Real-coded⦄ Real ⦃cβ = Real-coded⦄) s2 r in
+  (λ h. record { out = coe 1 0 (i. El (propext {a = s24} {b = Allᵖ {0} closed-1452a5f7b75b (λ x. Allᵖ {0}
+  (El (closed-1cc320a085b9 r x)) (λ _. Existsᵖ {0} closed-e720f97c3cc1 (λ t. Andᵖ (s7 t r) (Andᵖ (s5 t)
+  (closed-1cc320a085b9 t x)))))} (λ x. ∀ᵖ_intro {0} closed-1452a5f7b75b (λ x1. Allᵖ {0} (El (closed-1cc320a085b9
+  r x1)) (λ _. Existsᵖ {0} closed-e720f97c3cc1 (λ t. Andᵖ (s7 t r) (Andᵖ (s5 t) (closed-1cc320a085b9 t x1)))))
+  (λ x1.
+  let s26 : s6 = λ t. Andᵖ (s7 t r) (Andᵖ (s5 t) (closed-1cc320a085b9 t x1)) in
+  ∀ᵖ_intro {0} (El (closed-1cc320a085b9 r x1)) (λ _. Existsᵖ {0} closed-e720f97c3cc1 s26) (λ a. ∃ᵖ_intro {0, 0}
+  closed-e720f97c3cc1 s26 (λ t. (s8 t r) × ((s3 t) × s9 t x1)) (λ t x2.
+  let s27 : Ω = s5 t in
+  let s28 : Ω = closed-1cc320a085b9 t x1 in
+  ∧ᵖ_intro (s7 t r) (Andᵖ s27 s28) x2.0.out (∧ᵖ_intro s27 s28 x2.1.0.out x2.1.1.out)) (s25.0 (record {
+  out = x }) x1 (record { out = a })))), λ x. (s25.1 (λ x1 a.
+  let s26 : s6 = λ t. Andᵖ (s7 t r) (Andᵖ (s5 t) (closed-1cc320a085b9 t x1)) in
+  ∃ᵖ_elim {0, 0} closed-e720f97c3cc1 s26 (λ t. (s8 t r) × ((s3 t) × s9 t x1)) (λ t x2.
+  let s27 : Ω = s7 t r in
+  let s28 : Ω = s5 t in
+  let s29 : Ω = closed-1cc320a085b9 t x1 in
+  let s30 : Ω = Andᵖ s28 s29 in
+  let s31 = ∧ᵖ_right s27 s30 x2 in
+  (record { out = ∧ᵖ_left s27 s30 x2 }, (record { out = ∧ᵖ_left s28 s29 s31 }, record { out = ∧ᵖ_right
+  s28 s29 s31 }))) (∀ᵖ_elim {0} (El (closed-1cc320a085b9 r x1)) (λ _. Existsᵖ {0} closed-e720f97c3cc1 s26)
+  (∀ᵖ_elim {0} closed-1452a5f7b75b (λ x2. Allᵖ {0} (El (closed-1cc320a085b9 r x2)) (λ _. Existsᵖ {0} closed-e720f97c3cc1
+  (λ t. Andᵖ (s7 t r) (Andᵖ (s5 t) (closed-1cc320a085b9 t x2))))) x x1) a.out))).out) i)) (∀ᵖ_intro {0}
+  closed-1452a5f7b75b (λ x. Allᵖ {0} (El (closed-1cc320a085b9 r x)) (λ _. Existsᵖ {0} closed-e720f97c3cc1
+  (λ t. Andᵖ (s7 t r) (Andᵖ (s5 t) (closed-1cc320a085b9 t x))))) (λ x.
+  let s26 = El (closed-1cc320a085b9 r x) in
+  let s27 : s6 = λ t. Andᵖ (s7 t r) (Andᵖ (s5 t) (closed-1cc320a085b9 t x)) in
+  let s28 : Ω = Existsᵖ {0} closed-e720f97c3cc1 s27 in
+  let s29 : s10 = λ u. Andᵖ (closed-1cc320a085b9 (Rect-to_region u) x) (s7 (Rect-to_region u) r) in
+  ∀ᵖ_intro {0} s26 (λ _. s28) (λ a. ex_recᵖ {0, 0} FourColor-Rect s29 (El s28) (λ x1 _ _. x1) (∀ᵖ_elim {0}
+  s26 (λ _. Existsᵖ {0} FourColor-Rect s29) (∀ᵖ_elim {0} closed-1452a5f7b75b (λ x1. Allᵖ {0} (El (closed-1cc320a085b9
+  r x1)) (λ _. Existsᵖ {0} FourColor-Rect (λ u. Andᵖ (closed-1cc320a085b9 (Rect-to_region u) x1) (s7 (Rect-to_region
+  u) r)))) h.out x) a) (λ u h1.
+  let s30 : closed-e720f97c3cc1 = Rect-to_region u in
+  let s31 : Ω = s7 s30 r in
+  let s32 : Ω = s5 s30 in
+  let s33 : Ω = closed-1cc320a085b9 s30 x in
+  ∃ᵖ_of {0} closed-e720f97c3cc1 s27 s30 (∧ᵖ_intro s31 (Andᵖ s32 s33) (∧ᵖ_right s33 s31 h1) (∧ᵖ_intro
+  s32 s33 (is_open-rect u).out (∧ᵖ_left s33 s31 h1))))))) }, λ h. record { out = ∀ᵖ_intro {0} closed-1452a5f7b75b
+  (λ x. Allᵖ {0} (El (closed-1cc320a085b9 r x)) (λ _. Existsᵖ {0} FourColor-Rect (λ u. Andᵖ (closed-1cc320a085b9
+  (Rect-to_region u) x) (s7 (Rect-to_region u) r)))) (λ x.
+  let s26 : s10 = λ u. Andᵖ (closed-1cc320a085b9 (Rect-to_region u) x) (s7 (Rect-to_region u) r) in
+  let s27 : Ω = Existsᵖ {0} FourColor-Rect s26 in
+  let s28 : s12 = λ u. Existsᵖ {0} s11 (λ v. Andᵖ (s13 u) (Andᵖ (s13 v) (Andᵖ (s15 u x.0) (Andᵖ (s15
+  v x.1) (s7 (s16 u v) r))))) in
+  let s29 = El s27 in
+  ∀ᵖ_intro {0} (El (closed-1cc320a085b9 r x)) (λ _. s27) (λ a. ex_recᵖ {0, 0} s11 s28 s29 (λ x1 _ _. x1)
+  (∀ᵖ_elim {0} (El (closed-1cc320a085b9 r (record { 0 = x.0; 1 = x.1 }))) (λ _. Existsᵖ {0} s11 s28) (∀ᵖ_elim {0}
+  Real (λ b. Allᵖ {0} (El (closed-1cc320a085b9 r (record { 0 = x.0; 1 = b }))) (λ _. Existsᵖ {0} s11 (λ v. Existsᵖ {0}
+  s11 (λ v1. Andᵖ (s13 v) (Andᵖ (s13 v1) (Andᵖ (s15 v x.0) (Andᵖ (s15 v1 b) (s7 (s16 v v1) r)))))))) (∀ᵖ_elim {0}
+  Real (λ a1. Allᵖ {0} Real (λ b. Allᵖ {0} (El (closed-1cc320a085b9 r (record { 0 = a1; 1 = b }))) (λ _. Existsᵖ {0}
+  s11 (λ u. Existsᵖ {0} s11 (λ v. Andᵖ (s13 u) (Andᵖ (s13 v) (Andᵖ (s15 u a1) (Andᵖ (s15 v b) (s7 (s16
+  u v) r))))))))) (coe 0 1 (i. El (propext {a = s24} {b = Allᵖ {0} Real (λ a1. Allᵖ {0} Real (λ b. Allᵖ {0}
+  (El (closed-1cc320a085b9 r (record { 0 = a1; 1 = b }))) (λ _. Existsᵖ {0} s11 (λ u. Existsᵖ {0} s11 (λ v. Andᵖ
+  (s13 u) (Andᵖ (s13 v) (Andᵖ (s15 u a1) (Andᵖ (s15 v b) (s7 (s16 u v) r)))))))))} (λ x1. ∀ᵖ_intro {0}
+  Real (λ a1. Allᵖ {0} Real (λ b. Allᵖ {0} (El (closed-1cc320a085b9 r (record { 0 = a1; 1 = b }))) (λ _. Existsᵖ {0}
+  s11 (λ u. Existsᵖ {0} s11 (λ v. Andᵖ (s13 u) (Andᵖ (s13 v) (Andᵖ (s15 u a1) (Andᵖ (s15 v b) (s7 (s16
+  u v) r))))))))) (λ b. ∀ᵖ_intro {0} Real (λ b1. Allᵖ {0} (El (closed-1cc320a085b9 r (record { 0 = b; 1 = b1 })))
+  (λ _. Existsᵖ {0} s11 (λ v. Existsᵖ {0} s11 (λ v1. Andᵖ (s13 v) (Andᵖ (s13 v1) (Andᵖ (s15 v b) (Andᵖ
+  (s15 v1 b1) (s7 (s16 v v1) r)))))))) (λ b1.
+  let s30 : s12 = λ v. Existsᵖ {0} s11 (λ v1. Andᵖ (s13 v) (Andᵖ (s13 v1) (Andᵖ (s15 v b) (Andᵖ (s15
+  v1 b1) (s7 (s16 v v1) r))))) in
+  ∀ᵖ_intro {0} (El (closed-1cc320a085b9 r (record { 0 = b; 1 = b1 }))) (λ _. Existsᵖ {0} s11 s30) (λ a1. ∃ᵖ_intro {0, 0}
+  s11 s30 (λ v. ∥◌∥₁ {0} ((v1 : s11) × ((s17 v) × ((s17 v1) × ((s18 v b) × ((s18 v1 b1) × s8 (s16
+  v v1) r)))))) (λ v x2.
+  let s31 : Ω = s13 v in
+  let s32 : Ω = s15 v b in
+  ∃ᵖ_intro {0, 0} s11 (λ v1. Andᵖ s31 (Andᵖ (s13 v1) (Andᵖ s32 (Andᵖ (s15 v1 b1) (s7 (s16 v v1) r)))))
+  (λ v1. (s17 v) × ((s17 v1) × ((s18 v b) × ((s18 v1 b1) × s8 (s16 v v1) r)))) (λ v1 x3.
+  let s33 : Ω = s13 v1 in
+  let s34 : Ω = s15 v1 b1 in
+  let s35 : Ω = s7 (s16 v v1) r in
+  let s36 : Ω = Andᵖ s34 s35 in
+  let s37 : Ω = Andᵖ s32 s36 in
+  ∧ᵖ_intro s31 (Andᵖ s33 s37) x3.0.out (∧ᵖ_intro s33 s37 x3.1.0.out (∧ᵖ_intro s32 s36 x3.1.1.0.out
+  (∧ᵖ_intro s34 s35 x3.1.1.1.0.out x3.1.1.1.1.out)))) x2) ((is_open-prod_iff {0, 0} Real Real-coded Real Real-coded
+  s1 s1 r).0 (record { out = x1 }) b b1 (record { out = a1 }))))), λ x1. ((is_open-prod_iff {0, 0} Real Real-coded
+  Real Real-coded s1 s1 r).1 (λ b b1 a1.
+  let s30 : s12 = λ u. Existsᵖ {0} s11 (λ v. Andᵖ (s13 u) (Andᵖ (s13 v) (Andᵖ (s15 u b) (Andᵖ (s15 v
+  b1) (s7 (s16 u v) r))))) in
+  ∃ᵖ_elim {0, 0} s11 s30 (λ u. ∥◌∥₁ {0} ((v : s11) × ((s17 u) × ((s17 v) × ((s18 u b) × ((s18 v
+  b1) × s8 (s16 u v) r)))))) (λ u x2.
+  let s31 : Ω = s13 u in
+  let s32 : Ω = s15 u b in
+  ∃ᵖ_elim {0, 0} s11 (λ v. Andᵖ s31 (Andᵖ (s13 v) (Andᵖ s32 (Andᵖ (s15 v b1) (s7 (s16 u v) r))))) (λ v. (s17
+  u) × ((s17 v) × ((s18 u b) × ((s18 v b1) × s8 (s16 u v) r)))) (λ v x3.
+  let s33 : Ω = s13 v in
+  let s34 : Ω = s15 v b1 in
+  let s35 : Ω = s7 (s16 u v) r in
+  let s36 : Ω = Andᵖ s34 s35 in
+  let s37 : Ω = Andᵖ s32 s36 in
+  let s38 : Ω = Andᵖ s33 s37 in
+  let s39 = ∧ᵖ_right s31 s38 x3 in
+  let s40 = ∧ᵖ_right s33 s37 s39 in
+  let s41 = ∧ᵖ_right s32 s36 s40 in
+  (record { out = ∧ᵖ_left s31 s38 x3 }, (record { out = ∧ᵖ_left s33 s37 s39 }, (record { out = ∧ᵖ_left
+  s32 s36 s40 }, (record { out = ∧ᵖ_left s34 s35 s41 }, record { out = ∧ᵖ_right s34 s35 s41 }))))) x2) (∀ᵖ_elim {0}
+  (El (closed-1cc320a085b9 r (record { 0 = b; 1 = b1 }))) (λ _. Existsᵖ {0} s11 s30) (∀ᵖ_elim {0} Real (λ b2. Allᵖ {0}
+  (El (closed-1cc320a085b9 r (record { 0 = b; 1 = b2 }))) (λ _. Existsᵖ {0} s11 (λ v. Existsᵖ {0} s11 (λ v1. Andᵖ
+  (s13 v) (Andᵖ (s13 v1) (Andᵖ (s15 v b) (Andᵖ (s15 v1 b2) (s7 (s16 v v1) r)))))))) (∀ᵖ_elim {0} Real
+  (λ a2. Allᵖ {0} Real (λ b2. Allᵖ {0} (El (closed-1cc320a085b9 r (record { 0 = a2; 1 = b2 }))) (λ _. Existsᵖ {0}
+  s11 (λ u. Existsᵖ {0} s11 (λ v. Andᵖ (s13 u) (Andᵖ (s13 v) (Andᵖ (s15 u a2) (Andᵖ (s15 v b2) (s7 (s16
+  u v) r))))))))) x1 b) b1) a1.out))).out) i)) h.out) x.0) x.1) a) (λ v h1.
+  let s30 : Ω = s13 v in
+  let s31 : Ω = s15 v x.0 in
+  ex_recᵖ {0, 0} s11 (λ v1. Andᵖ s30 (Andᵖ (s13 v1) (Andᵖ s31 (Andᵖ (s15 v1 x.1) (s7 (s16 v v1) r)))))
+  s29 (λ x1 _ _. x1) h1 (λ u h2.
+  let s32 : Ω = s13 u in
+  let s33 : Ω = s15 u x.1 in
+  let s34 : closed-e720f97c3cc1 = s16 v u in
+  let s35 : Ω = s7 s34 r in
+  let s36 : Ω = Andᵖ s33 s35 in
+  let s37 : Ω = Andᵖ s31 s36 in
+  let s38 : Ω = Andᵖ s32 s37 in
+  let s39 : El s38 = ∧ᵖ_right s30 s38 h2 in
+  let s40 : El s37 = ∧ᵖ_right s32 s37 s39 in
+  let s41 : El s36 = ∧ᵖ_right s31 s36 s40 in
+  ex_rec {0, 0, 0} Real (λ b. ∥◌∥₁ {0} ((u1 : Real) × (let s42 : s11 = s19 b u1 in
+  (s18 s42 x.0) × s20 s42 v))) s29 (λ x1 _ _. x1) ((mem-nhds_iff_exists_ioo-subset {0} Real Real-coded s1 Real-linear_order
+  inst_order_topology_real s21 s22 x.0 v).0 (IsOpen-mem-nhds {0} Real Real-coded s1 x.0 v (record { out = ∧ᵖ_left
+  s30 s38 h2 }) (record { out = ∧ᵖ_left s31 s36 s40 }))) (λ a1 h3.
+  let s42 : Ω = s23 a1 x.0 in
+  ex_rec {0, 0, 0} Real (λ u1.
+  let s43 : s11 = s19 a1 u1 in
+  (s18 s43 x.0) × s20 s43 v) s29 (λ x1 _ _. x1) h3 (λ b h4.
+  let s43 : Ω = s23 x.0 b in
+  let s44 : s11 = s19 a1 b in
+  ex_rec {0, 0, 0} Real (λ l. ∥◌∥₁ {0} ((a2 : Real) × (let s45 : s11 = s19 l a2 in
+  (s18 s45 x.1) × s20 s45 u))) s29 (λ x1 _ _. x1) ((mem-nhds_iff_exists_ioo-subset {0} Real Real-coded s1 Real-linear_order
+  inst_order_topology_real s21 s22 x.1 u).0 (IsOpen-mem-nhds {0} Real Real-coded s1 x.1 u (record { out = ∧ᵖ_left
+  s32 s37 s39 }) (record { out = ∧ᵖ_left s33 s35 s41 }))) (λ c h5.
+  let s45 : Ω = s23 c x.1 in
+  ex_rec {0, 0, 0} Real (λ u1.
+  let s46 : s11 = s19 c u1 in
+  (s18 s46 x.1) × s20 s46 u) s29 (λ x1 _ _. x1) h5 (λ d h6.
+  let s46 : closed-e720f97c3cc1 = Rect-to_region (record { x₀ = a1; x₁ = b; y₀ = c; y₁ = d }) in
+  let s47 : Ω = s23 x.1 d in
+  let s48 : Ω = Andᵖ s45 s47 in
+  let s49 : FourColor-Rect = Rect-mk a1 b c d in
+  let s50 : s11 = s19 c d in
+  ∃ᵖ_of {0} FourColor-Rect s26 (record { x₀ = a1; x₁ = b; y₀ = c; y₁ = d }) (∧ᵖ_intro (closed-1cc320a085b9
+  s46 x) (s7 s46 r) (∧ᵖ_intro s42 (Andᵖ s43 s48) (∧ᵖ_left s42 s43 h4.0.out) (∧ᵖ_intro s43 s48 (∧ᵖ_right
+  s42 s43 h4.0.out) (∧ᵖ_intro s45 s47 (∧ᵖ_left s45 s47 h6.0.out) (∧ᵖ_right s45 s47 h6.0.out)))) (∀ᵖ_intro {0}
+  closed-1452a5f7b75b (λ a2. Allᵖ {0} (El (closed-1cc320a085b9 s46 a2)) (λ _. closed-1cc320a085b9 r a2)) (λ w.
+  let s51 : Ω = closed-1cc320a085b9 r w in
+  let s52 : Ω = s15 v w.0 in
+  let s53 : Ω = s15 u w.1 in
+  let s54 : Ω = s23 s49.x₀ w.0 in
+  let s55 : Ω = s23 w.0 s49.x₁ in
+  let s56 : Ω = s23 s49.y₀ w.1 in
+  let s57 : Ω = s23 w.1 s49.y₁ in
+  let s58 : Ω = Andᵖ s56 s57 in
+  let s59 : Ω = Andᵖ s55 s58 in
+  ∀ᵖ_intro {0} (El (closed-1cc320a085b9 s46 w)) (λ _. s51) (λ a2.
+  let s60 : El s59 = ∧ᵖ_right s54 s59 a2 in
+  let s61 : El s58 = ∧ᵖ_right s55 s58 s60 in
+  ∀ᵖ_elim {0} (El (closed-1cc320a085b9 s34 w)) (λ _. s51) (∀ᵖ_elim {0} closed-1452a5f7b75b (λ a3. Allᵖ {0}
+  (El (closed-1cc320a085b9 s34 a3)) (λ _. closed-1cc320a085b9 r a3)) (∧ᵖ_right s33 s35 s41) w) (∧ᵖ_intro
+  s52 s53 (∀ᵖ_elim {0} (El (s15 s44 w.0)) (λ _. s52) (∀ᵖ_elim {0} Real (λ a3. Allᵖ {0} (El (s15 s44
+  a3)) (λ _. s15 v a3)) h4.1.out w.0) (∧ᵖ_intro (s23 a1 w.0) (s23 w.0 b) (∧ᵖ_left s54 s59 a2) (∧ᵖ_left
+  s55 s58 s60))) (∀ᵖ_elim {0} (El (s15 s50 w.1)) (λ _. s53) (∀ᵖ_elim {0} Real (λ a3. Allᵖ {0} (El (s15
+  s50 a3)) (λ _. s15 u a3)) h6.1.out w.1) (∧ᵖ_intro (s23 c w.1) (s23 w.1 d) (∧ᵖ_left s56 s57 s61) (∧ᵖ_right
+  s56 s57 s61)))))))))))))))) })
+
+abbrev pub FourColor-FourColorTheoremᵖ : Ω
+FourColor-FourColorTheoremᵖ = Allᵖ {0} PlaneMap (λ m. Allᵖ {0} (El (SimpleMapᵖ m)) (λ _. ColorableWithᵖ
+  4 m))
+
+pub record FourColor-FourColorTheorem : Type 0 where
+  pub out : El FourColor-FourColorTheoremᵖ
+
+abbrev pub FourColorTheoremFiniteᵖ : Ω
+FourColorTheoremFiniteᵖ = Allᵖ {0} PlaneMap (λ m. Allᵖ {0} (El (FiniteSimpleMapᵖ m)) (λ _. ColorableWithᵖ
+  4 m))
+
+pub record FourColorTheoremFinite : Type 0 where
+  pub out : El FourColorTheoremFiniteᵖ

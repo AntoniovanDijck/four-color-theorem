@@ -1,0 +1,196 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Existsᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-trans
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use And-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Prelude use id
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Data.Set.Basic use Set-Subset-rfl
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_membership
+from ml.Mathlib.Data.Set.Operations use Set-inst_compl, Set-preimage
+from ml.Mathlib.Logic.Function.Basic use Surjective-forall
+from ml.Mathlib.Order.BooleanAlgebra.Basic use compl_surjective
+from ml.Mathlib.Order.BooleanAlgebra.Set use Set-inst_boolean_algebra
+from ml.Mathlib.Order.Filter.Bases.Basic use Filter-HasBasis-tendsto_iff
+from ml.Mathlib.Order.Filter.Defs use Filter, Filter-Tendsto, Filter-inst_membership, Filter-map
+from ml.Mathlib.Topology.Basic use is_open-compl_iff
+from ml.Mathlib.Topology.Defs.Basic use Continuous, Continuous-dec, Continuous-enc, Continuous-mk, Continuousᵖ, IsClosed, IsClosed-dec, IsClosed-enc, IsClosedᵖ, IsOpen, IsOpenᵖ, TopologicalSpace
+from ml.Mathlib.Topology.Defs.Filter use ContinuousAt, nhds
+from ml.Mathlib.Topology.Neighborhoods use IsOpen-mem-nhds, is_open_iff_mem-nhds, nhds_basis_opens, tendsto_const-nhds
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub continuous_def {ℓu_1 ℓu_2} : (X : Type ℓu_1) → (Y : Type ℓu_2) → (x : TopologicalSpace {ℓu_1}
+    X) → (x' : TopologicalSpace {ℓu_2} Y) → (f : X → Y) →
+    let s1 = Continuous {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = x⦄ ⦃i2 = x'⦄ f in
+    let s2 = (s : Set {ℓu_2} Y) → IsOpen {ℓu_2} {X = Y} ⦃i1 = x'⦄ s → IsOpen {ℓu_1} {X = X} ⦃i1 = x⦄
+    (Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} f s) in
+    ◌↔◌ {ℓu_2, ℓu_2} s1 s2
+continuous_def = λ X. λ Y. λ x. λ x'. λ f.
+  let s1 = Continuous {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = x⦄ ⦃i2 = x'⦄ f in
+  let s2 = (s : Set {ℓu_2} Y) → IsOpen {ℓu_2} {X = Y} ⦃i1 = x'⦄ s → IsOpen {ℓu_1} {X = X} ⦃i1 = x⦄
+  (Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} f s) in
+  (let a : s1 → s2 = λ self. self.is_open_preimage in a, Continuous-mk {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = x⦄
+  ⦃i2 = x'⦄ {f = f})
+
+abbrev pub continuous_id {ℓu_1} : (X : Type ℓu_1) → (i1 : TopologicalSpace {ℓu_1} X) → Continuous {ℓu_1, ℓu_1}
+    {X = X} {Y = X} ⦃i1 = i1⦄ ⦃i2 = i1⦄ (id {ℓu_1} {α = X})
+continuous_id = λ X. λ i1. (continuous_def {ℓu_1, ℓu_1} X X i1 i1 (id {ℓu_1} {α = X})).1 (λ x. id {0}
+  {α = IsOpen {ℓu_1} {X = X} ⦃i1 = i1⦄ x})
+
+abbrev pub continuous_iff_IsClosed-simp_1_1 {ℓu} : (X : Type ℓu) → (s : Set {ℓu} X) → (i1 : TopologicalSpace {ℓu}
+    X) →
+    let s2 : Ω = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ ((Set-inst_compl {ℓu} {α = X}).compl s) in
+    let s3 : Ω = IsClosedᵖ {ℓu} {X = X} ⦃i1 = i1⦄ s in
+    ◌≡◌ {0} {A = Ω} s2 s3
+continuous_iff_IsClosed-simp_1_1 = λ X. λ s. λ i1.
+  let s2 : Ω = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ ((Set-inst_compl {ℓu} {α = X}).compl s) in
+  let s3 : Ω = IsClosedᵖ {ℓu} {X = X} ⦃i1 = i1⦄ s in
+  propext {a = s2} {b = s3} (λ x. IsClosed-enc {ℓu} {X = X} ⦃i1 = i1⦄ s ((is_open-compl_iff {ℓu} X s i1).0
+  (record { out = x })), λ x. ((is_open-compl_iff {ℓu} X s i1).1 (IsClosed-dec {ℓu} {X = X} ⦃i1 = i1⦄ s
+  x)).out)
+
+abbrev pub continuous_iff_IsClosed {ℓu_1 ℓu_2} : (X : Type ℓu_1) → (Y : Type ℓu_2) →
+    let s1 = Set {ℓu_2} Y in
+    let s2 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} in
+    (cY : Coded {ℓu_2} Y) → (i1 : TopologicalSpace {ℓu_1} X) → (i2 : TopologicalSpace {ℓu_2} Y) → (f : X →
+    Y) → ◌↔◌ {ℓu_2, ℓu_2} (Continuous {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f)
+    ((s : s1) → IsClosed {ℓu_2} {X = Y} ⦃i1 = i2⦄ s → IsClosed {ℓu_1} {X = X} ⦃i1 = i1⦄ (s2 f s))
+continuous_iff_IsClosed = λ X. λ Y.
+  let s1 = Set {ℓu_2} Y in
+  let s2 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} in
+  λ cY. λ i1. λ i2. λ f.
+  let s3 : s1 → s1 = (Set-inst_compl {ℓu_2} {α = Y}).compl in
+  let s4 : Coded {ℓu_2} s1 = Set-coded {ℓu_2} {α = Y} ⦃cα = cY⦄ in
+  let s5 = IsOpenᵖ {ℓu_1} {X = X} ⦃i1 = i1⦄ in
+  let s6 = IsOpenᵖ {ℓu_2} {X = Y} ⦃i1 = i2⦄ in
+  let s7 = Continuous-dec {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s8 = Continuous-enc {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s9 : Ω = Continuousᵖ {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f in
+  let s10 : Ω = Allᵖ {ℓu_2} s1 (λ s. Allᵖ {0} (El (IsClosedᵖ {ℓu_2} {X = Y} ⦃i1 = i2⦄ s)) (λ _. IsClosedᵖ {ℓu_1}
+  {X = X} ⦃i1 = i1⦄ (s2 f s))) in
+  let s11 = El s10 in
+  let s12 : s1 → Ω = λ s. Allᵖ {0} (El (s6 s)) (λ _. s5 (s2 f s)) in
+  let s13 : Ω = Allᵖ {ℓu_2} s1 s12 in
+  let s14 : ◌↔◌ {ℓu_2, ℓu_2} ((s : s1) → El (Allᵖ {0} (El (s6 s)) (λ _. s5 (s2 f s)))) ((s : s1) →
+  let s16 : s1 = s3 s in
+  El (Allᵖ {0} (El (s6 s16)) (λ _. s5 (s2 f s16)))) = Surjective-forall {ℓu_2, ℓu_2} s1 s1 s4 s3 (compl_surjective {ℓu_2}
+  s1 s4 (Set-inst_boolean_algebra {ℓu_2} {α = Y})) s12 in
+  let s15 = coe 1 0 (i. El (iff_self s10 i)) ⊤ᵖ_intro in
+  let s16 : ◌↔◌ {0, 0} (El s9) s11 = Iff-trans {a = s9} {b = s13} {c = s10} (λ self. ∀ᵖ_intro {ℓu_2}
+  s1 s12 (λ s. ∀ᵖ_intro {0} (El (s6 s)) (λ _. s5 (s2 f s)) (λ a. ((continuous_def {ℓu_1, ℓu_2} X Y i1
+  i2 f).0 (s7 f self) s (record { out = a })).out)), λ isOpen_preimage. s8 f ((continuous_def {ℓu_1, ℓu_2}
+  X Y i1 i2 f).1 (λ s a. record { out = ∀ᵖ_elim {0} (El (s6 s)) (λ _. s5 (s2 f s)) (∀ᵖ_elim {ℓu_2} s1
+  s12 isOpen_preimage s) a.out }))) (Iff-trans {a = s13} {b = Allᵖ {ℓu_2} s1 (λ s.
+  let s18 : s1 = s3 s in
+  Allᵖ {0} (El (s6 s18)) (λ _. s5 (s2 f s18)))} {c = s10} (λ x. ∀ᵖ_intro {ℓu_2} s1 (λ s.
+  let s18 : s1 = s3 s in
+  Allᵖ {0} (El (s6 s18)) (λ _. s5 (s2 f s18))) (s14.0 (∀ᵖ_elim {ℓu_2} s1 s12 x)), λ x. ∀ᵖ_intro {ℓu_2}
+  s1 s12 (s14.1 (∀ᵖ_elim {ℓu_2} s1 (λ s.
+  let s18 : s1 = s3 s in
+  Allᵖ {0} (El (s6 s18)) (λ _. s5 (s2 f s18))) x))) (coe 1 0 (i. ◌↔◌ {0, 0} (El (Allᵖ {ℓu_2} s1 (λ s. Allᵖ {0}
+  (El (continuous_iff_IsClosed-simp_1_1 {ℓu_2} Y s i2 i)) (λ _. continuous_iff_IsClosed-simp_1_1 {ℓu_1} X (s2
+  f s) i1 i)))) s11) (↔ᵖ_mp s10 s10 s15, ↔ᵖ_mpr s10 s10 s15))) in
+  (λ x x1 a.
+  let s17 : Set {ℓu_1} X = s2 f x1 in
+  IsClosed-dec {ℓu_1} {X = X} ⦃i1 = i1⦄ s17 (∀ᵖ_elim {0} (El (IsClosedᵖ {ℓu_2} {X = Y} ⦃i1 = i2⦄
+  x1)) (λ _. IsClosedᵖ {ℓu_1} {X = X} ⦃i1 = i1⦄ s17) (∀ᵖ_elim {ℓu_2} s1 (λ s. Allᵖ {0} (El (IsClosedᵖ {ℓu_2}
+  {X = Y} ⦃i1 = i2⦄ s)) (λ _. IsClosedᵖ {ℓu_1} {X = X} ⦃i1 = i1⦄ (s2 f s))) (s16.0 (s8 f x)) x1) (IsClosed-enc {ℓu_2}
+  {X = Y} ⦃i1 = i2⦄ x1 a)), λ x. s7 f (s16.1 (∀ᵖ_intro {ℓu_2} s1 (λ s. Allᵖ {0} (El (IsClosedᵖ {ℓu_2}
+  {X = Y} ⦃i1 = i2⦄ s)) (λ _. IsClosedᵖ {ℓu_1} {X = X} ⦃i1 = i1⦄ (s2 f s))) (λ x1.
+  let s17 : Set {ℓu_1} X = s2 f x1 in
+  ∀ᵖ_intro {0} (El (IsClosedᵖ {ℓu_2} {X = Y} ⦃i1 = i2⦄ x1)) (λ _. IsClosedᵖ {ℓu_1} {X = X} ⦃i1 = i1⦄
+  s17) (λ a. IsClosed-enc {ℓu_1} {X = X} ⦃i1 = i1⦄ s17 (x x1 (IsClosed-dec {ℓu_2} {X = Y} ⦃i1 = i2⦄
+  x1 a)))))))
+
+abbrev pub Continuous-tendsto-match_1_1 {ℓu_1 ℓu_2} : (X : Type ℓu_2) (Y : Type ℓu_1) (i1 : TopologicalSpace {ℓu_1}
+    Y) (f : X → Y) (x : X) (t : Set {ℓu_1} Y) (motive : El (Andᵖ ((Set-inst_membership {ℓu_1} {α = Y}).mem
+    t (f x)) (IsOpenᵖ {ℓu_1} {X = Y} ⦃i1 = i1⦄ t)) → Ω) (x' : (Membership-mem {ℓu_1, ℓu_1} {α = Y}
+    {γ = Set {ℓu_1} Y} ⦃i = Set-inst_membership {ℓu_1} {α = Y}⦄ t (f x)) × IsOpen {ℓu_1} {X = Y} ⦃i1 = i1⦄
+    t) (h_1 : (hxt : Membership-mem {ℓu_1, ℓu_1} {α = Y} {γ = Set {ℓu_1} Y} ⦃i = Set-inst_membership {ℓu_1}
+    {α = Y}⦄ t (f x)) → (ht : IsOpen {ℓu_1} {X = Y} ⦃i1 = i1⦄ t) → El (motive (∧ᵖ_intro ((Set-inst_membership {ℓu_1}
+    {α = Y}).mem t (f x)) (IsOpenᵖ {ℓu_1} {X = Y} ⦃i1 = i1⦄ t) (And-intro {a = (Set-inst_membership {ℓu_1}
+    {α = Y}).mem t (f x)} {b = IsOpenᵖ {ℓu_1} {X = Y} ⦃i1 = i1⦄ t} hxt.out ht.out).0 (And-intro {a = (Set-inst_membership {ℓu_1}
+    {α = Y}).mem t (f x)} {b = IsOpenᵖ {ℓu_1} {X = Y} ⦃i1 = i1⦄ t} hxt.out ht.out).1))) → El (motive
+    (∧ᵖ_intro ((Set-inst_membership {ℓu_1} {α = Y}).mem t (f x)) (IsOpenᵖ {ℓu_1} {X = Y} ⦃i1 = i1⦄
+    t) x'.0.out x'.1.out))
+Continuous-tendsto-match_1_1 X Y i1 f x t motive x' h_1 = h_1 x'.0 x'.1
+
+abbrev pub IsOpen-preimage {ℓu_1 ℓu_2} : (X : Type ℓu_1) (Y : Type ℓu_2) (i1 : TopologicalSpace {ℓu_1}
+    X) (i2 : TopologicalSpace {ℓu_2} Y) (f : X → Y) (hf : Continuous {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄
+    ⦃i2 = i2⦄ f) (t : Set {ℓu_2} Y) (h : IsOpen {ℓu_2} {X = Y} ⦃i1 = i2⦄ t) → IsOpen {ℓu_1} {X = X}
+    ⦃i1 = i1⦄ (Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} f t)
+IsOpen-preimage X Y i1 i2 f hf t h = hf.is_open_preimage t h
+
+abbrev pub Continuous-tendsto {ℓu_1 ℓu_2} : (X : Type ℓu_1) → (cX : Coded {ℓu_1} X) → (Y : Type ℓu_2) →
+    (cY : Coded {ℓu_2} Y) → (i1 : TopologicalSpace {ℓu_1} X) → (i2 : TopologicalSpace {ℓu_2} Y) → (f : X →
+    Y) → (hf : Continuous {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f) → (x : X) →
+    let s1 : Filter {ℓu_1} X = nhds {ℓu_1} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄ x in
+    let s2 : Filter {ℓu_2} Y = nhds {ℓu_2} {X = Y} ⦃cX = cY⦄ ⦃i1 = i2⦄ (f x) in
+    Filter-Tendsto {ℓu_1, ℓu_2} {α = X} {β = Y} ⦃cβ = cY⦄ f s1 s2
+Continuous-tendsto = λ X. λ cX. λ Y. λ cY. λ i1. λ i2. λ f. λ hf. λ x.
+  let s1 : Filter {ℓu_1} X = nhds {ℓu_1} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄ x in
+  let s2 : Filter {ℓu_2} Y = nhds {ℓu_2} {X = Y} ⦃cX = cY⦄ ⦃i1 = i2⦄ (f x) in
+  let s3 = Set {ℓu_1} X in
+  let s4 : Membership {ℓu_1, ℓu_1} X s3 = Set-inst_membership {ℓu_1} {α = X} in
+  let s5 : s3 → X → Ω = s4.mem in
+  let s6 = Set {ℓu_2} Y in
+  let s7 : Membership {ℓu_2, ℓu_2} Y s6 = Set-inst_membership {ℓu_2} {α = Y} in
+  let s8 : s6 → Y → Ω = s7.mem in
+  let s9 = IsOpenᵖ {ℓu_1} {X = X} ⦃i1 = i1⦄ in
+  let s10 = IsOpenᵖ {ℓu_2} {X = Y} ⦃i1 = i2⦄ in
+  (Filter-HasBasis-tendsto_iff {ℓu_1, ℓu_2, ℓu_1, ℓu_2} X Y cY s3 s6 s1 (λ s. Andᵖ (s5 s x) (s9 s)) (λ s. s)
+  s2 (λ s. Andᵖ (s8 s (f x)) (s10 s)) (λ s. s) f (nhds_basis_opens {ℓu_1} X cX i1 x) (nhds_basis_opens {ℓu_2}
+  Y cY i2 (f x))).1 (λ s x1.
+  let s12 : s3 → Ω = λ ia. Andᵖ (Andᵖ (s5 ia x) (s9 ia)) (Allᵖ {ℓu_1} X (λ x2. Allᵖ {0} (El (s5 ia
+  x2)) (λ _. s8 s (f x2)))) in
+  let s13 : Ω = s8 s (f x) in
+  let s14 : Ω = s10 s in
+  let s15 : s3 = Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y} f s in
+  let s16 : Ω = s5 s15 x in
+  let s17 : Ω = s9 s15 in
+  ∃ᵖ_elim {ℓu_1, ℓu_1} s3 s12 (λ ia. (El (Andᵖ (s5 ia x) (s9 ia))) × ((x2 : X) → Membership-mem {ℓu_1, ℓu_1}
+  {α = X} {γ = s3} ⦃i = s4⦄ ia x2 → Membership-mem {ℓu_2, ℓu_2} {α = Y} {γ = s6} ⦃i = s7⦄ s (f
+  x2))) (λ ia x2.
+  let s18 : Ω = Andᵖ (s5 ia x) (s9 ia) in
+  let s19 : Ω = Allᵖ {ℓu_1} X (λ x3. Allᵖ {0} (El (s5 ia x3)) (λ _. s8 s (f x3))) in
+  (∧ᵖ_left s18 s19 x2, λ x3 a. record { out = ∀ᵖ_elim {0} (El (s5 ia x3)) (λ _. s8 s (f x3)) (∀ᵖ_elim {ℓu_1}
+  X (λ x4. Allᵖ {0} (El (s5 ia x4)) (λ _. s8 s (f x4))) (∧ᵖ_right s18 s19 x2) x3) a.out })) (Continuous-tendsto-match_1_1 {ℓu_2, ℓu_1}
+  X Y i2 f x s (λ _. Existsᵖ {ℓu_1} s3 s12) (record { out = ∧ᵖ_left s13 s14 x1 }, record { out = ∧ᵖ_right
+  s13 s14 x1 }) (λ hxt ht. ∃ᵖ_of {ℓu_1} s3 s12 s15 (∧ᵖ_intro (Andᵖ s16 s17) (Allᵖ {ℓu_1} X (λ x2. Allᵖ {0}
+  (El (s5 s15 x2)) (λ _. s8 s (f x2)))) (∧ᵖ_intro s16 s17 hxt.out (IsOpen-preimage {ℓu_1, ℓu_2} X Y i1
+  i2 f hf s ht).out) (Set-Subset-rfl {ℓu_1} X s15).out))))
+
+abbrev pub continuous_iff_ContinuousAt {ℓu_1 ℓu_2} : (X : Type ℓu_1) → (cX : Coded {ℓu_1} X) → (Y : Type ℓu_2) →
+    (cY : Coded {ℓu_2} Y) → (i1 : TopologicalSpace {ℓu_1} X) → (i2 : TopologicalSpace {ℓu_2} Y) → (f : X →
+    Y) → ◌↔◌ {ℓu_2, ℓu_1} (Continuous {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f)
+    ((x : X) → ContinuousAt {ℓu_1, ℓu_2} {X = X} ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    f x)
+continuous_iff_ContinuousAt = λ X. λ cX. λ Y. λ cY. λ i1. λ i2. λ f.
+  let s1 = Filter {ℓu_2} Y in
+  let s2 : s1 → Set {ℓu_2} Y → Ω = (Filter-inst_membership {ℓu_2} {α = Y}).mem in
+  (λ hf x. record { out = (Continuous-tendsto {ℓu_1, ℓu_2} X cX Y cY i1 i2 f hf x).out }, λ hf. (continuous_def {ℓu_1, ℓu_2}
+  X Y i1 i2 f).1 (λ x hU. (is_open_iff_mem-nhds {ℓu_1} X cX i1 (Set-preimage {ℓu_1, ℓu_2} {α = X} {β = Y}
+  f x)).1 (λ x1 hx.
+  let s3 : s1 = nhds {ℓu_2} {X = Y} ⦃cX = cY⦄ ⦃i1 = i2⦄ (f x1) in
+  let s4 : s1 = Filter-map {ℓu_1, ℓu_2} {α = X} {β = Y} f (nhds {ℓu_1} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄
+  x1) in
+  record { out = ∀ᵖ_elim {0} (El (s2 s3 x)) (λ _. s2 s4 x) (∀ᵖ_elim {ℓu_2} (Set {ℓu_2} Y) (λ U'. Allᵖ {0}
+  (El (s2 s3 U')) (λ _. s2 s4 U')) (hf x1).out x) (IsOpen-mem-nhds {ℓu_2} Y cY i2 (f x1) x hU (record { out = hx.out })).out })))
+
+abbrev pub ContinuousAt-const {ℓu_1 ℓu_2} : (X : Type ℓu_1) → (cX : Coded {ℓu_1} X) → (Y : Type ℓu_2) →
+    (cY : Coded {ℓu_2} Y) → (i1 : TopologicalSpace {ℓu_1} X) → (i2 : TopologicalSpace {ℓu_2} Y) → (x : X) →
+    (y : Y) → ContinuousAt {ℓu_1, ℓu_2} {X = X} ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    (λ _. y) x
+ContinuousAt-const = λ X. λ cX. λ Y. λ cY. λ i1. λ i2. λ x. λ y. record { out = (tendsto_const-nhds {ℓu_2, ℓu_1}
+  Y cY i2 X y (nhds {ℓu_1} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄ x)).out }
+
+abbrev pub continuous_const {ℓu_1 ℓu_2} : (X : Type ℓu_1) → (cX : Coded {ℓu_1} X) → (Y : Type ℓu_2) →
+    (cY : Coded {ℓu_2} Y) → (i1 : TopologicalSpace {ℓu_1} X) → (i2 : TopologicalSpace {ℓu_2} Y) → (y : Y) →
+    Continuous {ℓu_1, ℓu_2} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ (λ _. y)
+continuous_const = λ X. λ cX. λ Y. λ cY. λ i1. λ i2. λ y. (continuous_iff_ContinuousAt {ℓu_1, ℓu_2} X
+  cX Y cY i1 i2 (λ _. y)).1 (λ x. ContinuousAt-const {ℓu_1, ℓu_2} X cX Y cY i1 i2 x y)

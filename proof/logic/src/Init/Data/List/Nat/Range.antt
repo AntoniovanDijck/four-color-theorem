@@ -1,0 +1,409 @@
+from ml.Base.Cases use by_contra, ex_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Bool, Bool-coded, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Trueᵖ, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_true, le_of_le_of_eq
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Nat use Nat-add, Nat-mul, Nat-sub
+from ml.Base.Notation use Membership, ◌<◌, ◌≤◌
+from ml.Base.Primitives use And-intro, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use Exists-choose, Exists-choose_spec
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-inst_le_int, Int-mul, Int-neg, Int-sub, closed-38a1e5978333, inst_nat_cast_int
+from ml.Init.Data.Int.Lemmas use Int-nat_cast-add, Int-nat_cast-mul, Int-sub-eq-zero_of_eq
+from ml.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-sub_nonneg_of_le
+from ml.Init.Data.List.Basic use List-Nodup, List-Nodupᵖ, List-Pairwise, List-Pairwise-nil, List-Pairwiseᵖ, List-inst_membership, List-pairwise_cons, List-range, List-range', List-range'-succ
+from ml.Init.Data.List.Pairwise use List-Pairwise-imp
+from ml.Init.Data.List.Range use List-mem-range', List-range-eq-range'
+from ml.Init.Data.Nat.Basic use Nat-add-lt-add_left, Nat-le-add_right, Nat-le_of_not_lt, Nat-ne_of_lt, Nat-one-mul, Nat-sub-lt_left_of_lt-add, Nat-zero-add
+from ml.Init.Data.Nat.Gcd use Nat-gcd
+from ml.Init.Data.Nat.Lemmas use Nat-add-sub_cancel'
+from ml.Init.Omega.Coeffs use Coeffs-of_list
+from ml.Init.Omega.Constraint use Constraint, Constraint-add_equality_sat, Constraint-add_inequality_sat, Constraint-is_impossible, Constraint-not_sat'_of_is_impossible, combo-sat', tidy-sat
+from ml.Init.Omega.Int use Int-of_nat-le_of_le, Int-of_nat-lt_of_lt, Int-of_nat-mul_nonneg
+from ml.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval_1, LinearCombo-coordinate-eval_4, LinearCombo-coordinate-eval_5, LinearCombo-coordinate-eval_6, LinearCombo-eval, LinearCombo-sub, LinearCombo-sub-eval
+from ml.Init.Prelude use List, List-cons-con, List-nil-con, Nat-Below, Nat-brec_on, Nat-cases_on, Nat-dec_lt, Nat-zero-le, Option-none-con, Option-some-con, inst_decidable_eq_bool, inst_le_nat, inst_lt_nat, of_decide-eq_true
+from ml.Init.SimpLemmas use eq_true_of_decide, iff_self, true_and
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub List-pairwise_lt-range'-simp_1_3 {ℓu} : (α : Type ℓu) →
+    let s1 : List {ℓu} α → α → Ω = (List-inst_membership {ℓu} {α = α}).mem in
+    (cα : Coded {ℓu} α) → (R : α → α → Ω) → (a : α) → (l : List {ℓu} α) →
+    let s2 : Ω = List-Pairwiseᵖ {ℓu} {α = α} R (List-cons-con a l) in
+    let s3 : Ω = Allᵖ {ℓu} α (λ a'. Allᵖ {0} (El (s1 l a')) (λ _. R a a')) in
+    let s4 : Ω = List-Pairwiseᵖ {ℓu} {α = α} R l in
+    let s5 : Ω = Andᵖ s3 s4 in
+    ◌≡◌ {0} {A = Ω} s2 s5
+List-pairwise_lt-range'-simp_1_3 = λ α.
+  let s1 : List {ℓu} α → α → Ω = (List-inst_membership {ℓu} {α = α}).mem in
+  λ cα. λ R. λ a. λ l.
+  let s2 : Ω = List-Pairwiseᵖ {ℓu} {α = α} R (List-cons-con a l) in
+  let s3 : Ω = Allᵖ {ℓu} α (λ a'. Allᵖ {0} (El (s1 l a')) (λ _. R a a')) in
+  let s4 : Ω = List-Pairwiseᵖ {ℓu} {α = α} R l in
+  let s5 : Ω = Andᵖ s3 s4 in
+  propext {a = s2} {b = s5} (λ x.
+  let s6 = (List-pairwise_cons {ℓu} α cα R a l).0 (record { out = x }) in
+  ∧ᵖ_intro s3 s4 (∀ᵖ_intro {ℓu} α (λ a'. Allᵖ {0} (El (s1 l a')) (λ _. R a a')) (λ a'. ∀ᵖ_intro {0}
+  (El (s1 l a')) (λ _. R a a') (λ a1. s6.0 a' (record { out = a1 })))) s6.1.out, λ x. ((List-pairwise_cons {ℓu}
+  α cα R a l).1 (λ a' a1. ∀ᵖ_elim {0} (El (s1 l a')) (λ _. R a a') (∀ᵖ_elim {ℓu} α (λ a'1. Allᵖ {0}
+  (El (s1 l a'1)) (λ _. R a a'1)) (∧ᵖ_left s3 s4 x) a') a1.out, record { out = ∧ᵖ_right s3 s4 x })).out)
+
+pub List-pairwise_lt-range'-proof_1_4 : (step s n step' : ℕ) (pos : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    0 step') (n' : ℕ) (m : El (Existsᵖ {0} ℕ (λ i. Andᵖ ((inst_lt_nat).lt i n) (Eqᵖ {0} ℕ n' (Nat-add
+    (Nat-add s step') (Nat-mul step' i)))))) (a : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ s n' → ⊥) →
+    El Falseᵖ
+unfolding Nat-gcd
+List-pairwise_lt-range'-proof_1_4 step s n step' pos n' m a =
+  let s2 = ℤ.of_nat 1 in
+  let s3 = ℤ.of_nat 0 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s2; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 = List {0} ℤ in
+  let s7 : s6 = List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con
+  s3 (List-cons-con s3 List-nil-con)))))) in
+  let s8 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s9 : ℤ = s8 step in
+  let s10 : ℤ = s8 step' in
+  let s11 : ℤ = s8 n in
+  let s12 : ℕ = Nat-add s step' in
+  let s13 : ℕ → Ω = λ i. Andᵖ ((inst_lt_nat).lt i n) (Eqᵖ {0} ℕ n' (Nat-add s12 (Nat-mul step' i))) in
+  let s14 : ℕ = Exists-choose {0} {α = ℕ} ⦃cα = ℕ_coded⦄ {p = s13} m in
+  let s15 : ℤ = s8 s14 in
+  let s16 : ℤ = s8 n' in
+  let s17 : ℤ = s8 s in
+  let s18 : ℤ = Int-mul s10 s15 in
+  let s19 : s6 = List-cons-con s18 List-nil-con in
+  let s20 : s6 = List-cons-con s17 s19 in
+  let s21 : s6 = List-cons-con s11 (List-cons-con s15 (List-cons-con s16 s20)) in
+  let s22 : s6 = Coeffs-of_list (List-cons-con s9 (List-cons-con s10 s21)) in
+  let s23 = λ (s24 : Constraint) (x : s6) (y : s6). tidy-sat s24 x y in
+  let s24 : Constraint = record { lower_bound = Option-some-con s2; upper_bound = Option-none-con } in
+  let s25 : ℤ = Int-neg s2 in
+  let s26 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-none-con } in
+  let s27 : s6 = List-cons-con s3 (List-cons-con s2 List-nil-con) in
+  let s28 : s6 = List-cons-con s3 (List-cons-con s3 s27) in
+  let s29 : s6 = List-cons-con s3 s28 in
+  let s30 : s6 = List-cons-con s3 s29 in
+  let s31 : s6 = List-cons-con s3 s30 in
+  let s32 : s6 = List-cons-con s3 (List-cons-con s3 (List-cons-con s2 (List-cons-con s25 (List-cons-con s25 List-nil-con)))) in
+  let s33 = λ (a1 : ℤ) (x : s6) (y : s6). Constraint-add_inequality_sat a1 x y in
+  let s34 : ℤ = LinearCombo-eval (LinearCombo-coordinate 6) s22 in
+  let s35 = λ (a1 : ℤ) (b : ℤ). Eq-symm {0} {α = ℤ} {a = a1} {b = b} in
+  let s36 : ◌≡◌ {0} {A = ℤ} s34 s18 = LinearCombo-coordinate-eval_6 s9 s10 s11 s15 s16 s17 s18 List-nil-con in
+  let s37 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-some-con s3 } in
+  let s38 : s6 = List-cons-con s2 (List-cons-con s2 List-nil-con) in
+  let s39 : s6 = List-cons-con s3 (List-cons-con s25 s32) in
+  let s40 : LinearCombo = record { const = s3; coeffs = s29 } in
+  let s41 : LinearCombo = record { const = s3; coeffs = List-cons-con s3 (List-cons-con s2 (List-cons-con s3 (List-cons-con
+  s3 (List-cons-con s3 s38)))) } in
+  let s42 : ℤ = LinearCombo-eval (LinearCombo-sub s40 s41) s22 in
+  let s43 : ℕ = Nat-mul step' s14 in
+  let s44 : ℕ = Nat-add s12 s43 in
+  let s45 : ℤ = s8 s44 in
+  let s46 : ℤ = Int-sub s16 s45 in
+  let s47 : ℤ = LinearCombo-eval (LinearCombo-coordinate 4) s22 in
+  let s48 = LinearCombo-coordinate-eval_4 s9 s10 s11 s15 s16 s20 in
+  let s49 : LinearCombo = record { const = s3; coeffs = List-cons-con s3 (List-cons-con s2 s28) } in
+  let s50 : LinearCombo = record { const = s3; coeffs = s31 } in
+  let s51 : ℤ = s8 s43 in
+  let s52 : LinearCombo = record { const = s3; coeffs = s30 } in
+  let s53 : LinearCombo = record { const = s3; coeffs = s27 } in
+  let s54 : ℤ = LinearCombo-eval (LinearCombo-coordinate 5) s22 in
+  let s55 = LinearCombo-coordinate-eval_5 s9 s10 s11 s15 s16 s17 s19 in
+  let s56 : ℤ = LinearCombo-eval (LinearCombo-coordinate 1) s22 in
+  let s57 = LinearCombo-coordinate-eval_1 s9 s10 s21 in
+  let s58 : ℤ = Int-add closed-38a1e5978333 s2 in
+  let s59 : ℤ = Int-sub s10 s58 in
+  let s60 : s6 = List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s25 (List-cons-con
+  s2 List-nil-con))))) in
+  let s61 : ℤ = Int-sub s17 s16 in
+  ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) s7 s22 (s23 s24 s7 s22 (combo-sat' s24
+  (record { lower_bound = Option-none-con; upper_bound = Option-some-con s3 }) s2 (List-cons-con s3 (List-cons-con
+  s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s2 (List-cons-con s25 (List-cons-con s3 List-nil-con)))))))
+  s25 (List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s2 (List-cons-con s25
+  List-nil-con)))))) s22 (s23 (record { lower_bound = Option-none-con; upper_bound = Option-some-con s25 }) (List-cons-con
+  s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s3 (List-cons-con s25 (List-cons-con s2 (List-cons-con s3
+  List-nil-con))))))) s22 (combo-sat' s26 s24 s25 s31 s25 (List-cons-con s3 (List-cons-con s3 s32)) s22 (s33 s3
+  s31 s22 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s3} {b = s18} {c = s34} ⦃i = Int-inst_le_int⦄
+  (Int-of_nat-mul_nonneg step' s14) (s35 s34 s18 s36)).out })) (combo-sat' s37 s24 s25 (List-cons-con s3 (List-cons-con
+  s2 (List-cons-con s3 (List-cons-con s3 (List-cons-con s25 s38))))) s2 s27 s22 (s23 s37 s39 s22 (Constraint-add_equality_sat
+  s3 s39 s22 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s42 (Int-sub-eq-zero_of_eq s16 s45 (λ i1. s8 (≡ᵖ_elim {0}
+  ℕ ℕ_coded n' s44 (∧ᵖ_right ((inst_lt_nat).lt s14 n) (Eqᵖ {0} ℕ n' s44) (Exists-choose_spec {0} ℕ
+  ℕ_coded s13 (∃ᵖ_elim {0, 0} ℕ s13 (λ i2. El (Andᵖ ((inst_lt_nat).lt i2 n) (Eqᵖ {0} ℕ n' (Nat-add
+  s12 (Nat-mul step' i2))))) (λ _ x. x) m))) i1)) i)) (s35 s46 s42 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s46 (LinearCombo-sub-eval
+  s40 s41 s22 i)) (λ i. Int-sub (s35 s47 s16 s48 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s12
+  s43 i1) (LinearCombo-eval (LinearCombo-add s49 s50) s22)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add (s8 s12)
+  s51) (LinearCombo-add-eval s49 s50 s22 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s step' i2) (LinearCombo-eval (LinearCombo-add s52 s53) s22)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-add s17
+  s10) (LinearCombo-add-eval s52 s53 s22 i2)) (λ i2. Int-add (s35 s54 s17 s55 i2) (s35 s56 s10 s57 i2)))) i1) ((coe 1 0 (i2. ◌≡◌ {0}
+  {A = ℤ} s51 (s36 i2)) (Int-nat_cast-mul step' s14)) i1)))) i))))))) (s33 s25 s27 s22 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s3} {b = s59} {c = LinearCombo-eval (LinearCombo-sub s53 (record { const = s2; coeffs = List-nil-con }))
+  s22} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s10 s58 (Int-add-one-le_of_lt closed-38a1e5978333 s10 (Int-of_nat-lt_of_lt
+  0 step' pos))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s59 (LinearCombo-sub-eval s53 (record { const = s2; coeffs = List-nil-con })
+  s22 i)) (λ i. Int-sub (s35 s56 s10 s57 i) s58))).out }))))) (s23 s26 s60 s22 (s33 s3 s60 s22 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s3} {b = s61} {c = LinearCombo-eval (LinearCombo-sub s52 s40) s22} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s17 s16 (Int-of_nat-le_of_le n' s (Nat-le_of_not_lt s n' a))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s61 (LinearCombo-sub-eval
+  s52 s40 s22 i)) (λ i. Int-sub (s35 s54 s17 s55 i) (s35 s47 s16 s48 i)))).out }))))))
+
+abbrev pub List-pairwise_lt-range'-f :
+    let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s3 = List-Pairwiseᵖ {0} {α = ℕ} in
+    let s4 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s5 = List-Pairwise {0} {α = ℕ} in
+    (n : ℕ) → (f : Nat-Below {0} {motive = λ n1. El (Allᵖ {0} ℕ (λ s6. Allᵖ {0} ℕ (λ s7. Allᵖ {0}
+    (El (s2 0 s7)) (λ _. s3 s2 (List-range' s6 n1 s7)))))} ⦃cmotive = λ n1. El-coded' (Allᵖ {0} ℕ (λ s6. Allᵖ {0}
+    ℕ (λ s7. Allᵖ {0} (El (s2 0 s7)) (λ _. s3 s2 (List-range' s6 n1 s7)))))⦄ n) → (s : ℕ) → (step : ℕ) →
+    (pos : s4 0 step) → s5 s2 (List-range' s n step)
+List-pairwise_lt-range'-f =
+  let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s3 = List-Pairwiseᵖ {0} {α = ℕ} in
+  let s4 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s5 = List-Pairwise {0} {α = ℕ} in
+  λ n. λ f. λ s. λ step. λ pos.
+  let s6 = (List-inst_membership {0} {α = ℕ}).mem in
+  let s7 : ℕ = Nat-add s step in
+  Nat-cases_on {0} {motive = λ x. Nat-Below {0} {motive = λ n1. El (Allᵖ {0} ℕ (λ s8. Allᵖ {0} ℕ (λ s9. Allᵖ {0}
+  (El (s2 0 s9)) (λ _. s3 s2 (List-range' s8 n1 s9)))))} ⦃cmotive = λ n1. El-coded' (Allᵖ {0} ℕ (λ s8. Allᵖ {0}
+  ℕ (λ s9. Allᵖ {0} (El (s2 0 s9)) (λ _. s3 s2 (List-range' s8 n1 s9)))))⦄ x → s5 s2 (List-range' s x
+  step)} n (λ _. List-Pairwise-nil {0} {α = ℕ} {R = s2}) (λ n1 x.
+  let s8 : List {0} ℕ = List-range' s7 n1 step in
+  let s9 : Ω = s3 s2 s8 in
+  coe 1 0 (i. s5 s2 (List-range'-succ s n1 step i)) (record { out = coe 1 0 (i. El (List-pairwise_lt-range'-simp_1_3 {0}
+  ℕ ℕ_coded s2 s s8 i)) (∧ᵖ_intro (Allᵖ {0} ℕ (λ a'. Allᵖ {0} (El (s6 s8 a')) (λ _. s2 s a'))) s9
+  (∀ᵖ_intro {0} ℕ (λ a'. Allᵖ {0} (El (s6 s8 a')) (λ _. s2 s a')) (λ a'.
+  let s10 : Ω = s6 s8 a' in
+  let s11 : ℕ → Ω = λ i. Andᵖ (s2 i n1) (Eqᵖ {0} ℕ a' (Nat-add s7 (Nat-mul step i))) in
+  ∀ᵖ_intro {0} (El s10) (λ _. s2 s a') (λ a. (by_contra {0} (s4 s a') (λ x1 _ _. x1) (λ a1. ⊥ᵖ_elim
+  (List-pairwise_lt-range'-proof_1_4 step s n1 step pos a' (coe 0 1 (i. El (propext {a = s10} {b = Existsᵖ {0}
+  ℕ s11} (λ a2. ∃ᵖ_intro {0, 0} ℕ s11 (λ i1. (s4 i1 n1) × ◌≡◌ {0} {A = ℕ} a' (Nat-add s7 (Nat-mul
+  step i1))) (λ i1 x1.
+  let s12 : ℕ = Nat-add s7 (Nat-mul step i1) in
+  ∧ᵖ_intro (s2 i1 n1) (Eqᵖ {0} ℕ a' s12) x1.0.out (≡ᵖ_intro {0} ℕ a' s12 x1.1)) ((List-mem-range'
+  s7 step a' n1).0 (record { out = a2 })), λ x1. ((List-mem-range' s7 step a' n1).1 (∃ᵖ_elim {0, 0} ℕ s11
+  (λ i1. (s4 i1 n1) × ◌≡◌ {0} {A = ℕ} a' (Nat-add s7 (Nat-mul step i1))) (λ i1 x2.
+  let s12 : Ω = s2 i1 n1 in
+  let s13 : ℕ = Nat-add s7 (Nat-mul step i1) in
+  let s14 : Ω = Eqᵖ {0} ℕ a' s13 in
+  (record { out = ∧ᵖ_left s12 s14 x2 }, ≡ᵖ_elim {0} ℕ ℕ_coded a' s13 (∧ᵖ_right s12 s14 x2))) x1)).out)
+  i)) a) a1))).out))) (∀ᵖ_elim {0} (El (s2 0 step)) (λ _. s9) (∀ᵖ_elim {0} ℕ (λ a'. Allᵖ {0} (El (s2
+  0 a')) (λ _. s3 s2 (List-range' s7 n1 a'))) (∀ᵖ_elim {0} ℕ (λ a'. Allᵖ {0} ℕ (λ i. Allᵖ {0} (El
+  (s2 0 i)) (λ _. s3 s2 (List-range' a' n1 i)))) x.fst s7) step) pos.out)) })) f
+
+abbrev pub List-pairwise_lt-range' :
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s3 = List-Pairwise {0} {α = ℕ} in
+    let s4 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    (s : ℕ) → (n : ℕ) → (step : ℕ) →
+    let s5 : List {0} ℕ = List-range' s n step in
+    (pos : s2 0 step) → s3 s4 s5
+List-pairwise_lt-range' =
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s3 = List-Pairwise {0} {α = ℕ} in
+  let s4 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  λ s. λ n. λ step.
+  let s5 : List {0} ℕ = List-range' s n step in
+  λ pos.
+  let s6 = List-Pairwiseᵖ {0} {α = ℕ} in
+  record { out = ∀ᵖ_elim {0} (El (s4 0 step)) (λ _. s6 s4 s5) (∀ᵖ_elim {0} ℕ (λ step1. Allᵖ {0} (El
+  (s4 0 step1)) (λ _. s6 s4 (List-range' s n step1))) (∀ᵖ_elim {0} ℕ (λ step1. Allᵖ {0} ℕ (λ step2. Allᵖ {0}
+  (El (s4 0 step2)) (λ _. s6 s4 (List-range' step1 n step2)))) (Nat-brec_on {0} {motive = λ s7. El (Allᵖ {0}
+  ℕ (λ n1. Allᵖ {0} ℕ (λ step1. Allᵖ {0} (El (s4 0 step1)) (λ _. s6 s4 (List-range' n1 s7 step1)))))}
+  ⦃cmotive = λ s7. El-coded' (Allᵖ {0} ℕ (λ n1. Allᵖ {0} ℕ (λ step1. Allᵖ {0} (El (s4 0 step1)) (λ _. s6
+  s4 (List-range' n1 s7 step1)))))⦄ n (λ n1 f. ∀ᵖ_intro {0} ℕ (λ s7. Allᵖ {0} ℕ (λ step1. Allᵖ {0}
+  (El (s4 0 step1)) (λ _. s6 s4 (List-range' s7 n1 step1)))) (λ step1. ∀ᵖ_intro {0} ℕ (λ step2. Allᵖ {0}
+  (El (s4 0 step2)) (λ _. s6 s4 (List-range' step1 n1 step2))) (λ step2. ∀ᵖ_intro {0} (El (s4 0 step2)) (λ _. s6
+  s4 (List-range' step1 n1 step2)) (λ pos1. ((let a : (s7 : ℕ) → Nat-Below {0} {motive = λ s8. El (Allᵖ {0}
+  ℕ (λ n2. Allᵖ {0} ℕ (λ step3. Allᵖ {0} (El (s4 0 step3)) (λ _. s6 s4 (List-range' n2 s8 step3)))))}
+  ⦃cmotive = λ s8. El-coded' (Allᵖ {0} ℕ (λ n2. Allᵖ {0} ℕ (λ step3. Allᵖ {0} (El (s4 0 step3)) (λ _. s6
+  s4 (List-range' n2 s8 step3)))))⦄ s7 → (n2 : ℕ) → (step3 : ℕ) → s2 0 step3 → s3 s4 (List-range'
+  n2 s7 step3) = λ s7 f1 step3. List-pairwise_lt-range'-f s7 f1 step3 in a) n1 f step1 step2 (record { out = pos1 })).out)))))
+  s) step) pos.out }
+
+abbrev pub List-nodup_range' :
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (s : ℕ) → (n : ℕ) → (step : ℕ) →
+    let s3 : List {0} ℕ = List-range' s n step in
+    (h : s2 0 step) → List-Nodup {0} {α = ℕ} s3
+List-nodup_range' =
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ s. λ n. λ step.
+  let s3 : List {0} ℕ = List-range' s n step in
+  λ h. record { out = (List-Pairwise-imp {0} ℕ ℕ_coded (inst_lt_nat).lt (◌≢ᵖ◌ {0} {A = ℕ}) (λ a b a1. ¬ᵖ_intro
+  (Eqᵖ {0} ℕ a b) (λ x. (let a2 : (s4 : ℕ) → (n1 : ℕ) → s2 s4 n1 → ◌≡◌ {0} {A = ℕ} s4 n1 →
+  ⊥ = λ s4 n1. Nat-ne_of_lt s4 n1 in a2) a b (record { out = a1 }) (≡ᵖ_elim {0} ℕ ℕ_coded a b x))) s3
+  (List-pairwise_lt-range' s n step h)).out }
+
+abbrev pub List-nodup_range-simp_1_1 : (s n step : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 step) →
+    ◌≡◌ {0} {A = Ω} (List-Nodupᵖ {0} {α = ℕ} (List-range' s n step)) Trueᵖ
+List-nodup_range-simp_1_1 s n step h = eq_true {p = List-Nodupᵖ {0} {α = ℕ} (List-range' s n step)} (List-nodup_range'
+  s n step h).out
+
+abbrev pub List-mem-range'_1-simp_1_1 :
+    let s2 = (inst_lt_nat).lt in
+    (s : ℕ) → (step : ℕ) → (m : ℕ) → (n : ℕ) →
+    let s3 : Ω = (List-inst_membership {0} {α = ℕ}).mem (List-range' s n step) m in
+    let s4 : ℕ → Ω = λ i. Andᵖ (s2 i n) (Eqᵖ {0} ℕ m (Nat-add s (Nat-mul step i))) in
+    let s5 : Ω = Existsᵖ {0} ℕ s4 in
+    ◌≡◌ {0} {A = Ω} s3 s5
+List-mem-range'_1-simp_1_1 =
+  let s2 = (inst_lt_nat).lt in
+  λ s. λ step. λ m. λ n.
+  let s3 : Ω = (List-inst_membership {0} {α = ℕ}).mem (List-range' s n step) m in
+  let s4 : ℕ → Ω = λ i. Andᵖ (s2 i n) (Eqᵖ {0} ℕ m (Nat-add s (Nat-mul step i))) in
+  let s5 : Ω = Existsᵖ {0} ℕ s4 in
+  let s6 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  propext {a = s3} {b = s5} (λ x. ∃ᵖ_intro {0, 0} ℕ s4 (λ i. (s6 i n) × ◌≡◌ {0} {A = ℕ} m (Nat-add
+  s (Nat-mul step i))) (λ i x1.
+  let s7 : ℕ = Nat-add s (Nat-mul step i) in
+  ∧ᵖ_intro (s2 i n) (Eqᵖ {0} ℕ m s7) x1.0.out (≡ᵖ_intro {0} ℕ m s7 x1.1)) ((List-mem-range' s step
+  m n).0 (record { out = x })), λ x. ((List-mem-range' s step m n).1 (∃ᵖ_elim {0, 0} ℕ s4 (λ i. (s6 i n) ×
+  ◌≡◌ {0} {A = ℕ} m (Nat-add s (Nat-mul step i))) (λ i x1.
+  let s7 : Ω = s2 i n in
+  let s8 : ℕ = Nat-add s (Nat-mul step i) in
+  let s9 : Ω = Eqᵖ {0} ℕ m s8 in
+  (record { out = ∧ᵖ_left s7 s9 x1 }, ≡ᵖ_elim {0} ℕ ℕ_coded m s8 (∧ᵖ_right s7 s9 x1))) x)).out)
+
+abbrev pub List-mem-range'_1-match_1_2 :
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (s : ℕ) → (n : ℕ) → (m : ℕ) →
+    let s3 : ℕ → Ω = λ i. Andᵖ ((inst_lt_nat).lt i n) (Eqᵖ {0} ℕ m (Nat-add s i)) in
+    (motive : El (Existsᵖ {0} ℕ s3) → Ω) → (x : ∥◌∥₁ {0} ((i : ℕ) × ((s2 i n) × ◌≡◌ {0}
+    {A = ℕ} m (Nat-add s i)))) →
+    let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ i. (s2 i n) × ◌≡◌ {0} {A = ℕ} m (Nat-add s i))
+    (λ i x1. ∧ᵖ_intro ((inst_lt_nat).lt i n) (Eqᵖ {0} ℕ m (Nat-add s i)) x1.0.out (≡ᵖ_intro {0} ℕ
+    m (Nat-add s i) x1.1)) x)) in
+    (h_1 : (i : ℕ) →
+    let s5 : ℕ = Nat-add s i in
+    let s6 : Ω = (inst_lt_nat).lt i n in
+    let s7 : Ω = Eqᵖ {0} ℕ m s5 in
+    (h : s2 i n) → (e : ◌≡◌ {0} {A = ℕ} m s5) →
+    let s8 : (El s6) × El s7 = And-intro {a = s6} {b = s7} h.out (≡ᵖ_intro {0} ℕ m s5 e) in
+    El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ i1. El (Andᵖ ((inst_lt_nat).lt i1 n) (Eqᵖ {0} ℕ m (Nat-add
+    s i1)))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s3} i (∧ᵖ_intro s6 s7 s8.0 s8.1))))) → s4
+List-mem-range'_1-match_1_2 =
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ s. λ n. λ m.
+  let s3 : ℕ → Ω = λ i. Andᵖ ((inst_lt_nat).lt i n) (Eqᵖ {0} ℕ m (Nat-add s i)) in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ i. (s2 i n) × ◌≡◌ {0} {A = ℕ} m (Nat-add s i)) (λ i x1. ∧ᵖ_intro
+  ((inst_lt_nat).lt i n) (Eqᵖ {0} ℕ m (Nat-add s i)) x1.0.out (≡ᵖ_intro {0} ℕ m (Nat-add s i) x1.1)) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ i. (s2 i n) × ◌≡◌ {0} {A = ℕ} m (Nat-add s i)) s4 (λ x1 _ _. x1) x
+  (λ w h. h_1 w h.0 h.1)
+
+abbrev pub List-mem-range'_1-match_1_4 : (s n m : ℕ) (motive : El (Andᵖ ((inst_le_nat).le s m) ((inst_lt_nat).lt
+    m (Nat-add s n))) → Ω) (x : (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s m) × ◌<◌ {0} {α = ℕ}
+    ⦃i = inst_lt_nat⦄ m (Nat-add s n)) (h_1 : (h₁ : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s m) →
+    (h₂ : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m (Nat-add s n)) → El (motive (∧ᵖ_intro ((inst_le_nat).le
+    s m) ((inst_lt_nat).lt m (Nat-add s n)) (And-intro {a = (inst_le_nat).le s m} {b = (inst_lt_nat).lt m (Nat-add
+    s n)} h₁.out h₂.out).0 (And-intro {a = (inst_le_nat).le s m} {b = (inst_lt_nat).lt m (Nat-add s n)} h₁.out
+    h₂.out).1))) → El (motive (∧ᵖ_intro ((inst_le_nat).le s m) ((inst_lt_nat).lt m (Nat-add s n)) x.0.out
+    x.1.out))
+List-mem-range'_1-match_1_4 s n m motive x h_1 = h_1 x.0 x.1
+
+abbrev pub List-mem-range'_1 :
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (s : ℕ) → (n : ℕ) →
+    let s3 : List {0} ℕ = List-range' s n 1 in
+    let s4 : ℕ = Nat-add s n in
+    (m : ℕ) → ◌↔◌ {0, 0} (Membership-mem {0, 0} {α = ℕ} {γ = List {0} ℕ} ⦃i = List-inst_membership {0}
+    {α = ℕ}⦄ s3 m) ((◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s m) × s2 m s4)
+List-mem-range'_1 =
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ s. λ n.
+  let s3 : List {0} ℕ = List-range' s n 1 in
+  let s4 : ℕ = Nat-add s n in
+  λ m.
+  let s5 = ℕ → ℕ → Ω in
+  let s6 : s5 = (inst_le_nat).le in
+  let s7 : s5 = (inst_lt_nat).lt in
+  let s8 : Ω = s6 s m in
+  let s9 : Ω = s7 m s4 in
+  let s10 : Ω = (List-inst_membership {0} {α = ℕ}).mem s3 m in
+  let s11 : Ω = Andᵖ s8 s9 in
+  let s12 : ℕ → Ω = λ i. Andᵖ (s7 i n) (Eqᵖ {0} ℕ m (Nat-add s i)) in
+  let s13 : Ω = Existsᵖ {0} ℕ s12 in
+  let s14 : ℕ = Nat-sub m s in
+  let s15 : ℕ = Nat-add s s14 in
+  let s16 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s10 (Existsᵖ {0} ℕ (λ i2. Andᵖ (s7
+  i2 n) (Eqᵖ {0} ℕ m (Nat-add s (Nat-one-mul i2 i1)))))) (List-mem-range'_1-simp_1_1 s 1 m n)) i) s11)) (↔ᵖ_intro
+  s13 s11 (λ x. List-mem-range'_1-match_1_2 s n m (λ _. s11) (∃ᵖ_elim {0, 0} ℕ s12 (λ i. (s2 i n) × ◌≡◌ {0}
+  {A = ℕ} m (Nat-add s i)) (λ i x1.
+  let s17 : Ω = s7 i n in
+  let s18 : Ω = Eqᵖ {0} ℕ m (Nat-add s i) in
+  (record { out = ∧ᵖ_left s17 s18 x1 }, ≡ᵖ_elim {0} ℕ ℕ_coded m (Nat-add s i) (∧ᵖ_right s17 s18
+  x1))) x) (λ i h e. coe 1 0 (i1. El (Andᵖ (s6 s (e i1)) (s7 (e i1) s4))) (∧ᵖ_intro (s6 s (Nat-add s i))
+  (s7 (Nat-add s i) s4) (Nat-le-add_right s i).out (Nat-add-lt-add_left i n h s).out))) (λ x. List-mem-range'_1-match_1_4
+  s n m (λ _. s13) (record { out = ∧ᵖ_left s8 s9 x }, record { out = ∧ᵖ_right s8 s9 x }) (λ h₁ h₂. ∃ᵖ_of {0}
+  ℕ s12 s14 (∧ᵖ_intro (s7 s14 n) (Eqᵖ {0} ℕ m s15) (Nat-sub-lt_left_of_lt-add s m n h₁ h₂).out (≡ᵖ_intro {0}
+  ℕ m s15 (Eq-symm {0} {α = ℕ} {a = s15} {b = m} (Nat-add-sub_cancel' m s h₁))))))) in
+  (λ x.
+  let s17 = ↔ᵖ_mp s10 s11 s16 x.out in
+  (record { out = ∧ᵖ_left s8 s9 s17 }, record { out = ∧ᵖ_right s8 s9 s17 }), λ x. record { out = ↔ᵖ_mpr
+  s10 s11 s16 (∧ᵖ_intro s8 s9 x.0.out x.1.out) })
+
+abbrev pub List-mem-range'_1-simp_1 : (s : ℕ) → (n : ℕ) → (m : ℕ) →
+    let s2 : Ω = (List-inst_membership {0} {α = ℕ}).mem (List-range' s n 1) m in
+    let s3 : Ω = (inst_le_nat).le s m in
+    let s4 : Ω = (inst_lt_nat).lt m (Nat-add s n) in
+    let s5 : Ω = Andᵖ s3 s4 in
+    ◌≡◌ {0} {A = Ω} s2 s5
+List-mem-range'_1-simp_1 = λ s. λ n. λ m.
+  let s2 : Ω = (List-inst_membership {0} {α = ℕ}).mem (List-range' s n 1) m in
+  let s3 : Ω = (inst_le_nat).le s m in
+  let s4 : Ω = (inst_lt_nat).lt m (Nat-add s n) in
+  let s5 : Ω = Andᵖ s3 s4 in
+  propext {a = s2} {b = s5} (λ x.
+  let s6 = (List-mem-range'_1 s n m).0 (record { out = x }) in
+  ∧ᵖ_intro s3 s4 s6.0.out s6.1.out, λ x. ((List-mem-range'_1 s n m).1 (record { out = ∧ᵖ_left s3 s4 x },
+  record { out = ∧ᵖ_right s3 s4 x })).out)
+
+abbrev pub List-mem-range-simp_1_1 : (n : ℕ) → ◌≡◌ {0} {A = Ω} ((inst_le_nat).le 0 n) Trueᵖ
+List-mem-range-simp_1_1 n = eq_true {p = (inst_le_nat).le 0 n} (Nat-zero-le n).out
+
+abbrev pub List-mem-range :
+    let s1 : Membership {0, 0} ℕ (List {0} ℕ) = List-inst_membership {0} {α = ℕ} in
+    (m : ℕ) → (n : ℕ) → ◌↔◌ {0, 0} (Membership-mem {0, 0} {α = ℕ} {γ = List {0} ℕ} ⦃i = s1⦄
+    (List-range n) m) (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m n)
+List-mem-range =
+  let s1 : Membership {0, 0} ℕ (List {0} ℕ) = List-inst_membership {0} {α = ℕ} in
+  λ m. λ n.
+  let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s3 : Ω = s1.mem (List-range n) m in
+  let s4 : Ω = s2 m n in
+  let s5 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s3
+  (List-mem-range'_1-simp_1 0 n m i2)) (λ i2. s1.mem (List-range-eq-range' n i2) m)) i1) s4) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Andᵖ ((inst_le_nat).le 0 m) (s2 m (Nat-add 0 n))) (true_and s4 i1)) (λ i1. Andᵖ (List-mem-range-simp_1_1
+  m i1) (s2 m (Nat-zero-add n i1))))) i) s4)) (coe 1 0 (i. El (iff_self s4 i)) ⊤ᵖ_intro) in
+  (λ x. record { out = ↔ᵖ_mp s3 s4 s5 x.out }, λ x. record { out = ↔ᵖ_mpr s3 s4 s5 x.out })
+
+abbrev pub List-nodup_range :
+    let s1 = List-Nodup {0} {α = ℕ} in
+    (n : ℕ) → s1 (List-range n)
+List-nodup_range =
+  let s1 = List-Nodup {0} {α = ℕ} in
+  λ n. coe 1 0 (i. s1 (List-range-eq-range' n i)) (record { out = coe 1 0 (i. El (List-nodup_range-simp_1_1 0 n
+  1 (record { out = coe 1 0 (i1. El (eq_true_of_decide ((inst_lt_nat).lt 0 1) (Nat-dec_lt 0 1) (λ _. true) i1))
+  ⊤ᵖ_intro }) i)) ⊤ᵖ_intro })
+
+abbrev pub List-pairwise_lt-range-simp_1_1 : (s n step : ℕ) (pos : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    0 step) → ◌≡◌ {0} {A = Ω} (List-Pairwiseᵖ {0} {α = ℕ} (inst_lt_nat).lt (List-range' s n step))
+    Trueᵖ
+List-pairwise_lt-range-simp_1_1 s n step pos = eq_true {p = List-Pairwiseᵖ {0} {α = ℕ} (inst_lt_nat).lt (List-range'
+  s n step)} (List-pairwise_lt-range' s n step pos).out
+
+abbrev pub List-pairwise_lt-range :
+    let s1 = List-Pairwise {0} {α = ℕ} in
+    let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    (n : ℕ) → s1 s2 (List-range n)
+List-pairwise_lt-range =
+  let s1 = List-Pairwise {0} {α = ℕ} in
+  let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  λ n. coe 1 0 (i. s1 s2 (List-range-eq-range' n i)) (record { out = coe 1 0 (i. El (List-pairwise_lt-range-simp_1_1
+  0 n 1 (record { out = coe 1 0 (i1. El (eq_true_of_decide (s2 0 1) (Nat-dec_lt 0 1) (λ _. true) i1)) ⊤ᵖ_intro })
+  i)) ⊤ᵖ_intro })

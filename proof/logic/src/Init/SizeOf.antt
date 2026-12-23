@@ -1,0 +1,58 @@
+from ml.Base.Cases use eq-along
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use ≡ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use ◌<◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Prelude use Fin, List, List-cons-con, List-nil-con, Subtype, inst_lt_nat
+from std.Path use ◌≡◌
+
+pub record SizeOf {ℓu} (α : Type ℓu) : Type ℓu where
+  pub size_of : α → ℕ
+
+abbrev pub size_of {ℓu} : (α : Type ℓu) (a : α) → ℕ
+size_of α a = 0
+
+abbrev pub inst_size_of_default {ℓu} : (α : Type ℓu) → SizeOf {ℓu} α
+inst_size_of_default α = record { size_of = size_of {ℓu} α }
+
+abbrev pub List-size_of_1 {ℓu} : {α : Type ℓu} ⦃i1 : SizeOf {ℓu} α⦄ (t : List {ℓu} α) → ℕ
+List-size_of_1 {α} ⦃i1⦄ t = elim t as (λ _. ℕ) [ List-nil-con ↦ 1 | List-cons-con head (_ → a) ↦ Nat-add
+  (Nat-add 1 (i1.size_of head)) a ]
+
+abbrev pub List-size_of_inst {ℓu} : (α : Type ℓu) ⦃i1 : SizeOf {ℓu} α⦄ → SizeOf {ℓu} (List {ℓu}
+    α)
+List-size_of_inst α ⦃i1⦄ = record { size_of = List-size_of_1 {ℓu} {α = α} ⦃i1 = i1⦄ }
+
+abbrev pub List-cons-size_of_spec {ℓu} : (α : Type ℓu) (i1 : SizeOf {ℓu} α) (head : α) (tail : List {ℓu}
+    α) → ◌≡◌ {0} {A = ℕ} (List-size_of_1 {ℓu} {α = α} ⦃i1 = i1⦄ (List-cons-con head tail)) (Nat-add
+    (Nat-add 1 (i1.size_of head)) (List-size_of_1 {ℓu} {α = α} ⦃i1 = i1⦄ tail))
+List-cons-size_of_spec α i1 head tail = λ _. Nat-add (Nat-add 1 (i1.size_of head)) (List-size_of_1 {ℓu} {α = α}
+  ⦃i1 = i1⦄ tail)
+
+abbrev pub Fin-mk-congr_simp :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (val : ℕ) →
+    let s2 = s1 val n in
+    (val' : ℕ) → (e_val : ◌≡◌ {0} {A = ℕ} val val') → (isLt : s2) → ◌≡◌ {0} {A = Fin n} (record {
+    val = val; is_lt = isLt }) (record { val = val'; is_lt = coe 0 1 (i. s1 (e_val i) n) isLt })
+Fin-mk-congr_simp =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ val.
+  let s2 = s1 val n in
+  λ val'. λ e_val. λ isLt. (coe 0 1 (i. (isLt1 : s2) → ◌≡◌ {0} {A = Fin n} (record { val = val; is_lt = isLt1 })
+  (record { val = e_val i; is_lt = coe 0 1 (i1. s1 (≡ᵖ_elim {0} ℕ ℕ_coded val (e_val i) (eq-along {0} ℕ
+  val val' e_val i) i1) n) isLt1 })) (λ isLt1 _. record { val = val; is_lt = isLt1 })) isLt
+
+abbrev pub Subtype-mk-congr_simp {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (p : α → Ω) →
+    let s1 = Subtype {ℓu} {α = α} p in
+    (val : α) → (val' : α) → (e_val : ◌≡◌ {ℓu} {A = α} val val') → (property : El (p val)) →
+    ◌≡◌ {ℓu} {A = s1} (record { val = val; property = property }) (record { val = val'; property = coe 0 1 (i. El
+    (p (e_val i))) property })
+Subtype-mk-congr_simp = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ val. λ val'. λ e_val. λ property. (coe 0 1 (i. (property1 : El (p val)) → ◌≡◌ {ℓu} {A = s1} (record {
+  val = val; property = property1 }) (record { val = e_val i; property = coe 0 1 (i1. El (p (≡ᵖ_elim {ℓu}
+  α cα val (e_val i) (eq-along {ℓu} α val val' e_val i) i1))) property1 })) (λ property1 _. record { val = val;
+  property = property1 })) property

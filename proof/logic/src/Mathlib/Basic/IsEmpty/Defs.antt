@@ -1,0 +1,77 @@
+from ml.Base.Data use Prod, zero
+from ml.Base.Explicit use Falseᵖ, Prf-elim, Prf-intro, Trueᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Lemmas use False-elim
+from ml.Base.Logic use Allᵖ
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Init.Core use Empty-elim, Subsingleton, Subsingleton-intro, iff_true_intro
+from ml.Init.Prelude use Empty, Fin, Nat-not_lt-zero, id
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record IsEmpty {ℓu} (α : Type ℓu) : Type ℓu where
+  pub false : α → El Falseᵖ
+
+unfoldable pub IsEmptyᵖ {ℓu} : (α : Type ℓu) → Ω
+IsEmptyᵖ α = ⟪◌⟫ {ℓu} (IsEmpty {ℓu} α)
+
+pub IsEmpty-enc {ℓu} : (α : Type ℓu) → IsEmpty {ℓu} α → El (IsEmptyᵖ {ℓu} α)
+unfolding IsEmptyᵖ
+IsEmpty-enc α = Prf-intro {ℓu} (IsEmpty {ℓu} α)
+
+pub IsEmpty-dec {ℓu} : (α : Type ℓu) → El (IsEmptyᵖ {ℓu} α) → IsEmpty {ℓu} α
+unfolding IsEmptyᵖ
+IsEmpty-dec α = Prf-elim {ℓu} (IsEmpty {ℓu} α) (λ h _ _. h)
+
+abbrev pub IsEmpty-mk {ℓu} : {α : Type ℓu} (false' : α → El Falseᵖ) → IsEmpty {ℓu} α
+IsEmpty-mk {α} false' = record { false = false' }
+
+abbrev pub is_empty_elim {ℓu ℓv} : {α : Type ℓu} ⦃i1 : IsEmpty {ℓu} α⦄ {p : α → Type ℓv} (a : α) →
+    p a
+is_empty_elim {α} ⦃i1⦄ {p} a = False-elim {ℓv} {C = p a} (i1.false a)
+
+abbrev pub IsEmpty-subsingleton {ℓu} : (α : Type ℓu) → (i1 : IsEmpty {ℓu} α) → Subsingleton {ℓu} α
+IsEmpty-subsingleton = λ α. λ i1. Subsingleton-intro {ℓu} {α = α} (λ a b. ≡ᵖ_intro {ℓu} α a b (is_empty_elim {ℓu, ℓu}
+  {α = α} ⦃i1 = i1⦄ {p = λ x. (b1 : α) → ◌≡◌ {ℓu} {A = α} x b1} a b))
+
+abbrev pub Function-is_empty {ℓu ℓv} : (α : Type ℓu) (β : Type ℓv) (i1 : IsEmpty {ℓv} β) (f : α →
+    β) → IsEmpty {ℓu} α
+Function-is_empty α β i1 f = IsEmpty-mk {ℓu} {α = α} (λ x. i1.false (f x))
+
+abbrev pub Prod-is_empty_right {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (i1 : IsEmpty {ℓu_2} β) →
+    IsEmpty {ℓu_1 ⊔ ℓu_2} (Prod {ℓu_1, ℓu_2} α β)
+Prod-is_empty_right α β i1 = Function-is_empty {ℓu_1 ⊔ ℓu_2, ℓu_2} (Prod {ℓu_1, ℓu_2} α β) β i1
+  (λ a. a.1)
+
+abbrev pub IsEmpty-elim {ℓu ℓv} : {α : Type ℓu} (x : IsEmpty {ℓu} α) {p : α → Type ℓv} (a : α) →
+    p a
+IsEmpty-elim {α} x {p} a = is_empty_elim {ℓu, ℓv} {α = α} ⦃i1 = x⦄ {p = p} a
+
+abbrev pub IsEmpty-forall_iff {ℓu} : (α : Type ℓu) → (i1 : IsEmpty {ℓu} α) → (p : α → Ω) → ◌↔◌ {ℓu, 0}
+    ((a : α) → El (p a)) (Unit {0})
+IsEmpty-forall_iff = λ α. λ i1. λ p.
+  let s1 : ◌↔◌ {0, 0} (El (Allᵖ {ℓu} α p)) (Unit {0}) = iff_true_intro (Allᵖ {ℓu} α p) (∀ᵖ_intro {ℓu}
+  α p (is_empty_elim {ℓu, 0} {α = α} ⦃i1 = i1⦄ {p = λ a. El (p a)})) in
+  (λ x. s1.0 (∀ᵖ_intro {ℓu} α p x), λ x. ∀ᵖ_elim {ℓu} α p (s1.1 x))
+
+abbrev pub Prod-is_empty_left {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (i1 : IsEmpty {ℓu_1} α) →
+    IsEmpty {ℓu_1 ⊔ ℓu_2} (Prod {ℓu_1, ℓu_2} α β)
+Prod-is_empty_left α β i1 = Function-is_empty {ℓu_1 ⊔ ℓu_2, ℓu_1} (Prod {ℓu_1, ℓu_2} α β) α i1
+  (λ a. a.0)
+
+abbrev pub IsEmpty-forall_iff-simp_1 {ℓu} : (α : Type ℓu) → (i1 : IsEmpty {ℓu} α) → (p : α → Ω) →
+    ◌≡◌ {0} {A = Ω} (Allᵖ {ℓu} α (λ a. p a)) Trueᵖ
+IsEmpty-forall_iff-simp_1 = λ α. λ i1. λ p. propext {a = Allᵖ {ℓu} α p} {b = Trueᵖ} (λ _. ⊤ᵖ_intro,
+  λ _. ∀ᵖ_intro {ℓu} α p ((IsEmpty-forall_iff {ℓu} α i1 p).1 (tt {0})))
+
+abbrev pub inst_is_empty_false : IsEmpty {0} (El Falseᵖ)
+inst_is_empty_false = IsEmpty-mk {0} {α = El Falseᵖ} (λ a. ⊥ᵖ_intro (id {0} {α = ⊥} (⊥ᵖ_elim a)))
+
+abbrev pub Empty-inst_is_empty : IsEmpty {0} Empty
+Empty-inst_is_empty = IsEmpty-mk {0} {α = Empty} (λ a. ⊥ᵖ_intro (Empty-elim {0} {C = ⊥} a))
+
+abbrev pub Fin-is_empty : IsEmpty {0} (Fin 0)
+Fin-is_empty = IsEmpty-mk {0} {α = Fin 0} (λ n. ⊥ᵖ_intro (Nat-not_lt-zero n.val n.is_lt))
+
+abbrev pub Fin-is_empty' : IsEmpty {0} (Fin zero)
+Fin-is_empty' = Fin-is_empty

@@ -1,0 +1,518 @@
+//! Contracting a configuration, and the test that it is reducible.
+
+use crate::ctree;
+use crate::ctree::Ctree;
+use crate::kempe;
+use crate::program;
+use crate::program::Step;
+use std::marker::Model;
+
+ghost { from std.List use reverse };
+ghost { from native.List use replicate };
+
+/// A configuration, by the steps that build it, and the edges to contract.
+#[derive(Drop)]
+pub struct Config {
+    pub symmetric: bool,
+    pub contract: Vec<usize>,
+    pub program: Vec<Step>,
+}
+
+impl Model for Config {
+    ghost Value = { specs.contract.Config };
+    ghost Config = { λ symmetric contract program. record { symmetric = symmetric; contract = contract; program = program } };
+}
+
+/// Which faces are chosen, on the ring and inside it.
+#[derive(Drop)]
+pub struct Mask {
+    pub ring: Vec<bool>,
+    pub kernel: Vec<bool>,
+}
+
+impl Model for Mask {
+    ghost Value = { specs.contract.Mask };
+    ghost Mask = { λ ring kernel. (ring, kernel) };
+}
+
+fn no_mask() -> Mask
+    ensures { result ≡ specs.contract.no_mask }
+{
+    Mask { ring: Vec::new(), kernel: Vec::new() }
+}
+
+fn copy(list: &[bool]) -> Vec<bool>
+    ensures { result ≡ list.now }
+{
+    let mut new = Vec::new();
+    new.extend_from_slice(list);
+    new
+}
+
+fn then(a: bool, list: &[bool]) -> Vec<bool>
+    ensures { result ≡ a ∷ list.now }
+{
+    let mut new = Vec::new();
+    new.push(a);
+    new.extend_from_slice(list);
+    new
+}
+
+fn two_then(a: bool, b: bool, list: &[bool]) -> Vec<bool>
+    ensures { result ≡ a ∷ b ∷ list.now }
+{
+    let mut new = Vec::new();
+    new.push(a);
+    new.push(b);
+    new.extend_from_slice(list);
+    new
+}
+
+fn three_then(a: bool, b: bool, c: bool, list: &[bool]) -> Vec<bool>
+    ensures { result ≡ a ∷ b ∷ c ∷ list.now }
+{
+    let mut new = Vec::new();
+    new.push(a);
+    new.push(b);
+    new.push(c);
+    new.extend_from_slice(list);
+    new
+}
+
+fn rotated(list: &[bool], by: usize) -> Vec<bool>
+    ensures { result ≡ specs.program.rotate by list.now }
+{
+    let mut new = Vec::new();
+    if list.len() > 0 {
+        let start = by % list.len();
+        new.extend_from_slice(&list[start..]);
+        new.extend_from_slice(&list[..start]);
+    }
+    new
+}
+
+fn rotated_back(list: &[bool], by: usize) -> Vec<bool>
+    ensures { result ≡ specs.contract.rotate_back by list.now }
+{
+    if list.len() == 0 { Vec::new() } else { rotated(list, list.len() - by % list.len()) }
+}
+
+fn count(bit: bool, list: &[bool]) -> usize
+    ensures { result ≡ specs.contract.count bit list.now }
+    ensures { result ≤ length list.now }
+{
+    match list.split_first() {
+        None => 0,
+        Some((first, rest)) => count(bit, rest) + (if (if bit { *first } else { !*first }) { 1 } else { 0 }),
+    }
+}
+
+fn all_true(list: &[bool]) -> bool
+    ensures { result ≡ specs.contract.all_true list.now }
+{
+    match list.split_first() {
+        None => true,
+        Some((first, rest)) => *first && all_true(rest),
+    }
+}
+
+/// How many edges a contract may name. Panics if there are too many.
+#[partial]
+fn mask_size(program: &[Step]) -> usize
+    ensures { result ≡ specs.contract.mask_size program.now }
+{
+    match program.split_first() {
+        None => 0,
+        Some((step, rest)) => match *step {
+            Step::R(_) => mask_size(rest),
+            Step::Y => {
+                if rest.len() == 0 {
+                    return 0;
+                }
+                let n = mask_size(rest);
+                assert!(n < 1000);
+                n + 1
+            }
+            Step::H => {
+                let n = mask_size(rest);
+                assert!(n < 1000);
+                n + 3
+            }
+            _ => 0,
+        },
+    }
+}
+
+fn contains(list: &[usize], n: usize) -> bool
+    ensures { result ≡ specs.contract.contains list.now n }
+{
+    match list.split_first() {
+        None => false,
+        Some((first, rest)) => *first == n || contains(rest, n),
+    }
+}
+
+#[partial]
+fn contract_mask(config: &Config) -> Vec<bool>
+    ensures { result ≡ specs.contract.contract_mask config.now }
+{
+    let size = mask_size(&config.program);
+    let mut mask = Vec::new();
+    let mut i = 0;
+    while i < size {
+        mask.push(contains(&config.contract, i));
+        i += 1;
+    }
+    mask
+}
+
+fn not_sparse(a: bool, b: bool, c: bool) -> bool
+    ensures { result ≡ specs.contract.not_sparse a b c }
+{
+    if a { b || c } else { b && c }
+}
+
+fn y_step(a: bool, b: bool, c: bool) -> Option<Step>
+    ensures { specs.contract.y_steps a b c ≡ elim result [ None ↦ [] | Some s ↦ [ s ] ] }
+{
+    if a || b { None } else if c { Some(Step::U) } else { Some(Step::Y) }
+}
+
+fn h_step(b1: bool, b2: bool, b3: bool, b4: bool, b5: bool) -> Option<Step>
+    ensures { specs.contract.h_steps b1 b2 b3 b4 b5 ≡ elim result [ None ↦ [] | Some s ↦ [ s ] ] }
+{
+    if b3 {
+        None
+    } else if b1 {
+        if b2 { Some(Step::A) } else if b5 { None } else { Some(Step::K) }
+    } else if b2 {
+        if b4 { None } else { Some(Step::K) }
+    } else if b4 {
+        if b5 { Some(Step::U) } else { Some(Step::Y) }
+    } else {
+        if b5 { Some(Step::Y) } else { Some(Step::H) }
+    }
+}
+
+/// Adds a step to a program whose steps go from the last to the first.
+fn add_step(steps: Option<Vec<Step>>, step: Option<Step>) -> Option<Vec<Step>>
+    ensures { specs.contract.backwards result ≡ specs.contract.add_steps (elim step [ None ↦ [] | Some s ↦ [ s ] ]) (specs.contract.backwards steps) }
+{
+    match steps {
+        None => None,
+        Some(steps) => {
+            let mut steps = steps;
+            match step {
+                None => {}
+                Some(step) => steps.push(step),
+            }
+            Some(steps)
+        }
+    }
+}
+
+fn last_y(ring: &[bool]) -> Option<Vec<Step>>
+    ensures { specs.contract.backwards result ≡ specs.contract.last_y ring.now }
+{
+    if ring.len() < 3 || not_sparse(ring[0], ring[1], ring[2]) {
+        return None;
+    }
+    let mut steps = Vec::new();
+    if !(ring[0] || ring[1] || ring[2]) {
+        steps.push(Step::Y);
+    }
+    Some(steps)
+}
+
+/// The contracted program, with its steps from the last to the first.
+fn contracted(program: &[Step], ring: &[bool], inner: &[bool]) -> Option<Vec<Step>>
+    ensures { specs.contract.backwards result ≡ specs.contract.contracted program.now ring.now inner.now }
+{
+    match program.split_first() {
+        None => None,
+        Some((step, rest)) => match *step {
+            Step::R(by) => {
+                let turned = rotated_back(ring, by);
+                let steps = contracted(rest, &turned, inner);
+                let end = if ring.len() == 0 { 0 } else { by % ring.len() };
+                add_step(steps, Some(Step::R(if ring.len() == 0 { 0 } else { count(false, &turned[..end]) })))
+            }
+            Step::Y => {
+                if rest.len() == 0 {
+                    return last_y(ring);
+                }
+                if ring.len() < 2 || inner.len() < 1 || not_sparse(ring[0], ring[1], inner[0]) {
+                    return None;
+                }
+                let steps = contracted(rest, &then(inner[0], &ring[2..]), &inner[1..]);
+                add_step(steps, y_step(ring[0], ring[1], inner[0]))
+            }
+            Step::H => {
+                if ring.len() < 2 || inner.len() < 3 {
+                    return None;
+                }
+                let (b1, b2) = (ring[0], ring[1]);
+                let (b3, b4, b5) = (inner[0], inner[1], inner[2]);
+                if not_sparse(b3, b1, b4) || not_sparse(b3, b2, b5) || (b1 && b2 && all_true(&ring[2..])) {
+                    return None;
+                }
+                let steps = contracted(rest, &two_then(b4, b5, &ring[2..]), &inner[3..]);
+                add_step(steps, h_step(b1, b2, b3, b4, b5))
+            }
+            _ => None,
+        },
+    }
+}
+
+fn band_y(b: bool, m: &Mask) -> Mask
+    ensures { result ≡ specs.contract.band_y b m.now }
+{
+    let ring = &m.ring;
+    if ring.len() < 2 {
+        return no_mask();
+    }
+    Mask { ring: three_then(b || ring[0], false, b || ring[1], &ring[2..]), kernel: copy(&m.kernel) }
+}
+
+fn band_h(b1: bool, b0: bool, b2: bool, m: &Mask) -> Mask
+    ensures { result ≡ specs.contract.band_h b1 b0 b2 m.now }
+{
+    let ring = &m.ring;
+    if ring.len() < 3 {
+        return no_mask();
+    }
+    Mask {
+        ring: three_then(b0 || ring[0], b1, b2 || ring[2], &ring[3..]),
+        kernel: then(b0 || b1 || b2 || ring[1], &m.kernel),
+    }
+}
+
+/// The faces beside the contracted edges.
+fn band(program: &[Step], mask: &[bool]) -> Mask
+    ensures { result ≡ specs.contract.band program.now mask.now }
+{
+    match program.split_first() {
+        None => no_mask(),
+        Some((step, rest)) => match *step {
+            Step::R(by) => {
+                let m = band(rest, mask);
+                Mask { ring: rotated(&m.ring, by), kernel: m.kernel }
+            }
+            Step::Y => {
+                if rest.len() == 0 {
+                    return Mask { ring: three_then(false, false, false, &[]), kernel: Vec::new() };
+                }
+                if mask.len() < 1 {
+                    return no_mask();
+                }
+                band_y(mask[0], &band(rest, &mask[1..]))
+            }
+            Step::H => {
+                if mask.len() < 3 {
+                    return no_mask();
+                }
+                band_h(mask[0], mask[1], mask[2], &band(rest, &mask[3..]))
+            }
+            _ => no_mask(),
+        },
+    }
+}
+
+fn copy_mask(mask: &Mask) -> Mask
+    ensures { result ≡ mask.now }
+{
+    Mask { ring: copy(&mask.ring), kernel: copy(&mask.kernel) }
+}
+
+fn near_end(mask: &Mask) -> Mask
+    ensures { result ≡ specs.contract.near_end mask.now }
+{
+    if mask.ring.len() == 2 {
+        Mask { ring: two_then(mask.ring[1], mask.ring[0], &[]), kernel: Vec::new() }
+    } else {
+        copy_mask(mask)
+    }
+}
+
+fn near_y(mask: &Mask, b0: bool, b1: bool, b2: bool, m: &Mask) -> Mask
+    ensures { result ≡ specs.contract.near_y mask.now b0 b1 b2 m.now }
+{
+    let ring = &m.ring;
+    if ring.len() < 2 {
+        return copy_mask(mask);
+    }
+    Mask { ring: three_then(ring[0] || b1, b0 || b2, ring[1] || b1, &ring[2..]), kernel: copy(&m.kernel) }
+}
+
+fn first_or(b: bool, list: &[bool]) -> bool
+    ensures { result ≡ specs.contract.first_or b list.now }
+{
+    if list.len() == 0 { b } else { list[0] }
+}
+
+fn or_first(b: bool, list: &[bool]) -> Vec<bool>
+    ensures { result ≡ specs.contract.or_first b list.now }
+{
+    if list.len() == 0 { Vec::new() } else { then(list[0] || b, &list[1..]) }
+}
+
+fn near_h(mask: &Mask, b0: bool, b1: bool, b: bool, rest: &[bool], m: &Mask) -> Mask
+    ensures { result ≡ specs.contract.near_h mask.now b0 b1 b rest.now m.now }
+{
+    let ring = &m.ring;
+    if ring.len() < 2 {
+        return copy_mask(mask);
+    }
+    Mask {
+        ring: two_then(ring[0] || b1, b0 || b || first_or(b0, rest), &or_first(b1, &ring[2..])),
+        kernel: then(ring[1] || b1, &m.kernel),
+    }
+}
+
+/// The faces next to those of `mask`.
+pub fn near(program: &[Step], mask: &Mask) -> Mask
+    ensures { result ≡ specs.contract.near program.now mask.now }
+{
+    match program.split_first() {
+        None => near_end(mask),
+        Some((step, rest)) => match *step {
+            Step::R(by) => {
+                let m = near(rest, &Mask { ring: rotated_back(&mask.ring, by), kernel: copy(&mask.kernel) });
+                Mask { ring: rotated(&m.ring, by), kernel: m.kernel }
+            }
+            Step::Y => {
+                let ring = &mask.ring;
+                if ring.len() < 3 {
+                    return copy_mask(mask);
+                }
+                let m = near(rest, &Mask { ring: two_then(ring[0], ring[2], &ring[3..]), kernel: copy(&mask.kernel) });
+                near_y(mask, ring[0], ring[1], ring[2], &m)
+            }
+            Step::H => {
+                let ring = &mask.ring;
+                let kernel = &mask.kernel;
+                if ring.len() < 2 || kernel.len() < 1 {
+                    return copy_mask(mask);
+                }
+                let m = near(rest, &Mask { ring: two_then(ring[0], kernel[0], &ring[2..]), kernel: copy(&kernel[1..]) });
+                near_h(mask, ring[0], ring[1], kernel[0], &ring[2..], &m)
+            }
+            _ => copy_mask(mask),
+        },
+    }
+}
+
+fn no_faces(size: usize) -> Vec<bool>
+    ensures { result ≡ replicate size false }
+{
+    let mut list = Vec::new();
+    let mut i = 0;
+    while i < size {
+        list.push(false);
+        i += 1;
+    }
+    list
+}
+
+/// The mask of one face inside the ring.
+#[partial]
+pub fn one_face(program: &[Step], face: usize) -> Mask
+    ensures { result ≡ specs.contract.one_face program.now face }
+{
+    let size = program::kernel_size(program);
+    let mut kernel = Vec::new();
+    let mut i = 0;
+    while i < size {
+        kernel.push(i == face);
+        i += 1;
+    }
+    Mask { ring: no_faces(program::ring_size(program)), kernel }
+}
+
+fn add_chosen(new: &mut Vec<bool>, mask: &[bool], list: &[bool])
+    ensures { new.new ≡ new.old ++ specs.contract.chosen mask.now list.now }
+{
+    if mask.len() == 0 || list.len() == 0 {
+        return;
+    }
+    if mask[0] {
+        new.push(list[0]);
+    }
+    add_chosen(new, &mask[1..], &list[1..]);
+}
+
+fn is_triad(list: &[bool]) -> bool
+    ensures { result ≡ specs.contract.is_triad list.now }
+{
+    !all_true(list) && count(true, list) >= 3
+}
+
+/// Whether one of the first `faces` faces touches three faces of the band, but not all of it.
+#[partial]
+fn has_triad(band: &Mask, program: &[Step], faces: usize) -> bool
+    ensures { result ≡ specs.contract.has_triad band.now program.now faces }
+{
+    if faces == 0 {
+        return false;
+    }
+    let near = near(program, &one_face(program, faces - 1));
+    let mut touched = Vec::new();
+    add_chosen(&mut touched, &band.ring, &near.ring);
+    add_chosen(&mut touched, &band.kernel, &near.kernel);
+    is_triad(&touched) || has_triad(band, program, faces - 1)
+}
+
+#[partial]
+fn is_valid(mask: &[bool], program: &[Step]) -> bool
+    ensures { result ≡ specs.contract.is_valid mask.now program.now }
+{
+    let size = count(true, mask);
+    if size == 4 {
+        has_triad(&band(program, mask), program, program::kernel_size(program))
+    } else {
+        0 < size && size <= 3
+    }
+}
+
+/// The ring colorings that extend to the contracted configuration, if the contract is valid.
+#[partial]
+fn contract_colorings(config: &Config) -> Option<Ctree>
+    ensures { result ≡ specs.contract.contract_colorings config.now }
+{
+    let mask = contract_mask(config);
+    let ring = no_faces(program::ring_size(&config.program));
+    match contracted(&config.program, &ring, &mask) {
+        None => None,
+        Some(steps) => {
+            if is_valid(&mask, &config.program) { Some(program::colorings(&steps)) } else { None }
+        }
+    }
+}
+
+fn reversed(steps: &[Step]) -> Vec<Step>
+    ensures { result ≡ reverse steps.now }
+{
+    let mut new = Vec::new();
+    new.extend_from_slice(steps);
+    new.reverse();
+    new
+}
+
+/// Whether the configuration can't occur in a smallest map that needs five colors.
+#[partial]
+pub fn is_reducible(cycles: usize, config: &Config) -> bool
+    ensures { result ≡ specs.contract.is_reducible cycles config.now }
+{
+    match contract_colorings(config) {
+        None => false,
+        Some(kept) => {
+            let size = program::ring_size(&config.program);
+            if size < 2 {
+                let none = Ctree::Empty;
+                return ctree::disjoint(&kept, &none);
+            }
+            let all = program::colorings(&reversed(&config.program));
+            ctree::disjoint(&kept, &kempe::unreached(size - 2, cycles, &all))
+        }
+    }
+}

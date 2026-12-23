@@ -1,0 +1,163 @@
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl, forall_congr'
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use LE, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Classical use not_imp
+from ml.Init.PropLemmas use and_congr
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Basic.Logic.Basic use not_imp_comm
+from ml.Mathlib.Order.BoundedOrder.Basic use OrderBot, OrderDual-inst_order_top_of_order_bot, OrderTop
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, lt_iff_le_not_ge
+from ml.Mathlib.Order.OrderDual use OrderDual, OrderDual-inst_le, OrderDual-inst_partial_order
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub IsAtomᵖ {ℓu_2} : {α : Type ℓu_2} ⦃i1 : Preorder {ℓu_2} α⦄ ⦃i2 : OrderBot {ℓu_2} α
+    ⦃i1 = i1.to_le⦄⦄ (a : α) → Ω
+IsAtomᵖ {α} ⦃i1⦄ ⦃i2⦄ a = Andᵖ (◌≢ᵖ◌ {ℓu_2} {A = α} a i2.to_bot.bot) (Allᵖ {ℓu_2} α
+  (λ b. Allᵖ {0} (El (i1.to_lt.lt b a)) (λ _. Eqᵖ {ℓu_2} α b i2.to_bot.bot)))
+
+pub record IsAtom {ℓu_2} {α : Type ℓu_2} ⦃i1 : Preorder {ℓu_2} α⦄ ⦃i2 : OrderBot {ℓu_2} α ⦃i1 = i1.to_le⦄⦄
+    (a : α) : Type 0 where
+  pub out : El (IsAtomᵖ {ℓu_2} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a)
+
+abbrev pub IsAtom_iff_le_of_ge-simp_1_2 {ℓu_1} : (α : Type ℓu_1) → (i1 : Preorder {ℓu_1} α) → (a : α) →
+    (b : α) →
+    let s1 : Ω = i1.to_le.le a b in
+    let s2 : Ω = i1.to_le.le b a in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Andᵖ s1 s3 in
+    ◌≡◌ {0} {A = Ω} (i1.to_lt.lt a b) s4
+IsAtom_iff_le_of_ge-simp_1_2 = λ α. λ i1. λ a. λ b.
+  let s1 : Ω = i1.to_le.le a b in
+  let s2 : Ω = i1.to_le.le b a in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Andᵖ s1 s3 in
+  let s5 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ a b) ((◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄
+  a b) × (◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ b a → ⊥)) = lt_iff_le_not_ge {ℓu_1} α i1 a b in
+  propext {a = i1.to_lt.lt a b} {b = s4} (λ x.
+  let s6 = s5.0 (record { out = x }) in
+  ∧ᵖ_intro s1 s3 s6.0.out (¬ᵖ_intro s2 (λ x1. s6.1 (record { out = x1 }))), λ x. (s5.1 (record { out = ∧ᵖ_left
+  s1 s3 x }, λ x1. ¬ᵖ_elim s2 (∧ᵖ_right s1 s3 x) x1.out)).out)
+
+abbrev pub IsAtom_iff_le_of_ge-simp_1_1 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+    let s2 : Ω = Notᵖ s1 in
+    ◌≡◌ {0} {A = Ω} s2 (Andᵖ a (Notᵖ b))
+IsAtom_iff_le_of_ge-simp_1_1 = λ a. λ b.
+  let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+  let s2 : Ω = Notᵖ s1 in
+  propext {a = s2} {b = Andᵖ a (Notᵖ b)} (λ x.
+  let s3 = (not_imp a b).0 (λ x1. ¬ᵖ_elim s1 x (∀ᵖ_intro {0} (El a) (λ _. b) x1)) in
+  ∧ᵖ_intro a (Notᵖ b) s3.0 (¬ᵖ_intro b s3.1), λ x. ¬ᵖ_intro s1 (λ x1. (not_imp a b).1 (∧ᵖ_left
+  a (Notᵖ b) x, ¬ᵖ_elim b (∧ᵖ_right a (Notᵖ b) x)) (∀ᵖ_elim {0} (El a) (λ _. b) x1)))
+
+abbrev pub IsAtom_iff_le_of_ge {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : Preorder {ℓu_2}
+    α) →
+    let s1 = ◌≤◌ {ℓu_2} {α = α} ⦃i = i1.to_le⦄ in
+    (i2 : OrderBot {ℓu_2} α ⦃i1 = i1.to_le⦄) →
+    let s2 : α = i2.to_bot.bot in
+    (a : α) → ◌↔◌ {0, ℓu_2} (IsAtom {ℓu_2} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) ((◌≡◌ {ℓu_2}
+    {A = α} a s2 → ⊥) × ((b : α) → (◌≡◌ {ℓu_2} {A = α} b s2 → ⊥) → s1 b a → s1 a b))
+IsAtom_iff_le_of_ge = λ α. λ cα. λ i1.
+  let s1 = ◌≤◌ {ℓu_2} {α = α} ⦃i = i1.to_le⦄ in
+  λ i2.
+  let s2 : α = i2.to_bot.bot in
+  λ a.
+  let s3 = ◌≢ᵖ◌ {ℓu_2} {A = α} in
+  let s4 : α → α → Ω = i1.to_le.le in
+  let s5 : Ω = Eqᵖ {ℓu_2} α a s2 in
+  let s6 : Ω = s3 a s2 in
+  let s7 = El s6 in
+  let s8 : α → Ω = λ b. Allᵖ {0} (El (i1.to_lt.lt b a)) (λ _. Eqᵖ {ℓu_2} α b s2) in
+  let s9 : Ω = Allᵖ {ℓu_2} α s8 in
+  let s10 : α → Ω = λ b. Allᵖ {0} (El (s3 b s2)) (λ _. Allᵖ {0} (El (s4 b a)) (λ _. s4 a b)) in
+  let s11 : Ω = Allᵖ {ℓu_2} α s10 in
+  let s12 : ◌↔◌ {ℓu_2, ℓu_2} ((b : α) → El (Allᵖ {0} (El (i1.to_lt.lt b a)) (λ _. Eqᵖ {ℓu_2}
+  α b s2))) ((b : α) → El (Allᵖ {0} (El (s3 b s2)) (λ _. Allᵖ {0} (El (s4 b a)) (λ _. s4 a b)))) = forall_congr' {ℓu_2}
+  {α = α} {p = s8} {q = s10} (λ b.
+  let s13 : Ω = Eqᵖ {ℓu_2} α b s2 in
+  let s14 = El (Notᵖ s13) in
+  let s15 : Ω = s4 b a in
+  let s16 : Ω = s4 a b in
+  let s17 : Ω = Allᵖ {0} (El s15) (λ _. s16) in
+  let s18 : Ω = Allᵖ {0} s14 (λ _. s17) in
+  let s19 = El (Notᵖ s17) in
+  let s20 : Ω = Allᵖ {0} (El (Andᵖ s15 (Notᵖ s16))) (λ _. s13) in
+  let s21 = coe 1 0 (i. El (iff_self s20 i)) ⊤ᵖ_intro in
+  coe 1 0 (i. ◌↔◌ {0, 0} (El (Allᵖ {0} (El (IsAtom_iff_le_of_ge-simp_1_2 {ℓu_2} α i1 b a i)) (λ _. s13)))
+  (El ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s18 (Allᵖ {0} (El (IsAtom_iff_le_of_ge-simp_1_1 s15 s16 i3)) (λ _. s13)))
+  (propext {a = s18} {b = Allᵖ {0} s19 (λ _. s13)} (λ x. ∀ᵖ_intro {0} s19 (λ _. s13) (λ a1. (not_imp_comm
+  s13 s17).0 (λ a2. ∀ᵖ_elim {0} s14 (λ _. s17) x (¬ᵖ_intro s13 a2)) (¬ᵖ_elim s17 a1)), λ x. ∀ᵖ_intro {0}
+  s14 (λ _. s17) (λ a1. (not_imp_comm s13 s17).1 (λ a2. ∀ᵖ_elim {0} s19 (λ _. s13) x (¬ᵖ_intro s17 a2))
+  (¬ᵖ_elim s13 a1))))) i))) (↔ᵖ_mp s20 s20 s21, ↔ᵖ_mpr s20 s20 s21)) in
+  let s13 : ◌↔◌ {0, 0} (s7 × El s9) (s7 × El s11) = and_congr s6 s6 s9 s11 (Iff-rfl {a = s6}) (λ x. ∀ᵖ_intro {ℓu_2}
+  α s10 (s12.0 (∀ᵖ_elim {ℓu_2} α s8 x)), λ x. ∀ᵖ_intro {ℓu_2} α s8 (s12.1 (∀ᵖ_elim {ℓu_2}
+  α s10 x))) in
+  (λ x.
+  let s14 = s13.0 (∧ᵖ_left s6 s9 x.out, ∧ᵖ_right s6 s9 x.out) in
+  (λ x1. ¬ᵖ_elim s5 s14.0 (≡ᵖ_intro {ℓu_2} α a s2 x1), λ b a1 a2.
+  let s15 = El (s4 b a) in
+  record { out = ∀ᵖ_elim {0} s15 (λ _. s4 a b) (∀ᵖ_elim {0} (El (s3 b s2)) (λ _. Allᵖ {0} s15 (λ _. s4
+  a b)) (∀ᵖ_elim {ℓu_2} α s10 s14.1 b) (¬ᵖ_intro (Eqᵖ {ℓu_2} α b s2) (λ x1. a1 (≡ᵖ_elim {ℓu_2}
+  α cα b s2 x1)))) a2.out }), λ x.
+  let s14 = s13.1 (¬ᵖ_intro s5 (λ x1. x.0 (≡ᵖ_elim {ℓu_2} α cα a s2 x1)), ∀ᵖ_intro {ℓu_2} α s10
+  (λ b.
+  let s15 = El (s4 b a) in
+  ∀ᵖ_intro {0} (El (s3 b s2)) (λ _. Allᵖ {0} s15 (λ _. s4 a b)) (λ a1. ∀ᵖ_intro {0} s15 (λ _. s4 a
+  b) (λ a2. (x.1 b (λ x1. ¬ᵖ_elim (Eqᵖ {ℓu_2} α b s2) a1 (≡ᵖ_intro {ℓu_2} α b s2 x1)) (record {
+  out = a2 })).out)))) in
+  record { out = ∧ᵖ_intro s6 s9 s14.0 s14.1 })
+
+abbrev pub IsCoatomᵖ {ℓu_2} : {α : Type ℓu_2} ⦃i1 : Preorder {ℓu_2} α⦄ ⦃i2 : OrderTop {ℓu_2} α
+    ⦃i1 = i1.to_le⦄⦄ (a : α) → Ω
+IsCoatomᵖ {α} ⦃i1⦄ ⦃i2⦄ a = Andᵖ (◌≢ᵖ◌ {ℓu_2} {A = α} a i2.to_top.top) (Allᵖ {ℓu_2}
+  α (λ b. Allᵖ {0} (El (i1.to_lt.lt a b)) (λ _. Eqᵖ {ℓu_2} α b i2.to_top.top)))
+
+pub record IsCoatomic {ℓu_2} (α : Type ℓu_2) ⦃i1 : PartialOrder {ℓu_2} α⦄ ⦃i2 : OrderTop {ℓu_2}
+    α ⦃i1 = i1.to_preorder.to_le⦄⦄ : Type ℓu_2 where
+  pub eq_top_or_exists_le_coatom : (b : α) → El (Orᵖ (Eqᵖ {ℓu_2} α b i2.to_top.top) (Existsᵖ {ℓu_2}
+      α (λ a. Andᵖ (IsCoatomᵖ {ℓu_2} {α = α} ⦃i1 = i1.to_preorder⦄ ⦃i2 = i2⦄ a) (i1.to_preorder.to_le.le
+      b a))))
+
+abbrev pub IsCoatomic-mk {ℓu_2} : {α : Type ℓu_2} ⦃i1 : PartialOrder {ℓu_2} α⦄ ⦃i2 : OrderTop {ℓu_2}
+    α ⦃i1 = i1.to_preorder.to_le⦄⦄ (eq_top_or_exists_le_coatom : (b : α) → El (Orᵖ (Eqᵖ {ℓu_2} α
+    b i2.to_top.top) (Existsᵖ {ℓu_2} α (λ a. Andᵖ (IsCoatomᵖ {ℓu_2} {α = α} ⦃i1 = i1.to_preorder⦄
+    ⦃i2 = i2⦄ a) (i1.to_preorder.to_le.le b a))))) → IsCoatomic {ℓu_2} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsCoatomic-mk {α} ⦃i1⦄ ⦃i2⦄ eq_top_or_exists_le_coatom = record { eq_top_or_exists_le_coatom = eq_top_or_exists_le_coatom }
+
+pub record IsAtomic {ℓu_2} (α : Type ℓu_2) ⦃i1 : PartialOrder {ℓu_2} α⦄ ⦃i2 : OrderBot {ℓu_2} α
+    ⦃i1 = i1.to_preorder.to_le⦄⦄ : Type ℓu_2 where
+  pub eq_bot_or_exists_atom_le : (b : α) → El (Orᵖ (Eqᵖ {ℓu_2} α b i2.to_bot.bot) (Existsᵖ {ℓu_2}
+      α (λ a. Andᵖ (IsAtomᵖ {ℓu_2} {α = α} ⦃i1 = i1.to_preorder⦄ ⦃i2 = i2⦄ a) (i1.to_preorder.to_le.le
+      a b))))
+
+abbrev pub IsAtomic-mk {ℓu_2} : {α : Type ℓu_2} ⦃i1 : PartialOrder {ℓu_2} α⦄ ⦃i2 : OrderBot {ℓu_2}
+    α ⦃i1 = i1.to_preorder.to_le⦄⦄ (eq_bot_or_exists_atom_le : (b : α) → El (Orᵖ (Eqᵖ {ℓu_2} α
+    b i2.to_bot.bot) (Existsᵖ {ℓu_2} α (λ a. Andᵖ (IsAtomᵖ {ℓu_2} {α = α} ⦃i1 = i1.to_preorder⦄
+    ⦃i2 = i2⦄ a) (i1.to_preorder.to_le.le a b))))) → IsAtomic {ℓu_2} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsAtomic-mk {α} ⦃i1⦄ ⦃i2⦄ eq_bot_or_exists_atom_le = record { eq_bot_or_exists_atom_le = eq_bot_or_exists_atom_le }
+
+abbrev pub IsCoatomic-dual_iff_IsAtomic {ℓu_2} : (α : Type ℓu_2) →
+    let s1 = OrderDual {ℓu_2} α in
+    (cα : Coded {ℓu_2} α) → (i1 : PartialOrder {ℓu_2} α) →
+    let s2 : LE {ℓu_2} α = i1.to_preorder.to_le in
+    let s3 : PartialOrder {ℓu_2} s1 = OrderDual-inst_partial_order {ℓu_2} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (i2 : OrderBot {ℓu_2} α ⦃i1 = s2⦄) →
+    let s4 : OrderTop {ℓu_2} s1 ⦃i1 = OrderDual-inst_le {ℓu_2} α ⦃h = s2⦄⦄ = OrderDual-inst_order_top_of_order_bot {ℓu_2}
+    α ⦃i1 = s2⦄ ⦃h = i2⦄ in
+    ◌↔◌ {ℓu_2, ℓu_2} (IsCoatomic {ℓu_2} s1 ⦃i1 = s3⦄ ⦃i2 = s4⦄) (IsAtomic {ℓu_2} α ⦃i1 = i1⦄
+    ⦃i2 = i2⦄)
+IsCoatomic-dual_iff_IsAtomic = λ α.
+  let s1 = OrderDual {ℓu_2} α in
+  λ cα. λ i1.
+  let s2 : LE {ℓu_2} α = i1.to_preorder.to_le in
+  let s3 : PartialOrder {ℓu_2} s1 = OrderDual-inst_partial_order {ℓu_2} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ i2.
+  let s4 : OrderTop {ℓu_2} s1 ⦃i1 = OrderDual-inst_le {ℓu_2} α ⦃h = s2⦄⦄ = OrderDual-inst_order_top_of_order_bot {ℓu_2}
+  α ⦃i1 = s2⦄ ⦃h = i2⦄ in
+  (λ h. IsAtomic-mk {ℓu_2} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ h.eq_top_or_exists_le_coatom, λ h. IsCoatomic-mk {ℓu_2}
+  {α = s1} ⦃i1 = s3⦄ ⦃i2 = s4⦄ h.eq_bot_or_exists_atom_le)

@@ -1,0 +1,2346 @@
+from ml.Base.Cases use by_cases, path-prop, void
+from ml.Base.Codes use U, Ω-coded
+from ml.Base.Data use Bool, Bool-coded, Bool-rec, false, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, Trueᵖ, ¬ᵖ_intro, Π_coded', ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Inductive use ind_field, ind_pair, ind_tag, same_apart, same_field, same_fst, same_refl, same_snd, same_untag
+from ml.Base.Iter use Coded, V⁰
+from ml.Base.Lemmas use Eq-symm, eq_false, eq_of_heq, eq_self, heq_of_eq, no_confusion_of_nat, of_eq_true
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Nat use Nat-beq, Nat-shift_right
+from ml.Base.NatLaws use Nat-beq-nat, Nat-beq-nat_eq
+from ml.Base.Paths use El-cast, H, H-over, P-funext, P-sym
+from ml.Base.Primitives use And-intro, Eq-ndrec, Eq-ndrec⁰
+from ml.Base.Prop use El, Prf, Ω
+from ml.Init.Core use Associative, BEq-refl, Commutative, Eq-prop_intro, LawfulBEq, LawfulBEq-mk, LawfulIdentity, ReflBEq, ReflBEq-mk, beq_iff_eq-simp_1, eq_iff_iff-simp_1, imp_self-simp_1, inj_eq_helper, ite-eq_left, ite-eq_right
+from ml.Init.Data.Bool use Bool-coe_iff_coe-simp_1, Bool-false_eq_true
+from ml.Init.Data.Nat.Basic use Nat-beq-eq, Nat-blt, Nat-inst_lawful_b_eq
+from ml.Init.Data.Nat.Bitwise.Basic use Nat-HasNotBit, Nat-HasNotBitᵖ, Nat-bitwise, Nat-land, closed-086b2acdb71d, closed-10f45263ad1f, closed-82a16639e293, closed-d3e4266e3c74, closed-df51c5f8d96b
+from ml.Init.Data.RArray use RArray, RArray-get
+from ml.Init.LawfulBEqTactics use and_true_curry, deriving_lawful_beq_helper_nd
+from ml.Init.Prelude use BEq, Bool-and, Bool-ctor_idx, Decidable, Decidable-coded, Nat-eq_of_beq-eq_true, Nat-ne_of_beq-eq_false, PLift, PLift-rec, PProd, PProd-coded, PProd-mk, PUnit, PUnit-coded, PUnit-unit, closed-1b866a419d70, id, inst_decidable_eq_bool, ite
+from ml.Init.SimpLemmas use Bool-and_eq_true, Bool-and_true, and_congr_right_iff-simp_1, and_imp-simp_1, implies_congr_ctx, implies_true, true_and
+from std.Path use ◌≡◌
+
+pub data Lean-Grind-AC-Expr : Type 0 where
+  Lean-Grind-AC-Expr-var-con : ℕ → Lean-Grind-AC-Expr
+  Lean-Grind-AC-Expr-op-con : Lean-Grind-AC-Expr → Lean-Grind-AC-Expr → Lean-Grind-AC-Expr
+
+abbrev pub Lean-Grind-AC-Expr-rec {ℓu} : {motive : Lean-Grind-AC-Expr → Type ℓu} (var : (x : ℕ) → motive
+    (Lean-Grind-AC-Expr-var-con x)) (op : (t : Lean-Grind-AC-Expr) → (rhs : Lean-Grind-AC-Expr) → motive t →
+    motive rhs → motive (Lean-Grind-AC-Expr-op-con t rhs)) (t : Lean-Grind-AC-Expr) → motive t
+Lean-Grind-AC-Expr-rec {motive} var op t = elim t as (λ t1. motive t1) [ Lean-Grind-AC-Expr-var-con x ↦ var x
+  | Lean-Grind-AC-Expr-op-con (t1 → lhs_ih) (rhs → rhs_ih) ↦ op t1 rhs lhs_ih rhs_ih ]
+
+pub data Lean-Grind-AC-Seq : Type 0 where
+  Seq-var-con : ℕ → Lean-Grind-AC-Seq
+  Seq-cons-con : ℕ → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq
+
+abbrev pub Lean-Grind-AC-Seq-vcode : Lean-Grind-AC-Seq → V⁰ {0}
+Lean-Grind-AC-Seq-vcode = λ x. elim x as (λ _. V⁰ {0}) [ Seq-var-con x1 ↦ ind_tag {0} 0 (ind_field {0, 0}
+  ℕ ℕ_coded x1) | Seq-cons-con x1 (_ → ih) ↦ ind_tag {0} 1 (ind_pair {0} (ind_field {0, 0} ℕ ℕ_coded
+  x1) ih) ]
+
+abbrev pub Lean-Grind-AC-Seq-vinj : (x : Lean-Grind-AC-Seq) → (x1 : Lean-Grind-AC-Seq) → Prf {1} (◌≡◌ {1}
+    {A = V⁰ {0}} (Lean-Grind-AC-Seq-vcode x) (Lean-Grind-AC-Seq-vcode x1)) → Id {0} Lean-Grind-AC-Seq x x1
+Lean-Grind-AC-Seq-vinj = λ x. elim x as (λ x1. (x2 : Lean-Grind-AC-Seq) → Prf {1} (◌≡◌ {1} {A = V⁰ {0}}
+  (Lean-Grind-AC-Seq-vcode x1) (Lean-Grind-AC-Seq-vcode x2)) → Id {0} Lean-Grind-AC-Seq x1 x2) [ Seq-var-con x1 ↦ λ x2. elim x2 as
+  (λ x3. Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Lean-Grind-AC-Seq-vcode (Seq-var-con x1)) (Lean-Grind-AC-Seq-vcode
+  x3)) → Id {0} Lean-Grind-AC-Seq (Seq-var-con x1) x3) [ Seq-var-con x3 ↦ λ p. J {0, 0} ℕ x1 (λ w _. Id {0}
+  Lean-Grind-AC-Seq (Seq-var-con x1) (Seq-var-con w)) (same_refl {0} Lean-Grind-AC-Seq (Seq-var-con x1)) x3 (same_field {0, 0}
+  ℕ ℕ_coded x1 x3 (same_untag {0} _ _ _ p)) | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] | Seq-cons-con x1 (rhs → ih) ↦ λ x2. elim x2 as
+  (λ x3. Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Lean-Grind-AC-Seq-vcode (Seq-cons-con x1 rhs)) (Lean-Grind-AC-Seq-vcode
+  x3)) → Id {0} Lean-Grind-AC-Seq (Seq-cons-con x1 rhs) x3) [ Seq-cons-con x3 rhs1 ↦ λ p.
+  let p1 = same_untag {0} _ _ _ p in J {0, 0} ℕ x1 (λ w _. Id {0} Lean-Grind-AC-Seq (Seq-cons-con x1 rhs) (Seq-cons-con
+  w rhs1)) (J {0, 0} Lean-Grind-AC-Seq rhs (λ u _. Id {0} Lean-Grind-AC-Seq (Seq-cons-con x1 rhs) (Seq-cons-con
+  x1 u)) (same_refl {0} Lean-Grind-AC-Seq (Seq-cons-con x1 rhs)) rhs1 (ih rhs1 (same_snd {0} _ _ _ _ p1))) x3 (same_field {0, 0}
+  ℕ ℕ_coded x1 x3 (same_fst {0} _ _ _ _ p1)) | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] ]
+
+abbrev pub Lean-Grind-AC-Seq-coded : Coded {0} Lean-Grind-AC-Seq
+Lean-Grind-AC-Seq-coded = record { code = Lean-Grind-AC-Seq-vcode; inj = Lean-Grind-AC-Seq-vinj }
+
+abbrev pub Seq-var : (x : ℕ) → Lean-Grind-AC-Seq
+Seq-var x = Seq-var-con x
+
+abbrev pub Lean-Grind-AC-Seq-rec {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu} (var : (x : ℕ) → motive
+    (Seq-var-con x)) (cons' : (x : ℕ) → (s : Lean-Grind-AC-Seq) → motive s → motive (Seq-cons-con x s))
+    (t : Lean-Grind-AC-Seq) → motive t
+Lean-Grind-AC-Seq-rec {motive} var cons' t = elim t as (λ t1. motive t1) [ Seq-var-con x ↦ var x | Seq-cons-con x (s → s_ih) ↦ cons'
+  x s s_ih ]
+
+abbrev pub Lean-Grind-AC-Seq-Below {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu} ⦃cmotive : (t : Lean-Grind-AC-Seq) →
+    Coded {ℓu} (motive t)⦄ (t : Lean-Grind-AC-Seq) → Type ℓu
+Lean-Grind-AC-Seq-Below {motive} ⦃cmotive⦄ t = (Lean-Grind-AC-Seq-rec {ℓu + 1} {motive = λ _. U {ℓu}} (λ _. record {
+  carrier = PUnit {ℓu}; coded = PUnit-coded {ℓu} }) (λ _ t1 s_ih. record { carrier = PProd {ℓu, ℓu} (motive
+  t1) s_ih.carrier; coded = PProd-coded {ℓu, ℓu} {α = motive t1} ⦃cα = cmotive t1⦄ {β = s_ih.carrier}
+  ⦃cβ = s_ih.coded⦄ }) t).carrier
+
+abbrev pub Lean-Grind-AC-Seq-brec_on-go {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu} ⦃cmotive : (t : Lean-Grind-AC-Seq) →
+    Coded {ℓu} (motive t)⦄ (t : Lean-Grind-AC-Seq) (F_1 : (t1 : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → PProd {ℓu, ℓu} (motive t) (Lean-Grind-AC-Seq-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t)
+Lean-Grind-AC-Seq-brec_on-go {motive} ⦃cmotive⦄ t F_1 = elim t as (λ t1. PProd {ℓu, ℓu} (motive t1) (Lean-Grind-AC-Seq-Below {ℓu}
+  {motive = motive} ⦃cmotive = cmotive⦄ t1)) [ Seq-var-con x ↦ record { fst = F_1 (Seq-var-con x) (PUnit-unit {ℓu});
+  snd = PUnit-unit {ℓu} } | Seq-cons-con x (s → s_ih) ↦ record { fst = F_1 (Seq-cons-con x s) s_ih; snd = s_ih } ]
+
+abbrev pub Lean-Grind-AC-Seq-brec_on {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu} ⦃cmotive : (t : Lean-Grind-AC-Seq) →
+    Coded {ℓu} (motive t)⦄ (t : Lean-Grind-AC-Seq) (F_1 : (t1 : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → motive t
+Lean-Grind-AC-Seq-brec_on {motive} ⦃cmotive⦄ t F_1 = (Lean-Grind-AC-Seq-brec_on-go {ℓu} {motive = motive}
+  ⦃cmotive = cmotive⦄ t F_1).fst
+
+abbrev pub Lean-Grind-AC-Seq-cases_on {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu} (t : Lean-Grind-AC-Seq)
+    (var : (x : ℕ) → motive (Seq-var-con x)) (cons' : (x : ℕ) → (s : Lean-Grind-AC-Seq) → motive (Seq-cons-con
+    x s)) → motive t
+Lean-Grind-AC-Seq-cases_on {motive} t var cons' = elim t as (λ t1. motive t1) [ Seq-var-con x ↦ var x | Seq-cons-con x s ↦ cons'
+  x s ]
+
+abbrev pub Seq-erase0-match_1 {ℓu_1} : (motive : Lean-Grind-AC-Seq → Type ℓu_1) (s : Lean-Grind-AC-Seq) (h_1 : (x : ℕ) →
+    motive (Seq-var-con x)) (h_2 : (x : ℕ) → (s1 : Lean-Grind-AC-Seq) → motive (Seq-cons-con x s1)) → motive
+    s
+Seq-erase0-match_1 motive s h_1 h_2 = Lean-Grind-AC-Seq-cases_on {ℓu_1} {motive = motive} s h_1 h_2
+
+abbrev pub Seq-insert-f : (x : ℕ) (s : Lean-Grind-AC-Seq) (f : Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+    ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s) → Lean-Grind-AC-Seq
+Seq-insert-f x s f = (elim s as (λ t. Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  t → Lean-Grind-AC-Seq) [ Seq-var-con x1 ↦ λ _. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt
+  x x1) true) ⦃h = inst_decidable_eq_bool (Nat-blt x x1) true⦄ (Seq-cons-con x (Seq-var-con x1)) (Seq-cons-con
+  x1 (Seq-var-con x)) | Seq-cons-con x1 s1 ↦ λ x2. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt
+  x x1) true) ⦃h = inst_decidable_eq_bool (Nat-blt x x1) true⦄ (Seq-cons-con x (Seq-cons-con x1 s1)) (Seq-cons-con
+  x1 x2.fst) ]) f
+
+abbrev pub Seq-insert : (x : ℕ) (s : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-insert x s = (elim s as (λ t. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ t)) [ Seq-var-con x1 ↦ record { fst = ite {0} {α = Lean-Grind-AC-Seq}
+  (Eqᵖ {0} Bool (Nat-blt x x1) true) ⦃h = inst_decidable_eq_bool (Nat-blt x x1) true⦄ (Seq-cons-con x (Seq-var-con
+  x1)) (Seq-cons-con x1 (Seq-var-con x)); snd = PUnit-unit {0} } | Seq-cons-con x1 (s1 → s_ih) ↦ record { fst = ite {0}
+  {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt x x1) true) ⦃h = inst_decidable_eq_bool (Nat-blt x x1) true⦄
+  (Seq-cons-con x (Seq-cons-con x1 s1)) (Seq-cons-con x1 s_ih.fst); snd = s_ih } ]).fst
+
+abbrev pub Lean-Grind-AC-Seq-brec_on-eq {ℓu} : (motive : Lean-Grind-AC-Seq → Type ℓu) → (cmotive : (t1 : Lean-Grind-AC-Seq) →
+    Coded {ℓu} (motive t1)) → (t : Lean-Grind-AC-Seq) → (F_1 : (t1 : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → ◌≡◌ {ℓu} {A = motive t} (Lean-Grind-AC-Seq-brec_on {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t F_1) (F_1 t (Lean-Grind-AC-Seq-brec_on-go {ℓu} {motive = motive}
+    ⦃cmotive = cmotive⦄ t F_1).snd)
+Lean-Grind-AC-Seq-brec_on-eq = λ motive. λ cmotive. λ t. λ F_1. Lean-Grind-AC-Seq-cases_on {ℓu} {motive = λ x. ◌≡◌ {ℓu}
+  {A = motive x} (Lean-Grind-AC-Seq-brec_on {ℓu} {motive = motive} ⦃cmotive = cmotive⦄ x F_1) (F_1 x (Lean-Grind-AC-Seq-brec_on-go {ℓu}
+  {motive = motive} ⦃cmotive = cmotive⦄ x F_1).snd)} t (λ x _. Lean-Grind-AC-Seq-brec_on {ℓu} {motive = motive}
+  ⦃cmotive = cmotive⦄ (Seq-var-con x) F_1) (λ x s _. Lean-Grind-AC-Seq-brec_on {ℓu} {motive = motive} ⦃cmotive = cmotive⦄
+  (Seq-cons-con x s) F_1)
+
+abbrev pub Seq-erase0-match_1-splitter {ℓu_1} : (motive : Lean-Grind-AC-Seq → Type ℓu_1) (s : Lean-Grind-AC-Seq)
+    (h_1 : (x : ℕ) → motive (Seq-var-con x)) (h_2 : (x : ℕ) → (s1 : Lean-Grind-AC-Seq) → motive (Seq-cons-con
+    x s1)) → motive s
+Seq-erase0-match_1-splitter motive s h_1 h_2 = Seq-erase0-match_1 {ℓu_1} motive s h_1 h_2
+
+abbrev pub Seq-insert-eq_def : (x : ℕ) →
+    let s2 : ℕ → Lean-Grind-AC-Seq = λ y. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt x y) true)
+    ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-var-con y)) (Seq-cons-con y (Seq-var-con
+    x)) in
+    let s3 : ℕ → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq = λ y s4. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0}
+    Bool (Nat-blt x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-cons-con y
+    s4)) (Seq-cons-con y (Seq-insert x s4)) in
+    (s : Lean-Grind-AC-Seq) →
+    let s4 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s s2 s3 in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-insert x s) s4
+Seq-insert-eq_def = λ x.
+  let s2 : ℕ → Lean-Grind-AC-Seq = λ y. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt x y) true)
+  ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-var-con y)) (Seq-cons-con y (Seq-var-con
+  x)) in
+  let s3 : ℕ → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq = λ y s4. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0}
+  Bool (Nat-blt x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-cons-con y s4))
+  (Seq-cons-con y (Seq-insert x s4)) in
+  λ s.
+  let s4 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s s2 s3 in
+  let s5 : ℕ → U {0} = λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} } in
+  let s6 : ℕ → Lean-Grind-AC-Seq → U {0} → U {0} = λ _ _ s_ih. record { carrier = PProd {0, 0} Lean-Grind-AC-Seq
+  s_ih.carrier; coded = PProd-coded {0, 0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {β = s_ih.carrier}
+  ⦃cβ = s_ih.coded⦄ } in
+  let s7 : (s8 : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  s8 → Lean-Grind-AC-Seq = Seq-insert-f x in
+  let s8 : (x1 : ℕ) → (s9 : Lean-Grind-AC-Seq) → (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 (Seq-cons-con
+  x1 s9)).carrier → Lean-Grind-AC-Seq = λ y s9 x1. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt
+  x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-cons-con y s9)) (Seq-cons-con
+  y x1.fst) in
+  let s9 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ s10. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}}
+  s5 s6 s10).carrier → Lean-Grind-AC-Seq) s (λ y _. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt
+  x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-var-con y)) (Seq-cons-con
+  y (Seq-var-con x))) s8 (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  s s7).snd in
+  coe 1 0 (i. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Lean-Grind-AC-Seq-brec_on-eq {0} (λ _. Lean-Grind-AC-Seq)
+  (λ _. Lean-Grind-AC-Seq-coded) s s7 i) s4) (Seq-erase0-match_1-splitter {0} (λ s10. ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  s s10 → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s9 s4) s (λ x_1 h. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s9 s4 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s10. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s5 s6 s10).carrier → Lean-Grind-AC-Seq) (h i) (λ y _. ite {0} {α = Lean-Grind-AC-Seq}
+  (Eqᵖ {0} Bool (Nat-blt x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-var-con
+  y)) (Seq-cons-con y (Seq-var-con x))) s8 (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (h i) s7).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (h i) s2 s3))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s10. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s5 s6 s10).carrier → Lean-Grind-AC-Seq) (Seq-var-con x_1) (λ y _. ite {0} {α = Lean-Grind-AC-Seq}
+  (Eqᵖ {0} Bool (Nat-blt x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-var-con
+  y)) (Seq-cons-con y (Seq-var-con x))) s8 (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (Seq-var-con x_1) s7).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Seq-var-con x_1) s2 s3) (λ _. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt x x_1) true) ⦃h = inst_decidable_eq_bool
+  (Nat-blt x x_1) true⦄ (Seq-cons-con x (Seq-var-con x_1)) (Seq-cons-con x_1 (Seq-var-con x)))))) (λ x_1 x1 h. ≡ᵖ_elim {0}
+  Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s9 s4 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0}
+  (λ s10. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 s10).carrier → Lean-Grind-AC-Seq) (h i) (λ y _. ite {0}
+  {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄
+  (Seq-cons-con x (Seq-var-con y)) (Seq-cons-con y (Seq-var-con x))) s8 (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (h i) s7).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (h i) s2 s3))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s10. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s5 s6 s10).carrier → Lean-Grind-AC-Seq) (Seq-cons-con x_1 x1) (λ y _. ite {0} {α = Lean-Grind-AC-Seq}
+  (Eqᵖ {0} Bool (Nat-blt x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-var-con
+  y)) (Seq-cons-con y (Seq-var-con x))) s8 (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (Seq-cons-con x_1 x1) s7).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Seq-cons-con x_1 x1) s2 s3) (λ _. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt x x_1) true) ⦃h = inst_decidable_eq_bool
+  (Nat-blt x x_1) true⦄ (Seq-cons-con x (Seq-cons-con x_1 x1)) (Seq-cons-con x_1 (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (Seq-cons-con x_1 x1) s7).snd.fst)))))
+  (λ _. s))
+
+abbrev pub Lean-Grind-AC-Seq-ctor_idx : (x : Lean-Grind-AC-Seq) → ℕ
+Lean-Grind-AC-Seq-ctor_idx x = elim x as (λ _. ℕ) [ Seq-var-con _ ↦ 0 | Seq-cons-con _ _ ↦ 1 ]
+
+pub inst_b_eq_seq-beq-sparse_cases_on_1-aux1 {ℓu} : (x : ℕ) (s : Lean-Grind-AC-Seq) → El (Nat-HasNotBitᵖ
+    1 (Lean-Grind-AC-Seq-ctor_idx (Seq-cons-con x s)))
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-sparse_cases_on_1-aux1 x s = ¬ᵖ_intro closed-10f45263ad1f (λ x1. Nat-ne_of_beq-eq_false closed-086b2acdb71d
+  1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded closed-086b2acdb71d 1 x1))
+
+abbrev pub inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu} (t : Lean-Grind-AC-Seq)
+    (var : (x : ℕ) → motive (Seq-var-con x)) (else : El (Nat-HasNotBitᵖ 1 (Lean-Grind-AC-Seq-ctor_idx t)) →
+    motive t) → motive t
+inst_b_eq_seq-beq-sparse_cases_on_1 {motive} t var else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ 1 (Lean-Grind-AC-Seq-ctor_idx
+  t1)) → motive t1) → motive t1) [ Seq-var-con x ↦ λ _. var x | Seq-cons-con x s ↦ λ else1. else1 (inst_b_eq_seq-beq-sparse_cases_on_1-aux1 {ℓu}
+  x s) ]) else
+
+pub inst_b_eq_seq-beq-sparse_cases_on_2-aux1 {ℓu} : (x : ℕ) → El (Nat-HasNotBitᵖ 2 (Lean-Grind-AC-Seq-ctor_idx
+    (Seq-var-con x)))
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-sparse_cases_on_2-aux1 x = ¬ᵖ_intro closed-d3e4266e3c74 (λ x1. Nat-ne_of_beq-eq_false closed-82a16639e293
+  1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded closed-82a16639e293 1 x1))
+
+abbrev pub inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu} (t : Lean-Grind-AC-Seq)
+    (cons' : (x : ℕ) → (s : Lean-Grind-AC-Seq) → motive (Seq-cons-con x s)) (else : El (Nat-HasNotBitᵖ 2
+    (Lean-Grind-AC-Seq-ctor_idx t)) → motive t) → motive t
+inst_b_eq_seq-beq-sparse_cases_on_2 {motive} t cons' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ 2 (Lean-Grind-AC-Seq-ctor_idx
+  t1)) → motive t1) → motive t1) [ Seq-var-con x ↦ λ else1. else1 (inst_b_eq_seq-beq-sparse_cases_on_2-aux1 {ℓu}
+  x) | Seq-cons-con x s ↦ λ _. cons' x s ]) else
+
+abbrev pub inst_b_eq_seq-beq-match_1 {ℓu_1} : (motive : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Type ℓu_1)
+    (x x' : Lean-Grind-AC-Seq) (h_1 : (a : ℕ) → (b : ℕ) → motive (Seq-var-con a) (Seq-var-con b)) (h_2 : (a : ℕ) →
+    (x'1 : Lean-Grind-AC-Seq) → (b : ℕ) → (b1 : Lean-Grind-AC-Seq) → motive (Seq-cons-con a x'1) (Seq-cons-con
+    b b1)) (h_3 : (x1 : Lean-Grind-AC-Seq) → (x'1 : Lean-Grind-AC-Seq) → motive x1 x'1) → motive x x'
+inst_b_eq_seq-beq-match_1 motive x x' h_1 h_2 h_3 = Lean-Grind-AC-Seq-cases_on {ℓu_1} {motive = λ x1. motive
+  x1 x'} x (λ x1. inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu_1} {motive = λ s. motive (Seq-var-con x1) s} x' (h_1
+  x1) (λ _. h_3 (Seq-var-con x1) x')) (λ x1 s. inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu_1} {motive = λ s1. motive
+  (Seq-cons-con x1 s) s1} x' (h_2 x1 s) (λ _. h_3 (Seq-cons-con x1 s) x'))
+
+abbrev pub inst_b_eq_seq-beq-f : (x : Lean-Grind-AC-Seq) (f : Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq →
+    Bool} ⦃cmotive = λ _. Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Bool) Lean-Grind-AC-Seq-coded (λ _. Bool-coded)⦄
+    x) (x' : Lean-Grind-AC-Seq) → Bool
+inst_b_eq_seq-beq-f x f x' =
+  let s1 = Lean-Grind-AC-Seq → Bool in
+  let s2 = Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Bool) Lean-Grind-AC-Seq-coded (λ _. Bool-coded) in
+  (elim x as (λ t. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ t → Bool) [ Seq-var-con x1 ↦ inst_b_eq_seq-beq-sparse_cases_on_1 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x1) →
+  Bool} x' (λ b _. Nat-beq x1 b) (λ _ _. false) | Seq-cons-con x1 x2 ↦ inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x1 x2) →
+  Bool} x' (λ b b1 x3. elim (Nat-beq x1 b) as (λ _. Bool) [ false ↦ false | true ↦ x3.fst b1 ]) (λ _ _. false) ])
+  f
+
+abbrev pub inst_b_eq_seq-beq : (x x' : Lean-Grind-AC-Seq) → Bool
+inst_b_eq_seq-beq x x' =
+  let s1 = Lean-Grind-AC-Seq → Bool in
+  let s2 = Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Bool) Lean-Grind-AC-Seq-coded (λ _. Bool-coded) in
+  (elim x as (λ t. PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ t))
+  [ Seq-var-con x1 ↦ record { fst = λ x2. inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x1) → Bool} x2 (λ b _. Nat-beq x1 b) (λ _ _. false)
+  (PUnit-unit {0}); snd = PUnit-unit {0} } | Seq-cons-con x1 (x2 → s_ih) ↦ record { fst = λ x3. inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x1 x2) →
+  Bool} x3 (λ b x4 x5. elim (Nat-beq x1 b) as (λ _. Bool) [ false ↦ false | true ↦ x5.fst x4 ]) (λ _ _. false)
+  s_ih; snd = s_ih } ]).fst x'
+
+abbrev pub Lean-Grind-AC-Seq-NoConfusionType {ℓu} : (P : Type ℓu) ⦃cP : Coded {ℓu} P⦄ (t t' : Lean-Grind-AC-Seq) →
+    Type ℓu
+Lean-Grind-AC-Seq-NoConfusionType P ⦃cP⦄ t t' = (Lean-Grind-AC-Seq-rec {ℓu + 1} {motive = λ _. U {ℓu}}
+  (λ x. Lean-Grind-AC-Seq-rec {ℓu + 1} {motive = λ _. U {ℓu}} (λ x1.
+  let s1 = El (Eqᵖ {0} ℕ x x1) in
+  let s2 = s1 → P in
+  record { carrier = s2 → P; coded = Π_coded' {ℓu, ℓu} s2 (λ _. P) (Π_coded' {0, ℓu} s1 (λ _. P) (El-coded'
+  (Eqᵖ {0} ℕ x x1)) (λ _. cP)) (λ _. cP) }) (λ _ _ _. record { carrier = P; coded = cP }) t') (λ x s _. Lean-Grind-AC-Seq-rec {ℓu + 1}
+  {motive = λ _. U {ℓu}} (λ _. record { carrier = P; coded = cP }) (λ x1 s1 _.
+  let s3 = El (Eqᵖ {0} ℕ x x1) in
+  let s4 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s s1 in
+  let s5 = El s4 in
+  let s6 = s5 → P in
+  let s7 = s3 → s6 in
+  record { carrier = s7 → P; coded = Π_coded' {ℓu, ℓu} s7 (λ _. P) (Π_coded' {0, ℓu} s3 (λ _. s6) (El-coded'
+  (Eqᵖ {0} ℕ x x1)) (λ _. Π_coded' {0, ℓu} s5 (λ _. P) (El-coded' s4) (λ _. cP))) (λ _. cP) }) t') t).carrier
+
+abbrev pub Lean-Grind-AC-Seq-no_confusion {ℓu} : {P : Type ℓu} ⦃cP : Coded {ℓu} P⦄ {t t' : Lean-Grind-AC-Seq}
+    (eq' : El (Eqᵖ {0} Lean-Grind-AC-Seq t t')) → Lean-Grind-AC-Seq-NoConfusionType {ℓu} P ⦃cP = cP⦄ t
+    t'
+Lean-Grind-AC-Seq-no_confusion {P} ⦃cP⦄ {t} {t'} eq' =
+  let s1 = Lean-Grind-AC-Seq-NoConfusionType {ℓu} P ⦃cP = cP⦄ in
+  Eq-ndrec {ℓu, 0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = t} {motive = λ t'1. s1 t
+  t'1} (Lean-Grind-AC-Seq-cases_on {ℓu} {motive = λ t1. s1 t1 t1} t (λ x k. k (≡ᵖ_intro {0} ℕ x x (λ _. x)))
+  (λ x t'1 k. k (≡ᵖ_intro {0} ℕ x x (λ _. x)) (≡ᵖ_intro {0} Lean-Grind-AC-Seq t'1 t'1 (λ _. t'1))))
+  {b = t'} eq'
+
+abbrev pub Seq-cons-no_confusion {ℓu} : {P : Type ℓu} ⦃cP : Coded {ℓu} P⦄ {x : ℕ} {s : Lean-Grind-AC-Seq}
+    {x' : ℕ} {s' : Lean-Grind-AC-Seq} (eq' : El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con
+    x' s'))) (k : El (Eqᵖ {0} ℕ x x') → El (Eqᵖ {0} Lean-Grind-AC-Seq s s') → P) → P
+Seq-cons-no_confusion {P} ⦃cP⦄ {x} {s} {x'} {s'} eq' k = id {ℓu} {α = P} (Lean-Grind-AC-Seq-no_confusion {ℓu}
+  {P = P} ⦃cP = cP⦄ {t = Seq-cons-con x s} {t' = Seq-cons-con x' s'} eq' k)
+
+abbrev pub Seq-cons-inj : (x : ℕ) → (s : Lean-Grind-AC-Seq) → (x' : ℕ) → (s' : Lean-Grind-AC-Seq) →
+    (x'' : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-cons-con x s) (Seq-cons-con x' s')) → (◌≡◌ {0} {A = ℕ}
+    x x') × ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s s'
+Seq-cons-inj = λ x. λ s. λ x'. λ s'. λ x''.
+  let s2 : Ω = Eqᵖ {0} ℕ x x' in
+  let s3 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s s' in
+  let s4 : Ω = Andᵖ s2 s3 in
+  let s5 = El s4 in
+  let s6 : s5 = Seq-cons-no_confusion {0} {P = s5} ⦃cP = El-coded' s4⦄ {x = x} {s = s} {x' = x'} {s' = s'} (≡ᵖ_intro {0}
+  Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con x' s') x'') (λ x_eq s_eq.
+  let s7 = And-intro {a = s2} {b = s3} x_eq s_eq in
+  ∧ᵖ_intro s2 s3 s7.0 s7.1) in
+  (≡ᵖ_elim {0} ℕ ℕ_coded x x' (∧ᵖ_left s2 s3 s6), ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s s' (∧ᵖ_right s2 s3 s6))
+
+abbrev pub Lean-Grind-AC-Expr-Below {ℓu} : {motive : Lean-Grind-AC-Expr → Type ℓu} ⦃cmotive : (t : Lean-Grind-AC-Expr) →
+    Coded {ℓu} (motive t)⦄ (t : Lean-Grind-AC-Expr) → Type ℓu
+Lean-Grind-AC-Expr-Below {motive} ⦃cmotive⦄ t = (Lean-Grind-AC-Expr-rec {ℓu + 1} {motive = λ _. U {ℓu}}
+  (λ _. record { carrier = PUnit {ℓu}; coded = PUnit-coded {ℓu} }) (λ t1 rhs lhs_ih rhs_ih.
+  let s1 = PProd {ℓu, ℓu} (motive t1) lhs_ih.carrier in
+  let s2 = PProd {ℓu, ℓu} (motive rhs) rhs_ih.carrier in
+  record { carrier = PProd {ℓu, ℓu} s1 s2; coded = PProd-coded {ℓu, ℓu} {α = s1} ⦃cα = PProd-coded {ℓu, ℓu}
+  {α = motive t1} ⦃cα = cmotive t1⦄ {β = lhs_ih.carrier} ⦃cβ = lhs_ih.coded⦄⦄ {β = s2} ⦃cβ = PProd-coded {ℓu, ℓu}
+  {α = motive rhs} ⦃cα = cmotive rhs⦄ {β = rhs_ih.carrier} ⦃cβ = rhs_ih.coded⦄⦄ }) t).carrier
+
+abbrev pub Lean-Grind-AC-Expr-brec_on-go {ℓu} : {motive : Lean-Grind-AC-Expr → Type ℓu} ⦃cmotive : (t : Lean-Grind-AC-Expr) →
+    Coded {ℓu} (motive t)⦄ (t : Lean-Grind-AC-Expr) (F_1 : (t1 : Lean-Grind-AC-Expr) → Lean-Grind-AC-Expr-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → PProd {ℓu, ℓu} (motive t) (Lean-Grind-AC-Expr-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t)
+Lean-Grind-AC-Expr-brec_on-go {motive} ⦃cmotive⦄ t F_1 = elim t as (λ t1. PProd {ℓu, ℓu} (motive t1) (Lean-Grind-AC-Expr-Below {ℓu}
+  {motive = motive} ⦃cmotive = cmotive⦄ t1)) [ Lean-Grind-AC-Expr-var-con x ↦ record { fst = F_1 (Lean-Grind-AC-Expr-var-con
+  x) (PUnit-unit {ℓu}); snd = PUnit-unit {ℓu} } | Lean-Grind-AC-Expr-op-con (t1 → lhs_ih) (rhs → rhs_ih) ↦ record {
+  fst = F_1 (Lean-Grind-AC-Expr-op-con t1 rhs) (record { fst = lhs_ih; snd = rhs_ih }); snd = record { fst = lhs_ih;
+  snd = rhs_ih } } ]
+
+abbrev pub inst_b_eq_seq-beq-eq_2 : (a : ℕ) (a_1 : Lean-Grind-AC-Seq) (b : ℕ) (b_1 : Lean-Grind-AC-Seq) →
+    ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-cons-con a a_1) (Seq-cons-con b b_1)) (Bool-and (Nat-beq a
+    b) (inst_b_eq_seq-beq a_1 b_1))
+inst_b_eq_seq-beq-eq_2 a a_1 b b_1 = λ _. inst_b_eq_seq-beq (Seq-cons-con a a_1) (Seq-cons-con b b_1)
+
+pub record Lean-Grind-AC-Context {ℓu} (α : Type ℓu) : Type (ℓu + 1) where
+  pub vars : RArray {ℓu + 1} (PLift {ℓu} α)
+  pub op : α → α → α
+
+abbrev pub Lean-Grind-AC-Var-denote {ℓu} : {α : Type ℓu} (ctx : Lean-Grind-AC-Context {ℓu} α) (x : ℕ) →
+    α
+Lean-Grind-AC-Var-denote {α} ctx x = PLift-rec {ℓu, ℓu} {α = α} {motive = λ _. α} (λ x1. x1) (RArray-get {ℓu + 1}
+  {α = PLift {ℓu} α} ctx.vars x)
+
+abbrev pub Seq-denote {ℓu_1} : {α : Type ℓu_1} (ctx : Lean-Grind-AC-Context {ℓu_1} α) (s : Lean-Grind-AC-Seq) →
+    α
+Seq-denote {α} ctx s = elim s as (λ _. α) [ Seq-var-con x ↦ Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx
+  x | Seq-cons-con x (_ → s_ih) ↦ ctx.op (Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x) s_ih ]
+
+abbrev pub Seq-sort'-f : (s : Lean-Grind-AC-Seq) (f : Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq →
+    Lean-Grind-AC-Seq} ⦃cmotive = λ _. Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded
+    (λ _. Lean-Grind-AC-Seq-coded)⦄ s) (acc : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-sort'-f s f acc = (elim s as (λ t. Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq → Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded (λ _. Lean-Grind-AC-Seq-coded)⦄
+  t → Lean-Grind-AC-Seq) [ Seq-var-con x ↦ λ _. Seq-insert x acc | Seq-cons-con x _ ↦ λ x1. x1.fst (Seq-insert
+  x acc) ]) f
+
+abbrev pub Seq-sort' : (s acc : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-sort' s acc =
+  let s2 = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq in
+  (elim s as (λ t. PProd {0, 0} s2 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s2} ⦃cmotive = λ _. Π_coded' {0, 0}
+  Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded (λ _. Lean-Grind-AC-Seq-coded)⦄ t)) [ Seq-var-con x ↦ record {
+  fst = λ acc1. Seq-insert x acc1; snd = PUnit-unit {0} } | Seq-cons-con x (acc1 → s_ih) ↦ record { fst = λ acc2. s_ih.fst
+  (Seq-insert x acc2); snd = s_ih } ]).fst acc
+
+abbrev pub Seq-sort'-eq_def : (s : Lean-Grind-AC-Seq) → (acc : Lean-Grind-AC-Seq) →
+    let s2 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s (λ x. Seq-insert x acc) (λ x s3. Seq-sort'
+    s3 (Seq-insert x acc)) in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-sort' s acc) s2
+Seq-sort'-eq_def = λ s. λ acc.
+  let s2 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s (λ x. Seq-insert x acc) (λ x s3. Seq-sort'
+  s3 (Seq-insert x acc)) in
+  let s3 = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq in
+  let s4 : Coded {0} s3 = Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded (λ _. Lean-Grind-AC-Seq-coded) in
+  let s5 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ s6. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}}
+  (λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} }) (λ _ _ s_ih. record { carrier = PProd {0, 0}
+  s3 s_ih.carrier; coded = PProd-coded {0, 0} {α = s3} ⦃cα = s4⦄ {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ })
+  s6).carrier → Lean-Grind-AC-Seq) s (λ x _. Seq-insert x acc) (λ x _ x1. x1.fst (Seq-insert x acc)) (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ s Seq-sort'-f).snd in
+  coe 1 0 (i. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Lean-Grind-AC-Seq-brec_on-eq {0} (λ _. s3) (λ _. s4) s Seq-sort'-f
+  i acc) s2) (Seq-erase0-match_1-splitter {0} (λ s_1. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s s_1 → ◌≡◌ {0}
+  {A = Lean-Grind-AC-Seq} s5 s2) s (λ x h. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s5 s2 (coe 1 0 (i. El
+  (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s6. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}}
+  (λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} }) (λ _ _ s_ih. record { carrier = PProd {0, 0}
+  s3 s_ih.carrier; coded = PProd-coded {0, 0} {α = s3} ⦃cα = s4⦄ {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ })
+  s6).carrier → Lean-Grind-AC-Seq) (h i) (λ x1 _. Seq-insert x1 acc) (λ x1 _ x2. x2.fst (Seq-insert x1 acc))
+  (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (h i) Seq-sort'-f).snd) (Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (h i) (λ x1. Seq-insert x1 acc) (λ x1 s6. Seq-sort' s6 (Seq-insert x1 acc))))) (≡ᵖ_intro {0}
+  Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s6. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} (λ _. record {
+  carrier = PUnit {0}; coded = PUnit-coded {0} }) (λ _ _ s_ih. record { carrier = PProd {0, 0} s3 s_ih.carrier;
+  coded = PProd-coded {0, 0} {α = s3} ⦃cα = s4⦄ {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ }) s6).carrier →
+  Lean-Grind-AC-Seq) (Seq-var-con x) (λ x1 _. Seq-insert x1 acc) (λ x1 _ x2. x2.fst (Seq-insert x1 acc)) (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (Seq-var-con x) Seq-sort'-f).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Seq-var-con x) (λ x1. Seq-insert x1 acc) (λ x1 s6. Seq-sort' s6 (Seq-insert x1 acc))) (λ _. Seq-insert x acc))))
+  (λ x s6 h.
+  let s7 : PProd {0, 0} s3 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (Seq-cons-con
+  x s6)) = Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (Seq-cons-con x s6) Seq-sort'-f in
+  ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s5 s2 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0}
+  (λ s8. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} (λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} })
+  (λ _ _ s_ih. record { carrier = PProd {0, 0} s3 s_ih.carrier; coded = PProd-coded {0, 0} {α = s3} ⦃cα = s4⦄
+  {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ }) s8).carrier → Lean-Grind-AC-Seq) (h i) (λ x1 _. Seq-insert x1
+  acc) (λ x1 _ x2. x2.fst (Seq-insert x1 acc)) (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄
+  (h i) Seq-sort'-f).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (h i) (λ x1. Seq-insert x1 acc) (λ x1 s8. Seq-sort'
+  s8 (Seq-insert x1 acc))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s8. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} (λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} }) (λ _ _ s_ih. record {
+  carrier = PProd {0, 0} s3 s_ih.carrier; coded = PProd-coded {0, 0} {α = s3} ⦃cα = s4⦄ {β = s_ih.carrier}
+  ⦃cβ = s_ih.coded⦄ }) s8).carrier → Lean-Grind-AC-Seq) (Seq-cons-con x s6) (λ x1 _. Seq-insert x1 acc)
+  (λ x1 _ x2. x2.fst (Seq-insert x1 acc)) s7.snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Seq-cons-con
+  x s6) (λ x1. Seq-insert x1 acc) (λ x1 s8. Seq-sort' s8 (Seq-insert x1 acc))) (λ _. s7.snd.fst (Seq-insert x
+  acc))))) (λ _. s))
+
+abbrev pub Seq-erase0-match_1-congr_eq_1 {ℓu_1} : (motive : Lean-Grind-AC-Seq → Type ℓu_1) → (cmotive : (s1 : Lean-Grind-AC-Seq) →
+    Coded {ℓu_1} (motive s1)) → (s : Lean-Grind-AC-Seq) → (h_1 : (x1 : ℕ) → motive (Seq-var-con x1)) →
+    (h_2 : (x1 : ℕ) → (s1 : Lean-Grind-AC-Seq) → motive (Seq-cons-con x1 s1)) → (x : ℕ) →
+    let s2 = motive (Seq-var-con x) in
+    let s3 : Coded {ℓu_1} s2 = cmotive (Seq-var-con x) in
+    (heq_1 : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s (Seq-var-con x)) → El (HEqᵖ {ℓu_1} {α = motive s} ⦃c = cmotive
+    s⦄ (Seq-erase0-match_1 {ℓu_1} motive s h_1 h_2) {β = s2} ⦃d = s3⦄ (h_1 x))
+Seq-erase0-match_1-congr_eq_1 = λ motive. λ cmotive. λ s. λ h_1. λ h_2. λ x.
+  let s2 = motive (Seq-var-con x) in
+  let s3 : Coded {ℓu_1} s2 = cmotive (Seq-var-con x) in
+  λ heq_1. coe 1 0 (i. El (HEqᵖ {ℓu_1} {α = motive (heq_1 i)} ⦃c = cmotive (heq_1 i)⦄ (Seq-erase0-match_1 {ℓu_1}
+  motive (heq_1 i) h_1 h_2) {β = s2} ⦃d = s3⦄ (h_1 x))) (heq_of_eq {ℓu_1} {α = s2} ⦃cα = s3⦄ {a = Lean-Grind-AC-Seq-cases_on {ℓu_1}
+  {motive = motive} (Seq-var-con x) h_1 h_2} {a' = h_1 x} (λ _. h_1 x))
+
+abbrev pub Seq-erase0-match_1-congr_eq_2 {ℓu_1} : (motive : Lean-Grind-AC-Seq → Type ℓu_1) → (cmotive : (s1 : Lean-Grind-AC-Seq) →
+    Coded {ℓu_1} (motive s1)) → (s : Lean-Grind-AC-Seq) → (h_1 : (x1 : ℕ) → motive (Seq-var-con x1)) →
+    (h_2 : (x1 : ℕ) → (s1 : Lean-Grind-AC-Seq) → motive (Seq-cons-con x1 s1)) → (x : ℕ) → (s' : Lean-Grind-AC-Seq) →
+    let s2 = motive (Seq-cons-con x s') in
+    let s3 : Coded {ℓu_1} s2 = cmotive (Seq-cons-con x s') in
+    (heq_1 : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s (Seq-cons-con x s')) → El (HEqᵖ {ℓu_1} {α = motive s}
+    ⦃c = cmotive s⦄ (Seq-erase0-match_1 {ℓu_1} motive s h_1 h_2) {β = s2} ⦃d = s3⦄ (h_2 x s'))
+Seq-erase0-match_1-congr_eq_2 = λ motive. λ cmotive. λ s. λ h_1. λ h_2. λ x. λ s'.
+  let s2 = motive (Seq-cons-con x s') in
+  let s3 : Coded {ℓu_1} s2 = cmotive (Seq-cons-con x s') in
+  λ heq_1. coe 1 0 (i. El (HEqᵖ {ℓu_1} {α = motive (heq_1 i)} ⦃c = cmotive (heq_1 i)⦄ (Seq-erase0-match_1 {ℓu_1}
+  motive (heq_1 i) h_1 h_2) {β = s2} ⦃d = s3⦄ (h_2 x s'))) (heq_of_eq {ℓu_1} {α = s2} ⦃cα = s3⦄ {a = Lean-Grind-AC-Seq-cases_on {ℓu_1}
+  {motive = motive} (Seq-cons-con x s') h_1 h_2} {a' = h_2 x s'} (λ _. h_2 x s'))
+
+abbrev pub Seq-sort'-induct_unfolding : (motive : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq →
+    Ω) → (case1 : (acc1 : Lean-Grind-AC-Seq) → (x : ℕ) → El (motive (Seq-var-con x) acc1 (Seq-insert x
+    acc1))) → (case2 : (acc1 : Lean-Grind-AC-Seq) → (x : ℕ) → (s1 : Lean-Grind-AC-Seq) →
+    let s3 : Lean-Grind-AC-Seq = Seq-sort' s1 (Seq-insert x acc1) in
+    El (motive s1 (Seq-insert x acc1) s3) → El (motive (Seq-cons-con x s1) acc1 s3)) → (s : Lean-Grind-AC-Seq) →
+    (acc : Lean-Grind-AC-Seq) → El (motive s acc (Seq-sort' s acc))
+Seq-sort'-induct_unfolding = λ motive. λ case1. λ case2. λ s. λ acc. ∀ᵖ_elim {0} Lean-Grind-AC-Seq (λ acc1. motive
+  s acc1 (Seq-sort' s acc1)) (Lean-Grind-AC-Seq-brec_on {0} {motive = λ acc1. El (Allᵖ {0} Lean-Grind-AC-Seq
+  (λ acc2. motive acc1 acc2 (Seq-sort' acc1 acc2)))} ⦃cmotive = λ acc1. El-coded' (Allᵖ {0} Lean-Grind-AC-Seq
+  (λ acc2. motive acc1 acc2 (Seq-sort' acc1 acc2)))⦄ s (λ s1 f. ∀ᵖ_intro {0} Lean-Grind-AC-Seq (λ acc1. motive
+  s1 acc1 (Seq-sort' s1 acc1)) (λ acc1. coe 1 0 (i. El (motive s1 acc1 (Seq-sort'-eq_def s1 acc1 i))) (Seq-erase0-match_1-splitter {0}
+  (λ s2. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s1 s2 → Lean-Grind-AC-Seq-Below {0} {motive = λ acc2. El (Allᵖ {0}
+  Lean-Grind-AC-Seq (λ acc3. motive acc2 acc3 (Seq-sort' acc2 acc3)))} ⦃cmotive = λ acc2. El-coded' (Allᵖ {0}
+  Lean-Grind-AC-Seq (λ acc3. motive acc2 acc3 (Seq-sort' acc2 acc3)))⦄ s2 → El (motive s2 acc1 (Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) s2 (λ x. Seq-insert x acc1) (λ x x1. Seq-sort' x1 (Seq-insert x acc1))))) s1 (λ x _ _. coe 1 0 (i. El
+  (motive (Seq-var-con x) acc1 (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (Seq-var-con x) (λ x1. Seq-insert x1 acc1) (λ x1 x2. Seq-sort' x2 (Seq-insert x1 acc1))}
+  {a' = Seq-insert x acc1} (Seq-erase0-match_1-congr_eq_1 {0} (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded)
+  (Seq-var-con x) (λ x1. Seq-insert x1 acc1) (λ x1 x2. Seq-sort' x2 (Seq-insert x1 acc1)) x (λ _. Seq-var-con
+  x)) i))) (case1 acc1 x)) (λ x x1 _ x2. coe 1 0 (i. El (motive (Seq-cons-con x x1) acc1 (eq_of_heq {0} {α = Lean-Grind-AC-Seq}
+  ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Seq-cons-con x x1)
+  (λ x3. Seq-insert x3 acc1) (λ x3 x4. Seq-sort' x4 (Seq-insert x3 acc1))} {a' = Seq-sort' x1 (Seq-insert x acc1)}
+  (Seq-erase0-match_1-congr_eq_2 {0} (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Seq-cons-con x x1)
+  (λ x3. Seq-insert x3 acc1) (λ x3 x4. Seq-sort' x4 (Seq-insert x3 acc1)) x x1 (λ _. Seq-cons-con x x1)) i)))
+  (case2 acc1 x x1 (∀ᵖ_elim {0} Lean-Grind-AC-Seq (λ x3. motive x1 x3 (Seq-sort' x1 x3)) x2.fst (Seq-insert
+  x acc1)))) (λ _. s1) f)))) acc
+
+abbrev pub Seq-insert-induct_unfolding : (x : ℕ) → (motive : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Ω) →
+    (case1 : (x1 : ℕ) → ◌≡◌ {0} {A = Bool} (Nat-blt x x1) true → El (motive (Seq-var-con x1) (Seq-cons-con
+    x (Seq-var-con x1)))) → (case2 : (x1 : ℕ) → (◌≡◌ {0} {A = Bool} (Nat-blt x x1) true → ⊥) →
+    El (motive (Seq-var-con x1) (Seq-cons-con x1 (Seq-var-con x)))) → (case3 : (x1 : ℕ) → (s1 : Lean-Grind-AC-Seq) →
+    ◌≡◌ {0} {A = Bool} (Nat-blt x x1) true → El (motive (Seq-cons-con x1 s1) (Seq-cons-con x (Seq-cons-con
+    x1 s1)))) → (case4 : (x1 : ℕ) → (s1 : Lean-Grind-AC-Seq) → (◌≡◌ {0} {A = Bool} (Nat-blt x x1)
+    true → ⊥) → El (motive s1 (Seq-insert x s1)) → El (motive (Seq-cons-con x1 s1) (Seq-cons-con x1 (Seq-insert
+    x s1)))) → (s : Lean-Grind-AC-Seq) → El (motive s (Seq-insert x s))
+Seq-insert-induct_unfolding = λ x. λ motive. λ case1. λ case2. λ case3. λ case4. λ s.
+  let s2 : ℕ → Lean-Grind-AC-Seq = λ y. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-blt x y) true)
+  ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-var-con y)) (Seq-cons-con y (Seq-var-con
+  x)) in
+  let s3 : ℕ → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq = λ y s4. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0}
+  Bool (Nat-blt x y) true) ⦃h = inst_decidable_eq_bool (Nat-blt x y) true⦄ (Seq-cons-con x (Seq-cons-con y s4))
+  (Seq-cons-con y (Seq-insert x s4)) in
+  Lean-Grind-AC-Seq-brec_on {0} {motive = λ s4. El (motive s4 (Seq-insert x s4))} ⦃cmotive = λ s4. El-coded'
+  (motive s4 (Seq-insert x s4))⦄ s (λ s4 f. coe 1 0 (i. El (motive s4 (Seq-insert-eq_def x s4 i))) (Seq-erase0-match_1-splitter {0}
+  (λ s5. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s4 s5 → Lean-Grind-AC-Seq-Below {0} {motive = λ s6. El (motive
+  s6 (Seq-insert x s6))} ⦃cmotive = λ s6. El-coded' (motive s6 (Seq-insert x s6))⦄ s5 → El (motive s5 (Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) s5 s2 s3))) s4 (λ x1 _ _.
+  let s5 : Bool = Nat-blt x x1 in
+  let s6 : Ω = Eqᵖ {0} Bool s5 true in
+  let s7 : Decidable s6 = inst_decidable_eq_bool s5 true in
+  let s8 : Lean-Grind-AC-Seq = ite {0} {α = Lean-Grind-AC-Seq} s6 ⦃h = s7⦄ (Seq-cons-con x (Seq-var-con x1))
+  (Seq-cons-con x1 (Seq-var-con x)) in
+  coe 1 0 (i. El (motive (Seq-var-con x1) (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄
+  {a = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Seq-var-con x1) s2 s3} {a' = s8} (Seq-erase0-match_1-congr_eq_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Seq-var-con x1) s2 s3 x1 (λ _. Seq-var-con x1)) i)))
+  (by_cases {0, 0} (◌≡◌ {0} {A = Bool} s5 true) (path-prop {0} Bool Bool-coded s5 true) (El (motive (Seq-var-con
+  x1) s8)) (λ h. coe 1 0 (i. El (motive (Seq-var-con x1) (ite-eq_left {0} s6 s7 (≡ᵖ_intro {0} Bool s5 true
+  h) Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x (Seq-var-con x1)) (Seq-cons-con x1 (Seq-var-con x))
+  i))) (case1 x1 h)) (λ h. coe 1 0 (i. El (motive (Seq-var-con x1) (ite-eq_right {0} s6 s7 (λ x2. h (≡ᵖ_elim {0}
+  Bool Bool-coded s5 true x2)) Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x (Seq-var-con x1)) (Seq-cons-con
+  x1 (Seq-var-con x)) i))) (case2 x1 h)))) (λ x1 s5 _ x2.
+  let s6 : Bool = Nat-blt x x1 in
+  let s7 : Ω = Eqᵖ {0} Bool s6 true in
+  let s8 : Decidable s7 = inst_decidable_eq_bool s6 true in
+  let s9 : Lean-Grind-AC-Seq = Seq-insert x s5 in
+  let s10 : Lean-Grind-AC-Seq = ite {0} {α = Lean-Grind-AC-Seq} s7 ⦃h = s8⦄ (Seq-cons-con x (Seq-cons-con x1
+  s5)) (Seq-cons-con x1 s9) in
+  coe 1 0 (i. El (motive (Seq-cons-con x1 s5) (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄
+  {a = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Seq-cons-con x1 s5) s2 s3} {a' = s10} (Seq-erase0-match_1-congr_eq_2 {0}
+  (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Seq-cons-con x1 s5) s2 s3 x1 s5 (λ _. Seq-cons-con
+  x1 s5)) i))) (by_cases {0, 0} (◌≡◌ {0} {A = Bool} s6 true) (path-prop {0} Bool Bool-coded s6 true) (El (motive
+  (Seq-cons-con x1 s5) s10)) (λ h. coe 1 0 (i. El (motive (Seq-cons-con x1 s5) (ite-eq_left {0} s7 s8 (≡ᵖ_intro {0}
+  Bool s6 true h) Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x (Seq-cons-con x1 s5)) (Seq-cons-con
+  x1 s9) i))) (case3 x1 s5 h)) (λ h. coe 1 0 (i. El (motive (Seq-cons-con x1 s5) (ite-eq_right {0} s7 s8 (λ x3. h
+  (≡ᵖ_elim {0} Bool Bool-coded s6 true x3)) Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x (Seq-cons-con
+  x1 s5)) (Seq-cons-con x1 s9) i))) (case4 x1 s5 h x2.fst)))) (λ _. s4) f))
+
+abbrev pub Seq-denote-insert {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (h : Associative {ℓu_1} {α = α}
+    ctx.op) → (h' : Commutative {ℓu_1} {α = α} ctx.op) → (x : ℕ) →
+    let s3 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x in
+    (s : Lean-Grind-AC-Seq) →
+    let s4 : α = s2 ctx (Seq-insert x s) in
+    let s5 : α = ctx.op s3 (s2 ctx s) in
+    ◌≡◌ {ℓu_1} {A = α} s4 s5
+Seq-denote-insert = λ α.
+  let s2 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ h. λ h'. λ x.
+  let s3 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x in
+  λ s.
+  let s4 : α = s2 ctx (Seq-insert x s) in
+  let s5 : α = ctx.op s3 (s2 ctx s) in
+  ≡ᵖ_elim {ℓu_1} α cα s4 s5 (Seq-insert-induct_unfolding x (λ s6 x1. Eqᵖ {ℓu_1} α (s2 ctx x1) (ctx.op
+  s3 (s2 ctx s6))) (λ x1 _. ≡ᵖ_intro {ℓu_1} α (s2 ctx (Seq-cons-con x (Seq-var-con x1))) (ctx.op s3 (s2
+  ctx (Seq-var-con x1))) (λ _. ctx.op s3 (Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x1))) (λ x1 _.
+  let s6 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x1 in
+  let s7 : α = ctx.op s6 s3 in
+  let s8 : α = ctx.op s3 s6 in
+  ≡ᵖ_intro {ℓu_1} α s7 s8 (≡ᵖ_elim {ℓu_1} α cα s7 s8 (h'.comm s6 s3))) (λ x1 x2 _. ≡ᵖ_intro {ℓu_1}
+  α (s2 ctx (Seq-cons-con x (Seq-cons-con x1 x2))) (ctx.op s3 (s2 ctx (Seq-cons-con x1 x2))) (λ _. ctx.op s3 (ctx.op
+  (Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x1) (s2 ctx x2)))) (λ x1 x2 _ ih1.
+  let s6 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x1 in
+  let s7 : α = ctx.op s6 s3 in
+  let s8 : α = ctx.op s3 s6 in
+  let s9 : α = s2 ctx (Seq-insert x x2) in
+  let s10 : α = s2 ctx x2 in
+  let s11 : α = ctx.op s7 s10 in
+  let s12 : α = ctx.op s3 s10 in
+  let s13 : α = ctx.op s6 s12 in
+  let s14 : α = ctx.op s8 s10 in
+  let s15 : α = ctx.op s3 (ctx.op s6 s10) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (ctx.op s6 s9) (Eq-symm {ℓu_1}
+  {α = α} {a = s11} {b = s13} (≡ᵖ_elim {ℓu_1} α cα s11 s13 (h.assoc s6 s3 s10)) i1)) (λ i1. ctx.op s6
+  (≡ᵖ_elim {ℓu_1} α cα s9 s12 ih1 i1))) i) (Eq-symm {ℓu_1} {α = α} {a = s14} {b = s15} (≡ᵖ_elim {ℓu_1}
+  α cα s14 s15 (h.assoc s3 s6 s10)) i))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s11 (ctx.op (≡ᵖ_elim {ℓu_1}
+  α cα s8 s7 (h'.comm s3 s6) i) s10))) (≡ᵖ_intro {ℓu_1} α s11 s11 (λ _. s11)))) s)
+
+abbrev pub Seq-denote-sort' {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (h : Associative {ℓu_1} {α = α}
+    ctx.op) → (h' : Commutative {ℓu_1} {α = α} ctx.op) → (s : Lean-Grind-AC-Seq) → (acc : Lean-Grind-AC-Seq) →
+    let s3 : α = s2 ctx (Seq-sort' s acc) in
+    let s4 : α = ctx.op (s2 ctx s) (s2 ctx acc) in
+    ◌≡◌ {ℓu_1} {A = α} s3 s4
+Seq-denote-sort' = λ α.
+  let s2 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ h. λ h'. λ s. λ acc.
+  let s3 : α = s2 ctx (Seq-sort' s acc) in
+  let s4 : α = ctx.op (s2 ctx s) (s2 ctx acc) in
+  let s5 = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} in
+  let s6 = Seq-denote-insert {ℓu_1} α cα ctx h h' in
+  ≡ᵖ_elim {ℓu_1} α cα s3 s4 (Seq-sort'-induct_unfolding (λ s7 acc1 s8. Eqᵖ {ℓu_1} α (s2 ctx s8) (ctx.op
+  (s2 ctx s7) (s2 ctx acc1))) (λ s7 x.
+  let s8 : α = ctx.op (s5 ctx x) (s2 ctx s7) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s6 x s7 i) s8)) (≡ᵖ_intro {ℓu_1} α s8 s8 (λ _. s8))) (λ s7 x s8 ih1.
+  let s9 : α = s2 ctx s7 in
+  let s10 : α = s5 ctx x in
+  let s11 : α = s2 ctx s8 in
+  let s12 : α = ctx.op s11 (s2 ctx (Seq-insert x s7)) in
+  let s13 : α = ctx.op s11 s10 in
+  let s14 : α = ctx.op s13 s9 in
+  let s15 : α = ctx.op s11 (ctx.op s10 s9) in
+  let s16 : α = ctx.op s10 s11 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 1 0 (i1. ◌≡◌ {ℓu_1} {A = α} (≡ᵖ_elim {ℓu_1} α cα (s2
+  ctx (Seq-sort' s8 (Seq-insert x s7))) s12 ih1 i1) s14) (coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s12 (Eq-symm {ℓu_1}
+  {α = α} {a = s14} {b = s15} (≡ᵖ_elim {ℓu_1} α cα s14 s15 (h.assoc s11 s10 s9)) i1)) (λ i1. ctx.op s11
+  (s6 x s7 i1)))) i) (ctx.op s16 s9))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s14 (ctx.op (≡ᵖ_elim {ℓu_1} α cα
+  s16 s13 (h'.comm s10 s11) i) s9))) (≡ᵖ_intro {ℓu_1} α s14 s14 (λ _. s14)))) s acc)
+
+pub inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_3-aux1 {ℓu} : (x : ℕ) (s : Lean-Grind-AC-Seq) → El
+    (Nat-HasNotBitᵖ 1 (Lean-Grind-AC-Seq-ctor_idx (Seq-cons-con x s)))
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_3-aux1 x s = ¬ᵖ_intro closed-10f45263ad1f (λ x1. Nat-ne_of_beq-eq_false
+  closed-086b2acdb71d 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded closed-086b2acdb71d 1 x1))
+
+abbrev pub inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_3 {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu}
+    (t : Lean-Grind-AC-Seq) (var : (x : ℕ) → motive (Seq-var-con x)) (else : El (Nat-HasNotBitᵖ 1 (Lean-Grind-AC-Seq-ctor_idx
+    t)) → motive t) → motive t
+inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_3 {motive} t var else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ
+  1 (Lean-Grind-AC-Seq-ctor_idx t1)) → motive t1) → motive t1) [ Seq-var-con x ↦ λ _. var x | Seq-cons-con x s ↦ λ else1. else1
+  (inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_3-aux1 {ℓu} x s) ]) else
+
+abbrev pub Seq-var-no_confusion {ℓu} : {P : Type ℓu} ⦃cP : Coded {ℓu} P⦄ {x x' : ℕ} (eq' : El (Eqᵖ {0}
+    Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con x'))) (k : El (Eqᵖ {0} ℕ x x') → P) → P
+Seq-var-no_confusion {P} ⦃cP⦄ {x} {x'} eq' k = id {ℓu} {α = P} (Lean-Grind-AC-Seq-no_confusion {ℓu} {P = P}
+  ⦃cP = cP⦄ {t = Seq-var-con x} {t' = Seq-var-con x'} eq' k)
+
+pub inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_5-aux1 {ℓu} : (x : ℕ) → El (Nat-HasNotBitᵖ 2 (Lean-Grind-AC-Seq-ctor_idx
+    (Seq-var-con x)))
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_5-aux1 x = ¬ᵖ_intro closed-d3e4266e3c74 (λ x1. Nat-ne_of_beq-eq_false
+  closed-82a16639e293 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded closed-82a16639e293 1 x1))
+
+abbrev pub inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_5 {ℓu} : {motive : Lean-Grind-AC-Seq → Type ℓu}
+    (t : Lean-Grind-AC-Seq) (cons' : (x : ℕ) → (s : Lean-Grind-AC-Seq) → motive (Seq-cons-con x s)) (else : El
+    (Nat-HasNotBitᵖ 2 (Lean-Grind-AC-Seq-ctor_idx t)) → motive t) → motive t
+inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_5 {motive} t cons' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ
+  2 (Lean-Grind-AC-Seq-ctor_idx t1)) → motive t1) → motive t1) [ Seq-var-con x ↦ λ else1. else1 (inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_5-aux1 {ℓu}
+  x) | Seq-cons-con x s ↦ λ _. cons' x s ]) else
+
+pub inst_b_eq_seq-beq-match_1-splitter-aux1 {ℓu_1} : (x' : Lean-Grind-AC-Seq) (x : ℕ) (h : El (Nat-HasNotBitᵖ
+    1 (Lean-Grind-AC-Seq-ctor_idx x'))) → El (Allᵖ {0} ℕ (λ a. Allᵖ {0} ℕ (λ a1. Allᵖ {0} (El (Eqᵖ {0}
+    Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con a))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-var-con
+    a1))) (λ _. Falseᵖ)))))
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-match_1-splitter-aux1 x' x h = ∀ᵖ_intro {0} ℕ (λ a. Allᵖ {0} ℕ (λ a1. Allᵖ {0} (El
+  (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con a))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq
+  x' (Seq-var-con a1))) (λ _. Falseᵖ)))) (λ a.
+  let s1 = El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con a)) in
+  ∀ᵖ_intro {0} ℕ (λ b. Allᵖ {0} s1 (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-var-con b)))
+  (λ _. Falseᵖ))) (λ b.
+  let s2 = El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-var-con b)) in
+  ∀ᵖ_intro {0} s1 (λ _. Allᵖ {0} s2 (λ _. Falseᵖ)) (λ x1. ∀ᵖ_intro {0} s2 (λ _. Falseᵖ) (λ x2. Seq-var-no_confusion {0}
+  {P = El Falseᵖ} ⦃cP = El-coded' Falseᵖ⦄ {x = x} {x' = a} x1 (λ _. ⊥ᵖ_intro ((coe 1 0 (i. Nat-HasNotBit
+  1 (Lean-Grind-AC-Seq-ctor_idx (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded x' (Seq-var-con b) x2
+  i)) → ⊥) (λ h1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 1 (Lean-Grind-AC-Seq-ctor_idx
+  (Seq-var-con b)))) 1)) (λ _. Falseᵖ) h1.out (≡ᵖ_intro {0} ℕ closed-df51c5f8d96b 1 (Nat-eq_of_beq-eq_true
+  closed-df51c5f8d96b 1 (λ _. true)))))) (record { out = h })))))))
+
+pub inst_b_eq_seq-beq-match_1-splitter-aux2 {ℓu_1} : (x' : Lean-Grind-AC-Seq) (x : ℕ) (s : Lean-Grind-AC-Seq)
+    (h : El (Nat-HasNotBitᵖ 2 (Lean-Grind-AC-Seq-ctor_idx x'))) → El (Allᵖ {0} ℕ (λ a. Allᵖ {0} Lean-Grind-AC-Seq
+    (λ a1. Allᵖ {0} ℕ (λ b. Allᵖ {0} Lean-Grind-AC-Seq (λ b1. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq
+    (Seq-cons-con x s) (Seq-cons-con a a1))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con
+    b b1))) (λ _. Falseᵖ)))))))
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-match_1-splitter-aux2 x' x s h =
+  let s2 = Nat-land 1 (Nat-shift_right 2 1) in
+  ∀ᵖ_intro {0} ℕ (λ a. Allᵖ {0} Lean-Grind-AC-Seq (λ a1. Allᵖ {0} ℕ (λ b. Allᵖ {0} Lean-Grind-AC-Seq
+  (λ b1. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con a a1))) (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b b1))) (λ _. Falseᵖ)))))) (λ b. ∀ᵖ_intro {0} Lean-Grind-AC-Seq
+  (λ b1. Allᵖ {0} ℕ (λ b2. Allᵖ {0} Lean-Grind-AC-Seq (λ b3. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq
+  (Seq-cons-con x s) (Seq-cons-con b b1))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b2
+  b3))) (λ _. Falseᵖ))))) (λ b1.
+  let s3 = El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con b b1)) in
+  ∀ᵖ_intro {0} ℕ (λ b2. Allᵖ {0} Lean-Grind-AC-Seq (λ b3. Allᵖ {0} s3 (λ _. Allᵖ {0} (El (Eqᵖ {0}
+  Lean-Grind-AC-Seq x' (Seq-cons-con b2 b3))) (λ _. Falseᵖ)))) (λ b2. ∀ᵖ_intro {0} Lean-Grind-AC-Seq (λ b3. Allᵖ {0}
+  s3 (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b2 b3))) (λ _. Falseᵖ))) (λ b3.
+  let s4 = El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b2 b3)) in
+  ∀ᵖ_intro {0} s3 (λ _. Allᵖ {0} s4 (λ _. Falseᵖ)) (λ x1. ∀ᵖ_intro {0} s4 (λ _. Falseᵖ) (λ x2. Seq-cons-no_confusion {0}
+  {P = El Falseᵖ} ⦃cP = El-coded' Falseᵖ⦄ {x = x} {s = s} {x' = b} {s' = b1} x1 (λ _ _. ⊥ᵖ_intro ((coe 1 0 (i. Nat-HasNotBit
+  2 (Lean-Grind-AC-Seq-ctor_idx (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded x' (Seq-cons-con b2 b3)
+  x2 i)) → ⊥) (λ h1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 2 (Lean-Grind-AC-Seq-ctor_idx
+  (Seq-cons-con b2 b3)))) 1)) (λ _. Falseᵖ) h1.out (≡ᵖ_intro {0} ℕ s2 1 (Nat-eq_of_beq-eq_true s2 1 (λ _. true))))))
+  (record { out = h })))))))))
+
+abbrev pub inst_b_eq_seq-beq-match_1-splitter {ℓu_1} : (motive : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Type ℓu_1)
+    (x x' : Lean-Grind-AC-Seq) (h_1 : (a : ℕ) → (b : ℕ) → motive (Seq-var-con a) (Seq-var-con b)) (h_2 : (a : ℕ) →
+    (x'1 : Lean-Grind-AC-Seq) → (b : ℕ) → (b1 : Lean-Grind-AC-Seq) → motive (Seq-cons-con a x'1) (Seq-cons-con
+    b b1)) (h_3 : (x1 : Lean-Grind-AC-Seq) → (x'1 : Lean-Grind-AC-Seq) → El (Allᵖ {0} ℕ (λ b. Allᵖ {0}
+    ℕ (λ b1. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x1 (Seq-var-con b))) (λ _. Allᵖ {0} (El (Eqᵖ {0}
+    Lean-Grind-AC-Seq x'1 (Seq-var-con b1))) (λ _. Falseᵖ))))) → El (Allᵖ {0} ℕ (λ b. Allᵖ {0} Lean-Grind-AC-Seq
+    (λ b1. Allᵖ {0} ℕ (λ b2. Allᵖ {0} Lean-Grind-AC-Seq (λ b3. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq
+    x1 (Seq-cons-con b b1))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x'1 (Seq-cons-con b2 b3))) (λ _. Falseᵖ))))))) →
+    motive x1 x'1) → motive x x'
+inst_b_eq_seq-beq-match_1-splitter motive x x' h_1 h_2 h_3 = elim x as (λ s. motive s x') [ Seq-var-con x1 ↦ inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_3 {ℓu_1}
+  {motive = λ s. motive (Seq-var-con x1) s} x' (h_1 x1) (λ h. h_3 (Seq-var-con x1) x' (inst_b_eq_seq-beq-match_1-splitter-aux1 {ℓu_1}
+  x' x1 h) (∀ᵖ_intro {0} ℕ (λ a. Allᵖ {0} Lean-Grind-AC-Seq (λ a1. Allᵖ {0} ℕ (λ b. Allᵖ {0} Lean-Grind-AC-Seq
+  (λ b1. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x1) (Seq-cons-con a a1))) (λ _. Allᵖ {0} (El
+  (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b b1))) (λ _. Falseᵖ)))))) (λ a. ∀ᵖ_intro {0} Lean-Grind-AC-Seq
+  (λ a1. Allᵖ {0} ℕ (λ b. Allᵖ {0} Lean-Grind-AC-Seq (λ b1. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq
+  (Seq-var-con x1) (Seq-cons-con a a1))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b b1)))
+  (λ _. Falseᵖ))))) (λ a1.
+  let s1 = El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x1) (Seq-cons-con a a1)) in
+  ∀ᵖ_intro {0} ℕ (λ b. Allᵖ {0} Lean-Grind-AC-Seq (λ b1. Allᵖ {0} s1 (λ _. Allᵖ {0} (El (Eqᵖ {0}
+  Lean-Grind-AC-Seq x' (Seq-cons-con b b1))) (λ _. Falseᵖ)))) (λ b. ∀ᵖ_intro {0} Lean-Grind-AC-Seq (λ b1. Allᵖ {0}
+  s1 (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b b1))) (λ _. Falseᵖ))) (λ b1.
+  let s2 = El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b b1)) in
+  ∀ᵖ_intro {0} s1 (λ _. Allᵖ {0} s2 (λ _. Falseᵖ)) (λ x2. ∀ᵖ_intro {0} s2 (λ _. Falseᵖ) (λ _. void {0}
+  (El Falseᵖ) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Lean-Grind-AC-Seq} Lean-Grind-AC-Seq-ctor_idx {a = Seq-var-con
+  x1} {b = Seq-cons-con a a1} (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-var-con x1) (Seq-cons-con
+  a a1) x2))))))))))) | Seq-cons-con x1 s ↦ inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_5 {ℓu_1} {motive = λ a. motive
+  (Seq-cons-con x1 s) a} x' (h_2 x1 s) (λ h. h_3 (Seq-cons-con x1 s) x' (∀ᵖ_intro {0} ℕ (λ a. Allᵖ {0}
+  ℕ (λ b. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x1 s) (Seq-var-con a))) (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-var-con b))) (λ _. Falseᵖ)))) (λ a.
+  let s2 = El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x1 s) (Seq-var-con a)) in
+  ∀ᵖ_intro {0} ℕ (λ b. Allᵖ {0} s2 (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-var-con b)))
+  (λ _. Falseᵖ))) (λ b.
+  let s3 = El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-var-con b)) in
+  ∀ᵖ_intro {0} s2 (λ _. Allᵖ {0} s3 (λ _. Falseᵖ)) (λ x2. ∀ᵖ_intro {0} s3 (λ _. Falseᵖ) (λ _. void {0}
+  (El Falseᵖ) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Lean-Grind-AC-Seq} Lean-Grind-AC-Seq-ctor_idx {a = Seq-cons-con
+  x1 s} {b = Seq-var-con a} (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x1 s) (Seq-var-con
+  a) x2)))))))) (inst_b_eq_seq-beq-match_1-splitter-aux2 {ℓu_1} x' x1 s h)) ]
+
+pub inst_b_eq_seq-beq-sparse_cases_on_1-else_eq {ℓu} : (motive : Lean-Grind-AC-Seq → Type ℓu) (t : Lean-Grind-AC-Seq)
+    (var : (x : ℕ) → motive (Seq-var-con x)) (else : El (Nat-HasNotBitᵖ 1 (Lean-Grind-AC-Seq-ctor_idx t)) →
+    motive t) (h : Nat-HasNotBit 1 (Lean-Grind-AC-Seq-ctor_idx t)) → ◌≡◌ {ℓu} {A = motive t} (inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu}
+    {motive = motive} t var else) (else h.out)
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-sparse_cases_on_1-else_eq motive t var else h =
+  let s1 : ℕ = Lean-Grind-AC-Seq-ctor_idx t in
+  Lean-Grind-AC-Seq-cases_on {ℓu} {motive = λ x.
+  let s2 : ℕ = Lean-Grind-AC-Seq-ctor_idx x in
+  (else1 : El (Nat-HasNotBitᵖ 1 s2) → motive x) → (h1 : Nat-HasNotBit 1 s2) → ◌≡◌ {0} {A = ℕ} s1
+  s2 → ◌≡◌ {ℓu} {A = motive x} (inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu} {motive = motive} x var else1)
+  (else1 h1.out)} t (λ x else1 h1 hidx.
+  let s2 = ◌≡◌ {ℓu} {A = motive (Seq-var-con x)} (inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu} {motive = motive}
+  (Seq-var-con x) var else1) (else1 h1.out) in
+  (coe 1 0 (i. Nat-HasNotBit 1 (hidx i) → s2) (λ h2. void {ℓu} s2 (⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  ℕ (Nat-land 1 (Nat-shift_right 1 (Lean-Grind-AC-Seq-ctor_idx (Seq-var-con x)))) 1)) (λ _. Falseᵖ) h2.out
+  (≡ᵖ_intro {0} ℕ closed-df51c5f8d96b 1 (Nat-eq_of_beq-eq_true closed-df51c5f8d96b 1 (λ _. true))))))) h)
+  (λ x s else1 _ _ _. inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu} {motive = motive} (Seq-cons-con x s) var else1)
+  else h (λ _. s1)
+
+pub inst_b_eq_seq-beq-sparse_cases_on_2-else_eq {ℓu} : (motive : Lean-Grind-AC-Seq → Type ℓu) (t : Lean-Grind-AC-Seq)
+    (cons' : (x : ℕ) → (s : Lean-Grind-AC-Seq) → motive (Seq-cons-con x s)) (else : El (Nat-HasNotBitᵖ 2
+    (Lean-Grind-AC-Seq-ctor_idx t)) → motive t) (h : Nat-HasNotBit 2 (Lean-Grind-AC-Seq-ctor_idx t)) → ◌≡◌ {ℓu}
+    {A = motive t} (inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu} {motive = motive} t cons' else) (else h.out)
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-sparse_cases_on_2-else_eq motive t cons' else h =
+  let s1 : ℕ = Lean-Grind-AC-Seq-ctor_idx t in
+  let s2 : ℕ = Nat-land 1 (Nat-shift_right 2 1) in
+  Lean-Grind-AC-Seq-cases_on {ℓu} {motive = λ x.
+  let s3 : ℕ = Lean-Grind-AC-Seq-ctor_idx x in
+  (else1 : El (Nat-HasNotBitᵖ 2 s3) → motive x) → (h1 : Nat-HasNotBit 2 s3) → ◌≡◌ {0} {A = ℕ} s1
+  s3 → ◌≡◌ {ℓu} {A = motive x} (inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu} {motive = motive} x cons' else1)
+  (else1 h1.out)} t (λ x else1 _ _ _. inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu} {motive = motive} (Seq-var-con
+  x) cons' else1) (λ x s else1 h1 hidx.
+  let s4 = ◌≡◌ {ℓu} {A = motive (Seq-cons-con x s)} (inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu} {motive = motive}
+  (Seq-cons-con x s) cons' else1) (else1 h1.out) in
+  (coe 1 0 (i. Nat-HasNotBit 2 (hidx i) → s4) (λ h2. void {ℓu} s4 (⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  ℕ (Nat-land 1 (Nat-shift_right 2 (Lean-Grind-AC-Seq-ctor_idx (Seq-cons-con x s)))) 1)) (λ _. Falseᵖ) h2.out
+  (≡ᵖ_intro {0} ℕ s2 1 (Nat-eq_of_beq-eq_true s2 1 (λ _. true))))))) h) else h (λ _. s1)
+
+pub inst_b_eq_seq-beq-match_1-eq_3 {ℓu_1} : (motive : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Type ℓu_1)
+    (x x' : Lean-Grind-AC-Seq) (h_1 : (a : ℕ) → (b : ℕ) → motive (Seq-var-con a) (Seq-var-con b)) (h_2 : (a : ℕ) →
+    (x'1 : Lean-Grind-AC-Seq) → (b : ℕ) → (b1 : Lean-Grind-AC-Seq) → motive (Seq-cons-con a x'1) (Seq-cons-con
+    b b1)) (h_3 : (x1 : Lean-Grind-AC-Seq) → (x'1 : Lean-Grind-AC-Seq) → motive x1 x'1) (x'' : (b : ℕ) →
+    (b1 : ℕ) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x (Seq-var-con b) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+    x' (Seq-var-con b1) → ⊥) (x''' : (b : ℕ) → (b1 : Lean-Grind-AC-Seq) → (b2 : ℕ) → (b3 : Lean-Grind-AC-Seq) →
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x (Seq-cons-con b b1) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x' (Seq-cons-con
+    b2 b3) → ⊥) → ◌≡◌ {ℓu_1} {A = motive x x'} (inst_b_eq_seq-beq-match_1 {ℓu_1} motive x x' h_1
+    h_2 h_3) (h_3 x x')
+unfolding Nat-bitwise
+inst_b_eq_seq-beq-match_1-eq_3 motive x x' h_1 h_2 h_3 x'' x''' = Lean-Grind-AC-Seq-cases_on {ℓu_1} {motive = λ b. ((a : ℕ) →
+  (b1 : ℕ) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} b (Seq-var-con a) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  x' (Seq-var-con b1) → ⊥) → ((a : ℕ) → (a1 : Lean-Grind-AC-Seq) → (b1 : ℕ) → (b2 : Lean-Grind-AC-Seq) →
+  ◌≡◌ {0} {A = Lean-Grind-AC-Seq} b (Seq-cons-con a a1) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x' (Seq-cons-con
+  b1 b2) → ⊥) → ◌≡◌ {ℓu_1} {A = motive b x'} (Lean-Grind-AC-Seq-rec {ℓu_1} {motive = λ x1. motive
+  x1 x'} (λ x1. inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu_1} {motive = motive (Seq-var-con x1)} x' (h_1 x1) (λ _. h_3
+  (Seq-var-con x1) x')) (λ x1 s _. inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu_1} {motive = motive (Seq-cons-con
+  x1 s)} x' (h_2 x1 s) (λ _. h_3 (Seq-cons-con x1 s) x')) b) (h_3 b x')} x (λ x1 x2 x3. inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_3 {ℓu_1}
+  {motive = λ s.
+  let s2 = motive (Seq-var-con x1) s in
+  let s3 : s2 = h_3 (Seq-var-con x1) s in
+  ((b : ℕ) → (b1 : ℕ) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-var-con x1) (Seq-var-con b) → ◌≡◌ {0}
+  {A = Lean-Grind-AC-Seq} s (Seq-var-con b1) → ⊥) → ((b : ℕ) → (a : Lean-Grind-AC-Seq) → (b1 : ℕ) →
+  (b2 : Lean-Grind-AC-Seq) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-var-con x1) (Seq-cons-con b a) → ◌≡◌ {0}
+  {A = Lean-Grind-AC-Seq} s (Seq-cons-con b1 b2) → ⊥) → ◌≡◌ {ℓu_1} {A = s2} (inst_b_eq_seq-beq-sparse_cases_on_1 {ℓu_1}
+  {motive = motive (Seq-var-con x1)} s (h_1 x1) (λ _. s3)) s3} x' (λ a x4 _.
+  let s1 = motive (Seq-var-con x1) (Seq-var-con a) in
+  let s2 : s1 = h_3 (Seq-var-con x1) (Seq-var-con a) in
+  void {ℓu_1} (◌≡◌ {ℓu_1} {A = s1} (Lean-Grind-AC-Seq-rec {ℓu_1} {motive = λ s.
+  let s4 = motive (Seq-var-con x1) s in
+  (El (Nat-HasNotBitᵖ 1 (Lean-Grind-AC-Seq-ctor_idx s)) → s4) → s4} (λ a1 _. h_1 x1 a1) (λ _ _ _ else. else
+  (¬ᵖ_intro closed-10f45263ad1f (λ x5. Nat-ne_of_beq-eq_false closed-086b2acdb71d 1 (λ _. false) (≡ᵖ_elim {0}
+  ℕ ℕ_coded closed-086b2acdb71d 1 x5)))) (Seq-var-con a) (λ _. s2)) s2) (x4 x1 a (λ _. Seq-var-con x1) (λ _. Seq-var-con
+  a))) (λ h _ _. inst_b_eq_seq-beq-sparse_cases_on_1-else_eq {ℓu_1} (motive (Seq-var-con x1)) x' (h_1 x1) (λ _. h_3
+  (Seq-var-con x1) x') (record { out = h })) x2 x3) (λ x1 s x2 x3.
+  let s2 = motive (Seq-cons-con x1 s) in
+  inst_b_eq_seq-beq-match_1-splitter-sparse_cases_on_5 {ℓu_1} {motive = λ a.
+  let s3 = motive (Seq-cons-con x1 s) a in
+  let s4 : s3 = h_3 (Seq-cons-con x1 s) a in
+  ((b : ℕ) → (b1 : ℕ) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-cons-con x1 s) (Seq-var-con b) → ◌≡◌ {0}
+  {A = Lean-Grind-AC-Seq} a (Seq-var-con b1) → ⊥) → ((b : ℕ) → (b1 : Lean-Grind-AC-Seq) → (b2 : ℕ) →
+  (b3 : Lean-Grind-AC-Seq) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-cons-con x1 s) (Seq-cons-con b b1) →
+  ◌≡◌ {0} {A = Lean-Grind-AC-Seq} a (Seq-cons-con b2 b3) → ⊥) → ◌≡◌ {ℓu_1} {A = s3} (inst_b_eq_seq-beq-sparse_cases_on_2 {ℓu_1}
+  {motive = s2} a (h_2 x1 s) (λ _. s4)) s4} x' (λ b a _ x4.
+  let s3 = motive (Seq-cons-con x1 s) (Seq-cons-con b a) in
+  let s4 : s3 = h_3 (Seq-cons-con x1 s) (Seq-cons-con b a) in
+  void {ℓu_1} (◌≡◌ {ℓu_1} {A = s3} (Lean-Grind-AC-Seq-rec {ℓu_1} {motive = λ a1.
+  let s5 = motive (Seq-cons-con x1 s) a1 in
+  (El (Nat-HasNotBitᵖ 2 (Lean-Grind-AC-Seq-ctor_idx a1)) → s5) → s5} (λ _ else. else (¬ᵖ_intro closed-d3e4266e3c74
+  (λ x5. Nat-ne_of_beq-eq_false closed-82a16639e293 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded closed-82a16639e293
+  1 x5)))) (λ b1 a1 _ _. h_2 x1 s b1 a1) (Seq-cons-con b a) (λ _. s4)) s4) (x4 x1 s b a (λ _. Seq-cons-con x1
+  s) (λ _. Seq-cons-con b a))) (λ h _ _. inst_b_eq_seq-beq-sparse_cases_on_2-else_eq {ℓu_1} s2 x' (h_2 x1 s)
+  (λ _. h_3 (Seq-cons-con x1 s) x') (record { out = h })) x2 x3) x'' x'''
+
+abbrev pub inst_b_eq_seq-beq-eq_def :
+    let s1 = Lean-Grind-AC-Seq → Bool in
+    let s2 : ℕ → Lean-Grind-AC-Seq → ℕ → s1 = λ a x'1 b b1. Bool-and (Nat-beq a b) (inst_b_eq_seq-beq
+    x'1 b1) in
+    (x : Lean-Grind-AC-Seq) → (x' : Lean-Grind-AC-Seq) →
+    let s3 : Bool = inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) x x' Nat-beq s2 (λ _ _. false) in
+    ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq x x') s3
+inst_b_eq_seq-beq-eq_def =
+  let s1 = Lean-Grind-AC-Seq → Bool in
+  let s2 : ℕ → Lean-Grind-AC-Seq → ℕ → s1 = λ a x'1 b b1. Bool-and (Nat-beq a b) (inst_b_eq_seq-beq x'1
+  b1) in
+  λ x. λ x'.
+  let s3 : Bool = inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) x x' Nat-beq s2 (λ _ _. false) in
+  let s4 : Coded {0} s1 = Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Bool) Lean-Grind-AC-Seq-coded (λ _. Bool-coded) in
+  let s5 : ℕ → U {0} = λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} } in
+  let s6 : ℕ → Lean-Grind-AC-Seq → U {0} → U {0} = λ _ _ s_ih. record { carrier = PProd {0, 0} s1 s_ih.carrier;
+  coded = PProd-coded {0, 0} {α = s1} ⦃cα = s4⦄ {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ } in
+  let s7 : (a : ℕ) → (x'1 : Lean-Grind-AC-Seq) → ℕ → Lean-Grind-AC-Seq → (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s5 s6 (Seq-cons-con a x'1)).carrier → Bool = λ a _ b b1 x1. Bool-and (Nat-beq a b) (x1.fst
+  b1) in
+  let s8 : (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 x).carrier = (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ x inst_b_eq_seq-beq-f).snd in
+  let s9 : Bool = inst_b_eq_seq-beq-match_1 {0} (λ x1 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6
+  x1).carrier → Bool) x x' (λ a b _. Nat-beq a b) s7 (λ _ _ _. false) s8 in
+  let s10 = ◌≡◌ {0} {A = Bool} s9 s3 in
+  let s11 : Ω = Eqᵖ {0} Bool s9 s3 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Lean-Grind-AC-Seq-brec_on-eq {0} (λ _. s1) (λ _. s4) x inst_b_eq_seq-beq-f
+  i x') s3) (inst_b_eq_seq-beq-match_1-splitter {0} (λ x1 b. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x x1 → ◌≡◌ {0}
+  {A = Lean-Grind-AC-Seq} x' b → s10) x x' (λ b b1 h h1.
+  let s12 : (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 (Seq-var-con b)).carrier = (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ (Seq-var-con b) inst_b_eq_seq-beq-f).snd in
+  let s13 = El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-var-con b1)) in
+  ≡ᵖ_elim {0} Bool Bool-coded s9 s3 (∀ᵖ_elim {0} s13 (λ _. s11) (coe 1 0 (i. El (Allᵖ {0} s13 (λ _. Eqᵖ {0}
+  Bool (inst_b_eq_seq-beq-match_1 {0} (λ x1 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 x1).carrier →
+  Bool) (h i) x' (λ a b2 _. Nat-beq a b2) s7 (λ _ _ _. false) (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. s1}
+  ⦃cmotive = λ _. s4⦄ (h i) inst_b_eq_seq-beq-f).snd) (inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) (h i) x'
+  Nat-beq s2 (λ _ _. false))))) (∀ᵖ_intro {0} s13 (λ _. Eqᵖ {0} Bool (inst_b_eq_seq-beq-match_1 {0} (λ x1 _. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s5 s6 x1).carrier → Bool) (Seq-var-con b) x' (λ a b2 _. Nat-beq a b2) s7 (λ _ _ _. false)
+  s12) (inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) (Seq-var-con b) x' Nat-beq s2 (λ _ _. false))) (λ h2. coe 1 0 (i.
+  let s14 = ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded x' (Seq-var-con b1) h2 i in
+  El (Eqᵖ {0} Bool (inst_b_eq_seq-beq-match_1 {0} (λ x1 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}}
+  s5 s6 x1).carrier → Bool) (Seq-var-con b) s14 (λ a b2 _. Nat-beq a b2) s7 (λ _ _ _. false) s12) (inst_b_eq_seq-beq-match_1 {0}
+  (λ _ _. Bool) (Seq-var-con b) s14 Nat-beq s2 (λ _ _. false)))) (≡ᵖ_intro {0} Bool (inst_b_eq_seq-beq-match_1 {0}
+  (λ x1 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 x1).carrier → Bool) (Seq-var-con b) (Seq-var-con
+  b1) (λ a b2 _. Nat-beq a b2) s7 (λ _ _ _. false) s12) (inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) (Seq-var-con
+  b) (Seq-var-con b1) Nat-beq s2 (λ _ _. false)) (λ _. Nat-beq b b1))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq x'
+  (Seq-var-con b1) h1))) (λ b b1 b2 b_1 h h1.
+  let s12 : (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 (Seq-cons-con b b1)).carrier = (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ (Seq-cons-con b b1) inst_b_eq_seq-beq-f).snd in
+  let s13 = El (Eqᵖ {0} Lean-Grind-AC-Seq x' (Seq-cons-con b2 b_1)) in
+  ≡ᵖ_elim {0} Bool Bool-coded s9 s3 (∀ᵖ_elim {0} s13 (λ _. s11) (coe 1 0 (i. El (Allᵖ {0} s13 (λ _. Eqᵖ {0}
+  Bool (inst_b_eq_seq-beq-match_1 {0} (λ x1 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 x1).carrier →
+  Bool) (h i) x' (λ a b3 _. Nat-beq a b3) s7 (λ _ _ _. false) (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. s1}
+  ⦃cmotive = λ _. s4⦄ (h i) inst_b_eq_seq-beq-f).snd) (inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) (h i) x'
+  Nat-beq s2 (λ _ _. false))))) (∀ᵖ_intro {0} s13 (λ _. Eqᵖ {0} Bool (inst_b_eq_seq-beq-match_1 {0} (λ x1 _. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s5 s6 x1).carrier → Bool) (Seq-cons-con b b1) x' (λ a b3 _. Nat-beq a b3) s7 (λ _ _ _. false)
+  s12) (inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) (Seq-cons-con b b1) x' Nat-beq s2 (λ _ _. false))) (λ h2. coe 1 0 (i.
+  let s14 = ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded x' (Seq-cons-con b2 b_1) h2 i in
+  El (Eqᵖ {0} Bool (inst_b_eq_seq-beq-match_1 {0} (λ x1 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}}
+  s5 s6 x1).carrier → Bool) (Seq-cons-con b b1) s14 (λ a b3 _. Nat-beq a b3) s7 (λ _ _ _. false) s12) (inst_b_eq_seq-beq-match_1 {0}
+  (λ _ _. Bool) (Seq-cons-con b b1) s14 Nat-beq s2 (λ _ _. false)))) (≡ᵖ_intro {0} Bool (inst_b_eq_seq-beq-match_1 {0}
+  (λ x1 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 x1).carrier → Bool) (Seq-cons-con b b1) (Seq-cons-con
+  b2 b_1) (λ a b3 _. Nat-beq a b3) s7 (λ _ _ _. false) s12) (inst_b_eq_seq-beq-match_1 {0} (λ _ _. Bool) (Seq-cons-con
+  b b1) (Seq-cons-con b2 b_1) Nat-beq s2 (λ _ _. false)) (λ _. Bool-and (Nat-beq b b2) (s12.fst b_1)))))) (≡ᵖ_intro {0}
+  Lean-Grind-AC-Seq x' (Seq-cons-con b2 b_1) h1))) (λ x1 b x_4 x_5 h. (coe 0 1 (i. ((a : ℕ) → (b1 : ℕ) →
+  ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (h i) (Seq-var-con a) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} b (Seq-var-con
+  b1) → ⊥) → ((a : ℕ) → (a1 : Lean-Grind-AC-Seq) → (b1 : ℕ) → (b2 : Lean-Grind-AC-Seq) → ◌≡◌ {0}
+  {A = Lean-Grind-AC-Seq} (h i) (Seq-cons-con a a1) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} b (Seq-cons-con b1
+  b2) → ⊥) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x' b → s10) (λ x_4_1 x_5_1 h1. (coe 0 1 (i. ((a : ℕ) →
+  (b1 : ℕ) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x (Seq-var-con a) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  (h1 i) (Seq-var-con b1) → ⊥) → ((a : ℕ) → (a1 : Lean-Grind-AC-Seq) → (b1 : ℕ) → (b2 : Lean-Grind-AC-Seq) →
+  ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x (Seq-cons-con a a1) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (h1 i) (Seq-cons-con
+  b1 b2) → ⊥) → s10) (λ x_4_2 x_5_2. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq-match_1-eq_3 {0}
+  (λ x2 _. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s5 s6 x2).carrier → Bool) x x' (λ a b1 _. Nat-beq
+  a b1) s7 (λ _ _ _. false) x_4_2 x_5_2 i s8) (inst_b_eq_seq-beq-match_1-eq_3 {0} (λ _ _. Bool) x x' Nat-beq s2
+  (λ _ _. false) x_4_2 x_5_2 i)) (λ _. false))) x_4_1 x_5_1)) (λ b1 b2 x2 x3.
+  let s12 = El (Eqᵖ {0} Lean-Grind-AC-Seq x1 (Seq-var-con b1)) in
+  let s13 = El (Eqᵖ {0} Lean-Grind-AC-Seq b (Seq-var-con b2)) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} s13 (λ _. Falseᵖ) (∀ᵖ_elim {0} s12 (λ _. Allᵖ {0} s13 (λ _. Falseᵖ))
+  (∀ᵖ_elim {0} ℕ (λ b3. Allᵖ {0} s12 (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq b (Seq-var-con
+  b3))) (λ _. Falseᵖ))) (∀ᵖ_elim {0} ℕ (λ b3. Allᵖ {0} ℕ (λ b4. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq
+  x1 (Seq-var-con b3))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq b (Seq-var-con b4))) (λ _. Falseᵖ))))
+  x_4 b1) b2) (≡ᵖ_intro {0} Lean-Grind-AC-Seq x1 (Seq-var-con b1) x2)) (≡ᵖ_intro {0} Lean-Grind-AC-Seq b
+  (Seq-var-con b2) x3))) (λ b1 b2 b3 b4 x2 x3.
+  let s12 = El (Eqᵖ {0} Lean-Grind-AC-Seq x1 (Seq-cons-con b1 b2)) in
+  let s13 = El (Eqᵖ {0} Lean-Grind-AC-Seq b (Seq-cons-con b3 b4)) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} s13 (λ _. Falseᵖ) (∀ᵖ_elim {0} s12 (λ _. Allᵖ {0} s13 (λ _. Falseᵖ))
+  (∀ᵖ_elim {0} Lean-Grind-AC-Seq (λ b5. Allᵖ {0} s12 (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq b
+  (Seq-cons-con b3 b5))) (λ _. Falseᵖ))) (∀ᵖ_elim {0} ℕ (λ b5. Allᵖ {0} Lean-Grind-AC-Seq (λ b6. Allᵖ {0}
+  s12 (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq b (Seq-cons-con b5 b6))) (λ _. Falseᵖ)))) (∀ᵖ_elim {0}
+  Lean-Grind-AC-Seq (λ b5. Allᵖ {0} ℕ (λ b6. Allᵖ {0} Lean-Grind-AC-Seq (λ b7. Allᵖ {0} (El (Eqᵖ {0}
+  Lean-Grind-AC-Seq x1 (Seq-cons-con b1 b5))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq b (Seq-cons-con
+  b6 b7))) (λ _. Falseᵖ))))) (∀ᵖ_elim {0} ℕ (λ b5. Allᵖ {0} Lean-Grind-AC-Seq (λ b_1. Allᵖ {0} ℕ
+  (λ b6. Allᵖ {0} Lean-Grind-AC-Seq (λ b7. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq x1 (Seq-cons-con b5 b_1)))
+  (λ _. Allᵖ {0} (El (Eqᵖ {0} Lean-Grind-AC-Seq b (Seq-cons-con b6 b7))) (λ _. Falseᵖ)))))) x_5 b1) b2)
+  b3) b4) (≡ᵖ_intro {0} Lean-Grind-AC-Seq x1 (Seq-cons-con b1 b2) x2)) (≡ᵖ_intro {0} Lean-Grind-AC-Seq b
+  (Seq-cons-con b3 b4) x3)))) (λ _. x) (λ _. x'))
+
+abbrev pub inst_b_eq_seq : BEq {0} Lean-Grind-AC-Seq
+inst_b_eq_seq = record { beq = inst_b_eq_seq-beq }
+
+abbrev pub inst_b_eq_seq-beq-eq_3 : (x : Lean-Grind-AC-Seq) → (x' : Lean-Grind-AC-Seq) →
+    let s1 : Bool = inst_b_eq_seq-beq x x' in
+    (x_4 : (a : ℕ) → (b : ℕ) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x (Seq-var-con a) → ◌≡◌ {0}
+    {A = Lean-Grind-AC-Seq} x' (Seq-var-con b) → ⊥) → (x_5 : (a : ℕ) → (a1 : Lean-Grind-AC-Seq) → (b : ℕ) →
+    (b1 : Lean-Grind-AC-Seq) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x (Seq-cons-con a a1) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+    x' (Seq-cons-con b b1) → ⊥) → ◌≡◌ {0} {A = Bool} s1 false
+inst_b_eq_seq-beq-eq_3 = λ x. λ x'.
+  let s1 : Bool = inst_b_eq_seq-beq x x' in
+  λ x_4. λ x_5. coe 0 1 (i. ◌≡◌ {0} {A = Bool} s1 (inst_b_eq_seq-beq-match_1-eq_3 {0} (λ _ _. Bool) x x'
+  Nat-beq (λ a x'1 a1 a2. Bool-and (Nat-beq a a1) (inst_b_eq_seq-beq x'1 a2)) (λ _ _. false) x_4 x_5 i)) (inst_b_eq_seq-beq-eq_def
+  x x')
+
+abbrev pub inst_b_eq_seq-beq_spec_3 : (x x' : Lean-Grind-AC-Seq) (x_4 : (a : ℕ) → (b : ℕ) → ◌≡◌ {0}
+    {A = Lean-Grind-AC-Seq} x (Seq-var-con a) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x' (Seq-var-con b) → ⊥)
+    (x_5 : (a : ℕ) → (a1 : Lean-Grind-AC-Seq) → (b : ℕ) → (b1 : Lean-Grind-AC-Seq) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+    x (Seq-cons-con a a1) → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x' (Seq-cons-con b b1) → ⊥) → ◌≡◌ {0}
+    {A = Bool} (inst_b_eq_seq-beq x x') false
+inst_b_eq_seq-beq_spec_3 x x' x_4 x_5 = inst_b_eq_seq-beq-eq_3 x x' x_4 x_5
+
+abbrev pub Lean-Grind-AC-Expr-brec_on {ℓu} : {motive : Lean-Grind-AC-Expr → Type ℓu} ⦃cmotive : (t : Lean-Grind-AC-Expr) →
+    Coded {ℓu} (motive t)⦄ (t : Lean-Grind-AC-Expr) (F_1 : (t1 : Lean-Grind-AC-Expr) → Lean-Grind-AC-Expr-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → motive t
+Lean-Grind-AC-Expr-brec_on {motive} ⦃cmotive⦄ t F_1 = (Lean-Grind-AC-Expr-brec_on-go {ℓu} {motive = motive}
+  ⦃cmotive = cmotive⦄ t F_1).fst
+
+abbrev pub Lean-Grind-AC-Expr-cases_on {ℓu} : {motive : Lean-Grind-AC-Expr → Type ℓu} (t : Lean-Grind-AC-Expr)
+    (var : (x : ℕ) → motive (Lean-Grind-AC-Expr-var-con x)) (op : (t1 : Lean-Grind-AC-Expr) → (rhs : Lean-Grind-AC-Expr) →
+    motive (Lean-Grind-AC-Expr-op-con t1 rhs)) → motive t
+Lean-Grind-AC-Expr-cases_on {motive} t var op = elim t as (λ t1. motive t1) [ Lean-Grind-AC-Expr-var-con x ↦ var
+  x | Lean-Grind-AC-Expr-op-con t1 rhs ↦ op t1 rhs ]
+
+abbrev pub Expr-to_seq'-match_1 {ℓu_1} : (motive : Lean-Grind-AC-Expr → Type ℓu_1) (e : Lean-Grind-AC-Expr)
+    (h_1 : (x : ℕ) → motive (Lean-Grind-AC-Expr-var-con x)) (h_2 : (e1 : Lean-Grind-AC-Expr) → (rhs : Lean-Grind-AC-Expr) →
+    motive (Lean-Grind-AC-Expr-op-con e1 rhs)) → motive e
+Expr-to_seq'-match_1 motive e h_1 h_2 = Lean-Grind-AC-Expr-cases_on {ℓu_1} {motive = motive} e h_1 h_2
+
+abbrev pub Expr-to_seq'-f : (e : Lean-Grind-AC-Expr) (f : Lean-Grind-AC-Expr-Below {0} {motive = λ _. Lean-Grind-AC-Seq →
+    Lean-Grind-AC-Seq} ⦃cmotive = λ _. Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded
+    (λ _. Lean-Grind-AC-Seq-coded)⦄ e) (s : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Expr-to_seq'-f e f s = (elim e as (λ t. Lean-Grind-AC-Expr-Below {0} {motive = λ _. Lean-Grind-AC-Seq → Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded (λ _. Lean-Grind-AC-Seq-coded)⦄
+  t → Lean-Grind-AC-Seq) [ Lean-Grind-AC-Expr-var-con x ↦ λ _. Seq-cons-con x s | Lean-Grind-AC-Expr-op-con _ _ ↦ λ x. x.fst.fst
+  (x.snd.fst s) ]) f
+
+abbrev pub Expr-to_seq' : (e : Lean-Grind-AC-Expr) (s : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Expr-to_seq' e s =
+  let s2 = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq in
+  (elim e as (λ t. PProd {0, 0} s2 (Lean-Grind-AC-Expr-Below {0} {motive = λ _. s2} ⦃cmotive = λ _. Π_coded' {0, 0}
+  Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded (λ _. Lean-Grind-AC-Seq-coded)⦄ t)) [ Lean-Grind-AC-Expr-var-con x ↦ record {
+  fst = λ s3. Seq-cons-con x s3; snd = PUnit-unit {0} } | Lean-Grind-AC-Expr-op-con (t → lhs_ih) (rhs → rhs_ih) ↦ record {
+  fst = λ s3. lhs_ih.fst (rhs_ih.fst s3); snd = record { fst = lhs_ih; snd = rhs_ih } } ]).fst s
+
+abbrev pub Expr-to_seq-f : (e : Lean-Grind-AC-Expr) (f : Lean-Grind-AC-Expr-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+    ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ e) → Lean-Grind-AC-Seq
+Expr-to_seq-f e f = (elim e as (λ t. Lean-Grind-AC-Expr-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  t → Lean-Grind-AC-Seq) [ Lean-Grind-AC-Expr-var-con x ↦ λ _. Seq-var-con x | Lean-Grind-AC-Expr-op-con t _ ↦ λ x. Expr-to_seq'
+  t x.snd.fst ]) f
+
+abbrev pub Expr-to_seq : (e : Lean-Grind-AC-Expr) → Lean-Grind-AC-Seq
+Expr-to_seq e = (elim e as (λ t. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Expr-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ t)) [ Lean-Grind-AC-Expr-var-con x ↦ record { fst = Seq-var-con
+  x; snd = PUnit-unit {0} } | Lean-Grind-AC-Expr-op-con (t → lhs_ih) (rhs → rhs_ih) ↦ record { fst = Expr-to_seq'
+  t rhs_ih.fst; snd = record { fst = lhs_ih; snd = rhs_ih } } ]).fst
+
+abbrev pub Seq-concat-f : (s₂ s₁ : Lean-Grind-AC-Seq) (f : Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+    ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s₁) → Lean-Grind-AC-Seq
+Seq-concat-f s₂ s₁ f = (elim s₁ as (λ t. Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  t → Lean-Grind-AC-Seq) [ Seq-var-con x ↦ λ _. Seq-cons-con x s₂ | Seq-cons-con x _ ↦ λ x1. Seq-cons-con
+  x x1.fst ]) f
+
+abbrev pub Seq-beq' : (s₁ a : Lean-Grind-AC-Seq) → Bool
+Seq-beq' s₁ a = (elim s₁ as (λ _. Lean-Grind-AC-Seq → Bool) [ Seq-var-con b ↦ λ s₂. elim s₂ as (λ _. Bool)
+  [ Seq-var-con b1 ↦ Nat-beq b b1 | Seq-cons-con _ _ ↦ false ] | Seq-cons-con b (_ → s_ih) ↦ λ s₂. elim s₂ as
+  (λ _. Bool) [ Seq-var-con _ ↦ false | Seq-cons-con b1 s ↦ elim (Nat-beq b b1) as (λ _. Bool) [ false ↦ false
+  | true ↦ s_ih s ] ] ]) a
+
+abbrev pub Seq-concat_k : (s₁ a : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-concat_k s₁ a = (elim s₁ as (λ _. Lean-Grind-AC-Seq → Lean-Grind-AC-Seq) [ Seq-var-con x ↦ λ s. Seq-cons-con
+  x s | Seq-cons-con x (_ → s_ih) ↦ λ s₂. Seq-cons-con x (s_ih s₂) ]) a
+
+abbrev pub Seq-beq'-nat : (s₁ a : Lean-Grind-AC-Seq) → Bool
+Seq-beq'-nat s₁ a = (elim s₁ as (λ _. Lean-Grind-AC-Seq → Bool) [ Seq-var-con x ↦ λ s₂. elim s₂ as
+  (λ _. Bool) [ Seq-var-con a1 ↦ Nat-beq-nat x a1 | Seq-cons-con _ _ ↦ false ] | Seq-cons-con x (_ → s_ih) ↦ λ s₂. elim s₂ as
+  (λ _. Bool) [ Seq-var-con _ ↦ false | Seq-cons-con a1 s ↦ elim (Nat-beq-nat x a1) as (λ _. Bool) [ false ↦ false
+  | true ↦ s_ih s ] ] ]) a
+
+abbrev pub simp_prefix_cert : (lhs rhs tail s s' : Lean-Grind-AC-Seq) → Bool
+simp_prefix_cert lhs rhs tail s s' = elim (Seq-beq'-nat s (Seq-concat_k lhs tail)) as (λ _. Bool) [ false ↦ false
+  | true ↦ Seq-beq'-nat s' (Seq-concat_k rhs tail) ]
+
+abbrev pub Seq-concat : (s₁ s₂ : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-concat s₁ s₂ = (elim s₁ as (λ t. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ t)) [ Seq-var-con x ↦ record { fst = Seq-cons-con x s₂; snd = PUnit-unit {0} }
+  | Seq-cons-con x (s → s_ih) ↦ record { fst = Seq-cons-con x s_ih.fst; snd = s_ih } ]).fst
+
+abbrev pub Seq-concat-eq_def : (s₁ : Lean-Grind-AC-Seq) → (s₂ : Lean-Grind-AC-Seq) →
+    let s1 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s₁ (λ x. Seq-cons-con x s₂)
+    (λ x s. Seq-cons-con x (Seq-concat s s₂)) in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-concat s₁ s₂) s1
+Seq-concat-eq_def = λ s₁. λ s₂.
+  let s1 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s₁ (λ x. Seq-cons-con x s₂)
+  (λ x s. Seq-cons-con x (Seq-concat s s₂)) in
+  let s2 : (s₁1 : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  s₁1 → Lean-Grind-AC-Seq = Seq-concat-f s₂ in
+  let s3 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ s₁1. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}}
+  (λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} }) (λ _ _ s_ih. record { carrier = PProd {0, 0}
+  Lean-Grind-AC-Seq s_ih.carrier; coded = PProd-coded {0, 0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄
+  {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ }) s₁1).carrier → Lean-Grind-AC-Seq) s₁ (λ x _. Seq-cons-con
+  x s₂) (λ x _ x1. Seq-cons-con x x1.fst) (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s₁ s2).snd in
+  coe 1 0 (i. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Lean-Grind-AC-Seq-brec_on-eq {0} (λ _. Lean-Grind-AC-Seq)
+  (λ _. Lean-Grind-AC-Seq-coded) s₁ s2 i) s1) (Seq-erase0-match_1-splitter {0} (λ s. ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  s₁ s → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s3 s1) s₁ (λ x h. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s3 s1 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s₁1. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} (λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} }) (λ _ _ s_ih. record {
+  carrier = PProd {0, 0} Lean-Grind-AC-Seq s_ih.carrier; coded = PProd-coded {0, 0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄
+  {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ }) s₁1).carrier → Lean-Grind-AC-Seq) (h i) (λ x1 _. Seq-cons-con
+  x1 s₂) (λ x1 _ x2. Seq-cons-con x1 x2.fst) (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (h i) s2).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (h i) (λ x1. Seq-cons-con x1 s₂) (λ x1 s. Seq-cons-con x1 (Seq-concat s s₂))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq
+  (Seq-erase0-match_1 {0} (λ s₁1. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} (λ _. record { carrier = PUnit {0};
+  coded = PUnit-coded {0} }) (λ _ _ s_ih. record { carrier = PProd {0, 0} Lean-Grind-AC-Seq s_ih.carrier; coded = PProd-coded {0, 0}
+  {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ }) s₁1).carrier →
+  Lean-Grind-AC-Seq) (Seq-var-con x) (λ x1 _. Seq-cons-con x1 s₂) (λ x1 _ x2. Seq-cons-con x1 x2.fst) (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (Seq-var-con x) s2).snd) (Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (Seq-var-con x) (λ x1. Seq-cons-con x1 s₂) (λ x1 s. Seq-cons-con x1 (Seq-concat
+  s s₂))) (λ _. Seq-cons-con x s₂)))) (λ x s h. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s3 s1 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s₁1. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} (λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} }) (λ _ _ s_ih. record {
+  carrier = PProd {0, 0} Lean-Grind-AC-Seq s_ih.carrier; coded = PProd-coded {0, 0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄
+  {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ }) s₁1).carrier → Lean-Grind-AC-Seq) (h i) (λ x1 _. Seq-cons-con
+  x1 s₂) (λ x1 _ x2. Seq-cons-con x1 x2.fst) (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (h i) s2).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (h i) (λ x1. Seq-cons-con x1 s₂) (λ x1 s4. Seq-cons-con x1 (Seq-concat s4 s₂))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq
+  (Seq-erase0-match_1 {0} (λ s₁1. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} (λ _. record { carrier = PUnit {0};
+  coded = PUnit-coded {0} }) (λ _ _ s_ih. record { carrier = PProd {0, 0} Lean-Grind-AC-Seq s_ih.carrier; coded = PProd-coded {0, 0}
+  {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {β = s_ih.carrier} ⦃cβ = s_ih.coded⦄ }) s₁1).carrier →
+  Lean-Grind-AC-Seq) (Seq-cons-con x s) (λ x1 _. Seq-cons-con x1 s₂) (λ x1 _ x2. Seq-cons-con x1 x2.fst) (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (Seq-cons-con x s) s2).snd) (Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (Seq-cons-con x s) (λ x1. Seq-cons-con x1 s₂) (λ x1 s4. Seq-cons-con x1 (Seq-concat
+  s4 s₂))) (λ _. Seq-cons-con x (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (Seq-cons-con x s) s2).snd.fst)))) (λ _. s₁))
+
+abbrev pub Seq-concat-induct_unfolding : (s₂ : Lean-Grind-AC-Seq) → (motive : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq →
+    Ω) → (case1 : (x : ℕ) → El (motive (Seq-var-con x) (Seq-cons-con x s₂))) → (case2 : (x : ℕ) →
+    (s : Lean-Grind-AC-Seq) → El (motive s (Seq-concat s s₂)) → El (motive (Seq-cons-con x s) (Seq-cons-con
+    x (Seq-concat s s₂)))) → (s₁ : Lean-Grind-AC-Seq) → El (motive s₁ (Seq-concat s₁ s₂))
+Seq-concat-induct_unfolding = λ s₂. λ motive. λ case1. λ case2. λ s₁. Lean-Grind-AC-Seq-brec_on {0} {motive = λ s₁1. El
+  (motive s₁1 (Seq-concat s₁1 s₂))} ⦃cmotive = λ s₁1. El-coded' (motive s₁1 (Seq-concat s₁1 s₂))⦄
+  s₁ (λ s₁1 f. coe 1 0 (i. El (motive s₁1 (Seq-concat-eq_def s₁1 s₂ i))) (Seq-erase0-match_1-splitter {0}
+  (λ s₁2. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s₁1 s₁2 → Lean-Grind-AC-Seq-Below {0} {motive = λ s₁3. El
+  (motive s₁3 (Seq-concat s₁3 s₂))} ⦃cmotive = λ s₁3. El-coded' (motive s₁3 (Seq-concat s₁3 s₂))⦄
+  s₁2 → El (motive s₁2 (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s₁2 (λ x. Seq-cons-con x s₂)
+  (λ x s₁3. Seq-cons-con x (Seq-concat s₁3 s₂))))) s₁1 (λ x _ _. coe 1 0 (i. El (motive (Seq-var-con x)
+  (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Seq-var-con x) (λ x1. Seq-cons-con x1 s₂) (λ x1 s₁2. Seq-cons-con x1 (Seq-concat s₁2 s₂))} {a' = Seq-cons-con
+  x s₂} (Seq-erase0-match_1-congr_eq_1 {0} (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Seq-var-con
+  x) (λ x1. Seq-cons-con x1 s₂) (λ x1 s₁2. Seq-cons-con x1 (Seq-concat s₁2 s₂)) x (λ _. Seq-var-con x))
+  i))) (case1 x)) (λ x s _ x1. coe 1 0 (i. El (motive (Seq-cons-con x s) (eq_of_heq {0} {α = Lean-Grind-AC-Seq}
+  ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Seq-cons-con x s) (λ x2. Seq-cons-con
+  x2 s₂) (λ x2 s₁2. Seq-cons-con x2 (Seq-concat s₁2 s₂))} {a' = Seq-cons-con x (Seq-concat s s₂)} (Seq-erase0-match_1-congr_eq_2 {0}
+  (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Seq-cons-con x s) (λ x2. Seq-cons-con x2 s₂) (λ x2 s₁2. Seq-cons-con
+  x2 (Seq-concat s₁2 s₂)) x s (λ _. Seq-cons-con x s)) i))) (case2 x s x1.fst)) (λ _. s₁1) f))
+
+abbrev pub Seq-cons-inj_eq : (x : ℕ) → (s : Lean-Grind-AC-Seq) → (x' : ℕ) →
+    let s2 : Ω = Eqᵖ {0} ℕ x x' in
+    (s' : Lean-Grind-AC-Seq) →
+    let s3 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con x' s') in
+    let s4 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s s' in
+    let s5 : Ω = Andᵖ s2 s4 in
+    ◌≡◌ {0} {A = Ω} s3 s5
+Seq-cons-inj_eq = λ x. λ s. λ x'.
+  let s2 : Ω = Eqᵖ {0} ℕ x x' in
+  λ s'.
+  let s3 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con x' s') in
+  let s4 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s s' in
+  let s5 : Ω = Andᵖ s2 s4 in
+  let s6 = El s4 in
+  Eq-prop_intro s3 s5 (λ a.
+  let s7 = Seq-cons-inj x s x' s' (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x s)
+  (Seq-cons-con x' s') a) in
+  ∧ᵖ_intro s2 s4 (≡ᵖ_intro {0} ℕ x x' s7.0) (≡ᵖ_intro {0} Lean-Grind-AC-Seq s s' s7.1)) (λ a. inj_eq_helper
+  s2 s4 s3 (λ a1. ∀ᵖ_elim {0} s6 (λ _. s3) (Eq-ndrec⁰ {0} {α = ℕ} {a = x} {motive = λ x1. Allᵖ {0}
+  s6 (λ _. Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con x1 s'))} (∀ᵖ_intro {0} s6 (λ _. Eqᵖ {0}
+  Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con x s')) (λ a2. Eq-ndrec⁰ {0} {α = Lean-Grind-AC-Seq} {a = s}
+  {motive = λ s7. Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s) (Seq-cons-con x s7)} (≡ᵖ_intro {0} Lean-Grind-AC-Seq
+  (Seq-cons-con x s) (Seq-cons-con x s) (λ _. Seq-cons-con x s)) {b = s'} (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s s' a2))) {b = x'} (≡ᵖ_elim {0} ℕ ℕ_coded x x' a1))) (∧ᵖ_left s2 s4 a, ∧ᵖ_right s2 s4 a))
+
+abbrev pub Seq-concat_k_eq-concat : (s₁ : Lean-Grind-AC-Seq) → (s₂ : Lean-Grind-AC-Seq) → ◌≡◌ {0}
+    {A = Lean-Grind-AC-Seq} (Seq-concat_k s₁ s₂) (Seq-concat s₁ s₂)
+Seq-concat_k_eq-concat = λ s₁. λ s₂. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-concat_k
+  s₁ s₂) (Seq-concat s₁ s₂) (Seq-concat-induct_unfolding s₂ (λ s₁1. Eqᵖ {0} Lean-Grind-AC-Seq (Seq-concat_k
+  s₁1 s₂)) (λ x. ≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-concat_k (Seq-var-con x) s₂) (Seq-cons-con x s₂)
+  (λ _. Seq-cons-con x s₂)) (λ x t ih1.
+  let s1 : Lean-Grind-AC-Seq = Lean-Grind-AC-Seq-rec {0} {motive = λ _. Lean-Grind-AC-Seq → Lean-Grind-AC-Seq}
+  (λ x1 s₂1. Seq-cons-con x1 s₂1) (λ x1 _ ih s₁1. Seq-cons-con x1 (ih s₁1)) t s₂ in
+  let s2 : Lean-Grind-AC-Seq = Seq-concat t s₂ in
+  let s3 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s1 s2 in
+  let s4 : El (Andᵖ Trueᵖ s3) = coe 1 0 (i. El (true_and s3 i)) (≡ᵖ_intro {0} Lean-Grind-AC-Seq s1 s2 (≡ᵖ_elim {0}
+  Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-concat_k t s₂) s2 ih1)) in
+  coe 1 0 (i. El (Seq-cons-inj_eq x s1 x s2 i)) (∧ᵖ_intro (Eqᵖ {0} ℕ x x) s3 (coe 1 0 (i. El (eq_self {0}
+  {α = ℕ} x i)) (∧ᵖ_left Trueᵖ s3 s4)) (∧ᵖ_right Trueᵖ s3 s4))) s₁)
+
+abbrev pub Seq-var-inj : (x : ℕ) → (x' : ℕ) → (x'' : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-var-con
+    x) (Seq-var-con x')) → ◌≡◌ {0} {A = ℕ} x x'
+Seq-var-inj = λ x. λ x'. λ x''. ≡ᵖ_elim {0} ℕ ℕ_coded x x' (Seq-var-no_confusion {0} {P = El (Eqᵖ {0}
+  ℕ x x')} ⦃cP = El-coded' (Eqᵖ {0} ℕ x x')⦄ {x = x} {x' = x'} (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-var-con
+  x) (Seq-var-con x') x'') (λ x_eq. x_eq))
+
+abbrev pub Seq-var-inj_eq : (x : ℕ) → (x' : ℕ) →
+    let s1 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con x') in
+    ◌≡◌ {0} {A = Ω} s1 (Eqᵖ {0} ℕ x x')
+Seq-var-inj_eq = λ x. λ x'.
+  let s1 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con x') in
+  Eq-prop_intro s1 (Eqᵖ {0} ℕ x x') (λ a. ≡ᵖ_intro {0} ℕ x x' (Seq-var-inj x x' (≡ᵖ_elim {0} Lean-Grind-AC-Seq
+  Lean-Grind-AC-Seq-coded (Seq-var-con x) (Seq-var-con x') a))) (λ a. Eq-ndrec⁰ {0} {α = ℕ} {a = x} {motive = λ x'1. Eqᵖ {0}
+  Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con x'1)} (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con
+  x) (λ _. Seq-var-con x)) {b = x'} (≡ᵖ_elim {0} ℕ ℕ_coded x x' a))
+
+abbrev pub Seq-beq'-eq : (s₁ : Lean-Grind-AC-Seq) → (s₂ : Lean-Grind-AC-Seq) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+    Bool (Seq-beq' s₁ s₂) true) (Eqᵖ {0} Lean-Grind-AC-Seq s₁ s₂)
+Seq-beq'-eq = λ s₁. λ s₂. Lean-Grind-AC-Seq-rec {0} {motive = λ s₁1. (s₂1 : Lean-Grind-AC-Seq) → ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool (Seq-beq' s₁1 s₂1) true) (Eqᵖ {0} Lean-Grind-AC-Seq s₁1 s₂1)} (λ x s₂1. Lean-Grind-AC-Seq-cases_on {0}
+  {motive = λ t. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s₂1 t → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Seq-beq'
+  (Seq-var-con x) s₂1) true) (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) s₂1)} s₂1 (λ x1 h. coe 1 0 (i. ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool (Seq-beq' (Seq-var-con x) (h i)) true) (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) (h
+  i))) (coe 1 0 (i. ◌≡◌ {0} {A = Ω} (Nat-beq-eq x x1 i) (Seq-var-inj_eq x x1 i)) (λ _. Eqᵖ {0} ℕ x x1)))
+  (λ x1 s h. coe 1 0 (i. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Seq-beq' (Seq-var-con x) (h i)) true) (Eqᵖ {0}
+  Lean-Grind-AC-Seq (Seq-var-con x) (h i))) (coe 1 0 (i. ◌≡◌ {0} {A = Ω} (Bool-false_eq_true i) (eq_false
+  {p = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-cons-con x1 s)} (λ h1. ⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = Lean-Grind-AC-Seq} Lean-Grind-AC-Seq-ctor_idx {a = Seq-var-con x} {b = Seq-cons-con x1 s} (≡ᵖ_elim {0}
+  Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-var-con x) (Seq-cons-con x1 s) h1))) i)) (λ _. Falseᵖ))) (λ _. s₂1))
+  (λ x s₂1 s_ih s. Lean-Grind-AC-Seq-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s t →
+  ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Seq-beq' (Seq-cons-con x s₂1) s) true) (Eqᵖ {0} Lean-Grind-AC-Seq
+  (Seq-cons-con x s₂1) s)} s (λ x1 h. coe 1 0 (i. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Seq-beq' (Seq-cons-con
+  x s₂1) (h i)) true) (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s₂1) (h i))) (coe 1 0 (i. ◌≡◌ {0} {A = Ω}
+  (Bool-false_eq_true i) (eq_false {p = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x s₂1) (Seq-var-con x1)} (λ h1. ⊥ᵖ_elim
+  (no_confusion_of_nat {0} {α = Lean-Grind-AC-Seq} Lean-Grind-AC-Seq-ctor_idx {a = Seq-cons-con x s₂1} {b = Seq-var-con
+  x1} (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x s₂1) (Seq-var-con x1) h1))) i))
+  (λ _. Falseᵖ))) (λ x1 x2 h.
+  let s2 : Ω = Eqᵖ {0} ℕ x x1 in
+  let s3 : Bool = Lean-Grind-AC-Seq-rec {0} {motive = λ _. Lean-Grind-AC-Seq → Bool} (λ x3. Lean-Grind-AC-Seq-rec {0}
+  {motive = λ _. Bool} (Nat-beq x3) (λ _ _ _. false)) (λ x3 _ ih t. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool}
+  (λ _. false) (λ x4 s4 _. Bool-and (Nat-beq x3 x4) (ih s4)) t) s₂1 x2 in
+  let s4 : Ω = Eqᵖ {0} Bool s3 true in
+  let s5 : Ω = Andᵖ s2 s4 in
+  let s6 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s₂1 x2 in
+  let s7 : Ω = Andᵖ s2 s6 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Seq-beq' (Seq-cons-con x s₂1) (h i)) true) (Eqᵖ {0} Lean-Grind-AC-Seq
+  (Seq-cons-con x s₂1) (h i))) (coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  Bool (Bool-and (Nat-beq x x1) s3) true) (Andᵖ (Nat-beq-eq x x1 i1) s4)) (Bool-and_eq_true (Nat-beq x x1) s3))
+  i) (Seq-cons-inj_eq x s₂1 x1 x2 i)) (≡ᵖ_elim {0} Ω Ω-coded s5 s7 (coe 1 0 (i. El (eq_iff_iff-simp_1 s5
+  s7 i)) (coe 1 0 (i. El (and_congr_right_iff-simp_1 s2 s4 s6 i)) (∀ᵖ_intro {0} (El s2) (λ _. Iffᵖ s4 s6)
+  (λ _. coe 0 1 (i. El (Iffᵖ s4 (s_ih x2 i))) (coe 1 0 (i. El (Bool-coe_iff_coe-simp_1 s3 (Seq-beq' s₂1 x2)
+  i)) (≡ᵖ_intro {0} Bool s3 (Seq-beq' s₂1 x2) (λ _. s3)))))))))) (λ _. s)) s₁ s₂
+
+abbrev pub Seq-denote-concat {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (h : Associative {ℓu_1} {α = α}
+    ctx.op) → (s₁ : Lean-Grind-AC-Seq) → (s₂ : Lean-Grind-AC-Seq) →
+    let s2 : α = s1 ctx (Seq-concat s₁ s₂) in
+    let s3 : α = s1 ctx s₂ in
+    let s4 : α = ctx.op (s1 ctx s₁) s3 in
+    ◌≡◌ {ℓu_1} {A = α} s2 s4
+Seq-denote-concat = λ α.
+  let s1 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ h. λ s₁. λ s₂.
+  let s2 : α = s1 ctx (Seq-concat s₁ s₂) in
+  let s3 : α = s1 ctx s₂ in
+  let s4 : α = ctx.op (s1 ctx s₁) s3 in
+  let s5 = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} in
+  ≡ᵖ_elim {ℓu_1} α cα s2 s4 (Seq-concat-induct_unfolding s₂ (λ s₁1 x. Eqᵖ {ℓu_1} α (s1 ctx x)
+  (ctx.op (s1 ctx s₁1) s3)) (λ x. ≡ᵖ_intro {ℓu_1} α (s1 ctx (Seq-cons-con x s₂)) (ctx.op (s1 ctx (Seq-var-con
+  x)) s3) (λ _. ctx.op (s5 ctx x) s3)) (λ x x1 ih1.
+  let s6 : α = s5 ctx x in
+  let s7 : α = s1 ctx x1 in
+  let s8 : α = ctx.op s7 s3 in
+  let s9 : α = ctx.op s6 s8 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α (ctx.op s6 (≡ᵖ_elim {ℓu_1} α cα (s1 ctx (Seq-concat x1 s₂)) s8 ih1
+  i)) (≡ᵖ_elim {ℓu_1} α cα (ctx.op (s1 ctx (Seq-cons-con x x1)) s3) s9 (h.assoc s6 s7 s3) i))) (≡ᵖ_intro {ℓu_1}
+  α s9 s9 (λ _. s9))) s₁)
+
+abbrev pub Seq-beq'-nat_eq :
+    let s1 = Lean-Grind-AC-Seq → Bool in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq → s1} Seq-beq' Seq-beq'-nat
+Seq-beq'-nat_eq =
+  let s1 = Lean-Grind-AC-Seq → Bool in
+  let s2 = ℕ → s1 in
+  let s3 : s2 = λ x. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (Nat-beq x) (λ _ _ _. false) in
+  let s4 = s1 → s1 in
+  let s5 = Lean-Grind-AC-Seq → s4 in
+  let s6 = ℕ → s5 in
+  let s7 = Lean-Grind-AC-Seq → Bool → Bool in
+  let s8 = ℕ → s7 in
+  let s9 : s6 = λ x _ ih s₂. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false) (λ y s₂1 _. Bool-rec {0}
+  {motive = λ _. Bool} false (ih s₂1) (Nat-beq x y)) s₂ in
+  let s10 = ℕ → Bool in
+  let s11 : s2 = λ x. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (Nat-beq-nat x) (λ _ _ _. false) in
+  let s12 : s6 = λ x _ ih s₂. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false) (λ y s₂1 _. Bool-rec {0}
+  {motive = λ _. Bool} false (ih s₂1) (Nat-beq-nat x y)) s₂ in
+  let s13 = ℕ → s10 in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. s1) (λ s₁. Lean-Grind-AC-Seq-rec {0} {motive = λ _. s1} s3 s9 s₁)
+  (λ s₁. Lean-Grind-AC-Seq-rec {0} {motive = λ _. s1} s11 s12 s₁) (λ s₁. let a : ◌≡◌ {0} {A = s1}
+  (Lean-Grind-AC-Seq-rec {0} {motive = λ _. s1} s3 s9 s₁) (Lean-Grind-AC-Seq-rec {0} {motive = λ _. s1} s11
+  s12 s₁) = λ i.
+  let x : s2 = P-funext {0, 0} ℕ (λ _. s1) s3 s11 (λ x1.
+  let s14 : s10 = Nat-beq-nat x1 in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. Bool) (Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (Nat-beq x1) (λ _ _ _. false))
+  (Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} s14 (λ _ _ _. false)) (λ s₂. let a1 : ◌≡◌ {0} {A = Bool}
+  (Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (Nat-beq x1) (λ _ _ _. false) s₂) (Lean-Grind-AC-Seq-rec {0}
+  {motive = λ _. Bool} s14 (λ _ _ _. false) s₂) = λ i1.
+  let x2 : s10 = P-funext {0, 0} ℕ (λ _. Bool) (Nat-beq x1) s14 (λ y. let a2 : ◌≡◌ {0} {A = Bool} (Nat-beq
+  x1 y) (Nat-beq-nat x1 y) = λ i2.
+  let x3 : s13 = Nat-beq-nat_eq i2 in x3 x1 y in a2) i1 in Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} x2 (λ _ _ _. false)
+  s₂ in a1)) i in
+  let x1 : s6 = P-funext {0, 0} ℕ (λ _. s5) s9 s12 (λ x2.
+  let s14 : s4 = λ ih s₂. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false) (λ y s₂1 _. Bool-rec {0}
+  {motive = λ _. Bool} false (ih s₂1) (Nat-beq x2 y)) s₂ in
+  let s15 : s4 = λ ih s₂. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false) (λ y s₂1 _. Bool-rec {0}
+  {motive = λ _. Bool} false (ih s₂1) (Nat-beq-nat x2 y)) s₂ in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. s4) (λ _. s14) (λ _. s15) (λ _. P-funext {0, 0} s1 (λ _. s1) s14
+  s15 (λ ih.
+  let s16 : s8 = λ y s₂ _. Bool-rec {0} {motive = λ _. Bool} false (ih s₂) (Nat-beq x2 y) in
+  let s17 : s8 = λ y s₂ _. Bool-rec {0} {motive = λ _. Bool} false (ih s₂) (Nat-beq-nat x2 y) in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. Bool) (λ s₂. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false)
+  s16 s₂) (λ s₂. Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false) s17 s₂) (λ s₂. let a1 : ◌≡◌ {0}
+  {A = Bool} (Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false) s16 s₂) (Lean-Grind-AC-Seq-rec {0}
+  {motive = λ _. Bool} (λ _. false) s17 s₂) = λ i1.
+  let x3 : s8 = P-funext {0, 0} ℕ (λ _. s7) s16 s17 (λ y.
+  let s18 : Bool = Nat-beq x2 y in
+  let s19 : Bool = Nat-beq-nat x2 y in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. Bool → Bool) (λ s₂1 _. Bool-rec {0} {motive = λ _. Bool} false
+  (ih s₂1) s18) (λ s₂1 _. Bool-rec {0} {motive = λ _. Bool} false (ih s₂1) s19) (λ s₂1.
+  let s20 : Bool = Bool-rec {0} {motive = λ _. Bool} false (ih s₂1) s18 in
+  let s21 : Bool = Bool-rec {0} {motive = λ _. Bool} false (ih s₂1) s19 in
+  P-funext {0, 0} Bool (λ _. Bool) (λ _. s20) (λ _. s21) (λ _. let a2 : ◌≡◌ {0} {A = Bool} s20 s21 = λ i2.
+  let x4 : Bool = (let a3 : ◌≡◌ {0} {A = Bool} s18 s19 = λ i3.
+  let x5 : s13 = Nat-beq-nat_eq i3 in x5 x2 y in a3) i2 in Bool-rec {0} {motive = λ _. Bool} false (ih s₂1) x4 in a2)))
+  i1 in Lean-Grind-AC-Seq-rec {0} {motive = λ _. Bool} (λ _. false) x3 s₂ in a1)))) i in Lean-Grind-AC-Seq-rec {0}
+  {motive = λ _. s1} x x1 s₁ in a)
+
+abbrev pub eq_simp_rhs_prefix {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (x : Associative {ℓu_1} {α = α}
+    ctx.op) → (lhs₁ : Lean-Grind-AC-Seq) →
+    let s2 : α = s1 ctx lhs₁ in
+    (rhs₁ : Lean-Grind-AC-Seq) →
+    let s3 : α = s1 ctx rhs₁ in
+    (tail : Lean-Grind-AC-Seq) → (lhs₂ : Lean-Grind-AC-Seq) →
+    let s4 : α = s1 ctx lhs₂ in
+    (rhs₂ : Lean-Grind-AC-Seq) →
+    let s5 : α = s1 ctx rhs₂ in
+    (rhs₂' : Lean-Grind-AC-Seq) →
+    let s6 : Bool = simp_prefix_cert lhs₁ rhs₁ tail rhs₂ rhs₂' in
+    let s7 : α = s1 ctx rhs₂' in
+    (a : ◌≡◌ {0} {A = Bool} s6 true) → (a' : ◌≡◌ {ℓu_1} {A = α} s2 s3) → (a'' : ◌≡◌ {ℓu_1}
+    {A = α} s4 s5) → ◌≡◌ {ℓu_1} {A = α} s4 s7
+eq_simp_rhs_prefix = λ α.
+  let s1 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ x. λ lhs₁.
+  let s2 : α = s1 ctx lhs₁ in
+  λ rhs₁.
+  let s3 : α = s1 ctx rhs₁ in
+  λ tail. λ lhs₂.
+  let s4 : α = s1 ctx lhs₂ in
+  λ rhs₂.
+  let s5 : α = s1 ctx rhs₂ in
+  λ rhs₂'.
+  let s6 : Bool = simp_prefix_cert lhs₁ rhs₁ tail rhs₂ rhs₂' in
+  let s7 : α = s1 ctx rhs₂' in
+  λ a. λ a'. λ a''.
+  let s8 = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Bool in
+  let s9 = El (Eqᵖ {ℓu_1} α s2 s3) in
+  let s10 : Lean-Grind-AC-Seq = Seq-concat lhs₁ tail in
+  let s11 : Lean-Grind-AC-Seq = Seq-concat rhs₁ tail in
+  let s12 : α = s1 ctx s10 in
+  let s13 : α = s1 ctx tail in
+  let s14 : α = ctx.op s3 s13 in
+  let s15 : Lean-Grind-AC-Seq = Seq-concat_k lhs₁ tail in
+  let s16 : Lean-Grind-AC-Seq = Seq-concat_k rhs₁ tail in
+  let s17 = El (Eqᵖ {ℓu_1} α s4 s5) in
+  let s18 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq rhs₂ s10 in
+  let s19 : Bool = Seq-beq' rhs₂ s10 in
+  let s20 : Ω = Eqᵖ {0} Bool s19 true in
+  let s21 : Bool = Seq-beq' rhs₂ s15 in
+  let s22 : Bool = Seq-beq'-nat rhs₂ s15 in
+  let s23 : Ω = Eqᵖ {ℓu_1} α s4 s7 in
+  let s24 : Ω = Allᵖ {0} s17 (λ _. s23) in
+  let s25 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq rhs₂' s11 in
+  let s26 : Ω = Allᵖ {0} s9 (λ _. s24) in
+  let s27 = El s25 in
+  let s28 : Bool = Seq-beq' rhs₂' s11 in
+  let s29 : Ω = Eqᵖ {0} Bool s28 true in
+  let s30 : Ω = Eqᵖ {0} Bool s6 true in
+  let s31 : Bool = Seq-beq' rhs₂' s16 in
+  let s32 : Ω = Eqᵖ {0} Bool (Bool-and s21 s31) true in
+  let s33 : Bool = Seq-beq'-nat rhs₂' s16 in
+  let s34 : El (Andᵖ s20 s29) = coe 0 1 (i. El (Bool-and_eq_true s19 s28 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Bool-and
+  (Seq-beq' rhs₂ (Seq-concat_k_eq-concat lhs₁ tail i)) (Seq-beq' rhs₂' (Seq-concat_k_eq-concat rhs₁ tail
+  i))) true)) (El-cast s30 s32 (let a1 : ◌≡◌ {0} {A = Ω} s30 s32 = λ i.
+  let x1 : Bool = (let a2 : ◌≡◌ {0} {A = Bool} (Bool-rec {0} {motive = λ _. Bool} false s33 s22) (Bool-rec {0}
+  {motive = λ _. Bool} false s31 s21) = λ i1.
+  let x2 : Bool = P-sym {0} Bool s31 s33 (let a3 : ◌≡◌ {0} {A = Bool} s31 s33 = λ i2.
+  let x3 : s8 = Seq-beq'-nat_eq i2 in x3 rhs₂' s16 in a3) i1 in
+  let x3 : Bool = P-sym {0} Bool s21 s22 (let a3 : ◌≡◌ {0} {A = Bool} s21 s22 = λ i2.
+  let x4 : s8 = Seq-beq'-nat_eq i2 in x4 rhs₂ s15 in a3) i1 in Bool-rec {0} {motive = λ _. Bool} false x2 x3 in a2)
+  i in Eqᵖ {0} Bool x1 true in a1) (≡ᵖ_intro {0} Bool s6 true a))) in
+  ≡ᵖ_elim {ℓu_1} α cα s4 s7 (∀ᵖ_elim {0} s17 (λ _. s23) (∀ᵖ_elim {0} s9 (λ _. s24) (∀ᵖ_elim {0}
+  (El (Andᵖ s18 s25)) (λ _. s26) (coe 1 0 (i. El (and_imp-simp_1 s18 s25 s26 i)) (∀ᵖ_intro {0} (El s18) (λ _. Allᵖ {0}
+  s27 (λ _. s26)) (λ a1. ∀ᵖ_intro {0} s27 (λ _. s26) (λ a2. ∀ᵖ_intro {0} s9 (λ _. s24) (λ a3. coe 1 0 (i. El
+  (Allᵖ {0} (El (Eqᵖ {ℓu_1} α s4 (s1 ctx (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded rhs₂
+  s10 a1 i)))) (λ _. s23))) (∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} α s4 s12)) (λ _. s23) (λ a4. coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} α s4 (s1 ctx (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded rhs₂' s11 a2 i))))
+  (coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s4 ((coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} s12 (ctx.op (≡ᵖ_elim {ℓu_1} α cα s2 s3 a3 i2) s13)) (Seq-denote-concat {ℓu_1} α cα ctx x
+  lhs₁ tail)) i1)) (≡ᵖ_elim {ℓu_1} α cα s4 s12 a4)) i) (Seq-denote-concat {ℓu_1} α cα ctx x rhs₁
+  tail i))) (≡ᵖ_intro {ℓu_1} α s14 s14 (λ _. s14)))))))))) (∧ᵖ_intro s18 s25 (coe 0 1 (i. El (Seq-beq'-eq
+  rhs₂ s10 i)) (∧ᵖ_left s20 s29 s34)) (coe 0 1 (i. El (Seq-beq'-eq rhs₂' s11 i)) (∧ᵖ_right s20 s29 s34))))
+  (≡ᵖ_intro {ℓu_1} α s2 s3 a')) (≡ᵖ_intro {ℓu_1} α s4 s5 a''))
+
+abbrev pub Lean-Grind-AC-Expr-denote {ℓu_1} : {α : Type ℓu_1} (ctx : Lean-Grind-AC-Context {ℓu_1} α) (e : Lean-Grind-AC-Expr) →
+    α
+Lean-Grind-AC-Expr-denote {α} ctx e = elim e as (λ _. α) [ Lean-Grind-AC-Expr-var-con x ↦ Lean-Grind-AC-Var-denote {ℓu_1}
+  {α = α} ctx x | Lean-Grind-AC-Expr-op-con (_ → a) (_ → s_ih) ↦ ctx.op a s_ih ]
+
+abbrev pub eq_expr_seq-seq {ℓu_1} : (α : Type ℓu_1) (ctx : Lean-Grind-AC-Context {ℓu_1} α) (e : Lean-Grind-AC-Expr)
+    (s₁ s₂ : Lean-Grind-AC-Seq) (a : ◌≡◌ {ℓu_1} {A = α} (Lean-Grind-AC-Expr-denote {ℓu_1} {α = α}
+    ctx e) (Seq-denote {ℓu_1} {α = α} ctx s₁)) (a' : ◌≡◌ {ℓu_1} {A = α} (Seq-denote {ℓu_1} {α = α}
+    ctx s₁) (Seq-denote {ℓu_1} {α = α} ctx s₂)) → ◌≡◌ {ℓu_1} {A = α} (Lean-Grind-AC-Expr-denote {ℓu_1}
+    {α = α} ctx e) (Seq-denote {ℓu_1} {α = α} ctx s₂)
+eq_expr_seq-seq α ctx e s₁ s₂ a a' = coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (Lean-Grind-AC-Expr-denote {ℓu_1}
+  {α = α} ctx e) (a' i)) a
+
+abbrev pub Lean-Grind-AC-Expr-brec_on-eq {ℓu} : (motive : Lean-Grind-AC-Expr → Type ℓu) → (cmotive : (t1 : Lean-Grind-AC-Expr) →
+    Coded {ℓu} (motive t1)) → (t : Lean-Grind-AC-Expr) → (F_1 : (t1 : Lean-Grind-AC-Expr) → Lean-Grind-AC-Expr-Below {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → ◌≡◌ {ℓu} {A = motive t} (Lean-Grind-AC-Expr-brec_on {ℓu}
+    {motive = motive} ⦃cmotive = cmotive⦄ t F_1) (F_1 t (Lean-Grind-AC-Expr-brec_on-go {ℓu} {motive = motive}
+    ⦃cmotive = cmotive⦄ t F_1).snd)
+Lean-Grind-AC-Expr-brec_on-eq = λ motive. λ cmotive. λ t. λ F_1. Lean-Grind-AC-Expr-cases_on {ℓu} {motive = λ x. ◌≡◌ {ℓu}
+  {A = motive x} (Lean-Grind-AC-Expr-brec_on {ℓu} {motive = motive} ⦃cmotive = cmotive⦄ x F_1) (F_1 x (Lean-Grind-AC-Expr-brec_on-go {ℓu}
+  {motive = motive} ⦃cmotive = cmotive⦄ x F_1).snd)} t (λ x _. Lean-Grind-AC-Expr-brec_on {ℓu} {motive = motive}
+  ⦃cmotive = cmotive⦄ (Lean-Grind-AC-Expr-var-con x) F_1) (λ x rhs _. Lean-Grind-AC-Expr-brec_on {ℓu} {motive = motive}
+  ⦃cmotive = cmotive⦄ (Lean-Grind-AC-Expr-op-con x rhs) F_1)
+
+abbrev pub Expr-to_seq'-match_1-splitter {ℓu_1} : (motive : Lean-Grind-AC-Expr → Type ℓu_1) (e : Lean-Grind-AC-Expr)
+    (h_1 : (x : ℕ) → motive (Lean-Grind-AC-Expr-var-con x)) (h_2 : (e1 : Lean-Grind-AC-Expr) → (rhs : Lean-Grind-AC-Expr) →
+    motive (Lean-Grind-AC-Expr-op-con e1 rhs)) → motive e
+Expr-to_seq'-match_1-splitter motive e h_1 h_2 = Expr-to_seq'-match_1 {ℓu_1} motive e h_1 h_2
+
+abbrev pub Expr-to_seq'-eq_def : (e : Lean-Grind-AC-Expr) → (s : Lean-Grind-AC-Seq) →
+    let s2 : Lean-Grind-AC-Seq = Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) e (λ x. Seq-cons-con x s) (λ a b. Expr-to_seq'
+    a (Expr-to_seq' b s)) in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Expr-to_seq' e s) s2
+Expr-to_seq'-eq_def = λ e. λ s.
+  let s2 : Lean-Grind-AC-Seq = Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) e (λ x. Seq-cons-con x s) (λ a b. Expr-to_seq'
+  a (Expr-to_seq' b s)) in
+  let s3 = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq in
+  let s4 : Coded {0} s3 = Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) Lean-Grind-AC-Seq-coded (λ _. Lean-Grind-AC-Seq-coded) in
+  let s5 : ℕ → U {0} = λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} } in
+  let s6 : Lean-Grind-AC-Expr → Lean-Grind-AC-Expr → U {0} → U {0} → U {0} = λ _ _ lhs_ih rhs_ih.
+  let s7 = PProd {0, 0} s3 lhs_ih.carrier in
+  let s8 = PProd {0, 0} s3 rhs_ih.carrier in
+  record { carrier = PProd {0, 0} s7 s8; coded = PProd-coded {0, 0} {α = s7} ⦃cα = PProd-coded {0, 0} {α = s3}
+  ⦃cα = s4⦄ {β = lhs_ih.carrier} ⦃cβ = lhs_ih.coded⦄⦄ {β = s8} ⦃cβ = PProd-coded {0, 0} {α = s3}
+  ⦃cα = s4⦄ {β = rhs_ih.carrier} ⦃cβ = rhs_ih.coded⦄⦄ } in
+  let s7 : Lean-Grind-AC-Seq = Expr-to_seq'-match_1 {0} (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}}
+  s5 s6 e1).carrier → Lean-Grind-AC-Seq) e (λ x _. Seq-cons-con x s) (λ _ _ x. x.fst.fst (x.snd.fst s)) (Lean-Grind-AC-Expr-brec_on-go {0}
+  {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ e Expr-to_seq'-f).snd in
+  coe 1 0 (i. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Lean-Grind-AC-Expr-brec_on-eq {0} (λ _. s3) (λ _. s4) e Expr-to_seq'-f
+  i s) s2) (Expr-to_seq'-match_1-splitter {0} (λ a. ◌≡◌ {0} {A = Lean-Grind-AC-Expr} e a → ◌≡◌ {0}
+  {A = Lean-Grind-AC-Seq} s7 s2) e (λ x h. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s7 s2 (coe 1 0 (i. El
+  (Eqᵖ {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0} (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}}
+  s5 s6 e1).carrier → Lean-Grind-AC-Seq) (h i) (λ x1 _. Seq-cons-con x1 s) (λ _ _ x1. x1.fst.fst (x1.snd.fst
+  s)) (Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (h i) Expr-to_seq'-f).snd)
+  (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) (h i) (λ x1. Seq-cons-con x1 s) (λ a b. Expr-to_seq' a (Expr-to_seq'
+  b s))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0} (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}}
+  s5 s6 e1).carrier → Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-var-con x) (λ x1 _. Seq-cons-con x1 s) (λ _ _ x1. x1.fst.fst
+  (x1.snd.fst s)) (Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (Lean-Grind-AC-Expr-var-con
+  x) Expr-to_seq'-f).snd) (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-var-con x) (λ x1. Seq-cons-con
+  x1 s) (λ a b. Expr-to_seq' a (Expr-to_seq' b s))) (λ _. Seq-cons-con x s)))) (λ a b h.
+  let s8 : PProd {0, 0} s3 (Lean-Grind-AC-Expr-Below {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (Lean-Grind-AC-Expr-op-con
+  a b)) = Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄ (Lean-Grind-AC-Expr-op-con
+  a b) Expr-to_seq'-f in
+  ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s7 s2 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0}
+  (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}} s5 s6 e1).carrier → Lean-Grind-AC-Seq) (h i) (λ x _. Seq-cons-con
+  x s) (λ _ _ x. x.fst.fst (x.snd.fst s)) (Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. s3} ⦃cmotive = λ _. s4⦄
+  (h i) Expr-to_seq'-f).snd) (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) (h i) (λ x. Seq-cons-con x s)
+  (λ a1 b1. Expr-to_seq' a1 (Expr-to_seq' b1 s))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0}
+  (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}} s5 s6 e1).carrier → Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-op-con
+  a b) (λ x _. Seq-cons-con x s) (λ _ _ x. x.fst.fst (x.snd.fst s)) s8.snd) (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Lean-Grind-AC-Expr-op-con a b) (λ x. Seq-cons-con x s) (λ a1 b1. Expr-to_seq' a1 (Expr-to_seq' b1 s))) (λ _. s8.snd.fst.fst
+  (s8.snd.snd.fst s))))) (λ _. e))
+
+abbrev pub Expr-to_seq'-match_1-congr_eq_1 {ℓu_1} : (motive : Lean-Grind-AC-Expr → Type ℓu_1) → (cmotive : (e1 : Lean-Grind-AC-Expr) →
+    Coded {ℓu_1} (motive e1)) → (e : Lean-Grind-AC-Expr) → (h_1 : (x1 : ℕ) → motive (Lean-Grind-AC-Expr-var-con
+    x1)) → (h_2 : (e1 : Lean-Grind-AC-Expr) → (rhs : Lean-Grind-AC-Expr) → motive (Lean-Grind-AC-Expr-op-con
+    e1 rhs)) → (x : ℕ) →
+    let s1 = motive (Lean-Grind-AC-Expr-var-con x) in
+    let s2 : Coded {ℓu_1} s1 = cmotive (Lean-Grind-AC-Expr-var-con x) in
+    (heq_1 : ◌≡◌ {0} {A = Lean-Grind-AC-Expr} e (Lean-Grind-AC-Expr-var-con x)) → El (HEqᵖ {ℓu_1} {α = motive
+    e} ⦃c = cmotive e⦄ (Expr-to_seq'-match_1 {ℓu_1} motive e h_1 h_2) {β = s1} ⦃d = s2⦄ (h_1 x))
+Expr-to_seq'-match_1-congr_eq_1 = λ motive. λ cmotive. λ e. λ h_1. λ h_2. λ x.
+  let s1 = motive (Lean-Grind-AC-Expr-var-con x) in
+  let s2 : Coded {ℓu_1} s1 = cmotive (Lean-Grind-AC-Expr-var-con x) in
+  λ heq_1. coe 1 0 (i. El (HEqᵖ {ℓu_1} {α = motive (heq_1 i)} ⦃c = cmotive (heq_1 i)⦄ (Expr-to_seq'-match_1 {ℓu_1}
+  motive (heq_1 i) h_1 h_2) {β = s1} ⦃d = s2⦄ (h_1 x))) (heq_of_eq {ℓu_1} {α = s1} ⦃cα = s2⦄ {a = Lean-Grind-AC-Expr-cases_on {ℓu_1}
+  {motive = motive} (Lean-Grind-AC-Expr-var-con x) h_1 h_2} {a' = h_1 x} (λ _. h_1 x))
+
+abbrev pub Expr-to_seq'-match_1-congr_eq_2 {ℓu_1} : (motive : Lean-Grind-AC-Expr → Type ℓu_1) → (cmotive : (e1 : Lean-Grind-AC-Expr) →
+    Coded {ℓu_1} (motive e1)) → (e : Lean-Grind-AC-Expr) → (h_1 : (x : ℕ) → motive (Lean-Grind-AC-Expr-var-con
+    x)) → (h_2 : (e1 : Lean-Grind-AC-Expr) → (rhs : Lean-Grind-AC-Expr) → motive (Lean-Grind-AC-Expr-op-con
+    e1 rhs)) → (a : Lean-Grind-AC-Expr) → (b : Lean-Grind-AC-Expr) →
+    let s1 = motive (Lean-Grind-AC-Expr-op-con a b) in
+    let s2 : Coded {ℓu_1} s1 = cmotive (Lean-Grind-AC-Expr-op-con a b) in
+    (heq_1 : ◌≡◌ {0} {A = Lean-Grind-AC-Expr} e (Lean-Grind-AC-Expr-op-con a b)) → El (HEqᵖ {ℓu_1} {α = motive
+    e} ⦃c = cmotive e⦄ (Expr-to_seq'-match_1 {ℓu_1} motive e h_1 h_2) {β = s1} ⦃d = s2⦄ (h_2 a b))
+Expr-to_seq'-match_1-congr_eq_2 = λ motive. λ cmotive. λ e. λ h_1. λ h_2. λ a. λ b.
+  let s1 = motive (Lean-Grind-AC-Expr-op-con a b) in
+  let s2 : Coded {ℓu_1} s1 = cmotive (Lean-Grind-AC-Expr-op-con a b) in
+  λ heq_1. coe 1 0 (i. El (HEqᵖ {ℓu_1} {α = motive (heq_1 i)} ⦃c = cmotive (heq_1 i)⦄ (Expr-to_seq'-match_1 {ℓu_1}
+  motive (heq_1 i) h_1 h_2) {β = s1} ⦃d = s2⦄ (h_2 a b))) (heq_of_eq {ℓu_1} {α = s1} ⦃cα = s2⦄ {a = Lean-Grind-AC-Expr-cases_on {ℓu_1}
+  {motive = motive} (Lean-Grind-AC-Expr-op-con a b) h_1 h_2} {a' = h_2 a b} (λ _. h_2 a b))
+
+abbrev pub Expr-to_seq'-induct_unfolding : (motive : Lean-Grind-AC-Expr → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq →
+    Ω) → (case1 : (s1 : Lean-Grind-AC-Seq) → (x : ℕ) → El (motive (Lean-Grind-AC-Expr-var-con x) s1 (Seq-cons-con
+    x s1))) → (case2 : (s1 : Lean-Grind-AC-Seq) → (a : Lean-Grind-AC-Expr) → (e1 : Lean-Grind-AC-Expr) →
+    let s3 : Lean-Grind-AC-Seq = Expr-to_seq' e1 s1 in
+    let s4 : Lean-Grind-AC-Seq = Expr-to_seq' a s3 in
+    El (motive e1 s1 s3) → El (motive a s3 s4) → El (motive (Lean-Grind-AC-Expr-op-con a e1) s1 s4)) → (e : Lean-Grind-AC-Expr) →
+    (s : Lean-Grind-AC-Seq) → El (motive e s (Expr-to_seq' e s))
+Expr-to_seq'-induct_unfolding = λ motive. λ case1. λ case2. λ e. λ s. ∀ᵖ_elim {0} Lean-Grind-AC-Seq (λ s1. motive
+  e s1 (Expr-to_seq' e s1)) (Lean-Grind-AC-Expr-brec_on {0} {motive = λ e1. El (Allᵖ {0} Lean-Grind-AC-Seq (λ s1. motive
+  e1 s1 (Expr-to_seq' e1 s1)))} ⦃cmotive = λ e1. El-coded' (Allᵖ {0} Lean-Grind-AC-Seq (λ s1. motive e1 s1
+  (Expr-to_seq' e1 s1)))⦄ e (λ e1 f. ∀ᵖ_intro {0} Lean-Grind-AC-Seq (λ s1. motive e1 s1 (Expr-to_seq' e1
+  s1)) (λ s1. coe 1 0 (i. El (motive e1 s1 (Expr-to_seq'-eq_def e1 s1 i))) (Expr-to_seq'-match_1-splitter {0} (λ e2. ◌≡◌ {0}
+  {A = Lean-Grind-AC-Expr} e1 e2 → Lean-Grind-AC-Expr-Below {0} {motive = λ e3. El (Allᵖ {0} Lean-Grind-AC-Seq
+  (λ s2. motive e3 s2 (Expr-to_seq' e3 s2)))} ⦃cmotive = λ e3. El-coded' (Allᵖ {0} Lean-Grind-AC-Seq (λ s2. motive
+  e3 s2 (Expr-to_seq' e3 s2)))⦄ e2 → El (motive e2 s1 (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) e2
+  (λ x. Seq-cons-con x s1) (λ e3 b. Expr-to_seq' e3 (Expr-to_seq' b s1))))) e1 (λ x _ _. coe 1 0 (i. El (motive
+  (Lean-Grind-AC-Expr-var-con x) s1 (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄
+  {a = Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-var-con x) (λ x1. Seq-cons-con x1
+  s1) (λ e2 b. Expr-to_seq' e2 (Expr-to_seq' b s1))} {a' = Seq-cons-con x s1} (Expr-to_seq'-match_1-congr_eq_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Lean-Grind-AC-Expr-var-con x) (λ x1. Seq-cons-con
+  x1 s1) (λ e2 b. Expr-to_seq' e2 (Expr-to_seq' b s1)) x (λ _. Lean-Grind-AC-Expr-var-con x)) i))) (case1 s1 x))
+  (λ e2 b _ x. coe 1 0 (i. El (motive (Lean-Grind-AC-Expr-op-con e2 b) s1 (eq_of_heq {0} {α = Lean-Grind-AC-Seq}
+  ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-op-con
+  e2 b) (λ x1. Seq-cons-con x1 s1) (λ e3 b1. Expr-to_seq' e3 (Expr-to_seq' b1 s1))} {a' = Expr-to_seq' e2 (Expr-to_seq'
+  b s1)} (Expr-to_seq'-match_1-congr_eq_2 {0} (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Lean-Grind-AC-Expr-op-con
+  e2 b) (λ x1. Seq-cons-con x1 s1) (λ e3 b1. Expr-to_seq' e3 (Expr-to_seq' b1 s1)) e2 b (λ _. Lean-Grind-AC-Expr-op-con
+  e2 b)) i))) (case2 s1 e2 b (∀ᵖ_elim {0} Lean-Grind-AC-Seq (λ x1. motive b x1 (Expr-to_seq' b x1)) x.snd.fst
+  s1) (∀ᵖ_elim {0} Lean-Grind-AC-Seq (λ x1. motive e2 x1 (Expr-to_seq' e2 x1)) x.fst.fst (Expr-to_seq' b s1))))
+  (λ _. e1) f)))) s
+
+abbrev pub Expr-denote-to_seq' {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Seq-denote {ℓu_1} {α = α} in
+    let s3 = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (x : Associative {ℓu_1} {α = α}
+    ctx.op) → (e : Lean-Grind-AC-Expr) → (s : Lean-Grind-AC-Seq) →
+    let s4 : α = s2 ctx (Expr-to_seq' e s) in
+    let s5 : α = ctx.op (s3 ctx e) (s2 ctx s) in
+    ◌≡◌ {ℓu_1} {A = α} s4 s5
+Expr-denote-to_seq' = λ α.
+  let s2 = Seq-denote {ℓu_1} {α = α} in
+  let s3 = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ x. λ e. λ s.
+  let s4 : α = s2 ctx (Expr-to_seq' e s) in
+  let s5 : α = ctx.op (s3 ctx e) (s2 ctx s) in
+  let s6 = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} in
+  let s7 : ℕ → α = s6 ctx in
+  ≡ᵖ_elim {ℓu_1} α cα s4 s5 (Expr-to_seq'-induct_unfolding (λ e1 s8 s9. Eqᵖ {ℓu_1} α (s2 ctx s9) (ctx.op
+  (s3 ctx e1) (s2 ctx s8))) (λ s8 x1.
+  let s9 : α = s2 ctx s8 in
+  ≡ᵖ_intro {ℓu_1} α (s2 ctx (Seq-cons-con x1 s8)) (ctx.op (s3 ctx (Lean-Grind-AC-Expr-var-con x1)) s9) (λ _. ctx.op
+  (s6 ctx x1) s9)) (λ s8 a b ih2 ih1.
+  let s9 : α = s2 ctx s8 in
+  let s10 : α = s3 ctx a in
+  let s11 : α = Lean-Grind-AC-Expr-rec {ℓu_1} {motive = λ _. α} s7 (λ _ _. ctx.op) a in
+  let s12 : α = s2 ctx (Expr-to_seq' a (Expr-to_seq' b s8)) in
+  let s13 : α = s2 ctx (Expr-to_seq' b s8) in
+  let s14 : α = ctx.op (s3 ctx b) s9 in
+  let s15 : α = Lean-Grind-AC-Expr-rec {ℓu_1} {motive = λ _. α} s7 (λ _ _. ctx.op) b in
+  let s16 : α = ctx.op s11 (ctx.op s15 s9) in
+  let s17 : α = ctx.op s10 s14 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s12 (ctx.op s10 (≡ᵖ_elim {ℓu_1}
+  α cα s13 s14 ih2 i1))) (≡ᵖ_elim {ℓu_1} α cα s12 (ctx.op s10 s13) ih1)) i) (≡ᵖ_elim {ℓu_1} α cα
+  (ctx.op (s3 ctx (Lean-Grind-AC-Expr-op-con a b)) s9) s16 (x.assoc s11 s15 s9) i))) (≡ᵖ_intro {ℓu_1} α s17
+  s16 (λ _. s17))) e s)
+
+abbrev pub Seq-erase0-f : (s : Lean-Grind-AC-Seq) (f : Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+    ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s) → Lean-Grind-AC-Seq
+Seq-erase0-f s f = (elim s as (λ t. Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  t → Lean-Grind-AC-Seq) [ Seq-var-con x ↦ λ _. Seq-var-con x | Seq-cons-con x _ ↦ λ x1.
+  let s2 : Bool = inst_b_eq_seq-beq x1.fst (Seq-var-con 0) in
+  ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool (Nat-beq x
+  0) true⦄ x1.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s2 true) ⦃h = inst_decidable_eq_bool s2
+  true⦄ (Seq-var-con x) (Seq-cons-con x x1.fst)) ]) f
+
+abbrev pub Seq-erase0 : (s : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-erase0 s = (elim s as (λ t. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ t)) [ Seq-var-con x ↦ record { fst = Seq-var-con x; snd = PUnit-unit {0} }
+  | Seq-cons-con x (s1 → s_ih) ↦
+  let s3 : Bool = inst_b_eq_seq-beq s_ih.fst (Seq-var-con 0) in
+  record { fst = ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq x 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s3 true) ⦃h = inst_decidable_eq_bool
+  s3 true⦄ (Seq-var-con x) (Seq-cons-con x s_ih.fst)); snd = s_ih } ]).fst
+
+abbrev pub Seq-erase0-eq_def :
+    let s2 : ℕ → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq = λ x s3.
+    let s4 : Lean-Grind-AC-Seq = Seq-erase0 s3 in
+    let s5 : Bool = inst_b_eq_seq-beq s4 (Seq-var-con 0) in
+    ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool (Nat-beq
+    x 0) true⦄ s4 (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s5 true) ⦃h = inst_decidable_eq_bool s5
+    true⦄ (Seq-var-con x) (Seq-cons-con x s4)) in
+    (s : Lean-Grind-AC-Seq) →
+    let s3 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s Seq-var s2 in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-erase0 s) s3
+Seq-erase0-eq_def =
+  let s2 : ℕ → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq = λ x s3.
+  let s4 : Lean-Grind-AC-Seq = Seq-erase0 s3 in
+  let s5 : Bool = inst_b_eq_seq-beq s4 (Seq-var-con 0) in
+  ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool (Nat-beq x
+  0) true⦄ s4 (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s5 true) ⦃h = inst_decidable_eq_bool s5 true⦄
+  (Seq-var-con x) (Seq-cons-con x s4)) in
+  λ s.
+  let s3 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) s Seq-var s2 in
+  let s4 : ℕ → U {0} = λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} } in
+  let s5 : ℕ → Lean-Grind-AC-Seq → U {0} → U {0} = λ _ _ s_ih. record { carrier = PProd {0, 0} Lean-Grind-AC-Seq
+  s_ih.carrier; coded = PProd-coded {0, 0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {β = s_ih.carrier}
+  ⦃cβ = s_ih.coded⦄ } in
+  let s6 : (x : ℕ) → (s7 : Lean-Grind-AC-Seq) → (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s4 s5 (Seq-cons-con
+  x s7)).carrier → Lean-Grind-AC-Seq = λ x _ x1.
+  let s7 : Bool = inst_b_eq_seq-beq x1.fst (Seq-var-con 0) in
+  ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool (Nat-beq x
+  0) true⦄ x1.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s7 true) ⦃h = inst_decidable_eq_bool s7
+  true⦄ (Seq-var-con x) (Seq-cons-con x x1.fst)) in
+  let s7 : Lean-Grind-AC-Seq = Seq-erase0-match_1 {0} (λ s8. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}}
+  s4 s5 s8).carrier → Lean-Grind-AC-Seq) s (λ x _. Seq-var-con x) s6 (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s Seq-erase0-f).snd in
+  coe 1 0 (i. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Lean-Grind-AC-Seq-brec_on-eq {0} (λ _. Lean-Grind-AC-Seq)
+  (λ _. Lean-Grind-AC-Seq-coded) s Seq-erase0-f i) s3) (Seq-erase0-match_1-splitter {0} (λ s8. ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  s s8 → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s7 s3) s (λ x h. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s7 s3 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s8. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s4 s5 s8).carrier → Lean-Grind-AC-Seq) (h i) (λ x1 _. Seq-var-con x1) s6 (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (h i) Seq-erase0-f).snd) (Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (h i) Seq-var s2))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s8. (Lean-Grind-AC-Seq-rec {1}
+  {motive = λ _. U {0}} s4 s5 s8).carrier → Lean-Grind-AC-Seq) (Seq-var-con x) (λ x1 _. Seq-var-con x1) s6 (Lean-Grind-AC-Seq-brec_on-go {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (Seq-var-con x) Seq-erase0-f).snd)
+  (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Seq-var-con x) Seq-var s2) (λ _. Seq-var-con x)))) (λ x x1 h.
+  let s8 : PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (Seq-cons-con x x1)) = Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (Seq-cons-con x x1) Seq-erase0-f in
+  let s9 : Lean-Grind-AC-Seq = s8.snd.fst in
+  let s10 : Bool = inst_b_eq_seq-beq s9 (Seq-var-con 0) in
+  ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s7 s3 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-erase0-match_1 {0}
+  (λ s11. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s4 s5 s11).carrier → Lean-Grind-AC-Seq) (h i) (λ x2 _. Seq-var-con
+  x2) s6 (Lean-Grind-AC-Seq-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (h i) Seq-erase0-f).snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (h i) Seq-var s2))) (≡ᵖ_intro {0}
+  Lean-Grind-AC-Seq (Seq-erase0-match_1 {0} (λ s11. (Lean-Grind-AC-Seq-rec {1} {motive = λ _. U {0}} s4 s5 s11).carrier →
+  Lean-Grind-AC-Seq) (Seq-cons-con x x1) (λ x2 _. Seq-var-con x2) s6 s8.snd) (Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Seq-cons-con x x1) Seq-var s2) (λ _. ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq x 0) true⦄ s9 (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s10 true) ⦃h = inst_decidable_eq_bool
+  s10 true⦄ (Seq-var-con x) (Seq-cons-con x s9)))))) (λ _. s))
+
+abbrev pub Seq-sort : (s : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-sort s = elim s as (λ _. Lean-Grind-AC-Seq) [ Seq-var-con x ↦ Seq-var-con x | Seq-cons-con x s1 ↦ Seq-sort'
+  s1 (Seq-var-con x) ]
+
+abbrev pub inst_b_eq_seq-beq-nat : (x x' : Lean-Grind-AC-Seq) → Bool
+inst_b_eq_seq-beq-nat x x' =
+  let s1 = Lean-Grind-AC-Seq → Bool in
+  let s2 = Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Bool) Lean-Grind-AC-Seq-coded (λ _. Bool-coded) in
+  (elim x as (λ t. PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ t))
+  [ Seq-var-con x1 ↦ record { fst = λ x2. inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x1) → Bool} x2 (λ b _. Nat-beq-nat x1 b) (λ _ _. false)
+  (PUnit-unit {0}); snd = PUnit-unit {0} } | Seq-cons-con x1 (x2 → s_ih) ↦ record { fst = λ x3. inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x1 x2) →
+  Bool} x3 (λ b x4 x5. elim (Nat-beq-nat x1 b) as (λ _. Bool) [ false ↦ false | true ↦ x5.fst x4 ]) (λ _ _. false)
+  s_ih; snd = s_ih } ]).fst x'
+
+abbrev pub Seq-erase0-nat : (s : Lean-Grind-AC-Seq) → Lean-Grind-AC-Seq
+Seq-erase0-nat s = (elim s as (λ t. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ t)) [ Seq-var-con x ↦ record { fst = Seq-var-con x; snd = PUnit-unit {0} }
+  | Seq-cons-con x (s1 → s_ih) ↦
+  let s3 : Bool = inst_b_eq_seq-beq-nat s_ih.fst (Seq-var-con 0) in
+  record { fst = ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq-nat x 0) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq-nat x 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s3 true) ⦃h = inst_decidable_eq_bool
+  s3 true⦄ (Seq-var-con x) (Seq-cons-con x s_ih.fst)); snd = s_ih } ]).fst
+
+abbrev pub eq-norm_ai_cert : (lhs rhs : Lean-Grind-AC-Expr) (lhs' rhs' : Lean-Grind-AC-Seq) → Bool
+eq-norm_ai_cert lhs rhs lhs' rhs' = elim (Seq-beq'-nat (Seq-erase0-nat (Expr-to_seq lhs)) lhs') as (λ _. Bool)
+  [ false ↦ false | true ↦ Seq-beq'-nat (Seq-erase0-nat (Expr-to_seq rhs)) rhs' ]
+
+abbrev pub Seq-denote-sort {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (h : Associative {ℓu_1} {α = α}
+    ctx.op) → (h' : Commutative {ℓu_1} {α = α} ctx.op) → (s : Lean-Grind-AC-Seq) →
+    let s3 = ◌≡◌ {ℓu_1} {A = α} (s2 ctx (Seq-sort s)) (s2 ctx s) in
+    s3
+Seq-denote-sort = λ α.
+  let s2 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ h. λ h'. λ s.
+  let s3 = ◌≡◌ {ℓu_1} {A = α} (s2 ctx (Seq-sort s)) (s2 ctx s) in
+  let s4 = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} in
+  Lean-Grind-AC-Seq-cases_on {ℓu_1} {motive = λ t. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s t → s3} s (λ x h1. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s2 ctx (Seq-sort (h1 i))) (s2 ctx (h1 i))) (λ _. s4 ctx x)) (λ x s5 h1.
+  let s6 : α = s4 ctx x in
+  let s7 : α = s2 ctx s5 in
+  let s8 : α = ctx.op s6 s7 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (Seq-sort (h1 i))) (s2 ctx (h1 i))) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (Seq-denote-sort' {ℓu_1} α cα ctx h h' s5 (Seq-var-con x) i) s8) (≡ᵖ_elim {ℓu_1} α cα (ctx.op
+  s7 s6) s8 (h'.comm s7 s6)))) (λ _. s)
+
+abbrev pub Expr-to_seq-eq_def : (e : Lean-Grind-AC-Expr) →
+    let s1 : Lean-Grind-AC-Seq = Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) e Seq-var (λ e1 b. Expr-to_seq'
+    e1 (Expr-to_seq b)) in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Expr-to_seq e) s1
+Expr-to_seq-eq_def = λ e.
+  let s1 : Lean-Grind-AC-Seq = Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) e Seq-var (λ e1 b. Expr-to_seq'
+  e1 (Expr-to_seq b)) in
+  let s2 : ℕ → U {0} = λ _. record { carrier = PUnit {0}; coded = PUnit-coded {0} } in
+  let s3 : Lean-Grind-AC-Expr → Lean-Grind-AC-Expr → U {0} → U {0} → U {0} = λ _ _ lhs_ih rhs_ih.
+  let s4 = PProd {0, 0} Lean-Grind-AC-Seq lhs_ih.carrier in
+  let s5 = PProd {0, 0} Lean-Grind-AC-Seq rhs_ih.carrier in
+  record { carrier = PProd {0, 0} s4 s5; coded = PProd-coded {0, 0} {α = s4} ⦃cα = PProd-coded {0, 0} {α = Lean-Grind-AC-Seq}
+  ⦃cα = Lean-Grind-AC-Seq-coded⦄ {β = lhs_ih.carrier} ⦃cβ = lhs_ih.coded⦄⦄ {β = s5} ⦃cβ = PProd-coded {0, 0}
+  {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {β = rhs_ih.carrier} ⦃cβ = rhs_ih.coded⦄⦄ } in
+  let s4 : Lean-Grind-AC-Seq = Expr-to_seq'-match_1 {0} (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}}
+  s2 s3 e1).carrier → Lean-Grind-AC-Seq) e (λ x _. Seq-var-con x) (λ e1 _ x. Expr-to_seq' e1 x.snd.fst) (Lean-Grind-AC-Expr-brec_on-go {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ e Expr-to_seq-f).snd in
+  coe 1 0 (i. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Lean-Grind-AC-Expr-brec_on-eq {0} (λ _. Lean-Grind-AC-Seq)
+  (λ _. Lean-Grind-AC-Seq-coded) e Expr-to_seq-f i) s1) (Expr-to_seq'-match_1-splitter {0} (λ b. ◌≡◌ {0}
+  {A = Lean-Grind-AC-Expr} e b → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s4 s1) e (λ x h. ≡ᵖ_elim {0} Lean-Grind-AC-Seq
+  Lean-Grind-AC-Seq-coded s4 s1 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0} (λ e1. (Lean-Grind-AC-Expr-rec {1}
+  {motive = λ _. U {0}} s2 s3 e1).carrier → Lean-Grind-AC-Seq) (h i) (λ x1 _. Seq-var-con x1) (λ e1 _ x1. Expr-to_seq'
+  e1 x1.snd.fst) (Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (h i) Expr-to_seq-f).snd) (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) (h i) Seq-var (λ e1 b. Expr-to_seq'
+  e1 (Expr-to_seq b))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0} (λ e1. (Lean-Grind-AC-Expr-rec {1}
+  {motive = λ _. U {0}} s2 s3 e1).carrier → Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-var-con x) (λ x1 _. Seq-var-con
+  x1) (λ e1 _ x1. Expr-to_seq' e1 x1.snd.fst) (Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (Lean-Grind-AC-Expr-var-con x) Expr-to_seq-f).snd) (Expr-to_seq'-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-var-con x) Seq-var (λ e1 b. Expr-to_seq' e1 (Expr-to_seq b))) (λ _. Seq-var-con
+  x)))) (λ b b1 h.
+  let s5 : PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Expr-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (Lean-Grind-AC-Expr-op-con b b1)) = Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (Lean-Grind-AC-Expr-op-con b b1) Expr-to_seq-f in
+  ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s4 s1 (coe 1 0 (i. El (Eqᵖ {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0}
+  (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}} s2 s3 e1).carrier → Lean-Grind-AC-Seq) (h i) (λ x _. Seq-var-con
+  x) (λ e1 _ x. Expr-to_seq' e1 x.snd.fst) (Lean-Grind-AC-Expr-brec_on-go {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ (h i) Expr-to_seq-f).snd) (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (h i) Seq-var (λ e1 b2. Expr-to_seq' e1 (Expr-to_seq b2))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Expr-to_seq'-match_1 {0}
+  (λ e1. (Lean-Grind-AC-Expr-rec {1} {motive = λ _. U {0}} s2 s3 e1).carrier → Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-op-con
+  b b1) (λ x _. Seq-var-con x) (λ e1 _ x. Expr-to_seq' e1 x.snd.fst) s5.snd) (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Lean-Grind-AC-Expr-op-con b b1) Seq-var (λ e1 b2. Expr-to_seq' e1 (Expr-to_seq b2))) (λ _. Expr-to_seq' b s5.snd.snd.fst))))
+  (λ _. e))
+
+abbrev pub Expr-to_seq-induct_unfolding : (motive : Lean-Grind-AC-Expr → Lean-Grind-AC-Seq → Ω) → (case1 : (x : ℕ) →
+    El (motive (Lean-Grind-AC-Expr-var-con x) (Seq-var-con x))) → (case2 : (a : Lean-Grind-AC-Expr) → (b : Lean-Grind-AC-Expr) →
+    El (motive b (Expr-to_seq b)) → El (motive (Lean-Grind-AC-Expr-op-con a b) (Expr-to_seq' a (Expr-to_seq b)))) →
+    (e : Lean-Grind-AC-Expr) → El (motive e (Expr-to_seq e))
+Expr-to_seq-induct_unfolding = λ motive. λ case1. λ case2. λ e. Lean-Grind-AC-Expr-brec_on {0} {motive = λ a. El
+  (motive a (Expr-to_seq a))} ⦃cmotive = λ a. El-coded' (motive a (Expr-to_seq a))⦄ e (λ e1 f. coe 1 0 (i. El
+  (motive e1 (Expr-to_seq-eq_def e1 i))) (Expr-to_seq'-match_1-splitter {0} (λ e2. ◌≡◌ {0} {A = Lean-Grind-AC-Expr}
+  e1 e2 → Lean-Grind-AC-Expr-Below {0} {motive = λ a. El (motive a (Expr-to_seq a))} ⦃cmotive = λ a. El-coded'
+  (motive a (Expr-to_seq a))⦄ e2 → El (motive e2 (Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq) e2 Seq-var
+  (λ e3 a. Expr-to_seq' e3 (Expr-to_seq a))))) e1 (λ x _ _. coe 1 0 (i. El (motive (Lean-Grind-AC-Expr-var-con
+  x) (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Expr-to_seq'-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Lean-Grind-AC-Expr-var-con x) Seq-var (λ e2 a. Expr-to_seq' e2 (Expr-to_seq a))} {a' = Seq-var-con x} (Expr-to_seq'-match_1-congr_eq_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Lean-Grind-AC-Expr-var-con x) Seq-var (λ e2 a. Expr-to_seq'
+  e2 (Expr-to_seq a)) x (λ _. Lean-Grind-AC-Expr-var-con x)) i))) (case1 x)) (λ e2 b _ x. coe 1 0 (i. El (motive
+  (Lean-Grind-AC-Expr-op-con e2 b) (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Expr-to_seq'-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) (Lean-Grind-AC-Expr-op-con e2 b) Seq-var (λ e3 a. Expr-to_seq' e3 (Expr-to_seq a))}
+  {a' = Expr-to_seq' e2 (Expr-to_seq b)} (Expr-to_seq'-match_1-congr_eq_2 {0} (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded)
+  (Lean-Grind-AC-Expr-op-con e2 b) Seq-var (λ e3 a. Expr-to_seq' e3 (Expr-to_seq a)) e2 b (λ _. Lean-Grind-AC-Expr-op-con
+  e2 b)) i))) (case2 e2 b x.snd.fst)) (λ _. e1) f))
+
+abbrev pub Expr-denote-to_seq {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Seq-denote {ℓu_1} {α = α} in
+    let s2 = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (x : Associative {ℓu_1} {α = α}
+    ctx.op) → (e : Lean-Grind-AC-Expr) →
+    let s3 : α = s1 ctx (Expr-to_seq e) in
+    let s4 : α = s2 ctx e in
+    ◌≡◌ {ℓu_1} {A = α} s3 s4
+Expr-denote-to_seq = λ α.
+  let s1 = Seq-denote {ℓu_1} {α = α} in
+  let s2 = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ x. λ e.
+  let s3 : α = s1 ctx (Expr-to_seq e) in
+  let s4 : α = s2 ctx e in
+  ≡ᵖ_elim {ℓu_1} α cα s3 s4 (Expr-to_seq-induct_unfolding (λ e1 x1. Eqᵖ {ℓu_1} α (s1 ctx x1) (s2 ctx
+  e1)) (λ x1. ≡ᵖ_intro {ℓu_1} α (s1 ctx (Seq-var-con x1)) (s2 ctx (Lean-Grind-AC-Expr-var-con x1)) (λ _. Lean-Grind-AC-Var-denote {ℓu_1}
+  {α = α} ctx x1)) (λ e1 b ih1.
+  let s5 : α = s2 ctx e1 in
+  let s6 : Lean-Grind-AC-Seq = Expr-to_seq b in
+  let s7 : α = s2 ctx b in
+  let s8 : α = s2 ctx (Lean-Grind-AC-Expr-op-con e1 b) in
+  let s9 : α = ctx.op s5 s7 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (s1 ctx (Expr-to_seq' e1 s6)) (ctx.op
+  s5 (≡ᵖ_elim {ℓu_1} α cα (s1 ctx s6) s7 ih1 i1))) (Expr-denote-to_seq' {ℓu_1} α cα ctx x e1 s6)) i)
+  s8)) (≡ᵖ_intro {ℓu_1} α s9 s8 (λ _. s9))) e)
+
+abbrev pub Seq-erase0-induct_unfolding : (motive : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Ω) → (case1 : (x : ℕ) →
+    El (motive (Seq-var-con x) (Seq-var-con x))) → (case2 : (x : ℕ) → (s1 : Lean-Grind-AC-Seq) → El (Allᵖ {0}
+    (El (Eqᵖ {0} Bool (Nat-beq x 0) true)) (λ _. Allᵖ {0} (El (motive s1 (Seq-erase0 s1))) (λ _. motive (Seq-cons-con
+    x s1) (Seq-erase0 s1))))) → (case3 : (x : ℕ) → (s1 : Lean-Grind-AC-Seq) → El (Allᵖ {0} (El (Notᵖ
+    (Eqᵖ {0} Bool (Nat-beq x 0) true))) (λ _. Allᵖ {0} (El (Eqᵖ {0} Bool (inst_b_eq_seq-beq (Seq-erase0 s1)
+    (Seq-var-con 0)) true)) (λ _. Allᵖ {0} (El (motive s1 (Seq-erase0 s1))) (λ _. motive (Seq-cons-con x s1)
+    (Seq-var-con x)))))) → (case4 : (x : ℕ) → (s1 : Lean-Grind-AC-Seq) →
+    let s3 : Lean-Grind-AC-Seq = Seq-erase0 s1 in
+    El (Allᵖ {0} (El (Notᵖ (Eqᵖ {0} Bool (Nat-beq x 0) true))) (λ _. Allᵖ {0} (El (Notᵖ (Eqᵖ {0} Bool
+    (inst_b_eq_seq-beq s3 (Seq-var-con 0)) true))) (λ _. Allᵖ {0} (El (motive s1 s3)) (λ _. motive (Seq-cons-con
+    x s1) (Seq-cons-con x s3)))))) → (s : Lean-Grind-AC-Seq) → El (motive s (Seq-erase0 s))
+Seq-erase0-induct_unfolding = λ motive. λ case1. λ case2. λ case3. λ case4. λ s.
+  let s2 : ℕ → Lean-Grind-AC-Seq → Lean-Grind-AC-Seq = λ x s3.
+  let s4 : Lean-Grind-AC-Seq = Seq-erase0 s3 in
+  let s5 : Bool = inst_b_eq_seq-beq s4 (Seq-var-con 0) in
+  ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool (Nat-beq x
+  0) true⦄ s4 (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s5 true) ⦃h = inst_decidable_eq_bool s5 true⦄
+  (Seq-var-con x) (Seq-cons-con x s4)) in
+  Lean-Grind-AC-Seq-brec_on {0} {motive = λ s3. El (motive s3 (Seq-erase0 s3))} ⦃cmotive = λ s3. El-coded' (motive
+  s3 (Seq-erase0 s3))⦄ s (λ s3 f. coe 1 0 (i. El (motive s3 (Seq-erase0-eq_def s3 i))) (Seq-erase0-match_1-splitter {0}
+  (λ s4. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s3 s4 → Lean-Grind-AC-Seq-Below {0} {motive = λ s5. El (motive
+  s5 (Seq-erase0 s5))} ⦃cmotive = λ s5. El-coded' (motive s5 (Seq-erase0 s5))⦄ s4 → El (motive s4 (Seq-erase0-match_1 {0}
+  (λ _. Lean-Grind-AC-Seq) s4 Seq-var s2))) s3 (λ x _ _. coe 1 0 (i. El (motive (Seq-var-con x) (eq_of_heq {0}
+  {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄ {a = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (Seq-var-con x) Seq-var s2} {a' = Seq-var-con x} (Seq-erase0-match_1-congr_eq_1 {0} (λ _. Lean-Grind-AC-Seq)
+  (λ _. Lean-Grind-AC-Seq-coded) (Seq-var-con x) Seq-var s2 x (λ _. Seq-var-con x)) i))) (case1 x)) (λ x s4 _ x1.
+  let s5 : Bool = Nat-beq x 0 in
+  let s6 : Ω = Eqᵖ {0} Bool s5 true in
+  let s7 : Decidable s6 = inst_decidable_eq_bool s5 true in
+  let s8 = El s6 in
+  let s9 = El (Notᵖ s6) in
+  let s10 : Lean-Grind-AC-Seq = Seq-erase0 s4 in
+  let s11 : Bool = inst_b_eq_seq-beq s10 (Seq-var-con 0) in
+  let s12 : Ω = Eqᵖ {0} Bool s11 true in
+  let s13 : Decidable s12 = inst_decidable_eq_bool s11 true in
+  let s14 : Lean-Grind-AC-Seq = ite {0} {α = Lean-Grind-AC-Seq} s12 ⦃h = s13⦄ (Seq-var-con x) (Seq-cons-con
+  x s10) in
+  let s15 : Lean-Grind-AC-Seq = ite {0} {α = Lean-Grind-AC-Seq} s6 ⦃h = s7⦄ s10 s14 in
+  let s16 = El (motive s4 s10) in
+  let s17 : Ω = motive (Seq-cons-con x s4) s10 in
+  let s18 = El s12 in
+  let s19 : Ω = motive (Seq-cons-con x s4) (Seq-var-con x) in
+  let s20 : Ω = Allᵖ {0} s16 (λ _. s19) in
+  let s21 : Ω = motive (Seq-cons-con x s4) (Seq-cons-con x s10) in
+  let s22 = El (Notᵖ s12) in
+  let s23 : Ω = Allᵖ {0} s16 (λ _. s21) in
+  coe 1 0 (i. El (motive (Seq-cons-con x s4) (eq_of_heq {0} {α = Lean-Grind-AC-Seq} ⦃cα = Lean-Grind-AC-Seq-coded⦄
+  {a = Seq-erase0-match_1 {0} (λ _. Lean-Grind-AC-Seq) (Seq-cons-con x s4) Seq-var s2} {a' = s15} (Seq-erase0-match_1-congr_eq_2 {0}
+  (λ _. Lean-Grind-AC-Seq) (λ _. Lean-Grind-AC-Seq-coded) (Seq-cons-con x s4) Seq-var s2 x s4 (λ _. Seq-cons-con
+  x s4)) i))) (by_cases {0, 0} (◌≡◌ {0} {A = Bool} s5 true) (path-prop {0} Bool Bool-coded s5 true) (El (motive
+  (Seq-cons-con x s4) s15)) (λ h.
+  let s24 : s8 = ≡ᵖ_intro {0} Bool s5 true h in
+  coe 1 0 (i. El (motive (Seq-cons-con x s4) (ite-eq_left {0} s6 s7 s24 Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s10 s14 i))) (∀ᵖ_elim {0} s16 (λ _. s17) (∀ᵖ_elim {0} s8 (λ _. Allᵖ {0} s16 (λ _. s17)) (case2 x
+  s4) s24) x1.fst)) (λ h.
+  let s24 : s8 → ⊥ = λ x2. h (≡ᵖ_elim {0} Bool Bool-coded s5 true x2) in
+  let s25 : s9 = ¬ᵖ_intro s6 s24 in
+  coe 1 0 (i. El (motive (Seq-cons-con x s4) (ite-eq_right {0} s6 s7 s24 Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s10 s14 i))) (by_cases {0, 0} (◌≡◌ {0} {A = Bool} s11 true) (path-prop {0} Bool Bool-coded s11 true) (El
+  (motive (Seq-cons-con x s4) s14)) (λ h1.
+  let s26 : s18 = ≡ᵖ_intro {0} Bool s11 true h1 in
+  coe 1 0 (i. El (motive (Seq-cons-con x s4) (ite-eq_left {0} s12 s13 s26 Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  (Seq-var-con x) (Seq-cons-con x s10) i))) (∀ᵖ_elim {0} s16 (λ _. s19) (∀ᵖ_elim {0} s18 (λ _. s20) (∀ᵖ_elim {0}
+  s9 (λ _. Allᵖ {0} s18 (λ _. s20)) (case3 x s4) s25) s26) x1.fst)) (λ h1.
+  let s26 : s18 → ⊥ = λ x2. h1 (≡ᵖ_elim {0} Bool Bool-coded s11 true x2) in
+  coe 1 0 (i. El (motive (Seq-cons-con x s4) (ite-eq_right {0} s12 s13 s26 Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  (Seq-var-con x) (Seq-cons-con x s10) i))) (∀ᵖ_elim {0} s16 (λ _. s21) (∀ᵖ_elim {0} s22 (λ _. s23) (∀ᵖ_elim {0}
+  s9 (λ _. Allᵖ {0} s22 (λ _. s23)) (case4 x s4) s25) (¬ᵖ_intro s12 s26)) x1.fst)))))) (λ _. s3) f))
+
+abbrev pub Lean-Grind-AC-refl {ℓu_1} : (α : Type ℓu_1) (ctx : Lean-Grind-AC-Context {ℓu_1} α) (s : Lean-Grind-AC-Seq) →
+    ◌≡◌ {ℓu_1} {A = α} (Seq-denote {ℓu_1} {α = α} ctx s) (Seq-denote {ℓu_1} {α = α} ctx s)
+Lean-Grind-AC-refl α ctx s = λ _. Seq-denote {ℓu_1} {α = α} ctx s
+
+abbrev pub inst_b_eq_seq-beq-eq_1 : (a b : ℕ) → ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-var-con a)
+    (Seq-var-con b)) (Nat-beq a b)
+inst_b_eq_seq-beq-eq_1 a b = λ _. inst_b_eq_seq-beq (Seq-var-con a) (Seq-var-con b)
+
+abbrev pub inst_b_eq_seq-beq_spec_2 : (a : ℕ) (a_1 : Lean-Grind-AC-Seq) (b : ℕ) (b_1 : Lean-Grind-AC-Seq) →
+    ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-cons-con a a_1) (Seq-cons-con b b_1)) (Bool-and (Nat-beq a
+    b) (inst_b_eq_seq-beq a_1 b_1))
+inst_b_eq_seq-beq_spec_2 a a_1 b b_1 = inst_b_eq_seq-beq-eq_2 a a_1 b b_1
+
+abbrev pub inst_b_eq_seq-beq_spec_1 : (a b : ℕ) → ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-var-con a)
+    (Seq-var-con b)) (Nat-beq a b)
+inst_b_eq_seq-beq_spec_1 a b = inst_b_eq_seq-beq-eq_1 a b
+
+abbrev pub inst_refl_b_eq_seq : ReflBEq {0} Lean-Grind-AC-Seq ⦃i1 = inst_b_eq_seq⦄
+inst_refl_b_eq_seq =
+  let s1 = BEq-refl {0} ℕ closed-1b866a419d70 (Nat-inst_lawful_b_eq).to_refl_b_eq in
+  ReflBEq-mk {0} {α = Lean-Grind-AC-Seq} ⦃i1 = inst_b_eq_seq⦄ (λ a. ≡ᵖ_intro {0} Bool (inst_b_eq_seq-beq
+  a a) true (Lean-Grind-AC-Seq-rec {0} {motive = λ x. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq x x) true} (λ x. coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-var-con x) (Seq-var-con x)) (s1 x i1))
+  (inst_b_eq_seq-beq_spec_1 x x)) i) true) (λ _. true)) (λ x s s_ih. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = Bool} (inst_b_eq_seq-beq_spec_2 x s x s i1) true) (coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Nat-beq
+  x x) (inst_b_eq_seq-beq s s)) (Bool-and_true true i1)) (λ i1. Bool-and (s1 x i1) (s_ih i1)))) i) true) (λ _. true))
+  a))
+
+abbrev pub inst_lawful_b_eq_seq : LawfulBEq {0} Lean-Grind-AC-Seq ⦃i1 = inst_b_eq_seq⦄
+inst_lawful_b_eq_seq =
+  let s1 : ReflBEq {0} ℕ ⦃i1 = closed-1b866a419d70⦄ = (Nat-inst_lawful_b_eq).to_refl_b_eq in
+  let s2 = λ (f : Lean-Grind-AC-Seq → ℕ) (b : Lean-Grind-AC-Seq) (t : Lean-Grind-AC-Seq). no_confusion_of_nat {0}
+  {α = Lean-Grind-AC-Seq} f {a = b} {b = t} in
+  LawfulBEq-mk {0} {α = Lean-Grind-AC-Seq} ⦃i1 = inst_b_eq_seq⦄ ⦃toReflBEq = inst_refl_b_eq_seq⦄ (λ a b a1. ≡ᵖ_intro {0}
+  Lean-Grind-AC-Seq a b (Lean-Grind-AC-Seq-rec {0} {motive = λ x. (b1 : Lean-Grind-AC-Seq) → ◌≡◌ {0} {A = Bool}
+  (inst_b_eq_seq-beq x b1) true → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} x b1} (λ x b1. Lean-Grind-AC-Seq-cases_on {0}
+  {motive = λ t. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} b1 t → ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-var-con
+  x) b1) true → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-var-con x) b1} b1 (λ x1 h.
+  let s3 : Ω = Eqᵖ {0} ℕ x x1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-var-con x) (h i)) true → ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  (Seq-var-con x) (h i)) (λ x2. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-var-con x) (Seq-var-con
+  x1) (deriving_lawful_beq_helper_nd {0} ℕ x x1 closed-1b866a419d70 s1 (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con
+  x) (Seq-var-con x1)) (λ x3. ≡ᵖ_elim {0} ℕ ℕ_coded x x1 (∀ᵖ_elim {0} (El s3) (λ _. s3) (coe 1 0 (i. El
+  (imp_self-simp_1 s3 i)) ⊤ᵖ_intro) (coe 0 1 (i. El (beq_iff_eq-simp_1 {0} ℕ ℕ_coded closed-1b866a419d70
+  Nat-inst_lawful_b_eq x x1 i)) (≡ᵖ_intro {0} Bool (Nat-beq x x1) true x3)))) (Eq-ndrec⁰ {0} {α = ℕ} {a = x}
+  {motive = λ x3. Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con x3)} (≡ᵖ_intro {0} Lean-Grind-AC-Seq
+  (Seq-var-con x) (Seq-var-con x) (λ _. Seq-var-con x)) {b = x1}) (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq_spec_1
+  x x1 i) true) x2)))) (λ x1 s h. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-var-con x) (h i))
+  true → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-var-con x) (h i)) (λ x2. void {0} (◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  (Seq-var-con x) (Seq-cons-con x1 s)) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = false}
+  {b = true} (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq_spec_3 (Seq-var-con x) (Seq-cons-con x1 s)
+  (λ a2 b2 x3 x4.
+  let s4 = El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x1 s) (Seq-var-con b2)) in
+  let s5 : Ω = Allᵖ {0} s4 (λ _. Falseᵖ) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} s4 (λ _. Falseᵖ) (Seq-var-no_confusion {0} {P = El s5} ⦃cP = El-coded' s5⦄
+  {x = x} {x' = a2} (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-var-con x) (Seq-var-con a2) x3) (λ _. ∀ᵖ_intro {0}
+  s4 (λ _. Falseᵖ) (λ x5. void {0} (El Falseᵖ) (⊥ᵖ_elim (s2 Lean-Grind-AC-Seq-ctor_idx (Seq-cons-con x1
+  s) (Seq-var-con b2) (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x1 s) (Seq-var-con
+  b2) x5)))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-cons-con x1 s) (Seq-var-con b2) x4))) (λ a2 x3 b2 b3 x4. void {0}
+  (◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-cons-con x1 s) (Seq-cons-con b2 b3) → ⊥) (⊥ᵖ_elim (s2 Lean-Grind-AC-Seq-ctor_idx
+  (Seq-var-con x) (Seq-cons-con a2 x3) x4))) i) true) x2))))) (λ _. b1)) (λ x b1 s_ih s. Lean-Grind-AC-Seq-cases_on {0}
+  {motive = λ t. ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s t → ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-cons-con
+  x b1) s) true → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-cons-con x b1) s} s (λ a2 h. coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (inst_b_eq_seq-beq (Seq-cons-con x b1) (h i)) true → ◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-cons-con
+  x b1) (h i)) (λ x1. void {0} (◌≡◌ {0} {A = Lean-Grind-AC-Seq} (Seq-cons-con x b1) (Seq-var-con a2)) (⊥ᵖ_elim
+  (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = false} {b = true} (coe 0 1 (i. ◌≡◌ {0} {A = Bool}
+  (inst_b_eq_seq-beq_spec_3 (Seq-cons-con x b1) (Seq-var-con a2) (λ b2 b3 x2. void {0} (◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  (Seq-var-con a2) (Seq-var-con b3) → ⊥) (⊥ᵖ_elim (s2 Lean-Grind-AC-Seq-ctor_idx (Seq-cons-con x b1) (Seq-var-con
+  b2) x2))) (λ b2 x2 b3 b4 x3 x4.
+  let s4 = El (Eqᵖ {0} Lean-Grind-AC-Seq (Seq-var-con a2) (Seq-cons-con b3 b4)) in
+  let s5 : Ω = Allᵖ {0} s4 (λ _. Falseᵖ) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} s4 (λ _. Falseᵖ) (Seq-cons-no_confusion {0} {P = El s5} ⦃cP = El-coded' s5⦄
+  {x = x} {s = b1} {x' = b2} {s' = x2} (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-cons-con x b1) (Seq-cons-con b2
+  x2) x3) (λ _ _. ∀ᵖ_intro {0} s4 (λ _. Falseᵖ) (λ x5. void {0} (El Falseᵖ) (⊥ᵖ_elim (s2 Lean-Grind-AC-Seq-ctor_idx
+  (Seq-var-con a2) (Seq-cons-con b3 b4) (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-var-con
+  a2) (Seq-cons-con b3 b4) x5)))))) (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-var-con a2) (Seq-cons-con b3 b4) x4)))
+  i) true) x1))))) (λ a2 x1 h.
+  let s4 : Ω = Eqᵖ {0} ℕ x a2 in
+  let s5 : Bool = inst_b_eq_seq-beq b1 x1 in
+  let s6 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x b1) (Seq-cons-con a2 x1) in
+  let s7 = El (Eqᵖ {0} Bool s5 true) in
+  let s8 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con x b1) (Seq-cons-con x x1) in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq (Seq-cons-con x b1) (h i)) true → ◌≡◌ {0} {A = Lean-Grind-AC-Seq}
+  (Seq-cons-con x b1) (h i)) (λ x2. ≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded (Seq-cons-con x b1)
+  (Seq-cons-con a2 x1) (and_true_curry (Nat-beq x a2) s5 s6 (λ a3 a4. ∀ᵖ_elim {0} s7 (λ _. s6) (deriving_lawful_beq_helper_nd {0}
+  ℕ x a2 closed-1b866a419d70 s1 (Allᵖ {0} s7 (λ _. s6)) (λ x3. ≡ᵖ_elim {0} ℕ ℕ_coded x a2 (∀ᵖ_elim {0}
+  (El s4) (λ _. s4) (coe 1 0 (i. El (imp_self-simp_1 s4 i)) ⊤ᵖ_intro) (coe 0 1 (i. El (beq_iff_eq-simp_1 {0}
+  ℕ ℕ_coded closed-1b866a419d70 Nat-inst_lawful_b_eq x a2 i)) (≡ᵖ_intro {0} Bool (Nat-beq x a2) true x3))))
+  (Eq-ndrec⁰ {0} {α = ℕ} {a = x} {motive = λ b2. Allᵖ {0} s7 (λ _. Eqᵖ {0} Lean-Grind-AC-Seq (Seq-cons-con
+  x b1) (Seq-cons-con b2 x1))} (∀ᵖ_intro {0} s7 (λ _. s8) (λ a5. deriving_lawful_beq_helper_nd {0} Lean-Grind-AC-Seq
+  b1 x1 inst_b_eq_seq inst_refl_b_eq_seq s8 (s_ih x1) (Eq-ndrec⁰ {0} {α = Lean-Grind-AC-Seq} {a = b1} {motive = λ t. Eqᵖ {0}
+  Lean-Grind-AC-Seq (Seq-cons-con x b1) (Seq-cons-con x t)} (≡ᵖ_intro {0} Lean-Grind-AC-Seq (Seq-cons-con x
+  b1) (Seq-cons-con x b1) (λ _. Seq-cons-con x b1)) {b = x1}) (≡ᵖ_elim {0} Bool Bool-coded s5 true a5))) {b = a2})
+  a3) (≡ᵖ_intro {0} Bool s5 true a4)) (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (inst_b_eq_seq-beq_spec_2 x b1 a2
+  x1 i) true) x2)))) (λ _. s)) a b a1))
+
+abbrev pub Seq-denote-erase0 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) →
+    let s3 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx 0 in
+    (h : LawfulIdentity {ℓu_1} {α = α} ctx.op s3) → (s : Lean-Grind-AC-Seq) →
+    let s4 : α = s2 ctx (Seq-erase0 s) in
+    let s5 : α = s2 ctx s in
+    ◌≡◌ {ℓu_1} {A = α} s4 s5
+Seq-denote-erase0 = λ α.
+  let s2 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx.
+  let s3 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx 0 in
+  λ h. λ s.
+  let s4 : α = s2 ctx (Seq-erase0 s) in
+  let s5 : α = s2 ctx s in
+  ≡ᵖ_elim {ℓu_1} α cα s4 s5 (Seq-erase0-induct_unfolding (λ s6 s7. Eqᵖ {ℓu_1} α (s2 ctx s7) (s2 ctx
+  s6)) (λ x.
+  let s6 : α = s2 ctx (Seq-var-con x) in
+  ≡ᵖ_intro {ℓu_1} α s6 s6 (λ _. Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x)) (λ x s6.
+  let s7 : α = s2 ctx (Seq-erase0 s6) in
+  let s8 : α = s2 ctx s6 in
+  let s9 = El (Eqᵖ {ℓu_1} α s7 s8) in
+  let s10 : Ω = Eqᵖ {ℓu_1} α s7 (s2 ctx (Seq-cons-con x s6)) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} Bool (Nat-beq x 0) true)) (λ _. Allᵖ {0} s9 (λ _. s10)) (λ h1. ∀ᵖ_intro {0}
+  s9 (λ _. s10) (λ ih1. coe 1 0 (i. El (Eqᵖ {ℓu_1} α (≡ᵖ_elim {ℓu_1} α cα s7 s8 ih1 i) (s2 ctx (Seq-cons-con
+  (≡ᵖ_elim {0} ℕ ℕ_coded x 0 (coe 0 1 (i1. El (beq_iff_eq-simp_1 {0} ℕ ℕ_coded closed-1b866a419d70 Nat-inst_lawful_b_eq
+  x 0 i1)) h1) i) s6)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s8 (≡ᵖ_elim {ℓu_1} α cα (ctx.op s3 s8) s8 (h.to_lawful_left_identity.left_id
+  s8) i))) (≡ᵖ_intro {ℓu_1} α s8 s8 (λ _. s8)))))) (λ x s6.
+  let s7 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x in
+  let s8 : Lean-Grind-AC-Seq = Seq-erase0 s6 in
+  let s9 = El (Eqᵖ {0} Bool (inst_b_eq_seq-beq s8 (Seq-var-con 0)) true) in
+  let s10 : α = s2 ctx s8 in
+  let s11 : α = s2 ctx s6 in
+  let s12 = El (Eqᵖ {ℓu_1} α s10 s11) in
+  let s13 : Ω = Eqᵖ {ℓu_1} α (s2 ctx (Seq-var-con x)) (s2 ctx (Seq-cons-con x s6)) in
+  let s14 : Ω = Allᵖ {0} s12 (λ _. s13) in
+  ∀ᵖ_intro {0} (El (Notᵖ (Eqᵖ {0} Bool (Nat-beq x 0) true))) (λ _. Allᵖ {0} s9 (λ _. s14)) (λ _. ∀ᵖ_intro {0}
+  s9 (λ _. s14) (λ h1. ∀ᵖ_intro {0} s12 (λ _. s13) (λ ih1. coe 1 0 (i. El (Eqᵖ {ℓu_1} α s7 (≡ᵖ_elim {ℓu_1}
+  α cα (ctx.op s7 s11) s7 ((coe 0 1 (i1. LawfulIdentity {ℓu_1} {α = α} ctx.op ((coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} (s2 ctx (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s8 (Seq-var-con 0) (coe 0 1 (i3. El
+  (beq_iff_eq-simp_1 {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded inst_b_eq_seq inst_lawful_b_eq_seq s8 (Seq-var-con
+  0) i3)) h1) i2)) s11) (≡ᵖ_elim {ℓu_1} α cα s10 s11 ih1)) i1)) h).to_lawful_right_identity.right_id s7)
+  i))) (≡ᵖ_intro {ℓu_1} α s7 s7 (λ _. s7)))))) (λ x s6.
+  let s7 : α = Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx x in
+  let s8 : Lean-Grind-AC-Seq = Seq-erase0 s6 in
+  let s9 = El (Notᵖ (Eqᵖ {0} Bool (inst_b_eq_seq-beq s8 (Seq-var-con 0)) true)) in
+  let s10 : α = s2 ctx s8 in
+  let s11 : α = s2 ctx s6 in
+  let s12 = El (Eqᵖ {ℓu_1} α s10 s11) in
+  let s13 : Ω = Eqᵖ {ℓu_1} α (s2 ctx (Seq-cons-con x s8)) (s2 ctx (Seq-cons-con x s6)) in
+  let s14 : Ω = Allᵖ {0} s12 (λ _. s13) in
+  let s15 : α = ctx.op s7 s11 in
+  ∀ᵖ_intro {0} (El (Notᵖ (Eqᵖ {0} Bool (Nat-beq x 0) true))) (λ _. Allᵖ {0} s9 (λ _. s14)) (λ _. ∀ᵖ_intro {0}
+  s9 (λ _. s14) (λ _. ∀ᵖ_intro {0} s12 (λ _. s13) (λ ih1. coe 1 0 (i. El (Eqᵖ {ℓu_1} α (ctx.op s7 (≡ᵖ_elim {ℓu_1}
+  α cα s10 s11 ih1 i)) s15)) (≡ᵖ_intro {ℓu_1} α s15 s15 (λ _. s15)))))) s)
+
+abbrev pub eq-erase0-rhs {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (x : Associative {ℓu_1} {α = α}
+    ctx.op) → (x' : LawfulIdentity {ℓu_1} {α = α} ctx.op (Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx
+    0)) → (lhs : Lean-Grind-AC-Seq) →
+    let s2 : α = s1 ctx lhs in
+    (rhs : Lean-Grind-AC-Seq) →
+    let s3 : Lean-Grind-AC-Seq = Seq-erase0 rhs in
+    let s4 : α = s1 ctx rhs in
+    (rhs' : Lean-Grind-AC-Seq) →
+    let s5 : Bool = Seq-beq' s3 rhs' in
+    (a : ◌≡◌ {0} {A = Bool} s5 true) → (a' : ◌≡◌ {ℓu_1} {A = α} s2 s4) → ◌≡◌ {ℓu_1} {A = α}
+    s2 (s1 ctx rhs')
+eq-erase0-rhs = λ α.
+  let s1 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ x. λ x'. λ lhs.
+  let s2 : α = s1 ctx lhs in
+  λ rhs.
+  let s3 : Lean-Grind-AC-Seq = Seq-erase0 rhs in
+  let s4 : α = s1 ctx rhs in
+  λ rhs'.
+  let s5 : Bool = Seq-beq' s3 rhs' in
+  λ a. λ a'. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s2 (s1 ctx (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded
+  s3 rhs' (coe 0 1 (i1. El (Seq-beq'-eq s3 rhs' i1)) (≡ᵖ_intro {0} Bool s5 true a)) i))) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (a' i) (Seq-denote-erase0 {ℓu_1} α cα ctx x' rhs i)) (λ _. s4))
+
+abbrev pub Lean-Grind-AC-imp_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1}
+    α) → (lhs : Lean-Grind-AC-Expr) →
+    let s2 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx lhs in
+    (rhs : Lean-Grind-AC-Expr) →
+    let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx rhs in
+    (s : Lean-Grind-AC-Seq) →
+    let s4 : α = Seq-denote {ℓu_1} {α = α} ctx s in
+    (a : ◌≡◌ {ℓu_1} {A = α} s2 s4) → (a' : ◌≡◌ {ℓu_1} {A = α} s3 s4) → ◌≡◌ {ℓu_1}
+    {A = α} s2 s3
+Lean-Grind-AC-imp_eq = λ α. λ cα. λ ctx. λ lhs.
+  let s2 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx lhs in
+  λ rhs.
+  let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx rhs in
+  λ s.
+  let s4 : α = Seq-denote {ℓu_1} {α = α} ctx s in
+  λ a. λ a'.
+  let s5 : Ω = Eqᵖ {ℓu_1} α s2 s3 in
+  let s6 : Ω = Eqᵖ {ℓu_1} α s3 s4 in
+  let s7 = El s6 in
+  let s8 : Ω = Eqᵖ {ℓu_1} α s2 s4 in
+  let s9 = El s8 in
+  let s10 : Ω = Allᵖ {0} s7 (λ _. s5) in
+  let s11 : Ω = Allᵖ {0} s9 (λ _. s10) in
+  ≡ᵖ_elim {ℓu_1} α cα s2 s3 (∀ᵖ_elim {0} s7 (λ _. s5) (∀ᵖ_elim {0} s9 (λ _. s10) (of_eq_true {p = s11}
+  (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s11 (implies_true {0} s9 i)) (implies_congr_ctx s8 s8 s10 Trueᵖ (λ _. s8)
+  (λ a1. coe 0 1 (i. ◌≡◌ {0} {A = Ω} s10 (implies_true {0} s7 i)) (implies_congr_ctx s6 s6 s5 Trueᵖ (λ _. s6)
+  (λ a2. coe 0 1 (i. ◌≡◌ {0} {A = Ω} s5 (eq_self {ℓu_1} {α = α} s4 i)) (λ i. Eqᵖ {ℓu_1} α (≡ᵖ_elim {ℓu_1}
+  α cα s2 s4 a1 i) (≡ᵖ_elim {ℓu_1} α cα s3 s4 a2 i)))))))) (≡ᵖ_intro {ℓu_1} α s2 s4 a)) (≡ᵖ_intro {ℓu_1}
+  α s3 s4 a'))
+
+abbrev pub norm_ac {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1}
+    α) → (x : Associative {ℓu_1} {α = α} ctx.op) → (x' : Commutative {ℓu_1} {α = α} ctx.op) → (e : Lean-Grind-AC-Expr) →
+    let s2 : Lean-Grind-AC-Seq = Seq-sort (Expr-to_seq e) in
+    let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx e in
+    (s : Lean-Grind-AC-Seq) →
+    let s4 : Bool = Seq-beq' s2 s in
+    (a : ◌≡◌ {0} {A = Bool} s4 true) → ◌≡◌ {ℓu_1} {A = α} s3 (Seq-denote {ℓu_1} {α = α} ctx
+    s)
+norm_ac = λ α. λ cα. λ ctx. λ x. λ x'. λ e.
+  let s2 : Lean-Grind-AC-Seq = Seq-sort (Expr-to_seq e) in
+  let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx e in
+  λ s.
+  let s4 : Bool = Seq-beq' s2 s in
+  λ a. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s3 (Seq-denote {ℓu_1} {α = α} ctx (≡ᵖ_elim {0} Lean-Grind-AC-Seq
+  Lean-Grind-AC-Seq-coded s2 s (coe 0 1 (i1. El (Seq-beq'-eq s2 s i1)) (≡ᵖ_intro {0} Bool s4 true a)) i))) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} s3 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (Seq-denote {ℓu_1} {α = α} ctx s2) (Expr-denote-to_seq {ℓu_1}
+  α cα ctx x e i1)) (Seq-denote-sort {ℓu_1} α cα ctx x x' (Expr-to_seq e))) i)) (λ _. s3))
+
+abbrev pub inst_b_eq_seq-beq-nat_eq :
+    let s1 = Lean-Grind-AC-Seq → Bool in
+    ◌≡◌ {0} {A = Lean-Grind-AC-Seq → s1} inst_b_eq_seq-beq inst_b_eq_seq-beq-nat
+inst_b_eq_seq-beq-nat_eq =
+  let s1 = Lean-Grind-AC-Seq → Bool in
+  let s2 = Π_coded' {0, 0} Lean-Grind-AC-Seq (λ _. Bool) Lean-Grind-AC-Seq-coded (λ _. Bool-coded) in
+  let s3 = PProd {0, 0} s1 (PUnit {0}) in
+  let s4 = PProd-mk {0, 0} {α = s1} {β = PUnit {0}} in
+  let s5 = ℕ → ℕ → Bool in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. s1) (λ x x1. (Lean-Grind-AC-Seq-rec {0} {motive = λ x2. PProd {0, 0}
+  s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x2)} (λ x2. record { fst = λ x3. inst_b_eq_seq-beq-sparse_cases_on_1 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x2) →
+  Bool} x3 (λ b _. Nat-beq x2 b) (λ _ _. false) (PUnit-unit {0}); snd = PUnit-unit {0} }) (λ x2 x3 s_ih. record {
+  fst = λ x4. inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1}
+  ⦃cmotive = λ _. s2⦄ (Seq-cons-con x2 x3) → Bool} x4 (λ b x5 x6. Bool-rec {0} {motive = λ _. Bool} false
+  (x6.fst x5) (Nat-beq x2 b)) (λ _ _. false) s_ih; snd = s_ih }) x).fst x1) (λ x x1. (Lean-Grind-AC-Seq-rec {0}
+  {motive = λ x2. PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x2)}
+  (λ x2. record { fst = λ x3. inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x2) → Bool} x3 (λ b _. Nat-beq-nat x2 b) (λ _ _. false)
+  (PUnit-unit {0}); snd = PUnit-unit {0} }) (λ x2 x3 s_ih. record { fst = λ x4. inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x2 x3) →
+  Bool} x4 (λ b x5 x6. Bool-rec {0} {motive = λ _. Bool} false (x6.fst x5) (Nat-beq-nat x2 b)) (λ _ _. false)
+  s_ih; snd = s_ih }) x).fst x1) (λ x.
+  let s6 = PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x) in
+  let s7 : s6 = Lean-Grind-AC-Seq-rec {0} {motive = λ x1. PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1}
+  ⦃cmotive = λ _. s2⦄ x1)} (λ x1. record { fst = λ x2. inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x1) → Bool} x2 (λ b _. Nat-beq x1 b) (λ _ _. false)
+  (PUnit-unit {0}); snd = PUnit-unit {0} }) (λ x1 x2 s_ih. record { fst = λ x3. inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x1 x2) →
+  Bool} x3 (λ b x4 x5. Bool-rec {0} {motive = λ _. Bool} false (x5.fst x4) (Nat-beq x1 b)) (λ _ _. false) s_ih;
+  snd = s_ih }) x in
+  let s8 : s1 = s7.fst in
+  let s9 : s6 = Lean-Grind-AC-Seq-rec {0} {motive = λ x1. PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1}
+  ⦃cmotive = λ _. s2⦄ x1)} (λ x1. record { fst = λ x2. inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x1) → Bool} x2 (λ b _. Nat-beq-nat x1 b) (λ _ _. false)
+  (PUnit-unit {0}); snd = PUnit-unit {0} }) (λ x1 x2 s_ih. record { fst = λ x3. inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x1 x2) →
+  Bool} x3 (λ b x4 x5. Bool-rec {0} {motive = λ _. Bool} false (x5.fst x4) (Nat-beq-nat x1 b)) (λ _ _. false)
+  s_ih; snd = s_ih }) x in
+  let s10 : s1 = s9.fst in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. Bool) (λ x1. s8 x1) (λ x1. s10 x1) (λ x1. let a : ◌≡◌ {0} {A = Bool}
+  (s8 x1) (s10 x1) = λ i.
+  let x2 : s1 = (let a1 : ◌≡◌ {0} {A = s1} s8 s10 = λ i1.
+  let x3 : s6 = (let a2 : ◌≡◌ {0} {A = s6} s7 s9 = λ i2.
+  let x4 : (x5 : ℕ) → PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄
+  (Seq-var-con x5)) = P-funext {0, 0} ℕ (λ _. s3) (λ x5. s4 (λ x6. inst_b_eq_seq-beq-sparse_cases_on_1 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x5) →
+  Bool} x6 (λ b _. Nat-beq x5 b) (λ _ _. false) (PUnit-unit {0})) (PUnit-unit {0})) (λ x5. s4 (λ x6. inst_b_eq_seq-beq-sparse_cases_on_1 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x5) →
+  Bool} x6 (λ b _. Nat-beq-nat x5 b) (λ _ _. false) (PUnit-unit {0})) (PUnit-unit {0})) (λ x5.
+  let s11 = Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-var-con x5) in
+  let s12 = s11 → Bool in
+  let s13 : s1 = λ x6. inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. s12} x6 (λ b _. Nat-beq x5 b) (λ _ _. false)
+  (PUnit-unit {0}) in
+  let s14 : s1 = λ x6. inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. s12} x6 (λ b _. Nat-beq-nat x5
+  b) (λ _ _. false) (PUnit-unit {0}) in
+  let a3 : ◌≡◌ {0} {A = s3} (s4 s13 (PUnit-unit {0})) (s4 s14 (PUnit-unit {0})) = λ i3.
+  let x6 : s1 = P-funext {0, 0} Lean-Grind-AC-Seq (λ _. Bool) s13 s14 (λ x7. let a4 : ◌≡◌ {0} {A = Bool}
+  (inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. s12} x7 (λ b _. Nat-beq x5 b) (λ _ _. false) (PUnit-unit {0}))
+  (inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. s12} x7 (λ b _. Nat-beq-nat x5 b) (λ _ _. false) (PUnit-unit {0})) = λ i4.
+  let x8 : ℕ → s12 = P-funext {0, 0} ℕ (λ _. s12) (λ b _. Nat-beq x5 b) (λ b _. Nat-beq-nat x5 b) (λ b. P-funext {0, 0}
+  s11 (λ _. Bool) (λ _. Nat-beq x5 b) (λ _. Nat-beq-nat x5 b) (λ _. let a5 : ◌≡◌ {0} {A = Bool} (Nat-beq
+  x5 b) (Nat-beq-nat x5 b) = λ i5.
+  let x9 : s5 = Nat-beq-nat_eq i5 in x9 x5 b in a5)) i4 in inst_b_eq_seq-beq-sparse_cases_on_1 {0} {motive = λ _. s12}
+  x7 x8 (λ _ _. false) (PUnit-unit {0}) in a4) i3 in s4 x6 (PUnit-unit {0}) in a3) i2 in
+  let x5 : (x6 : ℕ) → (x7 : Lean-Grind-AC-Seq) → PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1}
+  ⦃cmotive = λ _. s2⦄ x7) → PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄
+  (Seq-cons-con x6 x7)) = P-funext {0, 0} ℕ (λ _. (x6 : Lean-Grind-AC-Seq) →
+  let s11 = PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x6) in
+  s11 → PProd {0, 0} s1 s11) (λ x6 x7 s_ih. PProd-mk {0, 0} {α = s1} {β = PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x7)} (λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x6 x7) → Bool} x8 (λ b x9 x10. Bool-rec {0} {motive = λ _. Bool}
+  false (x10.fst x9) (Nat-beq x6 b)) (λ _ _. false) s_ih) s_ih) (λ x6 x7 s_ih. PProd-mk {0, 0} {α = s1} {β = PProd {0, 0}
+  s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x7)} (λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x6 x7) →
+  Bool} x8 (λ b x9 x10. Bool-rec {0} {motive = λ _. Bool} false (x10.fst x9) (Nat-beq-nat x6 b)) (λ _ _. false)
+  s_ih) s_ih) (λ x6. P-funext {0, 0} Lean-Grind-AC-Seq (λ x7.
+  let s11 = PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x7) in
+  s11 → PProd {0, 0} s1 s11) (λ x7 s_ih. PProd-mk {0, 0} {α = s1} {β = PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x7)} (λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x6 x7) → Bool} x8 (λ b x9 x10. Bool-rec {0} {motive = λ _. Bool}
+  false (x10.fst x9) (Nat-beq x6 b)) (λ _ _. false) s_ih) s_ih) (λ x7 s_ih. PProd-mk {0, 0} {α = s1} {β = PProd {0, 0}
+  s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x7)} (λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0}
+  {motive = λ _. Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x6 x7) →
+  Bool} x8 (λ b x9 x10. Bool-rec {0} {motive = λ _. Bool} false (x10.fst x9) (Nat-beq-nat x6 b)) (λ _ _. false)
+  s_ih) s_ih) (λ x7.
+  let s11 = PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x7) in
+  let s12 = PProd {0, 0} s1 s11 in
+  let s13 = PProd-mk {0, 0} {α = s1} {β = s11} in
+  let s14 = Lean-Grind-AC-Seq-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (Seq-cons-con x6 x7) in
+  let s15 = s14 → Bool in
+  let s16 = Lean-Grind-AC-Seq → s15 in
+  P-funext {0, 0} s11 (λ _. s12) (λ s_ih. s13 (λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. s15}
+  x8 (λ b x9 x10. Bool-rec {0} {motive = λ _. Bool} false (x10.fst x9) (Nat-beq x6 b)) (λ _ _. false) s_ih) s_ih)
+  (λ s_ih. s13 (λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. s15} x8 (λ b x9 x10. Bool-rec {0}
+  {motive = λ _. Bool} false (x10.fst x9) (Nat-beq-nat x6 b)) (λ _ _. false) s_ih) s_ih) (λ s_ih.
+  let s17 : s1 = λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. s15} x8 (λ b x9 x10. Bool-rec {0}
+  {motive = λ _. Bool} false (x10.fst x9) (Nat-beq x6 b)) (λ _ _. false) s_ih in
+  let s18 : s1 = λ x8. inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. s15} x8 (λ b x9 x10. Bool-rec {0}
+  {motive = λ _. Bool} false (x10.fst x9) (Nat-beq-nat x6 b)) (λ _ _. false) s_ih in
+  let a3 : ◌≡◌ {0} {A = s12} (s13 s17 s_ih) (s13 s18 s_ih) = λ i3.
+  let x8 : s1 = P-funext {0, 0} Lean-Grind-AC-Seq (λ _. Bool) s17 s18 (λ x9. let a4 : ◌≡◌ {0} {A = Bool}
+  (inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. s15} x9 (λ b x10 x11. Bool-rec {0} {motive = λ _. Bool}
+  false (x11.fst x10) (Nat-beq x6 b)) (λ _ _. false) s_ih) (inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. s15}
+  x9 (λ b x10 x11. Bool-rec {0} {motive = λ _. Bool} false (x11.fst x10) (Nat-beq-nat x6 b)) (λ _ _. false) s_ih) = λ i4.
+  let x10 : ℕ → s16 = P-funext {0, 0} ℕ (λ _. s16) (λ b x11 x12. Bool-rec {0} {motive = λ _. Bool} false
+  (x12.fst x11) (Nat-beq x6 b)) (λ b x11 x12. Bool-rec {0} {motive = λ _. Bool} false (x12.fst x11) (Nat-beq-nat
+  x6 b)) (λ b.
+  let s19 : Bool = Nat-beq x6 b in
+  let s20 : Bool = Nat-beq-nat x6 b in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ _. s15) (λ x11 x12. Bool-rec {0} {motive = λ _. Bool} false (x12.fst x11)
+  s19) (λ x11 x12. Bool-rec {0} {motive = λ _. Bool} false (x12.fst x11) s20) (λ x11. P-funext {0, 0} s14 (λ _. Bool)
+  (λ x12. Bool-rec {0} {motive = λ _. Bool} false (x12.fst x11) s19) (λ x12. Bool-rec {0} {motive = λ _. Bool}
+  false (x12.fst x11) s20) (λ x12. let a5 : ◌≡◌ {0} {A = Bool} (Bool-rec {0} {motive = λ _. Bool} false
+  (x12.fst x11) s19) (Bool-rec {0} {motive = λ _. Bool} false (x12.fst x11) s20) = λ i5.
+  let x13 : Bool = (let a6 : ◌≡◌ {0} {A = Bool} s19 s20 = λ i6.
+  let x14 : s5 = Nat-beq-nat_eq i6 in x14 x6 b in a6) i5 in Bool-rec {0} {motive = λ _. Bool} false (x12.fst x11)
+  x13 in a5))) i4 in inst_b_eq_seq-beq-sparse_cases_on_2 {0} {motive = λ _. s15} x9 x10 (λ _ _. false) s_ih in a4)
+  i3 in s13 x8 s_ih in a3))) i2 in Lean-Grind-AC-Seq-rec {0} {motive = λ x6. PProd {0, 0} s1 (Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x6)} x4 x5 x in a2) i1 in x3.fst in a1) i in x2 x1 in a))
+
+abbrev pub Seq-erase0-nat_eq : ◌≡◌ {0} {A = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq} Seq-erase0 Seq-erase0-nat
+Seq-erase0-nat_eq = P-funext {0, 0} Lean-Grind-AC-Seq (λ _. Lean-Grind-AC-Seq) (λ s. (Lean-Grind-AC-Seq-rec {0}
+  {motive = λ s1. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s1)} (λ x. record { fst = Seq-var-con x; snd = PUnit-unit {0} })
+  (λ x s1 s_ih.
+  let s3 : Bool = inst_b_eq_seq-beq s_ih.fst (Seq-var-con 0) in
+  record { fst = ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq x 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s3 true) ⦃h = inst_decidable_eq_bool
+  s3 true⦄ (Seq-var-con x) (Seq-cons-con x s_ih.fst)); snd = s_ih }) s).fst) (λ s. (Lean-Grind-AC-Seq-rec {0}
+  {motive = λ s1. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s1)} (λ x. record { fst = Seq-var-con x; snd = PUnit-unit {0} })
+  (λ x s1 s_ih.
+  let s3 : Bool = inst_b_eq_seq-beq-nat s_ih.fst (Seq-var-con 0) in
+  record { fst = ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq-nat x 0) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq-nat x 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s3 true) ⦃h = inst_decidable_eq_bool
+  s3 true⦄ (Seq-var-con x) (Seq-cons-con x s_ih.fst)); snd = s_ih }) s).fst) (λ s.
+  let s2 = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  s) in
+  let s3 : s2 = Lean-Grind-AC-Seq-rec {0} {motive = λ s4. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s4)} (λ x. record { fst = Seq-var-con
+  x; snd = PUnit-unit {0} }) (λ x s4 s_ih.
+  let s5 : Bool = inst_b_eq_seq-beq s_ih.fst (Seq-var-con 0) in
+  record { fst = ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq x 0) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq x 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s5 true) ⦃h = inst_decidable_eq_bool
+  s5 true⦄ (Seq-var-con x) (Seq-cons-con x s_ih.fst)); snd = s_ih }) s in
+  let s4 : s2 = Lean-Grind-AC-Seq-rec {0} {motive = λ s5. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s5)} (λ x. record { fst = Seq-var-con
+  x; snd = PUnit-unit {0} }) (λ x s5 s_ih.
+  let s6 : Bool = inst_b_eq_seq-beq-nat s_ih.fst (Seq-var-con 0) in
+  record { fst = ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq-nat x 0) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq-nat x 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s6 true) ⦃h = inst_decidable_eq_bool
+  s6 true⦄ (Seq-var-con x) (Seq-cons-con x s_ih.fst)); snd = s_ih }) s in
+  let a : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s3.fst s4.fst = λ i.
+  let x : s2 = (let a1 : ◌≡◌ {0} {A = s2} s3 s4 = λ i1.
+  let x1 : (x2 : ℕ) → (s5 : Lean-Grind-AC-Seq) → PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0}
+  {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s5) → PProd {0, 0} Lean-Grind-AC-Seq
+  (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  (Seq-cons-con x2 s5)) = P-funext {0, 0} ℕ (λ _. (s5 : Lean-Grind-AC-Seq) →
+  let s6 = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  s5) in
+  s6 → PProd {0, 0} Lean-Grind-AC-Seq s6) (λ x2 s5 s_ih.
+  let s6 : Bool = inst_b_eq_seq-beq s_ih.fst (Seq-var-con 0) in
+  PProd-mk {0, 0} {α = Lean-Grind-AC-Seq} {β = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s5)} (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq
+  x2 0) true) ⦃h = inst_decidable_eq_bool (Nat-beq x2 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0}
+  Bool s6 true) ⦃h = inst_decidable_eq_bool s6 true⦄ (Seq-var-con x2) (Seq-cons-con x2 s_ih.fst))) s_ih) (λ x2 s5 s_ih.
+  let s6 : Bool = inst_b_eq_seq-beq-nat s_ih.fst (Seq-var-con 0) in
+  PProd-mk {0, 0} {α = Lean-Grind-AC-Seq} {β = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s5)} (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool (Nat-beq-nat
+  x2 0) true) ⦃h = inst_decidable_eq_bool (Nat-beq-nat x2 0) true⦄ s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq}
+  (Eqᵖ {0} Bool s6 true) ⦃h = inst_decidable_eq_bool s6 true⦄ (Seq-var-con x2) (Seq-cons-con x2 s_ih.fst)))
+  s_ih) (λ x2.
+  let s5 : Bool = Nat-beq x2 0 in
+  let s6 : Ω = Eqᵖ {0} Bool s5 true in
+  let s7 = Decidable s6 in
+  let s8 : s7 = inst_decidable_eq_bool s5 true in
+  let s9 = ite {0} {α = Lean-Grind-AC-Seq} s6 ⦃h = s8⦄ in
+  let s10 : Bool = Nat-beq-nat x2 0 in
+  let s11 : Ω = Eqᵖ {0} Bool s10 true in
+  let s12 = Decidable s11 in
+  let s13 : s12 = inst_decidable_eq_bool s10 true in
+  let s14 = ite {0} {α = Lean-Grind-AC-Seq} s11 ⦃h = s13⦄ in
+  let s15 : ◌≡◌ {0} {A = Bool} s5 s10 = λ i2.
+  let x3 : ℕ → ℕ → Bool = Nat-beq-nat_eq i2 in x3 x2 0 in
+  let s16 : ◌≡◌ {0} {A = Ω} s6 s11 = λ i2.
+  let x3 : Bool = s15 i2 in Eqᵖ {0} Bool x3 true in
+  let s17 : U {0} = record { carrier = s7; coded = Decidable-coded {p = s6} } in
+  let s18 : U {0} = record { carrier = s12; coded = Decidable-coded {p = s11} } in
+  P-funext {0, 0} Lean-Grind-AC-Seq (λ s19.
+  let s20 = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  s19) in
+  s20 → PProd {0, 0} Lean-Grind-AC-Seq s20) (λ s19 s_ih.
+  let s20 : Bool = inst_b_eq_seq-beq s_ih.fst (Seq-var-con 0) in
+  PProd-mk {0, 0} {α = Lean-Grind-AC-Seq} {β = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s19)} (s9 s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0}
+  Bool s20 true) ⦃h = inst_decidable_eq_bool s20 true⦄ (Seq-var-con x2) (Seq-cons-con x2 s_ih.fst))) s_ih) (λ s19 s_ih.
+  let s20 : Bool = inst_b_eq_seq-beq-nat s_ih.fst (Seq-var-con 0) in
+  PProd-mk {0, 0} {α = Lean-Grind-AC-Seq} {β = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s19)} (s14 s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0}
+  Bool s20 true) ⦃h = inst_decidable_eq_bool s20 true⦄ (Seq-var-con x2) (Seq-cons-con x2 s_ih.fst))) s_ih) (λ s19.
+  let s20 = PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq} ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄
+  s19) in
+  let s21 = PProd {0, 0} Lean-Grind-AC-Seq s20 in
+  let s22 = PProd-mk {0, 0} {α = Lean-Grind-AC-Seq} {β = s20} in
+  P-funext {0, 0} s20 (λ _. s21) (λ s_ih.
+  let s23 : Bool = inst_b_eq_seq-beq s_ih.fst (Seq-var-con 0) in
+  s22 (s9 s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s23 true) ⦃h = inst_decidable_eq_bool s23
+  true⦄ (Seq-var-con x2) (Seq-cons-con x2 s_ih.fst))) s_ih) (λ s_ih.
+  let s23 : Bool = inst_b_eq_seq-beq-nat s_ih.fst (Seq-var-con 0) in
+  s22 (s14 s_ih.fst (ite {0} {α = Lean-Grind-AC-Seq} (Eqᵖ {0} Bool s23 true) ⦃h = inst_decidable_eq_bool s23
+  true⦄ (Seq-var-con x2) (Seq-cons-con x2 s_ih.fst))) s_ih) (λ s_ih.
+  let s23 : Bool = inst_b_eq_seq-beq s_ih.fst (Seq-var-con 0) in
+  let s24 : Ω = Eqᵖ {0} Bool s23 true in
+  let s25 = Decidable s24 in
+  let s26 : s25 = inst_decidable_eq_bool s23 true in
+  let s27 : Lean-Grind-AC-Seq = ite {0} {α = Lean-Grind-AC-Seq} s24 ⦃h = s26⦄ (Seq-var-con x2) (Seq-cons-con
+  x2 s_ih.fst) in
+  let s28 : Lean-Grind-AC-Seq = s9 s_ih.fst s27 in
+  let s29 : Bool = inst_b_eq_seq-beq-nat s_ih.fst (Seq-var-con 0) in
+  let s30 : Ω = Eqᵖ {0} Bool s29 true in
+  let s31 = Decidable s30 in
+  let s32 : s31 = inst_decidable_eq_bool s29 true in
+  let s33 : Lean-Grind-AC-Seq = ite {0} {α = Lean-Grind-AC-Seq} s30 ⦃h = s32⦄ (Seq-var-con x2) (Seq-cons-con
+  x2 s_ih.fst) in
+  let s34 : Lean-Grind-AC-Seq = s14 s_ih.fst s33 in
+  let s35 : ◌≡◌ {0} {A = Bool} s23 s29 = λ i2.
+  let x3 : Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Bool = inst_b_eq_seq-beq-nat_eq i2 in x3 s_ih.fst (Seq-var-con
+  0) in
+  let s36 : ◌≡◌ {0} {A = Ω} s24 s30 = λ i2.
+  let x3 : Bool = s35 i2 in Eqᵖ {0} Bool x3 true in
+  let s37 : U {0} = record { carrier = s25; coded = Decidable-coded {p = s24} } in
+  let s38 : U {0} = record { carrier = s31; coded = Decidable-coded {p = s30} } in
+  let a2 : ◌≡◌ {0} {A = s21} (s22 s28 s_ih) (s22 s34 s_ih) = λ i2.
+  let x3 : Lean-Grind-AC-Seq = (let a3 : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s28 s34 = λ i3.
+  let x4 : Ω = s16 i3 in
+  let x5 : Decidable x4 = H-over {0} s17 s8 s18 s13 (let a4 : ◌≡◌ {1} {A = U {0}} s17 s18 = λ i4.
+  let x6 : Ω = s16 i4 in record { carrier = Decidable x6; coded = Decidable-coded {p = x6} } in a4) (let a4 : H {0}
+  s17 s8 s18 s13 = λ i4.
+  let x6 : Bool = s15 i4 in
+  let s39 : Ω = Eqᵖ {0} Bool x6 true in
+  (record { carrier = Decidable s39; coded = Decidable-coded {p = s39} }, inst_decidable_eq_bool x6 true) in a4)
+  i3 in
+  let x6 : Lean-Grind-AC-Seq = (let a4 : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s27 s33 = λ i4.
+  let x7 : Ω = s36 i4 in
+  let x8 : Decidable x7 = H-over {0} s37 s26 s38 s32 (let a5 : ◌≡◌ {1} {A = U {0}} s37 s38 = λ i5.
+  let x9 : Ω = s36 i5 in record { carrier = Decidable x9; coded = Decidable-coded {p = x9} } in a5) (let a5 : H {0}
+  s37 s26 s38 s32 = λ i5.
+  let x9 : Bool = s35 i5 in
+  let s39 : Ω = Eqᵖ {0} Bool x9 true in
+  (record { carrier = Decidable s39; coded = Decidable-coded {p = s39} }, inst_decidable_eq_bool x9 true) in a5)
+  i4 in ite {0} {α = Lean-Grind-AC-Seq} x7 ⦃h = x8⦄ (Seq-var-con x2) (Seq-cons-con x2 s_ih.fst) in a4) i3 in
+  ite {0} {α = Lean-Grind-AC-Seq} x4 ⦃h = x5⦄ s_ih.fst x6 in a3) i2 in s22 x3 s_ih in a2))) i1 in Lean-Grind-AC-Seq-rec {0}
+  {motive = λ s5. PProd {0, 0} Lean-Grind-AC-Seq (Lean-Grind-AC-Seq-Below {0} {motive = λ _. Lean-Grind-AC-Seq}
+  ⦃cmotive = λ _. Lean-Grind-AC-Seq-coded⦄ s5)} (λ x2. record { fst = Seq-var-con x2; snd = PUnit-unit {0} })
+  x1 s in a1) i in x.fst in a)
+
+abbrev pub eq-norm_ai {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Seq-denote {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1} α) → (x : Associative {ℓu_1} {α = α}
+    ctx.op) → (x' : LawfulIdentity {ℓu_1} {α = α} ctx.op (Lean-Grind-AC-Var-denote {ℓu_1} {α = α} ctx
+    0)) → (lhs : Lean-Grind-AC-Expr) →
+    let s2 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx lhs in
+    (rhs : Lean-Grind-AC-Expr) →
+    let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx rhs in
+    (lhs' : Lean-Grind-AC-Seq) →
+    let s4 : α = s1 ctx lhs' in
+    (rhs' : Lean-Grind-AC-Seq) →
+    let s5 : Bool = eq-norm_ai_cert lhs rhs lhs' rhs' in
+    let s6 : α = s1 ctx rhs' in
+    (a : ◌≡◌ {0} {A = Bool} s5 true) → (a' : ◌≡◌ {ℓu_1} {A = α} s2 s3) → ◌≡◌ {ℓu_1} {A = α}
+    s4 s6
+eq-norm_ai = λ α.
+  let s1 = Seq-denote {ℓu_1} {α = α} in
+  λ cα. λ ctx. λ x. λ x'. λ lhs.
+  let s2 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx lhs in
+  λ rhs.
+  let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx rhs in
+  λ lhs'.
+  let s4 : α = s1 ctx lhs' in
+  λ rhs'.
+  let s5 : Bool = eq-norm_ai_cert lhs rhs lhs' rhs' in
+  let s6 : α = s1 ctx rhs' in
+  λ a. λ a'.
+  let s7 = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq → Bool in
+  let s8 = Lean-Grind-AC-Seq → Lean-Grind-AC-Seq in
+  let s9 : Lean-Grind-AC-Seq = Expr-to_seq lhs in
+  let s10 : Lean-Grind-AC-Seq = Seq-erase0 s9 in
+  let s11 : α = s1 ctx s10 in
+  let s12 : Lean-Grind-AC-Seq = Seq-erase0-nat s9 in
+  let s13 : Ω = Eqᵖ {ℓu_1} α s2 s3 in
+  let s14 = El s13 in
+  let s15 : Lean-Grind-AC-Seq = Expr-to_seq rhs in
+  let s16 : Lean-Grind-AC-Seq = Seq-erase0 s15 in
+  let s17 : α = s1 ctx s16 in
+  let s18 : Lean-Grind-AC-Seq = Seq-erase0-nat s15 in
+  let s19 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s10 lhs' in
+  let s20 : Bool = Seq-beq' s10 lhs' in
+  let s21 : Ω = Eqᵖ {0} Bool s20 true in
+  let s22 : Bool = Seq-beq'-nat s12 lhs' in
+  let s23 : Ω = Eqᵖ {ℓu_1} α s4 s6 in
+  let s24 : Ω = Eqᵖ {0} Lean-Grind-AC-Seq s16 rhs' in
+  let s25 : Ω = Allᵖ {0} s14 (λ _. s23) in
+  let s26 = El s24 in
+  let s27 : Bool = Seq-beq' s16 rhs' in
+  let s28 : Ω = Eqᵖ {0} Bool s27 true in
+  let s29 : Ω = Eqᵖ {0} Bool s5 true in
+  let s30 : Ω = Eqᵖ {0} Bool (Bool-and s20 s27) true in
+  let s31 : Bool = Seq-beq'-nat s18 rhs' in
+  let s32 : El (Andᵖ s21 s28) = coe 0 1 (i. El (Bool-and_eq_true s20 s27 i)) (El-cast s29 s30 (let a1 : ◌≡◌ {0}
+  {A = Ω} s29 s30 = λ i.
+  let x1 : Bool = (let a2 : ◌≡◌ {0} {A = Bool} (Bool-rec {0} {motive = λ _. Bool} false s31 s22) (Bool-rec {0}
+  {motive = λ _. Bool} false s27 s20) = λ i1.
+  let x2 : Bool = P-sym {0} Bool s27 s31 (let a3 : ◌≡◌ {0} {A = Bool} s27 s31 = λ i2.
+  let x3 : s7 = Seq-beq'-nat_eq i2 in
+  let x4 : Lean-Grind-AC-Seq = (let a4 : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s16 s18 = λ i3.
+  let x5 : s8 = Seq-erase0-nat_eq i3 in x5 s15 in a4) i2 in x3 x4 rhs' in a3) i1 in
+  let x3 : Bool = P-sym {0} Bool s20 s22 (let a3 : ◌≡◌ {0} {A = Bool} s20 s22 = λ i2.
+  let x4 : s7 = Seq-beq'-nat_eq i2 in
+  let x5 : Lean-Grind-AC-Seq = (let a4 : ◌≡◌ {0} {A = Lean-Grind-AC-Seq} s10 s12 = λ i3.
+  let x6 : s8 = Seq-erase0-nat_eq i3 in x6 s9 in a4) i2 in x4 x5 lhs' in a3) i1 in Bool-rec {0} {motive = λ _. Bool}
+  false x2 x3 in a2) i in Eqᵖ {0} Bool x1 true in a1) (≡ᵖ_intro {0} Bool s5 true a)) in
+  ≡ᵖ_elim {ℓu_1} α cα s4 s6 (∀ᵖ_elim {0} s14 (λ _. s23) (∀ᵖ_elim {0} (El (Andᵖ s19 s24)) (λ _. s25)
+  (coe 1 0 (i. El (and_imp-simp_1 s19 s24 s25 i)) (∀ᵖ_intro {0} (El s19) (λ _. Allᵖ {0} s26 (λ _. s25))
+  (λ a1. ∀ᵖ_intro {0} s26 (λ _. s25) (λ a2. coe 0 1 (i. El (Allᵖ {0} s14 (λ _. Eqᵖ {ℓu_1} α (s1 ctx
+  (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s10 lhs' a1 i)) s6))) (coe 0 1 (i. El (Allᵖ {0} s14
+  (λ _. Eqᵖ {ℓu_1} α s11 (s1 ctx (≡ᵖ_elim {0} Lean-Grind-AC-Seq Lean-Grind-AC-Seq-coded s16 rhs' a2 i)))))
+  (∀ᵖ_intro {0} s14 (λ _. Eqᵖ {ℓu_1} α s11 s17) (λ a3. coe 1 0 (i. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} s11 (Expr-denote-to_seq {ℓu_1} α cα ctx x lhs i1)) (Seq-denote-erase0 {ℓu_1} α cα ctx x' s9))
+  i) ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s17 (Expr-denote-to_seq {ℓu_1} α cα ctx x rhs i1)) (Seq-denote-erase0 {ℓu_1}
+  α cα ctx x' s15)) i))) (∀ᵖ_elim {0} s14 (λ _. s13) (coe 1 0 (i. El (imp_self-simp_1 s13 i)) ⊤ᵖ_intro)
+  a3)))))))) (∧ᵖ_intro s19 s24 (coe 0 1 (i. El (Seq-beq'-eq s10 lhs' i)) (∧ᵖ_left s21 s28 s32)) (coe 0 1 (i. El
+  (Seq-beq'-eq s16 rhs' i)) (∧ᵖ_right s21 s28 s32)))) (≡ᵖ_intro {ℓu_1} α s2 s3 a'))
+
+abbrev pub norm_ai {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ctx : Lean-Grind-AC-Context {ℓu_1}
+    α) → (x : Associative {ℓu_1} {α = α} ctx.op) → (x' : LawfulIdentity {ℓu_1} {α = α} ctx.op (Lean-Grind-AC-Var-denote {ℓu_1}
+    {α = α} ctx 0)) → (e : Lean-Grind-AC-Expr) →
+    let s2 : Lean-Grind-AC-Seq = Seq-erase0 (Expr-to_seq e) in
+    let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx e in
+    (s : Lean-Grind-AC-Seq) →
+    let s4 : Bool = Seq-beq' s2 s in
+    (a : ◌≡◌ {0} {A = Bool} s4 true) → ◌≡◌ {ℓu_1} {A = α} s3 (Seq-denote {ℓu_1} {α = α} ctx
+    s)
+norm_ai = λ α. λ cα. λ ctx. λ x. λ x'. λ e.
+  let s2 : Lean-Grind-AC-Seq = Seq-erase0 (Expr-to_seq e) in
+  let s3 : α = Lean-Grind-AC-Expr-denote {ℓu_1} {α = α} ctx e in
+  λ s.
+  let s4 : Bool = Seq-beq' s2 s in
+  λ a. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s3 (Seq-denote {ℓu_1} {α = α} ctx (≡ᵖ_elim {0} Lean-Grind-AC-Seq
+  Lean-Grind-AC-Seq-coded s2 s (coe 0 1 (i1. El (Seq-beq'-eq s2 s i1)) (≡ᵖ_intro {0} Bool s4 true a)) i))) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} s3 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (Seq-denote {ℓu_1} {α = α} ctx s2) (Expr-denote-to_seq {ℓu_1}
+  α cα ctx x e i1)) (Seq-denote-erase0 {ℓu_1} α cα ctx x' (Expr-to_seq e))) i)) (λ _. s3))

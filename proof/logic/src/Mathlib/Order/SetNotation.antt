@@ -1,0 +1,288 @@
+from ml.Base.Cases use ex_rec, ex_recᵖ
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use And-intro, Eq-rec⁰, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_membership, Set-of_pred
+from ml.Mathlib.Data.Set.Operations use Set-range
+from ml.Mathlib.Order.Bounds.Defs use InfSet, SupSet
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Set-inst_sup_set {ℓu} : {α : Type ℓu} → SupSet {ℓu} (Set {ℓu} α)
+Set-inst_sup_set {α} = record { s_sup = λ s. Set-of_pred {ℓu} {α = α} (λ a. Existsᵖ {ℓu} (Set {ℓu}
+  α) (λ t. Andᵖ ((Set-inst_membership {ℓu} {α = Set {ℓu} α}).mem s t) ((Set-inst_membership {ℓu} {α = α}).mem
+  t a))) }
+
+abbrev pub Set-s_union {ℓu} : {α : Type ℓu} (S : Set {ℓu} (Set {ℓu} α)) → Set {ℓu} α
+Set-s_union {α} S = (Set-inst_sup_set {ℓu} {α = α}).s_sup S
+
+abbrev pub Set-mem-s_union {ℓu} : (α : Type ℓu) →
+    let s1 = Set {ℓu} α in
+    let s2 = Set {ℓu} s1 in
+    let s3 : Membership {ℓu, ℓu} α s1 = Set-inst_membership {ℓu} {α = α} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s1} ⦃i = s3⦄ in
+    let s5 : Membership {ℓu, ℓu} s1 s2 = Set-inst_membership {ℓu} {α = s1} in
+    let s6 = Membership-mem {ℓu, ℓu} {α = s1} {γ = s2} ⦃i = s5⦄ in
+    (x : α) → (S : s2) →
+    let s7 : s1 = Set-s_union {ℓu} {α = α} S in
+    ◌↔◌ {0, ℓu} (s4 s7 x) (∥◌∥₁ {ℓu} ((t : s1) × ((s6 S t) × s4 t x)))
+Set-mem-s_union = λ α.
+  let s1 = Set {ℓu} α in
+  let s2 = Set {ℓu} s1 in
+  let s3 : Membership {ℓu, ℓu} α s1 = Set-inst_membership {ℓu} {α = α} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s1} ⦃i = s3⦄ in
+  let s5 : Membership {ℓu, ℓu} s1 s2 = Set-inst_membership {ℓu} {α = s1} in
+  let s6 = Membership-mem {ℓu, ℓu} {α = s1} {γ = s2} ⦃i = s5⦄ in
+  λ x. λ S.
+  let s7 : s1 = Set-s_union {ℓu} {α = α} S in
+  let s8 = s5.mem in
+  let s9 : s1 → Ω = λ t. Andᵖ (s8 S t) (s3.mem t x) in
+  let s10 : Ω = s3.mem s7 x in
+  (λ x1. ∃ᵖ_elim {ℓu, 0} s1 s9 (λ t. (s6 S t) × s4 t x) (λ t x2.
+  let s11 : Ω = s8 S t in
+  let s12 : Ω = s3.mem t x in
+  (record { out = ∧ᵖ_left s11 s12 x2 }, record { out = ∧ᵖ_right s11 s12 x2 })) ((Iff-rfl {a = s10}).0 x1.out),
+  λ x1. record { out = (Iff-rfl {a = s10}).1 (∃ᵖ_intro {ℓu, 0} s1 s9 (λ t. (s6 S t) × s4 t x) (λ t x2. ∧ᵖ_intro
+  (s8 S t) (s3.mem t x) x2.0.out x2.1.out) x1) })
+
+abbrev pub Set-mem-i_inter-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 = Set {ℓu_1} s2 in
+    (cα : Coded {ℓu_1} α) → (ι : Type ℓu_2) → (s : ι → s2) →
+    let s4 : s3 = Set-range {ℓu_1, ℓu_2} {α = s2} {ι = ι} s in
+    (x : s2) → (motive : El ((Set-inst_membership {ℓu_1} {α = s2}).mem s4 x) → Ω) → (x' : Membership-mem {ℓu_1, ℓu_1}
+    {α = s2} {γ = s3} ⦃i = Set-inst_membership {ℓu_1} {α = s2}⦄ s4 x) → (h_1 : (a : ι) → (eq' : ◌≡◌ {ℓu_1}
+    {A = s2} (s a) x) → El (motive (∃ᵖ_intro {ℓu_2, 0} ι (λ y. Eqᵖ {ℓu_1} s2 (s y) x) (λ y. El (Eqᵖ {ℓu_1}
+    s2 (s y) x)) (λ _ x1. x1) (Exists-intro {ℓu_2} {α = ι} {p = λ y. Eqᵖ {ℓu_1} s2 (s y) x} a (≡ᵖ_intro {ℓu_1}
+    s2 (s a) x eq'))))) → El (motive x'.out)
+Set-mem-i_inter-match_1_1 = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 = Set {ℓu_1} s2 in
+  λ cα. λ ι. λ s.
+  let s4 : s3 = Set-range {ℓu_1, ℓu_2} {α = s2} {ι = ι} s in
+  λ x. λ motive. λ x'. λ h_1. ex_recᵖ {ℓu_2, 0} ι (λ y. Eqᵖ {ℓu_1} s2 (s y) x) (El (motive x'.out))
+  (λ x1 _ _. x1) x'.out (λ w h. h_1 w (≡ᵖ_elim {ℓu_1} s2 (Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄)
+  (s w) x h))
+
+abbrev pub i_inf {ℓu ℓv} : {α : Type ℓu} {ι : Type ℓv} ⦃i1 : InfSet {ℓu} α⦄ (s : ι → α) →
+    α
+i_inf {α} {ι} ⦃i1⦄ s = i1.s_inf (Set-range {ℓu, ℓv} {α = α} {ι = ι} s)
+
+abbrev pub Set-inst_inf_set {ℓu} : {α : Type ℓu} → InfSet {ℓu} (Set {ℓu} α)
+Set-inst_inf_set {α} = record { s_inf = λ s. Set-of_pred {ℓu} {α = α} (λ a. Allᵖ {ℓu} (Set {ℓu} α)
+  (λ t. Allᵖ {0} (El ((Set-inst_membership {ℓu} {α = Set {ℓu} α}).mem s t)) (λ _. (Set-inst_membership {ℓu}
+  {α = α}).mem t a))) }
+
+abbrev pub Set-i_inter {ℓu ℓv} : {α : Type ℓu} {ι : Type ℓv} (s : ι → Set {ℓu} α) → Set {ℓu}
+    α
+Set-i_inter {α} {ι} s = i_inf {ℓu, ℓv} {α = Set {ℓu} α} {ι = ι} ⦃i1 = Set-inst_inf_set {ℓu} {α = α}⦄
+  s
+
+abbrev pub Set-mem-i_inter {ℓu ℓv} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (cα : Coded {ℓu} α) → (ι : Type ℓv) → (x : α) → (s : ι → s2) → ◌↔◌ {0, ℓv} (s4 (Set-i_inter {ℓu, ℓv}
+    {α = α} {ι = ι} s) x) ((i : ι) → s4 (s i) x)
+Set-mem-i_inter = λ α.
+  let s2 = Set {ℓu} α in
+  let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ cα. λ ι. λ x. λ s.
+  let s5 = Set {ℓu} s2 in
+  let s6 : Membership {ℓu, ℓu} s2 s5 = Set-inst_membership {ℓu} {α = s2} in
+  let s7 : s2 → α → Ω = s3.mem in
+  let s8 : s5 = Set-range {ℓu, ℓv} {α = s2} {ι = ι} s in
+  (λ h a. record { out = ∀ᵖ_elim {0} (El (s6.mem s8 (s a))) (λ _. s7 (s a) x) (∀ᵖ_elim {ℓu} s2 (λ t. Allᵖ {0}
+  (El (s6.mem s8 t)) (λ _. s7 t x)) h.out (s a)) (∃ᵖ_of {ℓv} ι (λ i. Eqᵖ {ℓu} s2 (s i) (s a)) a (≡ᵖ_intro {ℓu}
+  s2 (s a) (s a) (λ _. s a))) }, λ h. record { out = ∀ᵖ_intro {ℓu} s2 (λ t. Allᵖ {0} (El (s6.mem s8 t))
+  (λ _. s7 t x)) (λ x1.
+  let s9 = s7 x1 x in
+  ∀ᵖ_intro {0} (El (s6.mem s8 x1)) (λ _. s9) (λ x2. Set-mem-i_inter-match_1_1 {ℓu, ℓv} α cα ι s x1
+  (λ _. s9) (record { out = x2 }) (λ i. Eq-rec⁰ {ℓu} {α = s2} {a = s i} {motive = λ x3 _. s7 x3 x} (h i).out
+  {b = x1}))) })
+
+abbrev pub i_sup {ℓu ℓv} : {α : Type ℓu} {ι : Type ℓv} ⦃i1 : SupSet {ℓu} α⦄ (s : ι → α) →
+    α
+i_sup {α} {ι} ⦃i1⦄ s = i1.s_sup (Set-range {ℓu, ℓv} {α = α} {ι = ι} s)
+
+abbrev pub Set-i_union {ℓu ℓv} : {α : Type ℓu} {ι : Type ℓv} (s : ι → Set {ℓu} α) → Set {ℓu}
+    α
+Set-i_union {α} {ι} s = i_sup {ℓu, ℓv} {α = Set {ℓu} α} {ι = ι} ⦃i1 = Set-inst_sup_set {ℓu} {α = α}⦄
+  s
+
+abbrev pub Set-mem-i_union-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 : s2 → α → Ω = s3.mem in
+    let s5 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    let s6 = s2 → Ω in
+    let s7 = Set {ℓu_1} s2 in
+    let s8 : s7 → s6 = (Set-inst_membership {ℓu_1} {α = s2}).mem in
+    (cα : Coded {ℓu_1} α) → (ι : Type ℓu_2) → (x : α) → (s : ι → s2) →
+    let s9 : s2 = Set-i_union {ℓu_1, ℓu_2} {α = α} {ι = ι} s in
+    let s10 : s7 = Set-range {ℓu_1, ℓu_2} {α = s2} {ι = ι} s in
+    let s11 : s6 = λ t. Andᵖ (s8 s10 t) (s4 t x) in
+    (motive : El (s4 s9 x) → Ω) → (x' : s5 s9 x) →
+    let s12 = El (motive x'.out) in
+    (h_1 : (w : s2) →
+    let s13 : Ω = s8 s10 w in
+    let s14 : Ω = s4 w x in
+    (a : ι) → (t_eq : ◌≡◌ {ℓu_1} {A = s2} (s a) w) → (h : s5 w x) →
+    let s15 : (El s13) × El s14 = And-intro {a = s13} {b = s14} (∃ᵖ_intro {ℓu_2, 0} ι (λ a1. Eqᵖ {ℓu_1}
+    s2 (s a1) w) (λ a1. El (Eqᵖ {ℓu_1} s2 (s a1) w)) (λ _ x1. x1) (Exists-intro {ℓu_2} {α = ι} {p = λ a1. Eqᵖ {ℓu_1}
+    s2 (s a1) w} a (≡ᵖ_intro {ℓu_1} s2 (s a) w t_eq))) h.out in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} s2 s11 (λ t. El (Andᵖ (s8 s10 t) (s4 t x))) (λ _ x1. x1) (Exists-intro {ℓu_1}
+    {α = s2} {p = s11} w (∧ᵖ_intro s13 s14 s15.0 s15.1))))) → s12
+Set-mem-i_union-match_1_1 = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 : s2 → α → Ω = s3.mem in
+  let s5 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s6 = s2 → Ω in
+  let s7 = Set {ℓu_1} s2 in
+  let s8 : s7 → s6 = (Set-inst_membership {ℓu_1} {α = s2}).mem in
+  λ cα. λ ι. λ x. λ s.
+  let s9 : s2 = Set-i_union {ℓu_1, ℓu_2} {α = α} {ι = ι} s in
+  let s10 : s7 = Set-range {ℓu_1, ℓu_2} {α = s2} {ι = ι} s in
+  let s11 : s6 = λ t. Andᵖ (s8 s10 t) (s4 t x) in
+  λ motive. λ x'.
+  let s12 = El (motive x'.out) in
+  λ h_1. ex_recᵖ {ℓu_1, 0} s2 s11 s12 (λ x1 _ _. x1) x'.out (λ w h.
+  let s13 : Ω = s8 s10 w in
+  let s14 : Ω = s4 w x in
+  ex_recᵖ {ℓu_2, 0} ι (λ y. Eqᵖ {ℓu_1} s2 (s y) w) s12 (λ x1 _ _. x1) (∧ᵖ_left s13 s14 h) (λ w1 h1. h_1
+  w w1 (≡ᵖ_elim {ℓu_1} s2 (Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄) (s w1) w h1) (record { out = ∧ᵖ_right
+  s13 s14 h })))
+
+abbrev pub Set-mem-i_union-match_1_3 {ℓu_1 ℓu_2} : (α : Type ℓu_2) →
+    let s2 = Set {ℓu_2} α in
+    let s3 : Membership {ℓu_2, ℓu_2} α s2 = Set-inst_membership {ℓu_2} {α = α} in
+    let s4 = s3.mem in
+    let s5 = Membership-mem {ℓu_2, ℓu_2} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (ι : Type ℓu_1) → (x : α) → (s : ι → s2) →
+    let s6 : ι → Ω = λ i. s4 (s i) x in
+    (motive : El (Existsᵖ {ℓu_1} ι s6) → Ω) → (x' : ∥◌∥₁ {ℓu_1} ((i : ι) × s5 (s i) x)) →
+    let s7 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s6 (λ i. s5 (s i) x) (λ _ x1. x1.out) x')) in
+    (h_1 : (a : ι) → (h : s5 (s a) x) → El (motive (∃ᵖ_intro {ℓu_1, 0} ι s6 (λ i. El (s4 (s i) x))
+    (λ _ x1. x1) (Exists-intro {ℓu_1} {α = ι} {p = s6} a h.out)))) → s7
+Set-mem-i_union-match_1_3 = λ α.
+  let s2 = Set {ℓu_2} α in
+  let s3 : Membership {ℓu_2, ℓu_2} α s2 = Set-inst_membership {ℓu_2} {α = α} in
+  let s4 = s3.mem in
+  let s5 = Membership-mem {ℓu_2, ℓu_2} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ ι. λ x. λ s.
+  let s6 : ι → Ω = λ i. s4 (s i) x in
+  λ motive. λ x'.
+  let s7 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s6 (λ i. s5 (s i) x) (λ _ x1. x1.out) x')) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ i. s5 (s i) x) s7 (λ x1 _ _. x1) x' h_1
+
+abbrev pub Set-mem-i_union {ℓu ℓv} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (cα : Coded {ℓu} α) → (ι : Type ℓv) → (x : α) → (s : ι → s2) →
+    let s5 : s2 = Set-i_union {ℓu, ℓv} {α = α} {ι = ι} s in
+    ◌↔◌ {0, ℓv} (s4 s5 x) (∥◌∥₁ {ℓv} ((i : ι) × s4 (s i) x))
+Set-mem-i_union = λ α.
+  let s2 = Set {ℓu} α in
+  let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ cα. λ ι. λ x. λ s.
+  let s5 : s2 = Set-i_union {ℓu, ℓv} {α = α} {ι = ι} s in
+  let s6 : s2 → α → Ω = s3.mem in
+  let s7 = Set {ℓu} s2 in
+  let s8 : s7 → s2 → Ω = (Set-inst_membership {ℓu} {α = s2}).mem in
+  let s9 : s7 = Set-range {ℓu, ℓv} {α = s2} {ι = ι} s in
+  (λ x1. ∃ᵖ_elim {ℓv, 0} ι (λ i. s6 (s i) x) (λ i. s4 (s i) x) (λ i x2. record { out = x2 }) (Set-mem-i_union-match_1_1 {ℓu, ℓv}
+  α cα ι x s (λ _. Existsᵖ {ℓv} ι (λ i. s6 (s i) x)) x1 (λ _ a t_eq h. ∃ᵖ_of {ℓv} ι (λ i. s6
+  (s i) x) a (coe 1 0 (i. El (s6 (t_eq i) x)) h.out))), λ x1. record { out = Set-mem-i_union-match_1_3 {ℓv, ℓu}
+  α ι x s (λ _. s6 s5 x) x1 (λ i h. ∃ᵖ_of {ℓu} s2 (λ w. Andᵖ (s8 s9 w) (s6 w x)) (s i) (∧ᵖ_intro
+  (s8 s9 (s i)) (s6 (s i) x) (∃ᵖ_of {ℓv} ι (λ a. Eqᵖ {ℓu} s2 (s a) (s i)) i (≡ᵖ_intro {ℓu} s2
+  (s i) (s i) (λ _. s i))) h.out)) })
+
+abbrev pub Set-mem-i_union-simp_1 {ℓu ℓv} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+    (cα : Coded {ℓu} α) → (ι : Type ℓv) → (x : α) → (s : ι → s2) →
+    let s4 : s2 = Set-i_union {ℓu, ℓv} {α = α} {ι = ι} s in
+    let s5 : Ω = s3.mem s4 x in
+    let s6 : Ω = Existsᵖ {ℓv} ι (λ i. s3.mem (s i) x) in
+    ◌≡◌ {0} {A = Ω} s5 s6
+Set-mem-i_union-simp_1 = λ α.
+  let s2 = Set {ℓu} α in
+  let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  λ cα. λ ι. λ x. λ s.
+  let s4 : s2 = Set-i_union {ℓu, ℓv} {α = α} {ι = ι} s in
+  let s5 : Ω = s3.mem s4 x in
+  let s6 : Ω = Existsᵖ {ℓv} ι (λ i. s3.mem (s i) x) in
+  let s7 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s8 : ◌↔◌ {0, ℓv} (s7 s4 x) (∥◌∥₁ {ℓv} ((i : ι) × s7 (s i) x)) = Set-mem-i_union {ℓu, ℓv}
+  α cα ι x s in
+  propext {a = s5} {b = s6} (λ x1. ∃ᵖ_intro {ℓv, 0} ι (λ i. s3.mem (s i) x) (λ i. s7 (s i) x) (λ _ x2. x2.out)
+  (s8.0 (record { out = x1 })), λ x1. (s8.1 (∃ᵖ_elim {ℓv, 0} ι (λ i. s3.mem (s i) x) (λ i. s7 (s i) x)
+  (λ i x2. record { out = x2 }) x1)).out)
+
+abbrev pub i_inf-eq_1 {ℓu ℓv} : (α : Type ℓu) (ι : Type ℓv) (i1 : InfSet {ℓu} α) (s : ι → α) →
+    ◌≡◌ {ℓu} {A = α} (i_inf {ℓu, ℓv} {α = α} {ι = ι} ⦃i1 = i1⦄ s) (i1.s_inf (Set-range {ℓu, ℓv}
+    {α = α} {ι = ι} s))
+i_inf-eq_1 α ι i1 s = λ _. i_inf {ℓu, ℓv} {α = α} {ι = ι} ⦃i1 = i1⦄ s
+
+abbrev pub Set-s_inter {ℓu} : {α : Type ℓu} (S : Set {ℓu} (Set {ℓu} α)) → Set {ℓu} α
+Set-s_inter {α} S = (Set-inst_inf_set {ℓu} {α = α}).s_inf S
+
+abbrev pub Set-mem-s_inter {ℓu} : (α : Type ℓu) →
+    let s1 = Set {ℓu} α in
+    let s2 = Set {ℓu} s1 in
+    let s3 : Membership {ℓu, ℓu} α s1 = Set-inst_membership {ℓu} {α = α} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s1} ⦃i = s3⦄ in
+    let s5 : Membership {ℓu, ℓu} s1 s2 = Set-inst_membership {ℓu} {α = s1} in
+    (x : α) → (S : s2) →
+    let s6 : s1 = Set-s_inter {ℓu} {α = α} S in
+    ◌↔◌ {0, ℓu} (s4 s6 x) ((t : s1) → Membership-mem {ℓu, ℓu} {α = s1} {γ = s2} ⦃i = s5⦄ S t →
+    s4 t x)
+Set-mem-s_inter = λ α.
+  let s1 = Set {ℓu} α in
+  let s2 = Set {ℓu} s1 in
+  let s3 : Membership {ℓu, ℓu} α s1 = Set-inst_membership {ℓu} {α = α} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s1} ⦃i = s3⦄ in
+  let s5 : Membership {ℓu, ℓu} s1 s2 = Set-inst_membership {ℓu} {α = s1} in
+  λ x. λ S.
+  let s6 : s1 = Set-s_inter {ℓu} {α = α} S in
+  let s7 : s1 → α → Ω = s3.mem in
+  let s8 : Ω = s7 s6 x in
+  (λ x1 t a. record { out = ∀ᵖ_elim {0} (El (s5.mem S t)) (λ _. s7 t x) (∀ᵖ_elim {ℓu} s1 (λ t1. Allᵖ {0}
+  (El (s5.mem S t1)) (λ _. s7 t1 x)) ((Iff-rfl {a = s8}).0 x1.out) t) a.out }, λ x1. record { out = (Iff-rfl {a = s8}).1
+  (∀ᵖ_intro {ℓu} s1 (λ t. Allᵖ {0} (El (s5.mem S t)) (λ _. s7 t x)) (λ t. ∀ᵖ_intro {0} (El (s5.mem
+  S t)) (λ _. s7 t x) (λ a. (x1 t (record { out = a })).out))) })
+
+abbrev pub i_sup-eq_1 {ℓu ℓv} : (α : Type ℓu) (ι : Type ℓv) (i1 : SupSet {ℓu} α) (s : ι → α) →
+    ◌≡◌ {ℓu} {A = α} (i_sup {ℓu, ℓv} {α = α} {ι = ι} ⦃i1 = i1⦄ s) (i1.s_sup (Set-range {ℓu, ℓv}
+    {α = α} {ι = ι} s))
+i_sup-eq_1 α ι i1 s = λ _. i_sup {ℓu, ℓv} {α = α} {ι = ι} ⦃i1 = i1⦄ s
+
+abbrev pub Set-mem-i_inter-simp_1 {ℓu ℓv} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+    (cα : Coded {ℓu} α) → (ι : Type ℓv) → (x : α) → (s : ι → s2) →
+    let s4 : s2 = Set-i_inter {ℓu, ℓv} {α = α} {ι = ι} s in
+    let s5 : Ω = s3.mem s4 x in
+    let s6 : Ω = Allᵖ {ℓv} ι (λ i. s3.mem (s i) x) in
+    ◌≡◌ {0} {A = Ω} s5 s6
+Set-mem-i_inter-simp_1 = λ α.
+  let s2 = Set {ℓu} α in
+  let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  λ cα. λ ι. λ x. λ s.
+  let s4 : s2 = Set-i_inter {ℓu, ℓv} {α = α} {ι = ι} s in
+  let s5 : Ω = s3.mem s4 x in
+  let s6 : Ω = Allᵖ {ℓv} ι (λ i. s3.mem (s i) x) in
+  let s7 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s8 : ◌↔◌ {0, ℓv} (s7 s4 x) ((i : ι) → s7 (s i) x) = Set-mem-i_inter {ℓu, ℓv} α cα ι x s in
+  propext {a = s5} {b = s6} (λ x1. ∀ᵖ_intro {ℓv} ι (λ i. s3.mem (s i) x) (λ i. (s8.0 (record { out = x1 })
+  i).out), λ x1. (s8.1 (λ i. record { out = ∀ᵖ_elim {ℓv} ι (λ i1. s3.mem (s i1) x) x1 i })).out)

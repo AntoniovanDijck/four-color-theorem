@@ -1,0 +1,94 @@
+//! The four colors, as the group of two bits.
+
+use std::marker::Model;
+
+#[derive(Clone, Copy)]
+pub enum Color {
+    C0,
+    C1,
+    C2,
+    C3,
+}
+
+impl Model for Color {
+    ghost Value = { specs.color.Color };
+    ghost C0 = { specs.color.C0 };
+    ghost C1 = { specs.color.C1 };
+    ghost C2 = { specs.color.C2 };
+    ghost C3 = { specs.color.C3 };
+}
+
+impl Color {
+    pub fn add(self, other: Color) -> Color
+        ensures { result ≡ specs.color.add self other }
+    {
+        match self {
+            Color::C0 => other,
+            Color::C1 => match other {
+                Color::C0 => Color::C1,
+                Color::C1 => Color::C0,
+                Color::C2 => Color::C3,
+                Color::C3 => Color::C2,
+            },
+            Color::C2 => match other {
+                Color::C0 => Color::C2,
+                Color::C1 => Color::C3,
+                Color::C2 => Color::C0,
+                Color::C3 => Color::C1,
+            },
+            Color::C3 => match other {
+                Color::C0 => Color::C3,
+                Color::C1 => Color::C2,
+                Color::C2 => Color::C1,
+                Color::C3 => Color::C0,
+            },
+        }
+    }
+
+    /// The color after this one, among the three that aren't zero.
+    pub fn next(self) -> Color
+        ensures { result ≡ specs.color.next self }
+    {
+        match self {
+            Color::C0 => Color::C0,
+            Color::C1 => Color::C2,
+            Color::C2 => Color::C3,
+            Color::C3 => Color::C1,
+        }
+    }
+
+    /// The color before this one, among the three that aren't zero.
+    pub fn previous(self) -> Color
+        ensures { result ≡ specs.color.previous self }
+    {
+        match self {
+            Color::C0 => Color::C0,
+            Color::C1 => Color::C3,
+            Color::C2 => Color::C1,
+            Color::C3 => Color::C2,
+        }
+    }
+
+    /// Swaps the last two colors.
+    pub fn swap(self) -> Color
+        ensures { result ≡ specs.color.swap self }
+    {
+        match self {
+            Color::C0 => Color::C0,
+            Color::C1 => Color::C1,
+            Color::C2 => Color::C3,
+            Color::C3 => Color::C2,
+        }
+    }
+
+    pub fn same(self, other: Color) -> bool
+        ensures { result ≡ specs.color.same self other }
+    {
+        match self {
+            Color::C0 => match other { Color::C0 => true, _ => false },
+            Color::C1 => match other { Color::C1 => true, _ => false },
+            Color::C2 => match other { Color::C2 => true, _ => false },
+            Color::C3 => match other { Color::C3 => true, _ => false },
+        }
+    }
+}

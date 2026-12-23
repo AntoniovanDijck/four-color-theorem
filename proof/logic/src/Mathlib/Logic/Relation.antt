@@ -1,0 +1,560 @@
+from ml.Base.Cases use by_contra, or-prop
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_self, eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, ◌≤◌
+from ml.Base.Primitives use And-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Batteries.Logic use funext₂
+from ml.Init.Core use Equivalence, Equivalence-mk, Std-Symm, Symm-mk, flip
+from ml.Init.Grind.Lemmas use eq_false_of_not_eq_true, imp_eq_of_eq_true_left
+from ml.Init.Grind.Norm use Lean-Grind-not_and, Lean-Grind-not_exists, Lean-Grind-not_or, Lean-Grind-not_true, forall_forall_or
+from ml.Init.Prelude use Function-comp, id
+from ml.Init.SimpLemmas use false_and, false_or
+from ml.Mathlib.Logic.Function.Defs use on_fun
+from ml.Mathlib.Order.Defs.Prop use Prop-le, has_le
+from ml.Mathlib.Order.Defs.Unbundled use symm_of
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Symm-comap {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (r : β → β → Ω) →
+    (i1 : Std-Symm {ℓu_2} {α = β} r) → (f : α → β) →
+    let s1 : α → α → Ω = on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} r f in
+    Std-Symm {ℓu_1} {α = α} s1
+Symm-comap = λ α. λ β. λ r. λ i1. λ f.
+  let s1 : α → α → Ω = on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} r f in
+  Symm-mk {ℓu_1} {α = α} {r = s1} (λ x x1. symm_of {ℓu_2} β r (f x) (f x1) i1)
+
+unfoldable pub Relation-ReflTransGenᵖ {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (a a' : α) → Ω
+Relation-ReflTransGenᵖ {α} r a a' = Allᵖ {ℓu_1} (α → Ω) (λ x. Allᵖ {0} (El (x a)) (λ _. Allᵖ {0}
+  (El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (x a1)) (λ _. Allᵖ {0} (El (r a1 b))
+  (λ _. x b)))))) (λ _. x a')))
+
+pub record Relation-ReflTransGen {ℓu_1} {α : Type ℓu_1} (r : α → α → Ω) (a a' : α) : Type 0 where
+  pub out : El (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a a')
+
+pub Relation-ReflTransGen-fold {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (a : α) → (a' : α) → ((x : α →
+    Ω) → El (x a) → ((a1 : α) → (b : α) → El (x a1) → El (r a1 b) → El (x b)) → El (x a')) →
+    El (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a a')
+unfolding Relation-ReflTransGenᵖ
+Relation-ReflTransGen-fold {α} r a = λ a1 x. ∀ᵖ_intro {ℓu_1} (α → Ω) (λ x1. Allᵖ {0} (El (x1 a))
+  (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ c. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0} (El (x1 c)) (λ _. Allᵖ {0}
+  (El (r c c1)) (λ _. x1 c1)))))) (λ _. x1 a1))) (λ x1.
+  let s1 = El (Allᵖ {ℓu_1} α (λ b. Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El (x1 b)) (λ _. Allᵖ {0} (El
+  (r b c)) (λ _. x1 c))))) in
+  ∀ᵖ_intro {0} (El (x1 a)) (λ _. Allᵖ {0} s1 (λ _. x1 a1)) (λ x2. ∀ᵖ_intro {0} s1 (λ _. x1 a1) (λ x3. x
+  x1 x2 (λ b c a2 a3. ∀ᵖ_elim {0} (El (r b c)) (λ _. x1 c) (∀ᵖ_elim {0} (El (x1 b)) (λ _. Allᵖ {0}
+  (El (r b c)) (λ _. x1 c)) (∀ᵖ_elim {ℓu_1} α (λ c1. Allᵖ {0} (El (x1 b)) (λ _. Allᵖ {0} (El (r b
+  c1)) (λ _. x1 c1))) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0} (El (x1 b1)) (λ _. Allᵖ {0}
+  (El (r b1 c1)) (λ _. x1 c1)))) x3 b) c) a2) a3))))
+
+pub Relation-ReflTransGen-unfold {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (a : α) → (a' : α) →
+    El (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a a') → (x : α → Ω) → El (x a) → ((a1 : α) →
+    (b : α) → El (x a1) → El (r a1 b) → El (x b)) → El (x a')
+unfolding Relation-ReflTransGenᵖ
+Relation-ReflTransGen-unfold {α} r a = λ a1 x x1 x2 x3.
+  let s1 = El (Allᵖ {ℓu_1} α (λ b. Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El (x1 b)) (λ _. Allᵖ {0} (El
+  (r b c)) (λ _. x1 c))))) in
+  ∀ᵖ_elim {0} s1 (λ _. x1 a1) (∀ᵖ_elim {0} (El (x1 a)) (λ _. Allᵖ {0} s1 (λ _. x1 a1)) (∀ᵖ_elim {ℓu_1}
+  (α → Ω) (λ x4. Allᵖ {0} (El (x4 a)) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ c. Allᵖ {ℓu_1} α
+  (λ c1. Allᵖ {0} (El (x4 c)) (λ _. Allᵖ {0} (El (r c c1)) (λ _. x4 c1)))))) (λ _. x4 a1))) x x1) x2) (∀ᵖ_intro {ℓu_1}
+  α (λ b. Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El (x1 b)) (λ _. Allᵖ {0} (El (r b c)) (λ _. x1 c)))) (λ b. ∀ᵖ_intro {ℓu_1}
+  α (λ c. Allᵖ {0} (El (x1 b)) (λ _. Allᵖ {0} (El (r b c)) (λ _. x1 c))) (λ c. ∀ᵖ_intro {0} (El (x1
+  b)) (λ _. Allᵖ {0} (El (r b c)) (λ _. x1 c)) (λ a2. ∀ᵖ_intro {0} (El (r b c)) (λ _. x1 c) (x3 b c a2)))))
+
+abbrev pub Relation-ReflTransGen-refl {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} {a : α} → Relation-ReflTransGen {ℓu_1}
+    {α = α} r a a
+Relation-ReflTransGen-refl {α} {r} {a} = record { out = Relation-ReflTransGen-fold {ℓu_1} {α = α} r a a (λ _ x _. x) }
+
+abbrev pub Relation-ReflTransGen-tail {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} {a b c : α} (a' : Relation-ReflTransGen {ℓu_1}
+    {α = α} r a b) (a'' : El (r b c)) → Relation-ReflTransGen {ℓu_1} {α = α} r a c
+Relation-ReflTransGen-tail {α} {r} {a} {b} {c} a' a'' = record { out = Relation-ReflTransGen-fold {ℓu_1} {α = α}
+  r a c (λ x x1 x2. x2 b c (Relation-ReflTransGen-unfold {ℓu_1} {α = α} r a b a'.out x x1 x2) a'') }
+
+abbrev pub Relation-ReflTransGen-rec {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} {a : α} {motive : (a1 : α) →
+    El (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a a1) → Ω} (refl'' : El (motive a (Relation-ReflTransGen-refl {ℓu_1}
+    {α = α} {r = r} {a = a}).out)) (tail : (x : α) → (c : α) → (a1 : Relation-ReflTransGen {ℓu_1} {α = α}
+    r a x) → (a2 : El (r x c)) → El (motive x a1.out) → El (motive c (Relation-ReflTransGen-tail {ℓu_1}
+    {α = α} {r = r} {a = a} {b = x} {c = c} a1 a2).out)) {a' : α} (t : Relation-ReflTransGen {ℓu_1} {α = α}
+    r a a') → El (motive a' t.out)
+Relation-ReflTransGen-rec {α} {r} {a} {motive} refl'' tail {a'} t =
+  let s1 = Relation-ReflTransGenᵖ {ℓu_1} {α = α} in
+  let s2 = s1 r a a' in
+  let s3 = El s2 in
+  let s4 = s1 r a a in
+  let s5 = El s4 in
+  let s6 = Allᵖ {0} s5 (λ x. motive a x) in
+  let s7 = And-intro {a = s4} {b = s6} (Relation-ReflTransGen-refl {ℓu_1} {α = α} {r = r} {a = a}).out (∀ᵖ_intro {0}
+  s5 (λ x. motive a x) (λ _. refl'')) in
+  ∀ᵖ_elim {0} s3 (λ x. motive a' x) (∧ᵖ_right s2 (Allᵖ {0} s3 (λ x. motive a' x)) (Relation-ReflTransGen-unfold {ℓu_1}
+  {α = α} r a a' t.out (λ x.
+  let s8 = s1 r a x in
+  Andᵖ s8 (Allᵖ {0} (El s8) (λ x1. motive x x1))) (∧ᵖ_intro s4 s6 s7.0 s7.1) (λ a'1 x x1 x2.
+  let s8 = s1 r a a'1 in
+  let s9 = El s8 in
+  let s10 = Allᵖ {0} s9 (λ x3. motive a'1 x3) in
+  let s11 = s1 r a x in
+  let s12 = El s11 in
+  let s13 = Allᵖ {0} s12 (λ x3. motive x x3) in
+  let s14 = ∧ᵖ_left s8 s10 x1 in
+  let s15 : Relation-ReflTransGen {ℓu_1} {α = α} r a a'1 = record { out = s14 } in
+  let s16 = And-intro {a = s11} {b = s13} (Relation-ReflTransGen-tail {ℓu_1} {α = α} {r = r} {a = a} {b = a'1}
+  {c = x} s15 x2).out (∀ᵖ_intro {0} s12 (λ x3. motive x x3) (λ _. tail a'1 x s15 x2 (∀ᵖ_elim {0} s9 (λ x3. motive
+  a'1 x3) (∧ᵖ_right s8 s10 x1) s14))) in
+  ∧ᵖ_intro s11 s13 s16.0 s16.1))) t.out
+
+abbrev pub Relation-ReflTransGen-head {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Relation-ReflTransGen {ℓu_1} {α = α} in
+    (r : α → α → Ω) → (a : α) → (b : α) → (c : α) → (hab : El (r a b)) → (hbc : s1 r b c) →
+    s1 r a c
+Relation-ReflTransGen-head = λ α.
+  let s1 = Relation-ReflTransGen {ℓu_1} {α = α} in
+  λ r. λ a. λ b. λ c. λ hab. λ hbc. record { out = Relation-ReflTransGen-rec {ℓu_1} {α = α} {r = r} {a = b}
+  {motive = λ c1 _. Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a c1} (Relation-ReflTransGen-tail {ℓu_1} {α = α}
+  {r = r} {a = a} {b = a} {c = b} (Relation-ReflTransGen-refl {ℓu_1} {α = α} {r = r} {a = a}) hab).out (λ c1 c2 _ hcd hac. (Relation-ReflTransGen-tail {ℓu_1}
+  {α = α} {r = r} {a = a} {b = c1} {c = c2} (record { out = hac }) hcd).out) {a' = c} hbc }
+
+abbrev pub Equivalence-comap {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (r : β → β →
+    Ω) → (h : Equivalence {ℓu_2} {α = β} r) → (f : α → β) →
+    let s1 : α → α → Ω = on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} r f in
+    Equivalence {ℓu_1} {α = α} s1
+Equivalence-comap = λ α. λ β. λ r. λ h. λ f.
+  let s1 : α → α → Ω = on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} r f in
+  Equivalence-mk {ℓu_1} {α = α} {r = s1} (λ a. h.refl (f a)) (λ a y. h.symm (f a) (f y)) (λ a y z. h.trans
+  (f a) (f y) (f z))
+
+unfoldable pub Relation-EqvGenᵖ {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (a a' : α) → Ω
+Relation-EqvGenᵖ {α} r a a' = Allᵖ {ℓu_1} (α → α → Ω) (λ x. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1}
+  α (λ a2. Allᵖ {0} (El (r a1 a2)) (λ _. x a1 a2))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ a1. x a1
+  a1))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ a2. Allᵖ {0} (El (x a1 a2)) (λ _. x
+  a2 a1))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ a2. Allᵖ {ℓu_1} α (λ x1. Allᵖ {0}
+  (El (x a1 a2)) (λ _. Allᵖ {0} (El (x a2 x1)) (λ _. x a1 x1))))))) (λ _. x a a')))))
+
+pub record Relation-EqvGen {ℓu_1} {α : Type ℓu_1} (r : α → α → Ω) (a a' : α) : Type 0 where
+  pub out : El (Relation-EqvGenᵖ {ℓu_1} {α = α} r a a')
+
+pub Relation-EqvGen-fold {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) → (a : α) → (a' : α) → ((x : α →
+    α → Ω) → ((a1 : α) → (a2 : α) → El (r a1 a2) → El (x a1 a2)) → ((a1 : α) → El (x a1 a1)) →
+    ((a1 : α) → (a2 : α) → El (x a1 a2) → El (x a2 a1)) → ((a1 : α) → (a2 : α) → (x1 : α) → El
+    (x a1 a2) → El (x a2 x1) → El (x a1 x1)) → El (x a a')) → El (Relation-EqvGenᵖ {ℓu_1} {α = α}
+    r a a')
+unfolding Relation-EqvGenᵖ
+Relation-EqvGen-fold {α} r = λ a a1 x. ∀ᵖ_intro {ℓu_1} (α → α → Ω) (λ x1. Allᵖ {0} (El (Allᵖ {ℓu_1}
+  α (λ y. Allᵖ {ℓu_1} α (λ y1. Allᵖ {0} (El (r y y1)) (λ _. x1 y y1))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1}
+  α (λ y. x1 y y))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ y1. Allᵖ {0} (El
+  (x1 y y1)) (λ _. x1 y1 y))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ y1. Allᵖ {ℓu_1}
+  α (λ x2. Allᵖ {0} (El (x1 y y1)) (λ _. Allᵖ {0} (El (x1 y1 x2)) (λ _. x1 y x2))))))) (λ _. x1 a a1)))))
+  (λ x1.
+  let s1 = El (Allᵖ {ℓu_1} α (λ x2. x1 x2 x2)) in
+  let s2 = El (Allᵖ {ℓu_1} α (λ x2. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (x1 x2 y)) (λ _. x1 y x2)))) in
+  let s3 = El (Allᵖ {ℓu_1} α (λ x2. Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ z. Allᵖ {0} (El (x1
+  x2 y)) (λ _. Allᵖ {0} (El (x1 y z)) (λ _. x1 x2 z)))))) in
+  let s4 = Allᵖ {0} s3 (λ _. x1 a a1) in
+  let s5 = Allᵖ {0} s2 (λ _. s4) in
+  ∀ᵖ_intro {0} (El (Allᵖ {ℓu_1} α (λ x2. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (r x2 y)) (λ _. x1
+  x2 y))))) (λ _. Allᵖ {0} s1 (λ _. s5)) (λ x2. ∀ᵖ_intro {0} s1 (λ _. s5) (λ x3. ∀ᵖ_intro {0} s2
+  (λ _. s4) (λ x4. ∀ᵖ_intro {0} s3 (λ _. x1 a a1) (λ x5. x x1 (λ y y1 a2. ∀ᵖ_elim {0} (El (r y y1))
+  (λ _. x1 y y1) (∀ᵖ_elim {ℓu_1} α (λ z. Allᵖ {0} (El (r y z)) (λ _. x1 y z)) (∀ᵖ_elim {ℓu_1}
+  α (λ x6. Allᵖ {ℓu_1} α (λ y2. Allᵖ {0} (El (r x6 y2)) (λ _. x1 x6 y2))) x2 y) y1) a2) (λ x6. ∀ᵖ_elim {ℓu_1}
+  α (λ x7. x1 x7 x7) x3 x6) (λ x6 y a2. ∀ᵖ_elim {0} (El (x1 x6 y)) (λ _. x1 y x6) (∀ᵖ_elim {ℓu_1}
+  α (λ y1. Allᵖ {0} (El (x1 x6 y1)) (λ _. x1 y1 x6)) (∀ᵖ_elim {ℓu_1} α (λ x7. Allᵖ {ℓu_1} α (λ y1. Allᵖ {0}
+  (El (x1 x7 y1)) (λ _. x1 y1 x7))) x4 x6) y) a2) (λ x6 y z a2 a3. ∀ᵖ_elim {0} (El (x1 y z)) (λ _. x1 x6
+  z) (∀ᵖ_elim {0} (El (x1 x6 y)) (λ _. Allᵖ {0} (El (x1 y z)) (λ _. x1 x6 z)) (∀ᵖ_elim {ℓu_1} α (λ z1. Allᵖ {0}
+  (El (x1 x6 y)) (λ _. Allᵖ {0} (El (x1 y z1)) (λ _. x1 x6 z1))) (∀ᵖ_elim {ℓu_1} α (λ y1. Allᵖ {ℓu_1}
+  α (λ z1. Allᵖ {0} (El (x1 x6 y1)) (λ _. Allᵖ {0} (El (x1 y1 z1)) (λ _. x1 x6 z1)))) (∀ᵖ_elim {ℓu_1}
+  α (λ x7. Allᵖ {ℓu_1} α (λ y1. Allᵖ {ℓu_1} α (λ z1. Allᵖ {0} (El (x1 x7 y1)) (λ _. Allᵖ {0}
+  (El (x1 y1 z1)) (λ _. x1 x7 z1))))) x5 x6) y) z) a2) a3))))))
+
+pub Relation-EqvGen-unfold {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) → (a : α) → (a' : α) → El
+    (Relation-EqvGenᵖ {ℓu_1} {α = α} r a a') → (x : α → α → Ω) → ((a1 : α) → (a2 : α) → El
+    (r a1 a2) → El (x a1 a2)) → ((a1 : α) → El (x a1 a1)) → ((a1 : α) → (a2 : α) → El (x a1 a2) →
+    El (x a2 a1)) → ((a1 : α) → (a2 : α) → (x1 : α) → El (x a1 a2) → El (x a2 x1) → El (x a1 x1)) →
+    El (x a a')
+unfolding Relation-EqvGenᵖ
+Relation-EqvGen-unfold {α} r = λ a a1 x x1 x2 x3 x4 x5.
+  let s1 = El (Allᵖ {ℓu_1} α (λ x6. Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ z. Allᵖ {0} (El (x1
+  x6 y)) (λ _. Allᵖ {0} (El (x1 y z)) (λ _. x1 x6 z)))))) in
+  let s2 = El (Allᵖ {ℓu_1} α (λ x6. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (x1 x6 y)) (λ _. x1 y x6)))) in
+  let s3 = Allᵖ {0} s1 (λ _. x1 a a1) in
+  let s4 = El (Allᵖ {ℓu_1} α (λ x6. x1 x6 x6)) in
+  let s5 = Allᵖ {0} s2 (λ _. s3) in
+  ∀ᵖ_elim {0} s1 (λ _. x1 a a1) (∀ᵖ_elim {0} s2 (λ _. s3) (∀ᵖ_elim {0} s4 (λ _. s5) (∀ᵖ_elim {0}
+  (El (Allᵖ {ℓu_1} α (λ x6. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (r x6 y)) (λ _. x1 x6 y))))) (λ _. Allᵖ {0}
+  s4 (λ _. s5)) (∀ᵖ_elim {ℓu_1} (α → α → Ω) (λ x6. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1}
+  α (λ y1. Allᵖ {0} (El (r y y1)) (λ _. x6 y y1))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ y. x6 y
+  y))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ y1. Allᵖ {0} (El (x6 y y1)) (λ _. x6
+  y1 y))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ y1. Allᵖ {ℓu_1} α (λ x7. Allᵖ {0}
+  (El (x6 y y1)) (λ _. Allᵖ {0} (El (x6 y1 x7)) (λ _. x6 y x7))))))) (λ _. x6 a a1))))) x x1) (∀ᵖ_intro {ℓu_1}
+  α (λ x6. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (r x6 y)) (λ _. x1 x6 y))) (λ y. ∀ᵖ_intro {ℓu_1} α
+  (λ z. Allᵖ {0} (El (r y z)) (λ _. x1 y z)) (λ z. ∀ᵖ_intro {0} (El (r y z)) (λ _. x1 y z) (x2 y z)))))
+  (∀ᵖ_intro {ℓu_1} α (λ x6. x1 x6 x6) x3)) (∀ᵖ_intro {ℓu_1} α (λ x6. Allᵖ {ℓu_1} α (λ y. Allᵖ {0}
+  (El (x1 x6 y)) (λ _. x1 y x6))) (λ x6. ∀ᵖ_intro {ℓu_1} α (λ y. Allᵖ {0} (El (x1 x6 y)) (λ _. x1 y
+  x6)) (λ y. ∀ᵖ_intro {0} (El (x1 x6 y)) (λ _. x1 y x6) (x4 x6 y))))) (∀ᵖ_intro {ℓu_1} α (λ x6. Allᵖ {ℓu_1}
+  α (λ y. Allᵖ {ℓu_1} α (λ z. Allᵖ {0} (El (x1 x6 y)) (λ _. Allᵖ {0} (El (x1 y z)) (λ _. x1 x6 z)))))
+  (λ x6. ∀ᵖ_intro {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ z. Allᵖ {0} (El (x1 x6 y)) (λ _. Allᵖ {0}
+  (El (x1 y z)) (λ _. x1 x6 z)))) (λ y. ∀ᵖ_intro {ℓu_1} α (λ z. Allᵖ {0} (El (x1 x6 y)) (λ _. Allᵖ {0}
+  (El (x1 y z)) (λ _. x1 x6 z))) (λ z. ∀ᵖ_intro {0} (El (x1 x6 y)) (λ _. Allᵖ {0} (El (x1 y z)) (λ _. x1
+  x6 z)) (λ a2. ∀ᵖ_intro {0} (El (x1 y z)) (λ _. x1 x6 z) (x5 x6 y z a2))))))
+
+abbrev pub Relation-EqvGen-rel {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} (x y : α) (a : El (r x y)) →
+    Relation-EqvGen {ℓu_1} {α = α} r x y
+Relation-EqvGen-rel {α} {r} x y a = record { out = Relation-EqvGen-fold {ℓu_1} {α = α} r x y (λ _ x1 _ _ _. x1
+  x y a) }
+
+abbrev pub Relation-EqvGen-refl {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} (x : α) → Relation-EqvGen {ℓu_1}
+    {α = α} r x x
+Relation-EqvGen-refl {α} {r} x = record { out = Relation-EqvGen-fold {ℓu_1} {α = α} r x x (λ _ _ x1 _ _. x1
+  x) }
+
+abbrev pub Relation-EqvGen-symm {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} (x y : α) (a : Relation-EqvGen {ℓu_1}
+    {α = α} r x y) → Relation-EqvGen {ℓu_1} {α = α} r y x
+Relation-EqvGen-symm {α} {r} x y a = record { out = Relation-EqvGen-fold {ℓu_1} {α = α} r y x (λ x1 x2 x3 x4 x5. x4
+  x y (Relation-EqvGen-unfold {ℓu_1} {α = α} r x y a.out x1 x2 x3 x4 x5)) }
+
+abbrev pub Relation-EqvGen-trans {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} (x y z : α) (a : Relation-EqvGen {ℓu_1}
+    {α = α} r x y) (a' : Relation-EqvGen {ℓu_1} {α = α} r y z) → Relation-EqvGen {ℓu_1} {α = α} r x
+    z
+Relation-EqvGen-trans {α} {r} x y z a a' = record { out = Relation-EqvGen-fold {ℓu_1} {α = α} r x z (λ x1 x2 x3 x4 x5. x5
+  x y z (Relation-EqvGen-unfold {ℓu_1} {α = α} r x y a.out x1 x2 x3 x4 x5) (Relation-EqvGen-unfold {ℓu_1}
+  {α = α} r y z a'.out x1 x2 x3 x4 x5)) }
+
+abbrev pub Relation-EqvGen-rec {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} {motive : (a : α) → (x : α) →
+    El (Relation-EqvGenᵖ {ℓu_1} {α = α} r a x) → Ω} (rel : (x : α) → (x1 : α) → (a : El (r x x1)) →
+    El (motive x x1 (Relation-EqvGen-rel {ℓu_1} {α = α} {r = r} x x1 a).out)) (refl'' : (x : α) → El (motive
+    x x (Relation-EqvGen-refl {ℓu_1} {α = α} {r = r} x).out)) (symm' : (x : α) → (x1 : α) → (a : Relation-EqvGen {ℓu_1}
+    {α = α} r x x1) → El (motive x x1 a.out) → El (motive x1 x (Relation-EqvGen-symm {ℓu_1} {α = α} {r = r}
+    x x1 a).out)) (trans' : (x : α) → (x1 : α) → (x2 : α) → (a : Relation-EqvGen {ℓu_1} {α = α} r x
+    x1) → (a1 : Relation-EqvGen {ℓu_1} {α = α} r x1 x2) → El (motive x x1 a.out) → El (motive x1 x2 a1.out) →
+    El (motive x x2 (Relation-EqvGen-trans {ℓu_1} {α = α} {r = r} x x1 x2 a a1).out)) {a a' : α} (t : Relation-EqvGen {ℓu_1}
+    {α = α} r a a') → El (motive a a' t.out)
+Relation-EqvGen-rec {α} {r} {motive} rel refl'' symm' trans' {a} {a'} t =
+  let s1 = Relation-EqvGenᵖ {ℓu_1} {α = α} in
+  let s2 = s1 r a a' in
+  let s3 = El s2 in
+  let s4 = Relation-EqvGen {ℓu_1} {α = α} in
+  ∀ᵖ_elim {0} s3 (λ x. motive a a' x) (∧ᵖ_right s2 (Allᵖ {0} s3 (λ x. motive a a' x)) (Relation-EqvGen-unfold {ℓu_1}
+  {α = α} r a a' t.out (λ x x1.
+  let s5 = s1 r x x1 in
+  Andᵖ s5 (Allᵖ {0} (El s5) (λ x2. motive x x1 x2))) (λ x x1 x2.
+  let s5 = s1 r x x1 in
+  let s6 = El s5 in
+  let s7 = Allᵖ {0} s6 (λ x3. motive x x1 x3) in
+  let s8 = And-intro {a = s5} {b = s7} (Relation-EqvGen-rel {ℓu_1} {α = α} {r = r} x x1 x2).out (∀ᵖ_intro {0}
+  s6 (λ x3. motive x x1 x3) (λ _. rel x x1 x2)) in
+  ∧ᵖ_intro s5 s7 s8.0 s8.1) (λ x.
+  let s5 = s1 r x x in
+  let s6 = El s5 in
+  let s7 = Allᵖ {0} s6 (λ x1. motive x x x1) in
+  let s8 = And-intro {a = s5} {b = s7} (Relation-EqvGen-refl {ℓu_1} {α = α} {r = r} x).out (∀ᵖ_intro {0}
+  s6 (λ x1. motive x x x1) (λ _. refl'' x)) in
+  ∧ᵖ_intro s5 s7 s8.0 s8.1) (λ x a1 x1.
+  let s5 = s1 r a1 x in
+  let s6 = El s5 in
+  let s7 = Allᵖ {0} s6 (λ x2. motive a1 x x2) in
+  let s8 = s1 r x a1 in
+  let s9 = El s8 in
+  let s10 = Allᵖ {0} s9 (λ x2. motive x a1 x2) in
+  let s11 = ∧ᵖ_left s8 s10 x1 in
+  let s12 : s4 r x a1 = record { out = s11 } in
+  let s13 = And-intro {a = s5} {b = s7} (Relation-EqvGen-symm {ℓu_1} {α = α} {r = r} x a1 s12).out (∀ᵖ_intro {0}
+  s6 (λ x2. motive a1 x x2) (λ _. symm' x a1 s12 (∀ᵖ_elim {0} s9 (λ x2. motive x a1 x2) (∧ᵖ_right s8
+  s10 x1) s11))) in
+  ∧ᵖ_intro s5 s7 s13.0 s13.1) (λ a1 a'1 x x1 x2.
+  let s5 = s1 r a1 a'1 in
+  let s6 = El s5 in
+  let s7 = Allᵖ {0} s6 (λ x3. motive a1 a'1 x3) in
+  let s8 = s1 r a1 x in
+  let s9 = El s8 in
+  let s10 = Allᵖ {0} s9 (λ x3. motive a1 x x3) in
+  let s11 = s1 r a'1 x in
+  let s12 = El s11 in
+  let s13 = Allᵖ {0} s12 (λ x3. motive a'1 x x3) in
+  let s14 = ∧ᵖ_left s5 s7 x1 in
+  let s15 : s4 r a1 a'1 = record { out = s14 } in
+  let s16 = ∧ᵖ_left s11 s13 x2 in
+  let s17 : s4 r a'1 x = record { out = s16 } in
+  let s18 = And-intro {a = s8} {b = s10} (Relation-EqvGen-trans {ℓu_1} {α = α} {r = r} a1 a'1 x s15 s17).out
+  (∀ᵖ_intro {0} s9 (λ x3. motive a1 x x3) (λ _. trans' a1 a'1 x s15 s17 (∀ᵖ_elim {0} s6 (λ x3. motive
+  a1 a'1 x3) (∧ᵖ_right s5 s7 x1) s14) (∀ᵖ_elim {0} s12 (λ x3. motive a'1 x x3) (∧ᵖ_right s11 s13 x2)
+  s16))) in
+  ∧ᵖ_intro s8 s10 s18.0 s18.1))) t.out
+
+abbrev pub Relation-EqvGen-is_equivalence {ℓu_1} : (α : Type ℓu_1) → (r : α → α → Ω) →
+    let s1 : α → α → Ω = Relation-EqvGenᵖ {ℓu_1} {α = α} r in
+    Equivalence {ℓu_1} {α = α} s1
+Relation-EqvGen-is_equivalence = λ α. λ r.
+  let s1 : α → α → Ω = Relation-EqvGenᵖ {ℓu_1} {α = α} r in
+  Equivalence-mk {ℓu_1} {α = α} {r = s1} (λ x. (Relation-EqvGen-refl {ℓu_1} {α = α} {r = r} x).out) (λ x y a. (Relation-EqvGen-symm {ℓu_1}
+  {α = α} {r = r} x y (record { out = a })).out) (λ x y z a a1. (Relation-EqvGen-trans {ℓu_1} {α = α} {r = r}
+  x y z (record { out = a }) (record { out = a1 })).out)
+
+abbrev pub Relation-ReflTransGen-single {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (a b : α) (hab : El
+    (r a b)) → Relation-ReflTransGen {ℓu_1} {α = α} r a b
+Relation-ReflTransGen-single α r a b hab = Relation-ReflTransGen-tail {ℓu_1} {α = α} {r = r} {a = a} {b = a}
+  {c = b} (Relation-ReflTransGen-refl {ℓu_1} {α = α} {r = r} {a = a}) hab
+
+abbrev pub Relation-ReflTransGen-trans {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Relation-ReflTransGen {ℓu_1} {α = α} in
+    (r : α → α → Ω) → (a : α) → (b : α) → (c : α) → (hab : s1 r a b) → (hbc : s1 r b c) →
+    s1 r a c
+Relation-ReflTransGen-trans = λ α.
+  let s1 = Relation-ReflTransGen {ℓu_1} {α = α} in
+  λ r. λ a. λ b. λ c. λ hab. λ hbc. record { out = Relation-ReflTransGen-rec {ℓu_1} {α = α} {r = r} {a = b}
+  {motive = λ c1 _. Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a c1} hab.out (λ c1 c2 _ hcd hac. (Relation-ReflTransGen-tail {ℓu_1}
+  {α = α} {r = r} {a = a} {b = c1} {c = c2} (record { out = hac }) hcd).out) {a' = c} hbc }
+
+abbrev pub Relation-ReflTransGen-trans_induction_on {ℓu_1} : (α : Type ℓu_1) → (r : α → α → Ω) →
+    (motive : (a1 : α) → (a2 : α) → El (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a1 a2) → Ω) → (a : α) →
+    (b : α) → (h : Relation-ReflTransGen {ℓu_1} {α = α} r a b) → (refl'' : (a1 : α) → El (motive a1
+    a1 (Relation-ReflTransGen-refl {ℓu_1} {α = α} {r = r} {a = a1}).out)) → (single' : (a1 : α) → (b1 : α) →
+    (h1 : El (r a1 b1)) → El (motive a1 b1 (Relation-ReflTransGen-single {ℓu_1} α r a1 b1 h1).out)) → (trans' : (a1 : α) →
+    (b1 : α) → (c : α) → (h₁ : Relation-ReflTransGen {ℓu_1} {α = α} r a1 b1) → (h₂ : Relation-ReflTransGen {ℓu_1}
+    {α = α} r b1 c) → El (motive a1 b1 h₁.out) → El (motive b1 c h₂.out) → El (motive a1 c (Relation-ReflTransGen-trans {ℓu_1}
+    α r a1 b1 c h₁ h₂).out)) → El (motive a b h.out)
+Relation-ReflTransGen-trans_induction_on = λ α. λ r. λ motive. λ a. λ b. λ h. λ refl''. λ single'. λ trans'.
+  Relation-ReflTransGen-rec {ℓu_1} {α = α} {r = r} {a = a} {motive = motive a} (refl'' a) (λ b1 c hab hbc ih. trans'
+  a b1 c hab (Relation-ReflTransGen-single {ℓu_1} α r b1 c hbc) ih (single' b1 c hbc)) {a' = b} h
+
+abbrev pub Relation-ReflTransGen-lift {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = α → Ω in
+    let s2 : LE {ℓu_1} s1 = has_le {ℓu_1, 0} {ι = α} {π = λ _. Ω} ⦃i1 = λ _. Prop-le⦄ in
+    let s3 = ◌≤◌ {ℓu_1} {α = α → s1} ⦃i = has_le {ℓu_1, ℓu_1} {ι = α} {π = λ _. s1} ⦃i1 = λ _. s2⦄⦄ in
+    let s4 = Relation-ReflTransGenᵖ {ℓu_1} {α = α} in
+    (β : Type ℓu_2) → (r : α → s1) → (p : β → β → Ω) →
+    let s5 = Relation-ReflTransGenᵖ {ℓu_2} {α = β} p in
+    (f : α → β) → (h : s3 r (on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} p f)) → s3 (s4 r)
+    (on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} s5 f)
+Relation-ReflTransGen-lift = λ α.
+  let s1 = α → Ω in
+  let s2 : LE {ℓu_1} s1 = has_le {ℓu_1, 0} {ι = α} {π = λ _. Ω} ⦃i1 = λ _. Prop-le⦄ in
+  let s3 = ◌≤◌ {ℓu_1} {α = α → s1} ⦃i = has_le {ℓu_1, ℓu_1} {ι = α} {π = λ _. s1} ⦃i1 = λ _. s2⦄⦄ in
+  let s4 = Relation-ReflTransGenᵖ {ℓu_1} {α = α} in
+  λ β. λ r. λ p.
+  let s5 = Relation-ReflTransGenᵖ {ℓu_2} {α = β} p in
+  λ f. λ h. record { out = ∀ᵖ_intro {ℓu_1} α (λ x. s2.le (s4 r x) (on_fun {ℓu_1, ℓu_2, 0} {α = α}
+  {β = β} {φ = Ω} s5 f x)) (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. (Prop-le).le (s4 r x x1) (on_fun {ℓu_1, ℓu_2, 0}
+  {α = α} {β = β} {φ = Ω} s5 f x x1)) (λ x1. ∀ᵖ_intro {0} (El (s4 r x x1)) (λ _. on_fun {ℓu_1, ℓu_2, 0}
+  {α = α} {β = β} {φ = Ω} s5 f x x1) (λ hab. Relation-ReflTransGen-trans_induction_on {ℓu_1} α r (λ x2 x3 _. on_fun {ℓu_1, ℓu_2, 0}
+  {α = α} {β = β} {φ = Ω} s5 f x2 x3) x x1 (record { out = hab }) (λ x2. (Relation-ReflTransGen-refl {ℓu_2}
+  {α = β} {r = p} {a = f x2}).out) (λ x2 x3. Function-comp {0, 0, 0} {α = El (r x2 x3)} {β = El (p (f x2) (f
+  x3))} {δ = El (on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} s5 f x2 x3)} (λ a. (Relation-ReflTransGen-single {ℓu_2}
+  β p (f x2) (f x3) a).out) (λ a. ∀ᵖ_elim {0} (El (r x2 x3)) (λ _. p (f x2) (f x3)) (∀ᵖ_elim {ℓu_1}
+  α (λ x4. (Prop-le).le (r x2 x4) (on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} p f x2 x4)) (∀ᵖ_elim {ℓu_1}
+  α (λ x4. s2.le (r x4) (on_fun {ℓu_1, ℓu_2, 0} {α = α} {β = β} {φ = Ω} p f x4)) h.out x2) x3) a)) (λ x2 x3 x4 _ _ a a1. (Relation-ReflTransGen-trans {ℓu_2}
+  β p (f x2) (f x3) (f x4) (record { out = a }) (record { out = a1 })).out)))) }
+
+abbrev pub Relation-ReflTransGen-mono {ℓu_1} : (α : Type ℓu_1) (r p : α → α → Ω) (a : ◌≤◌ {ℓu_1}
+    {α = α → α → Ω} ⦃i = has_le {ℓu_1, ℓu_1} {ι = α} {π = λ _. α → Ω} ⦃i1 = λ _. has_le {ℓu_1, 0}
+    {ι = α} {π = λ _. Ω} ⦃i1 = λ _. Prop-le⦄⦄⦄ r p) → ◌≤◌ {ℓu_1} {α = α → α → Ω}
+    ⦃i = has_le {ℓu_1, ℓu_1} {ι = α} {π = λ _. α → Ω} ⦃i1 = λ _. has_le {ℓu_1, 0} {ι = α} {π = λ _. Ω}
+    ⦃i1 = λ _. Prop-le⦄⦄⦄ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r) (Relation-ReflTransGenᵖ {ℓu_1}
+    {α = α} p)
+Relation-ReflTransGen-mono α r p a = Relation-ReflTransGen-lift {ℓu_1, ℓu_1} α α r p (id {ℓu_1} {α = α})
+  a
+
+abbrev pub Relation-ReflTransGen-head_induction_on {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → Ω in
+    let s2 = Relation-ReflTransGenᵖ {ℓu_1} {α = α} in
+    let s3 = Relation-ReflTransGen {ℓu_1} {α = α} in
+    (r : s1) → (b : α) →
+    let s4 = (a1 : α) → El (s2 r a1 b) → Ω in
+    (motive : s4) → (a : α) → (h : s3 r a b) →
+    let s5 : Ω = motive a h.out in
+    (refl'' : El (motive b (Relation-ReflTransGen-refl {ℓu_1} {α = α} {r = r} {a = b}).out)) → (head : (a1 : α) →
+    (c : α) → (h' : El (r a1 c)) → (h1 : s3 r c b) → El (motive c h1.out) → El (motive a1 (Relation-ReflTransGen-head {ℓu_1}
+    α r a1 c b h' h1).out)) → El s5
+Relation-ReflTransGen-head_induction_on = λ α.
+  let s1 = α → α → Ω in
+  let s2 = Relation-ReflTransGenᵖ {ℓu_1} {α = α} in
+  let s3 = Relation-ReflTransGen {ℓu_1} {α = α} in
+  λ r. λ b.
+  let s4 = (a1 : α) → El (s2 r a1 b) → Ω in
+  λ motive. λ a. λ h.
+  let s5 : Ω = motive a h.out in
+  λ refl''. λ head.
+  let s6 = λ (r1 : s1) (b1 : α) (a1 : α) (a2 : α). Relation-ReflTransGen-head {ℓu_1} α r1 b1 a1 a2 in
+  let s7 = λ (r1 : s1) (b1 : α). Relation-ReflTransGen-refl {ℓu_1} {α = α} {r = r1} {a = b1} in
+  let s8 = λ (r1 : s1) (b1 : α) (a1 : α) (a2 : α). Relation-ReflTransGen-tail {ℓu_1} {α = α} {r = r1} {a = b1}
+  {b = a1} {c = a2} in
+  let s9 : El (s2 r b b) = (s7 r b).out in
+  let s10 = El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El (r a1 c)) (λ h'. Allᵖ {0}
+  (El (s2 r c b)) (λ h1. Allᵖ {0} (El (motive c h1)) (λ _. motive a1 (s6 r a1 c b h' (record { out = h1 })).out)))))) in
+  let s11 = (s7 r a).out in
+  ∀ᵖ_elim {0} s10 (λ _. s5) (∀ᵖ_elim {0} (El (motive b s9)) (λ _. Allᵖ {0} s10 (λ _. s5)) (∀ᵖ_elim {ℓu_1}
+  s4 (λ motive1. Allᵖ {0} (El (motive1 b s9)) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ c. Allᵖ {ℓu_1}
+  α (λ a1. Allᵖ {0} (El (r c a1)) (λ h'. Allᵖ {0} (El (s2 r a1 b)) (λ h1. Allᵖ {0} (El (motive1 a1 h1))
+  (λ _. motive1 c (s6 r c a1 b h' (record { out = h1 })).out))))))) (λ _. motive1 a h.out))) (Relation-ReflTransGen-rec {ℓu_1}
+  {α = α} {r = r} {a = a} {motive = λ c h1. Allᵖ {ℓu_1} ((a1 : α) → El (s2 r a1 c) → Ω) (λ motive1. Allᵖ {0}
+  (El (motive1 c (s7 r c).out)) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0}
+  (El (r a1 c1)) (λ h'. Allᵖ {0} (El (s2 r c1 c)) (λ h2. Allᵖ {0} (El (motive1 c1 h2)) (λ _. motive1 a1 (s6
+  r a1 c1 c h' (record { out = h2 })).out))))))) (λ _. motive1 a h1)))} (∀ᵖ_intro {ℓu_1} ((c : α) → El
+  (s2 r c a) → Ω) (λ motive1.
+  let s12 : Ω = motive1 a s11 in
+  Allᵖ {0} (El s12) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El
+  (r a1 c)) (λ h'. Allᵖ {0} (El (s2 r c a)) (λ h1. Allᵖ {0} (El (motive1 c h1)) (λ _. motive1 a1 (s6 r a1
+  c a h' (record { out = h1 })).out))))))) (λ _. s12))) (λ motive1.
+  let s12 : Ω = motive1 a s11 in
+  let s13 = El (Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El (r a1 c)) (λ h'. Allᵖ {0}
+  (El (s2 r c a)) (λ h1. Allᵖ {0} (El (motive1 c h1)) (λ _. motive1 a1 (s6 r a1 c a h' (record { out = h1 })).out)))))) in
+  ∀ᵖ_intro {0} (El s12) (λ _. Allᵖ {0} s13 (λ _. s12)) (λ refl''1. ∀ᵖ_intro {0} s13 (λ _. s12) (λ _. refl''1))))
+  (λ c a1 a2 hbc ih.
+  let s12 : s3 r c c = s7 r c in
+  let s13 = El (s2 r a1 a1) in
+  let s14 : s3 r a1 a1 = s7 r a1 in
+  let s15 : s13 = s14.out in
+  let s16 : El (s2 r a a1) = (s8 r a c a1 a2 hbc).out in
+  ∀ᵖ_intro {ℓu_1} ((c1 : α) → El (s2 r c1 a1) → Ω) (λ motive1. Allᵖ {0} (El (motive1 a1 s15)) (λ _. Allᵖ {0}
+  (El (Allᵖ {ℓu_1} α (λ c1. Allᵖ {ℓu_1} α (λ a3. Allᵖ {0} (El (r c1 a3)) (λ h'. Allᵖ {0} (El (s2
+  r a3 a1)) (λ h1. Allᵖ {0} (El (motive1 a3 h1)) (λ _. motive1 c1 (s6 r c1 a3 a1 h' (record { out = h1 })).out)))))))
+  (λ _. motive1 a s16))) (λ motive1.
+  let s17 = El (motive1 a1 s15) in
+  let s18 = El (Allᵖ {ℓu_1} α (λ a3. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0} (El (r a3 c1)) (λ h'. Allᵖ {0}
+  (El (s2 r c1 a1)) (λ h1. Allᵖ {0} (El (motive1 c1 h1)) (λ _. motive1 a3 (s6 r a3 c1 a1 h' (record { out = h1 })).out)))))) in
+  let s19 : Ω = motive1 a s16 in
+  let s20 = El (Allᵖ {ℓu_1} α (λ a3. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0} (El (r a3 c1)) (λ h'. Allᵖ {0}
+  (El (s2 r c1 c)) (λ h1. Allᵖ {0} (El (motive1 c1 (s8 r c1 c a1 (record { out = h1 }) hbc).out)) (λ _. motive1
+  a3 (s8 r a3 c a1 (s6 r a3 c1 c h' (record { out = h1 })) hbc).out)))))) in
+  ∀ᵖ_intro {0} s17 (λ _. Allᵖ {0} s18 (λ _. s19)) (λ refl''1. ∀ᵖ_intro {0} s18 (λ _. s19) (λ head1. ∀ᵖ_elim {0}
+  s20 (λ _. s19) (∀ᵖ_elim {0} (El (motive1 c (s8 r c c a1 s12 hbc).out)) (λ _. Allᵖ {0} s20 (λ _. s19))
+  (∀ᵖ_elim {ℓu_1} ((a3 : α) → El (s2 r a3 c) → Ω) (λ motive2. Allᵖ {0} (El (motive2 c s12.out)) (λ _. Allᵖ {0}
+  (El (Allᵖ {ℓu_1} α (λ c1. Allᵖ {ℓu_1} α (λ c2. Allᵖ {0} (El (r c1 c2)) (λ h'. Allᵖ {0} (El (s2
+  r c2 c)) (λ h1. Allᵖ {0} (El (motive2 c2 h1)) (λ _. motive2 c1 (s6 r c1 c2 c h' (record { out = h1 })).out)))))))
+  (λ _. motive2 a a2.out))) ih (λ a3 a4. motive1 a3 (s8 r a3 c a1 (record { out = a4 }) hbc).out)) (∀ᵖ_elim {0}
+  s17 (λ _. motive1 c (s6 r c a1 a1 hbc s14).out) (∀ᵖ_elim {0} s13 (λ h1. Allᵖ {0} (El (motive1 a1 h1))
+  (λ _. motive1 c (s6 r c a1 a1 hbc (record { out = h1 })).out)) (∀ᵖ_elim {0} (El (r c a1)) (λ h'. Allᵖ {0}
+  s13 (λ h1. Allᵖ {0} (El (motive1 a1 h1)) (λ _. motive1 c (s6 r c a1 a1 h' (record { out = h1 })).out))) (∀ᵖ_elim {ℓu_1}
+  α (λ a3. Allᵖ {0} (El (r c a3)) (λ h'. Allᵖ {0} (El (s2 r a3 a1)) (λ h1. Allᵖ {0} (El (motive1 a3 h1))
+  (λ _. motive1 c (s6 r c a3 a1 h' (record { out = h1 })).out)))) (∀ᵖ_elim {ℓu_1} α (λ a3. Allᵖ {ℓu_1}
+  α (λ c1. Allᵖ {0} (El (r a3 c1)) (λ h'. Allᵖ {0} (El (s2 r c1 a1)) (λ h1. Allᵖ {0} (El (motive1 c1 h1))
+  (λ _. motive1 a3 (s6 r a3 c1 a1 h' (record { out = h1 })).out))))) head1 c) a1) hbc) s15) refl''1)) (∀ᵖ_intro {ℓu_1}
+  α (λ a3. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0} (El (r a3 c1)) (λ h'. Allᵖ {0} (El (s2 r c1 c)) (λ h1. Allᵖ {0}
+  (El (motive1 c1 (s8 r c1 c a1 (record { out = h1 }) hbc).out)) (λ _. motive1 a3 (s8 r a3 c a1 (s6 r a3 c1 c h'
+  (record { out = h1 })) hbc).out))))) (λ a3. ∀ᵖ_intro {ℓu_1} α (λ c1. Allᵖ {0} (El (r a3 c1)) (λ h1. Allᵖ {0}
+  (El (s2 r c1 c)) (λ h2. Allᵖ {0} (El (motive1 c1 (s8 r c1 c a1 (record { out = h2 }) hbc).out)) (λ _. motive1
+  a3 (s8 r a3 c a1 (s6 r a3 c1 c h1 (record { out = h2 })) hbc).out)))) (λ c1.
+  let s21 = El (s2 r c1 c) in
+  let s22 = El (s2 r c1 a1) in
+  ∀ᵖ_intro {0} (El (r a3 c1)) (λ h1. Allᵖ {0} s21 (λ h2. Allᵖ {0} (El (motive1 c1 (s8 r c1 c a1 (record {
+  out = h2 }) hbc).out)) (λ _. motive1 a3 (s8 r a3 c a1 (s6 r a3 c1 c h1 (record { out = h2 })) hbc).out))) (λ h1. ∀ᵖ_intro {0}
+  s21 (λ h2. Allᵖ {0} (El (motive1 c1 (s8 r c1 c a1 (record { out = h2 }) hbc).out)) (λ _. motive1 a3 (s8 r
+  a3 c a1 (s6 r a3 c1 c h1 (record { out = h2 })) hbc).out)) (λ h2. ∀ᵖ_elim {0} s22 (λ h3. Allᵖ {0} (El
+  (motive1 c1 h3)) (λ _. motive1 a3 (s6 r a3 c1 a1 h1 (record { out = h3 })).out)) (∀ᵖ_elim {0} (El (r a3 c1))
+  (λ h1_1. Allᵖ {0} s22 (λ h3. Allᵖ {0} (El (motive1 c1 h3)) (λ _. motive1 a3 (s6 r a3 c1 a1 h1_1 (record {
+  out = h3 })).out))) (∀ᵖ_elim {ℓu_1} α (λ c2. Allᵖ {0} (El (r a3 c2)) (λ h1_1. Allᵖ {0} (El (s2 r
+  c2 a1)) (λ h3. Allᵖ {0} (El (motive1 c2 h3)) (λ _. motive1 a3 (s6 r a3 c2 a1 h1_1 (record { out = h3 })).out))))
+  (∀ᵖ_elim {ℓu_1} α (λ a4. Allᵖ {ℓu_1} α (λ c2. Allᵖ {0} (El (r a4 c2)) (λ h'. Allᵖ {0} (El (s2
+  r c2 a1)) (λ h3. Allᵖ {0} (El (motive1 c2 h3)) (λ _. motive1 a4 (s6 r a4 c2 a1 h' (record { out = h3 })).out)))))
+  head1 a3) c1) h1) (s8 r c1 c a1 (record { out = h2 }) hbc).out))))))))) {a' = b} h) motive) refl'') (∀ᵖ_intro {ℓu_1}
+  α (λ a1. Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El (r a1 c)) (λ h'. Allᵖ {0} (El (s2 r c b)) (λ h1. Allᵖ {0}
+  (El (motive c h1)) (λ _. motive a1 (s6 r a1 c b h' (record { out = h1 })).out))))) (λ a1. ∀ᵖ_intro {ℓu_1}
+  α (λ c. Allᵖ {0} (El (r a1 c)) (λ h'. Allᵖ {0} (El (s2 r c b)) (λ h1. Allᵖ {0} (El (motive c h1)) (λ _. motive
+  a1 (s6 r a1 c b h' (record { out = h1 })).out)))) (λ c.
+  let s12 = El (s2 r c b) in
+  ∀ᵖ_intro {0} (El (r a1 c)) (λ h'. Allᵖ {0} s12 (λ h1. Allᵖ {0} (El (motive c h1)) (λ _. motive a1 (s6
+  r a1 c b h' (record { out = h1 })).out))) (λ h'. ∀ᵖ_intro {0} s12 (λ h1. Allᵖ {0} (El (motive c h1)) (λ _. motive
+  a1 (s6 r a1 c b h' (record { out = h1 })).out)) (λ h1. ∀ᵖ_intro {0} (El (motive c h1)) (λ _. motive a1 (s6
+  r a1 c b h' (record { out = h1 })).out) (head a1 c h' (record { out = h1 })))))))
+
+abbrev pub Symm-iff {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Std-Symm {ℓu_1} {α = α} r) (x y : α) →
+    ◌↔◌ {0, 0} (El (r x y)) (El (r y x))
+Symm-iff α r i1 x y = (symm_of {ℓu_1} α r x y i1, symm_of {ℓu_1} α r y x i1)
+
+abbrev pub Relation-ReflTransGen-cases_head {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Relation-ReflTransGen {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (a : α) → (b : α) →
+    let s2 = ◌≡◌ {ℓu_1} {A = α} a b in
+    let s3 = ∥◌∥₁ {ℓu_1} ((c : α) × ((El (r a c)) × s1 r c b)) in
+    (h : s1 r a b) → ◌∨₁◌ {ℓu_1, ℓu_1} s2 s3
+Relation-ReflTransGen-cases_head = λ α.
+  let s1 = Relation-ReflTransGen {ℓu_1} {α = α} in
+  λ cα. λ r. λ a. λ b.
+  let s2 = ◌≡◌ {ℓu_1} {A = α} a b in
+  let s3 = ∥◌∥₁ {ℓu_1} ((c : α) × ((El (r a c)) × s1 r c b)) in
+  λ h.
+  let s4 = Lean-Grind-not_exists {ℓu_1} α in
+  let s5 : α → Ω = λ c. Andᵖ (r a c) (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c b) in
+  let s6 : Ω = Eqᵖ {ℓu_1} α b b in
+  let s7 : α → Ω = λ c. Andᵖ (r b c) (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c b) in
+  let s8 : Ω = Existsᵖ {ℓu_1} α s7 in
+  let s9 = ◌≡◌ {ℓu_1} {A = α} b b in
+  let s10 = ∥◌∥₁ {ℓu_1} ((c : α) × ((El (r b c)) × s1 r c b)) in
+  let s11 : Ω = Allᵖ {ℓu_1} α (λ c. Allᵖ {0} (El (r b c)) (λ _. Notᵖ (Relation-ReflTransGenᵖ {ℓu_1}
+  {α = α} r c b))) in
+  let s12 : Ω = Notᵖ s6 in
+  let s13 : Ω = Notᵖ s8 in
+  ∨ᵖ_elim {ℓu_1, ℓu_1} (Eqᵖ {ℓu_1} α a b) (Existsᵖ {ℓu_1} α s5) s2 s3 (≡ᵖ_elim {ℓu_1} α
+  cα a b) (λ x. ∃ᵖ_elim {ℓu_1, 0} α s5 (λ c. (El (r a c)) × s1 r c b) (λ c x1.
+  let s14 : Ω = Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c b in
+  (∧ᵖ_left (r a c) s14 x1, record { out = ∧ᵖ_right (r a c) s14 x1 })) x) (Relation-ReflTransGen-head_induction_on {ℓu_1}
+  α r b (λ c _. Orᵖ (Eqᵖ {ℓu_1} α c b) (Existsᵖ {ℓu_1} α (λ c1. Andᵖ (r c c1) (Relation-ReflTransGenᵖ {ℓu_1}
+  {α = α} r c1 b)))) a h (∨ᵖ_intro {ℓu_1, ℓu_1} s6 s8 s9 s10 (≡ᵖ_intro {ℓu_1} α b b) (λ x. ∃ᵖ_intro {ℓu_1, 0}
+  α s7 (λ c. (El (r b c)) × s1 r c b) (λ c x1. ∧ᵖ_intro (r b c) (Relation-ReflTransGenᵖ {ℓu_1} {α = α}
+  r c b) x1.0 x1.1.out) x) (by_contra {ℓu_1} (◌∨₁◌ {ℓu_1, ℓu_1} s9 s10) (or-prop {ℓu_1, ℓu_1}
+  s9 s10) (λ x.
+  let s14 : El (Andᵖ s12 s13) = coe 0 1 (i. El (Lean-Grind-not_or s6 s8 i)) (¬ᵖ_intro (Orᵖ s6 s8) (λ x1. x
+  (∨ᵖ_elim {ℓu_1, ℓu_1} s6 s8 s9 s10 (≡ᵖ_elim {ℓu_1} α cα b b) (λ x2. ∃ᵖ_elim {ℓu_1, 0} α
+  s7 (λ c. (El (r b c)) × s1 r c b) (λ c x3.
+  let s15 : Ω = Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c b in
+  (∧ᵖ_left (r b c) s15 x3, record { out = ∧ᵖ_right (r b c) s15 x3 })) x2) x1))) in
+  ⊥ᵖ_elim (coe 0 1 (i. El (false_and s11 i)) (∧ᵖ_intro Falseᵖ s11 (coe 0 1 (i. El (Lean-Grind-not_true
+  i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x1. ∀ᵖ_elim {0} (El s6) (λ _. Falseᵖ) (∧ᵖ_left
+  s12 s13 s14) (coe 1 0 (i. El (eq_self {ℓu_1} {α = α} b i)) x1)))) (∀ᵖ_intro {ℓu_1} α (λ c. Allᵖ {0}
+  (El (r b c)) (λ _. Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c b))) (λ a1.
+  let s15 : Ω = Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a1 b) in
+  ∀ᵖ_intro {0} (El (r b a1)) (λ _. s15) (λ b1. coe 0 1 (i. El (false_or s15 i)) (∀ᵖ_elim {0} (El (r b
+  a1)) (λ _. Orᵖ Falseᵖ s15) (∀ᵖ_elim {ℓu_1} α (λ c. Allᵖ {0} (El (r b c)) (λ _. Orᵖ Falseᵖ
+  (Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c b)))) (coe 0 1 (i. El (forall_forall_or {ℓu_1, 0} α
+  (λ c. El (r b c)) (λ c. Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c b)) (λ _ _. Falseᵖ) i)) (∀ᵖ_intro {ℓu_1}
+  α (λ c. Orᵖ (Allᵖ {0} (El (r b c)) (λ _. Falseᵖ)) (Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α}
+  r c b))) (λ a2. coe 0 1 (i. El (Lean-Grind-not_and (r b a2) (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a2
+  b) i)) (∀ᵖ_elim {ℓu_1} α (λ c. Notᵖ (Andᵖ (r b c) (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c
+  b))) (coe 0 1 (i. El (s4 s7 i)) (∧ᵖ_right s12 s13 s14)) a2)))) a1) b1))))))))) (λ c c1 h' h1 _.
+  let s14 : Ω = Eqᵖ {ℓu_1} α c b in
+  let s15 : α → Ω = λ c2. Andᵖ (r c c2) (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c2 b) in
+  let s16 : Ω = Existsᵖ {ℓu_1} α s15 in
+  let s17 = ◌≡◌ {ℓu_1} {A = α} c b in
+  let s18 = ∥◌∥₁ {ℓu_1} ((c2 : α) × ((El (r c c2)) × s1 r c2 b)) in
+  let s19 : Ω = Notᵖ s14 in
+  let s20 : Ω = Notᵖ s16 in
+  let s21 : Ω = Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c1 b in
+  let s22 : Ω = Notᵖ s21 in
+  let s23 : Ω = Allᵖ {0} (El (r c c1)) (λ _. s22) in
+  ∨ᵖ_intro {ℓu_1, ℓu_1} s14 s16 s17 s18 (≡ᵖ_intro {ℓu_1} α c b) (λ x. ∃ᵖ_intro {ℓu_1, 0} α
+  s15 (λ c2. (El (r c c2)) × s1 r c2 b) (λ c2 x1. ∧ᵖ_intro (r c c2) (Relation-ReflTransGenᵖ {ℓu_1} {α = α}
+  r c2 b) x1.0 x1.1.out) x) (by_contra {ℓu_1} (◌∨₁◌ {ℓu_1, ℓu_1} s17 s18) (or-prop {ℓu_1, ℓu_1}
+  s17 s18) (λ x.
+  let s24 : El (Andᵖ s19 s20) = coe 0 1 (i. El (Lean-Grind-not_or s14 s16 i)) (¬ᵖ_intro (Orᵖ s14 s16) (λ x1. x
+  (∨ᵖ_elim {ℓu_1, ℓu_1} s14 s16 s17 s18 (≡ᵖ_elim {ℓu_1} α cα c b) (λ x2. ∃ᵖ_elim {ℓu_1, 0}
+  α s15 (λ c2. (El (r c c2)) × s1 r c2 b) (λ c2 x3.
+  let s25 : Ω = Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c2 b in
+  (∧ᵖ_left (r c c2) s25 x3, record { out = ∧ᵖ_right (r c c2) s25 x3 })) x2) x1))) in
+  ⊥ᵖ_elim (coe 0 1 (i. El (eq_false_of_not_eq_true s21 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s22 (eq_true {p = s23}
+  (∀ᵖ_elim {ℓu_1} α (λ c2. Allᵖ {0} (El (r c c2)) (λ _. Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α}
+  r c2 b))) (And-intro {a = s19} {b = Allᵖ {ℓu_1} α (λ c2. Allᵖ {0} (El (r c c2)) (λ _. Notᵖ (Relation-ReflTransGenᵖ {ℓu_1}
+  {α = α} r c2 b)))} (∧ᵖ_left s19 s20 s24) (∀ᵖ_intro {ℓu_1} α (λ c2. Allᵖ {0} (El (r c c2)) (λ _. Notᵖ
+  (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c2 b))) (λ a1.
+  let s25 : Ω = Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r a1 b) in
+  ∀ᵖ_intro {0} (El (r c a1)) (λ _. s25) (λ b1. coe 0 1 (i2. El (false_or s25 i2)) (∀ᵖ_elim {0} (El (r
+  c a1)) (λ _. Orᵖ Falseᵖ s25) (∀ᵖ_elim {ℓu_1} α (λ c2. Allᵖ {0} (El (r c c2)) (λ _. Orᵖ Falseᵖ
+  (Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c2 b)))) (coe 0 1 (i2. El (forall_forall_or {ℓu_1, 0}
+  α (λ c2. El (r c c2)) (λ c2. Notᵖ (Relation-ReflTransGenᵖ {ℓu_1} {α = α} r c2 b)) (λ _ _. Falseᵖ)
+  i2)) (∀ᵖ_intro {ℓu_1} α (λ c2. Orᵖ (Allᵖ {0} (El (r c c2)) (λ _. Falseᵖ)) (Notᵖ (Relation-ReflTransGenᵖ {ℓu_1}
+  {α = α} r c2 b))) (λ a2. coe 0 1 (i2. El (Lean-Grind-not_and (r c a2) (Relation-ReflTransGenᵖ {ℓu_1} {α = α}
+  r a2 b) i2)) (∀ᵖ_elim {ℓu_1} α (λ c2. Notᵖ (Andᵖ (r c c2) (Relation-ReflTransGenᵖ {ℓu_1} {α = α}
+  r c2 b))) (coe 0 1 (i2. El (s4 s15 i2)) (∧ᵖ_right s19 s20 s24)) a2)))) a1) b1))))).1 c1) i1)) (Eq-symm {0}
+  {α = Ω} {a = s23} {b = s22} (imp_eq_of_eq_true_left (r c c1) s22 (eq_true {p = r c c1} h')))) i)) h1.out)))))
+
+abbrev pub Symm-flip-eq {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → Ω in
+    let s2 = flip {ℓu_1, ℓu_1, 0} {α = α} {β = α} {φ = Ω} in
+    (r : s1) →
+    let s3 : s1 = s2 r in
+    (i1 : Std-Symm {ℓu_1} {α = α} r) → ◌≡◌ {ℓu_1} {A = s1} s3 r
+Symm-flip-eq = λ α.
+  let s1 = α → α → Ω in
+  let s2 = flip {ℓu_1, ℓu_1, 0} {α = α} {β = α} {φ = Ω} in
+  λ r.
+  let s3 : s1 = s2 r in
+  λ i1. funext₂ {ℓu_1, ℓu_1, 0} α (λ _. α) (λ _ _. Ω) s3 r (λ x x1. propext {a = s2 r x x1} {b = r
+  x x1} (Symm-iff {ℓu_1} α r i1 x1 x))

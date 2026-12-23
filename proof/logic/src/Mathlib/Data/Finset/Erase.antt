@@ -1,0 +1,77 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Iter use Coded
+from ml.Init.Prelude use DecidableEq
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-eq_of_veq, Finset-inst_set_like
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-Nodup-erase, Multiset-erase, Multiset-erase_of_not_mem, Multiset-mem_of_mem-erase
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-inst_membership
+from ml.Mathlib.Data.Multiset.Filter use Multiset-Nodup-mem-erase_iff, Multiset-Nodup-not_mem_erase
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Finset-erase {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ (s : Finset {ℓu_1} α ⦃cα = cα⦄) (a : α) → Finset {ℓu_1} α ⦃cα = cα⦄
+Finset-erase {α} ⦃cα⦄ ⦃i1⦄ s a = record { val = Multiset-erase {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  s.val a; nodup = Multiset-Nodup-erase {ℓu_1} α cα i1 a s.val s.nodup }
+
+abbrev pub Finset-not_mem_erase {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : DecidableEq {ℓu_1}
+    α) (a : α) (s : Finset {ℓu_1} α ⦃cα = cα⦄) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Finset {ℓu_1}
+    α ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄}
+    {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ (Finset-erase {ℓu_1} {α = α}
+    ⦃cα = cα⦄ ⦃i1 = i1⦄ s a) a → ⊥
+Finset-not_mem_erase α cα i1 a s = λ x. Multiset-Nodup-not_mem_erase {ℓu_1} α cα i1 a s.val s.nodup (record {
+  out = x.out })
+
+abbrev pub Finset-mem_of_mem-erase {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : DecidableEq {ℓu_1}
+    α) (s : Finset {ℓu_1} α ⦃cα = cα⦄) (a b : α) (a' : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Finset {ℓu_1}
+    α ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄}
+    {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ (Finset-erase {ℓu_1} {α = α}
+    ⦃cα = cα⦄ ⦃i1 = i1⦄ s a) b) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Finset {ℓu_1} α
+    ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α}
+    ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ s b
+Finset-mem_of_mem-erase α cα i1 s a b a' = record { out = (Multiset-mem_of_mem-erase {ℓu_1} α cα i1 b a s.val
+  (record { out = a'.out })).out }
+
+abbrev pub Finset-erase-eq_of_not_mem {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : s2) →
+    let s3 : s2 = Finset-erase {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s a in
+    (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+    {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ s a → ⊥) → ◌≡◌ {ℓu_1}
+    {A = s2} s3 s
+Finset-erase-eq_of_not_mem = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ a. λ s.
+  let s3 : s2 = Finset-erase {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s a in
+  λ h. Finset-eq_of_veq {ℓu_1} α cα s3 s (Multiset-erase_of_not_mem {ℓu_1} α cα i1 a s.val (λ x. h (record {
+  out = x.out })))
+
+abbrev pub Finset-mem-erase {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (b : α) →
+    let s4 = ◌≡◌ {ℓu_1} {A = α} a b → ⊥ in
+    (s : s2) → ◌↔◌ {0, ℓu_1} (s3 (Finset-erase {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s b) a)
+    (s4 × s3 s a)
+Finset-mem-erase = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+  {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ in
+  λ i1. λ a. λ b.
+  let s4 = ◌≡◌ {ℓu_1} {A = α} a b → ⊥ in
+  λ s.
+  let s5 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s6 : ◌↔◌ {0, ℓu_1} (s5 (Multiset-erase {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s.val b) a)
+  (s4 × s5 s.val a) = Multiset-Nodup-mem-erase_iff {ℓu_1} α cα i1 a b s.val s.nodup in
+  (λ x.
+  let s7 = s6.0 (record { out = x.out }) in
+  (s7.0, record { out = s7.1.out }), λ x. record { out = (s6.1 (x.0, record { out = x.1.out })).out })
+
+abbrev pub Finset-ne_of_mem-erase {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : DecidableEq {ℓu_1}
+    α) (s : Finset {ℓu_1} α ⦃cα = cα⦄) (a b : α) (a' : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Finset {ℓu_1}
+    α ⦃cα = cα⦄} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄}
+    {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ (Finset-erase {ℓu_1} {α = α}
+    ⦃cα = cα⦄ ⦃i1 = i1⦄ s a) b) → ◌≡◌ {ℓu_1} {A = α} b a → ⊥
+Finset-ne_of_mem-erase α cα i1 s a b a' = ((Finset-mem-erase {ℓu_1} α cα i1 b a s).0 a').0

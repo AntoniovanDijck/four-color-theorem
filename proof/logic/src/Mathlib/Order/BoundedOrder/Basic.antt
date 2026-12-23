@@ -1,0 +1,262 @@
+from ml.Base.Explicit use Eqᵖ, Trueᵖ, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-symm, eq_true
+from ml.Base.Notation use LE, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Order.Basic use LE-Le-antisymm, LE-Le-antisymm', LE-Le-ge_iff_eq, LE-Le-ge_iff_eq', LE-Le-lt_iff_ne, LE-Le-lt_iff_ne'
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Order.Defs.Prop use has_le
+from ml.Mathlib.Order.Max use IsBot, IsMax, IsMax-not_lt, IsTop, IsTop-IsMax
+from ml.Mathlib.Order.Notation use Bot, Top
+from ml.Mathlib.Order.OrderDual use OrderDual, OrderDual-inst_le
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record OrderBot {ℓu} (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ : Type ℓu where
+  pub to_bot : Bot {ℓu} α
+  pub bot_le : (a : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ to_bot.bot a
+
+abbrev pub bot-le {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : OrderBot {ℓu} α ⦃i1 = i1⦄) (a : α) →
+    ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ i2.to_bot.bot a
+bot-le α i1 i2 a = i2.bot_le a
+
+abbrev pub le-bot_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    (i2 : OrderBot {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i2.to_bot.bot in
+    (a : α) → ◌↔◌ {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ a s2) (◌≡◌ {ℓu} {A = α} a
+    s2)
+le-bot_iff = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : α = i2.to_bot.bot in
+  λ a. LE-Le-ge_iff_eq' {ℓu} α cα i1 a s2 (bot-le {ℓu} α s1 i2 a)
+
+pub record OrderTop {ℓu} (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ : Type ℓu where
+  pub to_top : Top {ℓu} α
+  pub le_top : (a : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a to_top.top
+
+abbrev pub le-top {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : OrderTop {ℓu} α ⦃i1 = i1⦄) (a : α) →
+    ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a i2.to_top.top
+le-top α i1 i2 a = i2.le_top a
+
+abbrev pub IsTop-top {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : OrderTop {ℓu} α ⦃i1 = i1⦄) → IsTop {ℓu}
+    {α = α} ⦃i1 = i1⦄ i2.to_top.top
+IsTop-top α i1 i2 = record { out = ∀ᵖ_intro {ℓu} α (λ x. i1.le x i2.to_top.top) (λ x. (le-top {ℓu} α
+  i1 i2 x).out) }
+
+abbrev pub IsMax-top {ℓu} : (α : Type ℓu) (i1 : Preorder {ℓu} α) (i2 : OrderTop {ℓu} α ⦃i1 = i1.to_le⦄) →
+    IsMax {ℓu} {α = α} ⦃i1 = i1.to_le⦄ i2.to_top.top
+IsMax-top α i1 i2 = IsTop-IsMax {ℓu} α i1.to_le i2.to_top.top (IsTop-top {ℓu} α i1.to_le i2)
+
+abbrev pub le-top-simp_2 {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : OrderTop {ℓu} α ⦃i1 = i1⦄) (a : α) →
+    ◌≡◌ {0} {A = Ω} (i1.le a i2.to_top.top) Trueᵖ
+le-top-simp_2 α i1 i2 a = eq_true {p = i1.le a i2.to_top.top} (le-top {ℓu} α i1 i2 a).out
+
+abbrev pub lt-top_iff_ne-top {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu}
+    α) →
+    let s1 : Preorder {ℓu} α = i1.to_preorder in
+    (i2 : OrderTop {ℓu} α ⦃i1 = s1.to_le⦄) →
+    let s2 : α = i2.to_top.top in
+    (a : α) → ◌↔◌ {0, ℓu} (◌<◌ {ℓu} {α = α} ⦃i = s1.to_lt⦄ a s2) (◌≡◌ {ℓu} {A = α}
+    a s2 → ⊥)
+lt-top_iff_ne-top = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu} α = i1.to_preorder in
+  λ i2.
+  let s2 : α = i2.to_top.top in
+  λ a. LE-Le-lt_iff_ne {ℓu} α cα i1 a s2 (le-top {ℓu} α s1.to_le i2 a)
+
+abbrev pub Ne-lt-top {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : PartialOrder {ℓu} α) (i2 : OrderTop {ℓu}
+    α ⦃i1 = i1.to_preorder.to_le⦄) (a : α) (h : ◌≡◌ {ℓu} {A = α} a i2.to_top.top → ⊥) → ◌<◌ {ℓu}
+    {α = α} ⦃i = i1.to_preorder.to_lt⦄ a i2.to_top.top
+Ne-lt-top α cα i1 i2 a h = (lt-top_iff_ne-top {ℓu} α cα i1 i2 a).1 h
+
+pub record BoundedOrder {ℓu} (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ : Type ℓu where
+  pub to_order_top : OrderTop {ℓu} α ⦃i1 = i1⦄
+  pub to_order_bot : OrderBot {ℓu} α ⦃i1 = i1⦄
+
+abbrev pub inst_bot_forall {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃i1 : (a : ι) →
+    Bot {ℓu_2} (α' a)⦄ → Bot {ℓu_1 ⊔ ℓu_2} ((a : ι) → α' a)
+inst_bot_forall {ι} {α'} ⦃i1⦄ = record { bot = λ x. (i1 x).bot }
+
+abbrev pub inst_order_bot-proof_1 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α' : ι → Type ℓu_1) (i1 : (a : ι) →
+    LE {ℓu_1} (α' a)) (i2 : (i : ι) → OrderBot {ℓu_1} (α' i) ⦃i1 = i1 i⦄) → (x : (a : ι) → α'
+    a) → (x1 : ι) → ◌≤◌ {ℓu_1} {α = α' x1} ⦃i = i1 x1⦄ (i2 x1).to_bot.bot (x x1)
+inst_order_bot-proof_1 ι α' i1 i2 = λ x x1. bot-le {ℓu_1} (α' x1) (i1 x1) (i2 x1) (x x1)
+
+abbrev pub inst_order_bot {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃i1 : (a : ι) → LE {ℓu_2}
+    (α' a)⦄ ⦃i2 : (i : ι) → OrderBot {ℓu_2} (α' i) ⦃i1 = i1 i⦄⦄ → OrderBot {ℓu_1 ⊔ ℓu_2}
+    ((a : ι) → α' a) ⦃i1 = has_le {ℓu_1, ℓu_2} {ι = ι} {π = α'} ⦃i1 = i1⦄⦄
+inst_order_bot {ι} {α'} ⦃i1⦄ ⦃i2⦄ = record { to_bot = inst_bot_forall {ℓu_1, ℓu_2} {ι = ι} {α' = α'}
+  ⦃i1 = λ i. (i2 i).to_bot⦄; bot_le = λ a. record { out = ∀ᵖ_intro {ℓu_1} ι (λ x. (i1 x).le (i2 x).to_bot.bot
+  (a x)) (λ x. (inst_order_bot-proof_1 {ℓu_2, ℓu_1} ι α' i1 i2 a x).out) } }
+
+abbrev pub bot-le-simp_1 {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : OrderBot {ℓu} α ⦃i1 = i1⦄) (a : α) →
+    ◌≡◌ {0} {A = Ω} (i1.le i2.to_bot.bot a) Trueᵖ
+bot-le-simp_1 α i1 i2 a = eq_true {p = i1.le i2.to_bot.bot a} (bot-le {ℓu} α i1 i2 a).out
+
+abbrev pub inst_top_forall {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃i1 : (a : ι) →
+    Top {ℓu_2} (α' a)⦄ → Top {ℓu_1 ⊔ ℓu_2} ((a : ι) → α' a)
+inst_top_forall {ι} {α'} ⦃i1⦄ = record { top = λ x. (i1 x).top }
+
+abbrev pub bot_unique {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    (i2 : OrderBot {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i2.to_bot.bot in
+    (a : α) → (h : ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ a s2) → ◌≡◌ {ℓu} {A = α} a s2
+bot_unique = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : α = i2.to_bot.bot in
+  λ a. λ h. LE-Le-antisymm' {ℓu} α cα i1 a s2 (bot-le {ℓu} α s1 i2 a) h
+
+abbrev pub top-le_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    (i2 : OrderTop {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i2.to_top.top in
+    (a : α) → ◌↔◌ {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ s2 a) (◌≡◌ {ℓu} {A = α} a
+    s2)
+top-le_iff = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : α = i2.to_top.top in
+  λ a. LE-Le-ge_iff_eq {ℓu} α cα i1 a s2 (le-top {ℓu} α s1 i2 a)
+
+abbrev pub top-le_iff-simp_2 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu}
+    α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    (i2 : OrderTop {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i2.to_top.top in
+    (a : α) →
+    let s3 : Ω = s1.le s2 a in
+    let s4 : Ω = Eqᵖ {ℓu} α a s2 in
+    ◌≡◌ {0} {A = Ω} s3 s4
+top-le_iff-simp_2 = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : α = i2.to_top.top in
+  λ a.
+  let s3 : Ω = s1.le s2 a in
+  let s4 : Ω = Eqᵖ {ℓu} α a s2 in
+  let s5 : ◌↔◌ {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ s2 a) (◌≡◌ {ℓu} {A = α} a s2) = top-le_iff {ℓu}
+  α cα i1 i2 a in
+  propext {a = s3} {b = s4} (λ x. ≡ᵖ_intro {ℓu} α a s2 (s5.0 (record { out = x })), λ x. (s5.1 (≡ᵖ_elim {ℓu}
+  α cα a s2 x)).out)
+
+abbrev pub OrderDual-inst_bot_of_top {ℓu} : (α : Type ℓu) ⦃h : Top {ℓu} α⦄ → Bot {ℓu} (OrderDual {ℓu}
+    α)
+OrderDual-inst_bot_of_top α ⦃h⦄ = record { bot = h.top }
+
+abbrev pub OrderDual-inst_order_bot_of_order_top {ℓu} : (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ ⦃h : OrderTop {ℓu}
+    α ⦃i1 = i1⦄⦄ → OrderBot {ℓu} (OrderDual {ℓu} α) ⦃i1 = OrderDual-inst_le {ℓu} α ⦃h = i1⦄⦄
+OrderDual-inst_order_bot_of_order_top α ⦃i1⦄ ⦃h⦄ = record { to_bot = OrderDual-inst_bot_of_top {ℓu} α
+  ⦃h = h.to_top⦄; bot_le = λ a. record { out = (h.le_top a).out } }
+
+abbrev pub not_top-lt {ℓu} : (α : Type ℓu) (i1 : Preorder {ℓu} α) (i2 : OrderTop {ℓu} α ⦃i1 = i1.to_le⦄)
+    (a : α) → ◌<◌ {ℓu} {α = α} ⦃i = i1.to_lt⦄ i2.to_top.top a → ⊥
+not_top-lt α i1 i2 a = IsMax-not_lt {ℓu} α i1 i2.to_top.top a (IsMax-top {ℓu} α i1 i2)
+
+abbrev pub bot-lt_iff_ne-bot {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu}
+    α) →
+    let s1 : Preorder {ℓu} α = i1.to_preorder in
+    (i2 : OrderBot {ℓu} α ⦃i1 = s1.to_le⦄) →
+    let s2 : α = i2.to_bot.bot in
+    (a : α) → ◌↔◌ {0, ℓu} (◌<◌ {ℓu} {α = α} ⦃i = s1.to_lt⦄ s2 a) (◌≡◌ {ℓu} {A = α}
+    a s2 → ⊥)
+bot-lt_iff_ne-bot = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu} α = i1.to_preorder in
+  λ i2.
+  let s2 : α = i2.to_bot.bot in
+  λ a. LE-Le-lt_iff_ne' {ℓu} α cα i1 a s2 (bot-le {ℓu} α s1.to_le i2 a)
+
+abbrev pub Ne-bot-lt {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : PartialOrder {ℓu} α) (i2 : OrderBot {ℓu}
+    α ⦃i1 = i1.to_preorder.to_le⦄) (a : α) (h : ◌≡◌ {ℓu} {A = α} a i2.to_bot.bot → ⊥) → ◌<◌ {ℓu}
+    {α = α} ⦃i = i1.to_preorder.to_lt⦄ i2.to_bot.bot a
+Ne-bot-lt α cα i1 i2 a h = (bot-lt_iff_ne-bot {ℓu} α cα i1 i2 a).1 h
+
+abbrev pub OrderDual-inst_top_of_bot {ℓu} : (α : Type ℓu) ⦃h : Bot {ℓu} α⦄ → Top {ℓu} (OrderDual {ℓu}
+    α)
+OrderDual-inst_top_of_bot α ⦃h⦄ = record { top = h.bot }
+
+abbrev pub OrderDual-inst_order_top_of_order_bot {ℓu} : (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ ⦃h : OrderBot {ℓu}
+    α ⦃i1 = i1⦄⦄ → OrderTop {ℓu} (OrderDual {ℓu} α) ⦃i1 = OrderDual-inst_le {ℓu} α ⦃h = i1⦄⦄
+OrderDual-inst_order_top_of_order_bot α ⦃i1⦄ ⦃h⦄ = record { to_top = OrderDual-inst_top_of_bot {ℓu} α
+  ⦃h = h.to_bot⦄; le_top = λ a. record { out = (h.bot_le a).out } }
+
+abbrev pub eq-bot_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    (i2 : OrderBot {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i2.to_bot.bot in
+    (a : α) →
+    let s3 = ◌≡◌ {ℓu} {A = α} a s2 in
+    let s4 = ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ a s2 in
+    ◌↔◌ {ℓu, 0} s3 s4
+eq-bot_iff = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : α = i2.to_bot.bot in
+  λ a.
+  let s3 = ◌≡◌ {ℓu} {A = α} a s2 in
+  let s4 = ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ a s2 in
+  let s5 : Ω = Eqᵖ {ℓu} α a s2 in
+  let s6 : Ω = s1.le a s2 in
+  let s7 : ◌↔◌ {0, ℓu} s4 s3 = le-bot_iff {ℓu} α cα i1 i2 a in
+  let s8 : ◌↔◌ {0, 0} (El s5) (El s6) = Iff-symm {a = s6} {b = s5} (λ x. ≡ᵖ_intro {ℓu} α a s2 (s7.0
+  (record { out = x })), λ x. (s7.1 (≡ᵖ_elim {ℓu} α cα a s2 x)).out) in
+  (λ x. record { out = s8.0 (≡ᵖ_intro {ℓu} α a s2 x) }, λ x. ≡ᵖ_elim {ℓu} α cα a s2 (s8.1 x.out))
+
+abbrev pub IsBot-bot {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : OrderBot {ℓu} α ⦃i1 = i1⦄) → IsBot {ℓu}
+    {α = α} ⦃i1 = i1⦄ i2.to_bot.bot
+IsBot-bot α i1 i2 = record { out = ∀ᵖ_intro {ℓu} α (i1.le i2.to_bot.bot) (λ x. (bot-le {ℓu} α i1 i2
+  x).out) }
+
+abbrev pub inst_order_top-proof_1 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α' : ι → Type ℓu_1) (i1 : (a : ι) →
+    LE {ℓu_1} (α' a)) (i2 : (i : ι) → OrderTop {ℓu_1} (α' i) ⦃i1 = i1 i⦄) (x : (a : ι) → α' a)
+    (x' : ι) → ◌≤◌ {ℓu_1} {α = α' x'} ⦃i = i1 x'⦄ (x x') (i2 x').to_top.top
+inst_order_top-proof_1 ι α' i1 i2 x x' = le-top {ℓu_1} (α' x') (i1 x') (i2 x') (x x')
+
+abbrev pub inst_order_top {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃i1 : (a : ι) → LE {ℓu_2}
+    (α' a)⦄ ⦃i2 : (i : ι) → OrderTop {ℓu_2} (α' i) ⦃i1 = i1 i⦄⦄ → OrderTop {ℓu_1 ⊔ ℓu_2}
+    ((a : ι) → α' a) ⦃i1 = has_le {ℓu_1, ℓu_2} {ι = ι} {π = α'} ⦃i1 = i1⦄⦄
+inst_order_top {ι} {α'} ⦃i1⦄ ⦃i2⦄ = record { to_top = inst_top_forall {ℓu_1, ℓu_2} {ι = ι} {α' = α'}
+  ⦃i1 = λ i. (i2 i).to_top⦄; le_top = λ a. record { out = ∀ᵖ_intro {ℓu_1} ι (λ x. (i1 x).le (a x)
+  (i2 x).to_top.top) (λ x. (inst_order_top-proof_1 {ℓu_2, ℓu_1} ι α' i1 i2 a x).out) } }
+
+abbrev pub OrderDual-inst_bounded_order {ℓu} : (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ ⦃i2 : BoundedOrder {ℓu}
+    α ⦃i1 = i1⦄⦄ → BoundedOrder {ℓu} (OrderDual {ℓu} α) ⦃i1 = OrderDual-inst_le {ℓu} α ⦃h = i1⦄⦄
+OrderDual-inst_bounded_order α ⦃i1⦄ ⦃i2⦄ = record { to_order_top = OrderDual-inst_order_top_of_order_bot {ℓu}
+  α ⦃i1 = i1⦄ ⦃h = i2.to_order_bot⦄; to_order_bot = OrderDual-inst_order_bot_of_order_top {ℓu} α ⦃i1 = i1⦄
+  ⦃h = i2.to_order_top⦄ }
+
+abbrev pub le-bot_iff-simp_1 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu}
+    α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    (i2 : OrderBot {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i2.to_bot.bot in
+    (a : α) →
+    let s3 : Ω = s1.le a s2 in
+    let s4 : Ω = Eqᵖ {ℓu} α a s2 in
+    ◌≡◌ {0} {A = Ω} s3 s4
+le-bot_iff-simp_1 = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : α = i2.to_bot.bot in
+  λ a.
+  let s3 : Ω = s1.le a s2 in
+  let s4 : Ω = Eqᵖ {ℓu} α a s2 in
+  let s5 : ◌↔◌ {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ a s2) (◌≡◌ {ℓu} {A = α} a s2) = le-bot_iff {ℓu}
+  α cα i1 i2 a in
+  propext {a = s3} {b = s4} (λ x. ≡ᵖ_intro {ℓu} α a s2 (s5.0 (record { out = x })), λ x. (s5.1 (≡ᵖ_elim {ℓu}
+  α cα a s2 x)).out)
+
+abbrev pub top_unique {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    (i2 : OrderTop {ℓu} α ⦃i1 = s1⦄) →
+    let s2 : α = i2.to_top.top in
+    (a : α) → (h : ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ s2 a) → ◌≡◌ {ℓu} {A = α} a s2
+top_unique = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : α = i2.to_top.top in
+  λ a. λ h. LE-Le-antisymm {ℓu} α cα i1 a s2 (le-top {ℓu} α s1 i2 a) h

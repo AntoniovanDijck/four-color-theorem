@@ -1,0 +1,986 @@
+from ml.Base.Cases use by_contra, ex_rec, ex_recᵖ, or-prop, or_rec, path-prop, void
+from ml.Base.Codes use U
+from ml.Base.Data use Bool, Bool-coded, false, suc, true, zero, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, le_of_le_of_eq, of_eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add, Nat-sub
+from ml.Base.Notation use ◌<◌, ◌>◌, ◌≤◌, ◌≥◌
+from ml.Base.Primitives use Or-inl, Or-inr
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Batteries.Data.List.Basic use List-rotate
+from ml.FourColor.CfColor use cpcolor, ctree_mem-cpcolor
+from ml.FourColor.CfContract use cfcontract, contract_ctree, contract_ctree_p
+from ml.FourColor.CfMap use Config, CpStep, Hypermap-length-cpring_pos, PointedMap, PointedMap-cpring, cfmap, cfring, cpmap, cprsize, size-ring-cpmap
+from ml.FourColor.Chromogram use GramSymbol, KempeClosed, KempeClosedᵖ, KempeCoclosure, matchg, matchg_not_mem_zero
+from ml.FourColor.Color use Color, Color-add-eq-zero_iff, Color-c0-con, Color-coded, EdgePerm, EdgePerm-apply, closed-059c29b48a4f, closed-8d2cad2ec25e, closed-fa18e61feac2, complete_trace, complete_trace-eq_1, evenize, length-trace, sum-trace, trace, trace-rotate
+from ml.FourColor.Coloring use Hypermap-CReducible-enc, Hypermap-CReducible-mk, Hypermap-CReducibleᵖ, Hypermap-CcColoringᵖ, Hypermap-Coloringᵖ, Hypermap-RingTrace, Hypermap-RingTraceᵖ
+from ml.FourColor.Ctree use Ctree, Ctree-disjoint, Ctree-empty-con, Ctree-mem, Ctree-mem-eq_false_of_disjoint
+from ml.FourColor.Hypermap use Hypermap
+from ml.FourColor.Kempe use Hypermap-exists_rotate-one, gram_rot, matchg-gram_rot
+from ml.FourColor.KempeTree use KempeCoclosure_of_not_mem-iter, kempe_tree_iter
+from ml.Init.Data.Bool use Bool-false_eq_true
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-inst_le_int, Int-neg, Int-sub, closed-3226b21f7387, closed-38a1e5978333, closed-3e09355e59e9, inst_nat_cast_int
+from ml.Init.Data.Int.Lemmas use Int-nat_cast-add, Int-sub-eq-zero_of_eq
+from ml.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-nat_cast_nonneg, Int-sub_nonneg_of_le
+from ml.Init.Data.List.Basic use List-length-nil, List-reverse, List-sum, List-sum-cons, List-tail, List-tail-cons
+from ml.Init.Data.List.Lemmas use List-length-eq-zero_iff, List-length-map, List-length-tail, List-mem-singleton, List-reverse-reverse
+from ml.Init.Data.Nat.Basic use Nat-lt_or_gt_of_ne
+from ml.Init.Data.Nat.Bitwise.Basic use Nat-HasNotBitᵖ, Nat-bitwise, closed-82a16639e293, closed-d3e4266e3c74
+from ml.Init.Data.Nat.Gcd use Nat-gcd
+from ml.Init.Data.Option.Basic use Option-elim
+from ml.Init.Omega.Coeffs use Coeffs-of_list
+from ml.Init.Omega.Constraint use Constraint, Constraint-add_equality_sat, Constraint-add_inequality_sat, Constraint-combine-sat', Constraint-is_impossible, Constraint-not_sat'_of_is_impossible, Constraint-sat', combo-sat', tidy-sat
+from ml.Init.Omega.Int use Int-of_nat-le_of_le, Int-of_nat-lt_of_lt, Int-of_nat-sub_dichotomy
+from ml.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval_0, LinearCombo-coordinate-eval_1, LinearCombo-coordinate-eval_2, LinearCombo-coordinate-eval_3, LinearCombo-eval, LinearCombo-sub, LinearCombo-sub-eval
+from ml.Init.Prelude use List, List-append, List-cases_on, List-cons-con, List-length, List-map, List-nil-con, Nat-ctor_idx, Nat-lt_or_ge, Nat-ne_of_beq-eq_false, Option, Option-cases_on, Option-none-con, Option-some-con, inst_decidable_eq_bool, inst_le_nat, inst_lt_nat, of_decide-eq_true
+from ml.Init.SimpLemmas use not_false_eq_true
+from ml.Mathlib.Data.List.Rotate use List-map-rotate, List-rotate-cons-succ, List-rotate-zero, List-rotate_injective
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub rotate-one-cons {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (a : α) → (l : s1) →
+    let s2 : s1 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ l (List-cons-con a List-nil-con) in
+    ◌≡◌ {ℓu_1} {A = s1} (List-rotate {ℓu_1} {α = α} ⦃cα = cα⦄ (List-cons-con a l) 1) s2
+rotate-one-cons = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα. λ a. λ l.
+  let s2 : s1 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ l (List-cons-con a List-nil-con) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (List-rotate-cons-succ {ℓu_1} α cα l a 0 i) s2) (List-rotate-zero {ℓu_1}
+  α cα s2)
+
+pub RingTrace_of_mem-cpcolor-proof_1_1 : (cp : List {0} CpStep) (h : ℕ) (hn : El (Eqᵖ {0} ℕ (cprsize cp) (Nat-add
+    h 2))) (hsize : El (Eqᵖ {0} ℕ (List-length {0} {α = (cpmap cp).dart.carrier} (PointedMap-cpring (cpmap
+    cp))) (cprsize cp))) (e : List {0} Color) (hle : El (Eqᵖ {0} ℕ (Nat-add (List-length {0} {α = Color} e)
+    1) (cprsize cp))) → (◌≡◌ {0} {A = ℕ} (List-length {0} {α = Color} e) (Nat-add h 1) → ⊥) → El
+    Falseᵖ
+unfolding Nat-gcd
+RingTrace_of_mem-cpcolor-proof_1_1 cp h hn hsize e hle =
+  let s1 : ℕ = List-length {0} {α = Color} e in
+  let s2 : ℕ = Nat-add h 1 in
+  let s3 = ℤ.of_nat 1 in
+  let s4 = ℤ.of_nat 0 in
+  let s5 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-some-con s4 } in
+  let s6 : Bool = Constraint-is_impossible s5 in
+  let s7 = List {0} ℤ in
+  let s8 : s7 = List-cons-con s4 (List-cons-con s4 (List-cons-con s4 (List-cons-con s4 List-nil-con))) in
+  let s9 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s10 : ℤ = s9 (cprsize cp) in
+  let s11 : ℤ = s9 h in
+  let s12 : ℕ = List-length {0} {α = (cpmap cp).dart.carrier} (PointedMap-cpring (cpmap cp)) in
+  let s13 : ℤ = s9 s12 in
+  let s14 : ℤ = s9 s1 in
+  let s15 : s7 = List-cons-con s14 List-nil-con in
+  let s16 : s7 = List-cons-con s13 s15 in
+  let s17 : s7 = List-cons-con s11 s16 in
+  let s18 : s7 = Coeffs-of_list (List-cons-con s10 s17) in
+  let s19 = Constraint-not_sat'_of_is_impossible s5 (≡ᵖ_elim {0} Bool Bool-coded s6 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s6 true) (inst_decidable_eq_bool s6 true) (λ _. true))) s8 s18 in
+  let s20 = λ (s : Constraint) (x : s7) (y : s7). tidy-sat s x y in
+  let s21 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-none-con } in
+  let s22 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-some-con s3 } in
+  let s23 = ℤ.of_nat 2 in
+  let s24 : Constraint = record { lower_bound = Option-some-con s23; upper_bound = Option-none-con } in
+  let s25 : ℤ = Int-neg s3 in
+  let s26 : s7 = List-cons-con s3 (List-cons-con s25 List-nil-con) in
+  let s27 : s7 = List-cons-con s4 s26 in
+  let s28 : s7 = List-cons-con s4 s27 in
+  let s29 : Constraint = record { lower_bound = Option-some-con s25; upper_bound = Option-some-con s25 } in
+  let s30 : s7 = List-cons-con s4 (List-cons-con s25 (List-cons-con s3 List-nil-con)) in
+  let s31 : s7 = List-cons-con s4 s30 in
+  let s32 : ℤ = Int-neg s23 in
+  let s33 : Constraint = record { lower_bound = Option-some-con s32; upper_bound = Option-some-con s32 } in
+  let s34 : s7 = List-cons-con s4 (List-cons-con s3 List-nil-con) in
+  let s35 : s7 = List-cons-con s25 s34 in
+  let s36 : s7 = List-cons-con s4 s35 in
+  let s37 : Constraint = record { lower_bound = Option-some-con s23; upper_bound = Option-some-con s23 } in
+  let s38 = λ (a : ℤ) (x : s7) (y : s7). Constraint-add_equality_sat a x y in
+  let s39 : LinearCombo = record { const = s4; coeffs = List-cons-con s3 List-nil-con } in
+  let s40 : LinearCombo = record { const = s23; coeffs = s34 } in
+  let s41 : ℤ = LinearCombo-eval (LinearCombo-sub s39 s40) s18 in
+  let s42 = λ (a : ℤ) (b : ℤ). Int-sub-eq-zero_of_eq a b in
+  let s43 : ℤ = s9 (Nat-add h 2) in
+  let s44 = λ (a : ℤ) (b : ℤ). Eq-symm {0} {α = ℤ} {a = a} {b = b} in
+  let s45 : ℤ = Int-sub s10 s43 in
+  let s46 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s18 in
+  let s47 = LinearCombo-coordinate-eval_0 s10 s17 in
+  let s48 : LinearCombo = record { const = s4; coeffs = s34 } in
+  let s49 : ℤ = LinearCombo-eval (LinearCombo-coordinate 1) s18 in
+  let s50 = LinearCombo-coordinate-eval_1 s10 s11 s16 in
+  let s51 : ◌≡◌ {0} {A = Bool} (Constraint-sat' s37 s26 s18) true = s38 s32 s26 s18 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s41 (s42 s10 s43 (λ i1. s9 (≡ᵖ_elim {0} ℕ ℕ_coded (cprsize cp) (Nat-add h 2) hn i1)) i)) (s44
+  s45 s41 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s45 (LinearCombo-sub-eval s39 s40 s18 i)) (λ i. Int-sub (s44 s46
+  s10 s47 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add h 2 i1) (LinearCombo-eval (LinearCombo-add
+  s48 (record { const = s23; coeffs = List-nil-con })) s18)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s11
+  closed-3226b21f7387) (LinearCombo-add-eval s48 (record { const = s23; coeffs = List-nil-con }) s18 i1)) (λ i1. Int-add
+  (s44 s49 s11 s50 i1) closed-3226b21f7387))) i))))) in
+  let s52 : s7 = List-cons-con s4 s34 in
+  let s53 : LinearCombo = record { const = s4; coeffs = s52 } in
+  let s54 : ℤ = LinearCombo-eval (LinearCombo-sub s53 s39) s18 in
+  let s55 : ℤ = Int-sub s13 s10 in
+  let s56 : ◌≡◌ {0} {A = Bool} (Constraint-sat' s33 s27 s18) true = s20 s37 s30 s18 (combo-sat' s37 (record {
+  lower_bound = Option-some-con s4; upper_bound = Option-some-con s4 }) s3 s26 s3 s35 s18 s51 (s38 s4 s35 s18 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s54 (s42 s13 s10 (λ i1. s9 (≡ᵖ_elim {0} ℕ ℕ_coded s12 (cprsize cp) hsize i1)) i)) (s44 s55
+  s54 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s55 (LinearCombo-sub-eval s53 s39 s18 i)) (λ i. Int-sub (s44 (LinearCombo-eval
+  (LinearCombo-coordinate 2) s18) s13 (LinearCombo-coordinate-eval_2 s10 s11 s13 s15) i) (s44 s46 s10 s47 i))))))) in
+  let s57 : s7 = List-cons-con s25 s52 in
+  let s58 : s7 = List-cons-con s4 s52 in
+  let s59 : LinearCombo = record { const = s3; coeffs = s58 } in
+  let s60 : ℤ = LinearCombo-eval (LinearCombo-sub s59 s39) s18 in
+  let s61 : ℕ = Nat-add s1 1 in
+  let s62 : ℤ = s9 s61 in
+  let s63 : ℤ = Int-sub s62 s10 in
+  let s64 : LinearCombo = record { const = s4; coeffs = s58 } in
+  let s65 : ℤ = LinearCombo-eval (LinearCombo-coordinate 3) s18 in
+  let s66 = LinearCombo-coordinate-eval_3 s10 s11 s13 s14 List-nil-con in
+  let s67 : ◌≡◌ {0} {A = Bool} (Constraint-sat' s22 s28 s18) true = s20 s29 s31 s18 (combo-sat' s33 s22 s3
+  s27 s3 s36 s18 s56 (combo-sat' s37 s29 s3 s26 s3 s57 s18 s51 (s38 s3 s57 s18 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ}
+  s60 (s42 s62 s10 (λ i1. s9 (≡ᵖ_elim {0} ℕ ℕ_coded s61 (cprsize cp) hle i1)) i)) (s44 s63 s60 (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s63 (LinearCombo-sub-eval s59 s39 s18 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s1 1 i1) (LinearCombo-eval (LinearCombo-add s64 (record { const = s3; coeffs = List-nil-con })) s18)) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add s14 closed-3e09355e59e9) (LinearCombo-add-eval s64 (record { const = s3; coeffs = List-nil-con })
+  s18 i1)) (λ i1. Int-add (s44 s65 s14 s66 i1) closed-3e09355e59e9))) i) (s44 s46 s10 s47 i)))))))) in
+  let s68 : Constraint = record { lower_bound = Option-some-con s4; upper_bound = Option-none-con } in
+  let s69 : s7 = List-cons-con s4 (List-cons-con s3 (List-cons-con s4 (List-cons-con s25 List-nil-con))) in
+  let s70 : ℤ = s9 s2 in
+  let s71 : ℤ = Int-add s14 s3 in
+  let s72 : ℤ = Int-sub s70 s71 in
+  let s73 : LinearCombo = record { const = s3; coeffs = s34 } in
+  let s74 : ℤ = LinearCombo-eval (LinearCombo-add s48 (record { const = s3; coeffs = List-nil-con })) s18 in
+  let s75 : ◌≡◌ {0} {A = ℤ} s70 s74 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add h 1 i) s74)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s11 closed-3e09355e59e9) (LinearCombo-add-eval s48 (record { const = s3;
+  coeffs = List-nil-con }) s18 i)) (λ i. Int-add (s44 s49 s11 s50 i) closed-3e09355e59e9)) in
+  let s76 : ℤ = Int-add s70 s3 in
+  let s77 : ℤ = Int-sub s14 s76 in
+  λ a. or_rec {0, 0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ s1 s2) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  s1 s2) (El Falseᵖ) (λ x _ _. x) (Nat-lt_or_gt_of_ne s1 s2 a) (λ h₁. ⊥ᵖ_intro (s19 (s20 s21 s8 s18 (combo-sat'
+  s22 s24 s25 s28 s3 s28 s18 s67 (combo-sat' s33 s68 s25 s27 s3 s69 s18 s56 (Constraint-add_inequality_sat s4 s69
+  s18 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s4} {b = s72} {c = LinearCombo-eval (LinearCombo-sub s73
+  s59) s18} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s70 s71 (Int-add-one-le_of_lt s14 s70 (Int-of_nat-lt_of_lt
+  s1 s2 h₁))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s72 (LinearCombo-sub-eval s73 s59 s18 i)) (λ i. Int-sub (s75
+  i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s71 (LinearCombo-add-eval s64 (record { const = s3; coeffs = List-nil-con })
+  s18 i1)) (λ i1. Int-add (s44 s65 s14 s66 i1) s3)) i)))).out }))))))) (λ h₂. ⊥ᵖ_intro (s19 (s20 s21 s8
+  s18 (combo-sat' s22 s68 s3 s28 s3 s31 s18 s67 (combo-sat' s33 s24 s3 s27 s3 s36 s18 s56 (Constraint-add_inequality_sat
+  s32 s36 s18 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s4} {b = s77} {c = LinearCombo-eval (LinearCombo-sub
+  s64 s40) s18} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s14 s76 (Int-add-one-le_of_lt s70 s14 (Int-of_nat-lt_of_lt
+  s2 s1 (record { out = h₂.out })))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s77 (LinearCombo-sub-eval s64 s40 s18
+  i)) (λ i. Int-sub (s44 s65 s14 s66 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s76 (LinearCombo-add-eval s73 (record {
+  const = s3; coeffs = List-nil-con }) s18 i1)) (λ i1. Int-add (s75 i1) s3)) i)))).out })))))))
+
+abbrev pub RingTrace_of_mem-cpcolor :
+    let s1 = List {0} Color in
+    let s2 = List-length {0} {α = Color} in
+    (cp : List {0} CpStep) →
+    let s3 = (cpmap cp).dart.carrier in
+    let s4 : Coded {0} s3 = (cpmap cp).dart.coded in
+    let s5 : Hypermap {0} s3 ⦃cD = s4⦄ = (cpmap cp).map in
+    let s6 = List {0} s3 in
+    let s7 : s6 = PointedMap-cpring (cpmap cp) in
+    let s8 : s6 = List-rotate {0} {α = s3} ⦃cα = s4⦄ s7 1 in
+    (h : ℕ) →
+    let s9 : ℕ = Nat-add h 1 in
+    (hn : ◌≡◌ {0} {A = ℕ} (cprsize cp) (Nat-add h 2)) → (e : s1) →
+    let s10 : s1 = complete_trace e in
+    let s11 : ℕ = s2 e in
+    let s12 = ◌≡◌ {0} {A = ℕ} s11 s9 in
+    let s13 = (Hypermap-RingTrace {0} {D = s3} ⦃cD = s4⦄ s5 s8 s10) × s12 in
+    (a : ◌≡◌ {0} {A = Bool} (Ctree-mem (cpcolor cp) e) true) → s13
+RingTrace_of_mem-cpcolor =
+  let s1 = List {0} Color in
+  let s2 = List-length {0} {α = Color} in
+  λ cp.
+  let s3 = (cpmap cp).dart.carrier in
+  let s4 : Coded {0} s3 = (cpmap cp).dart.coded in
+  let s5 : Hypermap {0} s3 ⦃cD = s4⦄ = (cpmap cp).map in
+  let s6 = List {0} s3 in
+  let s7 : s6 = PointedMap-cpring (cpmap cp) in
+  let s8 : s6 = List-rotate {0} {α = s3} ⦃cα = s4⦄ s7 1 in
+  λ h.
+  let s9 : ℕ = Nat-add h 1 in
+  λ hn. λ e.
+  let s10 : s1 = complete_trace e in
+  let s11 : ℕ = s2 e in
+  let s12 = ◌≡◌ {0} {A = ℕ} s11 s9 in
+  let s13 = (Hypermap-RingTrace {0} {D = s3} ⦃cD = s4⦄ s5 s8 s10) × s12 in
+  λ a.
+  let s14 : ℕ = List-length {0} {α = s3} s7 in
+  let s15 = s3 → Color in
+  let s16 = List-map {0, 0} {α = s3} {β = Color} ⦃cβ = Color-coded⦄ in
+  let s17 : Color = List-sum {0} {α = Color} ⦃cα = Color-coded⦄ ⦃i1 = closed-059c29b48a4f⦄ ⦃i2 = closed-8d2cad2ec25e⦄
+  e in
+  let s18 : s1 = List-cons-con s17 e in
+  let hsize : ◌≡◌ {0} {A = ℕ} s14 (cprsize cp) = size-ring-cpmap cp in ex_recᵖ {0, 0} s15 (λ k. Andᵖ
+  (Hypermap-Coloringᵖ {0} {D = s3} ⦃cD = s4⦄ s5 k) (Eqᵖ {0} s1 s18 (trace (s16 k s7)))) s13 (λ u v i. (u.0,
+  path-prop {0} ℕ ℕ_coded s11 s9 u.1 v.1 i)) ((ctree_mem-cpcolor cp e).0 a).1.out (λ k h1.
+  let s19 : Ω = Hypermap-Coloringᵖ {0} {D = s3} ⦃cD = s4⦄ s5 k in
+  let s20 : s1 = s16 k s7 in
+  let s21 : s1 = trace s20 in
+  let s22 : Ω = Eqᵖ {0} s1 s18 s21 in
+  let s23 : El s22 = ∧ᵖ_right s19 s22 h1 in
+  (record { out = ∃ᵖ_of {0} s15 (λ k1. Andᵖ (Hypermap-Coloringᵖ {0} {D = s3} ⦃cD = s4⦄ s5 k1) (Eqᵖ {0}
+  s1 s10 (trace (s16 k1 s8)))) k (∧ᵖ_intro s19 (Eqᵖ {0} s1 s10 (trace (s16 k s8))) (∧ᵖ_left s19 s22 h1)
+  (coe 1 0 (i. El (Eqᵖ {0} s1 s10 (trace (List-map-rotate {0, 0} s3 s4 Color Color-coded k s7 1 i)))) (coe 1 0 (i. El
+  (Eqᵖ {0} s1 s10 (trace-rotate 1 s20 i))) (coe 0 1 (i. El (Eqᵖ {0} s1 s10 (List-rotate {0} {α = Color} ⦃cα = Color-coded⦄
+  (≡ᵖ_elim {0} s1 closed-fa18e61feac2 s18 s21 s23 i) 1))) (coe 1 0 (i. El (Eqᵖ {0} s1 s10 (rotate-one-cons {0}
+  Color Color-coded s17 e i))) (≡ᵖ_intro {0} s1 s10 (List-append {0} {α = Color} ⦃cα = Color-coded⦄ e
+  (List-cons-con s17 List-nil-con)) (complete_trace-eq_1 e))))))) }, by_contra {0} s12 (path-prop {0} ℕ ℕ_coded
+  s11 s9) (λ a1. ⊥ᵖ_elim (RingTrace_of_mem-cpcolor-proof_1_1 cp h (≡ᵖ_intro {0} ℕ (cprsize cp) (Nat-add
+  h 2) hn) (≡ᵖ_intro {0} ℕ s14 (cprsize cp) hsize) e (coe 0 1 (i. El (Eqᵖ {0} ℕ (Nat-add s11 1) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℕ} (length-trace s20 i1) (cprsize cp)) (coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (s2 s20) (hsize i1)) (List-length-map {0, 0}
+  s3 Color Color-coded s7 k))) i))) (≡ᵖ_intro {0} ℕ (s2 s18) (s2 s21) (λ i. s2 (≡ᵖ_elim {0} s1 closed-fa18e61feac2
+  s18 s21 s23 i)))) a1))))
+
+pub FourColor-kempeTreeDepthAt-sparse_cases_on_1-aux1 {ℓu} : El (Nat-HasNotBitᵖ 2 (Nat-ctor_idx zero))
+unfolding Nat-bitwise
+FourColor-kempeTreeDepthAt-sparse_cases_on_1-aux1 = ¬ᵖ_intro closed-d3e4266e3c74 (λ x. Nat-ne_of_beq-eq_false
+  closed-82a16639e293 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded closed-82a16639e293 1 x))
+
+abbrev pub FourColor-kempeTreeDepthAt-sparse_cases_on_1 {ℓu} : {motive : ℕ → Type ℓu} (t : ℕ) (succ : (t1 : ℕ) →
+    motive (suc t1)) (else : El (Nat-HasNotBitᵖ 2 (Nat-ctor_idx t)) → motive t) → motive t
+FourColor-kempeTreeDepthAt-sparse_cases_on_1 {motive} t succ else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ 2 (Nat-ctor_idx
+  t1)) → motive t1) → motive t1) [ zero ↦ λ else1. else1 (FourColor-kempeTreeDepthAt-sparse_cases_on_1-aux1 {ℓu})
+  | suc t1 ↦ λ _. succ t1 ]) else
+
+abbrev pub KempeCoclosure-complete_trace-nil :
+    let s1 = List {0} Color in
+    let s2 = s1 → Ω in
+    let s3 : s1 = complete_trace List-nil-con in
+    (P : s2) → KempeCoclosure P s3
+KempeCoclosure-complete_trace-nil =
+  let s1 = List {0} Color in
+  let s2 = s1 → Ω in
+  let s3 : s1 = complete_trace List-nil-con in
+  λ P.
+  let s4 = List {0} GramSymbol in
+  let s5 = List-map {0, 0} {α = Color} {β = Color} ⦃cβ = Color-coded⦄ in
+  let s6 : Color = List-sum {0} {α = Color} ⦃cα = Color-coded⦄ ⦃i1 = closed-059c29b48a4f⦄ ⦃i2 = closed-8d2cad2ec25e⦄
+  List-nil-con in
+  record { out = ∀ᵖ_intro {0} s2 (λ P'. Allᵖ {0} (El (KempeClosedᵖ P')) (λ _. Allᵖ {0} (El (P' s3))
+  (λ _. Existsᵖ {0} s1 (λ et'. Andᵖ (P et') (P' et'))))) (λ P'.
+  let s7 = El (P' s3) in
+  let s8 : Ω = Existsᵖ {0} s1 (λ et'. Andᵖ (P et') (P' et')) in
+  let s9 : s4 → Ω = λ w. Andᵖ (Eqᵖ {0} Bool (matchg List-nil-con s3 w) true) (Allᵖ {0} s1 (λ et'. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (matchg List-nil-con et' w) true)) (λ _. P' et'))) in
+  let s10 = El s8 in
+  let s11 : Ω = Allᵖ {0} EdgePerm (λ g. P' (s5 (EdgePerm-apply g) s3)) in
+  let s12 : Ω = Existsᵖ {0} s4 s9 in
+  ∀ᵖ_intro {0} (El (KempeClosedᵖ P')) (λ _. Allᵖ {0} s7 (λ _. s8)) (λ hP'. ∀ᵖ_intro {0} s7 (λ _. s8)
+  (λ hPet. ex_recᵖ {0, 0} s4 s9 s10 (λ x _ _. x) (∧ᵖ_right s11 s12 (∀ᵖ_elim {0} s7 (λ _. Andᵖ s11
+  s12) (∀ᵖ_elim {0} s1 (λ et'. Allᵖ {0} (El (P' et')) (λ _. Andᵖ (Allᵖ {0} EdgePerm (λ g. P' (s5 (EdgePerm-apply
+  g) et'))) (Existsᵖ {0} s4 (λ w. Andᵖ (Eqᵖ {0} Bool (matchg List-nil-con et' w) true) (Allᵖ {0} s1 (λ et'1. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (matchg List-nil-con et'1 w) true)) (λ _. P' et'1))))))) hP' s3) hPet)) (λ w h.
+  let s13 : Bool = matchg List-nil-con s3 w in
+  void {0} s10 (matchg_not_mem_zero s3 List-nil-con w (≡ᵖ_elim {0} Bool Bool-coded s13 true (∧ᵖ_left (Eqᵖ {0}
+  Bool s13 true) (Allᵖ {0} s1 (λ et'. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg List-nil-con et' w) true)) (λ _. P'
+  et'))) h)) ((List-mem-singleton {0} Color Color-coded s6 s6).1 (λ _. s6))))))) }
+
+pub check_reducible-valid_of_coclosure-proof_1_1 : (cf : Config) (hlen : El (Eqᵖ {0} ℕ 0 (cprsize cf.prog)))
+    (hpos : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 (cprsize cf.prog)) → El Falseᵖ
+unfolding Nat-gcd
+check_reducible-valid_of_coclosure-proof_1_1 cf hlen hpos =
+  let s1 = ℤ.of_nat 1 in
+  let s2 = ℤ.of_nat 0 in
+  let s3 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s2 } in
+  let s4 : Bool = Constraint-is_impossible s3 in
+  let s5 = List {0} ℤ in
+  let s6 : s5 = List-cons-con s2 (List-cons-con s2 List-nil-con) in
+  let s7 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s8 : ℤ = s7 (List-length {0} {α = (cfmap cf).dart.carrier} (PointedMap-cpring (cfmap cf))) in
+  let s9 : ℕ = cprsize cf.prog in
+  let s10 : ℤ = s7 s9 in
+  let s11 : s5 = Coeffs-of_list (List-cons-con s8 (List-cons-con s10 List-nil-con)) in
+  let s12 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-none-con } in
+  let s13 : Constraint = record { lower_bound = Option-some-con s2; upper_bound = Option-some-con s2 } in
+  let s14 : ℤ = Int-neg s1 in
+  let s15 : s5 = List-cons-con s2 (List-cons-con s1 List-nil-con) in
+  let s16 : s5 = List-cons-con s2 (List-cons-con s14 List-nil-con) in
+  let s17 : LinearCombo = record { const = s2; coeffs = s15 } in
+  let s18 : ℤ = LinearCombo-eval (LinearCombo-sub (record { const = s2; coeffs = List-nil-con }) s17) s11 in
+  let s19 : ℤ = Int-sub closed-38a1e5978333 s10 in
+  let s20 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 1) s11} {b = s10} in
+  let s21 = LinearCombo-coordinate-eval_1 s8 s10 List-nil-con in
+  let s22 : ℤ = Int-add closed-38a1e5978333 s1 in
+  let s23 : ℤ = Int-sub s10 s22 in
+  ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s3 (≡ᵖ_elim {0} Bool Bool-coded s4 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s4 true) (inst_decidable_eq_bool s4 true) (λ _. true))) s6 s11 (tidy-sat s12 s6 s11 (combo-sat'
+  s13 s12 s14 s15 s1 s15 s11 (tidy-sat s13 s16 s11 (Constraint-add_equality_sat s2 s16 s11 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s18 (Int-sub-eq-zero_of_eq closed-38a1e5978333 s10 (λ i1. s7 (≡ᵖ_elim {0} ℕ ℕ_coded 0 s9 hlen
+  i1)) i)) (Eq-symm {0} {α = ℤ} {a = s19} {b = s18} (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s19 (LinearCombo-sub-eval
+  (record { const = s2; coeffs = List-nil-con }) s17 s11 i)) (λ i. Int-sub closed-38a1e5978333 (s20 s21 i)))))))
+  (Constraint-add_inequality_sat s14 s15 s11 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s2} {b = s23} {c = LinearCombo-eval
+  (LinearCombo-sub s17 (record { const = s1; coeffs = List-nil-con })) s11} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s10 s22 (Int-add-one-le_of_lt closed-38a1e5978333 s10 (Int-of_nat-lt_of_lt 0 s9 hpos))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s23 (LinearCombo-sub-eval s17 (record { const = s1; coeffs = List-nil-con }) s11 i)) (λ i. Int-sub
+  (s20 s21 i) s22))).out })))))
+
+abbrev pub CfReducibleᵖ : (cf : Config) → Ω
+CfReducibleᵖ cf = Hypermap-CReducibleᵖ {0} {D = (cfmap cf).dart.carrier} ⦃cD = (cfmap cf).dart.coded⦄ (cfmap
+  cf).map (cfring cf) (cfcontract cf)
+
+pub record CfReducible (cf : Config) : Type 0 where
+  pub out : El (CfReducibleᵖ cf)
+
+abbrev pub rotate-one-eq-complete_trace :
+    let s1 = List {0} Color in
+    let s2 = List-sum {0} {α = Color} ⦃cα = Color-coded⦄ ⦃i1 = closed-059c29b48a4f⦄ ⦃i2 = closed-8d2cad2ec25e⦄ in
+    let s3 = List-rotate {0} {α = Color} ⦃cα = Color-coded⦄ in
+    let s4 = List-tail {0} {α = Color} in
+    (et : s1) →
+    let s5 = ◌≡◌ {0} {A = s1} (s3 et 1) (complete_trace (s4 et)) in
+    (hne : ◌≡◌ {0} {A = s1} et List-nil-con → ⊥) → (hsum : ◌≡◌ {0} {A = Color} (s2 et) Color-c0-con) →
+    s5
+rotate-one-eq-complete_trace =
+  let s1 = List {0} Color in
+  let s2 = List-sum {0} {α = Color} ⦃cα = Color-coded⦄ ⦃i1 = closed-059c29b48a4f⦄ ⦃i2 = closed-8d2cad2ec25e⦄ in
+  let s3 = List-rotate {0} {α = Color} ⦃cα = Color-coded⦄ in
+  let s4 = List-tail {0} {α = Color} in
+  λ et.
+  let s5 = ◌≡◌ {0} {A = s1} (s3 et 1) (complete_trace (s4 et)) in
+  λ hne. λ hsum. List-cases_on {0, 0} {α = Color} {motive = λ t. ◌≡◌ {0} {A = s1} et t → s5} et (λ h. (coe 1 0 (i. (◌≡◌ {0}
+  {A = s1} (h i) List-nil-con → ⊥) → ◌≡◌ {0} {A = s1} (s3 (h i) 1) (complete_trace (s4 (h i)))) (λ x. void {0}
+  (◌≡◌ {0} {A = s1} (s3 List-nil-con 1) (complete_trace (s4 List-nil-con))) (x (λ _. List-nil-con)))) hne)
+  (λ e t h.
+  let s6 : s1 = List-append {0} {α = Color} ⦃cα = Color-coded⦄ t (List-cons-con e List-nil-con) in
+  (coe 1 0 (i. ◌≡◌ {0} {A = Color} (s2 (h i)) Color-c0-con → ◌≡◌ {0} {A = s1} (s3 (h i) 1) (complete_trace
+  (s4 (h i)))) (λ hsum1. coe 1 0 (i. ◌≡◌ {0} {A = s1} (rotate-one-cons {0} Color Color-coded e t i) (complete_trace
+  (s4 (List-cons-con e t)))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} s6 (complete_trace (List-tail-cons {0} Color e
+  t i))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} s6 (complete_trace-eq_1 t i)) (λ i. List-append {0} {α = Color} ⦃cα = Color-coded⦄
+  t (List-cons-con ((Color-add-eq-zero_iff e (s2 t)).0 (coe 0 1 (i1. ◌≡◌ {0} {A = Color} (List-sum-cons {0}
+  Color Color-coded closed-059c29b48a4f closed-8d2cad2ec25e e t i1) Color-c0-con) hsum1) i) List-nil-con)))))) hsum)
+  (λ _. et)
+
+abbrev pub RotatedBackᵖ : (P : List {0} Color → Ω) (et : List {0} Color) → Ω
+RotatedBackᵖ P et = Existsᵖ {0} (List {0} Color) (λ es. Andᵖ (Eqᵖ {0} (List {0} Color) (List-rotate {0}
+  {α = Color} ⦃cα = Color-coded⦄ es 1) et) (P es))
+
+pub record RotatedBack (P : List {0} Color → Ω) (et : List {0} Color) : Type 0 where
+  pub out : El (RotatedBackᵖ P et)
+
+abbrev pub KempeClosed-RotatedBack :
+    let s1 = List {0} Color in
+    (P : s1 → Ω) → (hP : KempeClosed P) → KempeClosed (RotatedBackᵖ P)
+KempeClosed-RotatedBack =
+  let s1 = List {0} Color in
+  λ P. λ hP.
+  let s2 = List-map {0, 0} {α = Color} {β = Color} ⦃cβ = Color-coded⦄ in
+  let s3 = List {0} GramSymbol in
+  let s4 = List-rotate {0} {α = Color} ⦃cα = Color-coded⦄ in
+  let s5 = s3 → Ω in
+  record { out = ∀ᵖ_intro {0} s1 (λ et. Allᵖ {0} (El (RotatedBackᵖ P et)) (λ _. Andᵖ (Allᵖ {0} EdgePerm
+  (λ g. RotatedBackᵖ P (s2 (EdgePerm-apply g) et))) (Existsᵖ {0} s3 (λ w. Andᵖ (Eqᵖ {0} Bool (matchg List-nil-con
+  et w) true) (Allᵖ {0} s1 (λ et'. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg List-nil-con et' w) true)) (λ _. RotatedBackᵖ
+  P et'))))))) (λ et1.
+  let s6 : Ω = Andᵖ (Allᵖ {0} EdgePerm (λ g. RotatedBackᵖ P (s2 (EdgePerm-apply g) et1))) (Existsᵖ {0}
+  s3 (λ w. Andᵖ (Eqᵖ {0} Bool (matchg List-nil-con et1 w) true) (Allᵖ {0} s1 (λ et'. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (matchg List-nil-con et' w) true)) (λ _. RotatedBackᵖ P et'))))) in
+  ∀ᵖ_intro {0} (El (RotatedBackᵖ P et1)) (λ _. s6) (λ a. ex_recᵖ {0, 0} s1 (λ et'. Andᵖ (Eqᵖ {0}
+  s1 (s4 et' 1) et1) (P et')) (El s6) (λ x _ _. x) a (λ et' h.
+  let s7 : s1 = s4 et' 1 in
+  let s8 : Ω = Eqᵖ {0} s1 s7 et1 in
+  let s9 : s5 = λ w. Andᵖ (Eqᵖ {0} Bool (matchg List-nil-con et' w) true) (Allᵖ {0} s1 (λ et'1. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (matchg List-nil-con et'1 w) true)) (λ _. P et'1))) in
+  let s10 : Ω = Allᵖ {0} EdgePerm (λ g. RotatedBackᵖ P (s2 (EdgePerm-apply g) s7)) in
+  let s11 : s5 = λ w. Andᵖ (Eqᵖ {0} Bool (matchg List-nil-con s7 w) true) (Allᵖ {0} s1 (λ et'1. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (matchg List-nil-con et'1 w) true)) (λ _. RotatedBackᵖ P et'1))) in
+  let s12 : Ω = Existsᵖ {0} s3 s11 in
+  let s13 : Ω = Allᵖ {0} EdgePerm (λ g. P (s2 (EdgePerm-apply g) et')) in
+  let s14 : Ω = Existsᵖ {0} s3 s9 in
+  let s15 : Ω = Andᵖ s13 s14 in
+  let s16 : El s15 = ∀ᵖ_elim {0} (El (P et')) (λ _. s15) (∀ᵖ_elim {0} s1 (λ et. Allᵖ {0} (El (P et))
+  (λ _. Andᵖ (Allᵖ {0} EdgePerm (λ g. P (s2 (EdgePerm-apply g) et))) (Existsᵖ {0} s3 (λ w. Andᵖ (Eqᵖ {0}
+  Bool (matchg List-nil-con et w) true) (Allᵖ {0} s1 (λ et'1. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg List-nil-con
+  et'1 w) true)) (λ _. P et'1))))))) hP.out et') (∧ᵖ_right s8 (P et') h) in
+  coe 0 1 (i.
+  let s17 = ≡ᵖ_elim {0} s1 closed-fa18e61feac2 s7 et1 (∧ᵖ_left s8 (P et') h) i in
+  El (Andᵖ (Allᵖ {0} EdgePerm (λ g. RotatedBackᵖ P (s2 (EdgePerm-apply g) s17))) (Existsᵖ {0} s3 (λ w. Andᵖ
+  (Eqᵖ {0} Bool (matchg List-nil-con s17 w) true) (Allᵖ {0} s1 (λ et'1. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg
+  List-nil-con et'1 w) true)) (λ _. RotatedBackᵖ P et'1))))))) (ex_recᵖ {0, 0} s3 s9 (El (Andᵖ s10 s12))
+  (λ x _ _. x) (∧ᵖ_right s13 s14 s16) (λ w h1.
+  let s17 : s3 = gram_rot w in
+  let s18 : Ω = Eqᵖ {0} Bool (matchg List-nil-con et' w) true in
+  let s19 : Ω = Allᵖ {0} s1 (λ x. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg List-nil-con x w) true)) (λ _. P x)) in
+  ∧ᵖ_intro s10 s12 (∀ᵖ_intro {0} EdgePerm (λ g. RotatedBackᵖ P (s2 (EdgePerm-apply g) s7)) (λ g.
+  let s20 : Color → Color = EdgePerm-apply g in
+  let s21 : s1 = s2 s20 s7 in
+  let s22 : s1 = s2 s20 et' in
+  let s23 : s1 = s4 s22 1 in
+  ∃ᵖ_of {0} s1 (λ x. Andᵖ (Eqᵖ {0} s1 (s4 x 1) s21) (P x)) s22 (∧ᵖ_intro (Eqᵖ {0} s1 s23 s21) (P
+  s22) (coe 1 0 (i. El (Eqᵖ {0} s1 s23 (List-map-rotate {0, 0} Color Color-coded Color Color-coded s20 et' 1 i)))
+  (≡ᵖ_intro {0} s1 s23 s23 (λ _. s23))) (∀ᵖ_elim {0} EdgePerm (λ g1. P (s2 (EdgePerm-apply g1) et')) (∧ᵖ_left
+  s13 s14 s16) g)))) (∃ᵖ_of {0} s3 s11 s17 (∧ᵖ_intro (Eqᵖ {0} Bool (matchg List-nil-con s7 s17) true)
+  (Allᵖ {0} s1 (λ x. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg List-nil-con x s17) true)) (λ _. RotatedBackᵖ
+  P x))) (coe 1 0 (i. El (Eqᵖ {0} Bool (matchg-gram_rot et' w i) true)) (∧ᵖ_left s18 s19 h1)) (∀ᵖ_intro {0}
+  s1 (λ x. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg List-nil-con x s17) true)) (λ _. RotatedBackᵖ P x)) (λ x.
+  let s20 : Bool = matchg List-nil-con x s17 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} Bool s20 true)) (λ _. RotatedBackᵖ P x) (λ h2. ex_rec {0, 0, 0} s1 (λ et'1. ◌≡◌ {0}
+  {A = s1} x (s4 et'1 1)) (El (RotatedBackᵖ P x)) (λ x1 _ _. x1) (Hypermap-exists_rotate-one x) (λ es2 h3.
+  let s21 : s1 = s4 es2 1 in
+  ((coe 1 0 (i. ◌≡◌ {0} {A = Bool} (matchg List-nil-con (h3 i) s17) true → RotatedBack P (h3 i)) (λ h2_1. record {
+  out = ∃ᵖ_of {0} s1 (λ es. Andᵖ (Eqᵖ {0} s1 (s4 es 1) s21) (P es)) es2 (∧ᵖ_intro (Eqᵖ {0} s1 s21
+  s21) (P es2) (≡ᵖ_intro {0} s1 s21 s21 (λ _. s21)) (∀ᵖ_elim {0} (El (Eqᵖ {0} Bool (matchg List-nil-con
+  es2 w) true)) (λ _. P es2) (∀ᵖ_elim {0} s1 (λ x1. Allᵖ {0} (El (Eqᵖ {0} Bool (matchg List-nil-con x1
+  w) true)) (λ _. P x1)) (∧ᵖ_right s18 s19 h1) es2) (coe 0 1 (i. El (Eqᵖ {0} Bool (matchg-gram_rot es2 w
+  i) true)) (≡ᵖ_intro {0} Bool (matchg List-nil-con s21 s17) true h2_1)))) })) (≡ᵖ_elim {0} Bool Bool-coded
+  s20 true h2)).out))))))))))) }
+
+abbrev pub KempeCoclosure_of_rotate {ℓu_1} :
+    let s1 = List {0} Color in
+    let s2 = List-rotate {0} {α = Color} ⦃cα = Color-coded⦄ in
+    (D : Type ℓu_1) → (cD : Coded {ℓu_1} D) → (G : Hypermap {ℓu_1} D ⦃cD = cD⦄) → (r : List {ℓu_1}
+    D) →
+    let s3 : List {ℓu_1} D = List-rotate {ℓu_1} {α = D} ⦃cα = cD⦄ r 1 in
+    (et : s1) →
+    let s4 : s1 = s2 et 1 in
+    (h : KempeCoclosure (Hypermap-RingTraceᵖ {ℓu_1} {D = D} ⦃cD = cD⦄ G s3) s4) → KempeCoclosure (Hypermap-RingTraceᵖ {ℓu_1}
+    {D = D} ⦃cD = cD⦄ G r) et
+KempeCoclosure_of_rotate =
+  let s1 = List {0} Color in
+  let s2 = List-rotate {0} {α = Color} ⦃cα = Color-coded⦄ in
+  λ D. λ cD. λ G. λ r.
+  let s3 : List {ℓu_1} D = List-rotate {ℓu_1} {α = D} ⦃cα = cD⦄ r 1 in
+  λ et.
+  let s4 : s1 = s2 et 1 in
+  λ h.
+  let s5 = s1 → Ω in
+  let s6 = List-map {ℓu_1, 0} {α = D} {β = Color} ⦃cβ = Color-coded⦄ in
+  let s7 = Hypermap-Coloringᵖ {ℓu_1} {D = D} ⦃cD = cD⦄ in
+  record { out = ∀ᵖ_intro {0} s5 (λ P'. Allᵖ {0} (El (KempeClosedᵖ P')) (λ _. Allᵖ {0} (El (P' et))
+  (λ _. Existsᵖ {0} s1 (λ et'. Andᵖ (Hypermap-RingTraceᵖ {ℓu_1} {D = D} ⦃cD = cD⦄ G r et') (P' et')))))
+  (λ P.
+  let s8 : s5 = λ et'. Andᵖ (Hypermap-RingTraceᵖ {ℓu_1} {D = D} ⦃cD = cD⦄ G r et') (P et') in
+  let s9 : Ω = Existsᵖ {0} s1 s8 in
+  let s10 : s5 = λ et'. Andᵖ (Hypermap-RingTraceᵖ {ℓu_1} {D = D} ⦃cD = cD⦄ G s3 et') (RotatedBackᵖ
+  P et') in
+  let s11 = El s9 in
+  let s12 = El (RotatedBackᵖ P s4) in
+  let s13 : Ω = Existsᵖ {0} s1 s10 in
+  ∀ᵖ_intro {0} (El (KempeClosedᵖ P)) (λ _. Allᵖ {0} (El (P et)) (λ _. s9)) (λ hP. ∀ᵖ_intro {0} (El
+  (P et)) (λ _. s9) (λ hPet. ex_recᵖ {0, 0} s1 s10 s11 (λ x _ _. x) (∀ᵖ_elim {0} s12 (λ _. s13) (∀ᵖ_elim {0}
+  (El (KempeClosedᵖ (RotatedBackᵖ P))) (λ _. Allᵖ {0} s12 (λ _. s13)) (∀ᵖ_elim {0} s5 (λ P'. Allᵖ {0}
+  (El (KempeClosedᵖ P')) (λ _. Allᵖ {0} (El (P' s4)) (λ _. Existsᵖ {0} s1 (λ et'. Andᵖ (Hypermap-RingTraceᵖ {ℓu_1}
+  {D = D} ⦃cD = cD⦄ G s3 et') (P' et'))))) h.out (RotatedBackᵖ P)) (KempeClosed-RotatedBack P (record { out = hP })).out)
+  (∃ᵖ_of {0} s1 (λ et'. Andᵖ (Eqᵖ {0} s1 (s2 et' 1) s4) (P et')) et (∧ᵖ_intro (Eqᵖ {0} s1 s4 s4)
+  (P et) (≡ᵖ_intro {0} s1 s4 s4 (λ _. s4)) hPet))) (λ et' h1.
+  let s14 : Ω = Hypermap-RingTraceᵖ {ℓu_1} {D = D} ⦃cD = cD⦄ G s3 et' in
+  ex_recᵖ {ℓu_1, 0} (D → Color) (λ k. Andᵖ (s7 G k) (Eqᵖ {0} s1 et' (trace (s6 k s3)))) s11 (λ x _ _. x)
+  (∧ᵖ_left s14 (RotatedBackᵖ P et') h1) (λ k h2.
+  let s15 : Ω = s7 G k in
+  let s16 : s1 = s6 k r in
+  let s17 : s1 = trace s16 in
+  let s18 : s1 = trace (s6 k s3) in
+  let s19 : Ω = Eqᵖ {0} s1 et' s18 in
+  let s20 : s1 = s2 s17 1 in
+  ex_recᵖ {0, 0} s1 (λ es. Andᵖ (Eqᵖ {0} s1 (s2 es 1) et') (P es)) s11 (λ x _ _. x) (∧ᵖ_right s14 (RotatedBackᵖ
+  P et') h1) (λ es' h3.
+  let s21 : Ω = Eqᵖ {0} s1 es' s17 in
+  let s22 : s1 = s2 es' 1 in
+  let s23 : Ω = Eqᵖ {0} s1 s22 et' in
+  ∃ᵖ_of {0} s1 s8 es' (∧ᵖ_intro (Hypermap-RingTraceᵖ {ℓu_1} {D = D} ⦃cD = cD⦄ G r es') (P es') (∃ᵖ_of {ℓu_1}
+  (D → Color) (λ k1. Andᵖ (s7 G k1) (Eqᵖ {0} s1 es' (trace (s6 k1 r)))) k (∧ᵖ_intro s15 s21 (∧ᵖ_left
+  s15 s19 h2) (∀ᵖ_elim {0} (El (Eqᵖ {0} s1 s22 s20)) (λ _. s21) (∀ᵖ_elim {0} s1 (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {0} s1 s22 (s2 a₂ 1))) (λ _. Eqᵖ {0} s1 es' a₂)) (∀ᵖ_elim {0} s1 (λ a. Allᵖ {0} s1 (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {0} s1 (s2 a 1) (s2 a₂ 1))) (λ _. Eqᵖ {0} s1 a a₂))) (List-rotate_injective {0} Color Color-coded
+  1).out es') s17) (coe 1 0 (i. El (Eqᵖ {0} s1 (≡ᵖ_elim {0} s1 closed-fa18e61feac2 s22 et' (∧ᵖ_left s23
+  (P es') h3) i) s20)) (coe 1 0 (i. El (Eqᵖ {0} s1 (≡ᵖ_elim {0} s1 closed-fa18e61feac2 et' s18 (∧ᵖ_right
+  s15 s19 h2) i) s20)) (coe 1 0 (i. El (Eqᵖ {0} s1 (trace (List-map-rotate {ℓu_1, 0} D cD Color Color-coded
+  k r 1 i)) s20)) (≡ᵖ_intro {0} s1 (trace (s2 s16 1)) s20 (trace-rotate 1 s16)))))))) (∧ᵖ_right s23 (P es')
+  h3)))))))) }
+
+abbrev pub check_reducible-valid_of_coclosure :
+    let s1 = Option-elim {0, 0} {α = Ctree} {β = Bool} in
+    let s2 = List {0} Color in
+    let s3 = List-length {0} {α = Color} in
+    (cf : Config) →
+    let s4 : Option {0} Ctree = contract_ctree cf in
+    let s5 : ℕ = cprsize cf.prog in
+    let s6 : ℕ = Nat-sub s5 1 in
+    let s7 = (cfmap cf).dart.carrier in
+    let s8 : Coded {0} s7 = (cfmap cf).dart.coded in
+    let s9 : Hypermap {0} s7 ⦃cD = s8⦄ = (cfmap cf).map in
+    let s10 = List {0} s7 in
+    let s11 : s10 = PointedMap-cpring (cfmap cf) in
+    let s12 : s2 → Ω = Hypermap-RingTraceᵖ {0} {D = s7} ⦃cD = s8⦄ s9 (List-rotate {0} {α = s7} ⦃cα = s8⦄
+    s11 1) in
+    let s13 = CfReducible cf in
+    (T : Ctree) →
+    let s14 : Ctree → Bool = Ctree-disjoint T in
+    let s15 : Bool = s1 s4 false s14 in
+    (hchk : ◌≡◌ {0} {A = Bool} s15 true) → (hco : (et : s2) → ◌≡◌ {0} {A = ℕ} (s3 et) s6 → ◌≡◌ {0}
+    {A = Bool} (Ctree-mem T (evenize et)) false → KempeCoclosure s12 (complete_trace et)) → s13
+check_reducible-valid_of_coclosure =
+  let s1 = Option-elim {0, 0} {α = Ctree} {β = Bool} in
+  let s2 = List {0} Color in
+  let s3 = List-length {0} {α = Color} in
+  λ cf.
+  let s4 : Option {0} Ctree = contract_ctree cf in
+  let s5 : ℕ = cprsize cf.prog in
+  let s6 : ℕ = Nat-sub s5 1 in
+  let s7 = (cfmap cf).dart.carrier in
+  let s8 : Coded {0} s7 = (cfmap cf).dart.coded in
+  let s9 : Hypermap {0} s7 ⦃cD = s8⦄ = (cfmap cf).map in
+  let s10 = List {0} s7 in
+  let s11 : s10 = PointedMap-cpring (cfmap cf) in
+  let s12 : s2 → Ω = Hypermap-RingTraceᵖ {0} {D = s7} ⦃cD = s8⦄ s9 (List-rotate {0} {α = s7} ⦃cα = s8⦄
+  s11 1) in
+  let s13 = CfReducible cf in
+  λ T.
+  let s14 : Ctree → Bool = Ctree-disjoint T in
+  let s15 : Bool = s1 s4 false s14 in
+  λ hchk. λ hco.
+  let s16 : s10 = cfcontract cf in
+  let s17 : s10 = List-reverse {0} {α = s7} ⦃cα = s8⦄ (cfring cf) in
+  let s18 = List-map {0, 0} {α = s7} {β = Color} ⦃cβ = Color-coded⦄ in
+  let s19 : Ω = Eqᵖ {0} Bool (s1 Option-none-con false s14) true in
+  let s20 : Ω = Notᵖ s19 in
+  Option-cases_on {0, 0} {α = Ctree} {motive = λ x. ◌≡◌ {0} {A = Option {0} Ctree} s4 x → s13} s4 (λ hc. void {0}
+  s13 (⊥ᵖ_elim (∀ᵖ_elim {0} (El s19) (λ _. Falseᵖ) (of_eq_true {p = s20} (coe 0 1 (i. ◌≡◌ {0} {A = Ω}
+  s20 (not_false_eq_true i)) (λ i. Notᵖ (Bool-false_eq_true i)))) (coe 0 1 (i. El (Eqᵖ {0} Bool (s1 (hc i)
+  false s14) true)) (≡ᵖ_intro {0} Bool s15 true hchk))))) (λ cct hc. record { out = Hypermap-CReducible-enc {0}
+  {D = s7} ⦃cD = s8⦄ s9 (cfring cf) s16 (Hypermap-CReducible-mk {0} {D = s7} ⦃cD = s8⦄ {G = s9} {r = cfring
+  cf} {cc' = s16} (contract_ctree_p cf cct hc).0 (λ et htr.
+  let s21 : ℕ = s3 et in
+  let s22 : s2 = List-tail {0} {α = Color} et in
+  let hsize : ◌≡◌ {0} {A = ℕ} (List-length {0} {α = s7} s11) s5 = size-ring-cpmap cf.prog in
+  let hrr : ◌≡◌ {0} {A = s10} s17 s11 = List-reverse-reverse {0} s7 s8 s11 in ex_recᵖ {0, 0} (s7 → Color)
+  (λ k. Andᵖ (Hypermap-CcColoringᵖ {0} {D = s7} ⦃cD = s8⦄ s9 s16 k) (Eqᵖ {0} s2 et (trace (s18 k s17))))
+  (KempeCoclosure (Hypermap-RingTraceᵖ {0} {D = s7} ⦃cD = s8⦄ s9 s17) et) (λ x _ _. x) htr.out (λ k h.
+  let s23 : s2 = s18 k s11 in
+  let s24 : s2 = trace s23 in
+  let s25 : s2 = trace (s18 k s17) in
+  let s26 : ◌≡◌ {0} {A = s2} et s24 = coe 0 1 (i. ◌≡◌ {0} {A = s2} et (trace (s18 k (hrr i)))) (≡ᵖ_elim {0}
+  s2 closed-fa18e61feac2 et s25 (∧ᵖ_right (Hypermap-CcColoringᵖ {0} {D = s7} ⦃cD = s8⦄ s9 s16 k) (Eqᵖ {0}
+  s2 et s25) h)) in
+  let hlen : ◌≡◌ {0} {A = ℕ} s21 s5 = coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (s3 (s26 i)) s5) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (s3 s24) (List-length-map {0, 0} s7 Color Color-coded s11 k i1))
+  (length-trace s23)) i) s5) hsize) in coe 1 0 (i. KempeCoclosure (Hypermap-RingTraceᵖ {0} {D = s7} ⦃cD = s8⦄
+  s9 (hrr i)) et) (KempeCoclosure_of_rotate {0} s7 s8 s9 s11 et (coe 1 0 (i. KempeCoclosure s12 (rotate-one-eq-complete_trace
+  et (λ h0. ⊥ᵖ_elim (check_reducible-valid_of_coclosure-proof_1_1 cf (coe 0 1 (i1. El (Eqᵖ {0} ℕ (List-length-nil {0}
+  Color i1) s5)) (coe 0 1 (i1. El (Eqᵖ {0} ℕ (s3 (h0 i1)) s5)) (≡ᵖ_intro {0} ℕ s21 s5 hlen))) (coe 0 1 (i1. ◌<◌ {0}
+  {α = ℕ} ⦃i = inst_lt_nat⦄ 0 (hsize i1)) (Hypermap-length-cpring_pos {0} s7 s8 (cfmap cf).finite s9 (cfmap
+  cf).point)))) (coe 1 0 (i1. ◌≡◌ {0} {A = Color} (List-sum {0} {α = Color} ⦃cα = Color-coded⦄ ⦃i1 = closed-059c29b48a4f⦄
+  ⦃i2 = closed-8d2cad2ec25e⦄ (s26 i1)) Color-c0-con) (sum-trace s23)) i)) (hco s22 (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (List-length-tail {0} Color et i) s6) (λ i. Nat-sub (hlen i) 1)) (Ctree-mem-eq_false_of_disjoint T
+  cct (evenize s22) (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (s1 (hc i) false s14) true) hchk) ((contract_ctree_p cf
+  cct hc).1 et htr)))))))) }) (λ _. s4)
+
+abbrev pub kempe_tree_iter_at : (n a : ℕ) (a' : Ctree) → Ctree
+kempe_tree_iter_at n a a' = FourColor-kempeTreeDepthAt-sparse_cases_on_1 {0} {motive = λ _. Ctree} a (λ n1. FourColor-kempeTreeDepthAt-sparse_cases_on_1 {0}
+  {motive = λ _. Ctree} n1 (λ n2. kempe_tree_iter n2 n a') (λ _. Ctree-empty-con)) (λ _. Ctree-empty-con)
+
+abbrev pub kempe_tree_num : (n : ℕ) (cp : List {0} CpStep) → Ctree
+kempe_tree_num n cp = kempe_tree_iter_at n (cprsize cp) (cpcolor cp)
+
+pub cprsize-eq-one_or_add-two-proof_1_1 : (cp : List {0} CpStep) (hpos : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    0 (cprsize cp)) (hlt : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (cprsize cp) 2) → (◌≡◌ {0} {A = ℕ}
+    (cprsize cp) 1 → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+cprsize-eq-one_or_add-two-proof_1_1 cp hpos hlt =
+  let s1 = ℤ.of_nat 1 in
+  let s2 = ℤ.of_nat 0 in
+  let s3 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s2 } in
+  let s4 : Bool = Constraint-is_impossible s3 in
+  let s5 = List {0} ℤ in
+  let s6 : s5 = List-cons-con s2 (List-cons-con s2 List-nil-con) in
+  let s7 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s8 : ℤ = s7 (List-length {0} {α = (cpmap cp).dart.carrier} (PointedMap-cpring (cpmap cp))) in
+  let s9 : ℤ = s7 (cprsize cp) in
+  let s10 : s5 = Coeffs-of_list (List-cons-con s8 (List-cons-con s9 List-nil-con)) in
+  let s11 = Constraint-not_sat'_of_is_impossible s3 (≡ᵖ_elim {0} Bool Bool-coded s4 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s4 true) (inst_decidable_eq_bool s4 true) (λ _. true))) s6 s10 in
+  let s12 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-none-con } in
+  let s13 = tidy-sat s12 s6 s10 in
+  let s14 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s1 } in
+  let s15 : s5 = List-cons-con s2 (List-cons-con s1 List-nil-con) in
+  let s16 : ℤ = Int-neg s1 in
+  let s17 : s5 = List-cons-con s2 (List-cons-con s16 List-nil-con) in
+  let s18 = λ (a : ℤ) (x : s5) (y : s5). Constraint-add_inequality_sat a x y in
+  let s19 : ℤ = Int-add s9 s1 in
+  let s20 : ℤ = Int-sub closed-3226b21f7387 s19 in
+  let s21 = ℤ.of_nat 2 in
+  let s22 : LinearCombo = record { const = s1; coeffs = s15 } in
+  let s23 = λ (a : ℤ) (b : ℤ). Int-sub_nonneg_of_le a b in
+  let s24 = λ (a : ℤ) (b : ℤ). Int-add-one-le_of_lt a b in
+  let s25 = λ (x : ℕ) (y : ℕ). Int-of_nat-lt_of_lt x y in
+  let s26 : LinearCombo = record { const = s2; coeffs = s15 } in
+  let s27 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 1) s10} {b = s9} in
+  let s28 = LinearCombo-coordinate-eval_1 s8 s9 List-nil-con in
+  let s29 : ◌≡◌ {0} {A = ℤ} s19 (LinearCombo-eval (LinearCombo-add s26 (record { const = s1; coeffs = List-nil-con }))
+  s10) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s19 (LinearCombo-add-eval s26 (record { const = s1; coeffs = List-nil-con })
+  s10 i)) (λ i. Int-add (s27 s28 i) s1) in
+  let s30 : ℤ = Int-add closed-38a1e5978333 s1 in
+  let s31 : ℤ = Int-sub s9 s30 in
+  let s32 : ◌≡◌ {0} {A = Bool} (Constraint-sat' s14 s15 s10) true = Constraint-combine-sat' (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s1 }) s12 s15 s10 (tidy-sat (record { lower_bound = Option-some-con s16; upper_bound = Option-none-con })
+  s17 s10 (s18 s1 s17 s10 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s2} {b = s20} {c = LinearCombo-eval
+  (LinearCombo-sub (record { const = s21; coeffs = List-nil-con }) s22) s10} ⦃i = Int-inst_le_int⦄ (s23 closed-3226b21f7387
+  s19 (s24 s9 closed-3226b21f7387 (s25 (cprsize cp) 2 hlt))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s20 (LinearCombo-sub-eval
+  (record { const = s21; coeffs = List-nil-con }) s22 s10 i)) (λ i. Int-sub closed-3226b21f7387 (s29 i)))).out })))
+  (s18 s16 s15 s10 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s2} {b = s31} {c = LinearCombo-eval (LinearCombo-sub
+  s26 (record { const = s1; coeffs = List-nil-con })) s10} ⦃i = Int-inst_le_int⦄ (s23 s9 s30 (s24 closed-38a1e5978333
+  s9 (s25 0 (cprsize cp) hpos))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s31 (LinearCombo-sub-eval s26 (record { const = s1;
+  coeffs = List-nil-con }) s10 i)) (λ i. Int-sub (s27 s28 i) s30))).out })) in
+  let s33 : ℤ = Int-sub closed-3e09355e59e9 s19 in
+  let s34 : ℤ = Int-add closed-3e09355e59e9 s1 in
+  let s35 : ℤ = Int-sub s9 s34 in
+  λ a. or_rec {0, 0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (cprsize cp) 1) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  (cprsize cp) 1) (El Falseᵖ) (λ x _ _. x) (Nat-lt_or_gt_of_ne (cprsize cp) 1 a) (λ h₁. ⊥ᵖ_intro (s11
+  (s13 (combo-sat' s14 (record { lower_bound = Option-some-con s2; upper_bound = Option-none-con }) s1 s15 s1 s17
+  s10 s32 (s18 s2 s17 s10 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s2} {b = s33} {c = LinearCombo-eval
+  (LinearCombo-sub (record { const = s1; coeffs = List-nil-con }) s22) s10} ⦃i = Int-inst_le_int⦄ (s23 closed-3e09355e59e9
+  s19 (s24 s9 closed-3e09355e59e9 (s25 (cprsize cp) 1 h₁))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s33 (LinearCombo-sub-eval
+  (record { const = s1; coeffs = List-nil-con }) s22 s10 i)) (λ i. Int-sub closed-3e09355e59e9 (s29 i)))).out }))))))
+  (λ h₂. ⊥ᵖ_intro (s11 (s13 (combo-sat' s14 (record { lower_bound = Option-some-con s21; upper_bound = Option-none-con })
+  s16 s15 s1 s15 s10 s32 (s18 (Int-neg s21) s15 s10 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s2} {b = s35}
+  {c = LinearCombo-eval (LinearCombo-sub s26 (record { const = s21; coeffs = List-nil-con })) s10} ⦃i = Int-inst_le_int⦄
+  (s23 s9 s34 (s24 closed-3e09355e59e9 s9 (s25 1 (cprsize cp) (record { out = h₂.out })))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s35 (LinearCombo-sub-eval s26 (record { const = s21; coeffs = List-nil-con }) s10 i)) (λ i. Int-sub
+  (s27 s28 i) s34))).out }))))))
+
+pub cprsize-eq-one_or_add-two-proof_1_2 : (cp : List {0} CpStep) (hge : ◌≥◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    (cprsize cp) 2) → (◌≡◌ {0} {A = ℕ} (cprsize cp) (Nat-add (Nat-sub (cprsize cp) 2) 2) → ⊥) →
+    El Falseᵖ
+unfolding Nat-gcd
+cprsize-eq-one_or_add-two-proof_1_2 cp hge =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 : ℕ = Nat-sub (cprsize cp) 2 in
+  let s3 : ℕ = Nat-add s2 2 in
+  let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s5 : ℤ = s4 s2 in
+  let s6 : ℤ = s4 (cprsize cp) in
+  let s7 : ℤ = Int-sub s6 closed-3226b21f7387 in
+  let s8 = (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 2 (cprsize cp)) × ◌≡◌ {0} {A = ℤ} s5 s7 in
+  let s9 = ℤ.of_nat 0 in
+  let s10 = (s1 (cprsize cp) 2) × ◌≡◌ {0} {A = ℤ} s5 s9 in
+  let s11 = List {0} ℤ in
+  let s12 = λ (s : Constraint) (h : ◌≡◌ {0} {A = Bool} (Constraint-is_impossible s) true) (y : s11) (y1 : s11). Constraint-not_sat'_of_is_impossible
+  s h y y1 in
+  let s13 = ℤ.of_nat 2 in
+  let s14 = ℤ.of_nat 1 in
+  let s15 : Constraint = record { lower_bound = Option-some-con s13; upper_bound = Option-some-con s14 } in
+  let s16 : Bool = Constraint-is_impossible s15 in
+  let s17 : ◌≡◌ {0} {A = Bool} s16 true = ≡ᵖ_elim {0} Bool Bool-coded s16 true (of_decide-eq_true (Eqᵖ {0}
+  Bool s16 true) (inst_decidable_eq_bool s16 true) (λ _. true)) in
+  let s18 : ℤ = Int-neg s14 in
+  let s19 : s11 = List-cons-con s9 (List-cons-con s14 (List-cons-con s18 List-nil-con)) in
+  let s20 : ℤ = s4 (List-length {0} {α = (cpmap cp).dart.carrier} (PointedMap-cpring (cpmap cp))) in
+  let s21 : s11 = List-cons-con s5 List-nil-con in
+  let s22 : s11 = Coeffs-of_list (List-cons-con s20 (List-cons-con s6 s21)) in
+  let s23 = λ (s : Constraint) (t : Constraint) (y : s11) (y1 : s11). Constraint-combine-sat' s t y y1 in
+  let s24 : Constraint = record { lower_bound = Option-some-con s13; upper_bound = Option-some-con s13 } in
+  let s25 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con s14 } in
+  let s26 = λ (s : Constraint) (x : s11) (y : s11). tidy-sat s x y in
+  let s27 : ℤ = Int-neg s13 in
+  let s28 : Constraint = record { lower_bound = Option-some-con s27; upper_bound = Option-some-con s27 } in
+  let s29 : s11 = List-cons-con s9 (List-cons-con s18 (List-cons-con s14 List-nil-con)) in
+  let s30 = Constraint-add_equality_sat s13 s29 s22 in
+  let s31 : s11 = List-cons-con s9 (List-cons-con s14 List-nil-con) in
+  let s32 : s11 = List-cons-con s9 s31 in
+  let s33 : LinearCombo = record { const = s9; coeffs = s32 } in
+  let s34 : LinearCombo = record { const = s27; coeffs = s31 } in
+  let s35 : ℤ = LinearCombo-eval (LinearCombo-sub s33 s34) s22 in
+  let s36 = Int-sub-eq-zero_of_eq s5 s7 in
+  let s37 = λ (a : ℤ) (b : ℤ). Eq-symm {0} {α = ℤ} {a = a} {b = b} in
+  let s38 : ℤ = Int-sub s5 s7 in
+  let s39 : ℤ = LinearCombo-eval (LinearCombo-coordinate 2) s22 in
+  let s40 = LinearCombo-coordinate-eval_2 s20 s6 s5 List-nil-con in
+  let s41 : LinearCombo = record { const = s9; coeffs = s31 } in
+  let s42 : ℤ = LinearCombo-eval (LinearCombo-sub s41 (record { const = s13; coeffs = List-nil-con })) s22 in
+  let s43 : ℤ = LinearCombo-eval (LinearCombo-coordinate 1) s22 in
+  let s44 = LinearCombo-coordinate-eval_1 s20 s6 s21 in
+  let s45 : ◌≡◌ {0} {A = ℤ} s7 s42 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s7 (LinearCombo-sub-eval s41 (record {
+  const = s13; coeffs = List-nil-con }) s22 i)) (λ i. Int-sub (s37 s43 s6 s44 i) closed-3226b21f7387) in
+  let s46 = s37 s38 s35 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s38 (LinearCombo-sub-eval s33 s34 s22 i)) (λ i. Int-sub
+  (s37 s39 s5 s40 i) (s45 i))) in
+  let s47 : Constraint = record { lower_bound = Option-some-con s18; upper_bound = Option-none-con } in
+  let s48 = λ (a : ℤ) (x : s11) (y : s11). Constraint-add_inequality_sat a x y in
+  let s49 : ℤ = s4 s3 in
+  let s50 : ℤ = Int-add s6 s14 in
+  let s51 : ℤ = Int-sub s49 s50 in
+  let s52 : LinearCombo = record { const = s13; coeffs = s32 } in
+  let s53 : LinearCombo = record { const = s14; coeffs = s31 } in
+  let s54 = λ (a : ℤ) (b : ℤ). Int-sub_nonneg_of_le a b in
+  let s55 = λ (a : ℤ) (b : ℤ). Int-add-one-le_of_lt a b in
+  let s56 = λ (x : ℕ) (y : ℕ). Int-of_nat-lt_of_lt x y in
+  let s57 : ℤ = LinearCombo-eval (LinearCombo-add s33 (record { const = s13; coeffs = List-nil-con })) s22 in
+  let s58 : ◌≡◌ {0} {A = ℤ} s49 s57 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s2 2 i) s57)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s5 closed-3226b21f7387) (LinearCombo-add-eval s33 (record { const = s13;
+  coeffs = List-nil-con }) s22 i)) (λ i. Int-add (s37 s39 s5 s40 i) closed-3226b21f7387)) in
+  let s59 : ◌≡◌ {0} {A = ℤ} s50 (LinearCombo-eval (LinearCombo-add s41 (record { const = s14; coeffs = List-nil-con }))
+  s22) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s50 (LinearCombo-add-eval s41 (record { const = s14; coeffs = List-nil-con })
+  s22 i)) (λ i. Int-add (s37 s43 s6 s44 i) s14) in
+  let s60 : Constraint = record { lower_bound = Option-some-con s13; upper_bound = Option-none-con } in
+  let s61 : s11 = List-cons-con s9 (List-cons-con s18 List-nil-con) in
+  let s62 : ℤ = Int-sub closed-3226b21f7387 s50 in
+  let s63 = le_of_le_of_eq {0} {α = ℤ} {a = s9} {b = s62} {c = LinearCombo-eval (LinearCombo-sub (record { const = s13;
+  coeffs = List-nil-con }) s53) s22} ⦃i = Int-inst_le_int⦄ in
+  let s64 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s62 (LinearCombo-sub-eval (record { const = s13; coeffs = List-nil-con })
+  s53 s22 i)) (λ i. Int-sub closed-3226b21f7387 (s59 i)) in
+  let s65 = s48 s27 s31 s22 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s9} {b = s7} {c = s42} ⦃i = Int-inst_le_int⦄
+  (s54 s6 closed-3226b21f7387 (Int-of_nat-le_of_le 2 (cprsize cp) (record { out = hge.out }))) s45).out }) in
+  let s66 = ℤ.of_nat 3 in
+  let s67 : Constraint = record { lower_bound = Option-some-con s66; upper_bound = Option-some-con s13 } in
+  let s68 : Bool = Constraint-is_impossible s67 in
+  let s69 : ℤ = Int-add s49 s14 in
+  let s70 : ℤ = Int-sub s6 s69 in
+  let s71 : LinearCombo = record { const = s66; coeffs = s32 } in
+  λ a. or_rec {0, 0, 0} (s1 (cprsize cp) s3) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (cprsize cp) s3) (El
+  Falseᵖ) (λ x _ _. x) (Nat-lt_or_gt_of_ne (cprsize cp) s3 a) (λ h₁. or_rec {0, 0, 0} s8 s10 (El Falseᵖ)
+  (λ x _ _. x) (Int-of_nat-sub_dichotomy (cprsize cp) 2) (λ h₁1. ⊥ᵖ_intro (s12 s15 s17 s19 s22 (s23 s24
+  s25 s19 s22 (s26 s28 s29 s22 (s30 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s35 (s36 h₁1.1 i)) s46))) (s26 s47 s29
+  s22 (s48 s14 s29 s22 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s9} {b = s51} {c = LinearCombo-eval (LinearCombo-sub
+  s52 s53) s22} ⦃i = Int-inst_le_int⦄ (s54 s49 s50 (s55 s6 s49 (s56 (cprsize cp) s3 h₁))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s51 (LinearCombo-sub-eval s52 s53 s22 i)) (λ i. Int-sub (s58 i) (s59 i)))).out })))))) (λ h₂. ⊥ᵖ_intro
+  (s12 s15 s17 s31 s22 (s23 s25 s60 s31 s22 (s26 s47 s61 s22 (s48 s14 s61 s22 (record { out = (s63 (s54 closed-3226b21f7387
+  s50 (s55 s6 closed-3226b21f7387 (s56 (cprsize cp) 2 h₂.0))) s64).out }))) s65)))) (λ h₂. or_rec {0, 0, 0}
+  s8 s10 (El Falseᵖ) (λ x _ _. x) (Int-of_nat-sub_dichotomy (cprsize cp) 2) (λ h₁. ⊥ᵖ_intro (s12 s67 (≡ᵖ_elim {0}
+  Bool Bool-coded s68 true (of_decide-eq_true (Eqᵖ {0} Bool s68 true) (inst_decidable_eq_bool s68 true) (λ _. true)))
+  s19 s22 (s23 s24 (record { lower_bound = Option-some-con s66; upper_bound = Option-none-con }) s19 s22 (s26 s28
+  s29 s22 (s30 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s35 (s36 h₁.1 i)) s46))) (s48 (Int-neg s66) s19 s22 (record {
+  out = (le_of_le_of_eq {0} {α = ℤ} {a = s9} {b = s70} {c = LinearCombo-eval (LinearCombo-sub s41 s71) s22} ⦃i = Int-inst_le_int⦄
+  (s54 s6 s69 (s55 s49 s6 (s56 s3 (cprsize cp) (record { out = h₂.out })))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  s70 (LinearCombo-sub-eval s41 s71 s22 i)) (λ i. Int-sub (s37 s43 s6 s44 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  s69 (LinearCombo-add-eval s52 (record { const = s14; coeffs = List-nil-con }) s22 i1)) (λ i1. Int-add (s58 i1)
+  s14)) i)))).out }))))) (λ h₂1. ⊥ᵖ_intro (s12 s15 s17 s31 s22 (s23 s25 s60 s31 s22 (s26 s47 s61 s22 (s48
+  s14 s61 s22 (record { out = (s63 (s54 closed-3226b21f7387 s50 (s55 s6 closed-3226b21f7387 (s56 (cprsize cp) 2
+  h₂1.0))) s64).out }))) s65))))
+
+abbrev pub cprsize-eq-one_or_add-two : (cp : List {0} CpStep) →
+    let s1 = ◌≡◌ {0} {A = ℕ} (cprsize cp) 1 in
+    let s2 = ∥◌∥₁ {0} ((h : ℕ) × ◌≡◌ {0} {A = ℕ} (cprsize cp) (Nat-add h 2)) in
+    let s3 = ◌∨₁◌ {0, 0} s1 s2 in
+    s3
+cprsize-eq-one_or_add-two = λ cp.
+  let s1 = ◌≡◌ {0} {A = ℕ} (cprsize cp) 1 in
+  let s2 = ∥◌∥₁ {0} ((h : ℕ) × ◌≡◌ {0} {A = ℕ} (cprsize cp) (Nat-add h 2)) in
+  let s3 = ◌∨₁◌ {0, 0} s1 s2 in
+  let s4 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s5 : Ω = Eqᵖ {0} ℕ (cprsize cp) 1 in
+  let s6 : Ω = Existsᵖ {0} ℕ (λ h. Eqᵖ {0} ℕ (cprsize cp) (Nat-add h 2)) in
+  let s7 = ≡ᵖ_elim {0} ℕ ℕ_coded (cprsize cp) 1 in
+  let s8 = El s5 in
+  let s9 = El s6 in
+  let s10 : ℕ = Nat-sub (cprsize cp) 2 in
+  let s11 : ℕ = Nat-add s10 2 in
+  or_rec {0, 0, 0} (s4 (cprsize cp) 2) (◌≥◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (cprsize cp) 2) s3 (or-prop {0, 0}
+  s1 s2) (Nat-lt_or_ge (cprsize cp) 2) (λ hlt. ∨ᵖ_elim {0, 0} s5 s6 s1 s2 s7 (λ x. ∃ᵖ_elim {0, 0} ℕ
+  (λ h. Eqᵖ {0} ℕ (cprsize cp) (Nat-add h 2)) (λ h. ◌≡◌ {0} {A = ℕ} (cprsize cp) (Nat-add h 2)) (λ h. ≡ᵖ_elim {0}
+  ℕ ℕ_coded (cprsize cp) (Nat-add h 2)) x) (∨ᵖ_intro {0, 0} s5 s6 s8 s9 (λ x. x) (λ x. x) (Or-inl {a = s5}
+  {b = s6} (≡ᵖ_intro {0} ℕ (cprsize cp) 1 (by_contra {0} s1 (path-prop {0} ℕ ℕ_coded (cprsize cp) 1) (λ a. ⊥ᵖ_elim
+  (cprsize-eq-one_or_add-two-proof_1_1 cp (coe 0 1 (i. s4 0 (size-ring-cpmap cp i)) (Hypermap-length-cpring_pos {0}
+  (cpmap cp).dart.carrier (cpmap cp).dart.coded (cpmap cp).finite (cpmap cp).map (cpmap cp).point)) hlt a)))))))
+  (λ hge. ∨ᵖ_elim {0, 0} s5 s6 s1 s2 s7 (λ x. ∃ᵖ_elim {0, 0} ℕ (λ h. Eqᵖ {0} ℕ (cprsize cp) (Nat-add
+  h 2)) (λ h. ◌≡◌ {0} {A = ℕ} (cprsize cp) (Nat-add h 2)) (λ h. ≡ᵖ_elim {0} ℕ ℕ_coded (cprsize
+  cp) (Nat-add h 2)) x) (∨ᵖ_intro {0, 0} s5 s6 s8 s9 (λ x. x) (λ x. x) (Or-inr {a = s5} {b = s6} (∃ᵖ_of {0}
+  ℕ (λ h. Eqᵖ {0} ℕ (cprsize cp) (Nat-add h 2)) s10 (≡ᵖ_intro {0} ℕ (cprsize cp) s11 (by_contra {0}
+  (◌≡◌ {0} {A = ℕ} (cprsize cp) s11) (path-prop {0} ℕ ℕ_coded (cprsize cp) s11) (λ a. ⊥ᵖ_elim (cprsize-eq-one_or_add-two-proof_1_2
+  cp hge a))))))))
+
+pub KempeCoclosure_of_not_mem-kempe_tree_num-proof_1_1 : (cp : List {0} CpStep) (et : List {0} Color) (hlen : El
+    (Eqᵖ {0} ℕ (List-length {0} {α = Color} et) (Nat-sub (cprsize cp) 1))) (h : ℕ) (hn : El (Eqᵖ {0} ℕ
+    (cprsize cp) (Nat-add h 2))) → (◌≡◌ {0} {A = ℕ} (List-length {0} {α = Color} et) (Nat-add h 1) →
+    ⊥) → El Falseᵖ
+unfolding Nat-gcd
+KempeCoclosure_of_not_mem-kempe_tree_num-proof_1_1 cp et hlen h hn =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 : ℕ = List-length {0} {α = Color} et in
+  let s3 : ℕ = Nat-add h 1 in
+  let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s5 : ℕ = Nat-sub (cprsize cp) 1 in
+  let s6 : ℤ = s4 s5 in
+  let s7 : ℤ = s4 (cprsize cp) in
+  let s8 : ℤ = Int-sub s7 closed-3e09355e59e9 in
+  let s9 = (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 1 (cprsize cp)) × ◌≡◌ {0} {A = ℤ} s6 s8 in
+  let s10 = ℤ.of_nat 0 in
+  let s11 = (s1 (cprsize cp) 1) × ◌≡◌ {0} {A = ℤ} s6 s10 in
+  let s12 = List {0} ℤ in
+  let s13 = λ (s : Constraint) (h1 : ◌≡◌ {0} {A = Bool} (Constraint-is_impossible s) true) (y : s12) (y1 : s12). Constraint-not_sat'_of_is_impossible
+  s h1 y y1 in
+  let s14 = ℤ.of_nat 1 in
+  let s15 : Constraint = record { lower_bound = Option-some-con s14; upper_bound = Option-some-con s10 } in
+  let s16 : Bool = Constraint-is_impossible s15 in
+  let s17 : ℤ = Int-neg s14 in
+  let s18 : s12 = List-cons-con s10 (List-cons-con s17 List-nil-con) in
+  let s19 : s12 = List-cons-con s10 (List-cons-con s14 s18) in
+  let s20 : ℤ = s4 s2 in
+  let s21 : ℤ = s4 h in
+  let s22 : s12 = List-cons-con s21 List-nil-con in
+  let s23 : s12 = List-cons-con s7 s22 in
+  let s24 : s12 = List-cons-con s6 s23 in
+  let s25 : s12 = Coeffs-of_list (List-cons-con s20 s24) in
+  let s26 = λ (s : Constraint) (t : Constraint) (y : s12) (y1 : s12). Constraint-combine-sat' s t y y1 in
+  let s27 : Constraint = record { lower_bound = Option-some-con s14; upper_bound = Option-some-con s14 } in
+  let s28 = ℤ.of_nat 2 in
+  let s29 : Constraint = record { lower_bound = Option-some-con s28; upper_bound = Option-some-con s28 } in
+  let s30 : Constraint = record { lower_bound = Option-some-con s17; upper_bound = Option-some-con s17 } in
+  let s31 : s12 = List-cons-con s14 (List-cons-con s17 List-nil-con) in
+  let s32 : s12 = List-cons-con s10 s31 in
+  let s33 : s12 = List-cons-con s10 s32 in
+  let s34 = λ (a : ℤ) (x : s12) (y : s12). Constraint-add_equality_sat a x y in
+  let s35 : ℤ = Int-neg s28 in
+  let s36 : s12 = List-cons-con s10 (List-cons-con s14 List-nil-con) in
+  let s37 : s12 = List-cons-con s10 s36 in
+  let s38 : LinearCombo = record { const = s10; coeffs = s37 } in
+  let s39 : s12 = List-cons-con s10 s37 in
+  let s40 : LinearCombo = record { const = s28; coeffs = s39 } in
+  let s41 : ℤ = LinearCombo-eval (LinearCombo-sub s38 s40) s25 in
+  let s42 = λ (a : ℤ) (b : ℤ). Int-sub-eq-zero_of_eq a b in
+  let s43 : ℤ = s4 (Nat-add h 2) in
+  let s44 = λ (a : ℤ) (b : ℤ). Eq-symm {0} {α = ℤ} {a = a} {b = b} in
+  let s45 : ℤ = Int-sub s7 s43 in
+  let s46 : ℤ = LinearCombo-eval (LinearCombo-coordinate 2) s25 in
+  let s47 = LinearCombo-coordinate-eval_2 s20 s6 s7 s22 in
+  let s48 : LinearCombo = record { const = s10; coeffs = s39 } in
+  let s49 : ℤ = LinearCombo-eval (LinearCombo-coordinate 3) s25 in
+  let s50 = LinearCombo-coordinate-eval_3 s20 s6 s7 s21 List-nil-con in
+  let s51 : ◌≡◌ {0} {A = Bool} (Constraint-sat' s29 s33 s25) true = s34 s35 s33 s25 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s41 (s42 s7 s43 (λ i1. s4 (≡ᵖ_elim {0} ℕ ℕ_coded (cprsize cp) (Nat-add h 2) hn i1)) i)) (s44
+  s45 s41 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s45 (LinearCombo-sub-eval s38 s40 s25 i)) (λ i. Int-sub (s44 s46
+  s7 s47 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add h 2 i1) (LinearCombo-eval (LinearCombo-add
+  s48 (record { const = s28; coeffs = List-nil-con })) s25)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s21
+  closed-3226b21f7387) (LinearCombo-add-eval s48 (record { const = s28; coeffs = List-nil-con }) s25 i1)) (λ i1. Int-add
+  (s44 s49 s21 s50 i1) closed-3226b21f7387))) i))))) in
+  let s52 : LinearCombo = record { const = s10; coeffs = s36 } in
+  let s53 : LinearCombo = record { const = s17; coeffs = s37 } in
+  let s54 : ℤ = LinearCombo-eval (LinearCombo-sub s52 s53) s25 in
+  let s55 : ℤ = Int-sub s6 s8 in
+  let s56 : ℤ = LinearCombo-eval (LinearCombo-coordinate 1) s25 in
+  let s57 = LinearCombo-coordinate-eval_1 s20 s6 s23 in
+  let s58 = s44 s55 s54 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s55 (LinearCombo-sub-eval s52 s53 s25 i)) (λ i. Int-sub
+  (s44 s56 s6 s57 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s8 (LinearCombo-sub-eval s38 (record { const = s14;
+  coeffs = List-nil-con }) s25 i1)) (λ i1. Int-sub (s44 s46 s7 s47 i1) closed-3e09355e59e9)) i))) in
+  let s59 : Constraint = record { lower_bound = Option-some-con s10; upper_bound = Option-none-con } in
+  let s60 : Constraint = record { lower_bound = Option-some-con s10; upper_bound = Option-some-con s10 } in
+  let s61 : s12 = List-cons-con s17 s37 in
+  let s62 : LinearCombo = record { const = s10; coeffs = List-cons-con s14 List-nil-con } in
+  let s63 : ℤ = LinearCombo-eval (LinearCombo-sub s62 s52) s25 in
+  let s64 : ℤ = Int-sub s20 s6 in
+  let s65 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s25 in
+  let s66 = LinearCombo-coordinate-eval_0 s20 s24 in
+  let s67 : ◌≡◌ {0} {A = Bool} (Constraint-sat' s60 s31 s25) true = s34 s10 s31 s25 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s63 (s42 s20 s6 (λ i1. s4 (≡ᵖ_elim {0} ℕ ℕ_coded s2 s5 hlen i1)) i)) (s44 s64 s63 (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s64 (LinearCombo-sub-eval s62 s52 s25 i)) (λ i. Int-sub (s44 s65 s20 s66 i) (s44 s56 s6 s57 i))))) in
+  let s68 = λ (a : ℤ) (x : s12) (y : s12). Constraint-add_inequality_sat a x y in
+  let s69 : ℤ = s4 s3 in
+  let s70 : ℤ = Int-add s20 s14 in
+  let s71 : ℤ = Int-sub s69 s70 in
+  let s72 : LinearCombo = record { const = s14; coeffs = s39 } in
+  let s73 : LinearCombo = record { const = s14; coeffs = List-cons-con s14 List-nil-con } in
+  let s74 = λ (a : ℤ) (b : ℤ). Int-sub_nonneg_of_le a b in
+  let s75 = λ (a : ℤ) (b : ℤ). Int-add-one-le_of_lt a b in
+  let s76 = λ (x : ℕ) (y : ℕ). Int-of_nat-lt_of_lt x y in
+  let s77 : ℤ = LinearCombo-eval (LinearCombo-add s48 (record { const = s14; coeffs = List-nil-con })) s25 in
+  let s78 : ◌≡◌ {0} {A = ℤ} s69 s77 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add h 1 i) s77)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s21 closed-3e09355e59e9) (LinearCombo-add-eval s48 (record { const = s14;
+  coeffs = List-nil-con }) s25 i)) (λ i. Int-add (s44 s49 s21 s50 i) closed-3e09355e59e9)) in
+  let s79 : Constraint = record { lower_bound = Option-some-con s10; upper_bound = Option-some-con s35 } in
+  let s80 : Bool = Constraint-is_impossible s79 in
+  let s81 = ≡ᵖ_elim {0} Bool Bool-coded s80 true (of_decide-eq_true (Eqᵖ {0} Bool s80 true) (inst_decidable_eq_bool
+  s80 true) (λ _. true)) in
+  let s82 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con s35 } in
+  let s83 : Constraint = record { lower_bound = Option-some-con s28; upper_bound = Option-none-con } in
+  let s84 : s12 = List-cons-con s10 s18 in
+  let s85 = tidy-sat s83 (List-cons-con s10 s84) s25 in
+  let s86 : ℤ = Int-add s7 s14 in
+  let s87 : ℤ = Int-sub closed-3e09355e59e9 s86 in
+  let s88 : LinearCombo = record { const = s14; coeffs = s37 } in
+  let s89 = le_of_le_of_eq {0} {α = ℤ} {a = s10} {b = s87} {c = LinearCombo-eval (LinearCombo-sub (record { const = s14;
+  coeffs = List-nil-con }) s88) s25} ⦃i = Int-inst_le_int⦄ in
+  let s90 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s87 (LinearCombo-sub-eval (record { const = s14; coeffs = List-nil-con })
+  s88 s25 i)) (λ i. Int-sub closed-3e09355e59e9 ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s86 (LinearCombo-add-eval
+  s38 (record { const = s14; coeffs = List-nil-con }) s25 i1)) (λ i1. Int-add (s44 s46 s7 s47 i1) s14)) i)) in
+  let s91 = s68 s10 s39 s25 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s10} {b = s21} {c = s49} ⦃i = Int-inst_le_int⦄
+  (Int-nat_cast_nonneg h) (s44 s49 s21 s50)).out }) in
+  let s92 : Constraint = record { lower_bound = Option-some-con s28; upper_bound = Option-some-con s14 } in
+  let s93 : Bool = Constraint-is_impossible s92 in
+  let s94 : s12 = List-cons-con s14 s84 in
+  let s95 : ℤ = Int-add s69 s14 in
+  let s96 : ℤ = Int-sub s20 s95 in
+  λ a. or_rec {0, 0, 0} (s1 s2 s3) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ s2 s3) (El Falseᵖ) (λ x _ _. x)
+  (Nat-lt_or_gt_of_ne s2 s3 a) (λ h₁. or_rec {0, 0, 0} s9 s11 (El Falseᵖ) (λ x _ _. x) (Int-of_nat-sub_dichotomy
+  (cprsize cp) 1) (λ h₁1. ⊥ᵖ_intro (s13 s15 (≡ᵖ_elim {0} Bool Bool-coded s16 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s16 true) (inst_decidable_eq_bool s16 true) (λ _. true))) s19 s25 (s26 s27 (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s10 }) s19 s25 (combo-sat' s29 s30 s14 s33 s14 s32 s25 s51 (s34 s14 s32 s25 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s54 (s42 s6 s8 h₁1.1 i)) s58))) (tidy-sat s59 (List-cons-con s10 (List-cons-con s17 s36)) s25 (combo-sat'
+  s60 s59 s14 s31 s14 s61 s25 s67 (s68 s10 s61 s25 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s10} {b = s71}
+  {c = LinearCombo-eval (LinearCombo-sub s72 s73) s25} ⦃i = Int-inst_le_int⦄ (s74 s69 s70 (s75 s20 s69 (s76
+  s2 s3 h₁))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s71 (LinearCombo-sub-eval s72 s73 s25 i)) (λ i. Int-sub (s78
+  i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s70 (LinearCombo-add-eval s62 (record { const = s14; coeffs = List-nil-con })
+  s25 i1)) (λ i1. Int-add (s44 s65 s20 s66 i1) s14)) i)))).out }))))))) (λ h₂. ⊥ᵖ_intro (s13 s79 s81 s39
+  s25 (s26 s82 s59 s39 s25 (s85 (combo-sat' s29 s59 s14 s33 s14 s84 s25 s51 (s68 s10 s84 s25 (record { out = (s89
+  (s74 closed-3e09355e59e9 s86 (s75 s7 closed-3e09355e59e9 (s76 (cprsize cp) 1 h₂.0))) s90).out })))) s91))))
+  (λ h₂. or_rec {0, 0, 0} s9 s11 (El Falseᵖ) (λ x _ _. x) (Int-of_nat-sub_dichotomy (cprsize cp) 1) (λ h₁. ⊥ᵖ_intro
+  (s13 s92 (≡ᵖ_elim {0} Bool Bool-coded s93 true (of_decide-eq_true (Eqᵖ {0} Bool s93 true) (inst_decidable_eq_bool
+  s93 true) (λ _. true))) s19 s25 (s26 s27 s83 s19 s25 (combo-sat' s29 s30 s14 s33 s14 s32 s25 s51 (s34 s14 s32
+  s25 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s54 (s42 s6 s8 h₁.1 i)) s58))) (combo-sat' s60 s83 s17 s31 s14 s94
+  s25 s67 (s68 s35 s94 s25 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s10} {b = s96} {c = LinearCombo-eval
+  (LinearCombo-sub s62 s40) s25} ⦃i = Int-inst_le_int⦄ (s74 s20 s95 (s75 s69 s20 (s76 s3 s2 (record { out = h₂.out }))))
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s96 (LinearCombo-sub-eval s62 s40 s25 i)) (λ i. Int-sub (s44 s65 s20 s66
+  i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s95 (LinearCombo-add-eval s72 (record { const = s14; coeffs = List-nil-con })
+  s25 i1)) (λ i1. Int-add (s78 i1) s14)) i)))).out })))))) (λ h₂1. ⊥ᵖ_intro (s13 s79 s81 s39 s25 (s26 s82
+  s59 s39 s25 (s85 (combo-sat' s29 s59 s14 s33 s14 s84 s25 s51 (s68 s10 s84 s25 (record { out = (s89 (s74 closed-3e09355e59e9
+  s86 (s75 s7 closed-3e09355e59e9 (s76 (cprsize cp) 1 h₂1.0))) s90).out })))) s91))))
+
+abbrev pub kempe_tree_num-eq_1 : (n : ℕ) (cp : List {0} CpStep) → ◌≡◌ {0} {A = Ctree} (kempe_tree_num
+    n cp) (kempe_tree_iter_at n (cprsize cp) (cpcolor cp))
+kempe_tree_num-eq_1 n cp = λ _. kempe_tree_num n cp
+
+abbrev pub KempeCoclosure_of_not_mem-kempe_tree_num : (n : ℕ) → (cp : List {0} CpStep) →
+    let s1 : ℕ = Nat-sub (cprsize cp) 1 in
+    let s2 : U {0} = (cpmap cp).dart in
+    let s3 = s2.carrier in
+    let s4 : List {0} Color → Ω = Hypermap-RingTraceᵖ {0} {D = s3} ⦃cD = s2.coded⦄ (cpmap cp).map (List-rotate {0}
+    {α = s3} ⦃cα = s2.coded⦄ (PointedMap-cpring (cpmap cp)) 1) in
+    (et : List {0} Color) →
+    let s5 : ℕ = List-length {0} {α = Color} et in
+    let s6 = KempeCoclosure s4 (complete_trace et) in
+    (hlen : ◌≡◌ {0} {A = ℕ} s5 s1) → (hmem : ◌≡◌ {0} {A = Bool} (Ctree-mem (kempe_tree_num n cp)
+    (evenize et)) false) → s6
+KempeCoclosure_of_not_mem-kempe_tree_num = λ n. λ cp.
+  let s1 : ℕ = Nat-sub (cprsize cp) 1 in
+  let s2 : U {0} = (cpmap cp).dart in
+  let s3 = s2.carrier in
+  let s4 : List {0} Color → Ω = Hypermap-RingTraceᵖ {0} {D = s3} ⦃cD = s2.coded⦄ (cpmap cp).map (List-rotate {0}
+  {α = s3} ⦃cα = s2.coded⦄ (PointedMap-cpring (cpmap cp)) 1) in
+  λ et.
+  let s5 : ℕ = List-length {0} {α = Color} et in
+  let s6 = KempeCoclosure s4 (complete_trace et) in
+  λ hlen. λ hmem. or_rec {0, 0, 0} (◌≡◌ {0} {A = ℕ} (cprsize cp) 1) (∥◌∥₁ {0} ((h : ℕ) × ◌≡◌ {0}
+  {A = ℕ} (cprsize cp) (Nat-add h 2))) s6 (λ x _ _. x) (cprsize-eq-one_or_add-two cp) (λ hn. coe 1 0 (i. KempeCoclosure
+  s4 (complete_trace ((List-length-eq-zero_iff {0} Color Color-coded et).0 (coe 1 0 (i1. ◌≡◌ {0} {A = ℕ}
+  (hlen i1) 0) (λ i1. Nat-sub (hn i1) 1)) i))) (KempeCoclosure-complete_trace-nil s4)) (λ h. ex_rec {0, 0, 0}
+  ℕ (λ h1. ◌≡◌ {0} {A = ℕ} (cprsize cp) (Nat-add h1 2)) s6 (λ x _ _. x) h (λ h1 hn. KempeCoclosure_of_not_mem-iter
+  h1 n s4 (cpcolor cp) (λ et1 a.
+  let s7 = RingTrace_of_mem-cpcolor cp h1 hn et1 a in
+  (s7.0.out, s7.1)) et (by_contra {0} (◌≡◌ {0} {A = ℕ} s5 (Nat-add h1 1)) (path-prop {0} ℕ ℕ_coded s5
+  (Nat-add h1 1)) (λ a. ⊥ᵖ_elim (KempeCoclosure_of_not_mem-kempe_tree_num-proof_1_1 cp et (≡ᵖ_intro {0}
+  ℕ s5 s1 hlen) h1 (≡ᵖ_intro {0} ℕ (cprsize cp) (Nat-add h1 2) hn) a))) (coe 0 1 (i. ◌≡◌ {0} {A = Bool}
+  (Ctree-mem (kempe_tree_iter_at n (hn i) (cpcolor cp)) (evenize et)) false) (coe 0 1 (i. ◌≡◌ {0} {A = Bool}
+  (Ctree-mem (kempe_tree_num-eq_1 n cp i) (evenize et)) false) hmem))))
+
+abbrev pub check_reducible_num : (n : ℕ) (cf : Config) → Bool
+check_reducible_num n cf = Option-elim {0, 0} {α = Ctree} {β = Bool} (contract_ctree cf) false (Ctree-disjoint
+  (kempe_tree_num n cf.prog))
+
+abbrev pub check_reducible_num-eq_1 : (n : ℕ) (cf : Config) → ◌≡◌ {0} {A = Bool} (check_reducible_num
+    n cf) (Option-elim {0, 0} {α = Ctree} {β = Bool} (contract_ctree cf) false (Ctree-disjoint (kempe_tree_num
+    n cf.prog)))
+check_reducible_num-eq_1 n cf = λ _. check_reducible_num n cf
+
+abbrev pub check_reducible-valid-num : (n : ℕ) → (cf : Config) → (hchk : ◌≡◌ {0} {A = Bool} (check_reducible_num
+    n cf) true) → CfReducible cf
+check_reducible-valid-num = λ n. λ cf. λ hchk.
+  let s1 : Ctree = kempe_tree_num n cf.prog in
+  let s2 : PointedMap = cpmap cf.prog in
+  let s3 = s2.dart.carrier in
+  let s4 : Coded {0} s3 = s2.dart.coded in
+  check_reducible-valid_of_coclosure cf s1 (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (check_reducible_num-eq_1 n cf
+  i) true) hchk) (let a : (et : List {0} Color) → ◌≡◌ {0} {A = ℕ} (List-length {0} {α = Color} et) (Nat-sub
+  (cprsize cf.prog) 1) → ◌≡◌ {0} {A = Bool} (Ctree-mem s1 (evenize et)) false → KempeCoclosure (Hypermap-RingTraceᵖ {0}
+  {D = s3} ⦃cD = s4⦄ s2.map (List-rotate {0} {α = s3} ⦃cα = s4⦄ (PointedMap-cpring s2) 1)) (complete_trace
+  et) = λ et. KempeCoclosure_of_not_mem-kempe_tree_num n cf.prog et in a)

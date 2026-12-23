@@ -1,0 +1,131 @@
+//! Sets of chromograms, as trees that branch on each symbol. Their last level is packed.
+
+use std::marker::Model;
+use std::rc::Rc;
+
+#[derive(Clone, Drop)]
+pub enum Gtree {
+    Node(Rc<Branches>),
+    Leaf0,
+    Leaf1,
+    Leaf2,
+    Leaf3,
+    Leaf01,
+    Leaf12,
+    Leaf13,
+    Leaf23,
+    Empty,
+}
+
+/// The subtrees for the symbols push, skip, pop0 and pop1.
+#[derive(Clone, Drop)]
+pub struct Branches {
+    pub push: Gtree,
+    pub skip: Gtree,
+    pub pop0: Gtree,
+    pub pop1: Gtree,
+}
+
+impl Model for Gtree {
+    ghost Value = { specs.gram.Gtree };
+    ghost Node = { specs.gram.Node };
+    ghost Leaf0 = { specs.gram.leaf0 };
+    ghost Leaf1 = { specs.gram.leaf1 };
+    ghost Leaf2 = { specs.gram.leaf2 };
+    ghost Leaf3 = { specs.gram.leaf3 };
+    ghost Leaf01 = { specs.gram.leaf01 };
+    ghost Leaf12 = { specs.gram.leaf12 };
+    ghost Leaf13 = { specs.gram.leaf13 };
+    ghost Leaf23 = { specs.gram.leaf23 };
+    ghost Empty = { specs.gram.empty };
+}
+
+impl Model for Branches {
+    ghost Value = { specs.gram.Branches };
+    ghost any = { record { push = specs.gram.empty; skip = specs.gram.empty; pop0 = specs.gram.empty; pop1 = specs.gram.empty } };
+    ghost Branches = { λ push skip pop0 pop1. record { push = push; skip = skip; pop0 = pop0; pop1 = pop1 } };
+}
+
+pub fn is_empty(t: &Gtree) -> bool
+    ensures { result ≡ specs.gram.no_grams t.now }
+{
+    match t {
+        Gtree::Empty => true,
+        _ => false,
+    }
+}
+
+/// Whether a leaf holds the symbols push, skip, pop0 and pop1.
+pub fn has_push(t: &Gtree) -> bool
+    ensures { result ≡ specs.gram.has_push t.now }
+{
+    match t {
+        Gtree::Leaf0 | Gtree::Leaf01 => true,
+        _ => false,
+    }
+}
+
+pub fn has_skip(t: &Gtree) -> bool
+    ensures { result ≡ specs.gram.has_skip t.now }
+{
+    match t {
+        Gtree::Leaf1 | Gtree::Leaf01 | Gtree::Leaf12 | Gtree::Leaf13 => true,
+        _ => false,
+    }
+}
+
+pub fn has_pop0(t: &Gtree) -> bool
+    ensures { result ≡ specs.gram.has_pop0 t.now }
+{
+    match t {
+        Gtree::Leaf2 | Gtree::Leaf12 | Gtree::Leaf23 => true,
+        _ => false,
+    }
+}
+
+pub fn has_pop1(t: &Gtree) -> bool
+    ensures { result ≡ specs.gram.has_pop1 t.now }
+{
+    match t {
+        Gtree::Leaf3 | Gtree::Leaf13 | Gtree::Leaf23 => true,
+        _ => false,
+    }
+}
+
+pub fn node(push: Gtree, skip: Gtree, pop0: Gtree, pop1: Gtree) -> Gtree
+    ensures { result ≡ specs.gram.node push skip pop0 pop1 }
+{
+    Gtree::Node(Rc::new(Branches { push, skip, pop0, pop1 }))
+}
+
+fn or(test: bool, leaf: Gtree, other: Gtree) -> Gtree
+    ensures { result ≡ cond test leaf other }
+{
+    if test { leaf } else { other }
+}
+
+/// The part of a leaf whose symbols pass the tests.
+pub fn filter(t: &Gtree, push: bool, skip: bool, pop0: bool, pop1: bool) -> Gtree
+    ensures { result ≡ specs.gram.filter t.now push skip pop0 pop1 }
+{
+    match t {
+        Gtree::Leaf0 => or(push, Gtree::Leaf0, Gtree::Empty),
+        Gtree::Leaf1 => or(skip, Gtree::Leaf1, Gtree::Empty),
+        Gtree::Leaf2 => or(pop0, Gtree::Leaf2, Gtree::Empty),
+        Gtree::Leaf3 => or(pop1, Gtree::Leaf3, Gtree::Empty),
+        Gtree::Leaf01 => {
+            if push { or(skip, Gtree::Leaf01, Gtree::Leaf0) } else { or(skip, Gtree::Leaf1, Gtree::Empty) }
+        }
+        Gtree::Leaf12 => {
+            if skip { or(pop0, Gtree::Leaf12, Gtree::Leaf1) } else { or(pop0, Gtree::Leaf2, Gtree::Empty) }
+        }
+        Gtree::Leaf13 => {
+            if skip { or(pop1, Gtree::Leaf13, Gtree::Leaf1) } else { or(pop1, Gtree::Leaf3, Gtree::Empty) }
+        }
+        Gtree::Leaf23 => {
+            if pop0 { or(pop1, Gtree::Leaf23, Gtree::Leaf2) } else { or(pop1, Gtree::Leaf3, Gtree::Empty) }
+        }
+        Gtree::Node(_) => Gtree::Empty,
+        Gtree::Empty => Gtree::Empty,
+    }
+}

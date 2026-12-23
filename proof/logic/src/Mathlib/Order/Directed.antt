@@ -1,0 +1,351 @@
+from ml.Base.Cases use ex_rec
+from ml.Base.Explicit use Andᵖ, Existsᵖ, Iffᵖ, Prf-elim, Prf-intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ⊤ᵖ_intro
+from ml.Base.Lemmas use Iff-of_eq, Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, ◌≤◌
+from ml.Base.Primitives use And-intro, Exists-intro, propext
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Core use And-comm
+from ml.Init.Data.Subtype.Basic use Subtype-exists, Subtype-forall
+from ml.Init.Prelude use Function-comp, Subtype, id
+from ml.Init.PropLemmas use exists_and_left, exists_prop, exists_prop_congr, forall₂_congr
+from ml.Init.SimpLemmas use and_assoc, iff_self
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership
+from ml.Mathlib.Order.Basic use Preimageᵖ
+from ml.Mathlib.Order.Defs.Lattice use SemilatticeSup, le-sup_left, le-sup_right
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.Order.Monotone.Defs use Antitone, Antitone-to_dual_cast_2
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record IsDirected {ℓu_5} (α : Type ℓu_5) (r : α → α → Ω) : Type ℓu_5 where
+  pub directed : (a : α) → (b : α) → El (Existsᵖ {ℓu_5} α (λ c. Andᵖ (r a c) (r b c)))
+
+unfoldable pub IsDirectedᵖ {ℓu_5} : (α : Type ℓu_5) (r : α → α → Ω) → Ω
+IsDirectedᵖ α r = ⟪◌⟫ {ℓu_5} (IsDirected {ℓu_5} α r)
+
+pub IsDirected-enc {ℓu_5} : (α : Type ℓu_5) (r : α → α → Ω) → IsDirected {ℓu_5} α r → El (IsDirectedᵖ {ℓu_5}
+    α r)
+unfolding IsDirectedᵖ
+IsDirected-enc α r = Prf-intro {ℓu_5} (IsDirected {ℓu_5} α r)
+
+pub IsDirected-dec {ℓu_5} : (α : Type ℓu_5) (r : α → α → Ω) → El (IsDirectedᵖ {ℓu_5} α r) →
+    IsDirected {ℓu_5} α r
+unfolding IsDirectedᵖ
+IsDirected-dec α r = Prf-elim {ℓu_5} (IsDirected {ℓu_5} α r) (λ h _ _. h)
+
+abbrev pub IsDirected-mk {ℓu_5} : {α : Type ℓu_5} {r : α → α → Ω} (directed : (a : α) → (b : α) →
+    El (Existsᵖ {ℓu_5} α (λ c. Andᵖ (r a c) (r b c)))) → IsDirected {ℓu_5} α r
+IsDirected-mk {α} {r} directed = record { directed = directed }
+
+abbrev pub IsDirectedOrderᵖ {ℓu_5} : (α : Type ℓu_5) ⦃i1 : LE {ℓu_5} α⦄ → Ω
+IsDirectedOrderᵖ α ⦃i1⦄ = IsDirectedᵖ {ℓu_5} α i1.le
+
+pub record IsDirectedOrder {ℓu_5} (α : Type ℓu_5) ⦃i1 : LE {ℓu_5} α⦄ : Type 0 where
+  pub out : El (IsDirectedOrderᵖ {ℓu_5} α ⦃i1 = i1⦄)
+
+abbrev pub DirectedOnᵖ {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (s : Set {ℓu_1} α) → Ω
+DirectedOnᵖ {α} r s =
+  let s2 : Set {ℓu_1} α → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s2 s x)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Existsᵖ {ℓu_1}
+  α (λ z. Andᵖ (s2 s z) (Andᵖ (r x z) (r y z)))))))
+
+pub record DirectedOn {ℓu_1} {α : Type ℓu_1} (r : α → α → Ω) (s : Set {ℓu_1} α) : Type 0 where
+  pub out : El (DirectedOnᵖ {ℓu_1} {α = α} r s)
+
+abbrev pub Directedᵖ {ℓu_1 ℓu_3} : {α : Type ℓu_1} {ι : Type ℓu_3} (r : α → α → Ω) (f : ι →
+    α) → Ω
+Directedᵖ {α} {ι} r f = Allᵖ {ℓu_3} ι (λ x. Allᵖ {ℓu_3} ι (λ y. Existsᵖ {ℓu_3} ι (λ z. Andᵖ
+  (r (f x) (f z)) (r (f y) (f z)))))
+
+pub record Directed {ℓu_1 ℓu_3} {α : Type ℓu_1} {ι : Type ℓu_3} (r : α → α → Ω) (f : ι → α) : Type 0 where
+  pub out : El (Directedᵖ {ℓu_1, ℓu_3} {α = α} {ι = ι} r f)
+
+abbrev pub DirectedOn_iff_directed-simp_1_3 {ℓu} : (α : Type ℓu) → (p : α → Ω) →
+    let s1 = Subtype {ℓu} {α = α} p in
+    (q : s1 → Ω) →
+    let s2 : α → Ω = λ a. Existsᵖ {0} (El (p a)) (λ b. q (record { val = a; property = b })) in
+    let s3 : Ω = Existsᵖ {ℓu} α s2 in
+    ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu} s1 (λ x. q x)) s3
+DirectedOn_iff_directed-simp_1_3 = λ α. λ p.
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ q.
+  let s2 : α → Ω = λ a. Existsᵖ {0} (El (p a)) (λ b. q (record { val = a; property = b })) in
+  let s3 : Ω = Existsᵖ {ℓu} α s2 in
+  propext {a = Existsᵖ {ℓu} s1 q} {b = s3} (λ x. ∃ᵖ_intro {ℓu, 0} α s2 (λ a. ∥◌∥₁ {0} ((b : El
+  (p a)) × El (q (record { val = a; property = b })))) (λ a x1. ∃ᵖ_intro {0, 0} (El (p a)) (λ b. q (record {
+  val = a; property = b })) (λ b. El (q (record { val = a; property = b }))) (λ _ x2. x2) x1) ((Subtype-exists {ℓu}
+  α p q).0 (∃ᵖ_elim {ℓu, 0} s1 q (λ x1. El (q x1)) (λ _ x1. x1) x)), λ x. ∃ᵖ_intro {ℓu, 0} s1 q
+  (λ x1. El (q x1)) (λ _ x1. x1) ((Subtype-exists {ℓu} α p q).1 (∃ᵖ_elim {ℓu, 0} α s2 (λ a. ∥◌∥₁ {0}
+  ((b : El (p a)) × El (q (record { val = a; property = b })))) (λ a x1. ∃ᵖ_elim {0, 0} (El (p a)) (λ b. q
+  (record { val = a; property = b })) (λ b. El (q (record { val = a; property = b }))) (λ _ x2. x2) x1) x)))
+
+abbrev pub DirectedOn_iff_directed-simp_1_4 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) → (b : Ω) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Andᵖ b (p x)) in
+    ◌≡◌ {0} {A = Ω} s1 (Andᵖ b (Existsᵖ {ℓu_1} α (λ x. p x)))
+DirectedOn_iff_directed-simp_1_4 = λ α. λ p. λ b.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Andᵖ b (p x)) in
+  let s2 : Ω = Existsᵖ {ℓu_1} α p in
+  let s3 : ◌↔◌ {ℓu_1, ℓu_1} (∥◌∥₁ {ℓu_1} ((x : α) × ((El b) × El (p x)))) ((El b) × ∥◌∥₁ {ℓu_1}
+  ((x : α) × El (p x))) = exists_and_left {ℓu_1} α p b in
+  propext {a = s1} {b = Andᵖ b s2} (λ x.
+  let s4 = s3.0 (∃ᵖ_elim {ℓu_1, 0} α (λ x1. Andᵖ b (p x1)) (λ x1. (El b) × El (p x1)) (λ x1 x2. (∧ᵖ_left
+  b (p x1) x2, ∧ᵖ_right b (p x1) x2)) x) in
+  ∧ᵖ_intro b s2 s4.0 (∃ᵖ_intro {ℓu_1, 0} α p (λ x1. El (p x1)) (λ _ x1. x1) s4.1), λ x. ∃ᵖ_intro {ℓu_1, 0}
+  α (λ x1. Andᵖ b (p x1)) (λ x1. (El b) × El (p x1)) (λ x1 x2. ∧ᵖ_intro b (p x1) x2.0 x2.1) (s3.1 (∧ᵖ_left
+  b s2 x, ∃ᵖ_elim {ℓu_1, 0} α p (λ x1. El (p x1)) (λ _ x1. x1) (∧ᵖ_right b s2 x))))
+
+abbrev pub DirectedOn_iff_directed-simp_1_5 : (b : Ω) → (a : Ω) →
+    let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+    ◌≡◌ {0} {A = Ω} s1 (Andᵖ a b)
+DirectedOn_iff_directed-simp_1_5 = λ b. λ a.
+  let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+  let s2 : ◌↔◌ {0, 0} (∥◌∥₁ {0} ((El a) × El b)) ((El a) × El b) = exists_prop b a in
+  propext {a = s1} {b = Andᵖ a b} (λ x.
+  let s3 = s2.0 (∃ᵖ_elim {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) x) in
+  ∧ᵖ_intro a b s3.0 s3.1, λ x. ∃ᵖ_intro {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) (s2.1 (∧ᵖ_left
+  a b x, ∧ᵖ_right a b x)))
+
+abbrev pub DirectedOn_iff_directed-simp_1_6 {ℓu} : (α : Type ℓu) → (p : α → Ω) →
+    let s1 = Subtype {ℓu} {α = α} p in
+    (q : s1 → Ω) →
+    let s2 : Ω = Allᵖ {ℓu} α (λ a. Allᵖ {0} (El (p a)) (λ b. q (record { val = a; property = b }))) in
+    ◌≡◌ {0} {A = Ω} (Allᵖ {ℓu} s1 (λ x. q x)) s2
+DirectedOn_iff_directed-simp_1_6 = λ α. λ p.
+  let s1 = Subtype {ℓu} {α = α} p in
+  λ q.
+  let s2 : Ω = Allᵖ {ℓu} α (λ a. Allᵖ {0} (El (p a)) (λ b. q (record { val = a; property = b }))) in
+  propext {a = Allᵖ {ℓu} s1 q} {b = s2} (λ x. ∀ᵖ_intro {ℓu} α (λ a. Allᵖ {0} (El (p a)) (λ b. q
+  (record { val = a; property = b }))) (λ a. ∀ᵖ_intro {0} (El (p a)) (λ b. q (record { val = a; property = b }))
+  ((Subtype-forall {ℓu} α p q).0 (∀ᵖ_elim {ℓu} s1 q x) a)), λ x. ∀ᵖ_intro {ℓu} s1 q ((Subtype-forall {ℓu}
+  α p q).1 (λ a b. ∀ᵖ_elim {0} (El (p a)) (λ b1. q (record { val = a; property = b1 })) (∀ᵖ_elim {ℓu}
+  α (λ a1. Allᵖ {0} (El (p a1)) (λ b1. q (record { val = a1; property = b1 }))) x a) b)))
+
+abbrev pub DirectedOn_iff_directed-simp_1_7 : (a : Ω) → (b : Ω) → ◌≡◌ {0} {A = Ω} (Andᵖ a b) (Andᵖ
+    b a)
+DirectedOn_iff_directed-simp_1_7 = λ a. λ b.
+  let s1 : ◌↔◌ {0, 0} ((El a) × El b) ((El b) × El a) = And-comm a b in
+  propext {a = Andᵖ a b} {b = Andᵖ b a} (λ x.
+  let s2 = s1.0 (∧ᵖ_left a b x, ∧ᵖ_right a b x) in
+  ∧ᵖ_intro b a s2.0 s2.1, λ x.
+  let s2 = s1.1 (∧ᵖ_left b a x, ∧ᵖ_right b a x) in
+  ∧ᵖ_intro a b s2.0 s2.1)
+
+abbrev pub DirectedOn_iff_directed-simp_1_8 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Andᵖ a b in
+    (c : Ω) →
+    let s2 : Ω = Andᵖ s1 c in
+    let s3 : Ω = Andᵖ b c in
+    let s4 : Ω = Andᵖ a s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+DirectedOn_iff_directed-simp_1_8 = λ a. λ b.
+  let s1 : Ω = Andᵖ a b in
+  λ c.
+  let s2 : Ω = Andᵖ s1 c in
+  let s3 : Ω = Andᵖ b c in
+  let s4 : Ω = Andᵖ a s3 in
+  let s5 : ◌↔◌ {0, 0} (((El a) × El b) × El c) ((El a) × ((El b) × El c)) = and_assoc a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_left s1 c x in
+  let s7 = s5.0 ((∧ᵖ_left a b s6, ∧ᵖ_right a b s6), ∧ᵖ_right s1 c x) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s3 s7.0 (∧ᵖ_intro b c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right a s3 x in
+  let s7 = s5.1 (∧ᵖ_left a s3 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.0 in
+  ∧ᵖ_intro s1 c (∧ᵖ_intro a b s8.0 s8.1) s7.1)
+
+abbrev pub DirectedOn_iff_directed {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = (Set-inst_membership {ℓu_1} {α = α}).mem in
+    (r : α → α → Ω) → (s : Set {ℓu_1} α) →
+    let s3 : α → Ω = s2 s in
+    let s4 = Subtype {ℓu_1} {α = α} s3 in
+    ◌↔◌ {0, 0} (DirectedOn {ℓu_1} {α = α} r s) (Directed {ℓu_1, ℓu_1} {α = α} {ι = s4} r (λ a. a.val))
+DirectedOn_iff_directed = λ α.
+  let s2 = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  λ r. λ s.
+  let s3 : α → Ω = s2 s in
+  let s4 = Subtype {ℓu_1} {α = α} s3 in
+  let s5 : Ω = DirectedOnᵖ {ℓu_1} {α = α} r s in
+  let s6 : Ω = Directedᵖ {ℓu_1, ℓu_1} {α = α} {ι = s4} r (λ a. a.val) in
+  let s7 : Ω = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s2 s x)) (λ _. Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El
+  (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (s2 s a1) (Andᵖ (r x a1) (r a a1))))))) in
+  let s8 : ◌↔◌ {ℓu_1, ℓu_1} ((x : α) → El (s2 s x) → El (Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El
+  (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (s2 s a1) (Andᵖ (r x a1) (r a a1))))))) ((x : α) →
+  El (s2 s x) → El (Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ
+  (r x a1) (Andᵖ (s2 s a1) (r a a1))))))) = forall₂_congr {ℓu_1, 0} α (λ x. El (s2 s x)) (λ x _. Allᵖ {ℓu_1}
+  α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (s2 s a1) (Andᵖ (r x a1) (r a
+  a1)))))) (λ x _. Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ
+  (r x a1) (Andᵖ (s2 s a1) (r a a1)))))) (λ x _.
+  let s9 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (r
+  x a1) (Andᵖ (r a a1) (s2 s a1))))) in
+  let s10 = coe 1 0 (i. El (iff_self s9 i)) ⊤ᵖ_intro in
+  coe 1 0 (i. ◌↔◌ {0, 0} (El (Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1}
+  α (λ a1.
+  let s11 : Ω = s2 s a1 in
+  let s12 : Ω = Andᵖ (r x a1) (r a a1) in
+  (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Andᵖ s11 s12) (DirectedOn_iff_directed-simp_1_8 (r x a1) (r a a1) s11
+  i1)) (DirectedOn_iff_directed-simp_1_7 s11 s12)) i))))) (El (Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s2 s a))
+  (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (r x a1) (DirectedOn_iff_directed-simp_1_7 (s2 s a1) (r a a1) i)))))))
+  (↔ᵖ_mp s9 s9 s10, ↔ᵖ_mpr s9 s9 s10)) in
+  let s9 = coe 1 0 (i. El (Iffᵖ s7 ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Allᵖ {ℓu_1} s4 (λ a. Allᵖ {ℓu_1}
+  s4 (λ a1. Existsᵖ {ℓu_1} s4 (λ x. Andᵖ (r a.val x.val) (r a1.val x.val))))) (DirectedOn_iff_directed-simp_1_6 {ℓu_1}
+  α s3 (λ a. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (s2 s a1)) (λ _. Existsᵖ {ℓu_1} α (λ a2. Andᵖ
+  (r a.val a2) (Andᵖ (s2 s a2) (r a1 a2)))))) i1)) (λ i1. Allᵖ {ℓu_1} s4 (λ a. (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} (Allᵖ {ℓu_1} s4 (λ x. Existsᵖ {ℓu_1} s4 (λ x1. Andᵖ (r a.val x1.val) (r x.val x1.val))))
+  (DirectedOn_iff_directed-simp_1_6 {ℓu_1} α s3 (λ x. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (r a.val a1) (Andᵖ
+  (s2 s a1) (r x.val a1)))) i2)) (λ i2. Allᵖ {ℓu_1} s4 (λ x. (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu_1}
+  s4 (λ x1. Andᵖ (r a.val x1.val) (r x.val x1.val))) (Existsᵖ {ℓu_1} α (λ a1.
+  let s10 : Ω = s2 s a1 in
+  let s11 = El s10 in
+  let s12 : Ω = r a.val a1 in
+  let s13 : Ω = r x.val a1 in
+  let s14 : Ω = Andᵖ s12 s13 in
+  let s15 : Ω = Existsᵖ {0} s11 (λ _. s14) in
+  let s16 = El s14 in
+  let s17 = ∥◌∥₁ {0} (s11 × s16) in
+  let s18 : ◌↔◌ {0, 0} s17 s17 = exists_prop_congr s10 s10 (λ _. s14) (λ _. s14) (λ _. Iff-of_eq {a = s14}
+  {b = s14} (λ _. s14)) (Iff-of_eq {a = s10} {b = s10} (λ _. s10)) in
+  (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s15 (Andᵖ s12 (DirectedOn_iff_directed-simp_1_5 s13 s10 i4))) (coe 0 1 (i4. ◌≡◌ {0}
+  {A = Ω} s15 (DirectedOn_iff_directed-simp_1_4 {0} s11 (λ _. s13) s12 i4)) (propext {a = s15} {b = s15} (λ x1. ∃ᵖ_intro {0, 0}
+  s11 (λ _. s14) (λ _. s16) (λ _ x2. x2) (s18.0 (∃ᵖ_elim {0, 0} s11 (λ _. s14) (λ _. s16) (λ _ x2. x2)
+  x1)), λ x1. ∃ᵖ_intro {0, 0} s11 (λ _. s14) (λ _. s16) (λ _ x2. x2) (s18.1 (∃ᵖ_elim {0, 0} s11 (λ _. s14)
+  (λ _. s16) (λ _ x2. x2) x1)))))) i3))) (DirectedOn_iff_directed-simp_1_3 {ℓu_1} α s3 (λ x1. Andᵖ (r a.val
+  x1.val) (r x.val x1.val)))) i2))) i1))) i))) (↔ᵖ_intro s7 (Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s2 s
+  x)) (λ _. Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (r x
+  a1) (Andᵖ (s2 s a1) (r a a1)))))))) (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (s2 s x1)) (λ _. Allᵖ {ℓu_1}
+  α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (r x1 a1) (Andᵖ (s2 s a1) (r
+  a a1))))))) (λ a. ∀ᵖ_intro {0} (El (s2 s a)) (λ _. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (s2 s a1))
+  (λ _. Existsᵖ {ℓu_1} α (λ a2. Andᵖ (r a a2) (Andᵖ (s2 s a2) (r a1 a2)))))) (s8.0 (λ a1 a2. ∀ᵖ_elim {0}
+  (El (s2 s a1)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Existsᵖ {ℓu_1} α (λ z. Andᵖ
+  (s2 s z) (Andᵖ (r a1 z) (r y z)))))) (∀ᵖ_elim {ℓu_1} α (λ x1. Allᵖ {0} (El (s2 s x1)) (λ _. Allᵖ {ℓu_1}
+  α (λ a3. Allᵖ {0} (El (s2 s a3)) (λ _. Existsᵖ {ℓu_1} α (λ a4. Andᵖ (s2 s a4) (Andᵖ (r x1 a4) (r
+  a3 a4))))))) x a1) a2) a))) (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (s2 s x1)) (λ _. Allᵖ {ℓu_1}
+  α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Existsᵖ {ℓu_1} α (λ a1. Andᵖ (s2 s a1) (Andᵖ (r x1 a1) (r
+  a a1))))))) (λ a. ∀ᵖ_intro {0} (El (s2 s a)) (λ _. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (s2 s a1))
+  (λ _. Existsᵖ {ℓu_1} α (λ a2. Andᵖ (s2 s a2) (Andᵖ (r a a2) (r a1 a2)))))) (s8.1 (λ a1 a2. ∀ᵖ_elim {0}
+  (El (s2 s a1)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Existsᵖ {ℓu_1} α (λ z. Andᵖ
+  (r a1 z) (Andᵖ (s2 s z) (r y z)))))) (∀ᵖ_elim {ℓu_1} α (λ x1. Allᵖ {0} (El (s2 s x1)) (λ _. Allᵖ {ℓu_1}
+  α (λ a3. Allᵖ {0} (El (s2 s a3)) (λ _. Existsᵖ {ℓu_1} α (λ a4. Andᵖ (r x1 a4) (Andᵖ (s2 s a4) (r
+  a3 a4))))))) x a1) a2) a)))) in
+  (λ x. record { out = ↔ᵖ_mp s5 s6 s9 x.out }, λ x. record { out = ↔ᵖ_mpr s5 s6 s9 x.out })
+
+abbrev pub DirectedOn-directed_val {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (s : Set {ℓu_1} α) (a : DirectedOn {ℓu_1}
+    {α = α} r s) → Directed {ℓu_1, ℓu_1} {α = α} {ι = Subtype {ℓu_1} {α = α} ((Set-inst_membership {ℓu_1}
+    {α = α}).mem s)} r (λ a1. a1.val)
+DirectedOn-directed_val α r s a = (DirectedOn_iff_directed {ℓu_1} α r s).0 a
+
+abbrev pub SemilatticeSup-inst_is_directed_order {ℓu_1} : (α : Type ℓu_1) → (i1 : SemilatticeSup {ℓu_1}
+    α) →
+    let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    IsDirectedOrder {ℓu_1} α ⦃i1 = s1⦄
+SemilatticeSup-inst_is_directed_order = λ α. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = s1.le in
+  record { out = IsDirected-enc {ℓu_1} α s2 (IsDirected-mk {ℓu_1} {α = α} {r = s2} (λ a b.
+  let s3 : α = i1.sup a b in
+  ∃ᵖ_of {ℓu_1} α (λ c. Andᵖ (s2 a c) (s2 b c)) s3 (∧ᵖ_intro (s2 a s3) (s2 b s3) (le-sup_left {ℓu_1}
+  α i1 a b).out (le-sup_right {ℓu_1} α i1 a b).out))) }
+
+abbrev pub directed_comp {ℓu_1 ℓu_2 ℓu_5} : (α : Type ℓu_1) → (β : Type ℓu_2) → (r : α → α →
+    Ω) → (ι : Type ℓu_5) → (f : ι → β) → (g : β → α) →
+    let s1 : ι → α = Function-comp {ℓu_5, ℓu_2, ℓu_1} {α = ι} {β = β} {δ = α} g f in
+    ◌↔◌ {0, 0} (Directed {ℓu_1, ℓu_5} {α = α} {ι = ι} r s1) (Directed {ℓu_2, ℓu_5} {α = β} {ι = ι}
+    (Preimageᵖ {ℓu_2, ℓu_1} {α = β} {β = α} g r) f)
+directed_comp = λ α. λ β. λ r. λ ι. λ f. λ g.
+  let s1 : ι → α = Function-comp {ℓu_5, ℓu_2, ℓu_1} {α = ι} {β = β} {δ = α} g f in
+  let s2 : Ω = Directedᵖ {ℓu_1, ℓu_5} {α = α} {ι = ι} r s1 in
+  (λ x. record { out = (Iff-rfl {a = s2}).0 x.out }, λ x. record { out = (Iff-rfl {a = s2}).1 x.out })
+
+abbrev pub Directed-mono-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (r : α → α → Ω) → (ι : Type ℓu_1) →
+    (f : ι → α) → (a : ι) → (b : ι) → (motive : El (Existsᵖ {ℓu_1} ι (λ z. Andᵖ (r (f a) (f
+    z)) (r (f b) (f z)))) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((z : ι) × ((El (r (f a) (f z))) × El (r (f
+    b) (f z))))) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ z. Andᵖ (r (f a) (f z)) (r (f b) (f z))) (λ z. (El (r
+    (f a) (f z))) × El (r (f b) (f z))) (λ z x1. ∧ᵖ_intro (r (f a) (f z)) (r (f b) (f z)) x1.0 x1.1) x)) in
+    (h_1 : (c : ι) →
+    let s2 : Ω = r (f a) (f c) in
+    let s3 : Ω = r (f b) (f c) in
+    (h₁ : El s2) → (h₂ : El s3) →
+    let s4 : (El s2) × El s3 = And-intro {a = s2} {b = s3} h₁ h₂ in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ z. Andᵖ (r (f a) (f z)) (r (f b) (f z))) (λ z. El (Andᵖ (r
+    (f a) (f z)) (r (f b) (f z)))) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = ι} {p = λ z. Andᵖ (r (f a) (f
+    z)) (r (f b) (f z))} c (∧ᵖ_intro s2 s3 s4.0 s4.1))))) → s1
+Directed-mono-match_1_1 = λ α. λ r. λ ι. λ f. λ a. λ b. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ z. Andᵖ (r (f a) (f z)) (r (f b) (f z))) (λ z. (El (r
+  (f a) (f z))) × El (r (f b) (f z))) (λ z x1. ∧ᵖ_intro (r (f a) (f z)) (r (f b) (f z)) x1.0 x1.1) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ z. (El (r (f a) (f z))) × El (r (f b) (f z))) s1 (λ x1 _ _. x1) x (λ w h. h_1
+  w h.0 h.1)
+
+abbrev pub directed_of {ℓu_1} : (α : Type ℓu_1) → (r : α → α → Ω) → (i1 : IsDirected {ℓu_1} α
+    r) → (a : α) → (b : α) → ∥◌∥₁ {ℓu_1} ((c : α) × ((El (r a c)) × El (r b c)))
+directed_of = λ α. λ r. λ i1. λ a. λ b. ∃ᵖ_elim {ℓu_1, 0} α (λ c. Andᵖ (r a c) (r b c)) (λ c. (El
+  (r a c)) × El (r b c)) (λ c x. (∧ᵖ_left (r a c) (r b c) x, ∧ᵖ_right (r a c) (r b c) x)) (i1.directed
+  a b)
+
+abbrev pub exists_ge-ge {ℓu_1} : (α : Type ℓu_1) → (i1 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+    (i2 : IsDirectedOrder {ℓu_1} α ⦃i1 = i1⦄) → (a : α) → (b : α) → ∥◌∥₁ {ℓu_1} ((c : α) ×
+    ((s1 a c) × s1 b c))
+exists_ge-ge = λ α. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+  λ i2. λ a. λ b. ∃ᵖ_elim {ℓu_1, 0} α (λ c. Andᵖ (i1.le a c) (i1.le b c)) (λ c. (s1 a c) × s1 b c)
+  (λ c x. (record { out = ∧ᵖ_left (i1.le a c) (i1.le b c) x }, record { out = ∧ᵖ_right (i1.le a c) (i1.le
+  b c) x })) (∃ᵖ_intro {ℓu_1, 0} α (λ c. Andᵖ (i1.le a c) (i1.le b c)) (λ c. (El (i1.le a c)) × El (i1.le
+  b c)) (λ c x. ∧ᵖ_intro (i1.le a c) (i1.le b c) x.0 x.1) (directed_of {ℓu_1} α i1.le (IsDirected-dec {ℓu_1}
+  α i1.le i2.out) a b))
+
+abbrev pub Directed-mono {ℓu_1 ℓu_5} : (α : Type ℓu_1) → (r : α → α → Ω) → (s : α → α →
+    Ω) → (ι : Type ℓu_5) →
+    let s2 = Directed {ℓu_1, ℓu_5} {α = α} {ι = ι} in
+    (f : ι → α) → (H' : (a : α) → (b : α) → El (r a b) → El (s a b)) → (h : s2 r f) → s2 s f
+Directed-mono = λ α. λ r. λ s. λ ι.
+  let s2 = Directed {ℓu_1, ℓu_5} {α = α} {ι = ι} in
+  λ f. λ H'. λ h. record { out = ∀ᵖ_intro {ℓu_5} ι (λ x. Allᵖ {ℓu_5} ι (λ y. Existsᵖ {ℓu_5}
+  ι (λ a. Andᵖ (s (f x) (f a)) (s (f y) (f a))))) (λ a. ∀ᵖ_intro {ℓu_5} ι (λ b. Existsᵖ {ℓu_5}
+  ι (λ z. Andᵖ (s (f a) (f z)) (s (f b) (f z)))) (λ b. Directed-mono-match_1_1 {ℓu_5, ℓu_1} α r ι f a
+  b (λ _. Existsᵖ {ℓu_5} ι (λ z. Andᵖ (s (f a) (f z)) (s (f b) (f z)))) (∃ᵖ_elim {ℓu_5, 0} ι (λ z. Andᵖ
+  (r (f a) (f z)) (r (f b) (f z))) (λ z. (El (r (f a) (f z))) × El (r (f b) (f z))) (λ z x. (∧ᵖ_left (r (f
+  a) (f z)) (r (f b) (f z)) x, ∧ᵖ_right (r (f a) (f z)) (r (f b) (f z)) x)) (∀ᵖ_elim {ℓu_5} ι (λ b1. Existsᵖ {ℓu_5}
+  ι (λ z. Andᵖ (r (f a) (f z)) (r (f b1) (f z)))) (∀ᵖ_elim {ℓu_5} ι (λ x. Allᵖ {ℓu_5} ι (λ y. Existsᵖ {ℓu_5}
+  ι (λ a1. Andᵖ (r (f x) (f a1)) (r (f y) (f a1))))) h.out a) b)) (λ z h₁ h₂. ∃ᵖ_of {ℓu_5} ι (λ z1. Andᵖ
+  (s (f a) (f z1)) (s (f b) (f z1))) z (∧ᵖ_intro (s (f a) (f z)) (s (f b) (f z)) (H' (f a) (f z) h₁) (H' (f
+  b) (f z) h₂))))) }
+
+abbrev pub Directed-mono_comp {ℓu_1 ℓu_2 ℓu_5} : (α : Type ℓu_1) → (β : Type ℓu_2) → (r : α →
+    α → Ω) → (ι : Type ℓu_5) → (rb : β → β → Ω) → (g : α → β) → (f : ι → α) → (hg : (x : α) →
+    (y : α) → El (r x y) → El (rb (g x) (g y))) → (hf : Directed {ℓu_1, ℓu_5} {α = α} {ι = ι} r f) →
+    Directed {ℓu_2, ℓu_5} {α = β} {ι = ι} rb (Function-comp {ℓu_5, ℓu_1, ℓu_2} {α = ι} {β = α}
+    {δ = β} g f)
+Directed-mono_comp = λ α. λ β. λ r. λ ι. λ rb. λ g. λ f. λ hg. λ hf. (directed_comp {ℓu_2, ℓu_1, ℓu_5}
+  β α rb ι f g).1 (Directed-mono {ℓu_1, ℓu_5} α r (Preimageᵖ {ℓu_1, ℓu_2} {α = α} {β = β} g rb)
+  ι f hg hf)
+
+abbrev pub directed_id {ℓu_1} : (α : Type ℓu_1) → (r : α → α → Ω) → (i1 : IsDirected {ℓu_1} α
+    r) → Directed {ℓu_1, ℓu_1} {α = α} {ι = α} r (id {ℓu_1} {α = α})
+directed_id = λ α. λ r. λ i1. record { out = ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (λ b. Existsᵖ {ℓu_1}
+  α (λ c. Andᵖ (r a c) (r b c)))) (λ b. ∀ᵖ_intro {ℓu_1} α (λ c. Existsᵖ {ℓu_1} α (λ c1. Andᵖ
+  (r b c1) (r c c1))) (λ c. ∃ᵖ_intro {ℓu_1, 0} α (λ c1. Andᵖ (r b c1) (r c c1)) (λ c1. (El (r b c1)) ×
+  El (r c c1)) (λ c1 x. ∧ᵖ_intro (r b c1) (r c c1) x.0 x.1) (directed_of {ℓu_1} α r i1 b c))) }
+
+abbrev pub directed_of_IsDirected-le {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (i1 : LE {ℓu_1}
+    α) → (i2 : IsDirectedOrder {ℓu_1} α ⦃i1 = i1⦄) → (f : α → β) → (r : β → β → Ω) →
+    (H' : (i : α) → (j : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ i j → El (r (f i) (f j))) → Directed {ℓu_2, ℓu_1}
+    {α = β} {ι = α} r f
+directed_of_IsDirected-le = λ α. λ β. λ i1. λ i2. λ f. λ r. λ H'. Directed-mono_comp {ℓu_1, ℓu_2, ℓu_1}
+  α β i1.le α r f (λ x. x) (λ j j1 a. H' j j1 (record { out = a })) (directed_id {ℓu_1} α i1.le (IsDirected-dec {ℓu_1}
+  α i1.le i2.out))
+
+abbrev pub Antitone-directed_ge {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (i1 : Preorder {ℓu_1}
+    α) → (i2 : IsDirectedOrder {ℓu_1} α ⦃i1 = i1.to_le⦄) → (i3 : Preorder {ℓu_2} β) →
+    let s1 : β → β → Ω = i3.to_le.le in
+    (f : α → β) → (hf : Antitone {ℓu_1, ℓu_2} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i3⦄ f) → Directed {ℓu_2, ℓu_1}
+    {α = β} {ι = α} (λ x1 x2. s1 x2 x1) f
+Antitone-directed_ge = λ α. λ β. λ i1. λ i2. λ i3.
+  let s1 : β → β → Ω = i3.to_le.le in
+  λ f. λ hf. directed_of_IsDirected-le {ℓu_1, ℓu_2} α β i1.to_le i2 f (λ x1 x2. s1 x2 x1) (λ i j a. ∀ᵖ_elim {0}
+  (El (i1.to_le.le i j)) (λ _. s1 (f j) (f i)) (∀ᵖ_elim {ℓu_1} α (λ i4. Allᵖ {0} (El (i1.to_le.le i4
+  j)) (λ _. s1 (f j) (f i4))) (∀ᵖ_elim {ℓu_1} α (λ j1. Allᵖ {ℓu_1} α (λ i4. Allᵖ {0} (El (i1.to_le.le
+  i4 j1)) (λ _. s1 (f j1) (f i4)))) (coe 0 1 (i4. El (Antitone-to_dual_cast_2 {ℓu_1, ℓu_2} α β i1 i3 f i4))
+  hf.out) j) i) a.out)

@@ -1,0 +1,107 @@
+from ml.Base.Cases use by_cases
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Iffᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Lemmas use eq_self
+from ml.Base.Logic use ◌≢ᵖ◌
+from ml.Base.Notation use ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Antisymm-mk, Total-mk, ite-eq_left, ite-eq_right
+from ml.Init.Data.Nat.Basic use Nat-inst_max, Nat-le_total, Nat-lt_iff_le_and_ne, Nat-not_le-simp_1
+from ml.Init.Data.Nat.MinMax use Nat-le-min, Nat-max-le
+from ml.Init.Data.Order.Classes use IsLinearOrder, LawfulOrderLT, LawfulOrderMax, LawfulOrderMin
+from ml.Init.Data.Order.Factories use IsLinearOrder-of_le, LawfulOrderLT-of_le, LawfulOrderMax-of_max-le_iff, LawfulOrderMin-of_le-min_iff
+from ml.Init.Prelude use Nat-dec_le, Nat-le_antisymm, Nat-le_trans, inst_le_nat, inst_lt_nat, inst_min_nat
+from ml.Init.SimpLemmas use and_self_left-simp_1, iff_self, implies_true, or_true, true_or
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-inst_is_linear_order : IsLinearOrder {0} ℕ ⦃i1 = inst_le_nat⦄
+Nat-inst_is_linear_order =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  IsLinearOrder-of_le {0} ℕ inst_le_nat (Antisymm-mk {0} {α = ℕ} {r = s1} (λ a b a1 a2. ≡ᵖ_intro {0} ℕ
+  a b ((let a3 : (a4 : ℕ) → (b1 : ℕ) → s2 a4 b1 → s2 b1 a4 → ◌≡◌ {0} {A = ℕ} a4 b1 = λ a4 b1. Nat-le_antisymm
+  a4 b1 in a3) a b (record { out = a1 }) (record { out = a2 })))) (record { trans = λ b b1 c a a1. ((let a2 : (a3 : ℕ) →
+  (b2 : ℕ) → (c1 : ℕ) → s2 a3 b2 → s2 b2 c1 → s2 a3 c1 = λ a3 b2 c1. Nat-le_trans a3 b2 c1 in a2) b
+  b1 c (record { out = a }) (record { out = a1 })).out }) (Total-mk {0} {α = ℕ} {r = s1} (λ a b. ∨ᵖ_intro {0, 0}
+  (s1 a b) (s1 b a) (s2 a b) (s2 b a) (λ a1. a1.out) (λ a1. a1.out) (Nat-le_total a b)))
+
+abbrev pub Nat-inst_lawful_order_lt-simp_1 : (m : ℕ) → (n : ℕ) →
+    let s1 : Ω = (inst_lt_nat).lt m n in
+    let s2 : Ω = (inst_le_nat).le m n in
+    let s3 : Ω = ◌≢ᵖ◌ {0} {A = ℕ} m n in
+    let s4 : Ω = Andᵖ s2 s3 in
+    ◌≡◌ {0} {A = Ω} s1 s4
+Nat-inst_lawful_order_lt-simp_1 = λ m. λ n.
+  let s1 : Ω = (inst_lt_nat).lt m n in
+  let s2 : Ω = (inst_le_nat).le m n in
+  let s3 : Ω = ◌≢ᵖ◌ {0} {A = ℕ} m n in
+  let s4 : Ω = Andᵖ s2 s3 in
+  propext {a = s1} {b = s4} (λ x.
+  let s5 = (Nat-lt_iff_le_and_ne m n).0 (record { out = x }) in
+  ∧ᵖ_intro s2 s3 s5.0.out (¬ᵖ_intro (Eqᵖ {0} ℕ m n) (λ x1. s5.1 (≡ᵖ_elim {0} ℕ ℕ_coded m n x1))),
+  λ x. ((Nat-lt_iff_le_and_ne m n).1 (record { out = ∧ᵖ_left s2 s3 x }, λ x1. ¬ᵖ_elim (Eqᵖ {0} ℕ m
+  n) (∧ᵖ_right s2 s3 x) (≡ᵖ_intro {0} ℕ m n x1))).out)
+
+abbrev pub Nat-inst_lawful_order_lt : LawfulOrderLT {0} ℕ ⦃i1 = inst_lt_nat⦄ ⦃i2 = inst_le_nat⦄
+Nat-inst_lawful_order_lt = LawfulOrderLT-of_le {0} ℕ inst_lt_nat inst_le_nat (λ a b.
+  let s1 : Ω = (inst_le_nat).le a b in
+  let s2 : Ω = (inst_le_nat).le b a in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = (inst_lt_nat).lt a b in
+  let s5 : Ω = Andᵖ s1 s3 in
+  let s6 : ◌≡◌ {0} {A = Ω} s4 (Andᵖ s1 (◌≢ᵖ◌ {0} {A = ℕ} a b)) = Nat-inst_lawful_order_lt-simp_1
+  a b in
+  let s7 : Ω = Notᵖ (Eqᵖ {0} ℕ a b) in
+  let s8 = coe 1 0 (i. El (Iffᵖ (s6 i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s5 (and_self_left-simp_1 s1 s7 i1))
+  (λ i1. Andᵖ s1 ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s3 (s6 i2)) (Nat-not_le-simp_1 b a)) i1))) i))) (coe 1 0 (i. El
+  (iff_self (Andᵖ s1 s7) i)) (∀ᵖ_elim {0} ℕ (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {0} ℕ i)) ⊤ᵖ_intro)
+  b)) in
+  (λ x.
+  let s9 = ↔ᵖ_mp s4 s5 s8 x.out in
+  (record { out = ∧ᵖ_left s1 s3 s9 }, λ x1. ¬ᵖ_elim s2 (∧ᵖ_right s1 s3 s9) x1.out), λ x. record { out = ↔ᵖ_mpr
+  s4 s5 s8 (∧ᵖ_intro s1 s3 x.0.out (¬ᵖ_intro s2 (λ x1. x.1 (record { out = x1 })))) }))
+
+abbrev pub Nat-inst_lawful_order_max : LawfulOrderMax {0} ℕ ⦃i1 = Nat-inst_max⦄ ⦃i2 = inst_le_nat⦄
+Nat-inst_lawful_order_max =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  LawfulOrderMax-of_max-le_iff {0} ℕ Nat-inst_max inst_le_nat (let a : (a1 : ℕ) → (b : ℕ) → (c : ℕ) →
+  ◌↔◌ {0, 0} (s1 ((Nat-inst_max).max a1 b) c) ((s1 a1 c) × s1 b c) = λ a1 b c. Nat-max-le a1 b c in a) (λ a b.
+  let s2 : ℕ = (Nat-inst_max).max a b in
+  let s3 : Ω = (inst_le_nat).le a b in
+  let s4 : Ω = Eqᵖ {0} ℕ b a in
+  let s5 : Ω = Eqᵖ {0} ℕ a b in
+  by_cases {0, 0} (s1 a b) (λ x _ _. x) (◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} s2 a) (◌≡◌ {0} {A = ℕ}
+  s2 b)) (λ h. coe 1 0 (i.
+  let s6 = ite-eq_left {0} s3 (Nat-dec_le a b) h.out ℕ ℕ_coded b a i in
+  ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} s6 a) (◌≡◌ {0} {A = ℕ} s6 b)) (∨ᵖ_elim {0, 0} s4 (Eqᵖ {0}
+  ℕ b b) (◌≡◌ {0} {A = ℕ} b a) (◌≡◌ {0} {A = ℕ} b b) (≡ᵖ_elim {0} ℕ ℕ_coded b a) (≡ᵖ_elim {0}
+  ℕ ℕ_coded b b) (coe 1 0 (i. El (Orᵖ s4 (eq_self {0} {α = ℕ} b i))) (coe 1 0 (i. El (or_true s4 i)) ⊤ᵖ_intro))))
+  (λ h. coe 1 0 (i.
+  let s6 = ite-eq_right {0} s3 (Nat-dec_le a b) (λ x. h (record { out = x })) ℕ ℕ_coded b a i in
+  ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} s6 a) (◌≡◌ {0} {A = ℕ} s6 b)) (∨ᵖ_elim {0, 0} (Eqᵖ {0}
+  ℕ a a) s5 (◌≡◌ {0} {A = ℕ} a a) (◌≡◌ {0} {A = ℕ} a b) (≡ᵖ_elim {0} ℕ ℕ_coded a a) (≡ᵖ_elim {0}
+  ℕ ℕ_coded a b) (coe 1 0 (i. El (Orᵖ (eq_self {0} {α = ℕ} a i) s5)) (coe 1 0 (i. El (true_or s5 i)) ⊤ᵖ_intro)))))
+
+abbrev pub Nat-inst_lawful_order_min : LawfulOrderMin {0} ℕ ⦃i1 = inst_min_nat⦄ ⦃i2 = inst_le_nat⦄
+Nat-inst_lawful_order_min =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  LawfulOrderMin-of_le-min_iff {0} ℕ inst_min_nat inst_le_nat (let a : (a1 : ℕ) → (b : ℕ) → (c : ℕ) →
+  ◌↔◌ {0, 0} (s1 a1 ((inst_min_nat).min b c)) ((s1 a1 b) × s1 a1 c) = λ a1 b c. Nat-le-min a1 b c in a)
+  (λ a b.
+  let s2 : ℕ = (inst_min_nat).min a b in
+  let s3 : Ω = (inst_le_nat).le a b in
+  let s4 : Ω = Eqᵖ {0} ℕ a b in
+  let s5 : Ω = Eqᵖ {0} ℕ b a in
+  by_cases {0, 0} (s1 a b) (λ x _ _. x) (◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} s2 a) (◌≡◌ {0} {A = ℕ}
+  s2 b)) (λ h. coe 1 0 (i.
+  let s6 = ite-eq_left {0} s3 (Nat-dec_le a b) h.out ℕ ℕ_coded a b i in
+  ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} s6 a) (◌≡◌ {0} {A = ℕ} s6 b)) (∨ᵖ_elim {0, 0} (Eqᵖ {0}
+  ℕ a a) s4 (◌≡◌ {0} {A = ℕ} a a) (◌≡◌ {0} {A = ℕ} a b) (≡ᵖ_elim {0} ℕ ℕ_coded a a) (≡ᵖ_elim {0}
+  ℕ ℕ_coded a b) (coe 1 0 (i. El (Orᵖ (eq_self {0} {α = ℕ} a i) s4)) (coe 1 0 (i. El (true_or s4 i)) ⊤ᵖ_intro))))
+  (λ h. coe 1 0 (i.
+  let s6 = ite-eq_right {0} s3 (Nat-dec_le a b) (λ x. h (record { out = x })) ℕ ℕ_coded a b i in
+  ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} s6 a) (◌≡◌ {0} {A = ℕ} s6 b)) (∨ᵖ_elim {0, 0} s5 (Eqᵖ {0}
+  ℕ b b) (◌≡◌ {0} {A = ℕ} b a) (◌≡◌ {0} {A = ℕ} b b) (≡ᵖ_elim {0} ℕ ℕ_coded b a) (≡ᵖ_elim {0}
+  ℕ ℕ_coded b b) (coe 1 0 (i. El (Orᵖ s5 (eq_self {0} {α = ℕ} b i))) (coe 1 0 (i. El (or_true s5 i)) ⊤ᵖ_intro)))))

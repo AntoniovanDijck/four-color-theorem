@@ -1,0 +1,681 @@
+from ml.Base.Cases use by_contra, ex_recᵖ, or-prop, or_rec, or_recᵖ
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use LE, LT, Membership, ◌<◌, ◌≤◌
+from ml.Base.Primitives use And-intro, Eq-rec⁰, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of, ∨ᵖ_left
+from ml.Init.Classical use not_forall, or_iff_not_imp_left
+from ml.Init.Prelude use Or-resolve_left, id
+from ml.Init.PropLemmas use exists_prop, forall_exists_index, not_or
+from ml.Init.SimpLemmas use Or-imp, Or-imp_left, and_imp
+from ml.Mathlib.Data.Set.Basic use Set-Subset-rfl, Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_le, Set-inst_membership, Set-inst_uses_set_notation_for_order, Set-of_pred
+from ml.Mathlib.Data.Set.Lattice.Bounded use Set-s_union-subset, Set-s_union-subset_iff, Set-subset-s_union_of_mem
+from ml.Mathlib.Order.Basic use LE-Le-antisymm, LE-Le-antisymm', LE-Le-trans, LT-Lt-ne
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Order.Preorder.Chain use IsChain, IsChain-SuperChain_succ_chain, IsChain-succ, IsChainᵖ, IsMaxChain, SuperChain, SuperChainᵖ, subset_succ_chain, succ_chain
+from ml.Mathlib.Order.RelClasses use Eq-subset
+from ml.Mathlib.Order.SetNotation use Set-s_union
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub ChainClosure-succ_total-simp_1_2 : (p : Ω) → (q : Ω) →
+    let s1 : Ω = Orᵖ p q in
+    let s2 : Ω = Andᵖ (Notᵖ p) (Notᵖ q) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) s2
+ChainClosure-succ_total-simp_1_2 = λ p. λ q.
+  let s1 : Ω = Orᵖ p q in
+  let s2 : Ω = Andᵖ (Notᵖ p) (Notᵖ q) in
+  propext {a = Notᵖ s1} {b = s2} (λ x.
+  let s3 = (not_or p q).0 (λ x1. ¬ᵖ_elim s1 x (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x2. x2) (λ x2. x2)
+  x1)) in
+  ∧ᵖ_intro (Notᵖ p) (Notᵖ q) (¬ᵖ_intro p s3.0) (¬ᵖ_intro q s3.1), λ x. ¬ᵖ_intro s1 (λ x1. (not_or
+  p q).1 (¬ᵖ_elim p (∧ᵖ_left (Notᵖ p) (Notᵖ q) x), ¬ᵖ_elim q (∧ᵖ_right (Notᵖ p) (Notᵖ q) x))
+  (∨ᵖ_elim {0, 0} p q (El p) (El q) (λ x2. x2) (λ x2. x2) x1)))
+
+abbrev pub ChainClosure-succ_total-simp_1_4 : (b : Ω) → (a : Ω) →
+    let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+    ◌≡◌ {0} {A = Ω} s1 (Andᵖ a b)
+ChainClosure-succ_total-simp_1_4 = λ b. λ a.
+  let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+  let s2 : ◌↔◌ {0, 0} (∥◌∥₁ {0} ((El a) × El b)) ((El a) × El b) = exists_prop b a in
+  propext {a = s1} {b = Andᵖ a b} (λ x.
+  let s3 = s2.0 (∃ᵖ_elim {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) x) in
+  ∧ᵖ_intro a b s3.0 s3.1, λ x. ∃ᵖ_intro {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) (s2.1 (∧ᵖ_left
+  a b x, ∧ᵖ_right a b x)))
+
+abbrev pub ChainClosure-succ_total-simp_1_6 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 = El (Existsᵖ {ℓu_1} α (λ a. p a)) in
+    (q : s1 → Ω) →
+    let s2 : Ω = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (p x)) (λ h. q (∃ᵖ_intro {ℓu_1, 0} α (λ a. p
+    a) (λ a. El (p a)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = λ a. p a} x h)))) in
+    ◌≡◌ {0} {A = Ω} (Allᵖ {0} s1 (λ h. q h)) s2
+ChainClosure-succ_total-simp_1_6 = λ α. λ p.
+  let s1 = El (Existsᵖ {ℓu_1} α (λ a. p a)) in
+  λ q.
+  let s2 : Ω = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (p x)) (λ h. q (∃ᵖ_intro {ℓu_1, 0} α (λ a. p a)
+  (λ a. El (p a)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = λ a. p a} x h)))) in
+  propext {a = Allᵖ {0} s1 q} {b = s2} (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (p x1)) (λ h. q
+  (∃ᵖ_intro {ℓu_1, 0} α (λ a. p a) (λ a. El (p a)) (λ _ x2. x2) (Exists-intro {ℓu_1} {α = α} {p = λ a. p
+  a} x1 h)))) (λ x1. ∀ᵖ_intro {0} (El (p x1)) (λ h. q (∃ᵖ_of {ℓu_1} α (λ a. p a) x1 h)) ((forall_exists_index {ℓu_1}
+  α p q).0 (λ h. ∀ᵖ_elim {0} s1 q x (∃ᵖ_intro {ℓu_1, 0} α (λ a. p a) (λ a. El (p a)) (λ _ x2. x2)
+  h)) x1)), λ x. ∀ᵖ_intro {0} s1 q (λ h. (forall_exists_index {ℓu_1} α p q).1 (λ x1 h1. ∀ᵖ_elim {0}
+  (El (p x1)) (λ h2. q (∃ᵖ_of {ℓu_1} α (λ a. p a) x1 h2)) (∀ᵖ_elim {ℓu_1} α (λ x2. Allᵖ {0} (El
+  (p x2)) (λ h2. q (∃ᵖ_intro {ℓu_1, 0} α (λ a. p a) (λ a. El (p a)) (λ _ x3. x3) (Exists-intro {ℓu_1}
+  {α = α} {p = λ a. p a} x2 h2)))) x x1) h1) (∃ᵖ_elim {ℓu_1, 0} α (λ a. p a) (λ a. El (p a)) (λ _ x1. x1)
+  h)))
+
+unfoldable pub ChainClosureᵖ {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (r : α → α → Ω)
+    (a : Set {ℓu_1} α) → Ω
+ChainClosureᵖ {α} ⦃cα⦄ r a =
+  let s1 = Set {ℓu_1} α in
+  Allᵖ {ℓu_1} (s1 → Ω) (λ x. Allᵖ {0} (El (Allᵖ {ℓu_1} s1 (λ s. Allᵖ {0} (El (x s)) (λ _. x (succ_chain {ℓu_1}
+  {α = α} ⦃cα = cα⦄ r s))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} (Set {ℓu_1} s1) (λ s. Allᵖ {0}
+  (El (Allᵖ {ℓu_1} s1 (λ s2. Allᵖ {0} (El ((Set-inst_membership {ℓu_1} {α = s1}).mem s s2)) (λ _. x s2))))
+  (λ _. x (Set-s_union {ℓu_1} {α = α} s))))) (λ _. x a)))
+
+pub record ChainClosure {ℓu_1} {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (r : α → α → Ω) (a : Set {ℓu_1}
+    α) : Type 0 where
+  pub out : El (ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ r a)
+
+pub ChainClosure-fold {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (r : α → α → Ω) → (a : Set {ℓu_1}
+    α) → ((x : Set {ℓu_1} α → Ω) → ((s : Set {ℓu_1} α) → El (x s) → El (x (succ_chain {ℓu_1}
+    {α = α} ⦃cα = cα⦄ r s))) → ((s : Set {ℓu_1} (Set {ℓu_1} α)) → El (Allᵖ {ℓu_1} (Set {ℓu_1}
+    α) (λ s1. Allᵖ {0} (El ((Set-inst_membership {ℓu_1} {α = Set {ℓu_1} α}).mem s s1)) (λ _. x s1))) →
+    El (x (Set-s_union {ℓu_1} {α = α} s))) → El (x a)) → El (ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄
+    r a)
+unfolding ChainClosureᵖ
+ChainClosure-fold {α} ⦃cα⦄ r =
+  let s1 = Set {ℓu_1} α in
+  let s2 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s3 = Set {ℓu_1} s1 in
+  let s4 = (Set-inst_membership {ℓu_1} {α = s1}).mem in
+  let s5 = Set-s_union {ℓu_1} {α = α} in
+  λ s x. ∀ᵖ_intro {ℓu_1} (s1 → Ω) (λ x1. Allᵖ {0} (El (Allᵖ {ℓu_1} s1 (λ s6. Allᵖ {0} (El (x1
+  s6)) (λ _. x1 (s2 r s6))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} s3 (λ s6. Allᵖ {0} (El (Allᵖ {ℓu_1}
+  s1 (λ a. Allᵖ {0} (El (s4 s6 a)) (λ _. x1 a)))) (λ _. x1 (s5 s6))))) (λ _. x1 s))) (λ x1.
+  let s7 = El (Allᵖ {ℓu_1} s3 (λ s8. Allᵖ {0} (El (Allᵖ {ℓu_1} s1 (λ a. Allᵖ {0} (El (s4 s8 a)) (λ _. x1
+  a)))) (λ _. x1 (s5 s8)))) in
+  ∀ᵖ_intro {0} (El (Allᵖ {ℓu_1} s1 (λ s8. Allᵖ {0} (El (x1 s8)) (λ _. x1 (s2 r s8))))) (λ _. Allᵖ {0}
+  s7 (λ _. x1 s)) (λ x2. ∀ᵖ_intro {0} s7 (λ _. x1 s) (λ x3. x x1 (λ a a1. ∀ᵖ_elim {0} (El (x1 a)) (λ _. x1
+  (s2 r a)) (∀ᵖ_elim {ℓu_1} s1 (λ s8. Allᵖ {0} (El (x1 s8)) (λ _. x1 (s2 r s8))) x2 a) a1) (λ s8 a. ∀ᵖ_elim {0}
+  (El (Allᵖ {ℓu_1} s1 (λ a1. Allᵖ {0} (El (s4 s8 a1)) (λ _. x1 a1)))) (λ _. x1 (s5 s8)) (∀ᵖ_elim {ℓu_1}
+  s3 (λ s9. Allᵖ {0} (El (Allᵖ {ℓu_1} s1 (λ a1. Allᵖ {0} (El (s4 s9 a1)) (λ _. x1 a1)))) (λ _. x1 (s5
+  s9))) x3 s8) a))))
+
+pub ChainClosure-unfold {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (r : α → α → Ω) → (a : Set {ℓu_1}
+    α) → El (ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ r a) → (x : Set {ℓu_1} α → Ω) → ((s : Set {ℓu_1}
+    α) → El (x s) → El (x (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s))) → ((s : Set {ℓu_1} (Set {ℓu_1}
+    α)) → El (Allᵖ {ℓu_1} (Set {ℓu_1} α) (λ s1. Allᵖ {0} (El ((Set-inst_membership {ℓu_1} {α = Set {ℓu_1}
+    α}).mem s s1)) (λ _. x s1))) → El (x (Set-s_union {ℓu_1} {α = α} s))) → El (x a)
+unfolding ChainClosureᵖ
+ChainClosure-unfold {α} ⦃cα⦄ r =
+  let s1 = Set {ℓu_1} α in
+  let s2 = Set {ℓu_1} s1 in
+  let s3 = (Set-inst_membership {ℓu_1} {α = s1}).mem in
+  let s4 = Set-s_union {ℓu_1} {α = α} in
+  let s5 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ s x x1 x2 x3.
+  let s7 = El (Allᵖ {ℓu_1} s2 (λ s8. Allᵖ {0} (El (Allᵖ {ℓu_1} s1 (λ a. Allᵖ {0} (El (s3 s8 a)) (λ _. x1
+  a)))) (λ _. x1 (s4 s8)))) in
+  ∀ᵖ_elim {0} s7 (λ _. x1 s) (∀ᵖ_elim {0} (El (Allᵖ {ℓu_1} s1 (λ s8. Allᵖ {0} (El (x1 s8)) (λ _. x1
+  (s5 r s8))))) (λ _. Allᵖ {0} s7 (λ _. x1 s)) (∀ᵖ_elim {ℓu_1} (s1 → Ω) (λ x4. Allᵖ {0} (El (Allᵖ {ℓu_1}
+  s1 (λ s8. Allᵖ {0} (El (x4 s8)) (λ _. x4 (s5 r s8))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu_1} s2 (λ s8. Allᵖ {0}
+  (El (Allᵖ {ℓu_1} s1 (λ a. Allᵖ {0} (El (s3 s8 a)) (λ _. x4 a)))) (λ _. x4 (s4 s8))))) (λ _. x4 s)))
+  x x1) (∀ᵖ_intro {ℓu_1} s1 (λ s8. Allᵖ {0} (El (x1 s8)) (λ _. x1 (s5 r s8))) (λ a. ∀ᵖ_intro {0}
+  (El (x1 a)) (λ _. x1 (s5 r a)) (x2 a)))) (∀ᵖ_intro {ℓu_1} s2 (λ s8. Allᵖ {0} (El (Allᵖ {ℓu_1} s1
+  (λ a. Allᵖ {0} (El (s3 s8 a)) (λ _. x1 a)))) (λ _. x1 (s4 s8))) (λ s8. ∀ᵖ_intro {0} (El (Allᵖ {ℓu_1}
+  s1 (λ a. Allᵖ {0} (El (s3 s8 a)) (λ _. x1 a)))) (λ _. x1 (s4 s8)) (x3 s8)))
+
+abbrev pub ChainClosure-succ {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {r : α → α → Ω}
+    {s : Set {ℓu_1} α} (a : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r s) → ChainClosure {ℓu_1} {α = α}
+    ⦃cα = cα⦄ r (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s)
+ChainClosure-succ {α} ⦃cα⦄ {r} {s} a = record { out = ChainClosure-fold {ℓu_1} {α = α} ⦃cα = cα⦄
+  r (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s) (λ x x1 x2. x1 s (ChainClosure-unfold {ℓu_1} {α = α}
+  ⦃cα = cα⦄ r s a.out x x1 x2)) }
+
+abbrev pub ChainClosure-union {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {r : α → α → Ω}
+    {s : Set {ℓu_1} (Set {ℓu_1} α)} (a : (a1 : Set {ℓu_1} α) → Membership-mem {ℓu_1, ℓu_1} {α = Set {ℓu_1}
+    α} {γ = Set {ℓu_1} (Set {ℓu_1} α)} ⦃i = Set-inst_membership {ℓu_1} {α = Set {ℓu_1} α}⦄ s a1 →
+    ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r a1) → ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r
+    (Set-s_union {ℓu_1} {α = α} s)
+ChainClosure-union {α} ⦃cα⦄ {r} {s} a =
+  let s2 = (Set-inst_membership {ℓu_1} {α = Set {ℓu_1} α}).mem in
+  record { out = ChainClosure-fold {ℓu_1} {α = α} ⦃cα = cα⦄ r (Set-s_union {ℓu_1} {α = α} s) (λ x x1 x2. x2
+  s (∀ᵖ_intro {ℓu_1} (Set {ℓu_1} α) (λ a1. Allᵖ {0} (El (s2 s a1)) (λ _. x a1)) (λ x3. ∀ᵖ_intro {0}
+  (El (s2 s x3)) (λ _. x x3) (λ x4. ChainClosure-unfold {ℓu_1} {α = α} ⦃cα = cα⦄ r x3 (a x3 (record {
+  out = x4 })).out x x1 x2)))) }
+
+abbrev pub ChainClosure-rec {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {r : α → α → Ω} {motive : (a : Set {ℓu_1}
+    α) → El (ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ r a) → Ω} (succ : (x : Set {ℓu_1} α) →
+    (a : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r x) → El (motive x a.out) → El (motive (succ_chain {ℓu_1}
+    {α = α} ⦃cα = cα⦄ r x) (ChainClosure-succ {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {s = x} a).out))
+    (union' : (s : Set {ℓu_1} (Set {ℓu_1} α)) → (a : (x : Set {ℓu_1} α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = Set {ℓu_1} α} {γ = Set {ℓu_1} (Set {ℓu_1} α)} ⦃i = Set-inst_membership {ℓu_1} {α = Set {ℓu_1}
+    α}⦄ s x → ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r x) → ((a1 : Set {ℓu_1} α) → (a2 : Membership-mem {ℓu_1, ℓu_1}
+    {α = Set {ℓu_1} α} {γ = Set {ℓu_1} (Set {ℓu_1} α)} ⦃i = Set-inst_membership {ℓu_1} {α = Set {ℓu_1}
+    α}⦄ s a1) → El (motive a1 (a a1 a2).out)) → El (motive (Set-s_union {ℓu_1} {α = α} s) (ChainClosure-union {ℓu_1}
+    {α = α} ⦃cα = cα⦄ {r = r} {s = s} a).out)) {a : Set {ℓu_1} α} (t : ChainClosure {ℓu_1} {α = α}
+    ⦃cα = cα⦄ r a) → El (motive a t.out)
+ChainClosure-rec {α} ⦃cα⦄ {r} {motive} succ union' {a} t =
+  let s1 = ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s2 = s1 r a in
+  let s3 = El s2 in
+  let s4 = Set {ℓu_1} α in
+  let s5 = (Set-inst_membership {ℓu_1} {α = s4}).mem in
+  ∀ᵖ_elim {0} s3 (λ x. motive a x) (∧ᵖ_right s2 (Allᵖ {0} s3 (λ x. motive a x)) (ChainClosure-unfold {ℓu_1}
+  {α = α} ⦃cα = cα⦄ r a t.out (λ x.
+  let s6 = s1 r x in
+  Andᵖ s6 (Allᵖ {0} (El s6) (λ x1. motive x x1))) (λ x x1.
+  let s6 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r x in
+  let s7 = s1 r s6 in
+  let s8 = El s7 in
+  let s9 = Allᵖ {0} s8 (λ x2. motive s6 x2) in
+  let s10 = s1 r x in
+  let s11 = El s10 in
+  let s12 = Allᵖ {0} s11 (λ x2. motive x x2) in
+  let s13 = ∧ᵖ_left s10 s12 x1 in
+  let s14 : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r x = record { out = s13 } in
+  let s15 = And-intro {a = s7} {b = s9} (ChainClosure-succ {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {s = x} s14).out
+  (∀ᵖ_intro {0} s8 (λ x2. motive s6 x2) (λ _. succ x s14 (∀ᵖ_elim {0} s11 (λ x2. motive x x2) (∧ᵖ_right
+  s10 s12 x1) s13))) in
+  ∧ᵖ_intro s7 s9 s15.0 s15.1) (λ x x1.
+  let s6 = Set-s_union {ℓu_1} {α = α} x in
+  let s7 = s1 r s6 in
+  let s8 = El s7 in
+  let s9 = Allᵖ {0} s8 (λ x2. motive s6 x2) in
+  let s10 = And-intro {a = s7} {b = s9} (ChainClosure-union {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {s = x} (λ x2 x3.
+  let s11 = s1 r x2 in
+  let s12 = Allᵖ {0} (El s11) (λ x4. motive x2 x4) in
+  record { out = ∧ᵖ_left s11 s12 (∀ᵖ_elim {0} (El (s5 x x2)) (λ _. Andᵖ s11 s12) (∀ᵖ_elim {ℓu_1}
+  s4 (λ a1.
+  let s13 = s1 r a1 in
+  Allᵖ {0} (El (s5 x a1)) (λ _. Andᵖ s13 (Allᵖ {0} (El s13) (λ x4. motive a1 x4)))) x1 x2) x3.out) })).out
+  (∀ᵖ_intro {0} s8 (λ x2. motive s6 x2) (λ _. union' x (λ x2 x3.
+  let s11 = s1 r x2 in
+  let s12 = Allᵖ {0} (El s11) (λ x4. motive x2 x4) in
+  record { out = ∧ᵖ_left s11 s12 (∀ᵖ_elim {0} (El (s5 x x2)) (λ _. Andᵖ s11 s12) (∀ᵖ_elim {ℓu_1}
+  s4 (λ a1.
+  let s13 = s1 r a1 in
+  Allᵖ {0} (El (s5 x a1)) (λ _. Andᵖ s13 (Allᵖ {0} (El s13) (λ x4. motive a1 x4)))) x1 x2) x3.out) }) (λ x2 x3.
+  let s11 = s1 r x2 in
+  let s12 = El s11 in
+  let s13 = Allᵖ {0} s12 (λ x4. motive x2 x4) in
+  let s14 = ∀ᵖ_elim {0} (El (s5 x x2)) (λ _. Andᵖ s11 s13) (∀ᵖ_elim {ℓu_1} s4 (λ a1.
+  let s15 = s1 r a1 in
+  Allᵖ {0} (El (s5 x a1)) (λ _. Andᵖ s15 (Allᵖ {0} (El s15) (λ x4. motive a1 x4)))) x1 x2) x3.out in
+  ∀ᵖ_elim {0} s12 (λ x4. motive x2 x4) (∧ᵖ_right s11 s13 s14) (∧ᵖ_left s11 s13 s14)))) in
+  ∧ᵖ_intro s7 s9 s10.0 s10.1))) t.out
+
+abbrev pub max_chain {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (r : α → α → Ω) → Set {ℓu_1}
+    α
+max_chain {α} ⦃cα⦄ r = Set-s_union {ℓu_1} {α = α} (Set-of_pred {ℓu_1} {α = Set {ℓu_1} α} (ChainClosureᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ r))
+
+abbrev pub max_chain_spec-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    let s2 : LT {ℓu_1} s1 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_lt in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) →
+    let s3 : s1 = max_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r in
+    let s4 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s3 in
+    let s5 : Ω = IsChainᵖ {ℓu_1} {α = α} r s4 in
+    let s6 : Ω = s2.lt s3 s4 in
+    (motive : El (SuperChainᵖ {ℓu_1} {α = α} r s3 s4) → Ω) → (x : SuperChain {ℓu_1} {α = α} r s3
+    s4) → (h_1 : (left : IsChain {ℓu_1} {α = α} r s4) → (H' : ◌<◌ {ℓu_1} {α = s1} ⦃i = s2⦄ s3
+    s4) →
+    let s7 : (El s5) × El s6 = And-intro {a = s5} {b = s6} left.out H'.out in
+    El (motive (∧ᵖ_intro s5 s6 s7.0 s7.1))) → El (motive x.out)
+max_chain_spec-match_1_1 = λ α.
+  let s1 = Set {ℓu_1} α in
+  let s2 : LT {ℓu_1} s1 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_lt in
+  λ cα. λ r.
+  let s3 : s1 = max_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r in
+  let s4 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s3 in
+  let s5 : Ω = IsChainᵖ {ℓu_1} {α = α} r s4 in
+  let s6 : Ω = s2.lt s3 s4 in
+  λ motive. λ x. λ h_1. h_1 (record { out = ∧ᵖ_left s5 s6 x.out }) (record { out = ∧ᵖ_right s5 s6 x.out })
+
+abbrev pub ChainClosure-succ_total_aux {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+    let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (c₁ : s1) → (c₂ : s1) →
+    let s4 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₂ in
+    let s5 = s3 s4 c₁ in
+    let s6 = s3 c₁ c₂ in
+    (hc₁ : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r c₁) → (h : (c₃ : s1) → ChainClosure {ℓu_1}
+    {α = α} ⦃cα = cα⦄ r c₃ → s3 c₃ c₂ → ◌∨₁◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s1}
+    c₂ c₃) (s3 (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₃) c₂)) → ◌∨₁◌ {0, 0} s5 s6
+ChainClosure-succ_total_aux = λ α.
+  let s1 = Set {ℓu_1} α in
+  let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+  let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+  λ cα. λ r. λ c₁. λ c₂.
+  let s4 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₂ in
+  let s5 = s3 s4 c₁ in
+  let s6 = s3 c₁ c₂ in
+  λ hc₁. λ h.
+  let s7 : s1 → s1 → Ω = s2.le in
+  let s8 : Preorder {ℓu_1} s1 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  ∨ᵖ_elim {0, 0} (s7 s4 c₁) (s7 c₁ c₂) s5 s6 (λ x. record { out = x }) (λ x. record { out = x }) (ChainClosure-rec {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {r = r} {motive = λ c₃ _. Orᵖ (s7 s4 c₃) (s7 c₃ c₂)} (λ c₃ hc₃ ih.
+  let s9 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₃ in
+  let s10 : Ω = s7 s4 s9 in
+  let s11 : Ω = s7 s9 c₂ in
+  let s12 = El s11 in
+  let s13 : Ω = Eqᵖ {ℓu_1} s1 c₂ c₃ in
+  or_recᵖ {0} (s7 s4 c₃) (s7 c₃ c₂) (El (Orᵖ s10 s11)) (λ x _ _. x) ih (λ ih1. ∨ᵖ_left s10 s11 (LE-Le-trans {ℓu_1}
+  s1 s8 s4 c₃ s9 (record { out = ih1 }) (subset_succ_chain {ℓu_1} α cα r c₃)).out) (λ ih1. ∨ᵖ_intro {0, 0}
+  s10 s11 (El s10) s12 (λ x. x) (λ x. x) (Or-imp_left s13 s10 s11 (λ a. Eq-rec⁰ {ℓu_1} {α = s1} {a = c₂}
+  {motive = λ c₃1 _. s7 s4 (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₃1)} (Set-Subset-rfl {ℓu_1}
+  α s4).out {b = c₃} (≡ᵖ_elim {ℓu_1} s1 (Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄) c₂ c₃ a)) (∨ᵖ_elim {0, 0}
+  s13 s11 (El s13) s12 (λ a. a) (λ x. x) (∨ᵖ_intro {ℓu_1, 0} s13 s11 (◌≡◌ {ℓu_1} {A = s1} c₂ c₃)
+  (s3 s9 c₂) (≡ᵖ_intro {ℓu_1} s1 c₂ c₃) (λ x. x.out) (h c₃ hc₃ (record { out = ih1 }))))))) (λ s _ ih.
+  let s10 : s1 = Set-s_union {ℓu_1} {α = α} s in
+  let s11 : Ω = s7 s4 s10 in
+  let s12 : Ω = s7 s10 c₂ in
+  ∨ᵖ_intro {0, 0} s11 s12 (El s11) (El s12) (λ x. x) (λ x. x) ((or_iff_not_imp_left s11 s12).1 (λ hn. (Set-s_union-subset {ℓu_1}
+  α cα s c₂ (λ a ha.
+  let s13 : Ω = s7 s4 a in
+  let s14 : Ω = s7 a c₂ in
+  record { out = Or-resolve_left s13 s14 (∨ᵖ_elim {0, 0} s13 s14 (El s13) (El s14) (λ x. x) (λ x. x) (ih a
+  ha)) (λ h1. hn (LE-Le-trans {ℓu_1} s1 s8 s4 a s10 (record { out = h1 }) (Set-subset-s_union_of_mem {ℓu_1}
+  α cα s a ha)).out) })).out))) {a = c₁} hc₁)
+
+abbrev pub ChainClosure-succ_total-simp_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 = Set {ℓu_1} s2 in
+    let s4 : s2 → s2 → Ω = (Set-inst_le {ℓu_1} {α = α}).le in
+    let s5 : Membership {ℓu_1, ℓu_1} s2 s3 = Set-inst_membership {ℓu_1} {α = s2} in
+    (cα : Coded {ℓu_1} α) → (s : s3) → (t : s2) →
+    let s6 : Ω = s4 (Set-s_union {ℓu_1} {α = α} s) t in
+    let s7 : Ω = Allᵖ {ℓu_1} s2 (λ t'. Allᵖ {0} (El (s5.mem s t')) (λ _. s4 t' t)) in
+    ◌≡◌ {0} {A = Ω} s6 s7
+ChainClosure-succ_total-simp_1_1 = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 = Set {ℓu_1} s2 in
+  let s4 : s2 → s2 → Ω = (Set-inst_le {ℓu_1} {α = α}).le in
+  let s5 : Membership {ℓu_1, ℓu_1} s2 s3 = Set-inst_membership {ℓu_1} {α = s2} in
+  λ cα. λ s. λ t.
+  let s6 : Ω = s4 (Set-s_union {ℓu_1} {α = α} s) t in
+  let s7 : Ω = Allᵖ {ℓu_1} s2 (λ t'. Allᵖ {0} (El (s5.mem s t')) (λ _. s4 t' t)) in
+  propext {a = s6} {b = s7} (λ x. ∀ᵖ_intro {ℓu_1} s2 (λ t'. Allᵖ {0} (El (s5.mem s t')) (λ _. s4 t' t))
+  (λ t'. ∀ᵖ_intro {0} (El (s5.mem s t')) (λ _. s4 t' t) (λ a. ((Set-s_union-subset_iff {ℓu_1} α cα s
+  t).0 (record { out = x }) t' (record { out = a })).out)), λ x. ((Set-s_union-subset_iff {ℓu_1} α cα s t).1
+  (λ t' a. record { out = ∀ᵖ_elim {0} (El (s5.mem s t')) (λ _. s4 t' t) (∀ᵖ_elim {ℓu_1} s2 (λ t'1. Allᵖ {0}
+  (El (s5.mem s t'1)) (λ _. s4 t'1 t)) x t') a.out })).out)
+
+abbrev pub ChainClosure-succ_total-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ i. Notᵖ (p i)) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ (Allᵖ {ℓu_1} α (λ i. p i))) s1
+ChainClosure-succ_total-simp_1_3 = λ α. λ p.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ i. Notᵖ (p i)) in
+  let s2 : Ω = Allᵖ {ℓu_1} α p in
+  propext {a = Notᵖ s2} {b = s1} (λ x. ∃ᵖ_intro {ℓu_1, 0} α (λ i. Notᵖ (p i)) (λ i. El (p i) → ⊥)
+  (λ i. ¬ᵖ_intro (p i)) ((not_forall {ℓu_1} α p).0 (λ x1. ¬ᵖ_elim s2 x (∀ᵖ_intro {ℓu_1} α p x1))),
+  λ x. ¬ᵖ_intro s2 (λ x1. (not_forall {ℓu_1} α p).1 (∃ᵖ_elim {ℓu_1, 0} α (λ i. Notᵖ (p i)) (λ i. El
+  (p i) → ⊥) (λ i. ¬ᵖ_elim (p i)) x) (∀ᵖ_elim {ℓu_1} α p x1)))
+
+abbrev pub ChainClosure-succ_total-simp_1_5 : (a : Ω) → (b : Ω) →
+    let s1 = El (Andᵖ a b) in
+    (c : Ω) →
+    let s2 : Ω = Allᵖ {0} s1 (λ _. c) in
+    let s3 : Ω = Allᵖ {0} (El b) (λ _. c) in
+    let s4 : Ω = Allᵖ {0} (El a) (λ _. s3) in
+    ◌≡◌ {0} {A = Ω} s2 s4
+ChainClosure-succ_total-simp_1_5 = λ a. λ b.
+  let s1 = El (Andᵖ a b) in
+  λ c.
+  let s2 : Ω = Allᵖ {0} s1 (λ _. c) in
+  let s3 : Ω = Allᵖ {0} (El b) (λ _. c) in
+  let s4 : Ω = Allᵖ {0} (El a) (λ _. s3) in
+  propext {a = s2} {b = s4} (λ x. ∀ᵖ_intro {0} (El a) (λ _. s3) (λ a1. ∀ᵖ_intro {0} (El b) (λ _. c)
+  ((and_imp a b c).0 (λ a2. ∀ᵖ_elim {0} s1 (λ _. c) x (∧ᵖ_intro a b a2.0 a2.1)) a1)), λ x. ∀ᵖ_intro {0}
+  s1 (λ _. c) (λ a1. (and_imp a b c).1 (λ a2. ∀ᵖ_elim {0} (El b) (λ _. c) (∀ᵖ_elim {0} (El a) (λ _. s3)
+  x a2)) (∧ᵖ_left a b a1, ∧ᵖ_right a b a1)))
+
+abbrev pub ChainClosure-succ_total {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+    let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+    (cα : Coded {ℓu_1} α) →
+    let s4 = ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s5 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (r : α → α → Ω) → (c₁ : s1) →
+    let s6 : s1 = s5 r c₁ in
+    (c₂ : s1) →
+    let s7 = ◌≡◌ {ℓu_1} {A = s1} c₂ c₁ in
+    let s8 = s3 s6 c₂ in
+    (hc₁ : s4 r c₁) → (hc₂ : s4 r c₂) → (h : s3 c₁ c₂) → ◌∨₁◌ {ℓu_1, 0} s7 s8
+ChainClosure-succ_total = λ α.
+  let s1 = Set {ℓu_1} α in
+  let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+  let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+  λ cα.
+  let s4 = ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ r. λ c₁.
+  let s6 : s1 = s5 r c₁ in
+  λ c₂.
+  let s7 = ◌≡◌ {ℓu_1} {A = s1} c₂ c₁ in
+  let s8 = s3 s6 c₂ in
+  λ hc₁. λ hc₂. λ h.
+  let s9 = s1 → Ω in
+  let s10 : s1 → s9 = s2.le in
+  let s11 : PartialOrder {ℓu_1} s1 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order in
+  let s12 : Preorder {ℓu_1} s1 = s11.to_preorder in
+  let s13 = λ (a : s1) (c₁1 : s1) (c₂1 : s1). LE-Le-trans {ℓu_1} s1 s12 a c₁1 c₂1 in
+  let s14 : Membership {ℓu_1, ℓu_1} s1 (Set {ℓu_1} s1) = Set-inst_membership {ℓu_1} {α = s1} in
+  let s15 : Coded {ℓu_1} s1 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s16 = ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s17 : Ω = Eqᵖ {ℓu_1} s1 c₂ c₁ in
+  let s18 : Ω = s10 s6 c₂ in
+  let s19 = El (s10 c₁ c₂) in
+  let s20 : Ω = Orᵖ s17 s18 in
+  ∨ᵖ_elim {ℓu_1, 0} s17 s18 s7 s8 (≡ᵖ_elim {ℓu_1} s1 s15 c₂ c₁) (λ x. record { out = x }) (∀ᵖ_elim {0}
+  s19 (λ _. s20) (∀ᵖ_elim {0} (El (s16 r c₁)) (λ _. Allᵖ {0} s19 (λ _. s20)) (∀ᵖ_elim {ℓu_1} s1
+  (λ c₁1. Allᵖ {0} (El (s16 r c₁1)) (λ _. Allᵖ {0} (El (s10 c₁1 c₂)) (λ _. Orᵖ (Eqᵖ {ℓu_1}
+  s1 c₂ c₁1) (s10 (s5 r c₁1) c₂)))) (ChainClosure-rec {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {motive = λ c₁1 _. Allᵖ {ℓu_1}
+  s1 (λ c₂1. Allᵖ {0} (El (s16 r c₂1)) (λ _. Allᵖ {0} (El (s10 c₂1 c₁1)) (λ _. Orᵖ (Eqᵖ {ℓu_1}
+  s1 c₁1 c₂1) (s10 (s5 r c₂1) c₁1))))} (λ c₁1 _ ih.
+  let s21 : s1 = s5 r c₁1 in
+  ∀ᵖ_intro {ℓu_1} s1 (λ c₂1. Allᵖ {0} (El (s16 r c₂1)) (λ _. Allᵖ {0} (El (s10 c₂1 s21)) (λ _. Orᵖ
+  (Eqᵖ {ℓu_1} s1 s21 c₂1) (s10 (s5 r c₂1) s21)))) (λ c₁2.
+  let s22 = El (s16 r c₁2) in
+  let s23 = El (s10 c₁2 s21) in
+  let s24 : Ω = Eqᵖ {ℓu_1} s1 s21 c₁2 in
+  let s25 : s1 = s5 r c₁2 in
+  let s26 : Ω = s10 s25 s21 in
+  let s27 : Ω = Orᵖ s24 s26 in
+  let s28 = El s26 in
+  let s29 : Ω = s10 s21 c₁2 in
+  let s30 : Ω = s10 c₁2 c₁1 in
+  let s31 : Ω = Eqᵖ {ℓu_1} s1 c₁1 c₁2 in
+  let s32 : Ω = s10 s25 c₁1 in
+  let s33 = El s30 in
+  let s34 : Ω = Orᵖ s31 s32 in
+  ∀ᵖ_intro {0} s22 (λ _. Allᵖ {0} s23 (λ _. s27)) (λ hc₁1. ∀ᵖ_intro {0} s23 (λ _. s27) (λ h1. ∨ᵖ_intro {0, 0}
+  s24 s26 (El s24) s28 (λ x. x) (λ x. x) (Or-imp s29 s24 s30 s26 (λ a. ≡ᵖ_intro {ℓu_1} s1 s21 c₁2 (LE-Le-antisymm' {ℓu_1}
+  s1 s15 s11 s21 c₁2 (record { out = h1 }) (record { out = a }))) (λ h₁. or_recᵖ {0} s31 s32 s28 (λ x _ _. x)
+  (∀ᵖ_elim {0} s33 (λ _. s34) (∀ᵖ_elim {0} s22 (λ _. Allᵖ {0} s33 (λ _. s34)) (∀ᵖ_elim {ℓu_1}
+  s1 (λ c₂1. Allᵖ {0} (El (s16 r c₂1)) (λ _. Allᵖ {0} (El (s10 c₂1 c₁1)) (λ _. Orᵖ (Eqᵖ {ℓu_1}
+  s1 c₁1 c₂1) (s10 (s5 r c₂1) c₁1)))) ih c₁2) hc₁1) h₁) (λ h2. coe 0 1 (i. El (s10 (s5 r (≡ᵖ_elim {ℓu_1}
+  s1 s15 c₁1 c₁2 h2 i)) s21)) (Set-Subset-rfl {ℓu_1} α s21).out) (λ h₂. (s13 s25 c₁1 s21 (record { out = h₂ })
+  (subset_succ_chain {ℓu_1} α cα r c₁1)).out)) (∨ᵖ_elim {0, 0} s29 s30 (El s29) s33 (λ x. x) (λ h2. h2)
+  (∨ᵖ_intro {0, 0} s29 s30 (s3 s21 c₁2) (s3 c₁2 c₁1) (λ x. x.out) (λ x. x.out) (ChainClosure-succ_total_aux {ℓu_1}
+  α cα r c₁2 c₁1 (record { out = hc₁1 }) (λ c₁3 hc₁2 h2.
+  let s35 : Ω = Eqᵖ {ℓu_1} s1 c₁1 c₁3 in
+  let s36 : s1 = s5 r c₁3 in
+  let s37 : Ω = s10 s36 c₁1 in
+  let s38 = El (s10 c₁3 c₁1) in
+  let s39 : Ω = Orᵖ s35 s37 in
+  ∨ᵖ_elim {ℓu_1, 0} s35 s37 (◌≡◌ {ℓu_1} {A = s1} c₁1 c₁3) (s3 s36 c₁1) (≡ᵖ_elim {ℓu_1}
+  s1 s15 c₁1 c₁3) (λ x. record { out = x }) (∀ᵖ_elim {0} s38 (λ _. s39) (∀ᵖ_elim {0} (El (s16 r c₁3))
+  (λ _. Allᵖ {0} s38 (λ _. s39)) (∀ᵖ_elim {ℓu_1} s1 (λ c₂1. Allᵖ {0} (El (s16 r c₂1)) (λ _. Allᵖ {0}
+  (El (s10 c₂1 c₁1)) (λ _. Orᵖ (Eqᵖ {ℓu_1} s1 c₁1 c₂1) (s10 (s5 r c₂1) c₁1)))) ih c₁3) hc₁2.out)
+  h2.out)))))))))) (λ s _ ih.
+  let s22 : s1 = Set-s_union {ℓu_1} {α = α} s in
+  ∀ᵖ_intro {ℓu_1} s1 (λ c₂1. Allᵖ {0} (El (s16 r c₂1)) (λ _. Allᵖ {0} (El (s10 c₂1 s22)) (λ _. Orᵖ
+  (Eqᵖ {ℓu_1} s1 s22 c₂1) (s10 (s5 r c₂1) s22)))) (λ c₁1.
+  let s23 = El (s16 r c₁1) in
+  let s24 = El (s10 c₁1 s22) in
+  let s25 : Ω = Eqᵖ {ℓu_1} s1 s22 c₁1 in
+  let s26 : s1 = s5 r c₁1 in
+  let s27 : Ω = s10 s26 s22 in
+  let s28 : Ω = Orᵖ s25 s27 in
+  let s29 = El s27 in
+  let s30 : Ω = s10 s22 c₁1 in
+  let s31 = El s30 in
+  let s32 : s9 = λ x. Andᵖ (s14.mem s x) (Notᵖ (s10 x c₁1)) in
+  let s33 : Ω = Existsᵖ {ℓu_1} s1 s32 in
+  let s34 : Ω = Notᵖ s27 in
+  let s35 = El s34 in
+  let s36 : Ω = Allᵖ {0} s35 (λ _. Falseᵖ) in
+  let s37 : s9 = λ x. Allᵖ {0} (El (s14.mem s x)) (λ _. s10 x c₁1) in
+  let s38 : Ω = Allᵖ {ℓu_1} s1 s37 in
+  let s39 : Ω = Notᵖ s38 in
+  ∀ᵖ_intro {0} s23 (λ _. Allᵖ {0} s24 (λ _. s28)) (λ hc₁1. ∀ᵖ_intro {0} s24 (λ _. s28) (λ h1. ∨ᵖ_intro {0, 0}
+  s25 s27 (El s25) s29 (λ x. x) (λ a. a) (Or-imp_left s30 s25 s27 (λ a. ≡ᵖ_intro {ℓu_1} s1 s22 c₁1 (LE-Le-antisymm' {ℓu_1}
+  s1 s15 s11 s22 c₁1 (record { out = h1 }) (record { out = a }))) (by_contra {0} (◌∨₁◌ {0, 0} s31 s29)
+  (or-prop {0, 0} s31 s29) (λ x.
+  let s40 : El (Andᵖ s39 s34) = coe 0 1 (i. El (ChainClosure-succ_total-simp_1_2 s38 s27 i)) (∀ᵖ_intro {0}
+  (El (Orᵖ s38 s27)) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro (x (coe 1 0 (i. ◌∨₁◌ {0, 0} (El (ChainClosure-succ_total-simp_1_1 {ℓu_1}
+  α cα s c₁1 i)) s29) (∨ᵖ_elim {0, 0} s38 s27 (El s38) s29 (λ x2. x2) (λ a. a) x1))))) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Andᵖ s33 s34)) (λ _. Falseᵖ) (coe 1 0 (i. El (ChainClosure-succ_total-simp_1_5
+  s33 s34 Falseᵖ i)) (coe 1 0 (i. El (ChainClosure-succ_total-simp_1_6 {ℓu_1} s1 s32 (λ _. s36) i)) (∀ᵖ_intro {ℓu_1}
+  s1 (λ x1. Allᵖ {0} (El (Andᵖ (s14.mem s x1) (Notᵖ (s10 x1 c₁1)))) (λ _. s36)) (λ x1.
+  let s41 : Ω = s14.mem s x1 in
+  let s42 : Ω = s10 x1 c₁1 in
+  let s43 : Ω = Notᵖ s42 in
+  let s44 = El s43 in
+  let s45 : s1 = s5 r x1 in
+  let s46 = El s42 in
+  let s47 : Ω = Eqᵖ {ℓu_1} s1 x1 c₁1 in
+  let s48 : Ω = s10 s26 x1 in
+  let s49 = El (s10 c₁1 x1) in
+  let s50 : Ω = Orᵖ s47 s48 in
+  coe 1 0 (i. El (ChainClosure-succ_total-simp_1_5 s41 s43 s36 i)) (∀ᵖ_intro {0} (El s41) (λ _. Allᵖ {0}
+  s44 (λ _. s36)) (λ hc₃. ∀ᵖ_intro {0} s44 (λ _. s36) (λ h₁. ∀ᵖ_intro {0} s35 (λ _. Falseᵖ) (λ h₂. or_rec {0, 0, 0}
+  (s3 s45 c₁1) (s3 c₁1 x1) (El Falseᵖ) (λ x2 _ _. x2) (ChainClosure-succ_total_aux {ℓu_1} α cα r c₁1
+  x1 (record { out = hc₁1 }) (λ c₃ a a1.
+  let s51 : Ω = Eqᵖ {ℓu_1} s1 x1 c₃ in
+  let s52 : s1 = s5 r c₃ in
+  let s53 : Ω = s10 s52 x1 in
+  let s54 = El (s10 c₃ x1) in
+  let s55 : Ω = Orᵖ s51 s53 in
+  ∨ᵖ_elim {ℓu_1, 0} s51 s53 (◌≡◌ {ℓu_1} {A = s1} x1 c₃) (s3 s52 x1) (≡ᵖ_elim {ℓu_1} s1 s15
+  x1 c₃) (λ x2. record { out = x2 }) (∀ᵖ_elim {0} s54 (λ _. s55) (∀ᵖ_elim {0} (El (s16 r c₃)) (λ _. Allᵖ {0}
+  s54 (λ _. s55)) (∀ᵖ_elim {ℓu_1} s1 (λ c₃1. Allᵖ {0} (El (s16 r c₃1)) (λ _. Allᵖ {0} (El (s10
+  c₃1 x1)) (λ _. Orᵖ (Eqᵖ {ℓu_1} s1 x1 c₃1) (s10 (s5 r c₃1) x1)))) (ih x1 (record { out = hc₃ }))
+  c₃) a.out) a1.out))) (λ h2. ∀ᵖ_elim {0} s46 (λ _. Falseᵖ) h₁ (s13 x1 s45 c₁1 (subset_succ_chain {ℓu_1}
+  α cα r x1) h2).out) (λ h2. or_recᵖ {0} s47 s48 (El Falseᵖ) (λ x2 _ _. x2) (∀ᵖ_elim {0} s49 (λ _. s50)
+  (∀ᵖ_elim {0} s23 (λ _. Allᵖ {0} s49 (λ _. s50)) (∀ᵖ_elim {ℓu_1} s1 (λ c₃. Allᵖ {0} (El (s16
+  r c₃)) (λ _. Allᵖ {0} (El (s10 c₃ x1)) (λ _. Orᵖ (Eqᵖ {ℓu_1} s1 x1 c₃) (s10 (s5 r c₃) x1))))
+  (ih x1 (record { out = hc₃ })) c₁1) hc₁1) h2.out) (λ h'. ∀ᵖ_elim {0} s46 (λ _. Falseᵖ) h₁ (Eq-subset {ℓu_1}
+  s1 (Set-inst_uses_set_notation_for_order {ℓu_1} α) s12 x1 c₁1 (≡ᵖ_elim {ℓu_1} s1 s15 x1 c₁1 h')).out)
+  (λ h'. ∀ᵖ_elim {0} s29 (λ _. Falseᵖ) h₂ (s13 s26 x1 s22 (record { out = h' }) (Set-subset-s_union_of_mem {ℓu_1}
+  α cα s x1 (record { out = hc₃ }))).out)))))))))) (∧ᵖ_intro s33 s34 (coe 0 1 (i. El (Existsᵖ {ℓu_1}
+  s1 (λ c₃.
+  let s41 : Ω = s14.mem s c₃ in
+  let s42 = El s41 in
+  let s43 : Ω = s10 c₃ c₁1 in
+  (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ (Allᵖ {0} s42 (λ _. s43))) (ChainClosure-succ_total-simp_1_4 (Notᵖ
+  s43) s41 i1)) (ChainClosure-succ_total-simp_1_3 {0} s42 (λ _. s43))) i))) (coe 0 1 (i. El (ChainClosure-succ_total-simp_1_3 {ℓu_1}
+  s1 s37 i)) (∧ᵖ_left s39 s34 s40))) (∧ᵖ_right s39 s34 s40)))))))))) {a = c₂} hc₂) c₁) hc₁.out)
+  h.out)
+
+abbrev pub ChainClosure-succ_fixpoint {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+    let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (c₁ : s1) → (c₂ : s1) →
+    let s4 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₂ in
+    (hc₁ : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r c₁) → (hc₂ : ChainClosure {ℓu_1} {α = α}
+    ⦃cα = cα⦄ r c₂) → (hc : ◌≡◌ {ℓu_1} {A = s1} s4 c₂) → s3 c₁ c₂
+ChainClosure-succ_fixpoint = λ α.
+  let s1 = Set {ℓu_1} α in
+  let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+  let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+  λ cα. λ r. λ c₁. λ c₂.
+  let s4 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₂ in
+  λ hc₁. λ hc₂. λ hc.
+  let s5 : s1 → s1 → Ω = s2.le in
+  record { out = ChainClosure-rec {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {motive = λ c₁1 _. s5 c₁1 c₂}
+  (λ s hc₁1 h.
+  let s7 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s in
+  or_rec {ℓu_1, 0, 0} (◌≡◌ {ℓu_1} {A = s1} c₂ s) (s3 s7 c₂) (El (s5 s7 c₂)) (λ x _ _. x) (ChainClosure-succ_total {ℓu_1}
+  α cα r s c₂ hc₁1 hc₂ (record { out = h })) (λ x. coe 0 1 (i. El (s5 (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄
+  r (x i)) c₂)) (Eq-subset {ℓu_1} s1 (Set-inst_uses_set_notation_for_order {ℓu_1} α) (Set-inst_distrib_lattice {ℓu_1}
+  {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder s4 c₂ hc).out) (λ x. x.out)) (λ s _ ih. (Set-s_union-subset {ℓu_1}
+  α cα s c₂ (λ t' a. record { out = ih t' a })).out) {a = c₁} hc₁ }
+
+abbrev pub ChainClosure-max_chain {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (r : α → α →
+    Ω) → ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r (max_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r)
+ChainClosure-max_chain = λ α. λ cα. λ r.
+  let s1 = Set {ℓu_1} α in
+  let s2 = Set {ℓu_1} s1 in
+  let s3 : s2 = Set-of_pred {ℓu_1} {α = s1} (ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ r) in
+  ChainClosure-union {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {s = s3} (λ x a. record { out = (id {0} {α = Membership-mem {ℓu_1, ℓu_1}
+  {α = s1} {γ = s2} ⦃i = Set-inst_membership {ℓu_1} {α = s1}⦄ s3 x} a).out })
+
+abbrev pub ChainClosure-succ_fixpoint_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) →
+    let s2 : s1 = max_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r in
+    (c : s1) →
+    let s3 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c in
+    (hc : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r c) → ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1}
+    {A = s1} s3 c) (◌≡◌ {ℓu_1} {A = s1} c s2)
+ChainClosure-succ_fixpoint_iff = λ α.
+  let s1 = Set {ℓu_1} α in
+  λ cα. λ r.
+  let s2 : s1 = max_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r in
+  λ c.
+  let s3 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c in
+  λ hc.
+  let s4 : PartialOrder {ℓu_1} s1 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order in
+  let s5 : Preorder {ℓu_1} s1 = s4.to_preorder in
+  let s6 : Coded {ℓu_1} s1 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 : Set {ℓu_1} s1 = ChainClosureᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ r in
+  let s8 : s1 = Set-s_union {ℓu_1} {α = α} s7 in
+  (λ h. LE-Le-antisymm {ℓu_1} s1 s6 s4 c s8 (Set-subset-s_union_of_mem {ℓu_1} α cα s7 c (record { out = hc.out }))
+  (ChainClosure-succ_fixpoint {ℓu_1} α cα r s2 c (ChainClosure-max_chain {ℓu_1} α cα r) hc h), λ h. LE-Le-antisymm' {ℓu_1}
+  s1 s6 s4 s3 c (subset_succ_chain {ℓu_1} α cα r c) (LE-Le-trans {ℓu_1} s1 s5 s3 s8 c (Set-subset-s_union_of_mem {ℓu_1}
+  α cα s7 s3 (record { out = (ChainClosure-succ {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {s = c} hc).out }))
+  (Eq-subset {ℓu_1} s1 (Set-inst_uses_set_notation_for_order {ℓu_1} α) s5 s2 c (Eq-symm {ℓu_1} {α = s1}
+  {a = c} {b = s2} h))))
+
+abbrev pub ChainClosure-IsChain-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 = Set {ℓu_1} s2 in
+    let s4 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s5 : s2 → α → Ω = s4.mem in
+    let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ in
+    let s7 : Membership {ℓu_1, ℓu_1} s2 s3 = Set-inst_membership {ℓu_1} {α = s2} in
+    let s8 = s2 → Ω in
+    let s9 : s3 → s8 = s7.mem in
+    (s : s3) →
+    let s10 : s2 = Set-s_union {ℓu_1} {α = α} s in
+    (c₂ : α) →
+    let s11 : s8 = λ t. Andᵖ (s9 s t) (s5 t c₂) in
+    (motive : El (s5 s10 c₂) → Ω) → (x : s6 s10 c₂) → (h_1 : (t₂ : s2) →
+    let s12 : Ω = s9 s t₂ in
+    let s13 : Ω = s5 t₂ c₂ in
+    (ht₂ : Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = s3} ⦃i = s7⦄ s t₂) → (hc₂ : s6 t₂ c₂) →
+    let s14 : (El s12) × El s13 = And-intro {a = s12} {b = s13} ht₂.out hc₂.out in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} s2 s11 (λ t. El (Andᵖ (s9 s t) (s5 t c₂))) (λ _ x1. x1) (Exists-intro {ℓu_1}
+    {α = s2} {p = s11} t₂ (∧ᵖ_intro s12 s13 s14.0 s14.1))))) → El (motive x.out)
+ChainClosure-IsChain-match_1_1 = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 = Set {ℓu_1} s2 in
+  let s4 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s5 : s2 → α → Ω = s4.mem in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ in
+  let s7 : Membership {ℓu_1, ℓu_1} s2 s3 = Set-inst_membership {ℓu_1} {α = s2} in
+  let s8 = s2 → Ω in
+  let s9 : s3 → s8 = s7.mem in
+  λ s.
+  let s10 : s2 = Set-s_union {ℓu_1} {α = α} s in
+  λ c₂.
+  let s11 : s8 = λ t. Andᵖ (s9 s t) (s5 t c₂) in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_1, 0} s2 s11 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h.
+  let s12 : Ω = s9 s w in
+  let s13 : Ω = s5 w c₂ in
+  h_1 w (record { out = ∧ᵖ_left s12 s13 h }) (record { out = ∧ᵖ_right s12 s13 h }))
+
+abbrev pub ChainClosure-total {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+    let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (c₁ : s1) → (c₂ : s1) →
+    let s4 = s3 c₁ c₂ in
+    let s5 = s3 c₂ c₁ in
+    (hc₁ : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r c₁) → (hc₂ : ChainClosure {ℓu_1} {α = α}
+    ⦃cα = cα⦄ r c₂) → ◌∨₁◌ {0, 0} s4 s5
+ChainClosure-total = λ α.
+  let s1 = Set {ℓu_1} α in
+  let s2 : LE {ℓu_1} s1 = Set-inst_le {ℓu_1} {α = α} in
+  let s3 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ in
+  λ cα. λ r. λ c₁. λ c₂.
+  let s4 = s3 c₁ c₂ in
+  let s5 = s3 c₂ c₁ in
+  λ hc₁. λ hc₂.
+  let s6 : s1 → s1 → Ω = s2.le in
+  let s7 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r c₁ in
+  let s8 : Ω = s6 c₁ c₂ in
+  let s9 : Ω = s6 c₂ c₁ in
+  let s10 = El s9 in
+  let s11 : Ω = s6 s7 c₂ in
+  ∨ᵖ_elim {0, 0} s8 s9 s4 s5 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0} s8 s9
+  (El s8) s10 (λ x. x) (λ x. x) (Or-imp_left s11 s8 s9 (λ a. (LE-Le-trans {ℓu_1} s1 (Set-inst_distrib_lattice {ℓu_1}
+  {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder c₁ s7 c₂ (subset_succ_chain {ℓu_1}
+  α cα r c₁) (record { out = a })).out) (∨ᵖ_elim {0, 0} s11 s9 (El s11) s10 (λ a. a) (λ x. x) (∨ᵖ_intro {0, 0}
+  s11 s9 (s3 s7 c₂) s5 (λ x. x.out) (λ x. x.out) (ChainClosure-succ_total_aux {ℓu_1} α cα r c₂ c₁ hc₂
+  (λ x hc₃. ChainClosure-succ_total {ℓu_1} α cα r x c₁ hc₃ hc₁))))))
+
+abbrev pub ChainClosure-IsChain {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (c : s1) → (hc : ChainClosure {ℓu_1} {α = α}
+    ⦃cα = cα⦄ r c) → IsChain {ℓu_1} {α = α} r c
+ChainClosure-IsChain = λ α.
+  let s1 = Set {ℓu_1} α in
+  λ cα. λ r. λ c. λ hc.
+  let s2 : s1 → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  let s3 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  let s4 = ◌≤◌ {ℓu_1} {α = s1} ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ in
+  record { out = ChainClosure-rec {ℓu_1} {α = α} ⦃cα = cα⦄ {r = r} {motive = λ c1 _. IsChainᵖ {ℓu_1}
+  {α = α} r c1} (λ c1 _ h. (IsChain-succ {ℓu_1} α cα r c1 (record { out = h })).out) (λ s hs h.
+  let s6 : s1 = Set-s_union {ℓu_1} {α = α} s in
+  ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {0} (El (s2 s6 x)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2
+  s6 y)) (λ _. Allᵖ {0} (El (s3 x y)) (λ _. Orᵖ (r x y) (r y x)))))) (λ c₁. ∀ᵖ_intro {0} (El (s2 s6
+  c₁)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s6 y)) (λ _. Allᵖ {0} (El (s3 c₁ y)) (λ _. Orᵖ
+  (r c₁ y) (r y c₁))))) (λ x. ∀ᵖ_intro {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s6 y)) (λ _. Allᵖ {0} (El
+  (s3 c₁ y)) (λ _. Orᵖ (r c₁ y) (r y c₁)))) (λ c₂.
+  let s7 = El (s3 c₁ c₂) in
+  let s8 : Ω = Orᵖ (r c₁ c₂) (r c₂ c₁) in
+  let s9 : Ω = Allᵖ {0} s7 (λ _. s8) in
+  ∀ᵖ_intro {0} (El (s2 s6 c₂)) (λ _. s9) (λ x1. ∀ᵖ_intro {0} s7 (λ _. s8) (λ hneq. ChainClosure-IsChain-match_1_1 {ℓu_1}
+  α s c₁ (λ _. s8) (record { out = x }) (λ t₁ ht₁ hc₁.
+  let s10 = El (s2 t₁ c₁) in
+  let s11 : Ω = s2 t₁ c₂ in
+  ChainClosure-IsChain-match_1_1 {ℓu_1} α s c₂ (λ _. s8) (record { out = x1 }) (λ t₂ ht₂ hc₂.
+  let s12 = El (s2 t₂ c₂) in
+  let s13 : Ω = s2 t₂ c₁ in
+  or_rec {0, 0, 0} (s4 t₁ t₂) (s4 t₂ t₁) (El s8) (λ x2 _ _. x2) (ChainClosure-total {ℓu_1} α cα r t₁
+  t₂ (hs t₁ ht₁) (hs t₂ ht₂)) (λ ht. ∀ᵖ_elim {0} s7 (λ _. s8) (∀ᵖ_elim {0} s12 (λ _. s9) (∀ᵖ_elim {ℓu_1}
+  α (λ x2. Allᵖ {0} (El (s2 t₂ x2)) (λ _. Allᵖ {0} (El (s3 c₁ x2)) (λ _. Orᵖ (r c₁ x2) (r x2 c₁))))
+  (∀ᵖ_elim {0} (El s13) (λ _. Allᵖ {ℓu_1} α (λ x2. Allᵖ {0} (El (s2 t₂ x2)) (λ _. Allᵖ {0} (El
+  (s3 c₁ x2)) (λ _. Orᵖ (r c₁ x2) (r x2 c₁))))) (∀ᵖ_elim {ℓu_1} α (λ x2. Allᵖ {0} (El (s2 t₂
+  x2)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 t₂ y)) (λ _. Allᵖ {0} (El (s3 x2 y)) (λ _. Orᵖ
+  (r x2 y) (r y x2)))))) (h t₂ ht₂) c₁) (∀ᵖ_elim {0} s10 (λ _. s13) (∀ᵖ_elim {ℓu_1} α (λ x2. Allᵖ {0}
+  (El (s2 t₁ x2)) (λ _. s2 t₂ x2)) ht.out c₁) hc₁.out)) c₂) hc₂.out) hneq) (λ ht. ∀ᵖ_elim {0}
+  s7 (λ _. s8) (∀ᵖ_elim {0} (El s11) (λ _. s9) (∀ᵖ_elim {ℓu_1} α (λ x2. Allᵖ {0} (El (s2 t₁ x2))
+  (λ _. Allᵖ {0} (El (s3 c₁ x2)) (λ _. Orᵖ (r c₁ x2) (r x2 c₁)))) (∀ᵖ_elim {0} s10 (λ _. Allᵖ {ℓu_1}
+  α (λ x2. Allᵖ {0} (El (s2 t₁ x2)) (λ _. Allᵖ {0} (El (s3 c₁ x2)) (λ _. Orᵖ (r c₁ x2) (r x2 c₁)))))
+  (∀ᵖ_elim {ℓu_1} α (λ x2. Allᵖ {0} (El (s2 t₁ x2)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El
+  (s2 t₁ y)) (λ _. Allᵖ {0} (El (s3 x2 y)) (λ _. Orᵖ (r x2 y) (r y x2)))))) (h t₁ ht₁) c₁) hc₁.out)
+  c₂) (∀ᵖ_elim {0} s12 (λ _. s11) (∀ᵖ_elim {ℓu_1} α (λ x2. Allᵖ {0} (El (s2 t₂ x2)) (λ _. s2
+  t₁ x2)) ht.out c₂) hc₂.out)) hneq))))))))) {a = c} hc }
+
+abbrev pub max_chain_spec {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) →
+    let s2 : s1 = max_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r in
+    let s3 = IsMaxChain {ℓu_1} {α = α} r s2 in
+    s3
+max_chain_spec = λ α.
+  let s1 = Set {ℓu_1} α in
+  λ cα. λ r.
+  let s2 : s1 = max_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r in
+  let s3 = IsMaxChain {ℓu_1} {α = α} r s2 in
+  let s4 : ChainClosure {ℓu_1} {α = α} ⦃cα = cα⦄ r s2 = ChainClosure-max_chain {ℓu_1} α cα r in
+  let s5 : s1 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s2 in
+  by_contra {0} s3 (λ x _ _. x) (λ h. ⊥ᵖ_elim (max_chain_spec-match_1_1 {ℓu_1} α cα r (λ _. Falseᵖ)
+  (IsChain-SuperChain_succ_chain {ℓu_1} α cα r s2 (ChainClosure-IsChain {ℓu_1} α cα r s2 s4) h) (λ _ H'. ⊥ᵖ_intro
+  (LT-Lt-ne {ℓu_1} s1 (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder
+  s2 s5 H' (Eq-symm {ℓu_1} {α = s1} {a = s5} {b = s2} ((ChainClosure-succ_fixpoint_iff {ℓu_1} α cα r s2 s4).1
+  (λ _. s2)))))))

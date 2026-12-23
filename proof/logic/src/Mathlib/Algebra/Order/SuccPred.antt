@@ -1,0 +1,354 @@
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, Iffᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∃ᵖ_elim, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Logic use ◌≢ᵖ◌
+from ml.Base.Notation use Add, LE, LT, One, Zero, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.NeZero use NeZero
+from ml.Init.PropLemmas use Decidable-not_not-simp_1
+from ml.Mathlib.Algebra.Group.Monoid use AddMonoid, AddMonoid-to_add_zero_class, zero-add
+from ml.Mathlib.Algebra.Order.IsBotOne use IsBotZeroClass, inst_zero_le_one_class_of_is_bot_zero_class, pos_iff_ne-zero
+from ml.Mathlib.Algebra.Order.ZeroLEOne use ZeroLEOneClass, one_pos
+from ml.Mathlib.Basic.Logic.Basic use Iff-not
+from ml.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, one-add-one-eq-two
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, not_le-simp_1
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Order.Max use IsMax, IsMaxᵖ, NoMaxOrder, not_IsMax, not_IsMax_iff
+from ml.Mathlib.Order.SuccPred.Basic use Order-succ, SuccOrder, lt-succ_iff_of_not_IsMax, succ-le_iff_of_not_IsMax
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record SuccAddOrder {ℓu_1} (α : Type ℓu_1) ⦃i1 : Preorder {ℓu_1} α⦄ ⦃i2 : Add {ℓu_1} α⦄ ⦃i3 : One {ℓu_1}
+    α⦄ : Type ℓu_1 where
+  pub to_succ_order : SuccOrder {ℓu_1} α ⦃i1 = i1⦄
+  pub succ_eq_add_one : (x : α) → El (Eqᵖ {ℓu_1} α (to_succ_order.succ x) (i2.add x i3.one))
+
+abbrev pub not_IsMax-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i2 : Zero {ℓu_1} α) → (i3 : One {ℓu_1} α) → (i4 : ZeroLEOneClass {ℓu_1} α ⦃i1 = i2⦄ ⦃i2 = i3⦄
+    ⦃i3 = s2⦄) → (i5 : NeZero {ℓu_1} {R = α} ⦃i1 = i2⦄ i3.one) → IsMax {ℓu_1} {α = α} ⦃i1 = s2⦄
+    i2.zero → ⊥
+not_IsMax-zero = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i2. λ i3. λ i4. λ i5.
+  let s3 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ in
+  let s4 : Ω = IsMaxᵖ {ℓu_1} {α = α} ⦃i1 = s2⦄ i2.zero in
+  let s5 : α → Ω = s1.to_lt.lt i2.zero in
+  λ x. ¬ᵖ_elim s4 (coe 1 0 (i. El (propext {a = Notᵖ s4} {b = Existsᵖ {ℓu_1} α s5} (λ x1. ∃ᵖ_intro {ℓu_1, 0}
+  α s5 (λ b. s3 i2.zero b) (λ _ x2. x2.out) ((not_IsMax_iff {ℓu_1} α s1 i2.zero).0 (λ x2. ¬ᵖ_elim s4 x1
+  x2.out)), λ x1. ¬ᵖ_intro s4 (λ x2. (not_IsMax_iff {ℓu_1} α s1 i2.zero).1 (∃ᵖ_elim {ℓu_1, 0} α s5
+  (λ b. s3 i2.zero b) (λ b x3. record { out = x3 }) x1) (record { out = x2 }))) i)) (∃ᵖ_of {ℓu_1} α s5
+  i3.one (one_pos {ℓu_1} α cα i2 i3 i1 i4 i5).out)) x.out
+
+abbrev pub succ-eq-add-one {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Preorder {ℓu_1} α) (i2 : Add {ℓu_1}
+    α) (i3 : One {ℓu_1} α) (i4 : SuccAddOrder {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) (x : α) →
+    ◌≡◌ {ℓu_1} {A = α} (Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i4.to_succ_order⦄ x) (i2.add
+    x i3.one)
+succ-eq-add-one α cα i1 i2 i3 i4 x = ≡ᵖ_elim {ℓu_1} α cα (Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄
+  ⦃i2 = i4.to_succ_order⦄ x) (i2.add x i3.one) (i4.succ_eq_add_one x)
+
+abbrev pub one-le_iff_pos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+    (i2 : AddMonoidWithOne {ℓu_1} α) →
+    let s4 : AddMonoid {ℓu_1} α = i2.to_add_monoid in
+    let s5 : Zero {ℓu_1} α = s4.to_zero in
+    let s6 : α = i2.to_one.one in
+    let s7 : Add {ℓu_1} α = s4.to_add in
+    let s8 : α = s5.zero in
+    let s9 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ s8 x in
+    (i3 : ZeroLEOneClass {ℓu_1} α ⦃i1 = s5⦄ ⦃i2 = i2.to_one⦄ ⦃i3 = s2⦄) → (i4 : NeZero {ℓu_1}
+    {R = α} ⦃i1 = s5⦄ s6) → (i5 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s7⦄ ⦃i3 = i2.to_one⦄) →
+    ◌↔◌ {0, 0} (s3 s6 x) s9
+one-le_iff_pos = λ α. λ cα. λ x. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+  λ i2.
+  let s4 : AddMonoid {ℓu_1} α = i2.to_add_monoid in
+  let s5 : Zero {ℓu_1} α = s4.to_zero in
+  let s6 : α = i2.to_one.one in
+  let s7 : Add {ℓu_1} α = s4.to_add in
+  let s8 : α = s5.zero in
+  let s9 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ s8 x in
+  λ i3. λ i4. λ i5.
+  let s10 : α → α → Ω = s2.le in
+  let s11 : Ω = s10 s6 x in
+  let s12 : Ω = s1.to_lt.lt s8 x in
+  let s13 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i5.to_succ_order⦄ s8 in
+  let s14 : ◌↔◌ {0, 0} (s3 s13 x) s9 = succ-le_iff_of_not_IsMax {ℓu_1} α s1 i5.to_succ_order s8 x (not_IsMax-zero {ℓu_1}
+  α cα i1 s5 i2.to_one i3 i4) in
+  let s15 = coe 0 1 (i. El (Iffᵖ s11 (propext {a = s10 s13 x} {b = s12} (λ x1. (s14.0 (record { out = x1 })).out,
+  λ x1. (s14.1 (record { out = x1 })).out) i))) (coe 1 0 (i. El (Iffᵖ s11 (s10 (succ-eq-add-one {ℓu_1} α cα
+  s1 s7 i2.to_one i5 s8 i) x))) (coe 1 0 (i. El (Iffᵖ s11 (s10 (zero-add {ℓu_1} α cα (AddMonoid-to_add_zero_class {ℓu_1}
+  {M = α} ⦃self = s4⦄) s6 i) x))) (↔ᵖ_intro s11 s11 (Iff-rfl {a = s11}).0 (Iff-rfl {a = s11}).1))) in
+  (λ x1. record { out = ↔ᵖ_mp s11 s12 s15 x1.out }, λ x1. record { out = ↔ᵖ_mpr s11 s12 s15 x1.out })
+
+abbrev pub one-le_iff_ne-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i2 : AddMonoidWithOne {ℓu_1} α) →
+    let s3 : Zero {ℓu_1} α = i2.to_add_monoid.to_zero in
+    let s4 : α = i2.to_one.one in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ s4 x in
+    let s6 : α = s3.zero in
+    let s7 = ◌≡◌ {ℓu_1} {A = α} x s6 → ⊥ in
+    (i3 : NeZero {ℓu_1} {R = α} ⦃i1 = s3⦄ s4) → (i4 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2.to_add_monoid.to_add⦄
+    ⦃i3 = i2.to_one⦄) → (i5 : IsBotZeroClass {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s3⦄) → ◌↔◌ {0, ℓu_1}
+    s5 s7
+one-le_iff_ne-zero = λ α. λ cα. λ x. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i2.
+  let s3 : Zero {ℓu_1} α = i2.to_add_monoid.to_zero in
+  let s4 : α = i2.to_one.one in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ s4 x in
+  let s6 : α = s3.zero in
+  let s7 = ◌≡◌ {ℓu_1} {A = α} x s6 → ⊥ in
+  λ i3. λ i4. λ i5.
+  let s8 : Ω = Eqᵖ {ℓu_1} α x s6 in
+  let s9 : Ω = s2.le s4 x in
+  let s10 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} x s6 in
+  let s11 : Ω = s1.to_lt.lt s6 x in
+  let s12 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ s6 x in
+  let s13 : ◌↔◌ {0, 0} s5 s12 = one-le_iff_pos {ℓu_1} α cα x i1 i2 (inst_zero_le_one_class_of_is_bot_zero_class {ℓu_1}
+  α s2 s3 i2.to_one i5) i3 i4 in
+  let s14 : ◌↔◌ {0, ℓu_1} s12 s7 = pos_iff_ne-zero {ℓu_1} α cα x i1 s3 i5 in
+  let s15 = coe 1 0 (i. El (Iffᵖ (propext {a = s9} {b = s11} (λ x1. (s13.0 (record { out = x1 })).out, λ x1. (s13.1
+  (record { out = x1 })).out) i) s10)) (coe 1 0 (i. El (Iffᵖ (propext {a = s11} {b = s10} (λ x1. ¬ᵖ_intro
+  s8 (λ x2. s14.0 (record { out = x1 }) (≡ᵖ_elim {ℓu_1} α cα x s6 x2)), λ x1. (s14.1 (λ x2. ¬ᵖ_elim
+  s8 x1 (≡ᵖ_intro {ℓu_1} α x s6 x2))).out) i) s10)) (↔ᵖ_intro s10 s10 (Iff-rfl {a = s10}).0 (Iff-rfl
+  {a = s10}).1)) in
+  (λ x1 x2. ¬ᵖ_elim s8 (↔ᵖ_mp s9 s10 s15 x1.out) (≡ᵖ_intro {ℓu_1} α x s6 x2), λ x1. record { out = ↔ᵖ_mpr
+  s9 s10 s15 (¬ᵖ_intro s8 (λ x2. x1 (≡ᵖ_elim {ℓu_1} α cα x s6 x2))) })
+
+abbrev pub lt-one_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (i1 : LinearOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 : LT {ℓu_1} α = s1.to_lt in
+    (i2 : AddMonoidWithOne {ℓu_1} α) →
+    let s4 : Zero {ℓu_1} α = i2.to_add_monoid.to_zero in
+    let s5 : α = i2.to_one.one in
+    let s6 : α = s4.zero in
+    let s7 = ◌≡◌ {ℓu_1} {A = α} x s6 in
+    (i3 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2.to_add_monoid.to_add⦄ ⦃i3 = i2.to_one⦄) → (i4 : IsBotZeroClass {ℓu_1}
+    α ⦃i1 = s2⦄ ⦃i2 = s4⦄) → (i5 : NeZero {ℓu_1} {R = α} ⦃i1 = s4⦄ s5) → ◌↔◌ {0, ℓu_1}
+    (◌<◌ {ℓu_1} {α = α} ⦃i = s3⦄ x s5) s7
+lt-one_iff = λ α. λ cα. λ x. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 : LT {ℓu_1} α = s1.to_lt in
+  λ i2.
+  let s4 : Zero {ℓu_1} α = i2.to_add_monoid.to_zero in
+  let s5 : α = i2.to_one.one in
+  let s6 : α = s4.zero in
+  let s7 = ◌≡◌ {ℓu_1} {A = α} x s6 in
+  λ i3. λ i4. λ i5.
+  let s8 : Ω = s3.lt x s5 in
+  let s9 : Ω = Eqᵖ {ℓu_1} α x s6 in
+  let s10 : Ω = s2.le s5 x in
+  let s11 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} x s6 in
+  let s12 : ◌↔◌ {0, ℓu_1} (◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ s5 x) (s7 → ⊥) = one-le_iff_ne-zero {ℓu_1}
+  α cα x i1.to_partial_order i2 i5 i3 i4 in
+  let s13 : ◌↔◌ {0, 0} (El s10 → ⊥) (El s11 → ⊥) = Iff-not s10 s11 (λ x1. ¬ᵖ_intro s9 (λ x2. s12.0
+  (record { out = x1 }) (≡ᵖ_elim {ℓu_1} α cα x s6 x2)), λ x1. (s12.1 (λ x2. ¬ᵖ_elim s9 x1 (≡ᵖ_intro {ℓu_1}
+  α x s6 x2))).out) in
+  let s14 = coe 0 1 (i. El (Iffᵖ (not_le-simp_1 {ℓu_1} α i1 s5 x i) (Decidable-not_not-simp_1 s9 (i1.to_decidable_eq
+  x s6) i))) (↔ᵖ_intro (Notᵖ s10) (Notᵖ s11) (λ x1. ¬ᵖ_intro s11 (s13.0 (¬ᵖ_elim s10 x1))) (λ x1. ¬ᵖ_intro
+  s10 (s13.1 (¬ᵖ_elim s11 x1)))) in
+  (λ x1. ≡ᵖ_elim {ℓu_1} α cα x s6 (↔ᵖ_mp s8 s9 s14 x1.out), λ x1. record { out = ↔ᵖ_mpr s8 s9
+  s14 (≡ᵖ_intro {ℓu_1} α x s6 x1) })
+
+abbrev pub lt-one_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (i1 : LinearOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu_1} α = s1.to_lt in
+    (i2 : AddMonoidWithOne {ℓu_1} α) →
+    let s3 : Zero {ℓu_1} α = i2.to_add_monoid.to_zero in
+    let s4 : α = i2.to_one.one in
+    let s5 : Ω = s2.lt x s4 in
+    let s6 : α = s3.zero in
+    let s7 : Ω = Eqᵖ {ℓu_1} α x s6 in
+    (i3 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2.to_add_monoid.to_add⦄ ⦃i3 = i2.to_one⦄) → (i4 : IsBotZeroClass {ℓu_1}
+    α ⦃i1 = s1.to_le⦄ ⦃i2 = s3⦄) → (i5 : NeZero {ℓu_1} {R = α} ⦃i1 = s3⦄ s4) → ◌≡◌ {0}
+    {A = Ω} s5 s7
+lt-one_iff-simp_1 = λ α. λ cα. λ x. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu_1} α = s1.to_lt in
+  λ i2.
+  let s3 : Zero {ℓu_1} α = i2.to_add_monoid.to_zero in
+  let s4 : α = i2.to_one.one in
+  let s5 : Ω = s2.lt x s4 in
+  let s6 : α = s3.zero in
+  let s7 : Ω = Eqᵖ {ℓu_1} α x s6 in
+  λ i3. λ i4. λ i5.
+  let s8 : ◌↔◌ {0, ℓu_1} (◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ x s4) (◌≡◌ {ℓu_1} {A = α} x s6) = lt-one_iff {ℓu_1}
+  α cα x i1 i2 i3 i4 i5 in
+  propext {a = s5} {b = s7} (λ x1. ≡ᵖ_intro {ℓu_1} α x s6 (s8.0 (record { out = x1 })), λ x1. (s8.1 (≡ᵖ_elim {ℓu_1}
+  α cα x s6 x1)).out)
+
+abbrev pub add-one-le_iff_of_not_IsMax {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) →
+    (y : α) → (i1 : Preorder {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ in
+    let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ x y in
+    (i2 : Add {ℓu_1} α) → (i3 : One {ℓu_1} α) → (i4 : SuccAddOrder {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    ⦃i3 = i3⦄) → (hx : IsMax {ℓu_1} {α = α} ⦃i1 = i1.to_le⦄ x → ⊥) → ◌↔◌ {0, 0} (s1 (i2.add
+    x i3.one) y) s2
+add-one-le_iff_of_not_IsMax = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ in
+  let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ x y in
+  λ i2. λ i3. λ i4. λ hx.
+  let s3 : Ω = i1.to_lt.lt x y in
+  let s4 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i4.to_succ_order⦄ x in
+  let s5 : Ω = i1.to_le.le s4 y in
+  let s6 : ◌↔◌ {0, 0} (s1 s4 y) s2 = succ-le_iff_of_not_IsMax {ℓu_1} α i1 i4.to_succ_order x y hx in
+  let s7 = coe 1 0 (i. El (Iffᵖ (propext {a = s5} {b = s3} (λ x1. (s6.0 (record { out = x1 })).out, λ x1. (s6.1
+  (record { out = x1 })).out) i) s3)) (↔ᵖ_intro s3 s3 (Iff-rfl {a = s3}).0 (Iff-rfl {a = s3}).1) in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 (succ-eq-add-one {ℓu_1} α cα i1 i2 i3 i4 x i) y) s2) (λ x1. record { out = ↔ᵖ_mp
+  s5 s3 s7 x1.out }, λ x1. record { out = ↔ᵖ_mpr s5 s3 s7 x1.out })
+
+abbrev pub lt-add-one_iff_of_not_IsMax {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) →
+    (y : α) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 : LT {ℓu_1} α = s1.to_lt in
+    let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ x y in
+    (i2 : Add {ℓu_1} α) → (i3 : One {ℓu_1} α) → (i4 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2⦄
+    ⦃i3 = i3⦄) → (hy : IsMax {ℓu_1} {α = α} ⦃i1 = s2⦄ y → ⊥) → ◌↔◌ {0, 0} (s4 x (i2.add
+    y i3.one)) s5
+lt-add-one_iff_of_not_IsMax = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 : LT {ℓu_1} α = s1.to_lt in
+  let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ x y in
+  λ i2. λ i3. λ i4. λ hy.
+  let s6 : Ω = s2.le x y in
+  let s7 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i4.to_succ_order⦄ y in
+  let s8 : Ω = s3.lt x s7 in
+  let s9 : ◌↔◌ {0, 0} (s4 x s7) s5 = lt-succ_iff_of_not_IsMax {ℓu_1} α i1 i4.to_succ_order y x hy in
+  let s10 = coe 1 0 (i. El (Iffᵖ (propext {a = s8} {b = s6} (λ x1. (s9.0 (record { out = x1 })).out, λ x1. (s9.1
+  (record { out = x1 })).out) i) s6)) (↔ᵖ_intro s6 s6 (Iff-rfl {a = s6}).0 (Iff-rfl {a = s6}).1) in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s4 x (succ-eq-add-one {ℓu_1} α cα s1 i2 i3 i4 y i)) s5) (λ x1. record { out = ↔ᵖ_mp
+  s8 s6 s10 x1.out }, λ x1. record { out = ↔ᵖ_mpr s8 s6 s10 x1.out })
+
+abbrev pub lt-add-one_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (y : α) →
+    (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu_1} α = s1.to_lt in
+    (i2 : Add {ℓu_1} α) → (i3 : One {ℓu_1} α) → (i4 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2⦄
+    ⦃i3 = i3⦄) → (i5 : NoMaxOrder {ℓu_1} α ⦃i1 = s2⦄) → ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α}
+    ⦃i = s2⦄ x (i2.add y i3.one)) (◌≤◌ {ℓu_1} {α = α} ⦃i = s1.to_le⦄ x y)
+lt-add-one_iff = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu_1} α = s1.to_lt in
+  λ i2. λ i3. λ i4. λ i5. lt-add-one_iff_of_not_IsMax {ℓu_1} α cα x y i1 i2 i3 i4 (not_IsMax {ℓu_1} α
+  s1 i5 y)
+
+abbrev pub lt-two_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (i1 : LinearOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu_1} α = s1.to_lt in
+    let s3 = ◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+    let s4 : LE {ℓu_1} α = s1.to_le in
+    (i2 : AddMonoidWithOne {ℓu_1} α) →
+    let s5 : Add {ℓu_1} α = i2.to_add_monoid.to_add in
+    let s6 : α = i2.to_one.one in
+    let s7 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ x s6 in
+    (i3 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s5⦄ ⦃i3 = i2.to_one⦄) → (i4 : NoMaxOrder {ℓu_1}
+    α ⦃i1 = s2⦄) → ◌↔◌ {0, 0} (s3 x (Nat-cast {ℓu_1} {R = α} ⦃i1 = i2.to_nat_cast⦄ 2)) s7
+lt-two_iff = λ α. λ cα. λ x. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu_1} α = s1.to_lt in
+  let s3 = ◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+  let s4 : LE {ℓu_1} α = s1.to_le in
+  λ i2.
+  let s5 : Add {ℓu_1} α = i2.to_add_monoid.to_add in
+  let s6 : α = i2.to_one.one in
+  let s7 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ x s6 in
+  λ i3. λ i4.
+  let s8 : α = s5.add s6 s6 in
+  let s9 : Ω = s2.lt x s8 in
+  let s10 : Ω = s4.le x s6 in
+  let s11 : ◌↔◌ {0, 0} (s3 x s8) s7 = lt-add-one_iff {ℓu_1} α cα x s6 i1 s5 i2.to_one i3 i4 in
+  let s12 = coe 1 0 (i. El (Iffᵖ (propext {a = s9} {b = s10} (λ x1. (s11.0 (record { out = x1 })).out, λ x1. (s11.1
+  (record { out = x1 })).out) i) s10)) (↔ᵖ_intro s10 s10 (Iff-rfl {a = s10}).0 (Iff-rfl {a = s10}).1) in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s3 x (one-add-one-eq-two {ℓu_1} α cα i2 i)) s7) (λ x1. record { out = ↔ᵖ_mp
+  s9 s10 s12 x1.out }, λ x1. record { out = ↔ᵖ_mpr s9 s10 s12 x1.out })
+
+abbrev pub lt-two_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (i1 : LinearOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu_1} α = s1.to_lt in
+    let s3 : LE {ℓu_1} α = s1.to_le in
+    (i2 : AddMonoidWithOne {ℓu_1} α) →
+    let s4 : α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i2.to_nat_cast⦄ 2 in
+    let s5 : Ω = s2.lt x s4 in
+    let s6 : Ω = s3.le x i2.to_one.one in
+    (i3 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2.to_add_monoid.to_add⦄ ⦃i3 = i2.to_one⦄) → (i4 : NoMaxOrder {ℓu_1}
+    α ⦃i1 = s2⦄) → ◌≡◌ {0} {A = Ω} s5 s6
+lt-two_iff-simp_1 = λ α. λ cα. λ x. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu_1} α = s1.to_lt in
+  let s3 : LE {ℓu_1} α = s1.to_le in
+  λ i2.
+  let s4 : α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i2.to_nat_cast⦄ 2 in
+  let s5 : Ω = s2.lt x s4 in
+  let s6 : Ω = s3.le x i2.to_one.one in
+  λ i3. λ i4.
+  let s7 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ x s4) (◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄
+  x i2.to_one.one) = lt-two_iff {ℓu_1} α cα x i1 i2 i3 i4 in
+  propext {a = s5} {b = s6} (λ x1. (s7.0 (record { out = x1 })).out, λ x1. (s7.1 (record { out = x1 })).out)
+
+abbrev pub lt-add-one_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (y : α) →
+    (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu_1} α = s1.to_lt in
+    let s3 : LE {ℓu_1} α = s1.to_le in
+    let s4 : Ω = s3.le x y in
+    (i2 : Add {ℓu_1} α) → (i3 : One {ℓu_1} α) →
+    let s5 : Ω = s2.lt x (i2.add y i3.one) in
+    (i4 : SuccAddOrder {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → (i5 : NoMaxOrder {ℓu_1} α ⦃i1 = s2⦄) →
+    ◌≡◌ {0} {A = Ω} s5 s4
+lt-add-one_iff-simp_1 = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu_1} α = s1.to_lt in
+  let s3 : LE {ℓu_1} α = s1.to_le in
+  let s4 : Ω = s3.le x y in
+  λ i2. λ i3.
+  let s5 : Ω = s2.lt x (i2.add y i3.one) in
+  λ i4. λ i5.
+  let s6 : ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ x (i2.add y i3.one)) (◌≤◌ {ℓu_1} {α = α}
+  ⦃i = s3⦄ x y) = lt-add-one_iff {ℓu_1} α cα x y i1 i2 i3 i4 i5 in
+  propext {a = s5} {b = s4} (λ x1. (s6.0 (record { out = x1 })).out, λ x1. (s6.1 (record { out = x1 })).out)
+
+abbrev pub add-one-le_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (y : α) →
+    (i1 : Preorder {ℓu_1} α) → (i2 : Add {ℓu_1} α) → (i3 : One {ℓu_1} α) → (i4 : SuccAddOrder {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → (i5 : NoMaxOrder {ℓu_1} α ⦃i1 = i1.to_lt⦄) → ◌↔◌ {0, 0}
+    (◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ (i2.add x i3.one) y) (◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄
+    x y)
+add-one-le_iff = λ α. λ cα. λ x. λ y. λ i1. λ i2. λ i3. λ i4. λ i5. add-one-le_iff_of_not_IsMax {ℓu_1}
+  α cα x y i1 i2 i3 i4 (not_IsMax {ℓu_1} α i1 i5 x)
+
+abbrev pub add-one-le_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (y : α) →
+    (i1 : Preorder {ℓu_1} α) → (i2 : Add {ℓu_1} α) → (i3 : One {ℓu_1} α) →
+    let s1 : Ω = i1.to_le.le (i2.add x i3.one) y in
+    (i4 : SuccAddOrder {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → (i5 : NoMaxOrder {ℓu_1} α ⦃i1 = i1.to_lt⦄) →
+    ◌≡◌ {0} {A = Ω} s1 (i1.to_lt.lt x y)
+add-one-le_iff-simp_1 = λ α. λ cα. λ x. λ y. λ i1. λ i2. λ i3.
+  let s1 : Ω = i1.to_le.le (i2.add x i3.one) y in
+  λ i4. λ i5.
+  let s2 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ (i2.add x i3.one) y) (◌<◌ {ℓu_1}
+  {α = α} ⦃i = i1.to_lt⦄ x y) = add-one-le_iff {ℓu_1} α cα x y i1 i2 i3 i4 i5 in
+  propext {a = s1} {b = i1.to_lt.lt x y} (λ x1. (s2.0 (record { out = x1 })).out, λ x1. (s2.1 (record { out = x1 })).out)

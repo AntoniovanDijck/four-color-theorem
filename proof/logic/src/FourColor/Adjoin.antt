@@ -1,0 +1,588 @@
+from ml.Base.Cases use by_cases, or_recᵖ, path-prop, void
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Nat use Nat-add
+from ml.Base.Primitives use Or-inl
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of, ∨ᵖ_left, ∨ᵖ_right
+from ml.Init.Classical use prop_decidable
+from ml.Init.Core use Equivalence-mk, HasEquiv-Equiv-ˢ⁰, Quotient, Quotient-coded, Quotient-exact, Quotient-induction_on, Quotient-induction_on₂, Quotient-lift, Quotient-mk, Quotient-sound, Setoid, Setoid-R, Subtype-ext, Subtype-mk-inj_eq, dite-eq_left, dite-eq_right, inst_has_equiv_of_setoid
+from ml.Init.Data.Function use Injectiveᵖ, Surjectiveᵖ
+from ml.Init.Data.Option.Basic use Option-elim
+from ml.Init.Prelude use Decidable, Option, Option-cases_on, Option-coded, Option-none-con, Option-some-con, Subtype, Subtype-coded, dite'
+from ml.Mathlib.Basic.Finite.Defs use Finite
+from ml.Mathlib.Data.Fintype.EquivFin use Quotient-finite, Subtype-finite
+from ml.Mathlib.Data.Quot use Setoid-ext
+from ml.Mathlib.Order.Setoid.Basic use Setoid-refl', Setoid-symm', Setoid-trans'
+from ml.Mathlib.SetTheory.Cardinal.Finite use Nat-card, Nat-card-eq_of_bijective
+from ml.Mathlib.SetTheory.Cardinal.NatCard use Finite-card_option
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Setoid-adjoin {ℓu_1} : {D : Type ℓu_1} (r : Setoid {ℓu_1} D) (a b : D) → Setoid {ℓu_1} D
+Setoid-adjoin {D} r a b =
+  let s1 = λ (r1 : Setoid {ℓu_1} D) (a1 : D) (b1 : D). Setoid-symm' {ℓu_1} D r1 a1 b1 in
+  let s2 = Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ in
+  let s3 = λ (r1 : Setoid {ℓu_1} D) (a1 : D) (b1 : D) (x : D). Setoid-trans' {ℓu_1} D r1 a1 b1 x in
+  record { r = λ x y. Orᵖ (r.r x y) (Orᵖ (Andᵖ (r.r x a) (r.r y b)) (Andᵖ (r.r x b) (r.r y a))); iseqv = Equivalence-mk {ℓu_1}
+  {α = D} {r = λ x y. Orᵖ (r.r x y) (Orᵖ (Andᵖ (r.r x a) (r.r y b)) (Andᵖ (r.r x b) (r.r y a)))} (λ x. ∨ᵖ_left
+  (r.r x x) (Orᵖ (Andᵖ (r.r x a) (r.r x b)) (Andᵖ (r.r x b) (r.r x a))) (Setoid-refl' {ℓu_1} D r x).out)
+  (λ x y a1.
+  let s4 : Ω = r.r x a in
+  let s5 : Ω = r.r x b in
+  let s6 : Ω = r.r y b in
+  let s7 : Ω = Andᵖ s4 s6 in
+  let s8 : Ω = r.r y a in
+  let s9 : Ω = Andᵖ s5 s8 in
+  let s10 : Ω = r.r y x in
+  let s11 : Ω = Andᵖ s8 s5 in
+  let s12 : Ω = Andᵖ s6 s4 in
+  let s13 : Ω = Orᵖ s11 s12 in
+  let s14 = El (Orᵖ s10 s13) in
+  or_recᵖ {0} (r.r x y) (Orᵖ s7 s9) s14 (λ x1 _ _. x1) a1 (λ h. ∨ᵖ_left s10 s13 (s1 r x y (record { out = h })).out)
+  (λ h. or_recᵖ {0} s7 s9 s14 (λ x1 _ _. x1) h (λ h1. ∨ᵖ_right s10 s13 (∨ᵖ_right s11 s12 (∧ᵖ_intro
+  s6 s4 (∧ᵖ_right s4 s6 h1) (∧ᵖ_left s4 s6 h1)))) (λ h1. ∨ᵖ_right s10 s13 (∨ᵖ_left s11 s12 (∧ᵖ_intro
+  s8 s5 (∧ᵖ_right s5 s8 h1) (∧ᵖ_left s5 s8 h1)))))) (λ x y z a1.
+  let s4 : Ω = r.r x a in
+  let s5 : Ω = r.r x b in
+  let s6 : Ω = r.r y b in
+  let s7 : Ω = Andᵖ s4 s6 in
+  let s8 : Ω = r.r y a in
+  let s9 : Ω = Andᵖ s5 s8 in
+  let s10 : Ω = r.r y z in
+  let s11 : Ω = r.r z b in
+  let s12 : Ω = Andᵖ s8 s11 in
+  let s13 : Ω = r.r z a in
+  let s14 : Ω = Andᵖ s6 s13 in
+  let s15 : Ω = Orᵖ s12 s14 in
+  let s16 : Ω = r.r x z in
+  let s17 : Ω = Andᵖ s4 s11 in
+  let s18 : Ω = Andᵖ s5 s13 in
+  let s19 : Ω = Orᵖ s17 s18 in
+  let s20 = El (Orᵖ s16 s19) in
+  let s21 = El (Orᵖ s10 s15) → s20 in
+  or_recᵖ {0} (r.r x y) (Orᵖ s7 s9) s21 (λ x1 _ _. x1) a1 (λ h a2. or_recᵖ {0} s10 s15 s20 (λ x1 _ _. x1)
+  a2 (λ k. ∨ᵖ_left s16 s19 (s3 r x y z (record { out = h }) (record { out = k })).out) (λ h1. or_recᵖ {0}
+  s12 s14 s20 (λ x1 _ _. x1) h1 (λ h2. ∨ᵖ_right s16 s19 (∨ᵖ_left s17 s18 (∧ᵖ_intro s4 s11 (s3 r x
+  y a (record { out = h }) (record { out = ∧ᵖ_left s8 s11 h2 })).out (∧ᵖ_right s8 s11 h2)))) (λ h2. ∨ᵖ_right
+  s16 s19 (∨ᵖ_right s17 s18 (∧ᵖ_intro s5 s13 (s3 r x y b (record { out = h }) (record { out = ∧ᵖ_left
+  s6 s13 h2 })).out (∧ᵖ_right s6 s13 h2)))))) (λ h. or_recᵖ {0} s7 s9 s21 (λ x1 _ _. x1) h (λ h1 a2.
+  let s22 : El s4 = ∧ᵖ_left s4 s6 h1 in
+  let s23 : s2 y b = record { out = ∧ᵖ_right s4 s6 h1 } in
+  let s24 : s2 x a = record { out = s22 } in
+  or_recᵖ {0} s10 s15 s20 (λ x1 _ _. x1) a2 (λ k. ∨ᵖ_right s16 s19 (∨ᵖ_left s17 s18 (∧ᵖ_intro s4
+  s11 s22 (s3 r z y b (s1 r y z (record { out = k })) s23).out))) (λ h2. or_recᵖ {0} s12 s14 s20 (λ x1 _ _. x1)
+  h2 (λ h3. ∨ᵖ_left s16 s19 (s3 r x b z (s3 r x a b s24 (s1 r b a (s3 r b y a (s1 r y b s23) (record { out = ∧ᵖ_left
+  s8 s11 h3 })))) (s1 r z b (record { out = ∧ᵖ_right s8 s11 h3 }))).out) (λ h3. ∨ᵖ_left s16 s19 (s3 r x
+  a z s24 (s1 r z a (record { out = ∧ᵖ_right s6 s13 h3 }))).out))) (λ h1 a2.
+  let s22 : El s5 = ∧ᵖ_left s5 s8 h1 in
+  let s23 : s2 y a = record { out = ∧ᵖ_right s5 s8 h1 } in
+  let s24 : s2 x b = record { out = s22 } in
+  or_recᵖ {0} s10 s15 s20 (λ x1 _ _. x1) a2 (λ k. ∨ᵖ_right s16 s19 (∨ᵖ_right s17 s18 (∧ᵖ_intro s5
+  s13 s22 (s3 r z y a (s1 r y z (record { out = k })) s23).out))) (λ h2. or_recᵖ {0} s12 s14 s20 (λ x1 _ _. x1)
+  h2 (λ h3. ∨ᵖ_left s16 s19 (s3 r x b z s24 (s1 r z b (record { out = ∧ᵖ_right s8 s11 h3 }))).out) (λ h3. ∨ᵖ_left
+  s16 s19 (s3 r x a z (s3 r x b a s24 (s1 r a b (s3 r a y b (s1 r y a s23) (record { out = ∧ᵖ_left s6 s13 h3 }))))
+  (s1 r z a (record { out = ∧ᵖ_right s6 s13 h3 }))).out))))) }
+
+abbrev pub Setoid-adjoin-eq_of {ℓu_1} : (D : Type ℓu_1) →
+    let s1 = Setoid {ℓu_1} D in
+    (r : s1) →
+    let s2 = Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ in
+    (a : D) → (b : D) → (hab : s2 a b) → (x : D) → (y : D) →
+    let s3 = s2 x y in
+    ◌↔◌ {0, 0} (Setoid-R {ℓu_1} {α = D} ⦃self = Setoid-adjoin {ℓu_1} {D = D} r a b⦄ x y) s3
+Setoid-adjoin-eq_of = λ D.
+  let s1 = Setoid {ℓu_1} D in
+  λ r.
+  let s2 = Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ in
+  λ a. λ b. λ hab. λ x. λ y.
+  let s3 = s2 x y in
+  let s4 = λ (r1 : s1) (a1 : D) (b1 : D) (z : D). Setoid-trans' {ℓu_1} D r1 a1 b1 z in
+  let s5 = λ (r1 : s1) (a1 : D) (b1 : D). Setoid-symm' {ℓu_1} D r1 a1 b1 in
+  let s6 : Ω = r.r x y in
+  let s7 : Ω = Andᵖ (r.r x a) (r.r y b) in
+  let s8 : Ω = Andᵖ (r.r x b) (r.r y a) in
+  let s9 : Ω = Orᵖ s7 s8 in
+  (λ a1. or_recᵖ {0} s6 s9 s3 (λ x1 _ _. x1) a1.out (λ h. record { out = h }) (λ h. or_recᵖ {0} s7 s8 s3
+  (λ x1 _ _. x1) h (λ h1. s4 r x a y (record { out = ∧ᵖ_left (r.r x a) (r.r y b) h1 }) (s4 r a b y hab (s5
+  r y b (record { out = ∧ᵖ_right (r.r x a) (r.r y b) h1 })))) (λ h1. s4 r x b y (record { out = ∧ᵖ_left
+  (r.r x b) (r.r y a) h1 }) (s4 r b a y (s5 r a b hab) (s5 r y a (record { out = ∧ᵖ_right (r.r x b) (r.r y a)
+  h1 }))))), λ x1. record { out = ∨ᵖ_intro {0, 0} s6 s9 (El s6) (El s9) (λ x2. x2) (λ x2. x2) (Or-inl {a = s6}
+  {b = s9} x1.out) })
+
+abbrev pub Setoid-adjoin-eq_self_of {ℓu_1} : (D : Type ℓu_1) →
+    let s1 = Setoid {ℓu_1} D in
+    (cD : Coded {ℓu_1} D) → (r : s1) → (a : D) → (b : D) →
+    let s2 : s1 = Setoid-adjoin {ℓu_1} {D = D} r a b in
+    (hab : Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ a b) → ◌≡◌ {ℓu_1} {A = s1} s2 r
+Setoid-adjoin-eq_self_of = λ D.
+  let s1 = Setoid {ℓu_1} D in
+  λ cD. λ r. λ a. λ b.
+  let s2 : s1 = Setoid-adjoin {ℓu_1} {D = D} r a b in
+  λ hab. Setoid-ext {ℓu_1} D cD s2 r (Setoid-adjoin-eq_of {ℓu_1} D r a b hab)
+
+abbrev pub card-subtype-ne-add-one {ℓu_2} : (α : Type ℓu_2) →
+    let s1 = ◌≢ᵖ◌ {ℓu_2} {A = α} in
+    (cα : Coded {ℓu_2} α) →
+    let s2 : ℕ = Nat-card {ℓu_2} α ⦃cα = cα⦄ in
+    (i1 : Finite {ℓu_2} α) → (b : α) →
+    let s3 = Subtype {ℓu_2} {α = α} (λ x. s1 x b) in
+    let s4 : Coded {ℓu_2} s3 = Subtype-coded {ℓu_2} {α = α} ⦃cα = cα⦄ {p = λ x. s1 x b} in
+    ◌≡◌ {0} {A = ℕ} (Nat-add (Nat-card {ℓu_2} s3 ⦃cα = s4⦄) 1) s2
+card-subtype-ne-add-one = λ α.
+  let s1 = ◌≢ᵖ◌ {ℓu_2} {A = α} in
+  λ cα.
+  let s2 : ℕ = Nat-card {ℓu_2} α ⦃cα = cα⦄ in
+  λ i1. λ b.
+  let s3 = Subtype {ℓu_2} {α = α} (λ x. s1 x b) in
+  let s4 : Coded {ℓu_2} s3 = Subtype-coded {ℓu_2} {α = α} ⦃cα = cα⦄ {p = λ x. s1 x b} in
+  let s5 = Option {ℓu_2} s3 in
+  let s6 = Option-elim {ℓu_2, ℓu_2} {α = s3} {β = α} in
+  let s7 : s5 → α = λ o. s6 o b (λ a. a.val) in
+  let s8 : α = s6 Option-none-con b (λ a. a.val) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Finite-card_option {ℓu_2} s3 s4 (Subtype-finite {ℓu_2} α cα i1 (λ x. s1
+  x b)) i) s2) (Nat-card-eq_of_bijective {ℓu_2, ℓu_2} s5 (Option-coded {ℓu_2} {α = s3} ⦃cα = s4⦄) α
+  cα s7 (record { out = ∧ᵖ_intro (Injectiveᵖ {ℓu_2, ℓu_2} {α = s5} {β = α} s7) (Surjectiveᵖ {ℓu_2, ℓu_2}
+  {α = s5} {β = α} s7) (∀ᵖ_intro {ℓu_2} s5 (λ o. Allᵖ {ℓu_2} s5 (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2}
+  α (s6 o b (λ a. a.val)) (s6 a₂ b (λ a. a.val)))) (λ _. Eqᵖ {ℓu_2} s5 o a₂))) (λ o.
+  let s9 : α = s6 o b (λ a. a.val) in
+  ∀ᵖ_intro {ℓu_2} s5 (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2} α s9 (s6 a₂ b (λ a. a.val)))) (λ _. Eqᵖ {ℓu_2}
+  s5 o a₂)) (λ a₂.
+  let s10 : α = s6 a₂ b (λ a. a.val) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_2} α s9 s10)) (λ _. Eqᵖ {ℓu_2} s5 o a₂) (λ a. ≡ᵖ_intro {ℓu_2}
+  s5 o a₂ (Option-cases_on {ℓu_2, ℓu_2} {α = s3} {motive = λ o1. (a₂1 : s5) → ◌≡◌ {ℓu_2} {A = α}
+  (s6 o1 b (λ a1. a1.val)) (s6 a₂1 b (λ a1. a1.val)) → ◌≡◌ {ℓu_2} {A = s5} o1 a₂1} o (λ o1. Option-cases_on {ℓu_2, ℓu_2}
+  {α = s3} {motive = λ o2. ◌≡◌ {ℓu_2} {A = α} s8 (s6 o2 b (λ a1. a1.val)) → ◌≡◌ {ℓu_2} {A = s5}
+  Option-none-con o2} o1 (λ _ _. Option-none-con) (λ a1 h.
+  let s11 : α = s6 (Option-some-con a1) b (λ a2. a2.val) in
+  void {ℓu_2} (◌≡◌ {ℓu_2} {A = s5} Option-none-con (Option-some-con a1)) (⊥ᵖ_elim (∀ᵖ_elim {0}
+  (El (Eqᵖ {ℓu_2} α a1.val b)) (λ _. Falseᵖ) a1.property (≡ᵖ_intro {ℓu_2} α s11 s8 (Eq-symm {ℓu_2}
+  {α = α} {a = s8} {b = s11} h)))))) (λ a1 a₂1.
+  let s11 : α = s6 (Option-some-con a1) b (λ a2. a2.val) in
+  Option-cases_on {ℓu_2, ℓu_2} {α = s3} {motive = λ a₂2. ◌≡◌ {ℓu_2} {A = α} s11 (s6 a₂2 b (λ a2. a2.val)) →
+  ◌≡◌ {ℓu_2} {A = s5} (Option-some-con a1) a₂2} a₂1 (λ h. void {ℓu_2} (◌≡◌ {ℓu_2} {A = s5}
+  (Option-some-con a1) Option-none-con) (⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_2} α a1.val b)) (λ _. Falseᵖ)
+  a1.property (≡ᵖ_intro {ℓu_2} α s11 s8 h)))) (λ q h i. Option-some-con (Subtype-ext {ℓu_2} α cα (λ x. s1
+  x b) a1 q h i))) a₂ (≡ᵖ_elim {ℓu_2} α cα s9 s10 a)))))) (∀ᵖ_intro {ℓu_2} α (λ x. Existsᵖ {ℓu_2}
+  s5 (λ a₂. Eqᵖ {ℓu_2} α (s6 a₂ b (λ a. a.val)) x)) (λ x.
+  let s9 : s5 → Ω = λ a₂. Eqᵖ {ℓu_2} α (s6 a₂ b (λ a. a.val)) x in
+  by_cases {ℓu_2, 0} (◌≡◌ {ℓu_2} {A = α} x b) (path-prop {ℓu_2} α cα x b) (El (Existsᵖ {ℓu_2}
+  s5 s9)) (λ hx. ∃ᵖ_of {ℓu_2} s5 s9 Option-none-con (≡ᵖ_intro {ℓu_2} α b x (Eq-symm {ℓu_2} {α = α}
+  {a = x} {b = b} hx))) (λ hx.
+  let s10 : s5 = Option-some-con (record { val = x; property = ¬ᵖ_intro (Eqᵖ {ℓu_2} α x b) (λ x1. hx (≡ᵖ_elim {ℓu_2}
+  α cα x b x1)) }) in
+  let s11 : α = s6 s10 b (λ a. a.val) in
+  ∃ᵖ_of {ℓu_2} s5 s9 s10 (≡ᵖ_intro {ℓu_2} α s11 x (λ _. s11))))) }))
+
+abbrev pub Setoid-card_quotient_adjoin_of_not {ℓu_1} : (D : Type ℓu_1) →
+    let s1 = Setoid {ℓu_1} D in
+    (cD : Coded {ℓu_1} D) → (i1 : Finite {ℓu_1} D) → (r : s1) →
+    let s2 = Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ in
+    let s3 = Quotient {ℓu_1} {α = D} r in
+    let s4 : Coded {ℓu_1} s3 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = r} in
+    let s5 : ℕ = Nat-card {ℓu_1} s3 ⦃cα = s4⦄ in
+    (a : D) → (b : D) →
+    let s6 : s1 = Setoid-adjoin {ℓu_1} {D = D} r a b in
+    let s7 = Quotient {ℓu_1} {α = D} s6 in
+    let s8 : Coded {ℓu_1} s7 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = s6} in
+    (hab : s2 a b → ⊥) → ◌≡◌ {0} {A = ℕ} (Nat-add (Nat-card {ℓu_1} s7 ⦃cα = s8⦄) 1) s5
+Setoid-card_quotient_adjoin_of_not = λ D.
+  let s1 = Setoid {ℓu_1} D in
+  λ cD. λ i1. λ r.
+  let s2 = Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ in
+  let s3 = Quotient {ℓu_1} {α = D} r in
+  let s4 : Coded {ℓu_1} s3 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = r} in
+  let s5 : ℕ = Nat-card {ℓu_1} s3 ⦃cα = s4⦄ in
+  λ a. λ b.
+  let s6 : s1 = Setoid-adjoin {ℓu_1} {D = D} r a b in
+  let s7 = Quotient {ℓu_1} {α = D} s6 in
+  let s8 : Coded {ℓu_1} s7 = Quotient-coded {ℓu_1} {α = D} ⦃cα = cD⦄ {s = s6} in
+  λ hab.
+  let s9 = Quotient-mk {ℓu_1} {α = D} in
+  let s10 = λ (s : s1) (a1 : D) (a2 : D). Quotient-exact {ℓu_1} D s a1 a2 in
+  let s11 = λ (s : s1) (a1 : D) (a2 : D) (b1 : D). Setoid-trans' {ℓu_1} D s a1 a2 b1 in
+  let s12 = λ (s : s1) (a1 : D) (a2 : D). Setoid-symm' {ℓu_1} D s a1 a2 in
+  let s13 = λ (s : s1) (a1 : D) (a2 : D). Quotient-sound {ℓu_1} D s a1 a2 in
+  let s14 = s3 → Ω in
+  let s15 = ◌≢ᵖ◌ {ℓu_1} {A = s3} in
+  let s16 = λ (p : s14).
+  let s17 = Subtype {ℓu_1} {α = s3} p in
+  λ (a1 : s17) (a2 : s17). Subtype-ext {ℓu_1} s3 s4 p a1 a2 in
+  let s17 : s3 = s9 r a in
+  let s18 : s3 = s9 r b in
+  let s19 : s14 = λ q. s15 q s18 in
+  let s20 = Subtype {ℓu_1} {α = s3} s19 in
+  let s21 : Coded {ℓu_1} s20 = Subtype-coded {ℓu_1} {α = s3} ⦃cα = s4⦄ {p = s19} in
+  let s22 = Quotient-lift {ℓu_1, ℓu_1} {α = D} {β = s20} ⦃cβ = s21⦄ {s = s6} in
+  let hne : (x : D) → (s2 x b → ⊥) → ◌≡◌ {ℓu_1} {A = s3} (s9 r x) s18 → ⊥ = λ x a1 hc. a1 (record {
+  out = (s10 r x b hc).out }) in
+  let hane : ◌≡◌ {ℓu_1} {A = s3} s17 s18 → ⊥ = hne a hab in
+  let s23 : El (s15 s17 s18) = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s17 s18) (λ x. hane (≡ᵖ_elim {ℓu_1} s3 s4 s17
+  s18 x)) in
+  let s24 : s20 = record { val = s17; property = s23 } in
+  let hwd : (x : D) →
+  let s25 : s3 = s9 r x in
+  (y : D) →
+  let s26 : s3 = s9 r y in
+  Setoid-R {ℓu_1} {α = D} ⦃self = s6⦄ x y → ◌≡◌ {ℓu_1} {A = s20} (dite' {ℓu_1} {α = s20} (r.r
+  x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s25; property = ¬ᵖ_intro (Eqᵖ {ℓu_1}
+  s3 s25 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s25 s18 x1)) }))
+  (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne y (λ x2. ¬ᵖ_elim (r.r y b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) = λ x y a1.
+  let s25 : Ω = r.r x a in
+  let s26 : Ω = r.r x b in
+  let s27 : Decidable s26 = prop_decidable s26 in
+  let s28 : s3 = s9 r x in
+  let s29 : Ω = Eqᵖ {ℓu_1} s3 s28 s18 in
+  let s30 : s20 = dite' {ℓu_1} {α = s20} s26 ⦃h = s27⦄ (λ _. s24) (λ hx. record { val = s28; property = ¬ᵖ_intro
+  s29 (λ x1. hne x (λ x2. ¬ᵖ_elim s26 hx x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s28 s18 x1)) }) in
+  let s31 = s2 x b in
+  let s32 : Ω = r.r y b in
+  let s33 : Ω = Andᵖ s25 s32 in
+  let s34 : Ω = Andᵖ s26 (r.r y a) in
+  let s35 : Decidable s32 = prop_decidable s32 in
+  let s36 : s3 = s9 r y in
+  let s37 : Ω = Eqᵖ {ℓu_1} s3 s36 s18 in
+  let s38 : s20 = dite' {ℓu_1} {α = s20} s32 ⦃h = s35⦄ (λ _. s24) (λ hx. record { val = s36; property = ¬ᵖ_intro
+  s37 (λ x1. hne y (λ x2. ¬ᵖ_elim s32 hx x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s36 s18 x1)) }) in
+  let s39 = ◌≡◌ {ℓu_1} {A = s20} s30 s38 in
+  let s40 = path-prop {ℓu_1} s20 s21 s30 s38 in
+  let s41 = s2 y b → ⊥ in
+  or_recᵖ {ℓu_1} (r.r x y) (Orᵖ s33 s34) s39 s40 a1.out (λ h. by_cases {0, ℓu_1} s31 (λ x1 _ _. x1) s39
+  (λ hx. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s20} (dite-eq_left {ℓu_1} s26 s27 hx.out s20 s21 (λ _. s24) (λ hx1. record {
+  val = s28; property = ¬ᵖ_intro s29 (λ x1. hne x (λ x2. ¬ᵖ_elim s26 hx1 x2.out) (≡ᵖ_elim {ℓu_1} s3
+  s4 s28 s18 x1)) }) i) (dite-eq_left {ℓu_1} s32 s35 (s11 r y x b (s12 r x y (record { out = h })) hx).out s20
+  s21 (λ _. s24) (λ hx1. record { val = s36; property = ¬ᵖ_intro s37 (λ x1. hne y (λ x2. ¬ᵖ_elim s32 hx1
+  x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s36 s18 x1)) }) i)) (λ _. s24)) (λ hx.
+  let hy : s41 = λ hc. hx (s11 r x y b (record { out = h }) hc) in coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s20} (dite-eq_right {ℓu_1}
+  s26 s27 (λ x1. hx (record { out = x1 })) s20 s21 (λ _. s24) (λ hx1. record { val = s28; property = ¬ᵖ_intro
+  s29 (λ x1. hne x (λ x2. ¬ᵖ_elim s26 hx1 x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s28 s18 x1)) }) i) (dite-eq_right {ℓu_1}
+  s32 s35 (λ x1. hy (record { out = x1 })) s20 s21 (λ _. s24) (λ hx1. record { val = s36; property = ¬ᵖ_intro
+  s37 (λ x1. hne y (λ x2. ¬ᵖ_elim s32 hx1 x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s36 s18 x1)) }) i)) (s16 s19
+  (record { val = s28; property = ¬ᵖ_intro s29 (λ x1. hne x hx (≡ᵖ_elim {ℓu_1} s3 s4 s28 s18 x1)) }) (record {
+  val = s36; property = ¬ᵖ_intro s37 (λ x1. hne y hy (≡ᵖ_elim {ℓu_1} s3 s4 s36 s18 x1)) }) (s13 r x y
+  (record { out = h }))))) (λ h. or_recᵖ {ℓu_1} s33 s34 s39 s40 h (λ h1.
+  let s42 : El s25 = ∧ᵖ_left s25 s32 h1 in
+  let hx : s31 → ⊥ = λ hc. hab (s11 r a x b (s12 r x a (record { out = s42 })) hc) in coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s20} (dite-eq_right {ℓu_1} s26 s27 (λ x1. hx (record { out = x1 })) s20 s21 (λ _. s24) (λ hx1. record {
+  val = s28; property = ¬ᵖ_intro s29 (λ x1. hne x (λ x2. ¬ᵖ_elim s26 hx1 x2.out) (≡ᵖ_elim {ℓu_1} s3
+  s4 s28 s18 x1)) }) i) (dite-eq_left {ℓu_1} s32 s35 (∧ᵖ_right s25 s32 h1) s20 s21 (λ _. s24) (λ hx1. record {
+  val = s36; property = ¬ᵖ_intro s37 (λ x1. hne y (λ x2. ¬ᵖ_elim s32 hx1 x2.out) (≡ᵖ_elim {ℓu_1} s3
+  s4 s36 s18 x1)) }) i)) (s16 s19 (record { val = s28; property = ¬ᵖ_intro s29 (λ x1. hne x hx (≡ᵖ_elim {ℓu_1}
+  s3 s4 s28 s18 x1)) }) s24 (s13 r x a (record { out = s42 })))) (λ h1.
+  let s42 : s2 a y = s12 r y a (record { out = ∧ᵖ_right s26 (r.r y a) h1 }) in
+  let hy : s41 = λ hc. hab (s11 r a y b s42 hc) in coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s20} (dite-eq_left {ℓu_1}
+  s26 s27 (∧ᵖ_left s26 (r.r y a) h1) s20 s21 (λ _. s24) (λ hx. record { val = s28; property = ¬ᵖ_intro
+  s29 (λ x1. hne x (λ x2. ¬ᵖ_elim s26 hx x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s28 s18 x1)) }) i) (dite-eq_right {ℓu_1}
+  s32 s35 (λ x1. hy (record { out = x1 })) s20 s21 (λ _. s24) (λ hx. record { val = s36; property = ¬ᵖ_intro
+  s37 (λ x1. hne y (λ x2. ¬ᵖ_elim s32 hx x2.out) (≡ᵖ_elim {ℓu_1} s3 s4 s36 s18 x1)) }) i)) (s16 s19 s24
+  (record { val = s36; property = ¬ᵖ_intro s37 (λ x1. hne y hy (≡ᵖ_elim {ℓu_1} s3 s4 s36 s18 x1)) }) (s13
+  r a y (record { out = s42.out }))))) in
+  let s25 : s7 → s20 = s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b1 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b1 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b1 b) ⦃h = prop_decidable
+  (r.r b1 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b1 (λ x1. ¬ᵖ_elim (r.r b1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b1 (record { out = a1.out }))) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-add (Nat-card-eq_of_bijective {ℓu_1, ℓu_1} s7 s8 s20 s21 s25 (record {
+  out = ∧ᵖ_intro (Injectiveᵖ {ℓu_1, ℓu_1} {α = s7} {β = s20} s25) (Surjectiveᵖ {ℓu_1, ℓu_1} {α = s7}
+  {β = s20} s25) (∀ᵖ_intro {ℓu_1} s7 (λ u. Allᵖ {ℓu_1} s7 (λ v. Allᵖ {0} (El (Eqᵖ {ℓu_1} s20
+  (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b1 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b1 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b1 b) ⦃h = prop_decidable
+  (r.r b1 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b1 (λ x1. ¬ᵖ_elim (r.r b1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b1 (record { out = a1.out })))
+  u) (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b1 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b1 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b1 b) ⦃h = prop_decidable
+  (r.r b1 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b1 (λ x1. ¬ᵖ_elim (r.r b1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b1 (record { out = a1.out })))
+  v))) (λ _. Eqᵖ {ℓu_1} s7 u v))) (λ u. ∀ᵖ_intro {ℓu_1} s7 (λ v. Allᵖ {0} (El (Eqᵖ {ℓu_1} s20
+  (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b1 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b1 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b1 b) ⦃h = prop_decidable
+  (r.r b1 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b1 (λ x1. ¬ᵖ_elim (r.r b1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b1 (record { out = a1.out })))
+  u) (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b1 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b1 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b1 b) ⦃h = prop_decidable
+  (r.r b1 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b1 (λ x1. ¬ᵖ_elim (r.r b1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b1 (record { out = a1.out })))
+  v))) (λ _. Eqᵖ {ℓu_1} s7 u v)) (λ v. Quotient-induction_on₂ {ℓu_1, ℓu_1} D D s6 s6 (λ u1 v1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} s20 (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b1 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b1 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b1 b) ⦃h = prop_decidable
+  (r.r b1 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b1 (λ x1. ¬ᵖ_elim (r.r b1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b1 (record { out = a1.out })))
+  u1) (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b1 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b1 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b1 b) ⦃h = prop_decidable
+  (r.r b1 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b1 (λ x1. ¬ᵖ_elim (r.r b1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b1 (record { out = a1.out })))
+  v1))) (λ _. Eqᵖ {ℓu_1} s7 u1 v1)) u v (λ y b1.
+  let s26 : s7 = s9 s6 y in
+  let s27 : Ω = r.r y b in
+  let s28 : Decidable s27 = prop_decidable s27 in
+  let s29 : s3 = s9 r y in
+  let s30 : Ω = Eqᵖ {ℓu_1} s3 s29 s18 in
+  let s31 : s7 = s9 s6 b1 in
+  let s32 = HasEquiv-Equiv-ˢ⁰ {ℓu_1} {α = D} ⦃self = inst_has_equiv_of_setoid {ℓu_1} {α = D} ⦃i1 = s6⦄⦄
+  y b1 in
+  let s33 = s2 b1 b in
+  let s34 : Ω = r.r y b1 in
+  let s35 : Ω = r.r b1 b in
+  let s36 : Ω = Andᵖ (r.r y a) s35 in
+  let s37 : Ω = Andᵖ s27 (r.r b1 a) in
+  let s38 : Ω = Orᵖ s36 s37 in
+  let s39 : s3 = s9 r b1 in
+  let s40 : Ω = Eqᵖ {ℓu_1} s3 s39 s18 in
+  let s41 : Decidable s35 = prop_decidable s35 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} s20 (s22 (λ x.
+  let s42 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s42;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s42 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s42 s18 x1)) })) (λ y1 b2 a1.
+  let s42 : s3 = s9 r y1 in
+  let s43 : s3 = s9 r b2 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y1 b) ⦃h = prop_decidable (r.r y1 b)⦄ (λ _. s24)
+  (λ hx. record { val = s42; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s42 s18) (λ x. hne y1 (λ x1. ¬ᵖ_elim
+  (r.r y1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s42 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b2 b) ⦃h = prop_decidable
+  (r.r b2 b)⦄ (λ _. s24) (λ hx. record { val = s43; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s43 s18) (λ x. hne
+  b2 (λ x1. ¬ᵖ_elim (r.r b2 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s43 s18 x)) })) (hwd y1 b2 (record { out = a1.out })))
+  s26) (s22 (λ x.
+  let s42 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s42;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s42 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s42 s18 x1)) })) (λ y1 b2 a1.
+  let s42 : s3 = s9 r y1 in
+  let s43 : s3 = s9 r b2 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y1 b) ⦃h = prop_decidable (r.r y1 b)⦄ (λ _. s24)
+  (λ hx. record { val = s42; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s42 s18) (λ x. hne y1 (λ x1. ¬ᵖ_elim
+  (r.r y1 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s42 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b2 b) ⦃h = prop_decidable
+  (r.r b2 b)⦄ (λ _. s24) (λ hx. record { val = s43; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s43 s18) (λ x. hne
+  b2 (λ x1. ¬ᵖ_elim (r.r b2 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s43 s18 x)) })) (hwd y1 b2 (record { out = a1.out })))
+  s31))) (λ _. Eqᵖ {ℓu_1} s7 s26 s31) (λ hxy. ≡ᵖ_intro {ℓu_1} s7 s26 s31 (s13 s6 y b1 (by_cases {0, 0}
+  (s2 y b) (λ x _ _. x) s32 (λ hx. by_cases {0, 0} s33 (λ x _ _. x) s32 (λ hy. record { out = ∨ᵖ_left s34
+  s38 (s11 r y b b1 hx (s12 r b1 b hy)).out }) (λ hy. record { out = ∨ᵖ_right s34 s38 (∨ᵖ_right s36 s37
+  (∧ᵖ_intro s27 (r.r b1 a) hx.out (s12 r a b1 (record { out = (s10 r a b1 (≡ᵖ_elim {ℓu_1} s3 s4 s17 s39
+  (coe 0 1 (i2. El (Subtype-mk-inj_eq {ℓu_1} s3 s4 s19 s17 s23 s39 (¬ᵖ_intro s40 (λ x. hne b1 hy (≡ᵖ_elim {ℓu_1}
+  s3 s4 s39 s18 x))) i2)) (coe 0 1 (i2. El (Eqᵖ {ℓu_1} s20 (dite-eq_left {ℓu_1} s27 s28 hx.out s20 s21 (λ _. s24)
+  (λ hx1. record { val = s29; property = ¬ᵖ_intro s30 (λ x. hne y (λ x1. ¬ᵖ_elim s27 hx1 x1.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s29 s18 x)) }) i2) (dite-eq_right {ℓu_1} s35 s41 (λ x. hy (record { out = x })) s20 s21 (λ _. s24) (λ hx1. record {
+  val = s39; property = ¬ᵖ_intro s40 (λ x. hne b1 (λ x1. ¬ᵖ_elim s35 hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3
+  s4 s39 s18 x)) }) i2))) hxy)))).out })).out)) })) (λ hx.
+  let s42 : El (s15 s29 s18) = ¬ᵖ_intro s30 (λ x. hne y hx (≡ᵖ_elim {ℓu_1} s3 s4 s29 s18 x)) in
+  by_cases {0, 0} s33 (λ x _ _. x) s32 (λ hy. record { out = ∨ᵖ_right s34 s38 (∨ᵖ_left s36 s37 (∧ᵖ_intro
+  (r.r y a) s35 (s10 r y a (≡ᵖ_elim {ℓu_1} s3 s4 s29 s17 (coe 0 1 (i2. El (Subtype-mk-inj_eq {ℓu_1} s3 s4
+  s19 s29 s42 s17 s23 i2)) (coe 0 1 (i2. El (Eqᵖ {ℓu_1} s20 (dite-eq_right {ℓu_1} s27 s28 (λ x. hx (record {
+  out = x })) s20 s21 (λ _. s24) (λ hx1. record { val = s29; property = ¬ᵖ_intro s30 (λ x. hne y (λ x1. ¬ᵖ_elim
+  s27 hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s29 s18 x)) }) i2) (dite-eq_left {ℓu_1} s35 s41 hy.out s20 s21 (λ _. s24)
+  (λ hx1. record { val = s39; property = ¬ᵖ_intro s40 (λ x. hne b1 (λ x1. ¬ᵖ_elim s35 hx1 x1.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s39 s18 x)) }) i2))) hxy)))).out hy.out)) }) (λ hy. record { out = ∨ᵖ_left s34 s38 (s10 r y b1 (≡ᵖ_elim {ℓu_1}
+  s3 s4 s29 s39 (coe 0 1 (i2. El (Subtype-mk-inj_eq {ℓu_1} s3 s4 s19 s29 s42 s39 (¬ᵖ_intro s40 (λ x. hne b1
+  hy (≡ᵖ_elim {ℓu_1} s3 s4 s39 s18 x))) i2)) (coe 0 1 (i2. El (Eqᵖ {ℓu_1} s20 (dite-eq_right {ℓu_1}
+  s27 s28 (λ x. hx (record { out = x })) s20 s21 (λ _. s24) (λ hx1. record { val = s29; property = ¬ᵖ_intro
+  s30 (λ x. hne y (λ x1. ¬ᵖ_elim s27 hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s29 s18 x)) }) i2) (dite-eq_right {ℓu_1}
+  s35 s41 (λ x. hy (record { out = x })) s20 s21 (λ _. s24) (λ hx1. record { val = s39; property = ¬ᵖ_intro
+  s40 (λ x. hne b1 (λ x1. ¬ᵖ_elim s35 hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s39 s18 x)) }) i2))) hxy)))).out })))))))))
+  (∀ᵖ_intro {ℓu_1} s20 (λ b1. Existsᵖ {ℓu_1} s7 (λ v. Eqᵖ {ℓu_1} s20 (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b2 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b2 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b2 b) ⦃h = prop_decidable
+  (r.r b2 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b2 (λ x1. ¬ᵖ_elim (r.r b2 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b2 (record { out = a1.out })))
+  v) b1)) (λ b1. ∀ᵖ_elim {0} (El (s15 b1.val s18)) (λ hq. Existsᵖ {ℓu_1} s7 (λ u. Eqᵖ {ℓu_1} s20
+  (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b2 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b2 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b2 b) ⦃h = prop_decidable
+  (r.r b2 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b2 (λ x1. ¬ᵖ_elim (r.r b2 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b2 (record { out = a1.out })))
+  u) (record { val = b1.val; property = hq }))) (Quotient-induction_on {ℓu_1} D r (λ q. Allᵖ {0} (El (s15 q
+  s18)) (λ hq. Existsᵖ {ℓu_1} s7 (λ u. Eqᵖ {ℓu_1} s20 (s22 (λ x.
+  let s26 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx. record { val = s26;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s26 s18 x1)) })) (λ y b2 a1.
+  let s26 : s3 = s9 r y in
+  let s27 : s3 = s9 r b2 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y b) ⦃h = prop_decidable (r.r y b)⦄ (λ _. s24)
+  (λ hx. record { val = s26; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s26 s18) (λ x. hne y (λ x1. ¬ᵖ_elim
+  (r.r y b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b2 b) ⦃h = prop_decidable
+  (r.r b2 b)⦄ (λ _. s24) (λ hx. record { val = s27; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s27 s18) (λ x. hne
+  b2 (λ x1. ¬ᵖ_elim (r.r b2 b) hx x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s27 s18 x)) })) (hwd y b2 (record { out = a1.out })))
+  u) (record { val = q; property = hq })))) b1.val (λ y.
+  let s26 : s3 = s9 r y in
+  let s27 : Ω = Eqᵖ {ℓu_1} s3 s26 s18 in
+  ∀ᵖ_intro {0} (El (s15 s26 s18)) (λ hx. Existsᵖ {ℓu_1} s7 (λ u. Eqᵖ {ℓu_1} s20 (s22 (λ x.
+  let s28 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx1. record { val = s28;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s28 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx1 x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s28 s18 x1)) })) (λ y1 b2 a1.
+  let s28 : s3 = s9 r y1 in
+  let s29 : s3 = s9 r b2 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y1 b) ⦃h = prop_decidable (r.r y1 b)⦄ (λ _. s24)
+  (λ hx1. record { val = s28; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s28 s18) (λ x. hne y1 (λ x1. ¬ᵖ_elim
+  (r.r y1 b) hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s28 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b2 b) ⦃h = prop_decidable
+  (r.r b2 b)⦄ (λ _. s24) (λ hx1. record { val = s29; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s29 s18) (λ x. hne
+  b2 (λ x1. ¬ᵖ_elim (r.r b2 b) hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s29 s18 x)) })) (hwd y1 b2 (record {
+  out = a1.out }))) u) (record { val = s26; property = hx }))) (λ hx.
+  let s28 : s20 = record { val = s26; property = hx } in
+  let hxb : s2 y b → ⊥ = λ x. ⊥ᵖ_elim (∀ᵖ_elim {0} (El s27) (λ _. Falseᵖ) hx (≡ᵖ_intro {ℓu_1}
+  s3 s26 s18 (s13 r y b (record { out = x.out })))) in
+  let s29 : s20 = record { val = s26; property = ¬ᵖ_intro s27 (λ x. hne y hxb (≡ᵖ_elim {ℓu_1} s3 s4 s26
+  s18 x)) } in
+  ∃ᵖ_of {ℓu_1} s7 (λ u. Eqᵖ {ℓu_1} s20 (s22 (λ x.
+  let s30 : s3 = s9 r x in
+  dite' {ℓu_1} {α = s20} (r.r x b) ⦃h = prop_decidable (r.r x b)⦄ (λ _. s24) (λ hx1. record { val = s30;
+  property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s30 s18) (λ x1. hne x (λ x2. ¬ᵖ_elim (r.r x b) hx1 x2.out) (≡ᵖ_elim {ℓu_1}
+  s3 s4 s30 s18 x1)) })) (λ y1 b2 a1.
+  let s30 : s3 = s9 r y1 in
+  let s31 : s3 = s9 r b2 in
+  ≡ᵖ_intro {ℓu_1} s20 (dite' {ℓu_1} {α = s20} (r.r y1 b) ⦃h = prop_decidable (r.r y1 b)⦄ (λ _. s24)
+  (λ hx1. record { val = s30; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s30 s18) (λ x. hne y1 (λ x1. ¬ᵖ_elim
+  (r.r y1 b) hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s30 s18 x)) })) (dite' {ℓu_1} {α = s20} (r.r b2 b) ⦃h = prop_decidable
+  (r.r b2 b)⦄ (λ _. s24) (λ hx1. record { val = s31; property = ¬ᵖ_intro (Eqᵖ {ℓu_1} s3 s31 s18) (λ x. hne
+  b2 (λ x1. ¬ᵖ_elim (r.r b2 b) hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s31 s18 x)) })) (hwd y1 b2 (record {
+  out = a1.out }))) u) s28) (s9 s6 y) (coe 1 0 (i2. El (Eqᵖ {ℓu_1} s20 (dite-eq_right {ℓu_1} (r.r y b) (prop_decidable
+  (r.r y b)) (λ x. hxb (record { out = x })) s20 s21 (λ _. s24) (λ hx1. record { val = s26; property = ¬ᵖ_intro
+  s27 (λ x. hne y (λ x1. ¬ᵖ_elim (r.r y b) hx1 x1.out) (≡ᵖ_elim {ℓu_1} s3 s4 s26 s18 x)) }) i2) s28))
+  (≡ᵖ_intro {ℓu_1} s20 s29 s28 (λ _. s29)))))) b1.property)) }) i) 1) s5) (card-subtype-ne-add-one {ℓu_1}
+  s3 s4 (Quotient-finite {ℓu_1} D cD i1 r) s18)
+
+abbrev pub Setoid-adjoin_iff {ℓu_1} : (D : Type ℓu_1) → (r : Setoid {ℓu_1} D) →
+    let s1 = Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ in
+    (a : D) → (b : D) →
+    let s2 : Setoid {ℓu_1} D = Setoid-adjoin {ℓu_1} {D = D} r a b in
+    (x : D) → (y : D) →
+    let s3 = s1 x y in
+    let s4 = (s1 x a) × s1 y b in
+    let s5 = (s1 x b) × s1 y a in
+    let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+    ◌↔◌ {0, 0} (Setoid-R {ℓu_1} {α = D} ⦃self = s2⦄ x y) (◌∨₁◌ {0, 0} s3 s6)
+Setoid-adjoin_iff = λ D. λ r.
+  let s1 = Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ in
+  λ a. λ b.
+  let s2 : Setoid {ℓu_1} D = Setoid-adjoin {ℓu_1} {D = D} r a b in
+  λ x. λ y.
+  let s3 = s1 x y in
+  let s4 = (s1 x a) × s1 y b in
+  let s5 = (s1 x b) × s1 y a in
+  let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+  let s7 : Ω = r.r x a in
+  let s8 : Ω = r.r x b in
+  let s9 : Ω = r.r y b in
+  let s10 : Ω = Andᵖ s7 s9 in
+  let s11 : Ω = r.r y a in
+  let s12 : Ω = Andᵖ s8 s11 in
+  let s13 : Ω = Orᵖ s10 s12 in
+  let s14 : Ω = s2.r x y in
+  (λ x1. ∨ᵖ_elim {0, 0} (r.r x y) s13 s3 s6 (λ x2. record { out = x2 }) (λ x2. ∨ᵖ_elim {0, 0} s10 s12
+  s4 s5 (λ x3. (record { out = ∧ᵖ_left s7 s9 x3 }, record { out = ∧ᵖ_right s7 s9 x3 })) (λ x3. (record {
+  out = ∧ᵖ_left s8 s11 x3 }, record { out = ∧ᵖ_right s8 s11 x3 })) x2) ((Iff-rfl {a = s14}).0 x1.out), λ x1. record {
+  out = (Iff-rfl {a = s14}).1 (∨ᵖ_intro {0, 0} (r.r x y) s13 s3 s6 (λ x2. x2.out) (λ x2. ∨ᵖ_intro {0, 0}
+  s10 s12 s4 s5 (λ x3. ∧ᵖ_intro s7 s9 x3.0.out x3.1.out) (λ x3. ∧ᵖ_intro s8 s11 x3.0.out x3.1.out) x2)
+  x1) })
+
+abbrev pub Setoid-adjoin-rel {ℓu_1} : (D : Type ℓu_1) → (r : Setoid {ℓu_1} D) → (a : D) → (b : D) →
+    Setoid-R {ℓu_1} {α = D} ⦃self = Setoid-adjoin {ℓu_1} {D = D} r a b⦄ a b
+Setoid-adjoin-rel = λ D. λ r. λ a. λ b.
+  let s1 : Ω = Andᵖ (r.r a a) (r.r b b) in
+  let s2 : Ω = Andᵖ (r.r a b) (r.r b a) in
+  record { out = ∨ᵖ_right (r.r a b) (Orᵖ s1 s2) (∨ᵖ_left s1 s2 (∧ᵖ_intro (r.r a a) (r.r b b) (Setoid-refl' {ℓu_1}
+  D r a).out (Setoid-refl' {ℓu_1} D r b).out)) }
+
+abbrev pub Setoid-adjoin-le {ℓu_1} : (D : Type ℓu_1) →
+    let s1 = Setoid {ℓu_1} D in
+    (r : s1) → (q : s1) →
+    let s2 = Setoid-R {ℓu_1} {α = D} ⦃self = q⦄ in
+    (a : D) → (b : D) → (hrq : (a1 : D) → (b1 : D) → Setoid-R {ℓu_1} {α = D} ⦃self = r⦄ a1 b1 →
+    s2 a1 b1) → (hab : s2 a b) → (x : D) → (y : D) →
+    let s3 = s2 x y in
+    (h : Setoid-R {ℓu_1} {α = D} ⦃self = Setoid-adjoin {ℓu_1} {D = D} r a b⦄ x y) → s3
+Setoid-adjoin-le = λ D.
+  let s1 = Setoid {ℓu_1} D in
+  λ r. λ q.
+  let s2 = Setoid-R {ℓu_1} {α = D} ⦃self = q⦄ in
+  λ a. λ b. λ hrq. λ hab. λ x. λ y.
+  let s3 = s2 x y in
+  λ h.
+  let s4 = λ (r1 : s1) (x1 : D) (a1 : D) (b1 : D). Setoid-trans' {ℓu_1} D r1 x1 a1 b1 in
+  let s5 = λ (r1 : s1) (x1 : D) (a1 : D). Setoid-symm' {ℓu_1} D r1 x1 a1 in
+  let s6 : Ω = Andᵖ (r.r x a) (r.r y b) in
+  let s7 : Ω = Andᵖ (r.r x b) (r.r y a) in
+  or_recᵖ {0} (r.r x y) (Orᵖ s6 s7) s3 (λ x1 _ _. x1) h.out (λ x1. hrq x y (record { out = x1 })) (λ h1. or_recᵖ {0}
+  s6 s7 s3 (λ x1 _ _. x1) h1 (λ h2. s4 q x a y (hrq x a (record { out = ∧ᵖ_left (r.r x a) (r.r y b) h2 }))
+  (s4 q a b y hab (s5 q y b (hrq y b (record { out = ∧ᵖ_right (r.r x a) (r.r y b) h2 }))))) (λ h2. s4 q x b
+  y (hrq x b (record { out = ∧ᵖ_left (r.r x b) (r.r y a) h2 })) (s4 q b a y (s5 q a b hab) (s5 q y a (hrq y
+  a (record { out = ∧ᵖ_right (r.r x b) (r.r y a) h2 }))))))
+
+abbrev pub Setoid-le-adjoin {ℓu_1} : (D : Type ℓu_1) (r : Setoid {ℓu_1} D) (a b x y : D) (h : Setoid-R {ℓu_1}
+    {α = D} ⦃self = r⦄ x y) → Setoid-R {ℓu_1} {α = D} ⦃self = Setoid-adjoin {ℓu_1} {D = D} r a b⦄
+    x y
+Setoid-le-adjoin D r a b x y h = record { out = ∨ᵖ_left (r.r x y) (Orᵖ (Andᵖ (r.r x a) (r.r y b)) (Andᵖ
+  (r.r x b) (r.r y a))) h.out }

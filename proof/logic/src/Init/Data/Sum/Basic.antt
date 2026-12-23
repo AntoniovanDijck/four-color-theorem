@@ -1,0 +1,19 @@
+from ml.Init.Core use Sum, Sum-inl, Sum-inl-con, Sum-inr, Sum-inr-con
+from ml.Init.Prelude use Function-comp
+
+abbrev pub Sum-elim {ℓu_1 ℓu_2 ℓu_3} : {α : Type ℓu_1} {β : Type ℓu_2} {γ : Type ℓu_3} (f : α →
+    γ) (g : β → γ) (a : Sum {ℓu_1, ℓu_2} α β) → γ
+Sum-elim {α} {β} {γ} f g a = elim a as (λ _. γ) [ Sum-inl-con a1 ↦ f a1 | Sum-inr-con a1 ↦ g a1 ]
+
+abbrev pub Sum-map {ℓu_1 ℓu_2 ℓu_3 ℓu_4} : {α : Type ℓu_1} {α' : Type ℓu_2} {β : Type ℓu_3} {β' : Type ℓu_4}
+    (f : α → α') (g : β → β') (a : Sum {ℓu_1, ℓu_3} α β) → Sum {ℓu_2, ℓu_4} α' β'
+Sum-map {α} {α'} {β} {β'} f g a =
+  let s1 = Sum {ℓu_2, ℓu_4} α' β' in
+  Sum-elim {ℓu_1, ℓu_3, ℓu_2 ⊔ ℓu_4} {α = α} {β = β} {γ = s1} (Function-comp {ℓu_1, ℓu_2, ℓu_2 ⊔ ℓu_4}
+  {α = α} {β = α'} {δ = s1} (Sum-inl {ℓu_2, ℓu_4} {α = α'} {β = β'}) f) (Function-comp {ℓu_3, ℓu_4, ℓu_2 ⊔ ℓu_4}
+  {α = β} {β = β'} {δ = s1} (Sum-inr {ℓu_2, ℓu_4} {α = α'} {β = β'}) g) a
+
+abbrev pub Sum-swap {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (a : Sum {ℓu_1, ℓu_2} α β) →
+    Sum {ℓu_2, ℓu_1} β α
+Sum-swap {α} {β} a = Sum-elim {ℓu_1, ℓu_2, ℓu_1 ⊔ ℓu_2} {α = α} {β = β} {γ = Sum {ℓu_2, ℓu_1}
+  β α} (Sum-inr {ℓu_2, ℓu_1} {α = β} {β = α}) (Sum-inl {ℓu_2, ℓu_1} {α = β} {β = α}) a

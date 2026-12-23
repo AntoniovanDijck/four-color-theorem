@@ -1,0 +1,226 @@
+from ml.Base.Cases use void
+from ml.Base.Data use suc, ℕ, ℕ_coded
+from ml.Base.Explicit use El-coded', Eqᵖ, Falseᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_of_heq, no_confusion_of_nat
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Nat use Nat-add, Nat-sub
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Primitives use HEq-refl, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.List.Basic use List-length-append
+from ml.Init.Data.Nat.Basic use Nat-add-le-add_iff_right-simp_1, Nat-cases_aux_on, Nat-le-add_left-simp_1, Nat-lt_of_succ-lt-succ, Nat-sub-eq-zero_of_le, Nat-sub-lt_left_of_lt-add, Nat-succ-sub-succ
+from ml.Init.GetElem use GetElem, GetElem-get_elem-congr_simp, List-get?internal, List-inst_get_elem_nat_lt_length
+from ml.Init.Prelude use List, List-append, List-coded, List-cons-con, List-cons-no_confusion, List-get-proof_1, List-length, List-nil-con, List-rec, Nat-Le-cases_on, Nat-Le-refl, Nat-Le-step, Nat-Leᵖ, Nat-ctor_idx, Option-get_d, inst_le_nat, inst_lt_nat
+from ml.Init.SimpLemmas use Nat-le-zero-eq
+from std.Path use ◌≡◌
+
+abbrev pub List-append_cancel_left {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (as' : s1) → (bs : s1) → (cs : s1) →
+    let s3 = ◌≡◌ {ℓu_1} {A = s1} bs cs in
+    (h : ◌≡◌ {ℓu_1} {A = s1} (s2 as' bs) (s2 as' cs)) → s3
+List-append_cancel_left = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα.
+  let s2 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ as'. λ bs. λ cs.
+  let s3 = ◌≡◌ {ℓu_1} {A = s1} bs cs in
+  λ h.
+  let s4 : Coded {ℓu_1} s1 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 : Ω = Eqᵖ {ℓu_1} s1 bs cs in
+  List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ as'1. ◌≡◌ {ℓu_1} {A = s1} (s2 as'1 bs) (s2 as'1 cs) →
+  s3} (λ h1. h1) (λ a as'1 ih h1.
+  let s6 : s1 = s2 as'1 bs in
+  let s7 : s1 = s2 as'1 cs in
+  ≡ᵖ_elim {ℓu_1} s1 s4 bs cs (List-cons-no_confusion {0, ℓu_1} {α = α} ⦃cα = cα⦄ {P = El s5} ⦃cP = El-coded'
+  s5⦄ {head = a} {tail = s6} {head' = a} {tail' = s7} (≡ᵖ_intro {ℓu_1} s1 (s2 (List-cons-con a as'1) bs)
+  (s2 (List-cons-con a as'1) cs) h1) (λ _ h2. ≡ᵖ_intro {ℓu_1} s1 bs cs (ih (eq_of_heq {ℓu_1} {α = s1}
+  ⦃cα = s4⦄ {a = s6} {a' = s7} h2))))) as' h
+
+abbrev pub List-get_d {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (as' : List {ℓu_1} α) (i : ℕ)
+    (fallback : α) → α
+List-get_d {α} ⦃cα⦄ as' i fallback = Option-get_d {ℓu_1} {α = α} (List-get?internal {ℓu_1} {α = α}
+  ⦃cα = cα⦄ as' i) fallback
+
+abbrev pub List-get_elem-append_right-proof_1 {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) →
+    let s2 = List-length {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (as' : List {ℓu_1} α) →
+    let s3 : ℕ = s2 as' in
+    (bs : List {ℓu_1} α) →
+    let s4 : ℕ = s2 bs in
+    (i : ℕ) → (h₁ : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s3 i) → (h₂ : s1 i (s2 (List-append {ℓu_1}
+    {α = α} ⦃cα = cα⦄ as' bs))) → s1 (Nat-sub i s3) s4
+List-get_elem-append_right-proof_1 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α.
+  let s2 = List-length {ℓu_1} {α = α} in
+  λ cα. λ as'.
+  let s3 : ℕ = s2 as' in
+  λ bs.
+  let s4 : ℕ = s2 bs in
+  λ i. λ h₁. λ h₂. Nat-sub-lt_left_of_lt-add s3 i s4 h₁ (coe 0 1 (i1. s1 i (List-length-append {ℓu_1}
+  α cα as' bs i1)) h₂)
+
+abbrev pub List-get_elem-append_right {ℓu_1} :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s3 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    (α : Type ℓu_1) →
+    let s4 = List {ℓu_1} α in
+    let s5 = List-length {ℓu_1} {α = α} in
+    let s6 : s4 → ℕ → Ω = λ as'1 i1. s3 i1 (s5 as'1) in
+    (cα : Coded {ℓu_1} α) →
+    let s7 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s8 : GetElem {ℓu_1, 0, ℓu_1} s4 ℕ α s6 = List-inst_get_elem_nat_lt_length {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s9 : (as'1 : s4) → (i1 : ℕ) → El (s3 i1 (s5 as'1)) → α = s8.get_elem in
+    (as' : s4) →
+    let s10 : ℕ = s5 as' in
+    (bs : s4) →
+    let s11 : s4 = s7 as' bs in
+    (i : ℕ) → (h₁ : s1 s10 i) → (h₂ : s2 i (s5 s11)) → ◌≡◌ {ℓu_1} {A = α} (s9 s11 i h₂.out)
+    (s9 bs (Nat-sub i s10) (List-get_elem-append_right-proof_1 {ℓu_1} α cα as' bs i h₁ h₂).out)
+List-get_elem-append_right =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s3 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  λ α.
+  let s4 = List {ℓu_1} α in
+  let s5 = List-length {ℓu_1} {α = α} in
+  let s6 : s4 → ℕ → Ω = λ as'1 i1. s3 i1 (s5 as'1) in
+  λ cα.
+  let s7 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s8 : GetElem {ℓu_1, 0, ℓu_1} s4 ℕ α s6 = List-inst_get_elem_nat_lt_length {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s9 : (as'1 : s4) → (i1 : ℕ) → El (s3 i1 (s5 as'1)) → α = s8.get_elem in
+  λ as'.
+  let s10 : ℕ = s5 as' in
+  λ bs.
+  let s11 : s4 = s7 as' bs in
+  λ i. λ h₁. λ h₂.
+  let s12 = λ (as'1 : s4) (bs1 : s4) (i1 : ℕ) (h₁1 : s1 (s5 as'1) i1) (h₂1 : s2 i1 (s5 (s7 as'1 bs1))). List-get_elem-append_right-proof_1 {ℓu_1}
+  α cα as'1 bs1 i1 h₁1 h₂1 in
+  let s13 : Coded {ℓu_1} s4 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s14 : ℕ = s5 bs in
+  List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ as'1.
+  let s15 : ℕ = s5 as'1 in
+  let s16 : s4 = s7 as'1 bs in
+  (i1 : ℕ) → (h₁1 : s1 s15 i1) → (h₂1 : s2 i1 (s5 s16)) → ◌≡◌ {ℓu_1} {A = α} (s9 s16 i1 h₂1.out)
+  (s9 bs (Nat-sub i1 s15) (s12 as'1 bs i1 h₁1 h₂1).out)} (λ i1 _ h₂1 _. s9 (s7 List-nil-con bs) i1 h₂1.out)
+  (λ a as'1 ih i1 h₁1 h₂1.
+  let s15 : s4 = s7 (List-cons-con a as'1) bs in
+  let s16 : ℕ = s5 (List-cons-con a as'1) in
+  let s17 : ℕ = s5 s15 in
+  let s18 : ℕ = Nat-sub 0 s16 in
+  let s19 : ℕ = s5 as'1 in
+  let s20 : ℕ = Nat-add s19 1 in
+  let s21 = Nat-sub-eq-zero_of_le 0 s20 in
+  let s22 : s1 0 s20 = record { out = coe 1 0 (i2. El (Nat-le-add_left-simp_1 0 s20 i2)) ⊤ᵖ_intro } in
+  let s23 : s4 = s7 as'1 bs in
+  let s24 : ℕ = s5 s23 in
+  Nat-cases_aux_on {ℓu_1} {motive = λ a1. ◌≡◌ {0} {A = ℕ} i1 a1 → ◌≡◌ {ℓu_1} {A = α} (s9 s15
+  i1 h₂1.out) (s9 bs (Nat-sub i1 s16) (s12 (List-cons-con a as'1) bs i1 h₁1 h₂1).out)} i1 (λ h. (coe 1 0 (i2. (h₁2 : s1
+  s16 (h i2)) → (h₂2 : s2 (h i2) s17) → ◌≡◌ {ℓu_1} {A = α} (s9 s15 (h i2) h₂2.out) (s9 bs (Nat-sub
+  (h i2) s16) (s12 (List-cons-con a as'1) bs (h i2) h₁2 h₂2).out)) (λ h₁2 h₂2.
+  let s25 : El (s3 s18 s14) = (s12 (List-cons-con a as'1) bs 0 h₁2 h₂2).out in
+  coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = α} a (GetElem-get_elem-congr_simp {ℓu_1, 0, ℓu_1} s4 s13 ℕ ℕ_coded
+  α s6 s8 bs bs (λ _. bs) s18 0 (s21 s22) s25 i2)) (void {ℓu_1} (◌≡◌ {ℓu_1} {A = α} a (s9 bs 0 (coe 0 1 (i2. El
+  (s3 (s21 s22 i2) s14)) s25))) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx {a = s20} {b = 0}
+  (≡ᵖ_elim {0} ℕ ℕ_coded s20 0 (coe 0 1 (i2. El (Nat-le-zero-eq s20 i2)) h₁2.out))))))) h₁1 h₂1) (λ a1 h. (coe 1 0 (i2. (h₁2 : s1
+  s16 (h i2)) → (h₂2 : s2 (h i2) s17) → ◌≡◌ {ℓu_1} {A = α} (s9 s15 (h i2) h₂2.out) (s9 bs (Nat-sub
+  (h i2) s16) (s12 (List-cons-con a as'1) bs (h i2) h₁2 h₂2).out)) (λ h₁2 h₂2.
+  let s25 : s2 a1 s24 = Nat-lt_of_succ-lt-succ a1 s24 h₂2 in
+  coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = α} (s9 s23 a1 s25.out) (GetElem-get_elem-congr_simp {ℓu_1, 0, ℓu_1}
+  s4 s13 ℕ ℕ_coded α s6 s8 bs bs (λ _. bs) (Nat-sub (Nat-add a1 1) s16) (Nat-sub a1 s19) (Nat-succ-sub-succ
+  a1 s19) (s12 (List-cons-con a as'1) bs (Nat-add a1 1) h₁2 h₂2).out i2)) (ih a1 (record { out = coe 0 1 (i2. El
+  (Nat-add-le-add_iff_right-simp_1 s19 a1 1 i2)) h₁2.out }) s25))) h₁1 h₂1) (λ _. i1)) as' i h₁ h₂
+
+abbrev pub List-get_elem-append_left {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) →
+    let s2 = List {ℓu_1} α in
+    let s3 = List-length {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s4 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s5 : (xs : s2) → (i1 : ℕ) → El ((inst_lt_nat).lt i1 (s3 xs)) → α = (List-inst_get_elem_nat_lt_length {ℓu_1}
+    {α = α} ⦃cα = cα⦄).get_elem in
+    (i : ℕ) → (as' : s2) → (bs : s2) →
+    let s6 : s2 = s4 as' bs in
+    (h : s1 i (s3 as')) → (h' : s1 i (s3 s6)) → ◌≡◌ {ℓu_1} {A = α} (s5 s6 i h'.out) (s5 as' i h.out)
+List-get_elem-append_left =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α.
+  let s2 = List {ℓu_1} α in
+  let s3 = List-length {ℓu_1} {α = α} in
+  λ cα.
+  let s4 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 : (xs : s2) → (i1 : ℕ) → El ((inst_lt_nat).lt i1 (s3 xs)) → α = (List-inst_get_elem_nat_lt_length {ℓu_1}
+  {α = α} ⦃cα = cα⦄).get_elem in
+  λ i. λ as'. λ bs.
+  let s6 : s2 = s4 as' bs in
+  λ h. λ h'.
+  let s7 : ℕ = s3 List-nil-con in
+  List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ as'1.
+  let s8 : s2 = s4 as'1 bs in
+  (i1 : ℕ) → (h1 : s1 i1 (s3 as'1)) → (h'1 : s1 i1 (s3 s8)) → ◌≡◌ {ℓu_1} {A = α} (s5 s8 i1 h'1.out)
+  (s5 as'1 i1 h1.out)} (λ i1 h1 h'1.
+  let s8 : Ω = (inst_lt_nat).lt i1 s7 in
+  let s9 = El s8 in
+  let s10 : Coded {0} s9 = El-coded' s8 in
+  let s11 : Ω = Nat-Leᵖ (suc i1) s7 in
+  let s12 : Ω = Nat-Leᵖ (suc i1) (suc i1) in
+  let s13 = El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ h1.out {β = El s11} ⦃d = El-coded' s11⦄ h1.out) in
+  let s14 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ h1.out {β = El s12} ⦃d = El-coded' s12⦄
+  (Nat-Le-refl {n = suc i1}).out)) (λ _. Falseᵖ) in
+  void {ℓu_1} (◌≡◌ {ℓu_1} {A = α} (s5 (s4 List-nil-con bs) i1 h'1.out) (s5 List-nil-con i1 h1.out)) (⊥ᵖ_elim
+  (∀ᵖ_elim {0} s13 (λ _. Falseᵖ) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ s7 s7)) (λ _. Allᵖ {0} s13 (λ _. Falseᵖ))
+  (Nat-Le-cases_on (suc i1) (λ a x. Allᵖ {0} (El (Eqᵖ {0} ℕ s7 a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s9}
+  ⦃c = s10⦄ h1.out {β = El (Nat-Leᵖ (suc i1) a)} ⦃d = El-coded' (Nat-Leᵖ (suc i1) a)⦄ x)) (λ _. Falseᵖ)))
+  s7 (record { out = h1.out }) (∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ s7 (suc i1))) (λ _. s14) (λ h2. void {0} (El
+  s14) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx {a = 0} {b = suc i1} (≡ᵖ_elim {0} ℕ ℕ_coded
+  0 (suc i1) h2))))) (λ a a1.
+  let s15 : Ω = Nat-Leᵖ (suc i1) (suc a) in
+  let s16 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ h1.out {β = El s15} ⦃d = El-coded' s15⦄
+  (Nat-Le-step {n = suc i1} {m = a} a1).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ s7 (suc a))) (λ _. s16) (λ h2. void {0} (El s16) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℕ} Nat-ctor_idx {a = 0} {b = suc a} (≡ᵖ_elim {0} ℕ ℕ_coded 0 (suc a) h2)))))) (≡ᵖ_intro {0}
+  ℕ s7 s7 (λ _. s7))) (HEq-refl {0} {α = s9} ⦃cα = s10⦄ h1.out)))) (λ a as'1 ih i1 h1 h'1.
+  let s8 : s2 = s4 (List-cons-con a as'1) bs in
+  let s9 : ℕ = s3 (List-cons-con a as'1) in
+  let s10 : ℕ = s3 s8 in
+  Nat-cases_aux_on {ℓu_1} {motive = λ a1. ◌≡◌ {0} {A = ℕ} i1 a1 → ◌≡◌ {ℓu_1} {A = α} (s5 s8
+  i1 h'1.out) (s5 (List-cons-con a as'1) i1 h1.out)} i1 (λ h2. (coe 1 0 (i2. (h3 : s1 (h2 i2) s9) → (h'2 : s1
+  (h2 i2) s10) → ◌≡◌ {ℓu_1} {A = α} (s5 s8 (h2 i2) h'2.out) (s5 (List-cons-con a as'1) (h2 i2) h3.out))
+  (λ _ h'2 _. s5 s8 0 h'2.out)) h1 h'1) (λ a1 h2. (coe 1 0 (i2. (h3 : s1 (h2 i2) s9) → (h'2 : s1 (h2 i2) s10) →
+  ◌≡◌ {ℓu_1} {A = α} (s5 s8 (h2 i2) h'2.out) (s5 (List-cons-con a as'1) (h2 i2) h3.out)) (λ h3 h'2. ih
+  a1 (record { out = (List-get-proof_1 {ℓu_1} α a as'1 a1 h3).out }) (record { out = (List-get-proof_1 {ℓu_1}
+  α a (s4 as'1 bs) a1 h'2).out }))) h1 h'1) (λ _. i1)) as' i h h'
+
+abbrev pub List-append_cancel_left_eq {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (as' : s1) → (bs : s1) →
+    let s3 : s1 = s2 as' bs in
+    (cs : s1) →
+    let s4 : s1 = s2 as' cs in
+    let s5 : Ω = Eqᵖ {ℓu_1} s1 s3 s4 in
+    let s6 : Ω = Eqᵖ {ℓu_1} s1 bs cs in
+    ◌≡◌ {0} {A = Ω} s5 s6
+List-append_cancel_left_eq = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα.
+  let s2 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ as'. λ bs.
+  let s3 : s1 = s2 as' bs in
+  λ cs.
+  let s4 : s1 = s2 as' cs in
+  let s5 : Ω = Eqᵖ {ℓu_1} s1 s3 s4 in
+  let s6 : Ω = Eqᵖ {ℓu_1} s1 bs cs in
+  let s7 : Coded {ℓu_1} s1 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  propext {a = s5} {b = s6} (λ h. ≡ᵖ_intro {ℓu_1} s1 bs cs (List-append_cancel_left {ℓu_1} α cα as' bs
+  cs (≡ᵖ_elim {ℓu_1} s1 s7 s3 s4 h)), λ h. coe 1 0 (i. El (Eqᵖ {ℓu_1} s1 (s2 as' (≡ᵖ_elim {ℓu_1}
+  s1 s7 bs cs h i)) s4)) (≡ᵖ_intro {ℓu_1} s1 s4 s4 (λ _. s4)))

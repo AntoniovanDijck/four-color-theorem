@@ -1,0 +1,111 @@
+//! Reads a certificate. No proof depends on this: `check` refuses whatever is read wrong.
+
+use rules::hubcap::Cap;
+use rules::part::Place;
+use rules::script::Script;
+use trees::contract::Config;
+use trees::program::Step;
+
+#[derive(Drop)]
+pub struct Certificate {
+    pub configs: Vec<Config>,
+    pub scripts: Vec<Script>,
+}
+
+#[derive(Drop)]
+struct Reader<'a> {
+    rest: &'a [u8],
+}
+
+pub fn parse(bytes: &[u8]) -> Certificate {
+    let mut reader = Reader { rest: bytes };
+    let mut configs = Vec::new();
+    let count = reader.long();
+    for _ in 0..count {
+        configs.push(reader.config());
+    }
+    let mut scripts = Vec::new();
+    for _ in 0..7 {
+        scripts.push(reader.script());
+    }
+    Certificate { configs, scripts }
+}
+
+impl Reader<'_> {
+    fn byte(&mut self) -> u8 {
+        let (first, rest) = self.rest.split_first().unwrap();
+        self.rest = rest;
+        *first
+    }
+
+    fn size(&mut self) -> usize {
+        self.byte() as usize
+    }
+
+    fn long(&mut self) -> usize {
+        let high = self.byte();
+        let low = self.byte();
+        u16::from_be_bytes([high, low]) as usize
+    }
+
+    fn flag(&mut self) -> bool {
+        self.byte() == 1
+    }
+
+    fn config(&mut self) -> Config {
+        let symmetric = self.flag();
+        let mut contract = Vec::new();
+        let edges = self.byte();
+        for _ in 0..edges {
+            contract.push(self.size());
+        }
+        let mut program = Vec::new();
+        let steps = self.byte();
+        for _ in 0..steps {
+            program.push(match self.size() {
+                200 => Step::H,
+                201 => Step::Y,
+                turns => Step::R(turns),
+            });
+        }
+        Config { symmetric, contract, program }
+    }
+
+    fn cap(&mut self) -> Cap {
+        let i = self.size();
+        let j = self.size();
+        let plus = self.size();
+        let minus = self.size();
+        if j == 255 { Cap::One(i, plus, minus) } else { Cap::Two(i, j, plus, minus) }
+    }
+
+    fn script(&mut self) -> Script {
+        let place = match self.byte() {
+            0 => Place::Spoke,
+            1 => Place::Hat,
+            2 => Place::Fan1,
+            3 => Place::Fan2,
+            4 => Place::Fan3,
+            5 => {
+                let back = self.long();
+                let turn = self.size();
+                return Script::Similar(back, turn, self.flag());
+            }
+            6 => return Script::Reducible,
+            _ => {
+                let mut caps = Vec::new();
+                let count = self.byte();
+                for _ in 0..count {
+                    caps.push(self.cap());
+                }
+                return Script::Capped(caps);
+            }
+        };
+        let j = self.size();
+        let k = self.byte();
+        let low = self.flag();
+        let first = self.script();
+        let second = self.script();
+        Script::Split(place, j, k, low, Box::new(first), Box::new(second))
+    }
+}

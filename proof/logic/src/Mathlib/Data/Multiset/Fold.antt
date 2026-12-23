@@ -1,0 +1,254 @@
+from ml.Base.Cases use eq-along
+from ml.Base.Explicit use Eqᵖ, Π_coded', ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Quot-induction_on
+from ml.Base.Prop use El
+from ml.Init.Core use Associative, Commutative
+from ml.Init.Data.List.Perm use List-is_setoid
+from ml.Init.Prelude use List, List-foldl
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-add, Multiset-add-cons, Multiset-add-zero
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-of_list
+from ml.Mathlib.Data.Multiset.MapFold use Multiset-coe-foldr-swap, Multiset-foldl, Multiset-foldl-cons, Multiset-foldr, Multiset-foldr-cons, Multiset-foldr-singleton, Multiset-map, Multiset-map-cons
+from ml.Mathlib.Data.Multiset.ZeroCons use Multiset-cons, Multiset-induction_on, Multiset-inst_singleton, Multiset-zero
+from ml.Mathlib.Logic.OpClass use LeftCommutative, inst_left_commutative_of_commutative_of_associative, inst_right_commutative_of_commutative_of_associative
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-fold {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (op : α → α → α) ⦃hc : Commutative {ℓu_1}
+    {α = α} op⦄ ⦃ha : Associative {ℓu_1} {α = α} op⦄ (a : α) (a' : Multiset {ℓu_1} α) → α
+Multiset-fold {α} ⦃cα⦄ op ⦃hc⦄ ⦃ha⦄ a a' = Multiset-foldr {ℓu_1, ℓu_1} {α = α} {β = α} ⦃cβ = cα⦄
+  op ⦃i1 = inst_left_commutative_of_commutative_of_associative {ℓu_1} α cα op hc ha⦄ a a'
+
+abbrev pub Multiset-fold-zero {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (op : α → α → α) (hc : Commutative {ℓu_1}
+    {α = α} op) (ha : Associative {ℓu_1} {α = α} op) (b : α) → ◌≡◌ {ℓu_1} {A = α} (Multiset-fold {ℓu_1}
+    {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ b (Multiset-zero {ℓu_1} {α = α})) b
+Multiset-fold-zero α cα op hc ha b = λ _. Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄
+  b (Multiset-zero {ℓu_1} {α = α})
+
+abbrev pub Multiset-coe-fold_l {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (op : α → α →
+    α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1} {α = α} op) → (b : α) →
+    (l : List {ℓu_1} α) →
+    let s1 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l in
+    let s2 : α = List-foldl {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄ {β = α} op b l in
+    ◌≡◌ {ℓu_1} {A = α} (Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄
+    b s1) s2
+Multiset-coe-fold_l = λ α. λ cα. λ op. λ hc. λ ha. λ b. λ l.
+  let s1 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l in
+  let s2 : α = List-foldl {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄ {β = α} op b l in
+  let s3 : LeftCommutative {ℓu_1, ℓu_1} {α = α} {β = α} op = inst_left_commutative_of_commutative_of_associative {ℓu_1}
+  α cα op hc ha in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (Multiset-foldr {ℓu_1, ℓu_1} {α = α} {β = α} ⦃cβ = cα⦄ op
+  ⦃i1 = s3⦄ b s1) ((coe 1 0 (i1. ◌≡◌ {ℓu_1} {A = α} (List-foldl {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄
+  {β = α} (λ x y. ≡ᵖ_elim {ℓu_1} α cα (op y x) (op x y) (hc.comm y x) i1) b l) s2) (λ _. s2)) i)) (Multiset-coe-foldr-swap {ℓu_1, ℓu_1}
+  α cα α cα op s3 b l)
+
+abbrev pub Multiset-fold-eq-foldl {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (op : α → α →
+    α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1} {α = α} op) →
+    let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    let s3 = Multiset-foldl {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ op ⦃i1 = inst_right_commutative_of_commutative_of_associative {ℓu_1}
+    α cα op hc ha⦄ in
+    (b : α) → (s : Multiset {ℓu_1} α) →
+    let s4 : α = s2 b s in
+    let s5 : α = s3 b s in
+    ◌≡◌ {ℓu_1} {A = α} s4 s5
+Multiset-fold-eq-foldl = λ α. λ cα. λ op. λ hc. λ ha.
+  let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  let s3 = Multiset-foldl {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ op ⦃i1 = inst_right_commutative_of_commutative_of_associative {ℓu_1}
+  α cα op hc ha⦄ in
+  λ b. λ s.
+  let s4 : α = s2 b s in
+  let s5 : α = s3 b s in
+  ≡ᵖ_elim {ℓu_1} α cα s4 s5 (Quot-induction_on {ℓu_1} {α = List {ℓu_1} α} {r = (List-is_setoid {ℓu_1}
+  α).r} {motive = λ s6. Eqᵖ {ℓu_1} α (s2 b s6) (s3 b s6)} s (λ a. ≡ᵖ_intro {ℓu_1} α (s2 b (Multiset-of_list {ℓu_1}
+  {α = α} a)) (List-foldl {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄ {β = α} op b a) (Multiset-coe-fold_l {ℓu_1}
+  α cα op hc ha b a)))
+
+abbrev pub Multiset-fold-cons'_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (op : α →
+    α → α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1} {α = α} op) →
+    let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (b : α) → (a : α) → (s : Multiset {ℓu_1} α) →
+    let s3 : Multiset {ℓu_1} α = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+    let s4 : α = s2 (op b a) s in
+    ◌≡◌ {ℓu_1} {A = α} (s2 b s3) s4
+Multiset-fold-cons'_right = λ α. λ cα. λ op. λ hc. λ ha.
+  let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ b. λ a. λ s.
+  let s3 : Multiset {ℓu_1} α = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+  let s4 : α = s2 (op b a) s in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Multiset-fold-eq-foldl {ℓu_1} α cα op hc ha b s3 i) s4) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (Multiset-foldl-cons {ℓu_1, ℓu_1} α cα α cα op (inst_right_commutative_of_commutative_of_associative {ℓu_1}
+  α cα op hc ha) b a s i) s4) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (Multiset-fold-eq-foldl {ℓu_1} α cα
+  op hc ha (op b a) s i) s4) (λ _. s4)))
+
+abbrev pub Multiset-fold-cons_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (op : α →
+    α → α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1} {α = α} op) →
+    let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (b : α) → (a : α) → (s : Multiset {ℓu_1} α) → ◌≡◌ {ℓu_1} {A = α} (s2 b (Multiset-cons {ℓu_1}
+    {α = α} ⦃cα = cα⦄ a s)) (op a (s2 b s))
+Multiset-fold-cons_left = λ α. λ cα. λ op. λ hc. λ ha.
+  let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ b. λ a. λ s. Multiset-foldr-cons {ℓu_1, ℓu_1} α cα α cα op (inst_left_commutative_of_commutative_of_associative {ℓu_1}
+  α cα op hc ha) b a s
+
+abbrev pub Multiset-fold-cons_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (op : α →
+    α → α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1} {α = α} op) →
+    let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (b : α) → (a : α) → (s : Multiset {ℓu_1} α) →
+    let s3 : α = s2 b s in
+    let s4 : α = op s3 a in
+    ◌≡◌ {ℓu_1} {A = α} (s2 b (Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s)) s4
+Multiset-fold-cons_right = λ α. λ cα. λ op. λ hc. λ ha.
+  let s2 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ b. λ a. λ s.
+  let s3 : α = s2 b s in
+  let s4 : α = op s3 a in
+  let s5 : α = op a s3 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Multiset-fold-cons_left {ℓu_1} α cα op hc ha b a s i) (≡ᵖ_elim {ℓu_1}
+  α cα s4 s5 (hc.comm s3 a) i)) (λ _. s5)
+
+abbrev pub Multiset-fold-add {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (op : α → α → α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1} {α = α}
+    op) →
+    let s3 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (b₁ : α) → (b₂ : α) → (s₁ : s1) →
+    let s4 : α = s3 b₁ s₁ in
+    (s₂ : s1) →
+    let s5 : α = s3 (op b₁ b₂) (s2 s₁ s₂) in
+    let s6 : α = op s4 (s3 b₂ s₂) in
+    ◌≡◌ {ℓu_1} {A = α} s5 s6
+Multiset-fold-add = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  λ cα.
+  let s2 = Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ op. λ hc. λ ha.
+  let s3 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ b₁. λ b₂. λ s₁.
+  let s4 : α = s3 b₁ s₁ in
+  λ s₂.
+  let s5 : α = s3 (op b₁ b₂) (s2 s₁ s₂) in
+  let s6 : α = op s4 (s3 b₂ s₂) in
+  let s7 : α = op s4 b₂ in
+  ≡ᵖ_elim {ℓu_1} α cα s5 s6 (Multiset-induction_on {ℓu_1} α cα (λ s₂1. Eqᵖ {ℓu_1} α (s3 (op
+  b₁ b₂) (s2 s₁ s₂1)) (op s4 (s3 b₂ s₂1))) s₂ (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (op b₁ b₂)
+  (Multiset-add-zero {ℓu_1} α cα s₁ i)) (op s4 (s3 b₂ (Multiset-zero {ℓu_1} {α = α}))))) (coe 1 0 (i. El
+  (Eqᵖ {ℓu_1} α (s3 (op b₁ b₂) s₁) (op s4 (Multiset-fold-zero {ℓu_1} α cα op hc ha b₂ i)))) (coe 0 1 (i. El
+  (Eqᵖ {ℓu_1} α (Multiset-fold-cons'_right {ℓu_1} α cα op hc ha b₁ b₂ s₁ i) s7)) (≡ᵖ_intro {ℓu_1}
+  α (s3 b₁ (Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ b₂ s₁)) s7 (Multiset-fold-cons_right {ℓu_1}
+  α cα op hc ha b₁ b₂ s₁))))) (λ a x h.
+  let s8 : α = op a s4 in
+  let s9 : α = op s4 a in
+  let s10 : α = s3 b₂ x in
+  let s11 : α = op s4 (op a s10) in
+  let s12 : s1 = s2 s₁ x in
+  let s13 : α = op s4 s10 in
+  let s14 : α = op s9 s10 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (op b₁ b₂) (s2 s₁ (Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄
+  a x))) (op s4 (Multiset-fold-cons_left {ℓu_1} α cα op hc ha b₂ a x i)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  α (s3 (op b₁ b₂) (Multiset-add-cons {ℓu_1} α cα a s₁ x i)) s11)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α
+  (Multiset-fold-cons_left {ℓu_1} α cα op hc ha (op b₁ b₂) a s12 i) s11)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  α (op a (≡ᵖ_elim {ℓu_1} α cα (s3 (op b₁ b₂) s12) s13 h i)) s11)) (coe 0 1 (i. El (Eqᵖ {ℓu_1}
+  α (≡ᵖ_elim {ℓu_1} α cα (op s8 s10) (op a s13) (ha.assoc a s4 s10) i) s11)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  α (op (≡ᵖ_elim {ℓu_1} α cα s8 s9 (hc.comm a s4) i) s10) s11)) (≡ᵖ_intro {ℓu_1} α s14 s11 (≡ᵖ_elim {ℓu_1}
+  α cα s14 s11 (ha.assoc s4 a s10))))))))))
+
+abbrev pub Multiset-fold-congr_simp {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    let s2 = Commutative {ℓu_1} {α = α} in
+    let s3 = Associative {ℓu_1} {α = α} in
+    let s4 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (op : s1) →
+    let s5 = s2 op in
+    let s6 = s3 op in
+    (op' : s1) → (e_op : ◌≡◌ {ℓu_1} {A = s1} op op') → (hc : s5) → (ha : s6) → (a : α) → (a' : α) →
+    (e_a : ◌≡◌ {ℓu_1} {A = α} a a') → (a'' : s4) → (a''' : s4) → (e_a' : ◌≡◌ {ℓu_1} {A = s4}
+    a'' a''') → ◌≡◌ {ℓu_1} {A = α} (Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄
+    ⦃ha = ha⦄ a a'') (Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op' ⦃hc = coe 0 1 (i. s2 (e_op i))
+    hc⦄ ⦃ha = coe 0 1 (i. s3 (e_op i)) ha⦄ a' a''')
+Multiset-fold-congr_simp = λ α.
+  let s1 = α → α → α in
+  let s2 = Commutative {ℓu_1} {α = α} in
+  let s3 = Associative {ℓu_1} {α = α} in
+  let s4 = Multiset {ℓu_1} α in
+  λ cα. λ op.
+  let s5 = s2 op in
+  let s6 = s3 op in
+  λ op'. λ e_op. λ hc. λ ha. λ a. λ a'. λ e_a. λ a''. λ a'''. λ e_a'.
+  let s7 : Coded {ℓu_1} s1 = Π_coded' {ℓu_1, ℓu_1} α (λ _. α → α) cα (λ _. Π_coded' {ℓu_1, ℓu_1}
+  α (λ _. α) cα (λ _. cα)) in
+  (coe 0 1 (i.
+  let s8 = eq-along {ℓu_1} s1 op op' e_op i in
+  (hc1 : s5) → (ha1 : s6) → (a1 : α) → (a2 : α) → ◌≡◌ {ℓu_1} {A = α} a1 a2 → (a3 : s4) →
+  (a4 : s4) → ◌≡◌ {ℓu_1} {A = s4} a3 a4 → ◌≡◌ {ℓu_1} {A = α} (Multiset-fold {ℓu_1} {α = α}
+  ⦃cα = cα⦄ op ⦃hc = hc1⦄ ⦃ha = ha1⦄ a1 a3) (Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ (e_op
+  i) ⦃hc = coe 0 1 (i1. s2 (≡ᵖ_elim {ℓu_1} s1 s7 op (e_op i) s8 i1)) hc1⦄ ⦃ha = coe 0 1 (i1. s3 (≡ᵖ_elim {ℓu_1}
+  s1 s7 op (e_op i) s8 i1)) ha1⦄ a2 a4)) (λ hc1 ha1 a1 _ e_a1.
+  let s8 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc1⦄ ⦃ha = ha1⦄ in
+  coe 0 1 (i. (a''1 : s4) → (a'''1 : s4) → ◌≡◌ {ℓu_1} {A = s4} a''1 a'''1 → ◌≡◌ {ℓu_1} {A = α}
+  (s8 a1 a''1) (s8 (e_a1 i) a'''1)) (λ _ _ e_a2 i. s8 a1 (e_a2 i)))) hc ha a a' e_a a'' a''' e_a'
+
+abbrev pub Multiset-fold-singleton {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (op : α →
+    α → α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1} {α = α} op) → (b : α) →
+    (a : α) → ◌≡◌ {ℓu_1} {A = α} (Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄
+    ⦃ha = ha⦄ b ((Multiset-inst_singleton {ℓu_1} {α = α} ⦃cα = cα⦄).singleton a)) (op a b)
+Multiset-fold-singleton = λ α. λ cα. λ op. λ hc. λ ha. λ b. λ a. Multiset-foldr-singleton {ℓu_1, ℓu_1}
+  α cα α cα op (inst_left_commutative_of_commutative_of_associative {ℓu_1} α cα op hc ha) b a
+
+abbrev pub Multiset-fold-distrib {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = Multiset {ℓu_2} β in
+    let s3 = Multiset-map {ℓu_1, ℓu_2} {α = β} {β = α} ⦃cβ = cα⦄ in
+    (cβ : Coded {ℓu_2} β) → (op : α → α → α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1}
+    {α = α} op) →
+    let s4 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (f : β → α) → (g : β → α) → (u₁ : α) → (u₂ : α) → (s : s2) →
+    let s5 : α = s4 (op u₁ u₂) (s3 (λ x. op (f x) (g x)) s) in
+    let s6 : α = op (s4 u₁ (s3 f s)) (s4 u₂ (s3 g s)) in
+    ◌≡◌ {ℓu_1} {A = α} s5 s6
+Multiset-fold-distrib = λ α. λ cα. λ β.
+  let s2 = Multiset {ℓu_2} β in
+  let s3 = Multiset-map {ℓu_1, ℓu_2} {α = β} {β = α} ⦃cβ = cα⦄ in
+  λ cβ. λ op. λ hc. λ ha.
+  let s4 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ f. λ g. λ u₁. λ u₂. λ s.
+  let s5 : α = s4 (op u₁ u₂) (s3 (λ x. op (f x) (g x)) s) in
+  let s6 : α = op (s4 u₁ (s3 f s)) (s4 u₂ (s3 g s)) in
+  let s7 = Multiset {ℓu_1} α in
+  let s8 : s2 = Multiset-zero {ℓu_2} {α = β} in
+  ≡ᵖ_elim {ℓu_1} α cα s5 s6 (Multiset-induction_on {ℓu_2} β cβ (λ s9. Eqᵖ {ℓu_1} α (s4 (op u₁
+  u₂) (s3 (λ x. op (f x) (g x)) s9)) (op (s4 u₁ (s3 f s9)) (s4 u₂ (s3 g s9)))) s (≡ᵖ_intro {ℓu_1} α
+  (s4 (op u₁ u₂) (s3 (λ x. op (f x) (g x)) s8)) (op (s4 u₁ (s3 f s8)) (s4 u₂ (s3 g s8))) (λ _. op u₁
+  u₂)) (λ a b h.
+  let s9 : α = op (f a) (g a) in
+  let s10 : s2 = Multiset-cons {ℓu_2} {α = β} ⦃cα = cβ⦄ a b in
+  let s11 : α = s4 u₂ (s3 g s10) in
+  let s12 : α = op (s4 u₁ (s3 f s10)) s11 in
+  let s13 : s7 = s3 (λ x. op (f x) (g x)) b in
+  let s14 : s7 = s3 f b in
+  let s15 : α = s4 u₁ s14 in
+  let s16 : s7 = s3 g b in
+  let s17 : α = s4 u₂ s16 in
+  let s18 : α = op s15 s17 in
+  let s19 : α = op s9 s18 in
+  let s20 : α = op (f a) s15 in
+  let s21 : α = op (g a) s18 in
+  let s22 : α = op s17 (g a) in
+  let s23 : α = op s20 s22 in
+  let s24 : α = op (g a) s15 in
+  let s25 : α = op s15 (g a) in
+  let s26 : α = op (g a) s17 in
+  let s27 : α = op (f a) (op s15 s22) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s4 (op u₁ u₂) (Multiset-map-cons {ℓu_1, ℓu_2} β cβ α cα (λ x. op
+  (f x) (g x)) a b i)) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (Multiset-fold-cons_left {ℓu_1} α cα op hc ha
+  (op u₁ u₂) s9 s13 i) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (op s9 (≡ᵖ_elim {ℓu_1} α cα (s4 (op
+  u₁ u₂) s13) s18 h i)) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s19 (op (s4 u₁ (Multiset-map-cons {ℓu_1, ℓu_2}
+  β cβ α cα f a b i)) s11))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s19 (op (Multiset-fold-cons_left {ℓu_1} α
+  cα op hc ha u₁ (f a) s14 i) s11))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s19 (op s20 (s4 u₂ (Multiset-map-cons {ℓu_1, ℓu_2}
+  β cβ α cα g a b i))))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s19 (op s20 (Multiset-fold-cons_right {ℓu_1} α
+  cα op hc ha u₂ (g a) s16 i)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (≡ᵖ_elim {ℓu_1} α cα s19 (op (f a)
+  s21) (ha.assoc (f a) (g a) s18) i) s23)) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α (op (f a) (≡ᵖ_elim {ℓu_1} α
+  cα (op s24 s17) s21 (ha.assoc (g a) s15 s17) i)) s23)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (op (f a) (op (≡ᵖ_elim {ℓu_1}
+  α cα s24 s25 (hc.comm (g a) s15) i) s17)) s23)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (op (f a) (≡ᵖ_elim {ℓu_1}
+  α cα (op s25 s17) (op s15 s26) (ha.assoc s15 (g a) s17) i)) s23)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (op (f
+  a) (op s15 (≡ᵖ_elim {ℓu_1} α cα s26 s22 (hc.comm (g a) s17) i))) s23)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  α s27 (≡ᵖ_elim {ℓu_1} α cα s23 s27 (ha.assoc (f a) s15 s22) i))) (≡ᵖ_intro {ℓu_1} α s27 s27 (λ _. s27))))))))))))))))

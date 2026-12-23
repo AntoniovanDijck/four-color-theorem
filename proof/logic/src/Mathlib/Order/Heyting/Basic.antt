@@ -1,0 +1,952 @@
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, Trueᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, Iff-symm, Iff-trans
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, SDiff, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.SimpLemmas use and_imp, iff_self, implies_true
+from ml.Mathlib.Order.Basic use Eq-ge, LE-Le-antisymm', LE-Le-trans, Pi-inst_compl, Prop-inst_compl, inst_h_imp
+from ml.Mathlib.Order.BoundedOrder.Basic use BoundedOrder, OrderBot, OrderTop, inst_bot_forall, inst_order_bot, inst_order_top, le-bot_iff
+from ml.Mathlib.Order.BoundedOrder.Lattice use bot-sup-eq
+from ml.Mathlib.Order.Defs.Lattice use DistribLattice, DistribLattice-of_inf_sup_le, Lattice, Lattice-to_semilattice_inf, SemilatticeSup, inf_comm, le-inf_iff, le-sup_left, le-sup_right, sup-le, sup-le-sup_left, sup-le-sup_right, sup-le_iff, sup_comm, sup_of_le_right
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, eq_of_forall_ge_iff, eq_of_forall_le_iff, ge_antisymm, le_refl, le_rfl
+from ml.Mathlib.Order.Defs.Prop use has_le, le_def
+from ml.Mathlib.Order.Disjoint use Disjoint, Disjoint-eq-bot, Disjoint-le_of_codisjoint, Disjoint-symm, Disjointᵖ, IsCompl, disjoint-top, disjoint_comm, disjoint_iff_inf-le
+from ml.Mathlib.Order.GaloisConnection.Defs use GaloisConnection, GaloisConnection-to_dual_cast_4
+from ml.Mathlib.Order.Lattice.Root use inst_lattice, sup_congr_left
+from ml.Mathlib.Order.Monotone.Defs use Antitone
+from ml.Mathlib.Order.Notation use Compl, HImp, HNot
+from ml.Mathlib.Order.PropInstances use Prop-inst_bounded_order, Prop-inst_distrib_lattice
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record GeneralizedHeytingAlgebra {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_lattice : Lattice {ℓu_4} α
+  pub to_order_top : OrderTop {ℓu_4} α ⦃i1 = to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+  pub to_h_imp : HImp {ℓu_4} α
+  pub le_himp_iff : (a : α) → (b : α) → (c : α) → El (Iffᵖ (to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le
+      a (to_h_imp.himp b c)) (to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le (to_lattice.inf
+      a b) c))
+
+pub record HeytingAlgebra {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_generalized_heyting_algebra : GeneralizedHeytingAlgebra {ℓu_4} α
+  pub to_order_bot : OrderBot {ℓu_4} α ⦃i1 = to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+  pub to_compl : Compl {ℓu_4} α
+  pub himp_bot : (a : α) → El (Eqᵖ {ℓu_4} α (to_generalized_heyting_algebra.to_h_imp.himp a to_order_bot.to_bot.bot)
+      (to_compl.compl a))
+
+pub record BiheytingAlgebra {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_heyting_algebra : HeytingAlgebra {ℓu_4} α
+  pub to_s_diff : SDiff {ℓu_4} α
+  pub sdiff_le_iff : (a : α) → (b : α) → (c : α) → El (Iffᵖ (to_heyting_algebra.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le
+      (to_s_diff.sdiff a b) c) (to_heyting_algebra.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le
+      a (to_heyting_algebra.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.sup b c)))
+  pub to_h_not : HNot {ℓu_4} α
+  pub top_sdiff : (c : α) → El (Eqᵖ {ℓu_4} α (to_s_diff.sdiff to_heyting_algebra.to_generalized_heyting_algebra.to_order_top.to_top.top
+      c) (to_h_not.hnot c))
+
+pub record GeneralizedCoheytingAlgebra {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_lattice : Lattice {ℓu_4} α
+  pub to_order_bot : OrderBot {ℓu_4} α ⦃i1 = to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+  pub to_s_diff : SDiff {ℓu_4} α
+  pub sdiff_le_iff : (a : α) → (b : α) → (c : α) → El (Iffᵖ (to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le
+      (to_s_diff.sdiff a b) c) (to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le a (to_lattice.to_semilattice_sup.sup
+      b c)))
+
+pub record CoheytingAlgebra {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_generalized_coheyting_algebra : GeneralizedCoheytingAlgebra {ℓu_4} α
+  pub to_order_top : OrderTop {ℓu_4} α ⦃i1 = to_generalized_coheyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+  pub to_h_not : HNot {ℓu_4} α
+  pub top_sdiff : (a : α) → El (Eqᵖ {ℓu_4} α (to_generalized_coheyting_algebra.to_s_diff.sdiff to_order_top.to_top.top
+      a) (to_h_not.hnot a))
+
+abbrev pub GeneralizedHeytingAlgebra-to_distrib_lattice-simp_1 {ℓu_4} : (α : Type ℓu_4) → (self : GeneralizedHeytingAlgebra {ℓu_4}
+    α) →
+    let s1 : α → α → Ω = self.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+    (a : α) → (b : α) → (c : α) →
+    let s2 : Ω = s1 (self.to_lattice.inf a b) c in
+    let s3 : Ω = s1 a (self.to_h_imp.himp b c) in
+    ◌≡◌ {0} {A = Ω} s2 s3
+GeneralizedHeytingAlgebra-to_distrib_lattice-simp_1 = λ α. λ self.
+  let s1 : α → α → Ω = self.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+  λ a. λ b. λ c.
+  let s2 : Ω = s1 (self.to_lattice.inf a b) c in
+  let s3 : Ω = s1 a (self.to_h_imp.himp b c) in
+  let s4 : El (Iffᵖ s3 s2) = self.le_himp_iff a b c in
+  Eq-symm {0} {α = Ω} {a = s3} {b = s2} (propext {a = s3} {b = s2} (↔ᵖ_mp s3 s2 s4, ↔ᵖ_mpr s3 s2 s4))
+
+abbrev pub himp-bot {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) → (a : α) →
+    let s1 : α = i1.to_generalized_heyting_algebra.to_h_imp.himp a i1.to_order_bot.to_bot.bot in
+    let s2 : α = i1.to_compl.compl a in
+    ◌≡◌ {ℓu_2} {A = α} s1 s2
+himp-bot = λ α. λ cα. λ i1. λ a.
+  let s1 : α = i1.to_generalized_heyting_algebra.to_h_imp.himp a i1.to_order_bot.to_bot.bot in
+  let s2 : α = i1.to_compl.compl a in
+  ≡ᵖ_elim {ℓu_2} α cα s1 s2 (i1.himp_bot a)
+
+abbrev pub le-himp_iff {ℓu_2} : (α : Type ℓu_2) → (i1 : GeneralizedHeytingAlgebra {ℓu_2} α) →
+    let s1 : LE {ℓu_2} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s1⦄ in
+    (a : α) → (b : α) →
+    let s3 : α = i1.to_lattice.inf a b in
+    (c : α) →
+    let s4 : α = i1.to_h_imp.himp b c in
+    ◌↔◌ {0, 0} (s2 a s4) (s2 s3 c)
+le-himp_iff = λ α. λ i1.
+  let s1 : LE {ℓu_2} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s1⦄ in
+  λ a. λ b.
+  let s3 : α = i1.to_lattice.inf a b in
+  λ c.
+  let s4 : α = i1.to_h_imp.himp b c in
+  let s5 : Ω = s1.le a s4 in
+  let s6 : Ω = s1.le s3 c in
+  let s7 : El (Iffᵖ s5 s6) = i1.le_himp_iff a b c in
+  (λ x. record { out = ↔ᵖ_mp s5 s6 s7 x.out }, λ x. record { out = ↔ᵖ_mpr s5 s6 s7 x.out })
+
+abbrev pub le-compl_iff_disjoint_right {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+    let s2 : Lattice {ℓu_2} α = s1.to_lattice in
+    let s3 : PartialOrder {ℓu_2} α = s2.to_semilattice_sup.to_partial_order in
+    let s4 : LE {ℓu_2} α = s3.to_preorder.to_le in
+    let s5 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s4⦄ in
+    let s6 : OrderBot {ℓu_2} α ⦃i1 = s4⦄ = i1.to_order_bot in
+    (a : α) → (b : α) →
+    let s7 = Disjoint {ℓu_2} {α = α} ⦃i1 = s3⦄ ⦃i2 = s6⦄ a b in
+    ◌↔◌ {0, 0} (s5 a (i1.to_compl.compl b)) s7
+le-compl_iff_disjoint_right = λ α. λ cα. λ i1.
+  let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+  let s2 : Lattice {ℓu_2} α = s1.to_lattice in
+  let s3 : PartialOrder {ℓu_2} α = s2.to_semilattice_sup.to_partial_order in
+  let s4 : LE {ℓu_2} α = s3.to_preorder.to_le in
+  let s5 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s4⦄ in
+  let s6 : OrderBot {ℓu_2} α ⦃i1 = s4⦄ = i1.to_order_bot in
+  λ a. λ b.
+  let s7 = Disjoint {ℓu_2} {α = α} ⦃i1 = s3⦄ ⦃i2 = s6⦄ a b in
+  let s8 : α = s6.to_bot.bot in
+  let s9 : α = s1.to_h_imp.himp b s8 in
+  let s10 : Ω = s4.le a s9 in
+  let s11 : Ω = Disjointᵖ {ℓu_2} {α = α} ⦃i1 = s3⦄ ⦃i2 = s6⦄ a b in
+  let s12 : α = s2.inf a b in
+  let s13 : Ω = s4.le s12 s8 in
+  let s14 = s5 s12 s8 in
+  let s15 : ◌↔◌ {0, 0} (s5 a s9) s14 = le-himp_iff {ℓu_2} α s1 a b s8 in
+  let s16 : ◌↔◌ {0, 0} s7 s14 = disjoint_iff_inf-le {ℓu_2} α (Lattice-to_semilattice_inf {ℓu_2} {α = α}
+  ⦃self = s2⦄) s6 a b in
+  let s17 = coe 1 0 (i. El (Iffᵖ (propext {a = s10} {b = s13} (λ x. (s15.0 (record { out = x })).out, λ x. (s15.1
+  (record { out = x })).out) i) s11)) (coe 1 0 (i. El (Iffᵖ s13 (propext {a = s11} {b = s13} (λ x. (s16.0 (record {
+  out = x })).out, λ x. (s16.1 (record { out = x })).out) i))) (↔ᵖ_intro s13 s13 (Iff-rfl {a = s13}).0 (Iff-rfl
+  {a = s13}).1)) in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s5 a (himp-bot {ℓu_2} α cα i1 b i)) s7) (λ x. record { out = ↔ᵖ_mp s10
+  s11 s17 x.out }, λ x. record { out = ↔ᵖ_mpr s10 s11 s17 x.out })
+
+abbrev pub le-compl_iff_disjoint_left {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : PartialOrder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order in
+    let s2 : LE {ℓu_2} α = s1.to_preorder.to_le in
+    let s3 : OrderBot {ℓu_2} α ⦃i1 = s2⦄ = i1.to_order_bot in
+    let s4 = Disjoint {ℓu_2} {α = α} ⦃i1 = s1⦄ ⦃i2 = s3⦄ in
+    (a : α) → (b : α) →
+    let s5 : α = i1.to_compl.compl b in
+    let s6 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ a s5 in
+    let s7 = s4 b a in
+    ◌↔◌ {0, 0} s6 s7
+le-compl_iff_disjoint_left = λ α. λ cα. λ i1.
+  let s1 : PartialOrder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order in
+  let s2 : LE {ℓu_2} α = s1.to_preorder.to_le in
+  let s3 : OrderBot {ℓu_2} α ⦃i1 = s2⦄ = i1.to_order_bot in
+  let s4 = Disjoint {ℓu_2} {α = α} ⦃i1 = s1⦄ ⦃i2 = s3⦄ in
+  λ a. λ b.
+  let s5 : α = i1.to_compl.compl b in
+  let s6 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ a s5 in
+  let s7 = s4 b a in
+  let s8 = Disjointᵖ {ℓu_2} {α = α} ⦃i1 = s1⦄ ⦃i2 = s3⦄ in
+  let s9 : Ω = s2.le a s5 in
+  let s10 : Ω = s8 b a in
+  let s11 = s4 a b in
+  let s12 : ◌↔◌ {0, 0} s6 s11 = le-compl_iff_disjoint_right {ℓu_2} α cα i1 a b in
+  let s13 : ◌↔◌ {0, 0} s11 s7 = disjoint_comm {ℓu_2} α s1 s3 a b in
+  let s14 : ◌↔◌ {0, 0} (El s9) (El s10) = Iff-trans {a = s9} {b = s8 a b} {c = s10} (λ x. (s12.0 (record {
+  out = x })).out, λ x. (s12.1 (record { out = x })).out) (λ x. (s13.0 (record { out = x })).out, λ x. (s13.1
+  (record { out = x })).out) in
+  (λ x. record { out = s14.0 x.out }, λ x. record { out = s14.1 x.out })
+
+abbrev pub le-compl_comm {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : PartialOrder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order in
+    let s2 : LE {ℓu_2} α = s1.to_preorder.to_le in
+    let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+    (a : α) →
+    let s4 : α = i1.to_compl.compl a in
+    (b : α) →
+    let s5 : α = i1.to_compl.compl b in
+    let s6 = s3 a s5 in
+    let s7 = s3 b s4 in
+    ◌↔◌ {0, 0} s6 s7
+le-compl_comm = λ α. λ cα. λ i1.
+  let s1 : PartialOrder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order in
+  let s2 : LE {ℓu_2} α = s1.to_preorder.to_le in
+  let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+  λ a.
+  let s4 : α = i1.to_compl.compl a in
+  λ b.
+  let s5 : α = i1.to_compl.compl b in
+  let s6 = s3 a s5 in
+  let s7 = s3 b s4 in
+  let s8 : Ω = s2.le a s5 in
+  let s9 : Ω = s2.le b s4 in
+  let s10 : Ω = Disjointᵖ {ℓu_2} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1.to_order_bot⦄ a b in
+  let s11 = Disjoint {ℓu_2} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1.to_order_bot⦄ a b in
+  let s12 : ◌↔◌ {0, 0} s6 s11 = le-compl_iff_disjoint_right {ℓu_2} α cα i1 a b in
+  let s13 : ◌↔◌ {0, 0} s7 s11 = le-compl_iff_disjoint_left {ℓu_2} α cα i1 b a in
+  let s14 = coe 1 0 (i. El (Iffᵖ (propext {a = s8} {b = s10} (λ x. (s12.0 (record { out = x })).out, λ x. (s12.1
+  (record { out = x })).out) i) s9)) (coe 1 0 (i. El (Iffᵖ s10 (propext {a = s9} {b = s10} (λ x. (s13.0 (record {
+  out = x })).out, λ x. (s13.1 (record { out = x })).out) i))) (↔ᵖ_intro s10 s10 (Iff-rfl {a = s10}).0 (Iff-rfl
+  {a = s10}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s8 s9 s14 x.out }, λ x. record { out = ↔ᵖ_mpr s8 s9 s14 x.out })
+
+abbrev pub GeneralizedHeytingAlgebra-to_distrib_lattice-simp_2 {ℓu} : (α : Type ℓu) → (i1 : SemilatticeSup {ℓu}
+    α) →
+    let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 : α → α → Ω = s1.le in
+    (a : α) → (b : α) → (c : α) →
+    let s3 : Ω = s2 (i1.sup a b) c in
+    let s4 : Ω = s2 a c in
+    let s5 : Ω = s2 b c in
+    let s6 : Ω = Andᵖ s4 s5 in
+    ◌≡◌ {0} {A = Ω} s3 s6
+GeneralizedHeytingAlgebra-to_distrib_lattice-simp_2 = λ α. λ i1.
+  let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = s1.le in
+  λ a. λ b. λ c.
+  let s3 : Ω = s2 (i1.sup a b) c in
+  let s4 : Ω = s2 a c in
+  let s5 : Ω = s2 b c in
+  let s6 : Ω = Andᵖ s4 s5 in
+  let s7 = ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ in
+  let s8 : ◌↔◌ {0, 0} (s7 (i1.sup a b) c) ((s7 a c) × s7 b c) = sup-le_iff {ℓu} α i1 a b c in
+  propext {a = s3} {b = s6} (λ x.
+  let s9 = s8.0 (record { out = x }) in
+  ∧ᵖ_intro s4 s5 s9.0.out s9.1.out, λ x. (s8.1 (record { out = ∧ᵖ_left s4 s5 x }, record { out = ∧ᵖ_right
+  s4 s5 x })).out)
+
+abbrev pub GeneralizedHeytingAlgebra-to_distrib_lattice-simp_3 {ℓu_4} : (α : Type ℓu_4) → (self : GeneralizedHeytingAlgebra {ℓu_4}
+    α) →
+    let s1 : α → α → Ω = self.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+    (a : α) → (b : α) → (c : α) →
+    let s2 : Ω = s1 a (self.to_h_imp.himp b c) in
+    let s3 : Ω = s1 (self.to_lattice.inf a b) c in
+    ◌≡◌ {0} {A = Ω} s2 s3
+GeneralizedHeytingAlgebra-to_distrib_lattice-simp_3 = λ α. λ self.
+  let s1 : α → α → Ω = self.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+  λ a. λ b. λ c.
+  let s2 : Ω = s1 a (self.to_h_imp.himp b c) in
+  let s3 : Ω = s1 (self.to_lattice.inf a b) c in
+  let s4 : El (Iffᵖ s2 s3) = self.le_himp_iff a b c in
+  propext {a = s2} {b = s3} (↔ᵖ_mp s2 s3 s4, ↔ᵖ_mpr s2 s3 s4)
+
+abbrev pub GeneralizedHeytingAlgebra-to_distrib_lattice-simp_4 {ℓu} : (α : Type ℓu) → (i1 : SemilatticeSup {ℓu}
+    α) →
+    let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 : α → α → Ω = s1.le in
+    (a : α) → (b : α) → (c : α) →
+    let s3 : Ω = s2 a c in
+    let s4 : Ω = s2 b c in
+    let s5 : Ω = Andᵖ s3 s4 in
+    let s6 : Ω = s2 (i1.sup a b) c in
+    ◌≡◌ {0} {A = Ω} s5 s6
+GeneralizedHeytingAlgebra-to_distrib_lattice-simp_4 = λ α. λ i1.
+  let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = s1.le in
+  λ a. λ b. λ c.
+  let s3 : Ω = s2 a c in
+  let s4 : Ω = s2 b c in
+  let s5 : Ω = Andᵖ s3 s4 in
+  let s6 : Ω = s2 (i1.sup a b) c in
+  let s7 = ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ in
+  let s8 : ◌↔◌ {0, 0} (s7 (i1.sup a b) c) ((s7 a c) × s7 b c) = sup-le_iff {ℓu} α i1 a b c in
+  Eq-symm {0} {α = Ω} {a = s6} {b = s5} (propext {a = s6} {b = s5} (λ x.
+  let s9 = s8.0 (record { out = x }) in
+  ∧ᵖ_intro s3 s4 s9.0.out s9.1.out, λ x. (s8.1 (record { out = ∧ᵖ_left s3 s4 x }, record { out = ∧ᵖ_right
+  s3 s4 x })).out))
+
+abbrev pub HeytingAlgebra-to_bounded_order {ℓu_2} : {α : Type ℓu_2} ⦃i1 : HeytingAlgebra {ℓu_2} α⦄ →
+    BoundedOrder {ℓu_2} α ⦃i1 = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+HeytingAlgebra-to_bounded_order {α} ⦃i1⦄ = record { to_order_top = i1.to_generalized_heyting_algebra.to_order_top;
+  to_order_bot = i1.to_order_bot }
+
+abbrev pub compl-top {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+    let s2 : α = s1.to_order_top.to_top.top in
+    let s3 : α = i1.to_compl.compl s2 in
+    let s4 : PartialOrder {ℓu_2} α = s1.to_lattice.to_semilattice_sup.to_partial_order in
+    let s5 : LE {ℓu_2} α = s4.to_preorder.to_le in
+    let s6 : OrderBot {ℓu_2} α ⦃i1 = s5⦄ = i1.to_order_bot in
+    let s7 : α = s6.to_bot.bot in
+    ◌≡◌ {ℓu_2} {A = α} s3 s7
+compl-top = λ α. λ cα. λ i1.
+  let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+  let s2 : α = s1.to_order_top.to_top.top in
+  let s3 : α = i1.to_compl.compl s2 in
+  let s4 : PartialOrder {ℓu_2} α = s1.to_lattice.to_semilattice_sup.to_partial_order in
+  let s5 : LE {ℓu_2} α = s4.to_preorder.to_le in
+  let s6 : OrderBot {ℓu_2} α ⦃i1 = s5⦄ = i1.to_order_bot in
+  let s7 : α = s6.to_bot.bot in
+  let s8 = λ (a : Ω) (b : Ω). propext {a = a} {b = b} in
+  let s9 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s5⦄ in
+  eq_of_forall_le_iff {ℓu_2} α cα s4 s3 s7 (λ a.
+  let s10 : Ω = s5.le a s3 in
+  let s11 : Ω = s5.le a s7 in
+  let s12 : Ω = Disjointᵖ {ℓu_2} {α = α} ⦃i1 = s4⦄ ⦃i2 = s6⦄ a s2 in
+  let s13 = Disjoint {ℓu_2} {α = α} ⦃i1 = s4⦄ ⦃i2 = s6⦄ a s2 in
+  let s14 : ◌↔◌ {0, 0} (s9 a s3) s13 = le-compl_iff_disjoint_right {ℓu_2} α cα i1 a s2 in
+  let s15 : Ω = Eqᵖ {ℓu_2} α a s7 in
+  let s16 = ◌≡◌ {ℓu_2} {A = α} a s7 in
+  let s17 : ◌↔◌ {0, ℓu_2} s13 s16 = disjoint-top {ℓu_2} α cα s4 (HeytingAlgebra-to_bounded_order {ℓu_2}
+  {α = α} ⦃i1 = i1⦄) a in
+  let s18 : ◌↔◌ {0, ℓu_2} (s9 a s7) s16 = le-bot_iff {ℓu_2} α cα s4 s6 a in
+  let s19 = coe 1 0 (i. El (Iffᵖ (s8 s10 s12 (λ x. (s14.0 (record { out = x })).out, λ x. (s14.1 (record { out = x })).out)
+  i) s11)) (coe 1 0 (i. El (Iffᵖ (s8 s12 s15 (λ x. ≡ᵖ_intro {ℓu_2} α a s7 (s17.0 (record { out = x })),
+  λ x. (s17.1 (≡ᵖ_elim {ℓu_2} α cα a s7 x)).out) i) s11)) (coe 1 0 (i. El (Iffᵖ s15 (s8 s11 s15 (λ x. ≡ᵖ_intro {ℓu_2}
+  α a s7 (s18.0 (record { out = x })), λ x. (s18.1 (≡ᵖ_elim {ℓu_2} α cα a s7 x)).out) i))) (↔ᵖ_intro
+  s15 s15 (Iff-rfl {a = s15}).0 (Iff-rfl {a = s15}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s10 s11 s19 x.out }, λ x. record { out = ↔ᵖ_mpr s10 s11 s19 x.out }))
+
+abbrev pub sdiff-le_iff {ℓu_2} : (α : Type ℓu_2) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2} α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : LE {ℓu_2} α = s1.to_partial_order.to_preorder.to_le in
+    let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+    (a : α) → (b : α) →
+    let s4 : α = i1.to_s_diff.sdiff a b in
+    (c : α) →
+    let s5 : α = s1.sup b c in
+    ◌↔◌ {0, 0} (s3 s4 c) (s3 a s5)
+sdiff-le_iff = λ α. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : LE {ℓu_2} α = s1.to_partial_order.to_preorder.to_le in
+  let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+  λ a. λ b.
+  let s4 : α = i1.to_s_diff.sdiff a b in
+  λ c.
+  let s5 : α = s1.sup b c in
+  let s6 : Ω = s2.le s4 c in
+  let s7 : Ω = s2.le a s5 in
+  let s8 : El (Iffᵖ s6 s7) = i1.sdiff_le_iff a b c in
+  (λ x. record { out = ↔ᵖ_mp s6 s7 s8 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s8 x.out })
+
+abbrev pub sdiff-le_iff' {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : LE {ℓu_2} α = s1.to_partial_order.to_preorder.to_le in
+    let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+    let s4 : α → α → α = s1.sup in
+    (a : α) → (b : α) →
+    let s5 : α = i1.to_s_diff.sdiff a b in
+    (c : α) →
+    let s6 = s3 s5 c in
+    let s7 : α = s4 c b in
+    ◌↔◌ {0, 0} s6 (s3 a s7)
+sdiff-le_iff' = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : LE {ℓu_2} α = s1.to_partial_order.to_preorder.to_le in
+  let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+  let s4 : α → α → α = s1.sup in
+  λ a. λ b.
+  let s5 : α = i1.to_s_diff.sdiff a b in
+  λ c.
+  let s6 = s3 s5 c in
+  let s7 : α = s4 c b in
+  let s8 : α → α → Ω = s2.le in
+  let s9 : Ω = s8 s5 c in
+  let s10 : Ω = s8 a s7 in
+  let s11 : α = s4 b c in
+  let s12 : ◌↔◌ {0, 0} s6 (s3 a s11) = sdiff-le_iff {ℓu_2} α i1 a b c in
+  let s13 = coe 1 0 (i. El (Iffᵖ (propext {a = s9} {b = s8 a s11} (λ x. (s12.0 (record { out = x })).out, λ x. (s12.1
+  (record { out = x })).out) i) s10)) (coe 1 0 (i. El (Iffᵖ (s8 a (sup_comm {ℓu_2} α cα s1 b c i)) s10)) (↔ᵖ_intro
+  s10 s10 (Iff-rfl {a = s10}).0 (Iff-rfl {a = s10}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s9 s10 s13 x.out }, λ x. record { out = ↔ᵖ_mpr s9 s10 s13 x.out })
+
+abbrev pub sdiff-le {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    (a : α) → (b : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = s1.to_partial_order.to_preorder.to_le⦄ (i1.to_s_diff.sdiff
+    a b) a
+sdiff-le = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  λ a. λ b. (sdiff-le_iff' {ℓu_2} α cα i1 a b a).1 (le-sup_left {ℓu_2} α s1 a b)
+
+abbrev pub sup-sdiff_self {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : α → α → α = s1.sup in
+    (a : α) → (b : α) →
+    let s3 : α = i1.to_s_diff.sdiff b a in
+    let s4 : α = s2 a s3 in
+    let s5 : α = s2 a b in
+    ◌≡◌ {ℓu_2} {A = α} s4 s5
+sup-sdiff_self = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : α → α → α = s1.sup in
+  λ a. λ b.
+  let s3 : α = i1.to_s_diff.sdiff b a in
+  let s4 : α = s2 a s3 in
+  let s5 : α = s2 a b in
+  let s6 : PartialOrder {ℓu_2} α = s1.to_partial_order in
+  let s7 : Preorder {ℓu_2} α = s6.to_preorder in
+  let s8 : LE {ℓu_2} α = s7.to_le in
+  let s9 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s8⦄ in
+  let s10 : α = s2 s3 a in
+  let s11 : ◌↔◌ {0, 0} (s9 s3 s3) (s9 b s10) = sdiff-le_iff' {ℓu_2} α cα i1 b a s3 in
+  ge_antisymm {ℓu_2} α cα s6 s4 s5 (sup-le {ℓu_2} α s1 a b s4 (le-sup_left {ℓu_2} α s1 a s3) (coe 1 0 (i. s9
+  b (sup_comm {ℓu_2} α cα s1 a s3 i)) (record { out = coe 0 1 (i. El (propext {a = s8.le s3 s3} {b = s8.le b
+  s10} (λ x. (s11.0 (record { out = x })).out, λ x. (s11.1 (record { out = x })).out) i)) (le_refl {ℓu_2} α
+  s7 s3).out }))) (sup-le-sup_left {ℓu_2} α s1 s3 b (sdiff-le {ℓu_2} α cα i1 b a) a)
+
+abbrev pub disjoint-compl_left {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+    let s2 : Lattice {ℓu_2} α = s1.to_lattice in
+    let s3 : PartialOrder {ℓu_2} α = s2.to_semilattice_sup.to_partial_order in
+    (a : α) →
+    let s4 : α = i1.to_compl.compl a in
+    Disjoint {ℓu_2} {α = α} ⦃i1 = s3⦄ ⦃i2 = i1.to_order_bot⦄ s4 a
+disjoint-compl_left = λ α. λ cα. λ i1.
+  let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+  let s2 : Lattice {ℓu_2} α = s1.to_lattice in
+  let s3 : PartialOrder {ℓu_2} α = s2.to_semilattice_sup.to_partial_order in
+  λ a.
+  let s4 : α = i1.to_compl.compl a in
+  let s5 : α = i1.to_order_bot.to_bot.bot in
+  (disjoint_iff_inf-le {ℓu_2} α (Lattice-to_semilattice_inf {ℓu_2} {α = α} ⦃self = s2⦄) i1.to_order_bot
+  s4 a).1 ((le-himp_iff {ℓu_2} α s1 s4 a s5).0 (Eq-ge {ℓu_2} α s3.to_preorder (s1.to_h_imp.himp a s5) s4 (himp-bot {ℓu_2}
+  α cα i1 a)))
+
+abbrev pub disjoint-compl_right {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : PartialOrder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order in
+    (a : α) →
+    let s2 : α = i1.to_compl.compl a in
+    Disjoint {ℓu_2} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1.to_order_bot⦄ a s2
+disjoint-compl_right = λ α. λ cα. λ i1.
+  let s1 : PartialOrder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order in
+  λ a.
+  let s2 : α = i1.to_compl.compl a in
+  Disjoint-symm {ℓu_2} α s1 i1.to_order_bot s2 a (disjoint-compl_left {ℓu_2} α cα i1 a)
+
+abbrev pub inf-compl_self {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : Lattice {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice in
+    (a : α) →
+    let s2 : α = i1.to_compl.compl a in
+    ◌≡◌ {ℓu_2} {A = α} (s1.inf a s2) i1.to_order_bot.to_bot.bot
+inf-compl_self = λ α. λ cα. λ i1.
+  let s1 : Lattice {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice in
+  λ a.
+  let s2 : α = i1.to_compl.compl a in
+  Disjoint-eq-bot {ℓu_2} α cα (Lattice-to_semilattice_inf {ℓu_2} {α = α} ⦃self = s1⦄) i1.to_order_bot
+  a s2 (disjoint-compl_right {ℓu_2} α cα i1 a)
+
+abbrev pub top-sdiff' {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : CoheytingAlgebra {ℓu_2}
+    α) → (a : α) →
+    let s1 : α = i1.to_generalized_coheyting_algebra.to_s_diff.sdiff i1.to_order_top.to_top.top a in
+    ◌≡◌ {ℓu_2} {A = α} s1 (i1.to_h_not.hnot a)
+top-sdiff' = λ α. λ cα. λ i1. λ a.
+  let s1 : α = i1.to_generalized_coheyting_algebra.to_s_diff.sdiff i1.to_order_top.to_top.top a in
+  ≡ᵖ_elim {ℓu_2} α cα s1 (i1.to_h_not.hnot a) (i1.top_sdiff a)
+
+abbrev pub sdiff-le_comm {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : LE {ℓu_2} α = s1.to_partial_order.to_preorder.to_le in
+    let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+    (a : α) → (b : α) → (c : α) →
+    let s4 : α = i1.to_s_diff.sdiff c b in
+    let s5 = s3 s4 a in
+    let s6 : α = i1.to_s_diff.sdiff c a in
+    let s7 = s3 s6 b in
+    ◌↔◌ {0, 0} s5 s7
+sdiff-le_comm = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : LE {ℓu_2} α = s1.to_partial_order.to_preorder.to_le in
+  let s3 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s2⦄ in
+  λ a. λ b. λ c.
+  let s4 : α = i1.to_s_diff.sdiff c b in
+  let s5 = s3 s4 a in
+  let s6 : α = i1.to_s_diff.sdiff c a in
+  let s7 = s3 s6 b in
+  let s8 : α → α → Ω = s2.le in
+  let s9 : α = s1.sup a b in
+  let s10 : Ω = s8 s4 a in
+  let s11 : Ω = s8 s6 b in
+  let s12 : Ω = s8 c s9 in
+  let s13 = s3 c s9 in
+  let s14 : ◌↔◌ {0, 0} s5 s13 = sdiff-le_iff' {ℓu_2} α cα i1 c b a in
+  let s15 : ◌↔◌ {0, 0} s7 s13 = sdiff-le_iff {ℓu_2} α i1 c a b in
+  let s16 = coe 1 0 (i. El (Iffᵖ (propext {a = s10} {b = s12} (λ x. (s14.0 (record { out = x })).out, λ x. (s14.1
+  (record { out = x })).out) i) s11)) (coe 1 0 (i. El (Iffᵖ s12 (propext {a = s11} {b = s12} (λ x. (s15.0 (record {
+  out = x })).out, λ x. (s15.1 (record { out = x })).out) i))) (↔ᵖ_intro s12 s12 (Iff-rfl {a = s12}).0 (Iff-rfl
+  {a = s12}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s10 s11 s16 x.out }, λ x. record { out = ↔ᵖ_mpr s10 s11 s16 x.out })
+
+abbrev pub sdiff-inf-distrib {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : α → α → α = i1.to_s_diff.sdiff in
+    let s2 : Lattice {ℓu_2} α = i1.to_lattice in
+    let s3 : SemilatticeSup {ℓu_2} α = s2.to_semilattice_sup in
+    (b : α) → (c : α) →
+    let s4 : α = s1 c b in
+    (a : α) →
+    let s5 : α = s2.inf a b in
+    let s6 : α = s1 c s5 in
+    let s7 : α = s1 c a in
+    let s8 : α = s3.sup s7 s4 in
+    ◌≡◌ {ℓu_2} {A = α} s6 s8
+sdiff-inf-distrib = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_s_diff.sdiff in
+  let s2 : Lattice {ℓu_2} α = i1.to_lattice in
+  let s3 : SemilatticeSup {ℓu_2} α = s2.to_semilattice_sup in
+  λ b. λ c.
+  let s4 : α = s1 c b in
+  λ a.
+  let s5 : α = s2.inf a b in
+  let s6 : α = s1 c s5 in
+  let s7 : α = s1 c a in
+  let s8 : α = s3.sup s7 s4 in
+  let s9 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s10 : PartialOrder {ℓu_2} α = s3.to_partial_order in
+  let s11 : LE {ℓu_2} α = s10.to_preorder.to_le in
+  let s12 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s11⦄ in
+  let s13 : α → α → Ω = s11.le in
+  let s14 = λ (b1 : α) (c1 : α) (a1 : α). sdiff-le_comm {ℓu_2} α cα i1 b1 c1 a1 in
+  eq_of_forall_ge_iff {ℓu_2} α cα s10 s6 s8 (λ d.
+  let s15 : Ω = s13 s6 d in
+  let s16 : Ω = s13 s8 d in
+  let s17 : Ω = s13 s7 d in
+  let s18 : Ω = s13 s4 d in
+  let s19 : Ω = Andᵖ s17 s18 in
+  let s20 = s12 s7 d in
+  let s21 = s12 s4 d in
+  let s22 : ◌↔◌ {0, 0} (s12 s8 d) (s20 × s21) = sup-le_iff {ℓu_2} α s3 s7 s4 d in
+  let s23 : α = s1 c d in
+  let s24 : Ω = s13 s23 s5 in
+  let s25 = s12 s23 s5 in
+  let s26 : ◌↔◌ {0, 0} (s12 s6 d) s25 = s14 d s5 c in
+  let s27 : Ω = s13 s23 a in
+  let s28 : Ω = s13 s23 b in
+  let s29 : Ω = Andᵖ s27 s28 in
+  let s30 = s12 s23 a in
+  let s31 = s12 s23 b in
+  let s32 : ◌↔◌ {0, 0} s25 (s30 × s31) = le-inf_iff {ℓu_2} α (Lattice-to_semilattice_inf {ℓu_2} {α = α}
+  ⦃self = s2⦄) s23 a b in
+  let s33 : ◌↔◌ {0, 0} s20 s30 = s14 d a c in
+  let s34 : ◌↔◌ {0, 0} s21 s31 = s14 d b c in
+  let s35 = coe 1 0 (i. El (Iffᵖ s15 (s9 s16 s19 (λ x.
+  let s36 = s22.0 (record { out = x }) in
+  ∧ᵖ_intro s17 s18 s36.0.out s36.1.out, λ x. (s22.1 (record { out = ∧ᵖ_left s17 s18 x }, record { out = ∧ᵖ_right
+  s17 s18 x })).out) i))) (coe 1 0 (i. El (Iffᵖ (s9 s15 s24 (λ x. (s26.0 (record { out = x })).out, λ x. (s26.1
+  (record { out = x })).out) i) s19)) (coe 1 0 (i. El (Iffᵖ (s9 s24 s29 (λ x.
+  let s36 = s32.0 (record { out = x }) in
+  ∧ᵖ_intro s27 s28 s36.0.out s36.1.out, λ x. (s32.1 (record { out = ∧ᵖ_left s27 s28 x }, record { out = ∧ᵖ_right
+  s27 s28 x })).out) i) s19)) (coe 1 0 (i. El (Iffᵖ s29 (Andᵖ (s9 s17 s27 (λ x. (s33.0 (record { out = x })).out,
+  λ x. (s33.1 (record { out = x })).out) i) (s9 s18 s28 (λ x. (s34.0 (record { out = x })).out, λ x. (s34.1 (record {
+  out = x })).out) i)))) (coe 1 0 (i. El (iff_self s29 i)) ⊤ᵖ_intro)))) in
+  (λ x. record { out = ↔ᵖ_mp s15 s16 s35 x.out }, λ x. record { out = ↔ᵖ_mpr s15 s16 s35 x.out }))
+
+abbrev pub hnot-inf-distrib {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : CoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : α → α = i1.to_h_not.hnot in
+    let s2 : GeneralizedCoheytingAlgebra {ℓu_2} α = i1.to_generalized_coheyting_algebra in
+    let s3 : Lattice {ℓu_2} α = s2.to_lattice in
+    let s4 : α → α → α = s3.to_semilattice_sup.sup in
+    (a : α) → (b : α) →
+    let s5 : α = s3.inf a b in
+    ◌≡◌ {ℓu_2} {A = α} (s1 s5) (s4 (s1 a) (s1 b))
+hnot-inf-distrib = λ α. λ cα. λ i1.
+  let s1 : α → α = i1.to_h_not.hnot in
+  let s2 : GeneralizedCoheytingAlgebra {ℓu_2} α = i1.to_generalized_coheyting_algebra in
+  let s3 : Lattice {ℓu_2} α = s2.to_lattice in
+  let s4 : α → α → α = s3.to_semilattice_sup.sup in
+  λ a. λ b.
+  let s5 : α = s3.inf a b in
+  let s6 : α = i1.to_order_top.to_top.top in
+  let s7 : α → α → α = s2.to_s_diff.sdiff in
+  let s8 : α = s4 (s7 s6 a) (s7 s6 b) in
+  coe 0 1 (i. ◌≡◌ {ℓu_2} {A = α} (top-sdiff' {ℓu_2} α cα i1 s5 i) (s4 (top-sdiff' {ℓu_2} α cα i1
+  a i) (top-sdiff' {ℓu_2} α cα i1 b i))) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = α} (sdiff-inf-distrib {ℓu_2}
+  α cα s2 b s6 a i) s8) (λ _. s8))
+
+abbrev pub inst_generalized_heyting_algebra-simp_1 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (π : ι → Type ℓu_2) →
+    (i1 : (a : ι) → LE {ℓu_2} (π a)) → (x : (a : ι) → π a) → (y : (a : ι) → π a) →
+    let s1 : Ω = (has_le {ℓu_1, ℓu_2} {ι = ι} {π = π} ⦃i1 = i1⦄).le x y in
+    let s2 : Ω = Allᵖ {ℓu_1} ι (λ i. (i1 i).le (x i) (y i)) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+inst_generalized_heyting_algebra-simp_1 = λ ι. λ π. λ i1. λ x. λ y.
+  let s1 : Ω = (has_le {ℓu_1, ℓu_2} {ι = ι} {π = π} ⦃i1 = i1⦄).le x y in
+  let s2 : Ω = Allᵖ {ℓu_1} ι (λ i. (i1 i).le (x i) (y i)) in
+  propext {a = s1} {b = s2} (λ x1. ∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).le (x i) (y i)) (λ i. ((le_def {ℓu_1, ℓu_2}
+  ι π i1 x y).0 (record { out = x1 }) i).out), λ x1. ((le_def {ℓu_1, ℓu_2} ι π i1 x y).1 (λ i. record {
+  out = ∀ᵖ_elim {ℓu_1} ι (λ i2. (i1 i2).le (x i2) (y i2)) x1 i })).out)
+
+abbrev pub le-himp_iff-simp_1 {ℓu_2} : (α : Type ℓu_2) → (i1 : GeneralizedHeytingAlgebra {ℓu_2} α) →
+    let s1 : LE {ℓu_2} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+    (a : α) → (b : α) →
+    let s2 : α = i1.to_lattice.inf a b in
+    (c : α) →
+    let s3 : α = i1.to_h_imp.himp b c in
+    let s4 : Ω = s1.le a s3 in
+    let s5 : Ω = s1.le s2 c in
+    ◌≡◌ {0} {A = Ω} s4 s5
+le-himp_iff-simp_1 = λ α. λ i1.
+  let s1 : LE {ℓu_2} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  λ a. λ b.
+  let s2 : α = i1.to_lattice.inf a b in
+  λ c.
+  let s3 : α = i1.to_h_imp.himp b c in
+  let s4 : Ω = s1.le a s3 in
+  let s5 : Ω = s1.le s2 c in
+  let s6 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_2} {α = α} ⦃i = s1⦄ a s3) (◌≤◌ {ℓu_2} {α = α} ⦃i = s1⦄
+  s2 c) = le-himp_iff {ℓu_2} α i1 a b c in
+  propext {a = s4} {b = s5} (λ x. (s6.0 (record { out = x })).out, λ x. (s6.1 (record { out = x })).out)
+
+abbrev pub Disjoint-le-compl_right {ℓu_2} : (α : Type ℓu_2) (cα : Coded {ℓu_2} α) (i1 : HeytingAlgebra {ℓu_2}
+    α) (a b : α) (a' : Disjoint {ℓu_2} {α = α} ⦃i1 = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order⦄
+    ⦃i2 = i1.to_order_bot⦄ a b) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    a (i1.to_compl.compl b)
+Disjoint-le-compl_right α cα i1 a b a' = (le-compl_iff_disjoint_right {ℓu_2} α cα i1 a b).1 a'
+
+abbrev pub le-compl-compl {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) → (a : α) →
+    let s1 : α = i1.to_compl.compl a in
+    ◌≤◌ {ℓu_2} {α = α} ⦃i = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    a (i1.to_compl.compl s1)
+le-compl-compl = λ α. λ cα. λ i1. λ a.
+  let s1 : α = i1.to_compl.compl a in
+  Disjoint-le-compl_right {ℓu_2} α cα i1 a s1 (disjoint-compl_right {ℓu_2} α cα i1 a)
+
+abbrev pub compl_anti {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : Preorder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    let s2 : α → α = i1.to_compl.compl in
+    Antitone {ℓu_2, ℓu_2} {α = α} {β = α} ⦃i1 = s1⦄ ⦃i2 = s1⦄ s2
+compl_anti = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s2 : α → α = i1.to_compl.compl in
+  let s3 : LE {ℓu_2} α = s1.to_le in
+  record { out = ∀ᵖ_intro {ℓu_2} α (λ x. Allᵖ {ℓu_2} α (λ x1. Allᵖ {0} (El (s3.le x x1)) (λ _. s3.le
+  (s2 x1) (s2 x)))) (λ x.
+  let s4 = s2 x in
+  ∀ᵖ_intro {ℓu_2} α (λ x1. Allᵖ {0} (El (s3.le x x1)) (λ _. s3.le (s2 x1) s4)) (λ x1.
+  let s5 : α = s2 x1 in
+  ∀ᵖ_intro {0} (El (s3.le x x1)) (λ _. s3.le s5 s4) (λ h. ((le-compl_comm {ℓu_2} α cα i1 x s5).0 (LE-Le-trans {ℓu_2}
+  α s1 x x1 (s2 s5) (record { out = h }) (le-compl-compl {ℓu_2} α cα i1 x1))).out))) }
+
+abbrev pub compl-le-compl {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : LE {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s1⦄ in
+    let s3 : α → α = i1.to_compl.compl in
+    (a : α) →
+    let s4 : α = s3 a in
+    (b : α) →
+    let s5 : α = s3 b in
+    (h : s2 a b) → s2 s5 s4
+compl-le-compl = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu_2} α = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s1⦄ in
+  let s3 : α → α = i1.to_compl.compl in
+  λ a.
+  let s4 : α = s3 a in
+  λ b.
+  let s5 : α = s3 b in
+  λ h. record { out = ∀ᵖ_elim {0} (El (s1.le a b)) (λ _. s1.le s5 s4) (∀ᵖ_elim {ℓu_2} α (λ b1. Allᵖ {0}
+  (El (s1.le a b1)) (λ _. s1.le (s3 b1) s4)) (∀ᵖ_elim {ℓu_2} α (λ a1. Allᵖ {ℓu_2} α (λ b1. Allᵖ {0}
+  (El (s1.le a1 b1)) (λ _. s1.le (s3 b1) (s3 a1)))) (compl_anti {ℓu_2} α cα i1).out a) b) h.out }
+
+abbrev pub sdiff-eq-bot_iff {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : PartialOrder {ℓu_2} α = s1.to_partial_order in
+    let s3 : LE {ℓu_2} α = s2.to_preorder.to_le in
+    let s4 : OrderBot {ℓu_2} α ⦃i1 = s3⦄ = i1.to_order_bot in
+    let s5 : α = s4.to_bot.bot in
+    let s6 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s3⦄ in
+    (a : α) → (b : α) →
+    let s7 : α = i1.to_s_diff.sdiff b a in
+    let s8 = ◌≡◌ {ℓu_2} {A = α} s7 s5 in
+    ◌↔◌ {ℓu_2, 0} s8 (s6 b a)
+sdiff-eq-bot_iff = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : PartialOrder {ℓu_2} α = s1.to_partial_order in
+  let s3 : LE {ℓu_2} α = s2.to_preorder.to_le in
+  let s4 : OrderBot {ℓu_2} α ⦃i1 = s3⦄ = i1.to_order_bot in
+  let s5 : α = s4.to_bot.bot in
+  let s6 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s3⦄ in
+  λ a. λ b.
+  let s7 : α = i1.to_s_diff.sdiff b a in
+  let s8 = ◌≡◌ {ℓu_2} {A = α} s7 s5 in
+  let s9 : α → α → Ω = s3.le in
+  let s10 : α = s1.sup s5 a in
+  let s11 : Ω = Eqᵖ {ℓu_2} α s7 s5 in
+  let s12 : Ω = s9 b a in
+  let s13 : Ω = s9 s7 s5 in
+  let s14 = s6 s7 s5 in
+  let s15 : ◌↔◌ {0, ℓu_2} s14 s8 = le-bot_iff {ℓu_2} α cα s2 s4 s7 in
+  let s16 : ◌↔◌ {0, 0} s14 (s6 b s10) = sdiff-le_iff' {ℓu_2} α cα i1 b a s5 in
+  let s17 = coe 0 1 (i. El (Iffᵖ (propext {a = s13} {b = s11} (λ x. ≡ᵖ_intro {ℓu_2} α s7 s5 (s15.0 (record {
+  out = x })), λ x. (s15.1 (≡ᵖ_elim {ℓu_2} α cα s7 s5 x)).out) i) s12)) (coe 1 0 (i. El (Iffᵖ (propext
+  {a = s13} {b = s9 b s10} (λ x. (s16.0 (record { out = x })).out, λ x. (s16.1 (record { out = x })).out) i) s12))
+  (coe 1 0 (i. El (Iffᵖ (s9 b (bot-sup-eq {ℓu_2} α cα s1 s4 a i)) s12)) (↔ᵖ_intro s12 s12 (Iff-rfl {a = s12}).0
+  (Iff-rfl {a = s12}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s11 s12 s17 (≡ᵖ_intro {ℓu_2} α s7 s5 x) }, λ x. ≡ᵖ_elim {ℓu_2} α
+  cα s7 s5 (↔ᵖ_mpr s11 s12 s17 x.out))
+
+abbrev pub inst_generalized_heyting_algebra {ℓu_1 ℓu_4} : {ι : Type ℓu_1} {α : ι → Type ℓu_4} ⦃cα : (a : ι) →
+    Coded {ℓu_4} (α a)⦄ ⦃i1 : (a : ι) → GeneralizedHeytingAlgebra {ℓu_4} (α a)⦄ → GeneralizedHeytingAlgebra {ℓu_1 ⊔ ℓu_4}
+    ((a : ι) → α a)
+inst_generalized_heyting_algebra {ι} {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = (a : ι) → α a in
+  let s2 : (a : ι) → LE {ℓu_4} (α a) = λ i. (i1 i).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  record { to_lattice = inst_lattice {ℓu_1, ℓu_4} {ι = ι} {α' = α} ⦃cα' = cα⦄ ⦃i1 = λ i. (i1 i).to_lattice⦄;
+  to_order_top = inst_order_top {ℓu_1, ℓu_4} {ι = ι} {α' = α} ⦃i1 = λ i. (i1 i).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+  ⦃i2 = λ i. (i1 i).to_order_top⦄; to_h_imp = inst_h_imp {ℓu_1, ℓu_4} {ι = ι} {π = α} ⦃i1 = λ i. (i1
+  i).to_h_imp⦄; le_himp_iff = λ i b c.
+  let s3 : s1 = (inst_h_imp {ℓu_1, ℓu_4} {ι = ι} {π = α} ⦃i1 = λ i2. (i1 i2).to_h_imp⦄).himp b c in
+  coe 1 0 (i2. El (Iffᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} ((has_le {ℓu_1, ℓu_4} {ι = ι} {π = α} ⦃i1 = s2⦄).le
+  i s3) (Allᵖ {ℓu_1} ι (λ i4. le-himp_iff-simp_1 {ℓu_4} (α i4) (i1 i4) (i i4) (b i4) (c i4) i3))) (inst_generalized_heyting_algebra-simp_1 {ℓu_1, ℓu_4}
+  ι α s2 i s3)) i2) (inst_generalized_heyting_algebra-simp_1 {ℓu_1, ℓu_4} ι α s2 ((inst_lattice {ℓu_1, ℓu_4}
+  {ι = ι} {α' = α} ⦃cα' = cα⦄ ⦃i1 = λ i3. (i1 i3).to_lattice⦄).inf i b) c i2))) (coe 1 0 (i2. El
+  (iff_self (Allᵖ {ℓu_1} ι (λ i3. (i1 i3).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le.le
+  ((i1 i3).to_lattice.inf (i i3) (b i3)) (c i3))) i2)) (∀ᵖ_elim {ℓu_1 ⊔ ℓu_4} s1 (λ _. Trueᵖ) (coe 1 0 (i2. El
+  (implies_true {ℓu_1 ⊔ ℓu_4} s1 i2)) ⊤ᵖ_intro) c)) }
+
+abbrev pub sdiff-sup_self {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : α → α → α = s1.sup in
+    (a : α) → (b : α) →
+    let s3 : α = i1.to_s_diff.sdiff b a in
+    let s4 : α = s2 b a in
+    ◌≡◌ {ℓu_2} {A = α} (s2 s3 a) s4
+sdiff-sup_self = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : α → α → α = s1.sup in
+  λ a. λ b.
+  let s3 : α = i1.to_s_diff.sdiff b a in
+  let s4 : α = s2 b a in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = α} (sup_comm {ℓu_2} α cα s1 s3 a i) s4) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = α} (sup-sdiff_self {ℓu_2} α cα i1 a b i) s4) (sup_comm {ℓu_2} α cα s1 a b))
+
+abbrev pub Pi-inst_heyting_algebra {ℓu_1 ℓu_4} : {ι : Type ℓu_1} {α : ι → Type ℓu_4} ⦃cα : (a : ι) →
+    Coded {ℓu_4} (α a)⦄ ⦃i1 : (a : ι) → HeytingAlgebra {ℓu_4} (α a)⦄ → HeytingAlgebra {ℓu_1 ⊔ ℓu_4}
+    ((a : ι) → α a)
+Pi-inst_heyting_algebra {ι} {α} ⦃cα⦄ ⦃i1⦄ = record { to_generalized_heyting_algebra = inst_generalized_heyting_algebra {ℓu_1, ℓu_4}
+  {ι = ι} {α = α} ⦃cα = cα⦄ ⦃i1 = λ i. (i1 i).to_generalized_heyting_algebra⦄; to_order_bot = inst_order_bot {ℓu_1, ℓu_4}
+  {ι = ι} {α' = α} ⦃i1 = λ i. (i1 i).to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+  ⦃i2 = λ i. (i1 i).to_order_bot⦄; to_compl = Pi-inst_compl {ℓu_1, ℓu_4} {ι = ι} {π = α} ⦃i1 = λ i. (i1
+  i).to_compl⦄; himp_bot = λ f. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_4} ((a : ι) → α a) ((inst_h_imp {ℓu_1, ℓu_4}
+  {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_generalized_heyting_algebra.to_h_imp⦄).himp f (inst_bot_forall {ℓu_1, ℓu_4}
+  {ι = ι} {α' = α} ⦃i1 = λ i. (i1 i).to_order_bot.to_bot⦄).bot) ((Pi-inst_compl {ℓu_1, ℓu_4} {ι = ι}
+  {π = α} ⦃i1 = λ i. (i1 i).to_compl⦄).compl f) (λ i i2. himp-bot {ℓu_4} (α i2) (cα i2) (i1 i2) (f i2)
+  i) }
+
+abbrev pub le-sup-sdiff {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+    let s3 : LE {ℓu_2} α = s2.to_le in
+    let s4 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s3⦄ in
+    let s5 : α → α → α = s1.sup in
+    (a : α) → (b : α) →
+    let s6 : α = i1.to_s_diff.sdiff b a in
+    s4 b (s5 a s6)
+le-sup-sdiff = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+  let s3 : LE {ℓu_2} α = s2.to_le in
+  let s4 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s3⦄ in
+  let s5 : α → α → α = s1.sup in
+  λ a. λ b.
+  let s6 : α = i1.to_s_diff.sdiff b a in
+  let s7 : α = s5 s6 a in
+  let s8 : ◌↔◌ {0, 0} (s4 s6 s6) (s4 b s7) = sdiff-le_iff' {ℓu_2} α cα i1 b a s6 in
+  coe 1 0 (i. s4 b (sup_comm {ℓu_2} α cα s1 a s6 i)) (record { out = coe 0 1 (i. El (propext {a = s3.le s6 s6}
+  {b = s3.le b s7} (λ x. (s8.0 (record { out = x })).out, λ x. (s8.1 (record { out = x })).out) i)) (le_refl {ℓu_2}
+  α s2 s6).out })
+
+abbrev pub sup-sdiff-eq-sup {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+    let s3 : α → α → α = s1.sup in
+    (a : α) → (b : α) →
+    let s4 : α = s3 a b in
+    (c : α) →
+    let s5 : α = i1.to_s_diff.sdiff b c in
+    let s6 : α = s3 a s5 in
+    (h : ◌≤◌ {ℓu_2} {α = α} ⦃i = s2.to_le⦄ c a) → ◌≡◌ {ℓu_2} {A = α} s6 s4
+sup-sdiff-eq-sup = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+  let s3 : α → α → α = s1.sup in
+  λ a. λ b.
+  let s4 : α = s3 a b in
+  λ c.
+  let s5 : α = i1.to_s_diff.sdiff b c in
+  let s6 : α = s3 a s5 in
+  λ h. sup_congr_left {ℓu_2} α cα s1 a s5 b (LE-Le-trans {ℓu_2} α s2 s5 b s4 (sdiff-le {ℓu_2} α cα i1
+  b c) (le-sup_right {ℓu_2} α s1 a b)) (LE-Le-trans {ℓu_2} α s2 b (s3 c s5) s6 (le-sup-sdiff {ℓu_2} α cα
+  i1 c b) (sup-le-sup_right {ℓu_2} α s1 c a h s5))
+
+abbrev pub sup-sdiff_cancel' {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s1.to_partial_order.to_preorder.to_le⦄ in
+    (a : α) → (b : α) → (c : α) → (hab : s2 a b) → (hbc : s2 b c) → ◌≡◌ {ℓu_2} {A = α} (s1.sup
+    b (i1.to_s_diff.sdiff c a)) c
+sup-sdiff_cancel' = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 = ◌≤◌ {ℓu_2} {α = α} ⦃i = s1.to_partial_order.to_preorder.to_le⦄ in
+  λ a. λ b. λ c. λ hab. λ hbc. coe 1 0 (i. ◌≡◌ {ℓu_2} {A = α} (sup-sdiff-eq-sup {ℓu_2} α cα i1
+  b c a hab i) c) (sup_of_le_right {ℓu_2} α cα s1 b c hbc)
+
+abbrev pub sup-sdiff_cancel_right {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+    (a : α) → (b : α) → (h : ◌≤◌ {ℓu_2} {α = α} ⦃i = s2.to_le⦄ a b) → ◌≡◌ {ℓu_2} {A = α}
+    (s1.sup a (i1.to_s_diff.sdiff b a)) b
+sup-sdiff_cancel_right = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+  λ a. λ b. λ h. sup-sdiff_cancel' {ℓu_2} α cα i1 a a b (le_rfl {ℓu_2} α s2 a) h
+
+abbrev pub GeneralizedHeytingAlgebra-to_distrib_lattice {ℓu_2} : {α : Type ℓu_2} ⦃cα : Coded {ℓu_2} α⦄
+    ⦃i1 : GeneralizedHeytingAlgebra {ℓu_2} α⦄ → DistribLattice {ℓu_2} α
+GeneralizedHeytingAlgebra-to_distrib_lattice {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = i1.to_lattice in
+  let s2 : SemilatticeSup {ℓu_2} α = s1.to_semilattice_sup in
+  let s3 : Preorder {ℓu_2} α = s2.to_partial_order.to_preorder in
+  let s4 : LE {ℓu_2} α = s3.to_le in
+  let s5 : α → α → α = s2.sup in
+  let s6 = inf_comm {ℓu_2} α cα (Lattice-to_semilattice_inf {ℓu_2} {α = α} ⦃self = s1⦄) in
+  let s7 : α → α → Ω = s4.le in
+  DistribLattice-of_inf_sup_le {ℓu_2} {α = α} ⦃cα = cα⦄ ⦃i1 = s1⦄ (λ a b c.
+  let s8 : α = s1.inf b a in
+  let s9 : α = s5 b c in
+  let s10 : α = s1.inf c a in
+  let s11 : α = s5 s8 s10 in
+  let s12 : α = i1.to_h_imp.himp a s11 in
+  let s13 : Ω = s7 s8 s11 in
+  let s14 : Ω = s7 s10 s11 in
+  let s15 : El (Andᵖ s13 s14) = coe 1 0 (i. El (GeneralizedHeytingAlgebra-to_distrib_lattice-simp_4 {ℓu_2} α
+  s2 s8 s10 s11 i)) (le_refl {ℓu_2} α s3 s11).out in
+  coe 1 0 (i. ◌≤◌ {ℓu_2} {α = α} ⦃i = s4⦄ (s6 a s9 i) (s5 (s6 a b i) (s6 a c i))) (record { out = coe 1 0 (i. El
+  (GeneralizedHeytingAlgebra-to_distrib_lattice-simp_1 {ℓu_2} α i1 s9 a s11 i)) (coe 1 0 (i. El (GeneralizedHeytingAlgebra-to_distrib_lattice-simp_2 {ℓu_2}
+  α s2 b c s12 i)) (∧ᵖ_intro (s7 b s12) (s7 c s12) (coe 1 0 (i. El (GeneralizedHeytingAlgebra-to_distrib_lattice-simp_3 {ℓu_2}
+  α i1 b a s11 i)) (∧ᵖ_left s13 s14 s15)) (coe 1 0 (i. El (GeneralizedHeytingAlgebra-to_distrib_lattice-simp_3 {ℓu_2}
+  α i1 c a s11 i)) (∧ᵖ_right s13 s14 s15)))) }))
+
+abbrev pub le-sdiff-sup {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2}
+    α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+    (a : α) → (b : α) →
+    let s3 : α = i1.to_s_diff.sdiff b a in
+    ◌≤◌ {ℓu_2} {α = α} ⦃i = s2.to_le⦄ b (s1.sup s3 a)
+le-sdiff-sup = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+  λ a. λ b.
+  let s3 : α = i1.to_s_diff.sdiff b a in
+  (sdiff-le_iff' {ℓu_2} α cα i1 b a s3).0 (le_rfl {ℓu_2} α s2 s3)
+
+abbrev pub Disjoint-le-compl_left {ℓu_2} : (α : Type ℓu_2) (cα : Coded {ℓu_2} α) (i1 : HeytingAlgebra {ℓu_2}
+    α) (a b : α) (a' : Disjoint {ℓu_2} {α = α} ⦃i1 = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order⦄
+    ⦃i2 = i1.to_order_bot⦄ b a) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i1.to_generalized_heyting_algebra.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    a (i1.to_compl.compl b)
+Disjoint-le-compl_left α cα i1 a b a' = (le-compl_iff_disjoint_left {ℓu_2} α cα i1 a b).1 a'
+
+abbrev pub IsCompl-compl-eq {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : HeytingAlgebra {ℓu_2}
+    α) →
+    let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+    let s2 : PartialOrder {ℓu_2} α = s1.to_lattice.to_semilattice_sup.to_partial_order in
+    let s3 : BoundedOrder {ℓu_2} α ⦃i1 = s2.to_preorder.to_le⦄ = HeytingAlgebra-to_bounded_order {ℓu_2}
+    {α = α} ⦃i1 = i1⦄ in
+    (a : α) →
+    let s4 : α = i1.to_compl.compl a in
+    (b : α) → (h : IsCompl {ℓu_2} {α = α} ⦃i1 = s2⦄ ⦃i2 = s3⦄ a b) → ◌≡◌ {ℓu_2} {A = α}
+    s4 b
+IsCompl-compl-eq = λ α. λ cα. λ i1.
+  let s1 : GeneralizedHeytingAlgebra {ℓu_2} α = i1.to_generalized_heyting_algebra in
+  let s2 : PartialOrder {ℓu_2} α = s1.to_lattice.to_semilattice_sup.to_partial_order in
+  let s3 : BoundedOrder {ℓu_2} α ⦃i1 = s2.to_preorder.to_le⦄ = HeytingAlgebra-to_bounded_order {ℓu_2} {α = α}
+  ⦃i1 = i1⦄ in
+  λ a.
+  let s4 : α = i1.to_compl.compl a in
+  λ b. λ h. LE-Le-antisymm' {ℓu_2} α cα s2 s4 b (Disjoint-le-compl_left {ℓu_2} α cα i1 b a h.disjoint)
+  (Disjoint-le_of_codisjoint {ℓu_2} α cα (GeneralizedHeytingAlgebra-to_distrib_lattice {ℓu_2} {α = α} ⦃cα = cα⦄
+  ⦃i1 = s1⦄) s3 s4 a b (disjoint-compl_left {ℓu_2} α cα i1 a) h.codisjoint)
+
+abbrev pub gc_sdiff-sup {ℓu_2} : (α : Type ℓu_2) → (i1 : GeneralizedCoheytingAlgebra {ℓu_2} α) →
+    let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+    let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+    let s3 : α → α → α = i1.to_s_diff.sdiff in
+    let s4 = s1.sup in
+    (a : α) →
+    let s5 : α → α = s4 a in
+    GaloisConnection {ℓu_2, ℓu_2} {α = α} {β = α} ⦃i1 = s2⦄ ⦃i2 = s2⦄ (λ x. s3 x a) s5
+gc_sdiff-sup = λ α. λ i1.
+  let s1 : SemilatticeSup {ℓu_2} α = i1.to_lattice.to_semilattice_sup in
+  let s2 : Preorder {ℓu_2} α = s1.to_partial_order.to_preorder in
+  let s3 : α → α → α = i1.to_s_diff.sdiff in
+  let s4 = s1.sup in
+  λ a.
+  let s5 : α → α = s4 a in
+  let s6 : LE {ℓu_2} α = s2.to_le in
+  record { out = coe 1 0 (i. El (GaloisConnection-to_dual_cast_4 {ℓu_2, ℓu_2} α α s2 s2 s5 (λ x. s3 x a)
+  i)) (∀ᵖ_intro {ℓu_2} α (λ x. Allᵖ {ℓu_2} α (λ x1. Iffᵖ (s6.le x1 (s4 a x)) (s6.le (s3 x1 a) x)))
+  (λ x.
+  let s7 : α = s4 a x in
+  ∀ᵖ_intro {ℓu_2} α (λ x1. Iffᵖ (s6.le x1 s7) (s6.le (s3 x1 a) x)) (λ x1.
+  let s8 : Ω = s6.le x1 s7 in
+  let s9 : α = s3 x1 a in
+  let s10 : Ω = s6.le s9 x in
+  let s11 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_2} {α = α} ⦃i = s6⦄ s9 x) (◌≤◌ {ℓu_2} {α = α} ⦃i = s6⦄
+  x1 s7) = sdiff-le_iff {ℓu_2} α i1 x1 a x in
+  let s12 : ◌↔◌ {0, 0} (El s8) (El s10) = Iff-symm {a = s10} {b = s8} (λ x2. (s11.0 (record { out = x2 })).out,
+  λ x2. (s11.1 (record { out = x2 })).out) in
+  ↔ᵖ_intro s8 s10 s12.0 s12.1))) }
+
+abbrev pub inf-compl-eq-bot {ℓu_2} : (α : Type ℓu_2) (cα : Coded {ℓu_2} α) (i1 : HeytingAlgebra {ℓu_2}
+    α) (a : α) → ◌≡◌ {ℓu_2} {A = α} (i1.to_generalized_heyting_algebra.to_lattice.inf a (i1.to_compl.compl
+    a)) i1.to_order_bot.to_bot.bot
+inf-compl-eq-bot α cα i1 a = inf-compl_self {ℓu_2} α cα i1 a
+
+abbrev pub Prop-inst_heyting_algebra : HeytingAlgebra {0} Ω
+Prop-inst_heyting_algebra = record { to_generalized_heyting_algebra = record { to_lattice = (Prop-inst_distrib_lattice).to_lattice;
+  to_order_top = (Prop-inst_bounded_order).to_order_top; to_h_imp = record { himp = λ x1 x2. Allᵖ {0} (El x1)
+  (λ _. x2) }; le_himp_iff = λ x x1 x2.
+  let s1 = El (Andᵖ x x1) in
+  let s2 : Ω = Allᵖ {0} (El x1) (λ _. x2) in
+  let s3 : Ω = Allᵖ {0} (El x) (λ _. s2) in
+  let s4 : Ω = Allᵖ {0} s1 (λ _. x2) in
+  let s5 : ◌↔◌ {0, 0} (El s3) (El s4) = Iff-symm {a = s4} {b = s3} (λ x3. ∀ᵖ_intro {0} (El x) (λ _. s2)
+  (λ a. ∀ᵖ_intro {0} (El x1) (λ _. x2) ((and_imp x x1 x2).0 (λ a1. ∀ᵖ_elim {0} s1 (λ _. x2) x3 (∧ᵖ_intro
+  x x1 a1.0 a1.1)) a)), λ x3. ∀ᵖ_intro {0} s1 (λ _. x2) (λ a. (and_imp x x1 x2).1 (λ a1. ∀ᵖ_elim {0}
+  (El x1) (λ _. x2) (∀ᵖ_elim {0} (El x) (λ _. s2) x3 a1)) (∧ᵖ_left x x1 a, ∧ᵖ_right x x1 a))) in
+  ↔ᵖ_intro s3 s4 s5.0 s5.1 }; to_order_bot = (Prop-inst_bounded_order).to_order_bot; to_compl = Prop-inst_compl;
+  himp_bot = λ x.
+  let s1 : Ω = Allᵖ {0} (El x) (λ _. Falseᵖ) in
+  ≡ᵖ_intro {0} Ω s1 s1 (λ _. s1) }
+
+abbrev pub BiheytingAlgebra-to_coheyting_algebra {ℓu_4} : {α : Type ℓu_4} ⦃self : BiheytingAlgebra {ℓu_4}
+    α⦄ → CoheytingAlgebra {ℓu_4} α
+BiheytingAlgebra-to_coheyting_algebra {α} ⦃self⦄ =
+  let s1 : GeneralizedHeytingAlgebra {ℓu_4} α = self.to_heyting_algebra.to_generalized_heyting_algebra in
+  record { to_generalized_coheyting_algebra = record { to_lattice = s1.to_lattice; to_order_bot = self.to_heyting_algebra.to_order_bot;
+  to_s_diff = self.to_s_diff; sdiff_le_iff = self.sdiff_le_iff }; to_order_top = s1.to_order_top; to_h_not = self.to_h_not;
+  top_sdiff = self.top_sdiff }

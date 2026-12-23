@@ -1,0 +1,762 @@
+from ml.Base.Cases use by_cases, ex_rec, ex_recᵖ, or_recᵖ, void
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_false, no_confusion_of_nat, of_eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of, ∨ᵖ_left, ∨ᵖ_right
+from ml.FourColor.Geometry use Hypermap-Scycle, IsCyclicChain
+from ml.FourColor.Hypermap use Hypermap, Hypermap-edge_k, Hypermap-face_k, Hypermap-of_cancel3
+from ml.FourColor.Patch use Patch, Patch-mk
+from ml.Init.Core use LawfulBEq, Sum, Sum-cases_on, Sum-coded, Sum-ctor_idx, Sum-inl-con, Sum-inr, Sum-inr-con, dite-eq_left, dite-eq_right, inst_lawful_b_eq
+from ml.Init.Data.Function use Injective
+from ml.Init.Data.List.Basic use List-Nodup, List-inst_decidable_mem_of_lawful_b_eq, List-inst_membership, List-reverse
+from ml.Init.Data.List.Lemmas use List-map-map, List-map-reverse, List-map_congr_left, List-mem-map
+from ml.Init.Prelude use BEq, Decidable, DecidableEq, List, List-map, Subtype, Subtype-coded, dite', inst_b_eq_of_decidable_eq
+from ml.Init.SimpLemmas use not_false_eq_true
+from ml.Mathlib.Basic.Finite.Defs use Finite
+from ml.Mathlib.Basic.Finite.Sum use Finite-inst_sum
+from ml.Mathlib.Data.Fintype.EquivFin use Subtype-finite
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership
+from ml.Mathlib.Data.Set.Operations use Set-range
+from ml.Mathlib.Data.Sum.Basic use Sum-inl_injective, Sum-inr_injective
+from std.Path use ◌≡◌
+
+pub record SewMatch {ℓu_1 ℓu_2} {Dd : Type ℓu_1} ⦃cDd : Coded {ℓu_1} Dd⦄ {Dr : Type ℓu_2} ⦃cDr : Coded {ℓu_2}
+    Dr⦄ (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) (bd : List {ℓu_1}
+    Dd) (br : List {ℓu_2} Dr) : Type (ℓu_1 ⊔ ℓu_2) where
+  pub to_rest : Dd → Dr
+  pub to_disk : Dr → Dd
+  pub mem_edge : (x : Dd) → El (Iffᵖ ((List-inst_membership {ℓu_1} {α = Dd}).mem bd (Gd.edge.to_fun x)) ((List-inst_membership {ℓu_1}
+      {α = Dd}).mem bd x))
+  pub mem_node : (y : Dr) → El (Iffᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br (Gr.node.to_fun y)) ((List-inst_membership {ℓu_2}
+      {α = Dr}).mem br y))
+  pub to_rest_mem : (x : Dd) → Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = List {ℓu_1} Dd} ⦃i = List-inst_membership {ℓu_1}
+      {α = Dd}⦄ bd x → Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = List {ℓu_2} Dr} ⦃i = List-inst_membership {ℓu_2}
+      {α = Dr}⦄ br (to_rest x)
+  pub to_disk_mem : (y : Dr) → Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = List {ℓu_2} Dr} ⦃i = List-inst_membership {ℓu_2}
+      {α = Dr}⦄ br y → Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = List {ℓu_1} Dd} ⦃i = List-inst_membership {ℓu_1}
+      {α = Dd}⦄ bd (to_disk y)
+  pub to_disk_to_rest : (x : Dd) → Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = List {ℓu_1} Dd} ⦃i = List-inst_membership {ℓu_1}
+      {α = Dd}⦄ bd x → El (Eqᵖ {ℓu_1} Dd (to_disk (to_rest x)) x)
+  pub to_rest_to_disk : (y : Dr) → Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = List {ℓu_2} Dr} ⦃i = List-inst_membership {ℓu_2}
+      {α = Dr}⦄ br y → El (Eqᵖ {ℓu_2} Dr (to_rest (to_disk y)) y)
+  pub node_to_rest : (x : Dd) → Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = List {ℓu_1} Dd} ⦃i = List-inst_membership {ℓu_1}
+      {α = Dd}⦄ bd x → El (Eqᵖ {ℓu_2} Dr (Gr.node.to_fun (to_rest x)) (to_rest (Gd.node.to_fun (Gd.face.to_fun
+      x))))
+
+abbrev pub SewMatch-sew_edge-match_1 {ℓu_1 ℓu_2 ℓu_3} : {Dd : Type ℓu_1} {Dr : Type ℓu_2} {br : List {ℓu_2}
+    Dr} (motive : Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2}
+    {α = Dr}).mem br y))) → Type ℓu_3) (x : Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ
+    ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))) (h_1 : (x1 : Dd) → motive (Sum-inl-con x1)) (h_2 : (u : Subtype {ℓu_2}
+    {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y))) → motive (Sum-inr-con u)) →
+    motive x
+SewMatch-sew_edge-match_1 {Dd} {Dr} {br} motive x h_1 h_2 = Sum-cases_on {ℓu_3, ℓu_1, ℓu_2} {α = Dd} {β = Subtype {ℓu_2}
+  {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y))} {motive = motive} x h_1 h_2
+
+abbrev pub SewMatch-sewr {ℓu_1 ℓu_2} : {Dd : Type ℓu_1} ⦃cDd : Coded {ℓu_1} Dd⦄ {Dr : Type ℓu_2} ⦃cDr : Coded {ℓu_2}
+    Dr⦄ {Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄} {Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄} {bd : List {ℓu_1}
+    Dd} {br : List {ℓu_2} Dr} (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄
+    Gd Gr bd br) ⦃i1 : DecidableEq {ℓu_2} Dr⦄ (y : Dr) → Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr}
+    (λ y1. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y1)))
+SewMatch-sewr {Dd} ⦃cDd⦄ {Dr} ⦃cDr⦄ {Gd} {Gr} {bd} {br} m ⦃i1⦄ y =
+  let s1 : List {ℓu_2} Dr → Dr → Ω = (List-inst_membership {ℓu_2} {α = Dr}).mem in
+  dite' {ℓu_1 ⊔ ℓu_2} {α = Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y1. Notᵖ (s1 br y1)))}
+  (s1 br y) ⦃h = List-inst_decidable_mem_of_lawful_b_eq {ℓu_2} {α = Dr} ⦃cα = cDr⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_2}
+  {α = Dr} ⦃i1 = i1⦄⦄ ⦃i2 = inst_lawful_b_eq {ℓu_2} Dr cDr i1⦄ y br⦄ (λ _. Sum-inl-con (m.to_disk
+  y)) (λ h. Sum-inr-con (record { val = y; property = h }))
+
+abbrev pub SewMatch-sew_node {ℓu_1 ℓu_2} : {Dd : Type ℓu_1} ⦃cDd : Coded {ℓu_1} Dd⦄ {Dr : Type ℓu_2}
+    ⦃cDr : Coded {ℓu_2} Dr⦄ {Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄} {Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄}
+    {bd : List {ℓu_1} Dd} {br : List {ℓu_2} Dr} (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr}
+    ⦃cDr = cDr⦄ Gd Gr bd br) ⦃i1 : DecidableEq {ℓu_2} Dr⦄ (a : Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2}
+    {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))) → Sum {ℓu_1, ℓu_2} Dd
+    (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))
+SewMatch-sew_node {Dd} ⦃cDd⦄ {Dr} ⦃cDr⦄ {Gd} {Gr} {bd} {br} m ⦃i1⦄ a = elim a as (λ _. Sum {ℓu_1, ℓu_2}
+  Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))) [ Sum-inl-con val ↦ Sum-inl-con
+  (Gd.node.to_fun val) | Sum-inr-con val ↦ SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr}
+  ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ (Gr.node.to_fun val.val) ]
+
+abbrev pub SewMatch-sew_face_rest {ℓu_1 ℓu_2} : {Dd : Type ℓu_1} ⦃cDd : Coded {ℓu_1} Dd⦄ {Dr : Type ℓu_2}
+    ⦃cDr : Coded {ℓu_2} Dr⦄ {Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄} {Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄}
+    {bd : List {ℓu_1} Dd} {br : List {ℓu_2} Dr} (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr}
+    ⦃cDr = cDr⦄ Gd Gr bd br) ⦃i1 : DecidableEq {ℓu_2} Dr⦄ (y : Dr) → Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2}
+    {α = Dr} (λ y1. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y1)))
+SewMatch-sew_face_rest {Dd} ⦃cDd⦄ {Dr} ⦃cDr⦄ {Gd} {Gr} {bd} {br} m ⦃i1⦄ y = elim (SewMatch-sewr {ℓu_1, ℓu_2}
+  {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ (Gr.face.to_fun
+  y)) as (λ _. Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y1. Notᵖ ((List-inst_membership {ℓu_2}
+  {α = Dr}).mem br y1)))) [ Sum-inl-con val ↦ Sum-inl-con (Gd.face.to_fun val) | Sum-inr-con val ↦ Sum-inr-con
+  val ]
+
+abbrev pub SewMatch-sew_face {ℓu_1 ℓu_2} : {Dd : Type ℓu_1} ⦃cDd : Coded {ℓu_1} Dd⦄ {Dr : Type ℓu_2}
+    ⦃cDr : Coded {ℓu_2} Dr⦄ {Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄} {Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄}
+    {bd : List {ℓu_1} Dd} {br : List {ℓu_2} Dr} (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr}
+    ⦃cDr = cDr⦄ Gd Gr bd br) ⦃i1 : DecidableEq {ℓu_2} Dr⦄ ⦃i2 : DecidableEq {ℓu_1} Dd⦄ (a : Sum {ℓu_1, ℓu_2}
+    Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))) → Sum {ℓu_1, ℓu_2}
+    Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))
+SewMatch-sew_face {Dd} ⦃cDd⦄ {Dr} ⦃cDr⦄ {Gd} {Gr} {bd} {br} m ⦃i1⦄ ⦃i2⦄ a =
+  let s1 = Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem
+  br y))) in
+  elim a as (λ _. s1) [ Sum-inl-con val ↦ dite' {ℓu_1 ⊔ ℓu_2} {α = s1} ((List-inst_membership {ℓu_1}
+  {α = Dd}).mem bd val) ⦃h = List-inst_decidable_mem_of_lawful_b_eq {ℓu_1} {α = Dd} ⦃cα = cDd⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_1}
+  {α = Dd} ⦃i1 = i2⦄⦄ ⦃i2 = inst_lawful_b_eq {ℓu_1} Dd cDd i2⦄ val bd⦄ (λ _. SewMatch-sew_face_rest {ℓu_1, ℓu_2}
+  {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ (m.to_rest
+  val)) (λ _. Sum-inl-con (Gd.face.to_fun val)) | Sum-inr-con val ↦ SewMatch-sew_face_rest {ℓu_1, ℓu_2} {Dd = Dd}
+  ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ val.val ]
+
+abbrev pub SewMatch-sewr-eq_1 {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) (cDd : Coded {ℓu_1} Dd) (Dr : Type ℓu_2)
+    (cDr : Coded {ℓu_2} Dr) (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄)
+    (bd : List {ℓu_1} Dd) (br : List {ℓu_2} Dr) (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr}
+    ⦃cDr = cDr⦄ Gd Gr bd br) (i1 : DecidableEq {ℓu_2} Dr) (y : Dr) → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = Sum {ℓu_1, ℓu_2}
+    Dd (Subtype {ℓu_2} {α = Dr} (λ y1. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y1)))} (SewMatch-sewr {ℓu_1, ℓu_2}
+    {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄
+    y) (dite' {ℓu_1 ⊔ ℓu_2} {α = Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y1. Notᵖ ((List-inst_membership {ℓu_2}
+    {α = Dr}).mem br y1)))} ((List-inst_membership {ℓu_2} {α = Dr}).mem br y) ⦃h = List-inst_decidable_mem_of_lawful_b_eq {ℓu_2}
+    {α = Dr} ⦃cα = cDr⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_2} {α = Dr} ⦃i1 = i1⦄⦄ ⦃i2 = inst_lawful_b_eq {ℓu_2}
+    Dr cDr i1⦄ y br⦄ (λ _. Sum-inl-con (m.to_disk y)) (λ h. Sum-inr-con (record { val = y; property = h })))
+SewMatch-sewr-eq_1 Dd cDd Dr cDr Gd Gr bd br m i1 y = λ _. SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+  {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ y
+
+abbrev pub SewMatch-sewr_of_not_mem {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    let s1 = List {ℓu_2} Dr in
+    let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) → (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) →
+    (bd : List {ℓu_1} Dd) → (br : s1) →
+    let s3 : Dr → Ω = λ y1. Notᵖ (s2.mem br y1) in
+    let s4 = Subtype {ℓu_2} {α = Dr} s3 in
+    let s5 = Sum {ℓu_1, ℓu_2} Dd s4 in
+    (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (i1 : DecidableEq {ℓu_2}
+    Dr) → (y : Dr) →
+    let s6 : Ω = s2.mem br y in
+    (hy : Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s1} ⦃i = s2⦄ br y → ⊥) →
+    let s7 : s5 = Sum-inr-con (record { val = y; property = ¬ᵖ_intro s6 (λ x. hy (record { out = x })) }) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s5} (SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄
+    {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ y) s7
+SewMatch-sewr_of_not_mem = λ Dd. λ cDd. λ Dr.
+  let s1 = List {ℓu_2} Dr in
+  let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+  λ cDr. λ Gd. λ Gr. λ bd. λ br.
+  let s3 : Dr → Ω = λ y1. Notᵖ (s2.mem br y1) in
+  let s4 = Subtype {ℓu_2} {α = Dr} s3 in
+  let s5 = Sum {ℓu_1, ℓu_2} Dd s4 in
+  λ m. λ i1. λ y.
+  let s6 : Ω = s2.mem br y in
+  λ hy.
+  let s7 : s5 = Sum-inr-con (record { val = y; property = ¬ᵖ_intro s6 (λ x. hy (record { out = x })) }) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s5} (SewMatch-sewr-eq_1 {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd
+  br m i1 y i) s7) (λ i. dite-eq_right {ℓu_1 ⊔ ℓu_2} s6 (List-inst_decidable_mem_of_lawful_b_eq {ℓu_2}
+  {α = Dr} ⦃cα = cDr⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_2} {α = Dr} ⦃i1 = i1⦄⦄ ⦃i2 = inst_lawful_b_eq {ℓu_2}
+  Dr cDr i1⦄ y br) (λ x. hy (record { out = x })) s5 (Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄ {β = s4}
+  ⦃cβ = Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s3}⦄) (λ _. Sum-inl-con (m.to_disk y)) (λ h. Sum-inr-con
+  (record { val = y; property = h })) i)
+
+abbrev pub SewMatch-sewr_of_mem {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    let s1 = List {ℓu_2} Dr in
+    let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) → (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) →
+    (bd : List {ℓu_1} Dd) → (br : s1) →
+    let s3 : Dr → Ω = λ y1. Notᵖ (s2.mem br y1) in
+    let s4 = Subtype {ℓu_2} {α = Dr} s3 in
+    let s5 = Sum {ℓu_1, ℓu_2} Dd s4 in
+    (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (i1 : DecidableEq {ℓu_2}
+    Dr) → (y : Dr) →
+    let s6 : Dd = m.to_disk y in
+    (hy : Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s1} ⦃i = s2⦄ br y) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = s5} (SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+    {bd = bd} {br = br} m ⦃i1 = i1⦄ y) (Sum-inl-con s6)
+SewMatch-sewr_of_mem = λ Dd. λ cDd. λ Dr.
+  let s1 = List {ℓu_2} Dr in
+  let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+  λ cDr. λ Gd. λ Gr. λ bd. λ br.
+  let s3 : Dr → Ω = λ y1. Notᵖ (s2.mem br y1) in
+  let s4 = Subtype {ℓu_2} {α = Dr} s3 in
+  let s5 = Sum {ℓu_1, ℓu_2} Dd s4 in
+  λ m. λ i1. λ y.
+  let s6 : Dd = m.to_disk y in
+  λ hy. coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s5} (SewMatch-sewr-eq_1 {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd
+  Gr bd br m i1 y i) (Sum-inl-con s6)) (dite-eq_left {ℓu_1 ⊔ ℓu_2} (s2.mem br y) (List-inst_decidable_mem_of_lawful_b_eq {ℓu_2}
+  {α = Dr} ⦃cα = cDr⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_2} {α = Dr} ⦃i1 = i1⦄⦄ ⦃i2 = inst_lawful_b_eq {ℓu_2}
+  Dr cDr i1⦄ y br) hy.out s5 (Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄ {β = s4} ⦃cβ = Subtype-coded {ℓu_2}
+  {α = Dr} ⦃cα = cDr⦄ {p = s3}⦄) (λ _. Sum-inl-con s6) (λ h. Sum-inr-con (record { val = y; property = h })))
+
+abbrev pub SewMatch-sewr-to_rest {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) → (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) →
+    (bd : List {ℓu_1} Dd) → (br : List {ℓu_2} Dr) →
+    let s1 = Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem
+    br y))) in
+    (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (i1 : DecidableEq {ℓu_2}
+    Dr) → (x : Dd) →
+    let s2 : Dr = m.to_rest x in
+    (hx : Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = List {ℓu_1} Dd} ⦃i = List-inst_membership {ℓu_1}
+    {α = Dd}⦄ bd x) → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+    {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ s2) (Sum-inl-con x)
+SewMatch-sewr-to_rest = λ Dd. λ cDd. λ Dr. λ cDr. λ Gd. λ Gr. λ bd. λ br.
+  let s1 = Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem
+  br y))) in
+  λ m. λ i1. λ x.
+  let s2 : Dr = m.to_rest x in
+  λ hx. coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (SewMatch-sewr_of_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr
+  Gd Gr bd br m i1 s2 (m.to_rest_mem x hx) i) (Sum-inl-con x)) (λ i. Sum-inl-con (≡ᵖ_elim {ℓu_1} Dd cDd (m.to_disk
+  s2) x (m.to_disk_to_rest x hx) i))
+
+abbrev pub SewMatch-sew_edge {ℓu_1 ℓu_2} : {Dd : Type ℓu_1} ⦃cDd : Coded {ℓu_1} Dd⦄ {Dr : Type ℓu_2}
+    ⦃cDr : Coded {ℓu_2} Dr⦄ {Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄} {Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄}
+    {bd : List {ℓu_1} Dd} {br : List {ℓu_2} Dr} (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr}
+    ⦃cDr = cDr⦄ Gd Gr bd br) ⦃i1 : DecidableEq {ℓu_2} Dr⦄ ⦃i2 : DecidableEq {ℓu_1} Dd⦄ (a : Sum {ℓu_1, ℓu_2}
+    Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))) → Sum {ℓu_1, ℓu_2}
+    Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))
+SewMatch-sew_edge {Dd} ⦃cDd⦄ {Dr} ⦃cDr⦄ {Gd} {Gr} {bd} {br} m ⦃i1⦄ ⦃i2⦄ a =
+  let s1 = Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem
+  br y))) in
+  elim a as (λ _. s1) [ Sum-inl-con val ↦ dite' {ℓu_1 ⊔ ℓu_2} {α = s1} ((List-inst_membership {ℓu_1}
+  {α = Dd}).mem bd val) ⦃h = List-inst_decidable_mem_of_lawful_b_eq {ℓu_1} {α = Dd} ⦃cα = cDd⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_1}
+  {α = Dd} ⦃i1 = i2⦄⦄ ⦃i2 = inst_lawful_b_eq {ℓu_1} Dd cDd i2⦄ val bd⦄ (λ _. SewMatch-sewr {ℓu_1, ℓu_2}
+  {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ (Gr.edge.to_fun
+  (m.to_rest val))) (λ _. Sum-inl-con (Gd.edge.to_fun val)) | Sum-inr-con val ↦ SewMatch-sewr {ℓu_1, ℓu_2}
+  {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ (Gr.edge.to_fun
+  val.val) ]
+
+abbrev pub SewMatch-sew_cancel3-match_1_1 {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (Dr : Type ℓu_2) → (br : List {ℓu_2}
+    Dr) →
+    let s1 = Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)) in
+    let s2 = Sum {ℓu_1, ℓu_2} Dd s1 in
+    (motive : s2 → Ω) → (w : s2) → (h_1 : (x : Dd) → El (motive (Sum-inl-con x))) → (h_2 : (u : s1) →
+    El (motive (Sum-inr-con u))) → El (motive w)
+SewMatch-sew_cancel3-match_1_1 = λ Dd. λ Dr. λ br.
+  let s1 = Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)) in
+  let s2 = Sum {ℓu_1, ℓu_2} Dd s1 in
+  λ motive. λ w. λ h_1. λ h_2. Sum-cases_on {0, ℓu_1, ℓu_2} {α = Dd} {β = s1} {motive = λ w1. El (motive
+  w1)} w h_1 h_2
+
+abbrev pub SewMatch-sew_face-sewr {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    let s1 = List {ℓu_2} Dr in
+    let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) → (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) →
+    (bd : List {ℓu_1} Dd) → (br : s1) →
+    let s3 : Dr → Ω = λ y1. Notᵖ (s2.mem br y1) in
+    let s4 = Subtype {ℓu_2} {α = Dr} s3 in
+    let s5 = Sum {ℓu_1, ℓu_2} Dd s4 in
+    (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (i1 : DecidableEq {ℓu_2}
+    Dr) →
+    let s6 = SewMatch-sew_face_rest {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+    {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+    (i2 : DecidableEq {ℓu_1} Dd) → (y : Dr) →
+    let s7 : s5 = s6 y in
+    let s8 = ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s5} (SewMatch-sew_face {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+    {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ (SewMatch-sewr {ℓu_1, ℓu_2}
+    {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄
+    y)) s7 in
+    s8
+SewMatch-sew_face-sewr = λ Dd. λ cDd. λ Dr.
+  let s1 = List {ℓu_2} Dr in
+  let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+  λ cDr. λ Gd. λ Gr. λ bd. λ br.
+  let s3 : Dr → Ω = λ y1. Notᵖ (s2.mem br y1) in
+  let s4 = Subtype {ℓu_2} {α = Dr} s3 in
+  let s5 = Sum {ℓu_1, ℓu_2} Dd s4 in
+  λ m. λ i1.
+  let s6 = SewMatch-sew_face_rest {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+  {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+  λ i2. λ y.
+  let s7 : s5 = s6 y in
+  let s8 = ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s5} (SewMatch-sew_face {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+  {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ (SewMatch-sewr {ℓu_1, ℓu_2}
+  {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ y))
+  s7 in
+  let s9 : Dd = m.to_disk y in
+  let s10 : Dr = m.to_rest s9 in
+  by_cases {0, ℓu_1 ⊔ ℓu_2} (Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s1} ⦃i = s2⦄ br y) (λ x _ _. x)
+  s8 (λ hy. coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s5} (SewMatch-sew_face {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+  {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ (SewMatch-sewr_of_mem {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr Gd Gr bd br m i1 y hy i)) s7) (coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s5} (dite-eq_left {ℓu_1 ⊔ ℓu_2}
+  ((List-inst_membership {ℓu_1} {α = Dd}).mem bd s9) (List-inst_decidable_mem_of_lawful_b_eq {ℓu_1} {α = Dd}
+  ⦃cα = cDd⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_1} {α = Dd} ⦃i1 = i2⦄⦄ ⦃i2 = inst_lawful_b_eq {ℓu_1}
+  Dd cDd i2⦄ s9 bd) (m.to_disk_mem y hy).out s5 (Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄ {β = s4}
+  ⦃cβ = Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s3}⦄) (λ _. s6 s10) (λ _. Sum-inl-con (Gd.face.to_fun
+  s9)) i) s7) (λ i. s6 (≡ᵖ_elim {ℓu_2} Dr cDr s10 y (m.to_rest_to_disk y hy) i)))) (λ hy i. SewMatch-sew_face {ℓu_1, ℓu_2}
+  {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄
+  (SewMatch-sewr_of_not_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 y hy i))
+
+abbrev pub SewMatch-edge-to_disk {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) →
+    let s1 = List {ℓu_1} Dd in
+    (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    let s2 = List {ℓu_2} Dr in
+    let s3 : Membership {ℓu_2, ℓu_2} Dr s2 = List-inst_membership {ℓu_2} {α = Dr} in
+    let s4 = Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s2} ⦃i = s3⦄ in
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) →
+    let s5 : Dd → Dd = Gd.edge.to_fun in
+    (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) → (bd : s1) → (br : s2) → (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd}
+    ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (y : Dr) →
+    let s6 : Dd = s5 (m.to_disk y) in
+    let s7 : Dr = Gr.face.to_fun (Gr.edge.to_fun y) in
+    let s8 : Dd = m.to_disk s7 in
+    (hy : s4 br y) → ◌≡◌ {ℓu_1} {A = Dd} s6 s8
+SewMatch-edge-to_disk = λ Dd.
+  let s1 = List {ℓu_1} Dd in
+  λ cDd. λ Dr.
+  let s2 = List {ℓu_2} Dr in
+  let s3 : Membership {ℓu_2, ℓu_2} Dr s2 = List-inst_membership {ℓu_2} {α = Dr} in
+  let s4 = Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s2} ⦃i = s3⦄ in
+  λ cDr. λ Gd.
+  let s5 : Dd → Dd = Gd.edge.to_fun in
+  λ Gr. λ bd. λ br. λ m. λ y.
+  let s6 : Dd = s5 (m.to_disk y) in
+  let s7 : Dr = Gr.face.to_fun (Gr.edge.to_fun y) in
+  let s8 : Dd = m.to_disk s7 in
+  λ hy.
+  let s9 : Membership {ℓu_1, ℓu_1} Dd s1 = List-inst_membership {ℓu_1} {α = Dd} in
+  let s10 : s1 → Dd → Ω = s9.mem in
+  let s11 = Hypermap-face_k {ℓu_1} Dd cDd in
+  let s12 : s2 → Dr → Ω = s3.mem in
+  let s13 : Dr → Dr = Gr.node.to_fun in
+  let s14 : Dr = s13 s7 in
+  let s15 : Dd = Gd.node.to_fun (Gd.face.to_fun s8) in
+  let s16 : Dr = m.to_rest s15 in
+  let s17 : Dr = m.to_rest s8 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = Dd} s6 (m.to_disk ((let a : ◌≡◌ {ℓu_2} {A = Dr} s7 s7 = λ _. s7 in a)
+  i))) (let hnz : ◌≡◌ {ℓu_2} {A = Dr} s14 y = Hypermap-edge_k {ℓu_2} Dr cDr Gr y in
+  let hzb : s4 br s7 = record { out = ↔ᵖ_mp (s12 br s14) (s12 br s7) (m.mem_node s7) (coe 1 0 (i. El (s12 br
+  (hnz i))) hy.out) } in
+  let hzd : Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = s1} ⦃i = s9⦄ bd s8 = m.to_disk_mem s7 hzb in coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = Dd} (s5 ((coe 1 0 (i1. ◌≡◌ {ℓu_1} {A = Dd} (m.to_disk ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = Dr}
+  (hnz i2) s16) (coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = Dr} (s13 (≡ᵖ_elim {ℓu_2} Dr cDr s17 s7 (m.to_rest_to_disk
+  s7 hzb) i2)) s16) (≡ᵖ_elim {ℓu_2} Dr cDr (s13 s17) s16 (m.node_to_rest s8 hzd)))) i1)) s15) (λ i1. ≡ᵖ_elim {ℓu_1}
+  Dd cDd (m.to_disk s16) s15 (m.to_disk_to_rest s15 (record { out = ↔ᵖ_mp (s10 bd (s5 s15)) (s10 bd s15) (m.mem_edge
+  s15) (coe 1 0 (i2. El (s10 bd (s11 Gd s8 i2))) hzd.out) })) i1)) i)) s8) (s11 Gd s8))
+
+abbrev pub SewMatch-sew_cancel3 {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) →
+    let s1 = List {ℓu_1} Dd in
+    (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    let s2 = List {ℓu_2} Dr in
+    let s3 : Membership {ℓu_2, ℓu_2} Dr s2 = List-inst_membership {ℓu_2} {α = Dr} in
+    let s4 : s2 → Dr → Ω = s3.mem in
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) → (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) →
+    (bd : s1) → (br : s2) →
+    let s5 : Dr → Ω = λ y. Notᵖ (s4 br y) in
+    let s6 = Subtype {ℓu_2} {α = Dr} s5 in
+    let s7 = Sum {ℓu_1, ℓu_2} Dd s6 in
+    (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (i1 : DecidableEq {ℓu_2}
+    Dr) →
+    let s8 = SewMatch-sew_node {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+    {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+    (i2 : DecidableEq {ℓu_1} Dd) →
+    let s9 = SewMatch-sew_face {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+    {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (w : s7) →
+    let s10 : s7 = s8 (s9 (SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄
+    {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ w)) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s7} s10 w
+SewMatch-sew_cancel3 = λ Dd.
+  let s1 = List {ℓu_1} Dd in
+  λ cDd. λ Dr.
+  let s2 = List {ℓu_2} Dr in
+  let s3 : Membership {ℓu_2, ℓu_2} Dr s2 = List-inst_membership {ℓu_2} {α = Dr} in
+  let s4 : s2 → Dr → Ω = s3.mem in
+  λ cDr. λ Gd. λ Gr. λ bd. λ br.
+  let s5 : Dr → Ω = λ y. Notᵖ (s4 br y) in
+  let s6 = Subtype {ℓu_2} {α = Dr} s5 in
+  let s7 = Sum {ℓu_1, ℓu_2} Dd s6 in
+  λ m. λ i1.
+  let s8 = SewMatch-sew_node {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+  λ i2.
+  let s9 = SewMatch-sew_face {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ w.
+  let s10 : s7 = s8 (s9 (SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄
+  {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ w)) in
+  let s11 : Membership {ℓu_1, ℓu_1} Dd s1 = List-inst_membership {ℓu_1} {α = Dd} in
+  let s12 = Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s2} ⦃i = s3⦄ in
+  let s13 : Dd → Dd = Gd.face.to_fun in
+  let s14 : Dr → Dr = Gr.edge.to_fun in
+  let s15 : Coded {ℓu_1 ⊔ ℓu_2} s7 = Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄ {β = s6} ⦃cβ = Subtype-coded {ℓu_2}
+  {α = Dr} ⦃cα = cDr⦄ {p = s5}⦄ in
+  let s16 : s6 → s7 = Sum-inr {ℓu_1, ℓu_2} {α = Dd} {β = s6} in
+  let s17 = SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+  let s18 : BEq {ℓu_1} Dd = inst_b_eq_of_decidable_eq {ℓu_1} {α = Dd} ⦃i1 = i2⦄ in
+  let s19 : LawfulBEq {ℓu_1} Dd ⦃i1 = s18⦄ = inst_lawful_b_eq {ℓu_1} Dd cDd i2 in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s7 s15 s10 w (SewMatch-sew_cancel3-match_1_1 {ℓu_1, ℓu_2} Dd Dr br (λ w1. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s7 (s8 (s9 (SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ w1))) w1) w (λ x.
+  let s20 : Ω = s11.mem bd x in
+  let s21 : Decidable s20 = List-inst_decidable_mem_of_lawful_b_eq {ℓu_1} {α = Dd} ⦃cα = cDd⦄ ⦃i1 = s18⦄
+  ⦃i2 = s19⦄ x bd in
+  let s22 : Dr = m.to_rest x in
+  let s23 : Dr = s14 s22 in
+  let s24 : El s20 → s7 = λ _. s17 s23 in
+  let s25 : Dd = Gd.edge.to_fun x in
+  let s26 : Dr = Gr.face.to_fun s23 in
+  let s27 : Dd = m.to_disk s26 in
+  let s28 : Dd = s13 s25 in
+  let s29 : El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8 (SewMatch-sew_edge-match_1 {ℓu_1, ℓu_2, ℓu_1 ⊔ ℓu_2}
+  {Dd = Dd} {Dr = Dr} {br = br} (λ _. s7) (Sum-inl-con s25) (λ x1. Sum-inl-con (s13 x1)) s16)) (Sum-inl-con x)) = ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s7 (Sum-inl-con (Gd.node.to_fun s28)) (Sum-inl-con x) (λ i. Sum-inl-con (Hypermap-edge_k {ℓu_1} Dd cDd Gd x
+  i)) in
+  let s30 : Ω = s11.mem bd s25 in
+  by_cases {0, 0} (Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = s1} ⦃i = s11⦄ bd x) (λ x1 _ _. x1) (El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s7 (s8 (s9 (SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ (Sum-inl-con x)))) (Sum-inl-con x))) (λ hx. coe 1 0 (i. El
+  (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8 (s9 (dite-eq_left {ℓu_1 ⊔ ℓu_2} s20 s21 hx.out s7 s15 s24 (λ _. Sum-inl-con
+  s25) i))) (Sum-inl-con x))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8 (SewMatch-sew_face-sewr {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr Gd Gr bd br m i1 i2 s23 i)) (Sum-inl-con x))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8
+  (SewMatch-sew_face_rest {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ (s14 ((let a : ◌≡◌ {ℓu_2} {A = Dr} s22 s22 = λ _. s22 in a) i))))
+  (Sum-inl-con x))) (let hyb : s12 br s22 = m.to_rest_mem x hx in coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8
+  (SewMatch-sew_edge-match_1 {ℓu_1, ℓu_2, ℓu_1 ⊔ ℓu_2} {Dd = Dd} {Dr = Dr} {br = br} (λ _. s7) (SewMatch-sewr_of_mem {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr Gd Gr bd br m i1 s26 (record { out = ↔ᵖ_mp (s4 br (Gr.node.to_fun s26)) (s4 br s26) (m.mem_node
+  s26) (coe 1 0 (i3. El (s4 br (Hypermap-edge_k {ℓu_2} Dr cDr Gr s22 i3))) hyb.out) }) i) (λ x1. Sum-inl-con
+  (s13 x1)) s16)) (Sum-inl-con x))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8 (SewMatch-sew_edge-match_1 {ℓu_1, ℓu_2, ℓu_1 ⊔ ℓu_2}
+  {Dd = Dd} {Dr = Dr} {br = br} (λ _. s7) (Sum-inl-con (Eq-symm {ℓu_1} {α = Dd} {a = s25} {b = s27} (coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = Dd} (Gd.edge.to_fun (≡ᵖ_elim {ℓu_1} Dd cDd (m.to_disk s22) x (m.to_disk_to_rest x hx) i3)) s27) (SewMatch-edge-to_disk {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr Gd Gr bd br m s22 hyb)) i)) (λ x1. Sum-inl-con (s13 x1)) s16)) (Sum-inl-con x))) s29))))) (λ hx. coe 1 0 (i. El
+  (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8 (s9 (dite-eq_right {ℓu_1 ⊔ ℓu_2} s20 s21 (λ x1. hx (record { out = x1 }))
+  s7 s15 s24 (λ _. Sum-inl-con s25) i))) (Sum-inl-con x))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8 (dite-eq_right {ℓu_1 ⊔ ℓu_2}
+  s30 (List-inst_decidable_mem_of_lawful_b_eq {ℓu_1} {α = Dd} ⦃cα = cDd⦄ ⦃i1 = s18⦄ ⦃i2 = s19⦄ s25
+  bd) (λ hc. hx (record { out = ↔ᵖ_mp s30 s20 (m.mem_edge x) hc })) s7 s15 (λ _. SewMatch-sew_face_rest {ℓu_1, ℓu_2}
+  {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ (m.to_rest
+  s25)) (λ _. Sum-inl-con s28) i)) (Sum-inl-con x))) s29))) (λ u.
+  let s20 : Dr = s14 u.val in
+  let s21 : Dr = Gr.face.to_fun s20 in
+  let s22 : Ω = s4 br u.val in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s8 (SewMatch-sew_face-sewr {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr
+  bd br m i1 i2 s20 i)) (Sum-inr-con u))) (let hfe : s12 br s21 → ⊥ = λ hc. ⊥ᵖ_elim (∀ᵖ_elim {0} (El
+  s22) (λ _. Falseᵖ) u.property (coe 0 1 (i. El (s4 br (Hypermap-edge_k {ℓu_2} Dr cDr Gr u.val i))) (↔ᵖ_mpr
+  (s4 br (Gr.node.to_fun s21)) (s4 br s21) (m.mem_node s21) hc.out))) in coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s7 (s8 (SewMatch-sew_edge-match_1 {ℓu_1, ℓu_2, ℓu_1 ⊔ ℓu_2} {Dd = Dd} {Dr = Dr} {br = br} (λ _. s7)
+  (SewMatch-sewr_of_not_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 s21 hfe i) (λ x. Sum-inl-con (s13 x))
+  s16)) (Sum-inr-con u))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s7 (s17 (Hypermap-edge_k {ℓu_2} Dr cDr Gr
+  u.val i)) (Sum-inr-con u))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s7 (s17 u.val) (Sum-inr-con u) (λ i. SewMatch-sewr_of_not_mem {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr Gd Gr bd br m i1 u.val (λ x. ¬ᵖ_elim s22 u.property x.out) i))))))
+
+abbrev pub SewMatch-sew_map {ℓu_1 ℓu_2} : {Dd : Type ℓu_1} ⦃cDd : Coded {ℓu_1} Dd⦄ {Dr : Type ℓu_2}
+    ⦃cDr : Coded {ℓu_2} Dr⦄ {Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄} {Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄}
+    {bd : List {ℓu_1} Dd} {br : List {ℓu_2} Dr} (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr}
+    ⦃cDr = cDr⦄ Gd Gr bd br) ⦃i1 : DecidableEq {ℓu_2} Dr⦄ ⦃i2 : DecidableEq {ℓu_1} Dd⦄ ⦃i3 : Finite {ℓu_1}
+    Dd⦄ ⦃i4 : Finite {ℓu_2} Dr⦄ → Hypermap {ℓu_1 ⊔ ℓu_2} (Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2}
+    {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)))) ⦃cD = Sum-coded {ℓu_1, ℓu_2}
+    {α = Dd} ⦃cα = cDd⦄ {β = Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem
+    br y))} ⦃cβ = Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = λ y. Notᵖ ((List-inst_membership {ℓu_2}
+    {α = Dr}).mem br y)}⦄⦄
+SewMatch-sew_map {Dd} ⦃cDd⦄ {Dr} ⦃cDr⦄ {Gd} {Gr} {bd} {br} m ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ =
+  let s1 = Subtype {ℓu_2} {α = Dr} in
+  let s2 = (List-inst_membership {ℓu_2} {α = Dr}).mem in
+  let s3 : Dr → Ω = λ y. Notᵖ (s2 br y) in
+  let s4 = s1 s3 in
+  let s5 = Sum {ℓu_1, ℓu_2} Dd s4 in
+  let s6 : Dr → Ω = λ y. Notᵖ (s2 br y) in
+  let s7 = s5 → s5 in
+  let s8 : s7 = SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+  {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s9 : s7 = SewMatch-sew_node {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+  {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+  let s10 : s7 = SewMatch-sew_face {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+  {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  Hypermap-of_cancel3 {ℓu_1 ⊔ ℓu_2} {D = s5} ⦃cD = Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄
+  {β = s4} ⦃cβ = Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s3}⦄⦄ ⦃i1 = Finite-inst_sum {ℓu_1, ℓu_2}
+  Dd cDd (s1 s6) (Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s6}) i3 (Subtype-finite {ℓu_2} Dr cDr
+  i4 s6)⦄ s8 s9 s10 (λ x. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s5 (s9 (s10 (s8 x))) x (SewMatch-sew_cancel3 {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr Gd Gr bd br m i1 i2 x))
+
+abbrev pub SewMatch-sew_map_patch-match_1_1 {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (Dr : Type ℓu_2) → (br : List {ℓu_2}
+    Dr) →
+    let s1 = Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)) in
+    let s2 = Sum {ℓu_1, ℓu_2} Dd s1 in
+    (motive : s2 → Ω) → (w : s2) → (h_1 : (x : Dd) → El (motive (Sum-inl-con x))) → (h_2 : (u : s1) →
+    El (motive (Sum-inr-con u))) → El (motive w)
+SewMatch-sew_map_patch-match_1_1 = λ Dd. λ Dr. λ br.
+  let s1 = Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y)) in
+  let s2 = Sum {ℓu_1, ℓu_2} Dd s1 in
+  λ motive. λ w. λ h_1. λ h_2. Sum-cases_on {0, ℓu_1, ℓu_2} {α = Dd} {β = s1} {motive = λ w1. El (motive
+  w1)} w h_1 h_2
+
+abbrev pub SewMatch-sewd {ℓu_1 ℓu_2} : {Dd : Type ℓu_1} {Dr : Type ℓu_2} {br : List {ℓu_2} Dr} (x : Dd) →
+    Sum {ℓu_1, ℓu_2} Dd (Subtype {ℓu_2} {α = Dr} (λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem
+    br y)))
+SewMatch-sewd {Dd} {Dr} {br} x = Sum-inl-con x
+
+abbrev pub SewMatch-sewd_injective {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    (cDr : Coded {ℓu_2} Dr) → (br : List {ℓu_2} Dr) →
+    let s1 : Dr → Ω = λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y) in
+    let s2 = Subtype {ℓu_2} {α = Dr} s1 in
+    let s3 = Sum {ℓu_1, ℓu_2} Dd s2 in
+    let s4 : Dd → s3 = SewMatch-sewd {ℓu_1, ℓu_2} {Dd = Dd} {Dr = Dr} {br = br} in
+    (i1 : DecidableEq {ℓu_2} Dr) → (i2 : DecidableEq {ℓu_1} Dd) → Injective {ℓu_1, ℓu_1 ⊔ ℓu_2}
+    {α = Dd} {β = s3} s4
+SewMatch-sewd_injective = λ Dd. λ cDd. λ Dr. λ cDr. λ br.
+  let s1 : Dr → Ω = λ y. Notᵖ ((List-inst_membership {ℓu_2} {α = Dr}).mem br y) in
+  let s2 = Subtype {ℓu_2} {α = Dr} s1 in
+  let s3 = Sum {ℓu_1, ℓu_2} Dd s2 in
+  let s4 : Dd → s3 = SewMatch-sewd {ℓu_1, ℓu_2} {Dd = Dd} {Dr = Dr} {br = br} in
+  λ i1. λ i2. record { out = ∀ᵖ_intro {ℓu_1} Dd (λ x. Allᵖ {ℓu_1} Dd (λ y. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s3 (s4 x) (s4 y))) (λ _. Eqᵖ {ℓu_1} Dd x y))) (λ x.
+  let s5 = s4 x in
+  ∀ᵖ_intro {ℓu_1} Dd (λ y. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s3 s5 (s4 y))) (λ _. Eqᵖ {ℓu_1}
+  Dd x y)) (λ y.
+  let s6 : Ω = Eqᵖ {ℓu_1} Dd x y in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s3 s5 (s4 y))) (λ _. s6) (λ h. ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s3 (Sum-inl-con x) (Sum-inl-con y))) (λ _. s6) (∀ᵖ_elim {ℓu_1} Dd (λ y1. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s3 (Sum-inl-con x) (Sum-inl-con y1))) (λ _. Eqᵖ {ℓu_1} Dd x y1)) (∀ᵖ_elim {ℓu_1} Dd (λ x1. Allᵖ {ℓu_1}
+  Dd (λ y1. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s3 (Sum-inl-con x1) (Sum-inl-con y1))) (λ _. Eqᵖ {ℓu_1}
+  Dd x1 y1))) (Sum-inl_injective {ℓu_1, ℓu_2} Dd cDd s2 (Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s1})).out
+  x) y) h))) }
+
+abbrev pub SewMatch-sewr_injective {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) → (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    let s1 = List {ℓu_2} Dr in
+    let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+    let s3 : s1 → Dr → Ω = s2.mem in
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) → (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) →
+    (bd : List {ℓu_1} Dd) → (br : s1) →
+    let s4 : Dr → Ω = λ y. Notᵖ (s3 br y) in
+    let s5 = Subtype {ℓu_2} {α = Dr} s4 in
+    let s6 = Sum {ℓu_1, ℓu_2} Dd s5 in
+    (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (i1 : DecidableEq {ℓu_2}
+    Dr) →
+    let s7 : Dr → s6 = SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+    {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+    (i2 : DecidableEq {ℓu_1} Dd) → Injective {ℓu_2, ℓu_1 ⊔ ℓu_2} {α = Dr} {β = s6} s7
+SewMatch-sewr_injective = λ Dd. λ cDd. λ Dr.
+  let s1 = List {ℓu_2} Dr in
+  let s2 : Membership {ℓu_2, ℓu_2} Dr s1 = List-inst_membership {ℓu_2} {α = Dr} in
+  let s3 : s1 → Dr → Ω = s2.mem in
+  λ cDr. λ Gd. λ Gr. λ bd. λ br.
+  let s4 : Dr → Ω = λ y. Notᵖ (s3 br y) in
+  let s5 = Subtype {ℓu_2} {α = Dr} s4 in
+  let s6 = Sum {ℓu_1, ℓu_2} Dd s5 in
+  λ m. λ i1.
+  let s7 : Dr → s6 = SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+  {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+  λ i2.
+  let s8 = Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s1} ⦃i = s2⦄ in
+  let s9 : Coded {ℓu_2} s5 = Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s4} in
+  let s10 : s6 → ℕ = Sum-ctor_idx {ℓu_1, ℓu_2} {α = Dd} {β = s5} in
+  let s11 : Coded {ℓu_1 ⊔ ℓu_2} s6 = Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄ {β = s5} ⦃cβ = s9⦄ in
+  record { out = ∀ᵖ_intro {ℓu_2} Dr (λ y. Allᵖ {ℓu_2} Dr (λ y'. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s6 (s7 y) (s7 y'))) (λ _. Eqᵖ {ℓu_2} Dr y y'))) (λ y.
+  let s12 = s7 y in
+  let s13 : Dd = m.to_disk y in
+  let s14 : Dr = m.to_rest s13 in
+  ∀ᵖ_intro {ℓu_2} Dr (λ y'. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 s12 (s7 y'))) (λ _. Eqᵖ {ℓu_2}
+  Dr y y')) (λ y'.
+  let s15 : s6 = s7 y' in
+  let s16 : Ω = Eqᵖ {ℓu_2} Dr y y' in
+  let s17 = El s16 in
+  let s18 = s8 br y' in
+  let s19 : Dd = m.to_disk y' in
+  let s20 : Dr = m.to_rest s19 in
+  let s21 = SewMatch-sewr_of_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 y' in
+  let s22 : Ω = s3 br y' in
+  let s23 = SewMatch-sewr_of_not_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 y' in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 s12 s15)) (λ _. s16) (λ h. by_cases {0, 0} (s8 br y) (λ x _ _. x)
+  s17 (λ hy.
+  let s24 : El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con s13) s15) = coe 0 1 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s6 (SewMatch-sewr_of_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 y hy i) s15)) h in
+  by_cases {0, 0} s18 (λ x _ _. x) s17 (λ hy'. coe 0 1 (i. El (Eqᵖ {ℓu_2} Dr (≡ᵖ_elim {ℓu_2} Dr cDr
+  s14 y (m.to_rest_to_disk y hy) i) y')) (coe 0 1 (i. El (Eqᵖ {ℓu_2} Dr s14 (≡ᵖ_elim {ℓu_2} Dr cDr s20
+  y' (m.to_rest_to_disk y' hy') i))) (≡ᵖ_intro {ℓu_2} Dr s14 s20 (λ i. m.to_rest (≡ᵖ_elim {ℓu_1} Dd
+  cDd s13 s19 (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con s13) (Sum-inl-con s19))) (λ _. Eqᵖ {ℓu_1}
+  Dd s13 s19) (∀ᵖ_elim {ℓu_1} Dd (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con s13)
+  (Sum-inl-con a₂))) (λ _. Eqᵖ {ℓu_1} Dd s13 a₂)) (∀ᵖ_elim {ℓu_1} Dd (λ a₁. Allᵖ {ℓu_1} Dd
+  (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con a₁) (Sum-inl-con a₂))) (λ _. Eqᵖ {ℓu_1}
+  Dd a₁ a₂))) (Sum-inl_injective {ℓu_1, ℓu_2} Dd cDd s5 s9).out s13) s19) (coe 0 1 (i3. El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s6 (Sum-inl-con s13) (s21 hy' i3))) s24)) i))))) (λ hy'.
+  let s25 : s6 = Sum-inr-con (record { val = y'; property = ¬ᵖ_intro s22 (λ x. hy' (record { out = x })) }) in
+  let s26 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con s13) s25 in
+  let s27 : Ω = Notᵖ s26 in
+  void {0} s17 (⊥ᵖ_elim (∀ᵖ_elim {0} (El s26) (λ _. Falseᵖ) (of_eq_true {p = s27} (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s27 (not_false_eq_true i)) (λ i. Notᵖ (eq_false {p = s26} (λ h1. ⊥ᵖ_elim (no_confusion_of_nat {ℓu_1 ⊔ ℓu_2}
+  {α = s6} s10 {a = Sum-inl-con s13} {b = s25} (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s6 s11 (Sum-inl-con s13) s25 h1)))
+  i)))) (coe 0 1 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inl-con s13) (s23 hy' i))) s24))))) (λ hy.
+  let s24 : s5 = record { val = y; property = ¬ᵖ_intro (s3 br y) (λ x. hy (record { out = x })) } in
+  let s25 : s6 = Sum-inr-con s24 in
+  let s26 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 s25 (Sum-inl-con s19) in
+  let s27 : Ω = Notᵖ s26 in
+  let s28 : El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 s25 s15) = coe 0 1 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (SewMatch-sewr_of_not_mem {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr Gd Gr bd br m i1 y hy i) s15)) h in
+  by_cases {0, 0} s18 (λ x _ _. x) s17 (λ hy'. void {0} s17 (⊥ᵖ_elim (∀ᵖ_elim {0} (El s26) (λ _. Falseᵖ)
+  (of_eq_true {p = s27} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s27 (not_false_eq_true i)) (λ i. Notᵖ (eq_false {p = s26}
+  (λ h1. ⊥ᵖ_elim (no_confusion_of_nat {ℓu_1 ⊔ ℓu_2} {α = s6} s10 {a = s25} {b = Sum-inl-con s19} (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s6 s11 s25 (Sum-inl-con s19) h1))) i)))) (coe 0 1 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 s25 (s21 hy' i))) s28))))
+  (λ hy'.
+  let s29 : s5 = record { val = y'; property = ¬ᵖ_intro s22 (λ x. hy' (record { out = x })) } in
+  ≡ᵖ_intro {ℓu_2} Dr y y' (λ i. (≡ᵖ_elim {ℓu_2} s5 s9 s24 s29 (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s6 s25 (Sum-inr-con s29))) (λ _. Eqᵖ {ℓu_2} s5 s24 s29) (∀ᵖ_elim {ℓu_2} s5 (λ a₂. Allᵖ {0} (El
+  (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 s25 (Sum-inr-con a₂))) (λ _. Eqᵖ {ℓu_2} s5 s24 a₂)) (∀ᵖ_elim {ℓu_2}
+  s5 (λ a₁. Allᵖ {ℓu_2} s5 (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 (Sum-inr-con a₁) (Sum-inr-con
+  a₂))) (λ _. Eqᵖ {ℓu_2} s5 a₁ a₂))) (Sum-inr_injective {ℓu_1, ℓu_2} Dd cDd s5 s9).out s24) s29)
+  (coe 0 1 (i3. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s6 s25 (s23 hy' i3))) s28)) i).val)))))) }
+
+abbrev pub SewMatch-sew_map_patch {ℓu_1 ℓu_2} : (Dd : Type ℓu_1) →
+    let s1 = List {ℓu_1} Dd in
+    (cDd : Coded {ℓu_1} Dd) → (Dr : Type ℓu_2) →
+    let s2 = List {ℓu_2} Dr in
+    let s3 : Membership {ℓu_2, ℓu_2} Dr s2 = List-inst_membership {ℓu_2} {α = Dr} in
+    let s4 : s2 → Dr → Ω = s3.mem in
+    (cDr : Coded {ℓu_2} Dr) → (Gd : Hypermap {ℓu_1} Dd ⦃cD = cDd⦄) →
+    let s5 : Dd → Dd = Gd.edge.to_fun in
+    (Gr : Hypermap {ℓu_2} Dr ⦃cD = cDr⦄) → (bd : s1) →
+    let s6 : s1 = List-reverse {ℓu_1} {α = Dd} ⦃cα = cDd⦄ bd in
+    (br : s2) →
+    let s7 : Dr → Ω = λ y. Notᵖ (s4 br y) in
+    let s8 = Subtype {ℓu_2} {α = Dr} s7 in
+    let s9 = Sum {ℓu_1, ℓu_2} Dd s8 in
+    let s10 : Coded {ℓu_2} s8 = Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s7} in
+    let s11 : Coded {ℓu_1 ⊔ ℓu_2} s9 = Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄ {β = s8} ⦃cβ = s10⦄ in
+    let s12 : Dd → s9 = SewMatch-sewd {ℓu_1, ℓu_2} {Dd = Dd} {Dr = Dr} {br = br} in
+    let s13 = Dr → s9 in
+    (m : SewMatch {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ Gd Gr bd br) → (i1 : DecidableEq {ℓu_2}
+    Dr) →
+    let s14 : s13 = SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd}
+    {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+    (i2 : DecidableEq {ℓu_1} Dd) → (i3 : Finite {ℓu_1} Dd) → (i4 : Finite {ℓu_2} Dr) →
+    let s15 : Hypermap {ℓu_1 ⊔ ℓu_2} s9 ⦃cD = s11⦄ = SewMatch-sew_map {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+    {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+    ⦃i4 = i4⦄ in
+    (hbd : Hypermap-Scycle {ℓu_1} {D = Dd} ⦃cD = cDd⦄ Gd (λ u v. Eqᵖ {ℓu_1} Dd v (s5 u)) bd) → (hbr : IsCyclicChain {ℓu_2}
+    {D = Dr} ⦃cD = cDr⦄ (λ u v. Eqᵖ {ℓu_2} Dr v (Gr.node.to_fun u)) br) → (hbrn : List-Nodup {ℓu_2}
+    {α = Dr} br) → (hring : ◌≡◌ {ℓu_1} {A = s1} (List-map {ℓu_2, ℓu_1} {α = Dr} {β = Dd} ⦃cβ = cDd⦄
+    m.to_disk br) s6) → Patch {ℓu_1 ⊔ ℓu_2, ℓu_1, ℓu_2} {D = s9} ⦃cD = s11⦄ {Dd = Dd} ⦃cDd = cDd⦄
+    {Dr = Dr} ⦃cDr = cDr⦄ s15 Gd Gr s12 s14 bd br
+SewMatch-sew_map_patch = λ Dd.
+  let s1 = List {ℓu_1} Dd in
+  λ cDd. λ Dr.
+  let s2 = List {ℓu_2} Dr in
+  let s3 : Membership {ℓu_2, ℓu_2} Dr s2 = List-inst_membership {ℓu_2} {α = Dr} in
+  let s4 : s2 → Dr → Ω = s3.mem in
+  λ cDr. λ Gd.
+  let s5 : Dd → Dd = Gd.edge.to_fun in
+  λ Gr. λ bd.
+  let s6 : s1 = List-reverse {ℓu_1} {α = Dd} ⦃cα = cDd⦄ bd in
+  λ br.
+  let s7 : Dr → Ω = λ y. Notᵖ (s4 br y) in
+  let s8 = Subtype {ℓu_2} {α = Dr} s7 in
+  let s9 = Sum {ℓu_1, ℓu_2} Dd s8 in
+  let s10 : Coded {ℓu_2} s8 = Subtype-coded {ℓu_2} {α = Dr} ⦃cα = cDr⦄ {p = s7} in
+  let s11 : Coded {ℓu_1 ⊔ ℓu_2} s9 = Sum-coded {ℓu_1, ℓu_2} {α = Dd} ⦃cα = cDd⦄ {β = s8} ⦃cβ = s10⦄ in
+  let s12 : Dd → s9 = SewMatch-sewd {ℓu_1, ℓu_2} {Dd = Dd} {Dr = Dr} {br = br} in
+  let s13 = Dr → s9 in
+  λ m. λ i1.
+  let s14 : s13 = SewMatch-sewr {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ in
+  λ i2. λ i3. λ i4.
+  let s15 : Hypermap {ℓu_1 ⊔ ℓu_2} s9 ⦃cD = s11⦄ = SewMatch-sew_map {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+  {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+  ⦃i4 = i4⦄ in
+  λ hbd. λ hbr. λ hbrn. λ hring.
+  let s16 : Membership {ℓu_1, ℓu_1} Dd s1 = List-inst_membership {ℓu_1} {α = Dd} in
+  let s17 = Membership-mem {ℓu_1, ℓu_1} {α = Dd} {γ = s1} ⦃i = s16⦄ in
+  let s18 = Membership-mem {ℓu_2, ℓu_2} {α = Dr} {γ = s2} ⦃i = s3⦄ in
+  let s19 : Dr → Dr = Gr.edge.to_fun in
+  let s20 = List {ℓu_1 ⊔ ℓu_2} s9 in
+  let s21 = List-map {ℓu_1, ℓu_1 ⊔ ℓu_2} {α = Dd} {β = s9} ⦃cβ = s11⦄ in
+  let s22 : s20 = s21 s12 bd in
+  let s23 : s20 = List-reverse {ℓu_1 ⊔ ℓu_2} {α = s9} ⦃cα = s11⦄ s22 in
+  let s24 = Set {ℓu_1 ⊔ ℓu_2} s9 in
+  let s25 = s9 → Ω in
+  let s26 : s24 → s25 = (Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s9}).mem in
+  let s27 : s24 = Set-range {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = s9} {ι = Dd} s12 in
+  let s28 : s20 → s25 = (List-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s9}).mem in
+  let s29 = (Sum-inl_injective {ℓu_1, ℓu_2} Dd cDd s8 s10).out in
+  let s30 : s9 → ℕ = Sum-ctor_idx {ℓu_1, ℓu_2} {α = Dd} {β = s8} in
+  let s31 : s13 = λ y. s12 (m.to_disk y) in
+  let s32 : s20 = List-map {ℓu_2, ℓu_1 ⊔ ℓu_2} {α = Dr} {β = s9} ⦃cβ = s11⦄ s31 br in
+  let s33 = λ (y : Dr). SewMatch-sewr_of_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 y in
+  let s34 : s24 = Set-range {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s9} {ι = Dr} s14 in
+  let s35 = λ (y : Dr). SewMatch-sewr_of_not_mem {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 y in
+  let s36 : BEq {ℓu_1} Dd = inst_b_eq_of_decidable_eq {ℓu_1} {α = Dd} ⦃i1 = i2⦄ in
+  let s37 : LawfulBEq {ℓu_1} Dd ⦃i1 = s36⦄ = inst_lawful_b_eq {ℓu_1} Dd cDd i2 in
+  Patch-mk {ℓu_1 ⊔ ℓu_2, ℓu_1, ℓu_2} {D = s9} ⦃cD = s11⦄ {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄
+  {G = s15} {Gd = Gd} {Gr = Gr} {hd = s12} {hr = s14} {bd = bd} {br = br} (SewMatch-sewd_injective {ℓu_1, ℓu_2}
+  Dd cDd Dr cDr br i1 i2) (SewMatch-sewr_injective {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br m i1 i2) hbd hbr hbrn
+  (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s20 (List-map_congr_left {ℓu_2, ℓu_1 ⊔ ℓu_2} Dr cDr br s9 s11
+  s14 s31 (let a : (y : Dr) → s18 br y → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s9} (s14 y) (Sum-inl-con (m.to_disk
+  y)) = λ y. s33 y in a) i) s23)) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s20 ((coe 1 0 (i5. ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s20} s32 (List-map-map {ℓu_1, ℓu_1 ⊔ ℓu_2, ℓu_2} Dd cDd s9 s11 Dr s12 m.to_disk br i5)) (λ _. s32))
+  i) s23)) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s20 (s21 s12 (hring i)) s23)) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s20 (s21 s12 s6) s23 (λ i. List-map-reverse {ℓu_1, ℓu_1 ⊔ ℓu_2} Dd cDd s9 s11 s12 bd i))))) (λ w. SewMatch-sew_map_patch-match_1_1 {ℓu_1, ℓu_2}
+  Dd Dr br (λ w1. Iffᵖ (s26 s34 w1) (Orᵖ (Notᵖ (s26 s27 w1)) (s28 s22 w1))) w (λ x.
+  let s38 : Ω = s26 s34 (Sum-inl-con x) in
+  let s39 : Ω = s26 s27 (Sum-inl-con x) in
+  let s40 : Ω = Notᵖ s39 in
+  let s41 : Ω = s28 s22 (Sum-inl-con x) in
+  let s42 : Ω = Orᵖ s40 s41 in
+  let s43 : Dr → Ω = λ y. Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (s14 y) (Sum-inl-con x) in
+  let s44 = El s41 in
+  let s45 : s9 = s12 x in
+  let s46 = El s38 in
+  ↔ᵖ_intro s38 s42 (λ a. ex_recᵖ {ℓu_2, 0} Dr s43 (El s42) (λ x1 _ _. x1) a (λ y hy.
+  let s47 : Dd = m.to_disk y in
+  ∨ᵖ_right s40 s41 (by_cases {0, 0} (s18 br y) (λ x1 _ _. x1) s44 (λ hyb. ((List-mem-map {ℓu_1, ℓu_1 ⊔ ℓu_2}
+  Dd cDd s9 s11 (Sum-inl-con x) s12 bd).1 (∣◌∣₁ (x, (coe 0 1 (i. s17 bd (≡ᵖ_elim {ℓu_1} Dd cDd s47
+  x (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (Sum-inl-con s47) (Sum-inl-con x))) (λ _. Eqᵖ {ℓu_1}
+  Dd s47 x) (∀ᵖ_elim {ℓu_1} Dd (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (Sum-inl-con s47) (Sum-inl-con
+  a₂))) (λ _. Eqᵖ {ℓu_1} Dd s47 a₂)) (∀ᵖ_elim {ℓu_1} Dd (λ a₁. Allᵖ {ℓu_1} Dd (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (Sum-inl-con a₁) (Sum-inl-con a₂))) (λ _. Eqᵖ {ℓu_1} Dd a₁ a₂)))
+  s29 s47) x) (coe 0 1 (i5. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (s33 y hyb i5) (Sum-inl-con x))) hy)) i)) (m.to_disk_mem
+  y hyb), λ _. s45)))).out) (λ hyb.
+  let s48 : s9 = Sum-inr-con (record { val = y; property = ¬ᵖ_intro (s4 br y) (λ x1. hyb (record { out = x1 })) }) in
+  let s49 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 s48 (Sum-inl-con x) in
+  let s50 : Ω = Notᵖ s49 in
+  void {0} s44 (⊥ᵖ_elim (∀ᵖ_elim {0} (El s49) (λ _. Falseᵖ) (of_eq_true {p = s50} (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s50 (not_false_eq_true i)) (λ i. Notᵖ (eq_false {p = s49} (λ h. ⊥ᵖ_elim (no_confusion_of_nat {ℓu_1 ⊔ ℓu_2}
+  {α = s9} s30 {a = s48} {b = Sum-inl-con x} (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s9 s11 s48 (Sum-inl-con x) h))) i))))
+  (coe 0 1 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (s35 y hyb i) (Sum-inl-con x))) hy))))))) (λ a. or_recᵖ {0} s40
+  s41 s46 (λ x1 _ _. x1) a (λ x1. void {0} s46 (⊥ᵖ_elim (∀ᵖ_elim {0} (El s39) (λ _. Falseᵖ) x1 (∃ᵖ_of {ℓu_1}
+  Dd (λ a1. Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (s12 a1) (Sum-inl-con x)) x (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s9 s45 (Sum-inl-con
+  x) (λ _. s45)))))) (λ hc. ex_rec {ℓu_1, ℓu_1 ⊔ ℓu_2, 0} Dd (λ a1. (s17 bd a1) × ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s9} (s12 a1) (Sum-inl-con x)) s46 (λ x1 _ _. x1) ((List-mem-map {ℓu_1, ℓu_1 ⊔ ℓu_2} Dd cDd s9 s11
+  (Sum-inl-con x) s12 bd).0 (record { out = hc })) (λ a₂ h. ∃ᵖ_of {ℓu_2} Dr s43 (m.to_rest x) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s9 (s14 (m.to_rest x)) (Sum-inl-con x) (λ i. SewMatch-sewr-to_rest {ℓu_1, ℓu_2} Dd cDd Dr cDr Gd Gr bd br
+  m i1 x (coe 0 1 (i5. s17 bd (≡ᵖ_elim {ℓu_1} Dd cDd a₂ x (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s9 (Sum-inl-con a₂) (Sum-inl-con x))) (λ _. Eqᵖ {ℓu_1} Dd a₂ x) (∀ᵖ_elim {ℓu_1} Dd (λ a₂1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (Sum-inl-con a₂) (Sum-inl-con a₂1))) (λ _. Eqᵖ {ℓu_1} Dd a₂ a₂1))
+  (∀ᵖ_elim {ℓu_1} Dd (λ a₁. Allᵖ {ℓu_1} Dd (λ a₂1. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9
+  (Sum-inl-con a₁) (Sum-inl-con a₂1))) (λ _. Eqᵖ {ℓu_1} Dd a₁ a₂1))) s29 a₂) x) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s9 (s12 a₂) (Sum-inl-con x) h.1)) i5)) h.0) i)))))) (λ u.
+  let s38 : Ω = s26 s27 (Sum-inr-con u) in
+  let s39 : Ω = Notᵖ s38 in
+  let s40 : Ω = s28 s22 (Sum-inr-con u) in
+  ↔ᵖ_intro (s26 s34 (Sum-inr-con u)) (Orᵖ s39 s40) (λ _. ∨ᵖ_left s39 s40 (∀ᵖ_intro {0} (El s38) (λ _. Falseᵖ)
+  (λ hc. ex_recᵖ {ℓu_1, 0} Dd (λ a. Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (s12 a) (Sum-inr-con u)) (El Falseᵖ) (λ x _ _. x)
+  hc (λ x hx.
+  let s41 : Ω = Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (s12 x) (Sum-inr-con u) in
+  let s42 : Ω = Notᵖ s41 in
+  void {0} (El Falseᵖ) (⊥ᵖ_elim (∀ᵖ_elim {0} (El s41) (λ _. Falseᵖ) (of_eq_true {p = s42} (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s42 (not_false_eq_true i)) (λ i. Notᵖ (eq_false {p = Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (Sum-inl-con x)
+  (Sum-inr-con u)} (λ h. ⊥ᵖ_elim (no_confusion_of_nat {ℓu_1 ⊔ ℓu_2} {α = s9} s30 {a = Sum-inl-con x}
+  {b = Sum-inr-con u} (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s9 s11 (Sum-inl-con x) (Sum-inr-con u) h))) i)))) hx))))))
+  (λ _. ∃ᵖ_of {ℓu_2} Dr (λ y. Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 (s14 y) (Sum-inr-con u)) u.val (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s9 (s14 u.val) (Sum-inr-con (record { val = u.val; property = u.property })) (s35 u.val (λ x. ¬ᵖ_elim (s4
+  br u.val) u.property x.out)))))) (λ a₂ hxd.
+  let s38 : Dd = s5 a₂ in
+  let s39 : s9 = s12 s38 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 s39 (dite-eq_right {ℓu_1 ⊔ ℓu_2} (s16.mem bd a₂) (List-inst_decidable_mem_of_lawful_b_eq {ℓu_1}
+  {α = Dd} ⦃cα = cDd⦄ ⦃i1 = s36⦄ ⦃i2 = s37⦄ a₂ bd) (λ x. hxd (record { out = x })) s9 s11 (λ _. s14
+  (s19 (m.to_rest a₂))) (λ _. Sum-inl-con s38) i))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s9 s39 (Sum-inl-con s38)
+  (λ _. s39))) (λ a₂.
+  let s38 : s9 = s12 (Gd.node.to_fun a₂) in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s9 s38 (s15.node.to_fun (s12 a₂)) (λ _. s38)) (λ xr.
+  let s38 : s9 = s14 (s19 xr) in
+  let s39 : Dd = m.to_disk xr in
+  let s40 : Dr = m.to_rest s39 in
+  by_cases {0, 0} (s18 br xr) (λ x _ _. x) (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 s38 (s15.edge.to_fun (s14 xr)))) (λ hxr. coe 1 0 (i. El
+  (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 s38 (SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄
+  {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ (s33 xr hxr i)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s9 s38 (dite-eq_left {ℓu_1 ⊔ ℓu_2} (s16.mem bd s39) (List-inst_decidable_mem_of_lawful_b_eq {ℓu_1} {α = Dd}
+  ⦃cα = cDd⦄ ⦃i1 = s36⦄ ⦃i2 = s37⦄ s39 bd) (m.to_disk_mem xr hxr).out s9 s11 (λ _. s14 (s19 s40))
+  (λ _. Sum-inl-con (s5 s39)) i))) (coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 s38 (s14 (s19 (≡ᵖ_elim {ℓu_2}
+  Dr cDr s40 xr (m.to_rest_to_disk xr hxr) i))))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s9 s38 s38 (λ _. s38))))) (λ hxr. coe 1 0 (i. El
+  (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 s38 (SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄
+  {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ (s35 xr hxr i)))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s9 s38 (SewMatch-sew_edge {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ ⦃i2 = i2⦄ (Sum-inr-con (record { val = xr; property = ¬ᵖ_intro (s4
+  br xr) (λ x. hxr (record { out = x })) }))) (λ _. s38)))) (λ xr hxr.
+  let s38 : s9 = s14 (Gr.node.to_fun xr) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s9 s38 (SewMatch-sew_node {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄
+  {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr} {bd = bd} {br = br} m ⦃i1 = i1⦄ (s35 xr hxr i)))) (≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s9 s38 (SewMatch-sew_node {ℓu_1, ℓu_2} {Dd = Dd} ⦃cDd = cDd⦄ {Dr = Dr} ⦃cDr = cDr⦄ {Gd = Gd} {Gr = Gr}
+  {bd = bd} {br = br} m ⦃i1 = i1⦄ (Sum-inr-con (record { val = xr; property = ¬ᵖ_intro (s4 br xr) (λ x. hxr
+  (record { out = x })) }))) (λ _. s38)))

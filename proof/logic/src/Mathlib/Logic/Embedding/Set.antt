@@ -1,0 +1,65 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Prop use El, Ω
+from ml.Init.Prelude use Option, Subtype, Subtype-coded
+from ml.Mathlib.Data.Option.Defs use Option-elim'
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership
+from ml.Mathlib.Data.Set.Image use Option-injective_iff
+from ml.Mathlib.Data.Set.Operations use Set-range
+from ml.Mathlib.Logic.Embedding.Basic use Embedding, Embedding-injective
+from std.Path use ◌≡◌
+
+abbrev pub Embedding-cod_restrict-proof_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) →
+    (β : Type ℓu_1) →
+    let s1 = Set {ℓu_1} β in
+    let s2 : Membership {ℓu_1, ℓu_1} β s1 = Set-inst_membership {ℓu_1} {α = β} in
+    (cβ : Coded {ℓu_1} β) → (p : s1) → (f : Embedding {ℓu_2, ℓu_1} α β) → (H' : (a : α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = β} {γ = s1} ⦃i = s2⦄ p (f.to_fun a)) → (x : α) →
+    let s3 : β = f.to_fun x in
+    (x1 : α) →
+    let s4 : β = f.to_fun x1 in
+    let s5 : Ω = Eqᵖ {ℓu_2} α x x1 in
+    (h : ◌≡◌ {ℓu_1} {A = Subtype {ℓu_1} {α = β} (s2.mem p)} (record { val = s3; property = (H' x).out })
+    (record { val = s4; property = (H' x1).out })) → El s5
+Embedding-cod_restrict-proof_1 = λ α. λ cα. λ β.
+  let s1 = Set {ℓu_1} β in
+  let s2 : Membership {ℓu_1, ℓu_1} β s1 = Set-inst_membership {ℓu_1} {α = β} in
+  λ cβ. λ p. λ f. λ H'. λ x.
+  let s3 : β = f.to_fun x in
+  λ x1.
+  let s4 : β = f.to_fun x1 in
+  let s5 : Ω = Eqᵖ {ℓu_2} α x x1 in
+  λ h. ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} β s3 s4)) (λ _. s5) (∀ᵖ_elim {ℓu_2} α (λ x2. Allᵖ {0} (El
+  (Eqᵖ {ℓu_1} β s3 (f.to_fun x2))) (λ _. Eqᵖ {ℓu_2} α x x2)) (∀ᵖ_elim {ℓu_2} α (λ a. Allᵖ {ℓu_2}
+  α (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1} β (f.to_fun a) (f.to_fun x2))) (λ _. Eqᵖ {ℓu_2} α a x2))) (Embedding-injective {ℓu_2, ℓu_1}
+  α cα β cβ f).out x) x1) (≡ᵖ_intro {ℓu_1} β s3 s4 (λ i. (h i).val))
+
+abbrev pub Embedding-option_elim {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ (f : Embedding {ℓu_1, ℓu_2} α β) (x : β) (h : Membership-mem {ℓu_2, ℓu_2}
+    {α = β} {γ = Set {ℓu_2} β} ⦃i = Set-inst_membership {ℓu_2} {α = β}⦄ (Set-range {ℓu_2, ℓu_1}
+    {α = β} {ι = α} f.to_fun) x → ⊥) → Embedding {ℓu_1, ℓu_2} (Option {ℓu_1} α) β
+Embedding-option_elim {α} ⦃cα⦄ {β} ⦃cβ⦄ f x h = record { to_fun = Option-elim' {ℓu_1, ℓu_2} {α = α}
+  {β = β} x f.to_fun; inj' = (Option-injective_iff {ℓu_1, ℓu_2} α cα β cβ (Option-elim' {ℓu_1, ℓu_2}
+  {α = α} {β = β} x f.to_fun)).1 (f.inj', h) }
+
+abbrev pub Embedding-cod_restrict {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ (p : Set {ℓu_2} β) (f : Embedding {ℓu_1, ℓu_2} α β) (H' : (a : α) →
+    Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = Set {ℓu_2} β} ⦃i = Set-inst_membership {ℓu_2} {α = β}⦄
+    p (f.to_fun a)) → Embedding {ℓu_1, ℓu_2} α (Subtype {ℓu_2} {α = β} ((Set-inst_membership {ℓu_2}
+    {α = β}).mem p))
+Embedding-cod_restrict {α} ⦃cα⦄ {β} ⦃cβ⦄ p f H' =
+  let s1 : β → Ω = (Set-inst_membership {ℓu_2} {α = β}).mem p in
+  let s2 = Subtype {ℓu_2} {α = β} s1 in
+  record { to_fun = λ a. record { val = f.to_fun a; property = (H' a).out }; inj' = record { out = ∀ᵖ_intro {ℓu_1}
+  α (λ a. Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_2} s2 (record { val = f.to_fun a; property = (H'
+  a).out }) (record { val = f.to_fun x; property = (H' x).out }))) (λ _. Eqᵖ {ℓu_1} α a x))) (λ a.
+  let s3 : β = f.to_fun a in
+  ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_2} s2 (record { val = s3; property = (H' a).out })
+  (record { val = f.to_fun x; property = (H' x).out }))) (λ _. Eqᵖ {ℓu_1} α a x)) (λ x. ∀ᵖ_intro {0}
+  (El (Eqᵖ {ℓu_2} s2 (record { val = s3; property = (H' a).out }) (record { val = f.to_fun x; property = (H'
+  x).out }))) (λ _. Eqᵖ {ℓu_1} α a x) (λ h. Embedding-cod_restrict-proof_1 {ℓu_2, ℓu_1} α cα β cβ
+  p f H' a x (≡ᵖ_elim {ℓu_2} s2 (Subtype-coded {ℓu_2} {α = β} ⦃cα = cβ⦄ {p = s1}) (record { val = s3;
+  property = (H' a).out }) (record { val = f.to_fun x; property = (H' x).out }) h)))) } }

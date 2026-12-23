@@ -1,0 +1,136 @@
+-- The functions of specs/Program.antt, as those of the translated proof.
+from Prim.Native.Nat use suc
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, List, [], cond, length, ltb, ℕ, ◌-◌, ◌∷◌
+from Rattle.trees.specs.Color use C0, C1, C2, C3, Color
+from Rattle.trees.specs.Tree use Ctree, empty
+from std.Path use ap, sym, ◌∙◌
+from Rattle.trees.specs.Program use R, Back, Y, H, U, K, A, Step
+from Rattle.bridge.specs.Base use to_list, add-is, sub-is, ble-is, append-to, length-to, drop-to, take-to, choose, cond-out, reverse-to, mod-is, last-is
+from Rattle.bridge.specs.Maps use to_color, to_tree, to_step, cond-tree, coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+use Rattle.trees.specs.Program as our
+use Rattle.trees.specs.Color as specColor
+use Rattle.trees.specs.Tree as specTree
+use Rattle.bridge.specs.Color as bColor
+use Rattle.bridge.specs.Tree as bTree
+use ml.FourColor.Twin.Trees as wTrees
+use ml.FourColor.Ctree as tree_c
+use ml.Init.Prelude as prelude
+use ml.Base.Nat as numbers
+use ml.FourColor.Color as mc
+from ml.Base.Iter use Coded
+
+pub rotate-to : {A B : Type 0} ⦃c : Coded B⦄ (f : A → B) (n : ℕ) (l : List A) → to_list f (our.rotate n l) ≡ wTrees.rotate n (to_list f l)
+rotate-to f n l = simp (append-to, drop-to, take-to, length-to, mod-is)
+
+pub ring_size-to : (x0 : List Step) → (our.ring_size x0) ≡ wTrees.ring_size (to_list to_step x0)
+ring_size-to [] = refl
+ring_size-to (R u1 ∷ r) = simp (ring_size-to r)
+ring_size-to (Back ∷ r) = simp (ring_size-to r)
+ring_size-to (Y ∷ r) = simp (add-is, ring_size-to r)
+ring_size-to (H ∷ r) = simp (ring_size-to r)
+ring_size-to (U ∷ r) = simp (add-is, ring_size-to r)
+ring_size-to (K ∷ r) = grind (sub-is, add-is, ring_size-to r)
+ring_size-to (A ∷ r) = grind (ble-is, sub-is, ring_size-to r)
+
+pub kernel_step-to : (x0 : Step) → (our.kernel_step x0) ≡ wTrees.kernel_step (to_step x0)
+kernel_step-to H = refl
+kernel_step-to u1 = refl
+
+pub kernel_size-to : (x0 : List Step) → (our.kernel_size x0) ≡ wTrees.kernel_size (to_list to_step x0)
+kernel_size-to [] = refl
+kernel_size-to (s ∷ r) = simp (add-is, kernel_step-to, kernel_size-to r)
+
+pub rotate_to-to : (x0 : Color) (x1 : Color) → to_color (our.rotate_to x0 x1) ≡ wTrees.rotate_to (to_color x0) (to_color x1)
+rotate_to-to C0 c = refl
+rotate_to-to C1 c = refl
+rotate_to-to C2 c = simp (bColor.previous-to)
+rotate_to-to C3 c = simp (bColor.next-to)
+
+pub single-to : (x0 : Color) (x1 : Ctree) → to_tree (our.single x0 x1) ≡ wTrees.single (to_color x0) (to_tree x1)
+single-to C0 u1 = refl
+single-to C1 t = simp (bTree.cons-to)
+single-to C2 t = simp (bTree.cons-to)
+single-to C3 t = simp (bTree.cons-to)
+
+pub path-to : (x0 : Color) (x1 : Bool) (x2 : List Color) → to_tree (our.path x0 x1 x2) ≡ wTrees.FourColor-Twin-path (to_color x0) x1 (to_list to_color x2)
+path-to u1 u2 [] = simp (bTree.simple_leaf-to)
+path-to by swapped (c ∷ r) = grind (single-to, bColor.swap-to, rotate_to-to, path-to by swapped r)
+
+pub even_step-to : (x0 : Color) (x1 : Color) (x2 : List Color) (x3 : Ctree) → to_tree (our.even_step x0 x1 x2 x3) ≡ wTrees.even_step (to_color x0) (to_color x1) (to_list to_color x2) (to_tree x3)
+even_step-to u1 C0 u2 u3 = refl
+even_step-to u1 C1 u2 t = simp (single-to)
+even_step-to by C2 r u1 = simp (single-to, path-to)
+even_step-to by C3 r u1 = simp (single-to, path-to)
+
+pub even_path-to : (x0 : Color) (x1 : List Color) → to_tree (our.even_path x0 x1) ≡ wTrees.even_path (to_color x0) (to_list to_color x1)
+even_path-to u1 [] = simp (bTree.simple_leaf-to)
+even_path-to by (c ∷ r) = simp (even_step-to, rotate_to-to, even_path-to by r)
+
+pub branch-to : (x0 : List Color) → to_tree (our.branch x0) ≡ wTrees.branch (to_list to_color x0)
+branch-to [] = refl
+branch-to (u1 ∷ []) = refl
+branch-to (u1 ∷ c ∷ r) = grind (bColor.same-to, even_path-to)
+
+pub after_a-to : (x0 : Color) (x1 : Color) (x2 : List Color) → (to_list to_color) (our.after_a x0 x1 x2) ≡ wTrees.after_a (to_color x0) (to_color x1) (to_list to_color x2)
+after_a-to a b [] = refl
+after_a-to u1 u2 (c ∷ r) = refl
+
+pub extend_step-to : (x : Step) (f : List Color → Ctree) (g : prelude.List mc.Color → tree_c.Ctree)
+    → ((l : List Color) → to_tree (f l) ≡ g (to_list to_color l)) → (l : List Color)
+    → to_tree (our.extend_step x f l) ≡ wTrees.extend_step (to_step x) g (to_list to_color l)
+extend_step-to (R n) f g h l = h (our.rotate n l) ∙ ap g (rotate-to to_color n l)
+extend_step-to Back f g h l =
+  cond-tree (ltb (length l) 2) empty (f (our.rotate (length l - 1) l))
+    ∙ ap (λ t. cond (ltb (length l) 2) (to_tree empty) t) (h (our.rotate (length l - 1) l) ∙ ap g (rotate-to to_color (length l - 1) l))
+    ∙ last-is (to_tree empty) (λ n. g (wTrees.rotate n (to_list to_color l))) (length l)
+    ∙ ap (λ n. choose (numbers.Nat-ble (suc n) 2) (to_tree empty) (g (wTrees.rotate (numbers.Nat-sub n 1) (to_list to_color l)))) (sym (length-to to_color l))
+extend_step-to U f g h l =
+  bTree.union-to (f (C1 ∷ C1 ∷ l)) (specTree.union (f (C2 ∷ C2 ∷ l)) (f (C3 ∷ C3 ∷ l)))
+    ∙ λ i. wTrees.union (h (C1 ∷ C1 ∷ l) i)
+        ((bTree.union-to (f (C2 ∷ C2 ∷ l)) (f (C3 ∷ C3 ∷ l)) ∙ λ j. wTrees.union (h (C2 ∷ C2 ∷ l) j) (h (C3 ∷ C3 ∷ l) j)) i)
+extend_step-to Y f g h [] = refl
+extend_step-to Y f g h (a ∷ l) =
+  bTree.union-to (f (specColor.next a ∷ specColor.previous a ∷ l)) (f (specColor.previous a ∷ specColor.next a ∷ l))
+    ∙ λ j. wTrees.union ((h (specColor.next a ∷ specColor.previous a ∷ l) ∙ λ i. g (prelude.List-cons-con (bColor.next-to a i) (prelude.List-cons-con (bColor.previous-to a i) (to_list to_color l)))) j)
+        ((h (specColor.previous a ∷ specColor.next a ∷ l) ∙ λ i. g (prelude.List-cons-con (bColor.previous-to a i) (prelude.List-cons-con (bColor.next-to a i) (to_list to_color l)))) j)
+extend_step-to K f g h [] = refl
+extend_step-to K f g h (a ∷ []) = refl
+extend_step-to K f g h (a ∷ b ∷ l) =
+  cond-out to_tree (specColor.same a b) empty (f (specColor.add a b ∷ l))
+    ∙ λ i. choose (bColor.same-to a b i) (to_tree empty)
+        ((h (specColor.add a b ∷ l) ∙ λ j. g (prelude.List-cons-con (bColor.add-to a b j) (to_list to_color l))) i)
+extend_step-to H f g h [] = refl
+extend_step-to H f g h (a ∷ []) = refl
+extend_step-to H f g h (a ∷ b ∷ l) =
+  cond-out to_tree (specColor.same a b) (specTree.union (f (specColor.next a ∷ specColor.next a ∷ l)) (f (specColor.previous a ∷ specColor.previous a ∷ l))) (f (b ∷ a ∷ l))
+    ∙ λ k. choose (bColor.same-to a b k)
+        ((bTree.union-to (f (specColor.next a ∷ specColor.next a ∷ l)) (f (specColor.previous a ∷ specColor.previous a ∷ l))
+          ∙ λ j. wTrees.union ((h (specColor.next a ∷ specColor.next a ∷ l) ∙ λ i. g (prelude.List-cons-con (bColor.next-to a i) (prelude.List-cons-con (bColor.next-to a i) (to_list to_color l)))) j)
+              ((h (specColor.previous a ∷ specColor.previous a ∷ l) ∙ λ i. g (prelude.List-cons-con (bColor.previous-to a i) (prelude.List-cons-con (bColor.previous-to a i) (to_list to_color l)))) j)) k)
+        (h (b ∷ a ∷ l) k)
+extend_step-to A f g h [] = refl
+extend_step-to A f g h (a ∷ []) = refl
+extend_step-to A f g h (a ∷ b ∷ l) =
+  cond-out to_tree (specColor.same a b) (f (our.after_a a b l)) empty
+    ∙ λ i. choose (bColor.same-to a b i) ((h (our.after_a a b l) ∙ ap g (after_a-to a b l)) i) (to_tree empty)
+
+pub extend-to : (x : List Step) (l : List Color) → to_tree (our.extend x l) ≡ wTrees.FourColor-Twin-extend (to_list to_step x) (to_list to_color l)
+extend-to [] l = branch-to l
+extend-to (x ∷ r) l = extend_step-to x (our.extend r) (wTrees.FourColor-Twin-extend (to_list to_step r)) (extend-to r) l
+
+pub pair-to : (x0 : Color) (x1 : Color) → (to_list to_color) (our.pair x0 x1) ≡ wTrees.FourColor-Twin-pair (to_color x0) (to_color x1)
+pair-to a b = refl
+
+pub first_colorings-to : (x0 : List Step) → to_tree (our.first_colorings x0) ≡ wTrees.first_colorings (to_list to_step x0)
+first_colorings-to [] = simp (extend-to)
+first_colorings-to (R u1 ∷ r) = simp (first_colorings-to r)
+first_colorings-to (Y ∷ r) = simp (extend-to)
+first_colorings-to (U ∷ r) = simp (bTree.union-to, extend-to, pair-to)
+first_colorings-to (Back ∷ r) = simp (extend-to)
+first_colorings-to (H ∷ r) = simp (extend-to)
+first_colorings-to (K ∷ r) = simp (extend-to)
+first_colorings-to (A ∷ r) = simp (extend-to)
+
+pub colorings-to : (x0 : List Step) → to_tree (our.colorings x0) ≡ wTrees.colorings (to_list to_step x0)
+colorings-to program = simp (bTree.cons_rotated-to, first_colorings-to, reverse-to)
+

@@ -1,0 +1,1476 @@
+from ml.Base.Cases use ex_recᵖ
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use U
+from ml.Base.Data use Prod, Prod-coded, Prod-mk, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Orᵖ, Trueᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, eq_self, of_eq_true
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Nat use Nat-mul
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use funext, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Quot use Quot-mk
+from ml.Base.Short use ∃ᵖ_of
+from ml.Batteries.Data.List.Basic use List-Disjoint, List-Disjointᵖ, List-product, List-product-eq_1, List-sigma, List-sigma-eq_1
+from ml.Init.Classical use choose, choose_spec
+from ml.Init.Core use And-elim, Associative, Commutative, Prod-mk-inj_eq, Quotient, Quotient-coded, Quotient-exists_rep, Quotient-induction_on₂, Quotient-mk, Setoid, Sigma, Sigma-coded, Sigma-mk, Sigma-mk-inj_eq, Std-Symm, Symm-mk, imp_self-simp_1
+from ml.Init.Data.List.Basic use List-Nodup, List-Nodupᵖ, List-Pairwise, List-Pairwiseᵖ, List-flat_map-eq_1, List-inst_membership
+from ml.Init.Data.List.Lemmas use List-map-map
+from ml.Init.Data.List.Perm use List-is_setoid
+from ml.Init.Data.Nat.Lemmas use Nat-add_left_cancel_iff-simp_1
+from ml.Init.Prelude use Function-comp, List, List-Below, List-brec_on, List-cases_on, List-coded, List-flat_map, List-flatten, List-map, List-nil-con, inst_nonempty_of_inhabited
+from ml.Init.PropLemmas use and_left_comm, exists_and_left-simp_1, exists_const-simp_1, exists_eq_left-simp_1, exists_eq_right-simp_1, exists_or, or_and_right
+from ml.Init.SimpLemmas use and_true, false_and, heq_eq-eq, iff_self, implies_congr_ctx, implies_true, true_and
+from ml.Mathlib.Algebra.BigOperators.Group.Multiset.Basic use Multiset-sum-map-add
+from ml.Mathlib.Algebra.BigOperators.Group.Multiset.Defs use Multiset-sum, Multiset-sum-cons, Multiset-sum-replicate
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, nsmul-zero
+from ml.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_comm_monoid
+from ml.Mathlib.Algebra.Order.Group.Multiset use Multiset-inst_add_cancel_comm_monoid
+from ml.Mathlib.Basic.Logic.Basic use exists_exists_and_eq_and-simp_1
+from ml.Mathlib.Data.List.Lattice use List-Disjoint-symm
+from ml.Mathlib.Data.List.Nodup use List-Nodup-product, List-Nodup-sigma, List-nodup_flat_map
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-add, Multiset-card-add, Multiset-mem-add-simp_1
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-Nodup, Multiset-Nodupᵖ, Multiset-Pairwise, Multiset-Pairwiseᵖ, Multiset-card, Multiset-coded, Multiset-coe_nodup-simp_1, Multiset-inst_membership, Multiset-inst_partial_order, Multiset-mem-coe-simp_1, Multiset-of_list, Multiset-pairwise_coe_iff_pairwise
+from ml.Mathlib.Data.Multiset.Fold use Multiset-fold, Multiset-fold-add, Multiset-fold-cons_left, Multiset-fold-zero
+from ml.Mathlib.Data.Multiset.MapFold use Multiset-card-map, Multiset-map, Multiset-map-add, Multiset-map-cons, Multiset-map-const', Multiset-map-map, Multiset-map-zero, Multiset-map_congr, Multiset-mem-map-simp_1
+from ml.Mathlib.Data.Multiset.UnionInter use Multiset-coe-disjoint-simp_1
+from ml.Mathlib.Data.Multiset.ZeroCons use Multiset-cons, Multiset-induction, Multiset-induction_on, Multiset-inhabited_multiset, Multiset-inst_order_bot, Multiset-mem-cons-simp_1, Multiset-not_mem_zero-simp_1, Multiset-zero
+from ml.Mathlib.Data.Quot use Quot-induction_on'
+from ml.Mathlib.Logic.Function.Defs use on_fun
+from ml.Mathlib.Logic.Relation use Symm-comap
+from ml.Mathlib.Order.Disjoint use Disjointᵖ
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-join {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (a : Multiset {ℓu_1} (Multiset {ℓu_1}
+    α)) → Multiset {ℓu_1} α
+Multiset-join {α} ⦃cα⦄ a = Multiset-sum {ℓu_1} {M = Multiset {ℓu_1} α} ⦃cM = Multiset-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ ⦃i1 = (Multiset-inst_add_cancel_comm_monoid {ℓu_1} {α = α} ⦃cα = cα⦄).to_add_comm_monoid⦄
+  a
+
+abbrev pub Multiset-bind {ℓv ℓu_1} : {α : Type ℓu_1} {β : Type ℓv} ⦃cβ : Coded {ℓv} β⦄ (s : Multiset {ℓu_1}
+    α) (f : α → Multiset {ℓv} β) → Multiset {ℓv} β
+Multiset-bind {α} {β} ⦃cβ⦄ s f = Multiset-join {ℓv} {α = β} ⦃cα = cβ⦄ (Multiset-map {ℓv, ℓu_1}
+  {α = α} {β = Multiset {ℓv} β} ⦃cβ = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄⦄ f s)
+
+abbrev pub Multiset-sigma {ℓu_1 ℓu_4} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {σ : α → Type ℓu_4}
+    ⦃cσ : (a : α) → Coded {ℓu_4} (σ a)⦄ (s : Multiset {ℓu_1} α) (t : (a : α) → Multiset {ℓu_4}
+    (σ a)) → Multiset {ℓu_1 ⊔ ℓu_4} (Sigma {ℓu_1, ℓu_4} {α = α} σ)
+Multiset-sigma {α} ⦃cα⦄ {σ} ⦃cσ⦄ s t =
+  let s2 = Sigma {ℓu_1, ℓu_4} {α = α} σ in
+  let s3 : Coded {ℓu_1 ⊔ ℓu_4} s2 = Sigma-coded {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {β = σ} ⦃cβ = cσ⦄ in
+  Multiset-bind {ℓu_1 ⊔ ℓu_4, ℓu_1} {α = α} {β = s2} ⦃cβ = s3⦄ s (λ a. Multiset-map {ℓu_1 ⊔ ℓu_4, ℓu_4}
+  {α = σ a} {β = s2} ⦃cβ = s3⦄ (Sigma-mk {ℓu_1, ℓu_4} {α = α} {β = σ} a) (t a))
+
+abbrev pub Multiset-sigma-eq_1 {ℓu_1 ℓu_4} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (σ : α → Type ℓu_4)
+    (cσ : (a : α) → Coded {ℓu_4} (σ a)) (s : Multiset {ℓu_1} α) (t : (a : α) → Multiset {ℓu_4} (σ
+    a)) → ◌≡◌ {ℓu_1 ⊔ ℓu_4} {A = Multiset {ℓu_1 ⊔ ℓu_4} (Sigma {ℓu_1, ℓu_4} {α = α} σ)}
+    (Multiset-sigma {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ s t) (Multiset-bind {ℓu_1 ⊔ ℓu_4, ℓu_1}
+    {α = α} {β = Sigma {ℓu_1, ℓu_4} {α = α} σ} ⦃cβ = Sigma-coded {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄
+    {β = σ} ⦃cβ = cσ⦄⦄ s (λ a. Multiset-map {ℓu_1 ⊔ ℓu_4, ℓu_4} {α = σ a} {β = Sigma {ℓu_1, ℓu_4}
+    {α = α} σ} ⦃cβ = Sigma-coded {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {β = σ} ⦃cβ = cσ⦄⦄ (Sigma-mk {ℓu_1, ℓu_4}
+    {α = α} {β = σ} a) (t a)))
+Multiset-sigma-eq_1 α cα σ cσ s t = λ _. Multiset-sigma {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {σ = σ}
+  ⦃cσ = cσ⦄ s t
+
+abbrev pub Multiset-coe-join-f {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 = Multiset {ℓu_1} α in
+    let s3 = Multiset-of_list {ℓu_1} {α = s2} in
+    let s4 : s1 → s2 = Multiset-of_list {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s5 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s6 : Coded {ℓu_1} s2 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s7 = List-map {ℓu_1, ℓu_1} {α = s1} {β = s2} ⦃cβ = s6⦄ in
+    (x : List {ℓu_1} s1) → (f : List-Below {0, ℓu_1} {α = s1} {motive = λ x1. El (Eqᵖ {ℓu_1} s2 (s5
+    (s3 (s7 s4 x1))) (s4 (List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ x1)))} ⦃cmotive = λ x1. El-coded' (Eqᵖ {ℓu_1}
+    s2 (s5 (s3 (s7 s4 x1))) (s4 (List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ x1)))⦄ x) → ◌≡◌ {ℓu_1}
+    {A = s2} (s5 (s3 (s7 s4 x))) (s4 (List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ x))
+Multiset-coe-join-f = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 = Multiset {ℓu_1} α in
+  let s3 = Multiset-of_list {ℓu_1} {α = s2} in
+  let s4 : s1 → s2 = Multiset-of_list {ℓu_1} {α = α} in
+  λ cα.
+  let s5 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s6 : Coded {ℓu_1} s2 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 = List-map {ℓu_1, ℓu_1} {α = s1} {β = s2} ⦃cβ = s6⦄ in
+  λ x. λ f. List-cases_on {ℓu_1, ℓu_1} {α = s1} {motive = λ x1. List-Below {0, ℓu_1} {α = s1} {motive = λ x2. El
+  (Eqᵖ {ℓu_1} s2 (s5 (s3 (s7 s4 x2))) (s4 (List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ x2)))} ⦃cmotive = λ x2. El-coded'
+  (Eqᵖ {ℓu_1} s2 (s5 (s3 (s7 s4 x2))) (s4 (List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ x2)))⦄ x1 → ◌≡◌ {ℓu_1}
+  {A = s2} (s5 (s3 (s7 s4 x1))) (s4 (List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ x1))} x (λ _ _. s5 (s3 (s7
+  s4 List-nil-con))) (λ a L x1 i. Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ (s4 a) (≡ᵖ_elim {ℓu_1}
+  s2 s6 (s5 (s3 (s7 s4 L))) (s4 (List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ L)) x1.fst i)) f
+
+abbrev pub Multiset-coe-join {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 = Multiset {ℓu_1} α in
+    let s3 = Multiset-of_list {ℓu_1} {α = s2} in
+    let s4 : s1 → s2 = Multiset-of_list {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s5 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s6 : Coded {ℓu_1} s2 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s7 = List-map {ℓu_1, ℓu_1} {α = s1} {β = s2} ⦃cβ = s6⦄ in
+    let s8 = List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (L : List {ℓu_1} s1) →
+    let s9 : s2 = s5 (s3 (s7 s4 L)) in
+    let s10 : s2 = s4 (s8 L) in
+    ◌≡◌ {ℓu_1} {A = s2} s9 s10
+Multiset-coe-join = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 = Multiset {ℓu_1} α in
+  let s3 = Multiset-of_list {ℓu_1} {α = s2} in
+  let s4 : s1 → s2 = Multiset-of_list {ℓu_1} {α = α} in
+  λ cα.
+  let s5 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s6 : Coded {ℓu_1} s2 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 = List-map {ℓu_1, ℓu_1} {α = s1} {β = s2} ⦃cβ = s6⦄ in
+  let s8 = List-flatten {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ L.
+  let s9 : s2 = s5 (s3 (s7 s4 L)) in
+  let s10 : s2 = s4 (s8 L) in
+  ≡ᵖ_elim {ℓu_1} s2 s6 s9 s10 (List-brec_on {0, ℓu_1} {α = s1} {motive = λ L1. El (Eqᵖ {ℓu_1} s2 (s5
+  (s3 (s7 s4 L1))) (s4 (s8 L1)))} ⦃cmotive = λ L1. El-coded' (Eqᵖ {ℓu_1} s2 (s5 (s3 (s7 s4 L1))) (s4 (s8
+  L1)))⦄ L (λ L1 x. ≡ᵖ_intro {ℓu_1} s2 (s5 (s3 (s7 s4 L1))) (s4 (s8 L1)) (Multiset-coe-join-f {ℓu_1}
+  α cα L1 x)))
+
+abbrev pub Multiset-coe-bind {ℓv ℓu_1} : (α : Type ℓu_1) → (β : Type ℓv) →
+    let s1 = List {ℓv} β in
+    let s2 = Multiset {ℓv} β in
+    let s3 : s1 → s2 = Multiset-of_list {ℓv} {α = β} in
+    (cβ : Coded {ℓv} β) → (l : List {ℓu_1} α) → (f : α → s1) →
+    let s4 : s2 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ (Multiset-of_list {ℓu_1} {α = α}
+    l) (λ a. s3 (f a)) in
+    ◌≡◌ {ℓv} {A = s2} s4 (s3 (List-flat_map {ℓu_1, ℓv} {α = α} {β = β} ⦃cβ = cβ⦄ f l))
+Multiset-coe-bind = λ α. λ β.
+  let s1 = List {ℓv} β in
+  let s2 = Multiset {ℓv} β in
+  let s3 : s1 → s2 = Multiset-of_list {ℓv} {α = β} in
+  λ cβ. λ l. λ f.
+  let s4 : s2 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ (Multiset-of_list {ℓu_1} {α = α}
+  l) (λ a. s3 (f a)) in
+  let s5 : Coded {ℓv} s1 = List-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  coe 1 0 (i. ◌≡◌ {ℓv} {A = s2} s4 (s3 (List-flat_map-eq_1 {ℓu_1, ℓv} α β cβ f l i))) (coe 0 1 (i. ◌≡◌ {ℓv}
+  {A = s2} s4 (Multiset-coe-join {ℓv} β cβ (List-map {ℓu_1, ℓv} {α = α} {β = s1} ⦃cβ = s5⦄ f l)
+  i)) (coe 1 0 (i. ◌≡◌ {ℓv} {A = s2} s4 (Multiset-join {ℓv} {α = β} ⦃cα = cβ⦄ (Multiset-of_list {ℓv}
+  {α = s2} (List-map-map {ℓv, ℓv, ℓu_1} s1 s5 s2 (Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄) α s3
+  f l i)))) (λ _. s4)))
+
+abbrev pub Multiset-coe-sigma {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (σ : α →
+    Type ℓu_4) →
+    let s1 = Sigma {ℓu_1, ℓu_4} {α = α} σ in
+    let s2 = Multiset {ℓu_1 ⊔ ℓu_4} s1 in
+    let s3 = Multiset-of_list {ℓu_1 ⊔ ℓu_4} {α = s1} in
+    (cσ : (a : α) → Coded {ℓu_4} (σ a)) → (l₁ : List {ℓu_1} α) →
+    let s4 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l₁ in
+    (l₂ : (a : α) → List {ℓu_4} (σ a)) →
+    let s5 : s2 = s3 (List-sigma {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ l₁ l₂) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_4} {A = s2} (Multiset-sigma {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {σ = σ}
+    ⦃cσ = cσ⦄ s4 (λ a. Multiset-of_list {ℓu_4} {α = σ a} (l₂ a))) s5
+Multiset-coe-sigma = λ α. λ cα. λ σ.
+  let s1 = Sigma {ℓu_1, ℓu_4} {α = α} σ in
+  let s2 = Multiset {ℓu_1 ⊔ ℓu_4} s1 in
+  let s3 = Multiset-of_list {ℓu_1 ⊔ ℓu_4} {α = s1} in
+  λ cσ. λ l₁.
+  let s4 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l₁ in
+  λ l₂.
+  let s5 : s2 = s3 (List-sigma {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ l₁ l₂) in
+  let s6 = Sigma-mk {ℓu_1, ℓu_4} {α = α} {β = σ} in
+  let s7 : Coded {ℓu_1 ⊔ ℓu_4} s1 = Sigma-coded {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {β = σ} ⦃cβ = cσ⦄ in
+  let s8 = Multiset-coe-bind {ℓu_1 ⊔ ℓu_4, ℓu_1} α s1 s7 in
+  let s9 : s2 = Multiset-bind {ℓu_1 ⊔ ℓu_4, ℓu_1} {α = α} {β = s1} ⦃cβ = s7⦄ s4 (λ a. Multiset-map {ℓu_1 ⊔ ℓu_4, ℓu_4}
+  {α = σ a} {β = s1} ⦃cβ = s7⦄ (s6 a) (Multiset-of_list {ℓu_4} {α = σ a} (l₂ a))) in
+  let s10 : α → List {ℓu_1 ⊔ ℓu_4} s1 = λ a. List-map {ℓu_4, ℓu_1 ⊔ ℓu_4} {α = σ a} {β = s1}
+  ⦃cβ = s7⦄ (s6 a) (l₂ a) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_4} {A = s2} (Multiset-sigma-eq_1 {ℓu_1, ℓu_4} α cα σ cσ s4 (λ a. Multiset-of_list {ℓu_4}
+  {α = σ a} (l₂ a)) i) s5) (coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_4} {A = s2} s9 (s3 (List-sigma-eq_1 {ℓu_1, ℓu_4}
+  α cα σ cσ l₁ l₂ i))) (coe 0 1 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_4} {A = s2} s9 (s8 l₁ s10 i)) (coe 1 0 (i.
+  let s11 = s8 l₁ s10 i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_4} {A = s2} s11 s11) (λ _. s3 (List-flat_map {ℓu_1, ℓu_1 ⊔ ℓu_4} {α = α}
+  {β = s1} ⦃cβ = s7⦄ s10 l₁)))))
+
+abbrev pub Multiset-Nodup-sigma {ℓu_1 ℓu_5} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (s : s2) → (σ : α → Type ℓu_5) →
+    let s3 = Sigma {ℓu_1, ℓu_5} {α = α} σ in
+    let s4 = Multiset {ℓu_1 ⊔ ℓu_5} s3 in
+    (cσ : (a1 : α) → Coded {ℓu_5} (σ a1)) →
+    let s5 : Coded {ℓu_1 ⊔ ℓu_5} s3 = Sigma-coded {ℓu_1, ℓu_5} {α = α} ⦃cα = cα⦄ {β = σ} ⦃cβ = cσ⦄ in
+    let s6 = Multiset-sigma {ℓu_1, ℓu_5} {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ in
+    (t : (a1 : α) → Multiset {ℓu_5} (σ a1)) →
+    let s7 : s4 = s6 s t in
+    (a : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → (a' : (a1 : α) → Multiset-Nodup {ℓu_5} {α = σ
+    a1} ⦃cα = cσ a1⦄ (t a1)) → Multiset-Nodup {ℓu_1 ⊔ ℓu_5} {α = s3} ⦃cα = s5⦄ s7
+Multiset-Nodup-sigma = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ s. λ σ.
+  let s3 = Sigma {ℓu_1, ℓu_5} {α = α} σ in
+  let s4 = Multiset {ℓu_1 ⊔ ℓu_5} s3 in
+  λ cσ.
+  let s5 : Coded {ℓu_1 ⊔ ℓu_5} s3 = Sigma-coded {ℓu_1, ℓu_5} {α = α} ⦃cα = cα⦄ {β = σ} ⦃cβ = cσ⦄ in
+  let s6 = Multiset-sigma {ℓu_1, ℓu_5} {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ in
+  λ t.
+  let s7 : s4 = s6 s t in
+  λ a. λ a'.
+  let s8 = List {ℓu_1} α in
+  let s9 : s8 → s8 → Ω = (List-is_setoid {ℓu_1} α).r in
+  let s10 = Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s11 = (a1 : α) → Quotient {ℓu_5} {α = List {ℓu_5} (σ a1)} (List-is_setoid {ℓu_5} (σ a1)) in
+  let s12 = Multiset-Nodupᵖ {ℓu_1 ⊔ ℓu_5} {α = s3} ⦃cα = s5⦄ in
+  let s13 = El (Allᵖ {ℓu_1} α (λ a1. Multiset-Nodupᵖ {ℓu_5} {α = σ a1} ⦃cα = cσ a1⦄ (t a1))) in
+  let s14 : Ω = s12 s7 in
+  let s15 : (a1 : α) → List {ℓu_5} (σ a1) = λ a1.
+  let s16 = List {ℓu_5} (σ a1) in
+  let s17 : Coded {ℓu_5} s16 = List-coded {ℓu_5} {α = σ a1} ⦃cα = cσ a1⦄ in
+  let s18 : Setoid {ℓu_5} s16 = List-is_setoid {ℓu_5} (σ a1) in
+  let s19 = Quotient {ℓu_5} {α = s16} s18 in
+  let s20 : s16 → Ω = λ a2. Eqᵖ {ℓu_5} s19 (Quotient-mk {ℓu_5} {α = s16} s18 a2) (t a1) in
+  choose {ℓu_5} {α = s16} ⦃cα = s17⦄ {p = s20} (∃ᵖ_intro {ℓu_5, ℓu_5} s16 s20 (λ a2. ◌≡◌ {ℓu_5}
+  {A = s19} (Quotient-mk {ℓu_5} {α = s16} s18 a2) (t a1)) (λ a2. ≡ᵖ_intro {ℓu_5} s19 (Quotient-mk {ℓu_5}
+  {α = s16} s18 a2) (t a1)) (Quotient-exists_rep {ℓu_5} s16 s17 s18 (t a1))) in
+  let s16 : s11 = λ a1.
+  let s17 = List {ℓu_5} (σ a1) in
+  let s18 : Setoid {ℓu_5} s17 = List-is_setoid {ℓu_5} (σ a1) in
+  let s19 = Quotient {ℓu_5} {α = s17} s18 in
+  let s20 : Coded {ℓu_5} s17 = List-coded {ℓu_5} {α = σ a1} ⦃cα = cσ a1⦄ in
+  let s21 : s17 → Ω = λ a2. Eqᵖ {ℓu_5} s19 (Quotient-mk {ℓu_5} {α = s17} s18 a2) (t a1) in
+  Quotient-mk {ℓu_5} {α = s17} s18 (choose {ℓu_5} {α = s17} ⦃cα = s20⦄ {p = s21} (∃ᵖ_intro {ℓu_5, ℓu_5}
+  s17 s21 (λ a2. ◌≡◌ {ℓu_5} {A = s19} (Quotient-mk {ℓu_5} {α = s17} s18 a2) (t a1)) (λ a2. ≡ᵖ_intro {ℓu_5}
+  s19 (Quotient-mk {ℓu_5} {α = s17} s18 a2) (t a1)) (Quotient-exists_rep {ℓu_5} s17 s20 s18 (t a1)))) in
+  record { out = ∀ᵖ_elim {0} s13 (λ _. s14) (∀ᵖ_elim {0} (El (s10 s)) (λ _. Allᵖ {0} s13 (λ _. s14))
+  (Quot-induction_on' {ℓu_1} s8 s9 (λ x. Allᵖ {0} (El (s10 x)) (λ _. Allᵖ {0} s13 (λ _. s12 (s6 x t))))
+  s (λ l₁.
+  let s17 : s2 = Quot-mk {ℓu_1} {α = s8} s9 l₁ in
+  let s18 : Ω = s12 (s6 s17 t) in
+  let s19 : s2 = Multiset-of_list {ℓu_1} {α = α} l₁ in
+  let hf : (a1 : α) →
+  let s20 = List {ℓu_5} (σ a1) in
+  let s21 : Setoid {ℓu_5} s20 = List-is_setoid {ℓu_5} (σ a1) in
+  let s22 = Quotient {ℓu_5} {α = s20} s21 in
+  let s23 : Coded {ℓu_5} s20 = List-coded {ℓu_5} {α = σ a1} ⦃cα = cσ a1⦄ in
+  let s24 : s20 → Ω = λ a2. Eqᵖ {ℓu_5} s22 (Quotient-mk {ℓu_5} {α = s20} s21 a2) (t a1) in
+  ◌≡◌ {ℓu_5} {A = s22} (Quotient-mk {ℓu_5} {α = s20} s21 (choose {ℓu_5} {α = s20} ⦃cα = s23⦄
+  {p = s24} (∃ᵖ_intro {ℓu_5, ℓu_5} s20 s24 (λ a2. ◌≡◌ {ℓu_5} {A = s22} (Quotient-mk {ℓu_5} {α = s20}
+  s21 a2) (t a1)) (λ a2. ≡ᵖ_intro {ℓu_5} s22 (Quotient-mk {ℓu_5} {α = s20} s21 a2) (t a1)) (Quotient-exists_rep {ℓu_5}
+  s20 s23 s21 (t a1))))) (t a1) = λ a1.
+  let s20 = List {ℓu_5} (σ a1) in
+  let s21 : Setoid {ℓu_5} s20 = List-is_setoid {ℓu_5} (σ a1) in
+  let s22 = Quotient {ℓu_5} {α = s20} s21 in
+  let s23 : Coded {ℓu_5} s20 = List-coded {ℓu_5} {α = σ a1} ⦃cα = cσ a1⦄ in
+  let s24 : s20 → Ω = λ a2. Eqᵖ {ℓu_5} s22 (Quotient-mk {ℓu_5} {α = s20} s21 a2) (t a1) in
+  let s25 : El (Existsᵖ {ℓu_5} s20 s24) = ∃ᵖ_intro {ℓu_5, ℓu_5} s20 s24 (λ a2. ◌≡◌ {ℓu_5} {A = s22}
+  (Quotient-mk {ℓu_5} {α = s20} s21 a2) (t a1)) (λ a2. ≡ᵖ_intro {ℓu_5} s22 (Quotient-mk {ℓu_5} {α = s20}
+  s21 a2) (t a1)) (Quotient-exists_rep {ℓu_5} s20 s23 s21 (t a1)) in
+  ≡ᵖ_elim {ℓu_5} s22 (Quotient-coded {ℓu_5} {α = s20} ⦃cα = s23⦄ {s = s21}) (Quotient-mk {ℓu_5}
+  {α = s20} s21 (choose {ℓu_5} {α = s20} ⦃cα = s23⦄ {p = s24} s25)) (t a1) (choose_spec {ℓu_5} s20 s23
+  s24 (∃ᵖ_elim {ℓu_5, 0} s20 s24 (λ a2. El (Eqᵖ {ℓu_5} s22 (Quotient-mk {ℓu_5} {α = s20} s21 a2) (t
+  a1))) (λ _ x. x) s25)) in ∀ᵖ_intro {0} (El (s10 s17)) (λ _. Allᵖ {0} s13 (λ _. s18)) (λ x. ∀ᵖ_intro {0}
+  s13 (λ _. s18) (λ x1. coe 1 0 (i. El (s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1 ⊔ ℓu_5} {A = s4} (s6 s19 t) (Multiset-coe-sigma {ℓu_1, ℓu_5}
+  α cα σ cσ l₁ s15 i1)) (λ i1. s6 s19 (Eq-symm {ℓu_1 ⊔ ℓu_5} {α = s11} {a = s16} {b = t} (λ i2. funext {ℓu_1, ℓu_5}
+  {α = α} {β = λ a1. Quotient {ℓu_5} {α = List {ℓu_5} (σ a1)} (List-is_setoid {ℓu_5} (σ a1))} {f = s16}
+  {g = t} hf i2) i1))) i))) (coe 1 0 (i. El (Multiset-coe_nodup-simp_1 {ℓu_1 ⊔ ℓu_5} s3 s5 (List-sigma {ℓu_1, ℓu_5}
+  {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ l₁ s15) i)) (List-Nodup-sigma {ℓu_1, ℓu_5} α cα l₁
+  σ cσ s15 (record { out = coe 0 1 (i. El (Multiset-coe_nodup-simp_1 {ℓu_1} α cα l₁ i)) x }) (λ a1.
+  let s20 = List {ℓu_5} (σ a1) in
+  let s21 : Coded {ℓu_5} s20 = List-coded {ℓu_5} {α = σ a1} ⦃cα = cσ a1⦄ in
+  let s22 : Setoid {ℓu_5} s20 = List-is_setoid {ℓu_5} (σ a1) in
+  let s23 = Quotient {ℓu_5} {α = s20} s22 in
+  let s24 = Quotient-mk {ℓu_5} {α = s20} in
+  let s25 : s20 → Ω = λ a2. Eqᵖ {ℓu_5} s23 (s24 s22 a2) (t a1) in
+  record { out = coe 0 1 (i. El (Multiset-coe_nodup-simp_1 {ℓu_5} (σ a1) (cσ a1) (choose {ℓu_5} {α = s20}
+  ⦃cα = s21⦄ {p = s25} (∃ᵖ_intro {ℓu_5, ℓu_5} s20 s25 (λ a2. ◌≡◌ {ℓu_5} {A = s23} (s24 s22
+  a2) (t a1)) (λ a2. ≡ᵖ_intro {ℓu_5} s23 (s24 s22 a2) (t a1)) (Quotient-exists_rep {ℓu_5} s20 s21 s22 (t
+  a1)))) i)) (coe 1 0 (i. El (Multiset-Nodupᵖ {ℓu_5} {α = σ a1} ⦃cα = cσ a1⦄ (funext {ℓu_1, ℓu_5}
+  {α = α} {β = λ a2. Quotient {ℓu_5} {α = List {ℓu_5} (σ a2)} (List-is_setoid {ℓu_5} (σ a2))} {f = s16}
+  {g = t} hf i a1))) (∀ᵖ_elim {ℓu_1} α (λ a2. Multiset-Nodupᵖ {ℓu_5} {α = σ a2} ⦃cα = cσ a2⦄
+  (t a2)) x1 a1)) })).out))))) a.out) (∀ᵖ_intro {ℓu_1} α (λ a1. Multiset-Nodupᵖ {ℓu_5} {α = σ a1}
+  ⦃cα = cσ a1⦄ (t a1)) (λ a1. (a' a1).out)) }
+
+abbrev pub Multiset-nodup_bind-simp_1_1 {ℓu ℓv} : (α : Type ℓu) →
+    let s1 = List {ℓu} α in
+    let s2 : Membership {ℓu, ℓu} α s1 = List-inst_membership {ℓu} {α = α} in
+    let s3 : s1 → α → Ω = s2.mem in
+    (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s4 = List {ℓv} β in
+    let s5 = List-Nodupᵖ {ℓv} {α = β} in
+    (cβ : Coded {ℓv} β) → (l₁ : s1) → (f : α → s4) →
+    let s6 : s4 = List-flat_map {ℓu, ℓv} {α = α} {β = β} ⦃cβ = cβ⦄ f l₁ in
+    let s7 : Ω = s5 s6 in
+    let s8 : Ω = Allᵖ {ℓu} α (λ x. Allᵖ {0} (El (s3 l₁ x)) (λ _. s5 (f x))) in
+    let s9 : α → α → Ω = on_fun {ℓu, ℓv, 0} {α = α} {β = s4} {φ = Ω} (List-Disjointᵖ {ℓv} {α = β})
+    f in
+    let s10 : Ω = List-Pairwiseᵖ {ℓu} {α = α} s9 l₁ in
+    let s11 : Ω = Andᵖ s8 s10 in
+    ◌≡◌ {0} {A = Ω} s7 s11
+Multiset-nodup_bind-simp_1_1 = λ α.
+  let s1 = List {ℓu} α in
+  let s2 : Membership {ℓu, ℓu} α s1 = List-inst_membership {ℓu} {α = α} in
+  let s3 : s1 → α → Ω = s2.mem in
+  λ cα. λ β.
+  let s4 = List {ℓv} β in
+  let s5 = List-Nodupᵖ {ℓv} {α = β} in
+  λ cβ. λ l₁. λ f.
+  let s6 : s4 = List-flat_map {ℓu, ℓv} {α = α} {β = β} ⦃cβ = cβ⦄ f l₁ in
+  let s7 : Ω = s5 s6 in
+  let s8 : Ω = Allᵖ {ℓu} α (λ x. Allᵖ {0} (El (s3 l₁ x)) (λ _. s5 (f x))) in
+  let s9 : α → α → Ω = on_fun {ℓu, ℓv, 0} {α = α} {β = s4} {φ = Ω} (List-Disjointᵖ {ℓv} {α = β})
+  f in
+  let s10 : Ω = List-Pairwiseᵖ {ℓu} {α = α} s9 l₁ in
+  let s11 : Ω = Andᵖ s8 s10 in
+  let s12 = List-Nodup {ℓv} {α = β} in
+  let s13 : ◌↔◌ {0, ℓu} (s12 s6) (((x : α) → Membership-mem {ℓu, ℓu} {α = α} {γ = s1} ⦃i = s2⦄
+  l₁ x → s12 (f x)) × List-Pairwise {ℓu} {α = α} s9 l₁) = List-nodup_flat_map {ℓu, ℓv} α cα β
+  cβ l₁ f in
+  propext {a = s7} {b = s11} (λ x.
+  let s14 = s13.0 (record { out = x }) in
+  ∧ᵖ_intro s8 s10 (∀ᵖ_intro {ℓu} α (λ x1. Allᵖ {0} (El (s3 l₁ x1)) (λ _. s5 (f x1))) (λ x1. ∀ᵖ_intro {0}
+  (El (s3 l₁ x1)) (λ _. s5 (f x1)) (λ a. (s14.0 x1 (record { out = a })).out))) s14.1.out, λ x. (s13.1 (λ x1 a. record {
+  out = ∀ᵖ_elim {0} (El (s3 l₁ x1)) (λ _. s5 (f x1)) (∀ᵖ_elim {ℓu} α (λ x2. Allᵖ {0} (El (s3 l₁
+  x2)) (λ _. s5 (f x2))) (∧ᵖ_left s8 s10 x) x1) a.out }, record { out = ∧ᵖ_right s8 s10 x })).out)
+
+abbrev pub Multiset-join-cons {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Coded {ℓu_1} s2 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (s : s2) → (S : Multiset {ℓu_1} s2) → ◌≡◌ {ℓu_1} {A = s2} (Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄
+    (Multiset-cons {ℓu_1} {α = s2} ⦃cα = s3⦄ s S)) (Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ s (Multiset-join {ℓu_1}
+    {α = α} ⦃cα = cα⦄ S))
+Multiset-join-cons = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Coded {ℓu_1} s2 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ s. λ S. Multiset-sum-cons {ℓu_1} s2 s3 (Multiset-inst_add_cancel_comm_monoid {ℓu_1} {α = α} ⦃cα = cα⦄).to_add_comm_monoid
+  s S
+
+abbrev pub Multiset-map-join {ℓv ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    let s2 = Multiset {ℓu_1} s1 in
+    (cα : Coded {ℓu_1} α) →
+    let s3 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓv) →
+    let s4 = Multiset {ℓv} β in
+    (cβ : Coded {ℓv} β) →
+    let s5 = Multiset-join {ℓv} {α = β} ⦃cα = cβ⦄ in
+    let s6 : Coded {ℓv} s4 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+    let s7 = Multiset-map {ℓv, ℓu_1} {α = s1} {β = s4} ⦃cβ = s6⦄ in
+    (f : α → β) →
+    let s8 : s1 → s4 = Multiset-map {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f in
+    (S : s2) →
+    let s9 : s4 = Multiset-map {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f (s3 S) in
+    let s10 : s4 = s5 (s7 s8 S) in
+    ◌≡◌ {ℓv} {A = s4} s9 s10
+Multiset-map-join = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  let s2 = Multiset {ℓu_1} s1 in
+  λ cα.
+  let s3 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s4 = Multiset {ℓv} β in
+  λ cβ.
+  let s5 = Multiset-join {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s6 : Coded {ℓv} s4 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s7 = Multiset-map {ℓv, ℓu_1} {α = s1} {β = s4} ⦃cβ = s6⦄ in
+  λ f.
+  let s8 : s1 → s4 = Multiset-map {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f in
+  λ S.
+  let s9 : s4 = Multiset-map {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f (s3 S) in
+  let s10 : s4 = s5 (s7 s8 S) in
+  let s11 : s2 = Multiset-zero {ℓu_1} {α = s1} in
+  let s12 : Coded {ℓu_1} s1 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  ≡ᵖ_elim {ℓv} s4 s6 s9 s10 (Multiset-induction {ℓu_1} s1 s12 (λ S1. Eqᵖ {ℓv} s4 (Multiset-map {ℓv, ℓu_1}
+  {α = α} {β = β} ⦃cβ = cβ⦄ f (s3 S1)) (s5 (s7 s8 S1))) (≡ᵖ_intro {ℓv} s4 (Multiset-map {ℓv, ℓu_1}
+  {α = α} {β = β} ⦃cβ = cβ⦄ f (s3 s11)) (s5 (s7 s8 s11)) (λ _. Multiset-zero {ℓv} {α = β})) (λ a s ih.
+  let s14 : s4 = Multiset-map {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f a in
+  let s15 : s2 = Multiset-cons {ℓu_1} {α = s1} ⦃cα = s12⦄ a s in
+  let s16 : s4 = Multiset-map {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f (s3 s15) in
+  let s17 : s1 = s3 s in
+  let s18 : Multiset {ℓv} s4 = s7 s8 s in
+  let s19 : s4 = s5 s18 in
+  let s20 : s4 = Multiset-add {ℓv} {α = β} ⦃cα = cβ⦄ s14 s19 in
+  coe 1 0 (i. El (Eqᵖ {ℓv} s4 ((coe 0 1 (i1. ◌≡◌ {ℓv} {A = s4} s16 (Multiset-add {ℓv} {α = β} ⦃cα = cβ⦄
+  s14 (≡ᵖ_elim {ℓv} s4 s6 (Multiset-map {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ f s17) s19 ih i1)))
+  (coe 0 1 (i1. ◌≡◌ {ℓv} {A = s4} s16 (Multiset-map-add {ℓv, ℓu_1} α cα β cβ f a s17 i1)) (λ i1. Multiset-map {ℓv, ℓu_1}
+  {α = α} {β = β} ⦃cβ = cβ⦄ (λ x. f x) (Multiset-join-cons {ℓu_1} α cα a s i1)))) i) ((coe 0 1 (i1. ◌≡◌ {ℓv}
+  {A = s4} (s5 (s7 s8 s15)) (Multiset-join-cons {ℓv} β cβ s14 s18 i1)) (λ i1. s5 (Multiset-map-cons {ℓv, ℓu_1}
+  s1 s12 s4 s6 s8 a s i1))) i))) (≡ᵖ_intro {ℓv} s4 s20 s20 (λ _. s20))) S)
+
+abbrev pub Multiset-cons-bind {ℓv ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓv) →
+    let s2 = Multiset {ℓv} β in
+    (cβ : Coded {ℓv} β) → (a : α) → (s : Multiset {ℓu_1} α) →
+    let s3 : Multiset {ℓu_1} α = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+    (f : α → s2) → ◌≡◌ {ℓv} {A = s2} (Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄
+    s3 f) (Multiset-add {ℓv} {α = β} ⦃cα = cβ⦄ (f a) (Multiset-bind {ℓv, ℓu_1} {α = α} {β = β}
+    ⦃cβ = cβ⦄ s f))
+Multiset-cons-bind = λ α. λ cα. λ β.
+  let s2 = Multiset {ℓv} β in
+  λ cβ. λ a. λ s.
+  let s3 : Multiset {ℓu_1} α = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+  λ f.
+  let s4 = Multiset-join {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s5 : Coded {ℓv} s2 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s6 : Multiset {ℓv} s2 = Multiset-map {ℓv, ℓu_1} {α = α} {β = s2} ⦃cβ = s5⦄ f s in
+  let s7 : s2 = Multiset-add {ℓv} {α = β} ⦃cα = cβ⦄ (f a) (s4 s6) in
+  coe 1 0 (i. ◌≡◌ {ℓv} {A = s2} ((coe 0 1 (i1. ◌≡◌ {ℓv} {A = s2} (s4 (Multiset-map {ℓv, ℓu_1}
+  {α = α} {β = s2} ⦃cβ = s5⦄ f s3)) (Multiset-join-cons {ℓv} β cβ (f a) s6 i1)) (λ i1. s4 (Multiset-map-cons {ℓv, ℓu_1}
+  α cα s2 s5 f a s i1))) i) s7) (λ _. s7)
+
+abbrev pub Multiset-bind-add {ℓv ℓu_1} : (α : Type ℓu_1) → (β : Type ℓv) →
+    let s2 = Multiset {ℓv} β in
+    let s3 = α → s2 in
+    (cβ : Coded {ℓv} β) →
+    let s4 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ in
+    let s5 = Multiset-add {ℓv} {α = β} ⦃cα = cβ⦄ in
+    (s : Multiset {ℓu_1} α) → (f : s3) → (g : s3) → ◌≡◌ {ℓv} {A = s2} (s4 s (λ a. s5 (f a) (g
+    a))) (s5 (s4 s f) (s4 s g))
+Multiset-bind-add = λ α. λ β.
+  let s2 = Multiset {ℓv} β in
+  let s3 = α → s2 in
+  λ cβ.
+  let s4 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ in
+  let s5 = Multiset-add {ℓv} {α = β} ⦃cα = cβ⦄ in
+  λ s. λ f. λ g.
+  let s6 : Coded {ℓv} s2 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s7 : AddCommMonoid {ℓv} s2 = (Multiset-inst_add_cancel_comm_monoid {ℓv} {α = β} ⦃cα = cβ⦄).to_add_comm_monoid in
+  let s8 = Multiset-sum {ℓv} {M = s2} ⦃cM = s6⦄ ⦃i1 = s7⦄ in
+  let s9 : s2 = s5 (s8 (Multiset-map {ℓv, ℓu_1} {α = α} {β = s2} ⦃cβ = s6⦄ f s)) (s8 (Multiset-map {ℓv, ℓu_1}
+  {α = α} {β = s2} ⦃cβ = s6⦄ g s)) in
+  coe 1 0 (i. ◌≡◌ {ℓv} {A = s2} (Multiset-sum-map-add {ℓu_1, ℓv} α s2 s6 s7 s f g i) s9) (λ _. s9)
+
+abbrev pub Multiset-product {ℓv ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ (s : Multiset {ℓu_1} α) (t : Multiset {ℓv} β) → Multiset {ℓu_1 ⊔ ℓv} (Prod {ℓu_1, ℓv}
+    α β)
+Multiset-product {α} ⦃cα⦄ {β} ⦃cβ⦄ s t =
+  let s2 = Prod {ℓu_1, ℓv} α β in
+  let s3 : Coded {ℓu_1 ⊔ ℓv} s2 = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  Multiset-bind {ℓu_1 ⊔ ℓv, ℓu_1} {α = α} {β = s2} ⦃cβ = s3⦄ s (λ a. Multiset-map {ℓu_1 ⊔ ℓv, ℓv}
+  {α = β} {β = s2} ⦃cβ = s3⦄ (Prod-mk {ℓu_1, ℓv} {α = α} {β = β} a) t)
+
+abbrev pub Multiset-zero-bind {ℓv ℓu_1} : (α : Type ℓu_1) (β : Type ℓv) (cβ : Coded {ℓv} β) (f : α →
+    Multiset {ℓv} β) → ◌≡◌ {ℓv} {A = Multiset {ℓv} β} (Multiset-bind {ℓv, ℓu_1} {α = α} {β = β}
+    ⦃cβ = cβ⦄ (Multiset-zero {ℓu_1} {α = α}) f) (Multiset-zero {ℓv} {α = β})
+Multiset-zero-bind α β cβ f = λ _. Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ (Multiset-zero {ℓu_1}
+  {α = α}) f
+
+abbrev pub Multiset-fold-bind {ℓu_1 ℓu_4} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (op : α → α → α) → (hc : Commutative {ℓu_1} {α = α} op) → (ha : Associative {ℓu_1}
+    {α = α} op) →
+    let s3 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+    (ι : Type ℓu_4) →
+    let s4 = Multiset {ℓu_4} ι in
+    let s5 = Multiset-map {ℓu_1, ℓu_4} {α = ι} {β = α} ⦃cβ = cα⦄ in
+    let s6 = Multiset-bind {ℓu_1, ℓu_4} {α = ι} {β = α} ⦃cβ = cα⦄ in
+    (cι : Coded {ℓu_4} ι) → (s : s4) → (t : ι → s2) → (b : ι → α) →
+    let s7 : ι → α = λ i. s3 (b i) (t i) in
+    (b₀ : α) →
+    let s8 : α = s3 (s3 b₀ (s5 b s)) (s6 s t) in
+    let s9 : α = s3 b₀ (s5 s7 s) in
+    ◌≡◌ {ℓu_1} {A = α} s8 s9
+Multiset-fold-bind = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ op. λ hc. λ ha.
+  let s3 = Multiset-fold {ℓu_1} {α = α} ⦃cα = cα⦄ op ⦃hc = hc⦄ ⦃ha = ha⦄ in
+  λ ι.
+  let s4 = Multiset {ℓu_4} ι in
+  let s5 = Multiset-map {ℓu_1, ℓu_4} {α = ι} {β = α} ⦃cβ = cα⦄ in
+  let s6 = Multiset-bind {ℓu_1, ℓu_4} {α = ι} {β = α} ⦃cβ = cα⦄ in
+  λ cι. λ s. λ t. λ b.
+  let s7 : ι → α = λ i. s3 (b i) (t i) in
+  λ b₀.
+  let s8 : α = s3 (s3 b₀ (s5 b s)) (s6 s t) in
+  let s9 : α = s3 b₀ (s5 s7 s) in
+  let s10 : s2 = Multiset-zero {ℓu_1} {α = α} in
+  let s11 : s4 = Multiset-zero {ℓu_4} {α = ι} in
+  let s12 : α = s3 b₀ (s5 s7 s11) in
+  let s13 : α = s3 b₀ s10 in
+  let s14 : α = s3 s13 s10 in
+  ≡ᵖ_elim {ℓu_1} α cα s8 s9 (Multiset-induction_on {ℓu_4} ι cι (λ s15. Eqᵖ {ℓu_1} α (s3 (s3 b₀
+  (s5 b s15)) (s6 s15 t)) (s3 b₀ (s5 s7 s15))) s (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (s3 b₀ (s5 b s11)) (Multiset-zero-bind {ℓu_1, ℓu_4}
+  ι α cα t i)) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (s3 b₀ (Multiset-map-zero {ℓu_1, ℓu_4} ι α
+  cα b i)) s10) s12)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s14 (s3 b₀ (Multiset-map-zero {ℓu_1, ℓu_4} ι α
+  cα s7 i)))) (≡ᵖ_intro {ℓu_1} α s14 s13 (Multiset-fold-zero {ℓu_1} α cα op hc ha s13))))) (λ a ha1 ih.
+  let s15 : α = s3 (b a) (t a) in
+  let s16 : s4 = Multiset-cons {ℓu_4} {α = ι} ⦃cα = cι⦄ a ha1 in
+  let s17 : α = s3 b₀ (s5 s7 s16) in
+  let s18 : s2 = s6 ha1 t in
+  let s19 : s2 = Multiset-add {ℓu_1} {α = α} ⦃cα = cα⦄ (t a) s18 in
+  let s20 : s2 = s5 b ha1 in
+  let s21 : s2 = s5 s7 ha1 in
+  let s22 : α = s3 b₀ s20 in
+  let s23 : α = s3 b₀ s21 in
+  let s24 : α = op s15 s23 in
+  let s25 : α = s3 s22 s18 in
+  coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (s3 b₀ (s5 b s16)) (Multiset-cons-bind {ℓu_1, ℓu_4} ι cι α cα
+  a ha1 t i)) s17)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (s3 b₀ (Multiset-map-cons {ℓu_1, ℓu_4} ι cι α
+  cα b a ha1 i)) s19) s17)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (s3 b₀ (Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄
+  (b a) s20)) s19) (s3 b₀ (Multiset-map-cons {ℓu_1, ℓu_4} ι cι α cα s7 a ha1 i)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  α (s3 (Multiset-fold-cons_left {ℓu_1} α cα op hc ha b₀ (b a) s20 i) s19) (s3 b₀ (Multiset-cons {ℓu_1}
+  {α = α} ⦃cα = cα⦄ s15 s21)))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (s3 (op (b a) s22) s19) (Multiset-fold-cons_left {ℓu_1}
+  α cα op hc ha b₀ s15 s21 i))) (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (Multiset-fold-add {ℓu_1} α cα op hc
+  ha (b a) s22 (t a) s18 i) s24)) (≡ᵖ_intro {ℓu_1} α (op s15 s25) s24 (λ i. op s15 (≡ᵖ_elim {ℓu_1}
+  α cα s25 s23 ih i))))))))))
+
+abbrev pub Multiset-map-bind {ℓv ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓv) →
+    let s1 = Multiset {ℓv} β in
+    (cβ : Coded {ℓv} β) → (γ : Type ℓu_2) →
+    let s2 = Multiset {ℓu_2} γ in
+    (cγ : Coded {ℓu_2} γ) →
+    let s3 = Multiset-map {ℓu_2, ℓv} {α = β} {β = γ} ⦃cβ = cγ⦄ in
+    (m : Multiset {ℓu_1} α) → (n : α → s1) → (f : β → γ) →
+    let s4 : α → s2 = λ a. s3 f (n a) in
+    ◌≡◌ {ℓu_2} {A = s2} (s3 f (Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m n)) (Multiset-bind {ℓu_2, ℓu_1}
+    {α = α} {β = γ} ⦃cβ = cγ⦄ m s4)
+Multiset-map-bind = λ α. λ β.
+  let s1 = Multiset {ℓv} β in
+  λ cβ. λ γ.
+  let s2 = Multiset {ℓu_2} γ in
+  λ cγ.
+  let s3 = Multiset-map {ℓu_2, ℓv} {α = β} {β = γ} ⦃cβ = cγ⦄ in
+  λ m. λ n. λ f.
+  let s4 : α → s2 = λ a. s3 f (n a) in
+  let s5 : Coded {ℓv} s1 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s6 : Coded {ℓu_2} s2 = Multiset-coded {ℓu_2} {α = γ} ⦃cα = cγ⦄ in
+  let s7 : Multiset {ℓv} s1 = Multiset-map {ℓv, ℓu_1} {α = α} {β = s1} ⦃cβ = s5⦄ n m in
+  let s8 : s1 → s2 = s3 f in
+  let s9 : s2 = Multiset-join {ℓu_2} {α = γ} ⦃cα = cγ⦄ (Multiset-map {ℓu_2, ℓu_1} {α = α} {β = s2}
+  ⦃cβ = s6⦄ s4 m) in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s2} ((coe 0 1 (i1. ◌≡◌ {ℓu_2} {A = s2} (s3 f (Multiset-join {ℓv}
+  {α = β} ⦃cα = cβ⦄ s7)) (Multiset-join {ℓu_2} {α = γ} ⦃cα = cγ⦄ ((coe 0 1 (_. ◌≡◌ {ℓu_2}
+  {A = Multiset {ℓu_2} s2} (Multiset-map {ℓu_2, ℓv} {α = s1} {β = s2} ⦃cβ = s6⦄ s8 s7) (Multiset-map {ℓu_2, ℓu_1}
+  {α = α} {β = s2} ⦃cβ = s6⦄ (λ x. s3 f (n x)) m)) (Multiset-map-map {ℓv, ℓu_1, ℓu_2} α s1 s5 s2
+  s6 s8 n m)) i1))) (Multiset-map-join {ℓu_2, ℓv} β cβ γ cγ f s7)) i) s9) (λ _. s9)
+
+abbrev pub Multiset-product-eq_1 {ℓv ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓv) (cβ : Coded {ℓv}
+    β) (s : Multiset {ℓu_1} α) (t : Multiset {ℓv} β) → ◌≡◌ {ℓu_1 ⊔ ℓv} {A = Multiset {ℓu_1 ⊔ ℓv}
+    (Prod {ℓu_1, ℓv} α β)} (Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+    s t) (Multiset-bind {ℓu_1 ⊔ ℓv, ℓu_1} {α = α} {β = Prod {ℓu_1, ℓv} α β} ⦃cβ = Prod-coded {ℓu_1, ℓv}
+    α ⦃cα = cα⦄ β ⦃cβ = cβ⦄⦄ s (λ a. Multiset-map {ℓu_1 ⊔ ℓv, ℓv} {α = β} {β = Prod {ℓu_1, ℓv}
+    α β} ⦃cβ = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄⦄ (Prod-mk {ℓu_1, ℓv} {α = α}
+    {β = β} a) t))
+Multiset-product-eq_1 α cα β cβ s t = λ _. Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ s t
+
+abbrev pub Multiset-coe-product {ℓv ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓv) →
+    let s1 = Prod {ℓu_1, ℓv} α β in
+    let s2 = Multiset {ℓu_1 ⊔ ℓv} s1 in
+    let s3 = Multiset-of_list {ℓu_1 ⊔ ℓv} {α = s1} in
+    (cβ : Coded {ℓv} β) → (l₁ : List {ℓu_1} α) →
+    let s4 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l₁ in
+    (l₂ : List {ℓv} β) →
+    let s5 : Multiset {ℓv} β = Multiset-of_list {ℓv} {α = β} l₂ in
+    let s6 : s2 = s3 (List-product {ℓu_1, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ l₁ l₂) in
+    ◌≡◌ {ℓu_1 ⊔ ℓv} {A = s2} (Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+    s4 s5) s6
+Multiset-coe-product = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu_1, ℓv} α β in
+  let s2 = Multiset {ℓu_1 ⊔ ℓv} s1 in
+  let s3 = Multiset-of_list {ℓu_1 ⊔ ℓv} {α = s1} in
+  λ cβ. λ l₁.
+  let s4 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l₁ in
+  λ l₂.
+  let s5 : Multiset {ℓv} β = Multiset-of_list {ℓv} {α = β} l₂ in
+  let s6 : s2 = s3 (List-product {ℓu_1, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ l₁ l₂) in
+  let s7 = Prod-mk {ℓu_1, ℓv} {α = α} {β = β} in
+  let s8 : Coded {ℓu_1 ⊔ ℓv} s1 = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  let s9 = Multiset-coe-bind {ℓu_1 ⊔ ℓv, ℓu_1} α s1 s8 in
+  let s10 : s2 = Multiset-bind {ℓu_1 ⊔ ℓv, ℓu_1} {α = α} {β = s1} ⦃cβ = s8⦄ s4 (λ a. Multiset-map {ℓu_1 ⊔ ℓv, ℓv}
+  {α = β} {β = s1} ⦃cβ = s8⦄ (s7 a) s5) in
+  let s11 : α → List {ℓu_1 ⊔ ℓv} s1 = λ a. List-map {ℓv, ℓu_1 ⊔ ℓv} {α = β} {β = s1} ⦃cβ = s8⦄
+  (s7 a) l₂ in
+  coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓv} {A = s2} (Multiset-product-eq_1 {ℓv, ℓu_1} α cα β cβ s4 s5 i)
+  s6) (coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓv} {A = s2} s10 (s3 (List-product-eq_1 {ℓu_1, ℓv} α cα β cβ
+  l₁ l₂ i))) (coe 0 1 (i. ◌≡◌ {ℓu_1 ⊔ ℓv} {A = s2} s10 (s9 l₁ s11 i)) (coe 1 0 (i.
+  let s12 = s9 l₁ s11 i in
+  ◌≡◌ {ℓu_1 ⊔ ℓv} {A = s2} s12 s12) (λ _. s3 (List-flat_map {ℓu_1, ℓu_1 ⊔ ℓv} {α = α} {β = s1}
+  ⦃cβ = s8⦄ s11 l₁)))))
+
+abbrev pub Multiset-Nodup-product {ℓv ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓv) →
+    let s2 = Prod {ℓu_1, ℓv} α β in
+    (cβ : Coded {ℓv} β) →
+    let s3 : Coded {ℓu_1 ⊔ ℓv} s2 = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+    (s : Multiset {ℓu_1} α) → (t : Multiset {ℓv} β) →
+    let s4 : Multiset {ℓu_1 ⊔ ℓv} s2 = Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β}
+    ⦃cβ = cβ⦄ s t in
+    (a : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → (a' : Multiset-Nodup {ℓv} {α = β} ⦃cα = cβ⦄
+    t) → Multiset-Nodup {ℓu_1 ⊔ ℓv} {α = s2} ⦃cα = s3⦄ s4
+Multiset-Nodup-product = λ α. λ cα. λ β.
+  let s2 = Prod {ℓu_1, ℓv} α β in
+  λ cβ.
+  let s3 : Coded {ℓu_1 ⊔ ℓv} s2 = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  λ s. λ t.
+  let s4 : Multiset {ℓu_1 ⊔ ℓv} s2 = Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  s t in
+  λ a. λ a'.
+  let s5 = List {ℓu_1} α in
+  let s6 : Setoid {ℓu_1} s5 = List-is_setoid {ℓu_1} α in
+  let s7 = List {ℓv} β in
+  let s8 : Setoid {ℓv} s7 = List-is_setoid {ℓv} β in
+  let s9 = Multiset-Nodupᵖ {ℓu_1 ⊔ ℓv} {α = s2} ⦃cα = s3⦄ in
+  let s10 = El (Multiset-Nodupᵖ {ℓv} {α = β} ⦃cα = cβ⦄ t) in
+  let s11 : Ω = s9 s4 in
+  record { out = ∀ᵖ_elim {0} s10 (λ _. s11) (∀ᵖ_elim {0} (El (Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄
+  s)) (λ _. Allᵖ {0} s10 (λ _. s11)) (Quotient-induction_on₂ {ℓu_1, ℓv} s5 s7 s6 s8 (λ s12 t1. Allᵖ {0}
+  (El (Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ s12)) (λ _. Allᵖ {0} (El (Multiset-Nodupᵖ {ℓv}
+  {α = β} ⦃cα = cβ⦄ t1)) (λ _. s9 (Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄ s12 t1)))) s t (λ l₁ l₂.
+  let s12 : Multiset {ℓu_1} α = Quotient-mk {ℓu_1} {α = s5} s6 l₁ in
+  let s13 : Multiset {ℓv} β = Quotient-mk {ℓv} {α = s7} s8 l₂ in
+  let s14 = El (Multiset-Nodupᵖ {ℓv} {α = β} ⦃cα = cβ⦄ s13) in
+  let s15 : Ω = s9 (Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s12 s13) in
+  ∀ᵖ_intro {0} (El (Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ s12)) (λ _. Allᵖ {0} s14 (λ _. s15))
+  (λ d₁. ∀ᵖ_intro {0} s14 (λ _. s15) (λ d₂. coe 1 0 (i. El (s9 (Multiset-coe-product {ℓv, ℓu_1} α
+  cα β cβ l₁ l₂ i))) (coe 1 0 (i. El (Multiset-coe_nodup-simp_1 {ℓu_1 ⊔ ℓv} s2 s3 (List-product {ℓu_1, ℓv}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ l₁ l₂) i)) (List-Nodup-product {ℓu_1, ℓv} α cα β
+  cβ l₁ l₂ (record { out = d₁ }) (record { out = d₂ })).out))))) a.out) a'.out }
+
+abbrev pub Multiset-bind_congr {ℓv ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓv) →
+    let s3 = Multiset {ℓv} β in
+    let s4 = α → s3 in
+    (cβ : Coded {ℓv} β) → (f : s4) → (g : s4) → (m : s1) →
+    let s5 : s3 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m f in
+    let s6 : s3 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m g in
+    (a : (a1 : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ m a1 → ◌≡◌ {ℓv}
+    {A = s3} (f a1) (g a1)) → ◌≡◌ {ℓv} {A = s3} s5 s6
+Multiset-bind_congr = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  λ cα.
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s3 = Multiset {ℓv} β in
+  let s4 = α → s3 in
+  λ cβ. λ f. λ g. λ m.
+  let s5 : s3 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m f in
+  let s6 : s3 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m g in
+  λ a.
+  let s7 : Coded {ℓv} s3 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s8 : Ω = Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (s2.mem m a1)) (λ _. Eqᵖ {ℓv} s3 (f a1) (g a1))) in
+  let s9 = El s8 in
+  let s10 : s3 = Multiset-join {ℓv} {α = β} ⦃cα = cβ⦄ (Multiset-map {ℓv, ℓu_1} {α = α} {β = s3}
+  ⦃cβ = s7⦄ g m) in
+  let s11 : Ω = Eqᵖ {ℓv} s3 s5 s10 in
+  let s12 : Ω = Allᵖ {0} s9 (λ _. s11) in
+  ≡ᵖ_elim {ℓv} s3 s7 s5 s6 (∀ᵖ_elim {0} s9 (λ _. s11) (of_eq_true {p = s12} (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s12 (implies_true {0} s9 i)) (implies_congr_ctx s8 s8 s11 Trueᵖ (λ _. s8) (λ a1. coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s11 (eq_self {ℓv} {α = s3} s10 i)) (λ i. Eqᵖ {ℓv} s3 (Multiset-join {ℓv} {α = β} ⦃cα = cβ⦄
+  (Multiset-map_congr {ℓv, ℓu_1} α cα s3 s7 f g m m (λ _. m) (λ a2 a3. ≡ᵖ_elim {ℓv} s3 s7 (f a2) (g
+  a2) (∀ᵖ_elim {0} (El (s2.mem m a2)) (λ _. Eqᵖ {ℓv} s3 (f a2) (g a2)) (∀ᵖ_elim {ℓu_1} α (λ a4. Allᵖ {0}
+  (El (s2.mem m a4)) (λ _. Eqᵖ {ℓv} s3 (f a4) (g a4))) a1 a2) a3.out)) i)) s10))))) (∀ᵖ_intro {ℓu_1}
+  α (λ a1. Allᵖ {0} (El (s2.mem m a1)) (λ _. Eqᵖ {ℓv} s3 (f a1) (g a1))) (λ a1. ∀ᵖ_intro {0} (El (s2.mem
+  m a1)) (λ _. Eqᵖ {ℓv} s3 (f a1) (g a1)) (λ a2. ≡ᵖ_intro {ℓv} s3 (f a1) (g a1) (a a1 (record { out = a2 }))))))
+
+abbrev pub Multiset-bind_hcongr {ℓv ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (β : Type ℓv) →
+    let s2 = Multiset {ℓv} β in
+    (cβ : Coded {ℓv} β) →
+    let s3 : Coded {ℓv} s2 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+    (β' : Type ℓv) →
+    let s4 = Multiset {ℓv} β' in
+    (cβ' : Coded {ℓv} β') →
+    let s5 : Coded {ℓv} s4 = Multiset-coded {ℓv} {α = β'} ⦃cα = cβ'⦄ in
+    (m : Multiset {ℓu_1} α) → (f : α → s2) →
+    let s6 : s2 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m f in
+    (f' : α → s4) → (h : ◌≡◌ {ℓv + 1} {A = U {ℓv}} (record { carrier = β; coded = cβ }) (record {
+    carrier = β'; coded = cβ' })) → (hf : (a : α) → s1 m a → El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ (f
+    a) {β = s4} ⦃d = s5⦄ (f' a))) → El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ s6 {β = s4} ⦃d = s5⦄ (Multiset-bind {ℓv, ℓu_1}
+    {α = α} {β = β'} ⦃cβ = cβ'⦄ m f'))
+Multiset-bind_hcongr = λ α. λ cα.
+  let s1 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ β.
+  let s2 = Multiset {ℓv} β in
+  λ cβ.
+  let s3 : Coded {ℓv} s2 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  λ β'.
+  let s4 = Multiset {ℓv} β' in
+  λ cβ'.
+  let s5 : Coded {ℓv} s4 = Multiset-coded {ℓv} {α = β'} ⦃cα = cβ'⦄ in
+  λ m. λ f.
+  let s6 : s2 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m f in
+  λ f'. λ h. λ hf. (coe 0 1 (i.
+  let s7 = (h i).carrier in
+  let s8 = Multiset {ℓv} s7 in
+  let s9 = Multiset-coded {ℓv} {α = s7} ⦃cα = (h i).coded⦄ in
+  (f'1 : α → s8) → ((a : α) → s1 m a → El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ (f a) {β = s8} ⦃d = s9⦄
+  (f'1 a))) → El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ s6 {β = s8} ⦃d = s9⦄ (Multiset-bind {ℓv, ℓu_1}
+  {α = α} {β = s7} ⦃cβ = (h i).coded⦄ m f'1))) (λ f'1 hf1.
+  let s7 : s2 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ m f'1 in
+  coe 1 0 (i. El (HEqᵖ {ℓv} {α = s2} ⦃c = s3⦄ (Multiset-bind_congr {ℓv, ℓu_1} α cα β cβ f f'1 m
+  (λ a x. ≡ᵖ_elim {ℓv} s2 s3 (f a) (f'1 a) (coe 0 1 (i1. El (heq_eq-eq {ℓv} s2 s3 (f a) (f'1 a) i1)) (hf1
+  a x))) i) {β = s2} ⦃d = s3⦄ s7)) (coe 1 0 (i. El (heq_eq-eq {ℓv} s2 s3 s7 s7 i)) (≡ᵖ_intro {ℓv} s2
+  s7 s7 (λ _. s7))))) f' hf
+
+abbrev pub Multiset-bind-zero {ℓv ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓv) →
+    let s2 = Multiset {ℓv} β in
+    let s3 : s2 = Multiset-zero {ℓv} {α = β} in
+    (cβ : Coded {ℓv} β) → (s : Multiset {ℓu_1} α) → ◌≡◌ {ℓv} {A = s2} (Multiset-bind {ℓv, ℓu_1}
+    {α = α} {β = β} ⦃cβ = cβ⦄ s (λ _. s3)) s3
+Multiset-bind-zero = λ α. λ cα. λ β.
+  let s2 = Multiset {ℓv} β in
+  let s3 : s2 = Multiset-zero {ℓv} {α = β} in
+  λ cβ. λ s.
+  let s4 : Coded {ℓv} s2 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s5 : AddCommMonoid {ℓv} s2 = (Multiset-inst_add_cancel_comm_monoid {ℓv} {α = β} ⦃cα = cβ⦄).to_add_comm_monoid in
+  let s6 = Multiset-sum {ℓv} {M = s2} ⦃cM = s4⦄ ⦃i1 = s5⦄ in
+  let s7 : s2 = s6 (Multiset-map {ℓv, ℓu_1} {α = α} {β = s2} ⦃cβ = s4⦄ (λ _. s3) s) in
+  let s8 : ℕ = Multiset-card {ℓu_1} {α = α} s in
+  coe 1 0 (i. ◌≡◌ {ℓv} {A = s2} ((coe 0 1 (i1. ◌≡◌ {ℓv} {A = s2} s7 (nsmul-zero {ℓv} s2 s4 s5.to_add_monoid
+  s8 i1)) (coe 0 1 (i1. ◌≡◌ {ℓv} {A = s2} s7 (Multiset-sum-replicate {ℓv} s2 s4 s5 s8 s3 i1)) (λ i1. s6
+  (Multiset-map-const' {ℓv, ℓu_1} α cα s2 s4 s s3 i1)))) i) s3) (λ _. s3)
+
+abbrev pub Multiset-bind-bind {ℓv ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓv) → (cβ : Coded {ℓv} β) → (γ : Type ℓu_2) →
+    let s2 = Multiset {ℓu_2} γ in
+    let s3 = β → s2 in
+    (cγ : Coded {ℓu_2} γ) →
+    let s4 = Multiset-bind {ℓu_2, ℓu_1} {α = α} {β = γ} ⦃cβ = cγ⦄ in
+    let s5 = Multiset-bind {ℓu_2, ℓv} {α = β} {β = γ} ⦃cβ = cγ⦄ in
+    (m : s1) → (n : Multiset {ℓv} β) → (f : α → s3) →
+    let s6 : α → s2 = λ a. s5 n (f a) in
+    let s7 : s2 = s4 m s6 in
+    let s8 : s2 = s5 n (λ b. s4 m (λ a. f a b)) in
+    ◌≡◌ {ℓu_2} {A = s2} s7 s8
+Multiset-bind-bind = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  λ cα. λ β. λ cβ. λ γ.
+  let s2 = Multiset {ℓu_2} γ in
+  let s3 = β → s2 in
+  λ cγ.
+  let s4 = Multiset-bind {ℓu_2, ℓu_1} {α = α} {β = γ} ⦃cβ = cγ⦄ in
+  let s5 = Multiset-bind {ℓu_2, ℓv} {α = β} {β = γ} ⦃cβ = cγ⦄ in
+  λ m. λ n. λ f.
+  let s6 : α → s2 = λ a. s5 n (f a) in
+  let s7 : s2 = s4 m s6 in
+  let s8 : s2 = s5 n (λ b. s4 m (λ a. f a b)) in
+  let s9 : s2 = Multiset-zero {ℓu_2} {α = γ} in
+  let s10 : Coded {ℓu_2} s2 = Multiset-coded {ℓu_2} {α = γ} ⦃cα = cγ⦄ in
+  ≡ᵖ_elim {ℓu_2} s2 s10 s7 s8 (Multiset-induction_on {ℓu_1} α cα (λ x. Eqᵖ {ℓu_2} s2 (s4 x s6) (s5
+  n (λ b. s4 x (λ a. f a b)))) m (coe 1 0 (i. El (Eqᵖ {ℓu_2} s2 s9 (Multiset-bind-zero {ℓu_2, ℓv} β cβ
+  γ cγ n i))) (≡ᵖ_intro {ℓu_2} s2 s9 s9 (λ _. s9))) (λ a s.
+  let s12 : s2 = s5 n (f a) in
+  let s13 : s2 = s4 s s6 in
+  let s14 : s3 = λ b. s4 s (λ a1. f a1 b) in
+  let s15 : s2 = s5 n s14 in
+  let s16 : Ω = Eqᵖ {ℓu_2} s2 s13 s15 in
+  let s17 = El s16 in
+  let s18 : s1 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+  let s19 : s2 = s4 s18 s6 in
+  let s20 : s2 = s5 n (λ b. s4 s18 (λ a1. f a1 b)) in
+  let s21 : Ω = Eqᵖ {ℓu_2} s2 s19 s20 in
+  ∀ᵖ_elim {0} s17 (λ _. s21) (coe 1 0 (i. El (implies_congr_ctx s16 s16 s21 Trueᵖ (λ _. s16) (λ a1. coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s21 (eq_self {ℓu_2} {α = s2} (Multiset-add {ℓu_2} {α = γ} ⦃cα = cγ⦄ s12 s15) i1)) (λ i1. Eqᵖ {ℓu_2}
+  s2 ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = s2} s19 (Multiset-add {ℓu_2} {α = γ} ⦃cα = cγ⦄ s12 (≡ᵖ_elim {ℓu_2}
+  s2 s10 s13 s15 a1 i2))) (Multiset-cons-bind {ℓu_2, ℓu_1} α cα γ cγ a s s6)) i1) ((coe 0 1 (i2. ◌≡◌ {ℓu_2}
+  {A = s2} s20 (Multiset-bind-add {ℓu_2, ℓv} β γ cγ n (f a) s14 i2)) (λ i2. s5 n (λ a2. Multiset-cons-bind {ℓu_2, ℓu_1}
+  α cα γ cγ a s (λ a3. f a3 a2) i2))) i1))) i)) (coe 1 0 (i. El (implies_true {0} s17 i)) (∀ᵖ_elim {ℓu_1}
+  s1 (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu_1} s1 i)) ⊤ᵖ_intro) s)))))
+
+abbrev pub Multiset-nodup_bind-simp_1_2 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (r : α →
+    α → Ω) → (i1 : Std-Symm {ℓu_1} {α = α} r) → (l : List {ℓu_1} α) →
+    let s1 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l in
+    let s2 : Ω = Multiset-Pairwiseᵖ {ℓu_1} {α = α} r s1 in
+    let s3 : Ω = List-Pairwiseᵖ {ℓu_1} {α = α} r l in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Multiset-nodup_bind-simp_1_2 = λ α. λ cα. λ r. λ i1. λ l.
+  let s1 : Multiset {ℓu_1} α = Multiset-of_list {ℓu_1} {α = α} l in
+  let s2 : Ω = Multiset-Pairwiseᵖ {ℓu_1} {α = α} r s1 in
+  let s3 : Ω = List-Pairwiseᵖ {ℓu_1} {α = α} r l in
+  let s4 : ◌↔◌ {0, 0} (Multiset-Pairwise {ℓu_1} {α = α} r s1) (List-Pairwise {ℓu_1} {α = α} r l) = Multiset-pairwise_coe_iff_pairwise {ℓu_1}
+  α cα r i1 l in
+  propext {a = s2} {b = s3} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub Multiset-mem-join-simp_1_1 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Orᵖ a b in
+    (c : Ω) →
+    let s2 : Ω = Andᵖ s1 c in
+    let s3 : Ω = Andᵖ a c in
+    let s4 : Ω = Andᵖ b c in
+    let s5 : Ω = Orᵖ s3 s4 in
+    ◌≡◌ {0} {A = Ω} s2 s5
+Multiset-mem-join-simp_1_1 = λ a. λ b.
+  let s1 : Ω = Orᵖ a b in
+  λ c.
+  let s2 : Ω = Andᵖ s1 c in
+  let s3 : Ω = Andᵖ a c in
+  let s4 : Ω = Andᵖ b c in
+  let s5 : Ω = Orᵖ s3 s4 in
+  let s6 = (El a) × El c in
+  let s7 = (El b) × El c in
+  let s8 : ◌↔◌ {0, 0} ((◌∨₁◌ {0, 0} (El a) (El b)) × El c) (◌∨₁◌ {0, 0} s6 s7) = or_and_right
+  a b c in
+  propext {a = s2} {b = s5} (λ x. ∨ᵖ_intro {0, 0} s3 s4 s6 s7 (λ x1. ∧ᵖ_intro a c x1.0 x1.1) (λ x1. ∧ᵖ_intro
+  b c x1.0 x1.1) (s8.0 (∨ᵖ_elim {0, 0} a b (El a) (El b) (λ x1. x1) (λ x1. x1) (∧ᵖ_left s1 c x), ∧ᵖ_right
+  s1 c x)), λ x.
+  let s9 = s8.1 (∨ᵖ_elim {0, 0} s3 s4 s6 s7 (λ x1. (∧ᵖ_left a c x1, ∧ᵖ_right a c x1)) (λ x1. (∧ᵖ_left
+  b c x1, ∧ᵖ_right b c x1)) x) in
+  ∧ᵖ_intro s1 c (∨ᵖ_intro {0, 0} a b (El a) (El b) (λ x1. x1) (λ x1. x1) s9.0) s9.1)
+
+abbrev pub Multiset-mem-join-simp_1_2 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) → (q : α → Ω) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Orᵖ (p x) (q x)) in
+    ◌≡◌ {0} {A = Ω} s1 (Orᵖ (Existsᵖ {ℓu_1} α (λ x. p x)) (Existsᵖ {ℓu_1} α (λ x. q x)))
+Multiset-mem-join-simp_1_2 = λ α. λ p. λ q.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Orᵖ (p x) (q x)) in
+  let s2 : Ω = Existsᵖ {ℓu_1} α p in
+  let s3 = ∥◌∥₁ {ℓu_1} ((x : α) × El (p x)) in
+  let s4 : Ω = Existsᵖ {ℓu_1} α q in
+  let s5 = ∥◌∥₁ {ℓu_1} ((x : α) × El (q x)) in
+  propext {a = s1} {b = Orᵖ s2 s4} (λ x. ∨ᵖ_intro {ℓu_1, ℓu_1} s2 s4 s3 s5 (λ x1. ∃ᵖ_intro {ℓu_1, 0}
+  α p (λ x2. El (p x2)) (λ _ x2. x2) x1) (λ x1. ∃ᵖ_intro {ℓu_1, 0} α q (λ x2. El (q x2)) (λ _ x2. x2)
+  x1) ((exists_or {ℓu_1} α p q).0 (∃ᵖ_elim {ℓu_1, 0} α (λ x1. Orᵖ (p x1) (q x1)) (λ x1. ◌∨₁◌ {0, 0}
+  (El (p x1)) (El (q x1))) (λ x1 x2. ∨ᵖ_elim {0, 0} (p x1) (q x1) (El (p x1)) (El (q x1)) (λ x3. x3) (λ x3. x3)
+  x2) x)), λ x. ∃ᵖ_intro {ℓu_1, 0} α (λ x1. Orᵖ (p x1) (q x1)) (λ x1. ◌∨₁◌ {0, 0} (El (p x1))
+  (El (q x1))) (λ x1 x2. ∨ᵖ_intro {0, 0} (p x1) (q x1) (El (p x1)) (El (q x1)) (λ x3. x3) (λ x3. x3) x2)
+  ((exists_or {ℓu_1} α p q).1 (∨ᵖ_elim {ℓu_1, ℓu_1} s2 s4 s3 s5 (λ x1. ∃ᵖ_elim {ℓu_1, 0} α p
+  (λ x2. El (p x2)) (λ _ x2. x2) x1) (λ x1. ∃ᵖ_elim {ℓu_1, 0} α q (λ x2. El (q x2)) (λ _ x2. x2) x1)
+  x)))
+
+abbrev pub Multiset-mem-join {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    let s2 = Multiset {ℓu_1} s1 in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s1 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s3⦄ in
+    let s5 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s6 : Coded {ℓu_1} s1 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s7 : Membership {ℓu_1, ℓu_1} s1 s2 = Multiset-inst_membership {ℓu_1} {α = s1} ⦃cα = s6⦄ in
+    let s8 = Membership-mem {ℓu_1, ℓu_1} {α = s1} {γ = s2} ⦃i = s7⦄ in
+    (a : α) → (S : s2) →
+    let s9 : s1 = s5 S in
+    ◌↔◌ {0, ℓu_1} (s4 s9 a) (∥◌∥₁ {ℓu_1} ((s : s1) × ((s8 S s) × s4 s a)))
+Multiset-mem-join = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  let s2 = Multiset {ℓu_1} s1 in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s1 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s3⦄ in
+  let s5 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s6 : Coded {ℓu_1} s1 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 : Membership {ℓu_1, ℓu_1} s1 s2 = Multiset-inst_membership {ℓu_1} {α = s1} ⦃cα = s6⦄ in
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = s1} {γ = s2} ⦃i = s7⦄ in
+  λ a. λ S.
+  let s9 : s1 = s5 S in
+  let s10 = s1 → Ω in
+  let s11 : s2 = Multiset-zero {ℓu_1} {α = s1} in
+  let s12 : s2 → s10 = s7.mem in
+  let s13 : s1 → α → Ω = s3.mem in
+  let s14 : s10 = λ s. Andᵖ (s12 S s) (s13 s a) in
+  let s15 : Ω = s13 s9 a in
+  let s16 : Ω = Existsᵖ {ℓu_1} s1 s14 in
+  let s17 : El (Iffᵖ s15 s16) = Multiset-induction_on {ℓu_1} s1 s6 (λ S1. Iffᵖ (s13 (s5 S1) a) (Existsᵖ {ℓu_1}
+  s1 (λ s. Andᵖ (s12 S1 s) (s13 s a)))) S (coe 1 0 (i. El (Iffᵖ (Multiset-not_mem_zero-simp_1 {ℓu_1} α cα
+  a i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu_1} s1 (λ s. Andᵖ (s12 s11 s) (s13 s a))) (exists_const-simp_1 {ℓu_1}
+  Falseᵖ s1 (inst_nonempty_of_inhabited {ℓu_1} s1 (Multiset-inhabited_multiset {ℓu_1} {α = α})) i1)) (λ i1. Existsᵖ {ℓu_1}
+  s1 (λ s.
+  let s19 : Ω = s13 s a in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ (s12 s11 s) s19) (false_and s19 i2)) (λ i2. Andᵖ (Multiset-not_mem_zero-simp_1 {ℓu_1}
+  s1 s6 s i2) s19)) i1))) i))) (coe 1 0 (i. El (iff_self Falseᵖ i)) ⊤ᵖ_intro)) (λ s s18.
+  let s20 : Ω = s13 s a in
+  let s21 : s10 = λ s22. Andᵖ (Eqᵖ {ℓu_1} s1 s22 s) (s13 s22 a) in
+  let s22 : Ω = Eqᵖ {ℓu_1} s1 s s in
+  let s23 : Ω = Andᵖ s22 s20 in
+  let s24 = (◌≡◌ {ℓu_1} {A = s1} s s) × s4 s a in
+  let s25 : s1 = s5 s18 in
+  let s26 : Ω = s13 s25 a in
+  let s27 : s10 = λ s28. Andᵖ (s12 s18 s28) (s13 s28 a) in
+  let s28 : Ω = Existsᵖ {ℓu_1} s1 s27 in
+  let s29 : Ω = Iffᵖ s26 s28 in
+  let s30 = El s29 in
+  let s31 : s2 = Multiset-cons {ℓu_1} {α = s1} ⦃cα = s6⦄ s s18 in
+  let s32 : Ω = s13 (s5 s31) a in
+  let s33 : Ω = Existsᵖ {ℓu_1} s1 (λ s34. Andᵖ (s12 s31 s34) (s13 s34 a)) in
+  let s34 : Ω = Iffᵖ s32 s33 in
+  ∀ᵖ_elim {0} s30 (λ _. s34) (coe 1 0 (i. El (implies_congr_ctx s29 s29 s34 Trueᵖ (λ _. s29) (λ a1. coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s34 (iff_self (Orᵖ s20 s28) i1)) (λ i1. Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s32 (Orᵖ s20
+  (propext {a = s26} {b = s28} (↔ᵖ_mp s26 s28 a1, ↔ᵖ_mpr s26 s28 a1) i2))) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s32 (Multiset-mem-add-simp_1 {ℓu_1} α cα a s s25 i2)) (λ i2. s13 (Multiset-join-cons {ℓu_1} α cα s s18
+  i2) a))) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s33 (Orᵖ ((coe 1 0 (i3. ◌≡◌ {0} {A = Ω} (propext {a = Existsᵖ {ℓu_1}
+  s1 s21} {b = s23} (λ h. ex_recᵖ {ℓu_1, 0} s1 s21 (El s23) (λ x _ _. x) h (λ s35 h1.
+  let s36 : Ω = Eqᵖ {ℓu_1} s1 s35 s in
+  let s37 : Ω = s13 s35 a in
+  let s38 : s24 = And-elim {ℓu_1} {a = s36} {b = s37} {α = s24} (λ h2. coe 1 0 (i4. El (s13 (≡ᵖ_elim {ℓu_1}
+  s1 s6 s35 s h2 i4) a) → s24) (λ a2. (λ _. s, record { out = a2 }))) (∧ᵖ_left s36 s37 h1, ∧ᵖ_right
+  s36 s37 h1) in
+  ∧ᵖ_intro s22 s20 (≡ᵖ_intro {ℓu_1} s1 s s s38.0) s38.1.out), λ h. ∃ᵖ_intro {ℓu_1, ℓu_1} s1 s21
+  (λ s35. (◌≡◌ {ℓu_1} {A = s1} s35 s) × s4 s35 a) (λ s35 x. ∧ᵖ_intro (Eqᵖ {ℓu_1} s1 s35 s) (s13
+  s35 a) (≡ᵖ_intro {ℓu_1} s1 s35 s x.0) x.1.out) (And-elim {ℓu_1} {a = s22} {b = s20} {α = ∥◌∥₁ {ℓu_1}
+  ((s35 : s1) × ((◌≡◌ {ℓu_1} {A = s1} s35 s) × s4 s35 a))} (λ _ a2. ∣◌∣₁ (s, (λ _. s, record {
+  out = a2 }))) (∧ᵖ_left s22 s20 h, ∧ᵖ_right s22 s20 h))) i3) s20) (coe 0 1 (i3. ◌≡◌ {0} {A = Ω}
+  s23 (true_and s20 i3)) (λ i3. Andᵖ (eq_self {ℓu_1} {α = s1} s i3) s20))) i2) s28)) (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s33 (Multiset-mem-join-simp_1_2 {ℓu_1} s1 s21 s27 i2)) (λ i2. Existsᵖ {ℓu_1} s1 (λ x.
+  let s35 : Ω = s13 x a in
+  (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Andᵖ (s12 s31 x) s35) (Multiset-mem-join-simp_1_1 (Eqᵖ {ℓu_1} s1 x
+  s) (s12 s18 x) s35 i3)) (λ i3. Andᵖ (Multiset-mem-cons-simp_1 {ℓu_1} s1 s6 x s s18 i3) s35)) i2)))) i1)))
+  i)) (coe 1 0 (i. El (implies_true {0} s30 i)) (∀ᵖ_elim {ℓu_1} s2 (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {ℓu_1}
+  s2 i)) ⊤ᵖ_intro) s18)))) in
+  (λ x. ∃ᵖ_elim {ℓu_1, 0} s1 s14 (λ s. (s8 S s) × s4 s a) (λ s x1.
+  let s19 : Ω = s12 S s in
+  let s20 : Ω = s13 s a in
+  (record { out = ∧ᵖ_left s19 s20 x1 }, record { out = ∧ᵖ_right s19 s20 x1 })) (↔ᵖ_mp s15 s16 s17 x.out),
+  λ x. record { out = ↔ᵖ_mpr s15 s16 s17 (∃ᵖ_intro {ℓu_1, 0} s1 s14 (λ s. (s8 S s) × s4 s a) (λ s x1. ∧ᵖ_intro
+  (s12 S s) (s13 s a) x1.0.out x1.1.out) x) })
+
+abbrev pub Multiset-mem-join-simp_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Multiset {ℓu_1} α in
+    let s2 = Multiset {ℓu_1} s1 in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s1 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 : Membership {ℓu_1, ℓu_1} s1 s2 = Multiset-inst_membership {ℓu_1} {α = s1} ⦃cα = Multiset-coded {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s5 = s4.mem in
+    (a : α) → (S : s2) →
+    let s6 : Ω = s3.mem (Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ S) a in
+    let s7 : s1 → Ω = λ s. Andᵖ (s5 S s) (s3.mem s a) in
+    let s8 : Ω = Existsᵖ {ℓu_1} s1 s7 in
+    ◌≡◌ {0} {A = Ω} s6 s8
+Multiset-mem-join-simp_1 = λ α.
+  let s1 = Multiset {ℓu_1} α in
+  let s2 = Multiset {ℓu_1} s1 in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s1 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 : Membership {ℓu_1, ℓu_1} s1 s2 = Multiset-inst_membership {ℓu_1} {α = s1} ⦃cα = Multiset-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s5 = s4.mem in
+  λ a. λ S.
+  let s6 : Ω = s3.mem (Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ S) a in
+  let s7 : s1 → Ω = λ s. Andᵖ (s5 S s) (s3.mem s a) in
+  let s8 : Ω = Existsᵖ {ℓu_1} s1 s7 in
+  let s9 = Membership-mem {ℓu_1, ℓu_1} {α = s1} {γ = s2} ⦃i = s4⦄ in
+  let s10 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s3⦄ in
+  propext {a = s6} {b = s8} (λ x. ∃ᵖ_intro {ℓu_1, 0} s1 s7 (λ s. (s9 S s) × s10 s a) (λ s x1. ∧ᵖ_intro
+  (s5 S s) (s3.mem s a) x1.0.out x1.1.out) ((Multiset-mem-join {ℓu_1} α cα a S).0 (record { out = x })), λ x. ((Multiset-mem-join {ℓu_1}
+  α cα a S).1 (∃ᵖ_elim {ℓu_1, 0} s1 s7 (λ s. (s9 S s) × s10 s a) (λ s x1.
+  let s12 : Ω = s5 S s in
+  let s13 : Ω = s3.mem s a in
+  (record { out = ∧ᵖ_left s12 s13 x1 }, record { out = ∧ᵖ_right s12 s13 x1 })) x)).out)
+
+abbrev pub Multiset-mem-bind {ℓv ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (β : Type ℓv) →
+    let s5 = Multiset {ℓv} β in
+    (cβ : Coded {ℓv} β) →
+    let s6 : Membership {ℓv, ℓv} β s5 = Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄ in
+    let s7 = Membership-mem {ℓv, ℓv} {α = β} {γ = s5} ⦃i = s6⦄ in
+    (b : β) → (s : s2) → (f : α → s5) →
+    let s8 : s5 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ s f in
+    ◌↔◌ {0, ℓu_1} (s7 s8 b) (∥◌∥₁ {ℓu_1} ((a : α) × ((s4 s a) × s7 (f a) b)))
+Multiset-mem-bind = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ β.
+  let s5 = Multiset {ℓv} β in
+  λ cβ.
+  let s6 : Membership {ℓv, ℓv} β s5 = Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s7 = Membership-mem {ℓv, ℓv} {α = β} {γ = s5} ⦃i = s6⦄ in
+  λ b. λ s. λ f.
+  let s8 : s5 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ s f in
+  let s9 = s3.mem in
+  let s10 : s5 → β → Ω = s6.mem in
+  let s11 : Coded {ℓv} s5 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s12 : α → Ω = λ a. Andᵖ (s9 s a) (s10 (f a) b) in
+  let s13 : Ω = s10 s8 b in
+  let s14 : Ω = Existsᵖ {ℓu_1} α s12 in
+  let s15 : Multiset {ℓv} s5 = Multiset-map {ℓv, ℓu_1} {α = α} {β = s5} ⦃cβ = s11⦄ f s in
+  let s16 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (Multiset-mem-join-simp_1 {ℓv} β cβ
+  b s15 i1) s14) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓv} s5 (λ s17. Andᵖ ((Multiset-inst_membership {ℓv}
+  {α = s5} ⦃cα = s11⦄).mem s15 s17) (s10 s17 b))) (exists_exists_and_eq_and-simp_1 {ℓu_1, ℓv} α s5 s11
+  f (s9 s) (λ b1. s10 b1 b) i1)) (λ i1. Existsᵖ {ℓv} s5 (λ s17. Andᵖ (Multiset-mem-map-simp_1 {ℓv, ℓu_1}
+  α cα s5 s11 f s17 s i1) (s10 s17 b))))) i) s14)) (coe 1 0 (i. El (iff_self s14 i)) ⊤ᵖ_intro) in
+  (λ x. ∃ᵖ_elim {ℓu_1, 0} α s12 (λ a. (s4 s a) × s7 (f a) b) (λ a x1.
+  let s17 : Ω = s9 s a in
+  let s18 : Ω = s10 (f a) b in
+  (record { out = ∧ᵖ_left s17 s18 x1 }, record { out = ∧ᵖ_right s17 s18 x1 })) (↔ᵖ_mp s13 s14 s16 x.out),
+  λ x. record { out = ↔ᵖ_mpr s13 s14 s16 (∃ᵖ_intro {ℓu_1, 0} α s12 (λ a. (s4 s a) × s7 (f a) b) (λ a x1. ∧ᵖ_intro
+  (s9 s a) (s10 (f a) b) x1.0.out x1.1.out) x) })
+
+abbrev pub Multiset-mem-bind-simp_1 {ℓv ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = s3.mem in
+    (β : Type ℓv) →
+    let s5 = Multiset {ℓv} β in
+    (cβ : Coded {ℓv} β) →
+    let s6 : Membership {ℓv, ℓv} β s5 = Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄ in
+    (b : β) → (s : s2) → (f : α → s5) →
+    let s7 : s5 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ s f in
+    let s8 : Ω = s6.mem s7 b in
+    let s9 : α → Ω = λ a. Andᵖ (s4 s a) (s6.mem (f a) b) in
+    let s10 : Ω = Existsᵖ {ℓu_1} α s9 in
+    ◌≡◌ {0} {A = Ω} s8 s10
+Multiset-mem-bind-simp_1 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = s3.mem in
+  λ β.
+  let s5 = Multiset {ℓv} β in
+  λ cβ.
+  let s6 : Membership {ℓv, ℓv} β s5 = Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄ in
+  λ b. λ s. λ f.
+  let s7 : s5 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ s f in
+  let s8 : Ω = s6.mem s7 b in
+  let s9 : α → Ω = λ a. Andᵖ (s4 s a) (s6.mem (f a) b) in
+  let s10 : Ω = Existsᵖ {ℓu_1} α s9 in
+  let s11 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s12 = Membership-mem {ℓv, ℓv} {α = β} {γ = s5} ⦃i = s6⦄ in
+  let s13 : ◌↔◌ {0, ℓu_1} (s12 s7 b) (∥◌∥₁ {ℓu_1} ((a : α) × ((s11 s a) × s12 (f a) b))) = Multiset-mem-bind {ℓv, ℓu_1}
+  α cα β cβ b s f in
+  propext {a = s8} {b = s10} (λ x. ∃ᵖ_intro {ℓu_1, 0} α s9 (λ a. (s11 s a) × s12 (f a) b) (λ a x1. ∧ᵖ_intro
+  (s4 s a) (s6.mem (f a) b) x1.0.out x1.1.out) (s13.0 (record { out = x })), λ x. (s13.1 (∃ᵖ_elim {ℓu_1, 0}
+  α s9 (λ a. (s11 s a) × s12 (f a) b) (λ a x1.
+  let s14 : Ω = s4 s a in
+  let s15 : Ω = s6.mem (f a) b in
+  (record { out = ∧ᵖ_left s14 s15 x1 }, record { out = ∧ᵖ_right s14 s15 x1 })) x)).out)
+
+abbrev pub Multiset-mem-product-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (motive : Prod {ℓu_1, ℓu_2}
+    α β → Ω) (x : Prod {ℓu_1, ℓu_2} α β) (h_1 : (a : α) → (b : β) → El (motive (record { 0 = a;
+    1 = b }))) → El (motive x)
+Multiset-mem-product-match_1_1 α β motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Multiset-mem-product-simp_1_4 : (a : Ω) → (b : Ω) → (c : Ω) →
+    let s1 : Ω = Andᵖ b c in
+    let s2 : Ω = Andᵖ a s1 in
+    let s3 : Ω = Andᵖ a c in
+    let s4 : Ω = Andᵖ b s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Multiset-mem-product-simp_1_4 = λ a. λ b. λ c.
+  let s1 : Ω = Andᵖ b c in
+  let s2 : Ω = Andᵖ a s1 in
+  let s3 : Ω = Andᵖ a c in
+  let s4 : Ω = Andᵖ b s3 in
+  let s5 : ◌↔◌ {0, 0} ((El a) × ((El b) × El c)) ((El b) × ((El a) × El c)) = and_left_comm a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_right a s1 x in
+  let s7 = s5.0 (∧ᵖ_left a s1 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro b s3 s7.0 (∧ᵖ_intro a c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right b s3 x in
+  let s7 = s5.1 (∧ᵖ_left b s3 x, (∧ᵖ_left a c s6, ∧ᵖ_right a c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s1 s7.0 (∧ᵖ_intro b c s8.0 s8.1))
+
+abbrev pub Multiset-mem-product {ℓv ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓv) →
+    let s4 = Multiset {ℓv} β in
+    let s5 = Prod {ℓu_1, ℓv} α β in
+    let s6 = Multiset {ℓu_1 ⊔ ℓv} s5 in
+    (cβ : Coded {ℓv} β) →
+    let s7 : Coded {ℓu_1 ⊔ ℓv} s5 = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+    let s8 : Membership {ℓu_1 ⊔ ℓv, ℓu_1 ⊔ ℓv} s5 s6 = Multiset-inst_membership {ℓu_1 ⊔ ℓv} {α = s5}
+    ⦃cα = s7⦄ in
+    let s9 : Membership {ℓv, ℓv} β s4 = Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄ in
+    let s10 = Membership-mem {ℓv, ℓv} {α = β} {γ = s4} ⦃i = s9⦄ in
+    (s : s2) → (t : s4) →
+    let s11 : s6 = Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+    (p : s5) → ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓv, ℓu_1 ⊔ ℓv} {α = s5} {γ = s6} ⦃i = s8⦄
+    s11 p) ((Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s p.0) × s10 t p.1)
+Multiset-mem-product = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s4 = Multiset {ℓv} β in
+  let s5 = Prod {ℓu_1, ℓv} α β in
+  let s6 = Multiset {ℓu_1 ⊔ ℓv} s5 in
+  λ cβ.
+  let s7 : Coded {ℓu_1 ⊔ ℓv} s5 = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  let s8 : Membership {ℓu_1 ⊔ ℓv, ℓu_1 ⊔ ℓv} s5 s6 = Multiset-inst_membership {ℓu_1 ⊔ ℓv} {α = s5}
+  ⦃cα = s7⦄ in
+  let s9 : Membership {ℓv, ℓv} β s4 = Multiset-inst_membership {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s10 = Membership-mem {ℓv, ℓv} {α = β} {γ = s4} ⦃i = s9⦄ in
+  λ s. λ t.
+  let s11 : s6 = Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ s t in
+  λ p.
+  let s12 : s2 → α → Ω = s3.mem in
+  let s13 = Prod-mk {ℓu_1, ℓv} {α = α} {β = β} in
+  let s14 : s4 → β → Ω = s9.mem in
+  let s15 = Multiset-map {ℓu_1 ⊔ ℓv, ℓv} {α = β} {β = s5} ⦃cβ = s7⦄ in
+  let s16 : Ω = s12 s p.0 in
+  let s17 : Ω = s14 t p.1 in
+  let s18 : Ω = s8.mem s11 p in
+  let s19 : Ω = Andᵖ s16 s17 in
+  let s20 : El (Iffᵖ s18 s19) = Multiset-mem-product-match_1_1 {ℓu_1, ℓv} α β (λ p1. Iffᵖ (s8.mem s11
+  p1) (Andᵖ (s12 s p1.0) (s14 t p1.1))) p (λ a b.
+  let s21 : Ω = s14 t b in
+  let s22 : Ω = Andᵖ (s12 s a) s21 in
+  let s23 : β → Ω = λ x. Andᵖ (s14 t x) (Eqᵖ {ℓv} β x b) in
+  let s24 : Ω = Eqᵖ {ℓv} β b b in
+  let s25 : Ω = Andᵖ s21 s24 in
+  let s26 = (s10 t b) × ◌≡◌ {ℓv} {A = β} b b in
+  coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (Multiset-mem-bind-simp_1 {ℓu_1 ⊔ ℓv, ℓu_1}
+  α cα s5 s7 (record { 0 = a; 1 = b }) s (λ a1. s15 (s13 a1) t) i1) s22) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Existsᵖ {ℓu_1} α (λ a1. Andᵖ (s12 s a1) (s8.mem (s15 (s13 a1) t) (record { 0 = a; 1 = b })))) (exists_eq_left-simp_1 {ℓu_1}
+  α cα (λ a1. Andᵖ (s12 s a1) s21) a i1)) (λ i1. Existsᵖ {ℓu_1} α (λ a1.
+  let s27 : Ω = s12 s a1 in
+  let s28 : β → s5 = s13 a1 in
+  let s29 : Ω = Eqᵖ {ℓu_1} α a1 a in
+  let s30 : Ω = Existsᵖ {ℓv} β (λ a2. Andᵖ (s14 t a2) (Eqᵖ {ℓu_1 ⊔ ℓv} s5 (record { 0 = a1; 1 = a2 })
+  (record { 0 = a; 1 = b }))) in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ s27 (s8.mem (s15 s28 t) (record { 0 = a; 1 = b }))) (Multiset-mem-product-simp_1_4
+  s27 s29 s21 i2)) (λ i2. Andᵖ s27 ((coe 1 0 (i3. ◌≡◌ {0} {A = Ω} (Multiset-mem-map-simp_1 {ℓu_1 ⊔ ℓv, ℓv}
+  β cβ s5 s7 s28 (record { 0 = a; 1 = b }) t i3) (Andᵖ s29 s21)) (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s30 (Andᵖ
+  s29 ((coe 1 0 (i4. ◌≡◌ {0} {A = Ω} (propext {a = Existsᵖ {ℓv} β s23} {b = s25} (λ h. ex_recᵖ {ℓv, 0}
+  β s23 (El s25) (λ x _ _. x) h (λ x h1.
+  let s31 : Ω = s14 t x in
+  let s32 : Ω = Eqᵖ {ℓv} β x b in
+  let s33 : s26 = And-elim {ℓv} {a = s31} {b = s32} {α = s26} (λ h2 h3. (coe 1 0 (i5. s10 t (≡ᵖ_elim {ℓv}
+  β cβ x b h3 i5) → s26) (λ a2. (a2, λ _. b))) (record { out = h2 })) (∧ᵖ_left s31 s32 h1, ∧ᵖ_right
+  s31 s32 h1) in
+  ∧ᵖ_intro s21 s24 s33.0.out (≡ᵖ_intro {ℓv} β b b s33.1)), λ h. ∃ᵖ_intro {ℓv, ℓv} β s23 (λ x. (s10
+  t x) × ◌≡◌ {ℓv} {A = β} x b) (λ x x1. ∧ᵖ_intro (s14 t x) (Eqᵖ {ℓv} β x b) x1.0.out (≡ᵖ_intro {ℓv}
+  β x b x1.1)) (And-elim {ℓv} {a = s21} {b = s24} {α = ∥◌∥₁ {ℓv} ((x : β) × ((s10 t x) × ◌≡◌ {ℓv}
+  {A = β} x b))} (λ h1 _. ∣◌∣₁ (b, (record { out = h1 }, λ _. b))) (∧ᵖ_left s21 s24 h, ∧ᵖ_right
+  s21 s24 h))) i4) s21) (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} s25 (and_true s21 i4)) (λ i4. Andᵖ s21 (eq_self {ℓv}
+  {α = β} b i4)))) i3))) (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s30 (exists_and_left-simp_1 {ℓv} β s23 s29 i3))
+  (λ i3. Existsᵖ {ℓv} β (λ a2.
+  let s31 : Ω = s14 t a2 in
+  (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Andᵖ s31 (Eqᵖ {ℓu_1 ⊔ ℓv} s5 (record { 0 = a1; 1 = a2 }) (record {
+  0 = a; 1 = b }))) (Multiset-mem-product-simp_1_4 s31 s29 (Eqᵖ {ℓv} β a2 b) i4)) (λ i4. Andᵖ s31 (Prod-mk-inj_eq {ℓu_1, ℓv}
+  α cα β cβ a1 a2 a b i4))) i3))))) i2))) i1)))) i) s22)) (coe 1 0 (i. El (iff_self s22 i)) ⊤ᵖ_intro)) in
+  (λ x.
+  let s21 = ↔ᵖ_mp s18 s19 s20 x.out in
+  (record { out = ∧ᵖ_left s16 s17 s21 }, record { out = ∧ᵖ_right s16 s17 s21 }), λ x. record { out = ↔ᵖ_mpr
+  s18 s19 s20 (∧ᵖ_intro s16 s17 x.0.out x.1.out) })
+
+abbrev pub Multiset-mem-sigma-simp_1_4 : (a : Ω) → (b : Ω) → (c : Ω) →
+    let s1 : Ω = Andᵖ b c in
+    let s2 : Ω = Andᵖ a s1 in
+    let s3 : Ω = Andᵖ a c in
+    let s4 : Ω = Andᵖ b s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Multiset-mem-sigma-simp_1_4 = λ a. λ b. λ c.
+  let s1 : Ω = Andᵖ b c in
+  let s2 : Ω = Andᵖ a s1 in
+  let s3 : Ω = Andᵖ a c in
+  let s4 : Ω = Andᵖ b s3 in
+  let s5 : ◌↔◌ {0, 0} ((El a) × ((El b) × El c)) ((El b) × ((El a) × El c)) = and_left_comm a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_right a s1 x in
+  let s7 = s5.0 (∧ᵖ_left a s1 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro b s3 s7.0 (∧ᵖ_intro a c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right b s3 x in
+  let s7 = s5.1 (∧ᵖ_left b s3 x, (∧ᵖ_left a c s6, ∧ᵖ_right a c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s1 s7.0 (∧ᵖ_intro b c s8.0 s8.1))
+
+abbrev pub Multiset-nodup_bind {ℓv ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓv) →
+    let s4 = Multiset {ℓv} β in
+    let s5 = α → s4 in
+    (cβ : Coded {ℓv} β) →
+    let s6 = Multiset-Nodup {ℓv} {α = β} ⦃cα = cβ⦄ in
+    let s7 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ in
+    let s8 : s4 → s4 → Ω = Disjointᵖ {ℓv} {α = s4} ⦃i1 = Multiset-inst_partial_order {ℓv} {α = β}
+    ⦃cα = cβ⦄⦄ ⦃i2 = Multiset-inst_order_bot {ℓv} {α = β} ⦃cα = cβ⦄⦄ in
+    (s : s2) → (f : s5) →
+    let s9 : s4 = s7 s f in
+    let s10 : α → α → Ω = on_fun {ℓu_1, ℓv, 0} {α = α} {β = s4} {φ = Ω} s8 f in
+    ◌↔◌ {0, ℓu_1} (s6 s9) (((a : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄
+    s a → s6 (f a)) × Multiset-Pairwise {ℓu_1} {α = α} s10 s)
+Multiset-nodup_bind = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s4 = Multiset {ℓv} β in
+  let s5 = α → s4 in
+  λ cβ.
+  let s6 = Multiset-Nodup {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s7 = Multiset-bind {ℓv, ℓu_1} {α = α} {β = β} ⦃cβ = cβ⦄ in
+  let s8 : s4 → s4 → Ω = Disjointᵖ {ℓv} {α = s4} ⦃i1 = Multiset-inst_partial_order {ℓv} {α = β}
+  ⦃cα = cβ⦄⦄ ⦃i2 = Multiset-inst_order_bot {ℓv} {α = β} ⦃cα = cβ⦄⦄ in
+  λ s. λ f.
+  let s9 : s4 = s7 s f in
+  let s10 : α → α → Ω = on_fun {ℓu_1, ℓv, 0} {α = α} {β = s4} {φ = Ω} s8 f in
+  let s11 = Multiset-Pairwiseᵖ {ℓu_1} {α = α} in
+  let s12 = List {ℓu_1} α in
+  let s13 : s12 → s12 → Ω = (List-is_setoid {ℓu_1} α).r in
+  let s14 : s2 → α → Ω = s3.mem in
+  let s15 = List {ℓv} β in
+  let s16 = Multiset-of_list {ℓv} {α = β} in
+  let s17 = s15 → Ω in
+  let s18 = s15 → s17 in
+  let s19 : s18 = (List-is_setoid {ℓv} β).r in
+  let s20 : s18 = List-Disjointᵖ {ℓv} {α = β} in
+  let s21 : Coded {ℓv} s4 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s22 : Coded {ℓv} s15 = List-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s23 = Multiset-Nodupᵖ {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s24 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s14 s a)) (λ _. s23 (f a))) in
+  let s25 : Ω = s11 s10 s in
+  let s26 : Ω = s23 s9 in
+  let s27 : Ω = Andᵖ s24 s25 in
+  let this : (a : α) → ∥◌∥₁ {ℓv} ((l : s15) × ◌≡◌ {ℓv} {A = s4} (f a) (s16 l)) = λ a. ∃ᵖ_elim {ℓv, ℓv}
+  s15 (λ l. Eqᵖ {ℓv} s4 (f a) (s16 l)) (λ l. ◌≡◌ {ℓv} {A = s4} (f a) (s16 l)) (λ l. ≡ᵖ_elim {ℓv}
+  s4 s21 (f a) (s16 l)) (Quot-induction_on' {ℓv} s15 s19 (λ x. Existsᵖ {ℓv} s15 (λ l. Eqᵖ {ℓv} s4 x
+  (s16 l))) (f a) (λ l.
+  let s28 : s4 = Quot-mk {ℓv} {α = s15} s19 l in
+  ∃ᵖ_of {ℓv} s15 (λ l1. Eqᵖ {ℓv} s4 s28 (s16 l1)) l (≡ᵖ_intro {ℓv} s4 s28 (s16 l) (λ _. s28)))) in
+  let s28 : s5 = λ a.
+  let s29 : s17 = λ l. Eqᵖ {ℓv} s4 (f a) (s16 l) in
+  s16 (choose {ℓv} {α = s15} ⦃cα = s22⦄ {p = s29} (∃ᵖ_intro {ℓv, ℓv} s15 s29 (λ l. ◌≡◌ {ℓv}
+  {A = s4} (f a) (s16 l)) (λ l. ≡ᵖ_intro {ℓv} s4 (f a) (s16 l)) (this a))) in
+  let s29 : α → s15 = λ a.
+  let s30 : s17 = λ l. Eqᵖ {ℓv} s4 (f a) (s16 l) in
+  choose {ℓv} {α = s15} ⦃cα = s22⦄ {p = s30} (∃ᵖ_intro {ℓv, ℓv} s15 s30 (λ l. ◌≡◌ {ℓv}
+  {A = s4} (f a) (s16 l)) (λ l. ≡ᵖ_intro {ℓv} s4 (f a) (s16 l)) (this a)) in
+  let this1 : ◌≡◌ {ℓu_1 ⊔ ℓv} {A = s5} f s28 = λ i. funext {ℓu_1, ℓv} {α = α} {β = λ _. s4}
+  {f = f} {g = s28} (λ a.
+  let s30 : s17 = λ l. Eqᵖ {ℓv} s4 (f a) (s16 l) in
+  let s31 : El (Existsᵖ {ℓv} s15 s30) = ∃ᵖ_intro {ℓv, ℓv} s15 s30 (λ l. ◌≡◌ {ℓv} {A = s4} (f
+  a) (s16 l)) (λ l. ≡ᵖ_intro {ℓv} s4 (f a) (s16 l)) (this a) in
+  ≡ᵖ_elim {ℓv} s4 s21 (f a) (s16 (choose {ℓv} {α = s15} ⦃cα = s22⦄ {p = s30} s31)) (choose_spec {ℓv}
+  s15 s22 s30 (∃ᵖ_elim {ℓv, 0} s15 s30 (λ l. El (Eqᵖ {ℓv} s4 (f a) (s16 l))) (λ _ x. x) s31))) i in
+  let s30 : El (Iffᵖ s26 s27) = Quot-induction_on' {ℓu_1} s12 s13 (λ x. Iffᵖ (s23 (s7 x f)) (Andᵖ (Allᵖ {ℓu_1}
+  α (λ a. Allᵖ {0} (El (s14 x a)) (λ _. s23 (f a)))) (s11 s10 x))) s (λ a.
+  let s31 : Ω = s23 (s7 (Quot-mk {ℓu_1} {α = s12} s13 a) f) in
+  let s32 : s2 = Multiset-of_list {ℓu_1} {α = α} a in
+  coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s31 (Multiset-nodup_bind-simp_1_1 {ℓu_1, ℓv}
+  α cα β cβ a s29 i1)) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s31 (Multiset-coe_nodup-simp_1 {ℓv} β cβ (List-flat_map {ℓu_1, ℓv}
+  {α = α} {β = β} ⦃cβ = cβ⦄ s29 a) i1)) (λ i1. s23 ((coe 0 1 (i2. ◌≡◌ {ℓv} {A = s4} (s7 s32 f)
+  (Multiset-coe-bind {ℓv, ℓu_1} α β cβ a s29 i2)) (λ i2. s7 s32 (this1 i2))) i1)))) i) (Andᵖ (Allᵖ {ℓu_1}
+  α (λ a1.
+  let s33 : s17 = λ l. Eqᵖ {ℓv} s4 (f a1) (s16 l) in
+  Allᵖ {0} (El (Multiset-mem-coe-simp_1 {ℓu_1} α cα a1 a i)) (λ _. (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (s23
+  (f a1)) (Multiset-coe_nodup-simp_1 {ℓv} β cβ (choose {ℓv} {α = s15} ⦃cα = s22⦄ {p = s33} (∃ᵖ_intro {ℓv, ℓv}
+  s15 s33 (λ l. ◌≡◌ {ℓv} {A = s4} (f a1) (s16 l)) (λ l. ≡ᵖ_intro {ℓv} s4 (f a1) (s16 l)) (this a1)))
+  i1)) (λ i1. s23 (this1 i1 a1))) i))) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (s11 (λ a1 a2. s8 (f a1) (f a2))
+  s32) (Multiset-nodup_bind-simp_1_2 {ℓu_1} α cα (λ a1 y.
+  let s33 : s17 = λ l. Eqᵖ {ℓv} s4 (f a1) (s16 l) in
+  let s34 : s17 = λ l. Eqᵖ {ℓv} s4 (f y) (s16 l) in
+  s20 (choose {ℓv} {α = s15} ⦃cα = s22⦄ {p = s33} (∃ᵖ_intro {ℓv, ℓv} s15 s33 (λ l. ◌≡◌ {ℓv}
+  {A = s4} (f a1) (s16 l)) (λ l. ≡ᵖ_intro {ℓv} s4 (f a1) (s16 l)) (this a1))) (choose {ℓv} {α = s15} ⦃cα = s22⦄
+  {p = s34} (∃ᵖ_intro {ℓv, ℓv} s15 s34 (λ l. ◌≡◌ {ℓv} {A = s4} (f y) (s16 l)) (λ l. ≡ᵖ_intro {ℓv}
+  s4 (f y) (s16 l)) (this y)))) (Symm-comap {ℓu_1, ℓv} α s15 s20 (Symm-mk {ℓv} {α = s15} {r = s20} (λ l l1 a1. ((let a2 : (l2 : s15) →
+  (l3 : s15) → List-Disjoint {ℓv} {α = β} l2 l3 → List-Disjoint {ℓv} {α = β} l3 l2 = λ l2 l3. List-Disjoint-symm {ℓv}
+  β l2 l3 in a2) l l1 (record { out = a1 })).out)) s29) a i1)) (λ i1. s11 (λ x a1.
+  let s33 : s17 = λ l. Eqᵖ {ℓv} s4 (f x) (s16 l) in
+  let s34 : s17 = λ l. Eqᵖ {ℓv} s4 (f a1) (s16 l) in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (s8 (f x) (f a1)) (Multiset-coe-disjoint-simp_1 {ℓv} β cβ (choose {ℓv}
+  {α = s15} ⦃cα = s22⦄ {p = s33} (∃ᵖ_intro {ℓv, ℓv} s15 s33 (λ l. ◌≡◌ {ℓv} {A = s4} (f x)
+  (s16 l)) (λ l. ≡ᵖ_intro {ℓv} s4 (f x) (s16 l)) (this x))) (choose {ℓv} {α = s15} ⦃cα = s22⦄ {p = s34}
+  (∃ᵖ_intro {ℓv, ℓv} s15 s34 (λ l. ◌≡◌ {ℓv} {A = s4} (f a1) (s16 l)) (λ l. ≡ᵖ_intro {ℓv}
+  s4 (f a1) (s16 l)) (this a1))) i2)) (λ i2. s8 (this1 i2 x) (this1 i2 a1))) i1) s32)) i)))) (coe 1 0 (i. El (iff_self
+  (Andᵖ (Allᵖ {ℓu_1} α (λ x.
+  let s33 : s17 = λ l. Eqᵖ {ℓv} s4 (f x) (s16 l) in
+  Allᵖ {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem a x)) (λ _. List-Nodupᵖ {ℓv} {α = β} (choose {ℓv}
+  {α = s15} ⦃cα = s22⦄ {p = s33} (∃ᵖ_intro {ℓv, ℓv} s15 s33 (λ l. ◌≡◌ {ℓv} {A = s4} (f x)
+  (s16 l)) (λ l. ≡ᵖ_intro {ℓv} s4 (f x) (s16 l)) (this x)))))) (List-Pairwiseᵖ {ℓu_1} {α = α} (on_fun {ℓu_1, ℓv, 0}
+  {α = α} {β = s15} {φ = Ω} s20 s29) a)) i)) ⊤ᵖ_intro)) in
+  (λ x.
+  let s31 = ↔ᵖ_mp s26 s27 s30 x.out in
+  (λ a a1. record { out = ∀ᵖ_elim {0} (El (s14 s a)) (λ _. s23 (f a)) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0}
+  (El (s14 s a2)) (λ _. s23 (f a2))) (∧ᵖ_left s24 s25 s31) a) a1.out }, record { out = ∧ᵖ_right s24 s25
+  s31 }), λ x. record { out = ↔ᵖ_mpr s26 s27 s30 (∧ᵖ_intro s24 s25 (∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0}
+  (El (s14 s a)) (λ _. s23 (f a))) (λ a. ∀ᵖ_intro {0} (El (s14 s a)) (λ _. s23 (f a)) (λ a1. (x.0 a (record {
+  out = a1 })).out))) x.1.out) })
+
+abbrev pub Multiset-card-join {ℓu_1} :
+    let s1 = Multiset-sum {0} {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+    (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    let s3 = Multiset {ℓu_1} s2 in
+    let s4 : s2 → ℕ = Multiset-card {ℓu_1} {α = α} in
+    let s5 = Multiset-map {0, ℓu_1} {α = s2} {β = ℕ} ⦃cβ = ℕ_coded⦄ in
+    (cα : Coded {ℓu_1} α) →
+    let s6 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (S : s3) →
+    let s7 : ℕ = s4 (s6 S) in
+    let s8 : ℕ = s1 (s5 s4 S) in
+    ◌≡◌ {0} {A = ℕ} s7 s8
+Multiset-card-join =
+  let s1 = Multiset-sum {0} {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+  λ α.
+  let s2 = Multiset {ℓu_1} α in
+  let s3 = Multiset {ℓu_1} s2 in
+  let s4 : s2 → ℕ = Multiset-card {ℓu_1} {α = α} in
+  let s5 = Multiset-map {0, ℓu_1} {α = s2} {β = ℕ} ⦃cβ = ℕ_coded⦄ in
+  λ cα.
+  let s6 = Multiset-join {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ S.
+  let s7 : ℕ = s4 (s6 S) in
+  let s8 : ℕ = s1 (s5 s4 S) in
+  let s9 : s3 = Multiset-zero {ℓu_1} {α = s2} in
+  let s10 : Coded {ℓu_1} s2 = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  ≡ᵖ_elim {0} ℕ ℕ_coded s7 s8 (Multiset-induction_on {ℓu_1} s2 s10 (λ S1. Eqᵖ {0} ℕ (s4 (s6 S1))
+  (s1 (s5 s4 S1))) S (≡ᵖ_intro {0} ℕ (s4 (s6 s9)) (s1 (s5 s4 s9)) (λ _. 0)) (λ a s a1.
+  let s12 : ℕ = s4 a in
+  let s13 : s3 = Multiset-cons {ℓu_1} {α = s2} ⦃cα = s10⦄ a s in
+  let s14 : s2 = s6 s in
+  let s15 : ℕ = s4 s14 in
+  let s16 : ℕ = s1 (s5 s4 s) in
+  let s17 : Ω = Eqᵖ {0} ℕ s15 s16 in
+  coe 1 0 (i. El (Eqᵖ {0} ℕ ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (s4 (s6 s13)) (Multiset-card-add {ℓu_1}
+  α cα a s14 i1)) (λ i1. s4 (Multiset-join-cons {ℓu_1} α cα a s i1))) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ}
+  (s1 (s5 s4 s13)) (Multiset-sum-cons {0} ℕ ℕ_coded Nat-inst_add_comm_monoid s12 (s5 s4 s) i1)) (λ i1. s1 (Multiset-map-cons {0, ℓu_1}
+  s2 s10 ℕ ℕ_coded s4 a s i1))) i))) (coe 1 0 (i. El (Nat-add_left_cancel_iff-simp_1 s15 s16 s12 i)) (∀ᵖ_elim {0}
+  (El s17) (λ _. s17) (coe 1 0 (i. El (imp_self-simp_1 s17 i)) (∀ᵖ_elim {ℓu_1} s3 (λ _. Trueᵖ) (coe 1 0 (i. El
+  (implies_true {ℓu_1} s3 i)) ⊤ᵖ_intro) s)) a1))))
+
+abbrev pub Multiset-mem-sigma-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (σ : α → Type ℓu_2) (motive : Sigma {ℓu_1, ℓu_2}
+    {α = α} σ → Ω) (x : Sigma {ℓu_1, ℓu_2} {α = α} σ) (h_1 : (a : α) → (b : σ a) → El (motive
+    (record { fst = a; snd = b }))) → El (motive x)
+Multiset-mem-sigma-match_1_1 α σ motive x h_1 = h_1 x.fst x.snd
+
+abbrev pub Multiset-mem-sigma {ℓu_1 ℓu_4} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (σ : α → Type ℓu_4) →
+    let s4 = Sigma {ℓu_1, ℓu_4} {α = α} σ in
+    let s5 = Multiset {ℓu_1 ⊔ ℓu_4} s4 in
+    (cσ : (a : α) → Coded {ℓu_4} (σ a)) →
+    let s6 : Coded {ℓu_1 ⊔ ℓu_4} s4 = Sigma-coded {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {β = σ} ⦃cβ = cσ⦄ in
+    let s7 : Membership {ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_4} s4 s5 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_4}
+    {α = s4} ⦃cα = s6⦄ in
+    (s : s2) → (t : (a : α) → Multiset {ℓu_4} (σ a)) →
+    let s8 : s5 = Multiset-sigma {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ s t in
+    (p : s4) →
+    let s9 = Multiset {ℓu_4} (σ p.fst) in
+    let s10 : Membership {ℓu_4, ℓu_4} (σ p.fst) s9 = Multiset-inst_membership {ℓu_4} {α = σ p.fst} ⦃cα = cσ
+    p.fst⦄ in
+    ◌↔◌ {0, 0} (Membership-mem {ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_4} {α = s4} {γ = s5} ⦃i = s7⦄ s8
+    p) ((Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s p.fst) × Membership-mem {ℓu_4, ℓu_4}
+    {α = σ p.fst} {γ = s9} ⦃i = s10⦄ (t p.fst) p.snd)
+Multiset-mem-sigma = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ σ.
+  let s4 = Sigma {ℓu_1, ℓu_4} {α = α} σ in
+  let s5 = Multiset {ℓu_1 ⊔ ℓu_4} s4 in
+  λ cσ.
+  let s6 : Coded {ℓu_1 ⊔ ℓu_4} s4 = Sigma-coded {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {β = σ} ⦃cβ = cσ⦄ in
+  let s7 : Membership {ℓu_1 ⊔ ℓu_4, ℓu_1 ⊔ ℓu_4} s4 s5 = Multiset-inst_membership {ℓu_1 ⊔ ℓu_4}
+  {α = s4} ⦃cα = s6⦄ in
+  λ s. λ t.
+  let s8 : s5 = Multiset-sigma {ℓu_1, ℓu_4} {α = α} ⦃cα = cα⦄ {σ = σ} ⦃cσ = cσ⦄ s t in
+  λ p.
+  let s9 = Multiset {ℓu_4} (σ p.fst) in
+  let s10 : Membership {ℓu_4, ℓu_4} (σ p.fst) s9 = Multiset-inst_membership {ℓu_4} {α = σ p.fst} ⦃cα = cσ
+  p.fst⦄ in
+  let s11 : s2 → α → Ω = s3.mem in
+  let s12 : Ω = s11 s p.fst in
+  let s13 : Ω = s10.mem (t p.fst) p.snd in
+  let s14 : Ω = s7.mem s8 p in
+  let s15 : Ω = Andᵖ s12 s13 in
+  let s16 : El (Iffᵖ s14 s15) = Multiset-mem-sigma-match_1_1 {ℓu_1, ℓu_4} α σ (λ p1. Iffᵖ (s7.mem s8
+  p1) (Andᵖ (s11 s p1.fst) ((Multiset-inst_membership {ℓu_4} {α = σ p1.fst} ⦃cα = cσ p1.fst⦄).mem (t
+  p1.fst) p1.snd))) p (λ a b.
+  let s17 : Ω = s11 s a in
+  let s18 = (Multiset-inst_membership {ℓu_4} {α = σ a} ⦃cα = cσ a⦄).mem in
+  let s19 : Ω = Andᵖ s17 (s18 (t a) b) in
+  let s20 : Ω = Existsᵖ {ℓu_1} α (λ a1. Andᵖ (s11 s a1) (s7.mem (Multiset-map {ℓu_1 ⊔ ℓu_4, ℓu_4}
+  {α = σ a1} {β = s4} ⦃cβ = s6⦄ (Sigma-mk {ℓu_1, ℓu_4} {α = α} {β = σ} a1) (t a1)) (record { fst = a;
+  snd = b }))) in
+  coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (Multiset-mem-bind-simp_1 {ℓu_1 ⊔ ℓu_4, ℓu_1}
+  α cα s4 s6 (record { fst = a; snd = b }) s (λ a1. Multiset-map {ℓu_1 ⊔ ℓu_4, ℓu_4} {α = σ a1} {β = s4}
+  ⦃cβ = s6⦄ (Sigma-mk {ℓu_1, ℓu_4} {α = α} {β = σ} a1) (t a1)) i1) s19) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s20 (Andᵖ s17 ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu_4} (σ a) (λ x. Andᵖ (s18 (t
+  a) x) (HEqᵖ {ℓu_4} {α = σ a} ⦃c = cσ a⦄ x {β = σ a} ⦃d = cσ a⦄ b))) (exists_eq_right-simp_1 {ℓu_4}
+  (σ a) (cσ a) (s18 (t a)) b i2)) (λ i2. Existsᵖ {ℓu_4} (σ a) (λ x. Andᵖ (s18 (t a) x) (heq_eq-eq {ℓu_4}
+  (σ a) (cσ a) x b i2)))) i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s20 (exists_eq_left-simp_1 {ℓu_1} α cα
+  (λ a1. Andᵖ (s11 s a1) (Existsᵖ {ℓu_4} (σ a1) (λ x. Andᵖ ((Multiset-inst_membership {ℓu_4} {α = σ
+  a1} ⦃cα = cσ a1⦄).mem (t a1) x) (HEqᵖ {ℓu_4} {α = σ a1} ⦃c = cσ a1⦄ x {β = σ a} ⦃d = cσ
+  a⦄ b)))) a i1)) (λ i1. Existsᵖ {ℓu_1} α (λ a1.
+  let s21 : Ω = s11 s a1 in
+  let s22 : σ a1 → s4 = Sigma-mk {ℓu_1, ℓu_4} {α = α} {β = σ} a1 in
+  let s23 : Ω = Eqᵖ {ℓu_1} α a1 a in
+  let s24 : Multiset {ℓu_4} (σ a1) → σ a1 → Ω = (Multiset-inst_membership {ℓu_4} {α = σ a1} ⦃cα = cσ
+  a1⦄).mem in
+  let s25 : σ a1 → Ω = λ x. Andᵖ (s24 (t a1) x) (HEqᵖ {ℓu_4} {α = σ a1} ⦃c = cσ a1⦄ x {β = σ
+  a} ⦃d = cσ a⦄ b) in
+  let s26 : Ω = Existsᵖ {ℓu_4} (σ a1) s25 in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ s21 (s7.mem (Multiset-map {ℓu_1 ⊔ ℓu_4, ℓu_4} {α = σ a1}
+  {β = s4} ⦃cβ = s6⦄ s22 (t a1)) (record { fst = a; snd = b }))) (Multiset-mem-sigma-simp_1_4 s21 s23 s26
+  i2)) (λ i2. Andᵖ s21 ((coe 1 0 (i3. ◌≡◌ {0} {A = Ω} (Multiset-mem-map-simp_1 {ℓu_1 ⊔ ℓu_4, ℓu_4}
+  (σ a1) (cσ a1) s4 s6 s22 (record { fst = a; snd = b }) (t a1) i3) (Andᵖ s23 s26)) (coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} (Existsᵖ {ℓu_4} (σ a1) (λ x. Andᵖ (s24 (t a1) x) (Eqᵖ {ℓu_1 ⊔ ℓu_4} s4 (record { fst = a1;
+  snd = x }) (record { fst = a; snd = b })))) (exists_and_left-simp_1 {ℓu_4} (σ a1) s25 s23 i3)) (λ i3. Existsᵖ {ℓu_4}
+  (σ a1) (λ a2.
+  let s27 : Ω = s24 (t a1) a2 in
+  (coe 0 1 (i4. ◌≡◌ {0} {A = Ω} (Andᵖ s27 (Eqᵖ {ℓu_1 ⊔ ℓu_4} s4 (record { fst = a1; snd = a2 })
+  (record { fst = a; snd = b }))) (Multiset-mem-sigma-simp_1_4 s27 s23 (HEqᵖ {ℓu_4} {α = σ a1} ⦃c = cσ
+  a1⦄ a2 {β = σ a} ⦃d = cσ a⦄ b) i4)) (λ i4. Andᵖ s27 (Sigma-mk-inj_eq {ℓu_1, ℓu_4} α cα σ cσ
+  a1 a2 a b i4))) i3)))) i2))) i1))))) i) s19)) (coe 1 0 (i. El (iff_self s19 i)) ⊤ᵖ_intro)) in
+  (λ x.
+  let s17 = ↔ᵖ_mp s14 s15 s16 x.out in
+  (record { out = ∧ᵖ_left s12 s13 s17 }, record { out = ∧ᵖ_right s12 s13 s17 }), λ x. record { out = ↔ᵖ_mpr
+  s14 s15 s16 (∧ᵖ_intro s12 s13 x.0.out x.1.out) })
+
+abbrev pub Multiset-card-bind {ℓv ℓu_1} :
+    let s2 = Multiset-sum {0} {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+    (α : Type ℓu_1) →
+    let s3 = Multiset-map {0, ℓu_1} {α = α} {β = ℕ} ⦃cβ = ℕ_coded⦄ in
+    (β : Type ℓv) →
+    let s4 = Multiset {ℓv} β in
+    let s5 : s4 → ℕ = Multiset-card {ℓv} {α = β} in
+    (cβ : Coded {ℓv} β) → (s : Multiset {ℓu_1} α) → (f : α → s4) → ◌≡◌ {0} {A = ℕ} (s5 (Multiset-bind {ℓv, ℓu_1}
+    {α = α} {β = β} ⦃cβ = cβ⦄ s f)) (s2 (s3 (Function-comp {ℓu_1, ℓv, 0} {α = α} {β = s4} {δ = ℕ}
+    s5 f) s))
+Multiset-card-bind =
+  let s2 = Multiset-sum {0} {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+  λ α.
+  let s3 = Multiset-map {0, ℓu_1} {α = α} {β = ℕ} ⦃cβ = ℕ_coded⦄ in
+  λ β.
+  let s4 = Multiset {ℓv} β in
+  let s5 : s4 → ℕ = Multiset-card {ℓv} {α = β} in
+  λ cβ. λ s. λ f.
+  let s6 : Coded {ℓv} s4 = Multiset-coded {ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s7 : Multiset {ℓv} s4 = Multiset-map {ℓv, ℓu_1} {α = α} {β = s4} ⦃cβ = s6⦄ f s in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (s5 (Multiset-join {ℓv} {α = β}
+  ⦃cα = cβ⦄ s7)) (s2 ((coe 0 1 (_. ◌≡◌ {0} {A = Multiset {0} ℕ} (Multiset-map {0, ℓv} {α = s4}
+  {β = ℕ} ⦃cβ = ℕ_coded⦄ s5 s7) (s3 (λ x. s5 (f x)) s)) (Multiset-map-map {ℓv, ℓu_1, 0} α s4 s6
+  ℕ ℕ_coded s5 f s)) i1))) (Multiset-card-join {ℓv} β cβ s7)) i) (s2 (s3 (λ x. s5 (f x)) s))) (λ _. s2
+  (s3 (λ x. s5 (f x)) s))
+
+abbrev pub Multiset-card-product {ℓv ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓv) →
+    let s2 = Prod {ℓu_1, ℓv} α β in
+    let s3 = Multiset {ℓu_1 ⊔ ℓv} s2 in
+    let s4 : s3 → ℕ = Multiset-card {ℓu_1 ⊔ ℓv} {α = s2} in
+    (cβ : Coded {ℓv} β) → (s : Multiset {ℓu_1} α) →
+    let s5 : ℕ = Multiset-card {ℓu_1} {α = α} s in
+    (t : Multiset {ℓv} β) →
+    let s6 : ℕ = Multiset-card {ℓv} {α = β} t in
+    let s7 : ℕ = Nat-mul s5 s6 in
+    ◌≡◌ {0} {A = ℕ} (s4 (Multiset-product {ℓv, ℓu_1} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+    s t)) s7
+Multiset-card-product = λ α. λ cα. λ β.
+  let s2 = Prod {ℓu_1, ℓv} α β in
+  let s3 = Multiset {ℓu_1 ⊔ ℓv} s2 in
+  let s4 : s3 → ℕ = Multiset-card {ℓu_1 ⊔ ℓv} {α = s2} in
+  λ cβ. λ s.
+  let s5 : ℕ = Multiset-card {ℓu_1} {α = α} s in
+  λ t.
+  let s6 : ℕ = Multiset-card {ℓv} {α = β} t in
+  let s7 : ℕ = Nat-mul s5 s6 in
+  let s8 = Multiset-sum {0} {M = ℕ} ⦃cM = ℕ_coded⦄ ⦃i1 = Nat-inst_add_comm_monoid⦄ in
+  let s9 = Multiset-map {0, ℓu_1} {α = α} {β = ℕ} ⦃cβ = ℕ_coded⦄ in
+  let s10 : Coded {ℓu_1 ⊔ ℓv} s2 = Prod-coded {ℓu_1, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  let s11 : α → s3 = λ a. Multiset-map {ℓu_1 ⊔ ℓv, ℓv} {α = β} {β = s2} ⦃cβ = s10⦄ (Prod-mk {ℓu_1, ℓv}
+  {α = α} {β = β} a) t in
+  let s12 : Multiset {0} ℕ = s9 (Function-comp {ℓu_1, ℓu_1 ⊔ ℓv, 0} {α = α} {β = s3} {δ = ℕ} s4
+  s11) s in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℕ} (Multiset-card-bind {ℓu_1 ⊔ ℓv, ℓu_1}
+  α s2 s10 s s11 i1) s7) (coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (s8 s12) (Multiset-sum-replicate {0} ℕ ℕ_coded
+  Nat-inst_add_comm_monoid s5 s6 i1)) (λ i1. s8 ((coe 0 1 (i2. ◌≡◌ {0} {A = Multiset {0} ℕ} s12 (Multiset-map-const' {0, ℓu_1}
+  α cα ℕ ℕ_coded s s6 i2)) (λ i2. s9 (λ x. Multiset-card-map {ℓu_1 ⊔ ℓv, ℓv} β s2 s10 (Prod-mk {ℓu_1, ℓv}
+  {α = α} {β = β} x) t i2) s)) i1)))) i) s7) (λ _. s7)

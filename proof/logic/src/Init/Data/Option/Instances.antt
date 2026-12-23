@@ -1,0 +1,59 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Option-some-inj_eq
+from ml.Init.Prelude use Option, Option-coded, Option-some-con
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Option-inst_membership {ℓu_1} : {α : Type ℓu_1} → Membership {ℓu_1, ℓu_1} α (Option {ℓu_1}
+    α)
+Option-inst_membership {α} = record { mem = λ b a. Eqᵖ {ℓu_1} (Option {ℓu_1} α) b (Option-some-con a) }
+
+abbrev pub Option-mem_def {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Option {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = Option-inst_membership {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (a : α) → (b : s1) → ◌↔◌ {0, ℓu_1} (Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = s1} ⦃i = s2⦄ b a) (◌≡◌ {ℓu_1} {A = s1} b (Option-some-con a))
+Option-mem_def = λ α.
+  let s1 = Option {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = Option-inst_membership {ℓu_1} {α = α} in
+  λ cα. λ a. λ b.
+  let s3 : Ω = s2.mem b a in
+  (λ x. ≡ᵖ_elim {ℓu_1} s1 (Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄) b (Option-some-con a) ((Iff-rfl
+  {a = s3}).0 x.out), λ x. record { out = (Iff-rfl {a = s3}).1 (≡ᵖ_intro {ℓu_1} s1 b (Option-some-con a)
+  x) })
+
+abbrev pub Option-mem_def-simp_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Option {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (a : α) → (b : s1) →
+    let s2 : Ω = (Option-inst_membership {ℓu_1} {α = α}).mem b a in
+    let s3 : Ω = Eqᵖ {ℓu_1} s1 b (Option-some-con a) in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Option-mem_def-simp_1 = λ α.
+  let s1 = Option {ℓu_1} α in
+  λ cα. λ a. λ b.
+  let s2 : Ω = (Option-inst_membership {ℓu_1} {α = α}).mem b a in
+  let s3 : Ω = Eqᵖ {ℓu_1} s1 b (Option-some-con a) in
+  propext {a = s2} {b = s3} (λ x. ≡ᵖ_intro {ℓu_1} s1 b (Option-some-con a) ((Option-mem_def {ℓu_1} α cα
+  a b).0 (record { out = x })), λ x. ((Option-mem_def {ℓu_1} α cα a b).1 (≡ᵖ_elim {ℓu_1} s1 (Option-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄) b (Option-some-con a) x)).out)
+
+abbrev pub Option-some_inj {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Option {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (a : α) → (b : α) → ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = s1}
+    (Option-some-con a) (Option-some-con b)) (◌≡◌ {ℓu_1} {A = α} a b)
+Option-some_inj = λ α.
+  let s1 = Option {ℓu_1} α in
+  λ cα. λ a. λ b.
+  let s2 : Ω = Eqᵖ {ℓu_1} s1 (Option-some-con a) (Option-some-con b) in
+  let s3 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s4 = coe 1 0 (i. El (Iffᵖ (Option-some-inj_eq {ℓu_1} α cα a b i) s3)) (↔ᵖ_intro s3 s3 (Iff-rfl {a = s3}).0
+  (Iff-rfl {a = s3}).1) in
+  (λ x. ≡ᵖ_elim {ℓu_1} α cα a b (↔ᵖ_mp s2 s3 s4 (≡ᵖ_intro {ℓu_1} s1 (Option-some-con a) (Option-some-con
+  b) x)), λ x. ≡ᵖ_elim {ℓu_1} s1 (Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄) (Option-some-con a) (Option-some-con
+  b) (↔ᵖ_mpr s2 s3 s4 (≡ᵖ_intro {ℓu_1} α a b x)))

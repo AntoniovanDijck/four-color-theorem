@@ -1,0 +1,148 @@
+from ml.Base.Cases use heq-any
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Iffᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∧ᵖ_left, ∨ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Eq-trans, Iff-refl, Iff-symm, Iff-trans, Ne-symm
+from ml.Base.Logic use Allᵖ, HEqᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use LE
+from ml.Base.Primitives use Eq-refl
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Antisymm, Irrefl, Refl-mk, Std-Refl, Std-Symm, Symm-mk, Total
+from ml.Init.Prelude use Trans-ˢˢ⁰ˢˢˢ
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record IsTrans {ℓu_1} (α : Type ℓu_1) (r : α → α → Ω) : Type ℓu_1 where
+  pub trans : (a : α) → (b : α) → (c : α) → El (r a b) → El (r b c) → El (r a c)
+
+abbrev pub IsTrans-mk {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} (trans' : (a : α) → (b : α) → (c : α) →
+    El (r a b) → El (r b c) → El (r a c)) → IsTrans {ℓu_1} α r
+IsTrans-mk {α} {r} trans' = record { trans = trans' }
+
+abbrev pub trans {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (a b c : α) (i1 : IsTrans {ℓu_1} α r)
+    (a' : El (r a b)) (a'' : El (r b c)) → El (r a c)
+trans α r a b c i1 a' a'' = i1.trans a b c a' a''
+
+pub record IsPreorder {ℓu_1} (α : Type ℓu_1) (r : α → α → Ω) : Type ℓu_1 where
+  pub to_refl : Std-Refl {ℓu_1} {α = α} r
+  pub to_is_trans : IsTrans {ℓu_1} α r
+
+abbrev pub IsPreorder-mk {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} ⦃toRefl : Std-Refl {ℓu_1} {α = α}
+    r⦄ ⦃toIsTrans : IsTrans {ℓu_1} α r⦄ → IsPreorder {ℓu_1} α r
+IsPreorder-mk {α} {r} ⦃toRefl⦄ ⦃toIsTrans⦄ = record { to_refl = toRefl; to_is_trans = toIsTrans }
+
+pub record IsEquiv {ℓu_1} (α : Type ℓu_1) (r : α → α → Ω) : Type ℓu_1 where
+  pub to_is_preorder : IsPreorder {ℓu_1} α r
+  pub to_symm : Std-Symm {ℓu_1} {α = α} r
+
+abbrev pub IsEquiv-mk {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} ⦃toIsPreorder : IsPreorder {ℓu_1}
+    α r⦄ ⦃toSymm : Std-Symm {ℓu_1} {α = α} r⦄ → IsEquiv {ℓu_1} α r
+IsEquiv-mk {α} {r} ⦃toIsPreorder⦄ ⦃toSymm⦄ = record { to_is_preorder = toIsPreorder; to_symm = toSymm }
+
+abbrev pub eq-IsEquiv {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → IsEquiv {ℓu_1} α (λ a a1. Eqᵖ {ℓu_1}
+    α a a1)
+eq-IsEquiv = λ α. λ cα.
+  let s1 : α → α → Ω = Eqᵖ {ℓu_1} α in
+  IsEquiv-mk {ℓu_1} {α = α} {r = s1} ⦃toIsPreorder = IsPreorder-mk {ℓu_1} {α = α} {r = s1} ⦃toRefl = Refl-mk {ℓu_1}
+  {α = α} {r = s1} (λ a. ≡ᵖ_intro {ℓu_1} α a a (Eq-refl {ℓu_1} {α = α} a))⦄ ⦃toIsTrans = IsTrans-mk {ℓu_1}
+  {α = α} {r = s1} (λ a b c a1 a2. ≡ᵖ_intro {ℓu_1} α a c ((let a3 : (a4 : α) → (a5 : α) → (c1 : α) →
+  ◌≡◌ {ℓu_1} {A = α} a4 a5 → ◌≡◌ {ℓu_1} {A = α} a5 c1 → ◌≡◌ {ℓu_1} {A = α} a4 c1 = λ a4 a5 c1. Eq-trans {ℓu_1}
+  {α = α} {a = a4} {b = a5} {c = c1} in a3) a b c (≡ᵖ_elim {ℓu_1} α cα a b a1) (≡ᵖ_elim {ℓu_1} α
+  cα b c a2)))⦄⦄ ⦃toSymm = Symm-mk {ℓu_1} {α = α} {r = s1} (λ a a1 a2. ≡ᵖ_intro {ℓu_1} α a1 a
+  ((let a3 : (a4 : α) → (a5 : α) → ◌≡◌ {ℓu_1} {A = α} a4 a5 → ◌≡◌ {ℓu_1} {A = α} a5 a4 = λ a4 a5. Eq-symm {ℓu_1}
+  {α = α} {a = a4} {b = a5} in a3) a a1 (≡ᵖ_elim {ℓu_1} α cα a a1 a2)))⦄
+
+abbrev pub Maximalᵖ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (P : α → Ω) (x : α) → Ω
+Maximalᵖ {α} ⦃i1⦄ P x = Andᵖ (P x) (Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (P y)) (λ _. Allᵖ {0} (El
+  (i1.le x y)) (λ _. i1.le y x))))
+
+pub record Maximal {ℓu_1} {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ (P : α → Ω) (x : α) : Type 0 where
+  pub out : El (Maximalᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ P x)
+
+abbrev pub Maximal-prop {ℓu_1} : (α : Type ℓu_1) (i1 : LE {ℓu_1} α) (P : α → Ω) (x : α) (h : Maximal {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ P x) → El (P x)
+Maximal-prop α i1 P x h = ∧ᵖ_left (P x) (Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (P y)) (λ _. Allᵖ {0}
+  (El (i1.le x y)) (λ _. i1.le y x)))) h.out
+
+abbrev pub inst_symm_ne_mathlib {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : α → α → Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+    (cα : Coded {ℓu_1} α) → Std-Symm {ℓu_1} {α = α} s1
+inst_symm_ne_mathlib = λ α.
+  let s1 : α → α → Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  λ cα. Symm-mk {ℓu_1} {α = α} {r = s1} (λ a b a1. ¬ᵖ_intro (Eqᵖ {ℓu_1} α b a) (λ x. (let a2 : (a3 : α) →
+  (b1 : α) → (◌≡◌ {ℓu_1} {A = α} a3 b1 → ⊥) → ◌≡◌ {ℓu_1} {A = α} b1 a3 → ⊥ = λ a3 b1. Ne-symm {ℓu_1}
+  {α = α} {a = a3} {b = b1} in a2) a b (λ x1. ¬ᵖ_elim (Eqᵖ {ℓu_1} α a b) a1 (≡ᵖ_intro {ℓu_1} α
+  a b x1)) (≡ᵖ_elim {ℓu_1} α cα b a x)))
+
+abbrev pub irrefl {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Irrefl {ℓu_1} {α = α} r) (a : α) →
+    El (r a a) → ⊥
+irrefl α r i1 a = i1.irrefl a
+
+abbrev pub refl' {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Std-Refl {ℓu_1} {α = α} r) (a : α) →
+    El (r a a)
+refl' α r i1 a = i1.refl a
+
+abbrev pub inst_is_trans_of_trans {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu_1, ℓu_1, ℓu_1}
+    {α = α} {β = α} {γ = α} (λ a a1. El (r a a1)) (λ a a1. El (r a a1)) r) → IsTrans {ℓu_1} α r
+inst_is_trans_of_trans α r i1 = IsTrans-mk {ℓu_1} {α = α} {r = r} i1.trans
+
+abbrev pub trans_of {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (a b c : α) (i1 : IsTrans {ℓu_1} α
+    r) (a' : El (r a b)) (a'' : El (r b c)) → El (r a c)
+trans_of α r a b c i1 a' a'' = trans {ℓu_1} α r a b c i1 a' a''
+
+abbrev pub iff_IsEquiv : IsEquiv {0} Ω (λ a b. Iffᵖ a b)
+iff_IsEquiv = IsEquiv-mk {0} {α = Ω} {r = Iffᵖ} ⦃toIsPreorder = IsPreorder-mk {0} {α = Ω} {r = Iffᵖ} ⦃toRefl = Refl-mk {0}
+  {α = Ω} {r = Iffᵖ} (λ a. ↔ᵖ_intro a a (Iff-refl a).0 (Iff-refl a).1)⦄ ⦃toIsTrans = IsTrans-mk {0}
+  {α = Ω} {r = Iffᵖ} (λ a b c h₁ h₂.
+  let s1 = (let a1 : (a2 : Ω) → (b1 : Ω) → (c1 : Ω) → ◌↔◌ {0, 0} (El a2) (El b1) → ◌↔◌ {0, 0}
+  (El b1) (El c1) → ◌↔◌ {0, 0} (El a2) (El c1) = λ a2 b1 c1. Iff-trans {a = a2} {b = b1} {c = c1} in a1)
+  a b c (↔ᵖ_mp a b h₁, ↔ᵖ_mpr a b h₁) (↔ᵖ_mp b c h₂, ↔ᵖ_mpr b c h₂) in
+  ↔ᵖ_intro a c s1.0 s1.1)⦄⦄ ⦃toSymm = Symm-mk {0} {α = Ω} {r = Iffᵖ} (λ a a1 h.
+  let s1 = (let a2 : (a3 : Ω) → (b : Ω) → ◌↔◌ {0, 0} (El a3) (El b) → ◌↔◌ {0, 0} (El b) (El
+  a3) = λ a3 b. Iff-symm {a = a3} {b = b} in a2) a a1 (↔ᵖ_mp a a1 h, ↔ᵖ_mpr a a1 h) in
+  ↔ᵖ_intro a1 a s1.0 s1.1)⦄
+
+abbrev pub symm {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (a b : α) (i1 : Std-Symm {ℓu_1} {α = α}
+    r) (a' : El (r a b)) → El (r b a)
+symm α r a b i1 a' = i1.symm a b a'
+
+abbrev pub symm_of {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (a b : α) (i1 : Std-Symm {ℓu_1} {α = α}
+    r) (a' : El (r a b)) → El (r b a)
+symm_of α r a b i1 a' = symm {ℓu_1} α r a b i1 a'
+
+abbrev pub of_eq-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (motive : (x1 : α) → (x2 : α) → El (Eqᵖ {ℓu_1}
+    α x1 x2) → Ω) → (x : α) → (x' : α) →
+    let s1 : Ω = Eqᵖ {ℓu_1} α x x' in
+    let s2 = El s1 in
+    (x'' : ◌≡◌ {ℓu_1} {A = α} x x') →
+    let s3 : s2 = ≡ᵖ_intro {ℓu_1} α x x' x'' in
+    (h_1 : (x1 : α) → El (motive x1 x1 (≡ᵖ_intro {ℓu_1} α x1 x1 (λ _. x1)))) → El (motive x x' s3)
+of_eq-match_1_1 = λ α. λ motive. λ x. λ x'.
+  let s1 : Ω = Eqᵖ {ℓu_1} α x x' in
+  let s2 = El s1 in
+  λ x''.
+  let s3 : s2 = ≡ᵖ_intro {ℓu_1} α x x' x'' in
+  λ h_1.
+  let s4 : Ω = Eqᵖ {ℓu_1} α x x in
+  let s5 = El s4 in
+  let s6 : Coded {0} s5 = El-coded' s4 in
+  let s7 : s5 = ≡ᵖ_intro {ℓu_1} α x x (λ _. x) in
+  let h : El (HEqᵖ {0} {α = s2} ⦃c = El-coded' s1⦄ s3 {β = s5} ⦃d = s6⦄ s7) = heq-any s1 s3 s4 s7 in
+  (coe 0 1 (i.
+  let s8 = Eqᵖ {ℓu_1} α x (x'' i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = α} x (x'' i)) →
+  let s9 = ≡ᵖ_intro {ℓu_1} α x (x'' i) x1 in
+  El (HEqᵖ {0} {α = El s8} ⦃c = El-coded' s8⦄ s9 {β = s5} ⦃d = s6⦄ s7) → El (motive x (x'' i) s9))
+  (λ _ _. h_1 x)) x'' h
+
+abbrev pub of_eq {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Std-Refl {ℓu_1} {α = α} r) (a b : α)
+    (a' : ◌≡◌ {ℓu_1} {A = α} a b) → El (r a b)
+of_eq α r i1 a b a' = of_eq-match_1_1 {ℓu_1} α (λ x a1 _. r x a1) a b a' (refl' {ℓu_1} α r i1)
+
+abbrev pub total_of {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Total {ℓu_1} {α = α} r) (a b : α) →
+    ◌∨₁◌ {0, 0} (El (r a b)) (El (r b a))
+total_of α r i1 a b = ∨ᵖ_elim {0, 0} (r a b) (r b a) (El (r a b)) (El (r b a)) (λ x. x) (λ x. x) (i1.total
+  a b)
+
+abbrev pub antisymm {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (r : α → α → Ω) (a b : α) (i1 : Antisymm {ℓu_1}
+    {α = α} r) (a' : El (r a b)) (a'' : El (r b a)) → ◌≡◌ {ℓu_1} {A = α} a b
+antisymm α cα r a b i1 a' a'' = ≡ᵖ_elim {ℓu_1} α cα a b (i1.antisymm a b a' a'')

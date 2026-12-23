@@ -1,0 +1,528 @@
+from ml.Base.Data use suc, ℕ
+from ml.Base.Explicit use El-coded', Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, Div, Inv, Mul, Neg, One, Pow, SMul, Sub, Zero
+from ml.Base.Prop use El
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-neg, inst_nat_cast_int
+from ml.Init.Prelude use Nat-Below, Nat-brec_on, Nat-cases_on, inst_trans_eq-⁰ˢˢ
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, CommMonoid, Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, one-mul, one-nsmul, pow-one, pow-succ, pow-zero, succ-nsmul, zero-add, zero-nsmul
+from ml.Mathlib.Algebra.Group.Semigroup use add_assoc, mul_assoc
+from std.Path use ◌≡◌
+
+pub record InvOneClass {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_one : One {ℓu_2} G
+  pub to_inv : Inv {ℓu_2} G
+  pub inv_one : El (Eqᵖ {ℓu_2} G (to_inv.inv to_one.one) to_one.one)
+
+pub record ZPow {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub zpow : ℤ → G → G
+
+abbrev pub ZPow-to_pow {ℓu_2} : {M : Type ℓu_2} ⦃i1 : ZPow {ℓu_2} M⦄ → Pow {ℓu_2, 0} M ℤ
+ZPow-to_pow {M} ⦃i1⦄ = record { pow = λ x n. i1.zpow n x }
+
+pub record DivInvMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_monoid : Monoid {ℓu_2} G
+  pub to_inv : Inv {ℓu_2} G
+  pub to_div : Div {ℓu_2} G
+  pub to_z_pow : ZPow {ℓu_2} G
+  pub div_eq_mul_inv : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_div.div a b) (to_monoid.to_mul.mul a (to_inv.inv
+      b)))
+  pub zpow_zero' : (b : G) → El (Eqᵖ {ℓu_2} G (to_z_pow.zpow (ℤ.of_nat 0) b) to_monoid.to_one.one)
+  pub zpow_succ' : (n : ℕ) → (a : G) → El (Eqᵖ {ℓu_2} G (to_z_pow.zpow (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+      (suc n)) a) (to_monoid.to_mul.mul (to_z_pow.zpow (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) a)
+      a))
+  pub zpow_neg' : (n : ℕ) → (a : G) → El (Eqᵖ {ℓu_2} G (to_z_pow.zpow (ℤ.neg_succ n) a) (to_inv.inv
+      (to_z_pow.zpow (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc n)) a)))
+
+pub record InvolutiveNeg {ℓu_2} (A : Type ℓu_2) : Type ℓu_2 where
+  pub to_neg : Neg {ℓu_2} A
+  pub neg_neg : (x : A) → El (Eqᵖ {ℓu_2} A (to_neg.neg (to_neg.neg x)) x)
+
+pub record DivisionMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_div_inv_monoid : DivInvMonoid {ℓu_2} G
+  pub inv_inv : (x : G) → El (Eqᵖ {ℓu_2} G (to_div_inv_monoid.to_inv.inv (to_div_inv_monoid.to_inv.inv x))
+      x)
+  pub mul_inv_rev : (x : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_div_inv_monoid.to_inv.inv (to_div_inv_monoid.to_monoid.to_mul.mul
+      x b)) (to_div_inv_monoid.to_monoid.to_mul.mul (to_div_inv_monoid.to_inv.inv b) (to_div_inv_monoid.to_inv.inv
+      x)))
+  pub inv_eq_of_mul : (x : G) → (b : G) → ◌≡◌ {ℓu_2} {A = G} (to_div_inv_monoid.to_monoid.to_mul.mul
+      x b) to_div_inv_monoid.to_monoid.to_one.one → El (Eqᵖ {ℓu_2} G (to_div_inv_monoid.to_inv.inv x) b)
+
+pub record DivisionCommMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_division_monoid : DivisionMonoid {ℓu_2} G
+  pub mul_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_division_monoid.to_div_inv_monoid.to_monoid.to_mul.mul
+      a b) (to_division_monoid.to_div_inv_monoid.to_monoid.to_mul.mul b a))
+
+pub record ZSMul {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub zsmul : ℤ → G → G
+
+abbrev pub ZSMul-to_s_mul {ℓu_2} : {M : Type ℓu_2} ⦃i1 : ZSMul {ℓu_2} M⦄ → SMul {0, ℓu_2} ℤ M
+ZSMul-to_s_mul {M} ⦃i1⦄ = record { smul = i1.zsmul }
+
+pub record SubNegMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_monoid : AddMonoid {ℓu_2} G
+  pub to_neg : Neg {ℓu_2} G
+  pub to_sub : Sub {ℓu_2} G
+  pub to_zs_mul : ZSMul {ℓu_2} G
+  pub sub_eq_add_neg : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_sub.sub a b) (to_add_monoid.to_add.add a
+      (to_neg.neg b)))
+  pub zsmul_zero' : (b : G) → El (Eqᵖ {ℓu_2} G (to_zs_mul.zsmul (ℤ.of_nat 0) b) to_add_monoid.to_zero.zero)
+  pub zsmul_succ' : (n : ℕ) → (a : G) → El (Eqᵖ {ℓu_2} G (to_zs_mul.zsmul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+      (suc n)) a) (to_add_monoid.to_add.add (to_zs_mul.zsmul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+      n) a) a))
+  pub zsmul_neg' : (n : ℕ) → (a : G) → El (Eqᵖ {ℓu_2} G (to_zs_mul.zsmul (ℤ.neg_succ n) a) (to_neg.neg
+      (to_zs_mul.zsmul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc n)) a)))
+
+abbrev pub zero-zsmul {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : SubNegMonoid {ℓu_1} G) (a : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_zs_mul.zsmul (ℤ.of_nat 0) a) i1.to_add_monoid.to_zero.zero
+zero-zsmul G cG i1 a = ≡ᵖ_elim {ℓu_1} G cG (i1.to_zs_mul.zsmul (ℤ.of_nat 0) a) i1.to_add_monoid.to_zero.zero
+  (i1.zsmul_zero' a)
+
+abbrev pub nat_cast-zsmul-f {ℓu_1} :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubNegMonoid {ℓu_1} G) →
+    let s2 : ℤ → G → G = i1.to_zs_mul.zsmul in
+    let s3 : AddMonoid {ℓu_1} G = i1.to_add_monoid in
+    let s4 : ℕ → G → G = s3.to_ns_mul.nsmul in
+    (a : G) → (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Eqᵖ {ℓu_1} G (s2 (s1 x1) a) (s4 x1 a))}
+    ⦃cmotive = λ x1. El-coded' (Eqᵖ {ℓu_1} G (s2 (s1 x1) a) (s4 x1 a))⦄ x) → ◌≡◌ {ℓu_1} {A = G}
+    (s2 (s1 x) a) (s4 x a)
+nat_cast-zsmul-f =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ G. λ cG. λ i1.
+  let s2 : ℤ → G → G = i1.to_zs_mul.zsmul in
+  let s3 : AddMonoid {ℓu_1} G = i1.to_add_monoid in
+  let s4 : ℕ → G → G = s3.to_ns_mul.nsmul in
+  λ a. λ x. λ f.
+  let s5 : G → G → G = s3.to_add.add in
+  Nat-cases_on {ℓu_1} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu_1} G (s2 (s1 x2) a) (s4
+  x2 a))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu_1} G (s2 (s1 x2) a) (s4 x2 a))⦄ x1 → ◌≡◌ {ℓu_1}
+  {A = G} (s2 (s1 x1) a) (s4 x1 a)} x (λ _. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} (s2 (ℤ.of_nat 0) a) (zero-nsmul {ℓu_1}
+  G cG s3 a i)) (zero-zsmul {ℓu_1} G cG i1 a)) (λ x1 x2.
+  let s6 : G = s2 (s1 (Nat-add x1 1)) a in
+  let s7 : G = s4 x1 a in
+  let s8 : G = s5 s7 a in
+  let s9 : G = s4 (Nat-add x1 1) a in
+  let s10 : G = s2 (s1 x1) a in
+  let s11 : G = s5 s10 a in
+  ≡ᵖ_elim {ℓu_1} G cG (s2 (s1 (suc x1)) a) (s4 (suc x1) a) ((inst_trans_eq-⁰ˢˢ {ℓu_1, ℓu_1} {α = G}
+  ⦃cα = cG⦄ {γ = G} (Eqᵖ {ℓu_1} G)).trans s6 s8 s9 ((inst_trans_eq-⁰ˢˢ {ℓu_1, ℓu_1} {α = G} ⦃cα = cG⦄
+  {γ = G} (Eqᵖ {ℓu_1} G)).trans s6 s11 s8 (i1.zsmul_succ' x1 a) (≡ᵖ_intro {ℓu_1} G s11 s8 (λ i. s5 (≡ᵖ_elim {ℓu_1}
+  G cG s10 s7 x2.fst i) a))) (≡ᵖ_intro {ℓu_1} G s8 s9 (Eq-symm {ℓu_1} {α = G} {a = s9} {b = s8} (succ-nsmul {ℓu_1}
+  G cG s3 a x1))))) f
+
+abbrev pub zpow_rec {ℓu_1} : {G : Type ℓu_1} ⦃i1 : One {ℓu_1} G⦄ ⦃i2 : Mul {ℓu_1} G⦄ ⦃i3 : Inv {ℓu_1}
+    G⦄ (npow : ℕ → G → G) (a : ℤ) (a' : G) → G
+zpow_rec {G} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ npow a a' = elim a as (λ _. G) [ ℤ.of_nat a1 ↦ npow a1 a' | ℤ.neg_succ a1 ↦ i3.inv
+  (npow (suc a1) a') ]
+
+pub record SubtractionMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_sub_neg_monoid : SubNegMonoid {ℓu_2} G
+  pub neg_neg : (x : G) → El (Eqᵖ {ℓu_2} G (to_sub_neg_monoid.to_neg.neg (to_sub_neg_monoid.to_neg.neg x))
+      x)
+  pub neg_add_rev : (x : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_sub_neg_monoid.to_neg.neg (to_sub_neg_monoid.to_add_monoid.to_add.add
+      x b)) (to_sub_neg_monoid.to_add_monoid.to_add.add (to_sub_neg_monoid.to_neg.neg b) (to_sub_neg_monoid.to_neg.neg
+      x)))
+  pub neg_eq_of_add : (x : G) → (b : G) → ◌≡◌ {ℓu_2} {A = G} (to_sub_neg_monoid.to_add_monoid.to_add.add
+      x b) to_sub_neg_monoid.to_add_monoid.to_zero.zero → El (Eqᵖ {ℓu_2} G (to_sub_neg_monoid.to_neg.neg x)
+      b)
+
+abbrev pub neg-eq_of_add-eq-zero_right {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : SubtractionMonoid {ℓu_1}
+    G) (a b : G) (a' : ◌≡◌ {ℓu_1} {A = G} (i1.to_sub_neg_monoid.to_add_monoid.to_add.add a b) i1.to_sub_neg_monoid.to_add_monoid.to_zero.zero) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_sub_neg_monoid.to_neg.neg a) b
+neg-eq_of_add-eq-zero_right G cG i1 a b a' = ≡ᵖ_elim {ℓu_1} G cG (i1.to_sub_neg_monoid.to_neg.neg a) b (i1.neg_eq_of_add
+  a b a')
+
+pub record DivInvOneMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_div_inv_monoid : DivInvMonoid {ℓu_2} G
+  pub inv_one : El (Eqᵖ {ℓu_2} G (to_div_inv_monoid.to_inv.inv to_div_inv_monoid.to_monoid.to_one.one) to_div_inv_monoid.to_monoid.to_one.one)
+
+pub record SubtractionCommMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_subtraction_monoid : SubtractionMonoid {ℓu_2} G
+  pub add_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_subtraction_monoid.to_sub_neg_monoid.to_add_monoid.to_add.add
+      a b) (to_subtraction_monoid.to_sub_neg_monoid.to_add_monoid.to_add.add b a))
+
+abbrev pub SubtractionCommMonoid-to_add_comm_monoid {ℓu_2} : {G : Type ℓu_2} ⦃self : SubtractionCommMonoid {ℓu_2}
+    G⦄ → AddCommMonoid {ℓu_2} G
+SubtractionCommMonoid-to_add_comm_monoid {G} ⦃self⦄ = record { to_add_monoid = self.to_subtraction_monoid.to_sub_neg_monoid.to_add_monoid;
+  add_comm = self.add_comm }
+
+abbrev pub nat_cast-zsmul {ℓu_1} :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubNegMonoid {ℓu_1} G) →
+    let s2 = i1.to_zs_mul.zsmul in
+    let s3 = i1.to_add_monoid.to_ns_mul.nsmul in
+    (a : G) → (n : ℕ) →
+    let s4 : G = s2 (s1 n) a in
+    let s5 : G = s3 n a in
+    ◌≡◌ {ℓu_1} {A = G} s4 s5
+nat_cast-zsmul =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ G. λ cG. λ i1.
+  let s2 = i1.to_zs_mul.zsmul in
+  let s3 = i1.to_add_monoid.to_ns_mul.nsmul in
+  λ a. λ n.
+  let s4 : G = s2 (s1 n) a in
+  let s5 : G = s3 n a in
+  ≡ᵖ_elim {ℓu_1} G cG s4 s5 (Nat-brec_on {0} {motive = λ n1. El (Eqᵖ {ℓu_1} G (s2 (s1 n1) a) (s3 n1 a))}
+  ⦃cmotive = λ n1. El-coded' (Eqᵖ {ℓu_1} G (s2 (s1 n1) a) (s3 n1 a))⦄ n (λ n1 x. ≡ᵖ_intro {ℓu_1}
+  G (s2 (s1 n1) a) (s3 n1 a) (nat_cast-zsmul-f {ℓu_1} G cG i1 a n1 x)))
+
+abbrev pub of_nat-zsmul {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : SubNegMonoid {ℓu_1} G) (a : G)
+    (n : ℕ) → ◌≡◌ {ℓu_1} {A = G} (i1.to_zs_mul.zsmul (ℤ.of_nat n) a) (i1.to_add_monoid.to_ns_mul.nsmul
+    n a)
+of_nat-zsmul G cG i1 a n = nat_cast-zsmul {ℓu_1} G cG i1 a n
+
+pub record NegZeroClass {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_zero : Zero {ℓu_2} G
+  pub to_neg : Neg {ℓu_2} G
+  pub neg_zero : El (Eqᵖ {ℓu_2} G (to_neg.neg to_zero.zero) to_zero.zero)
+
+abbrev pub neg-zero {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : NegZeroClass {ℓu_1} G) → ◌≡◌ {ℓu_1}
+    {A = G} (i1.to_neg.neg i1.to_zero.zero) i1.to_zero.zero
+neg-zero G cG i1 = ≡ᵖ_elim {ℓu_1} G cG (i1.to_neg.neg i1.to_zero.zero) i1.to_zero.zero i1.neg_zero
+
+abbrev pub div-eq-mul-inv {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : DivInvMonoid {ℓu_1} G) (a b : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_div.div a b) (i1.to_monoid.to_mul.mul a (i1.to_inv.inv b))
+div-eq-mul-inv G cG i1 a b = ≡ᵖ_elim {ℓu_1} G cG (i1.to_div.div a b) (i1.to_monoid.to_mul.mul a (i1.to_inv.inv
+  b)) (i1.div_eq_mul_inv a b)
+
+abbrev pub zpow-zero {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : DivInvMonoid {ℓu_1} G) (a : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_z_pow.zpow (ℤ.of_nat 0) a) i1.to_monoid.to_one.one
+zpow-zero G cG i1 a = ≡ᵖ_elim {ℓu_1} G cG (i1.to_z_pow.zpow (ℤ.of_nat 0) a) i1.to_monoid.to_one.one (i1.zpow_zero'
+  a)
+
+abbrev pub zpow-nat_cast-f {ℓu_1} :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1} G) →
+    let s2 : ℤ → G → G = i1.to_z_pow.zpow in
+    let s3 : Monoid {ℓu_1} G = i1.to_monoid in
+    let s4 : ℕ → G → G = s3.to_n_pow.npow in
+    (a : G) → (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Eqᵖ {ℓu_1} G (s2 (s1 x1) a) (s4 x1 a))}
+    ⦃cmotive = λ x1. El-coded' (Eqᵖ {ℓu_1} G (s2 (s1 x1) a) (s4 x1 a))⦄ x) → ◌≡◌ {ℓu_1} {A = G}
+    (s2 (s1 x) a) (s4 x a)
+zpow-nat_cast-f =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ G. λ cG. λ i1.
+  let s2 : ℤ → G → G = i1.to_z_pow.zpow in
+  let s3 : Monoid {ℓu_1} G = i1.to_monoid in
+  let s4 : ℕ → G → G = s3.to_n_pow.npow in
+  λ a. λ x. λ f.
+  let s5 : G → G → G = s3.to_mul.mul in
+  Nat-cases_on {ℓu_1} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu_1} G (s2 (s1 x2) a) (s4
+  x2 a))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu_1} G (s2 (s1 x2) a) (s4 x2 a))⦄ x1 → ◌≡◌ {ℓu_1}
+  {A = G} (s2 (s1 x1) a) (s4 x1 a)} x (λ _. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} (s2 (ℤ.of_nat 0) a) (pow-zero {ℓu_1}
+  G cG s3 a i)) (zpow-zero {ℓu_1} G cG i1 a)) (λ x1 x2.
+  let s6 : G = s2 (s1 (Nat-add x1 1)) a in
+  let s7 : G = s4 x1 a in
+  let s8 : G = s5 s7 a in
+  let s9 : G = s4 (Nat-add x1 1) a in
+  let s10 : G = s2 (s1 x1) a in
+  let s11 : G = s5 s10 a in
+  ≡ᵖ_elim {ℓu_1} G cG (s2 (s1 (suc x1)) a) (s4 (suc x1) a) ((inst_trans_eq-⁰ˢˢ {ℓu_1, ℓu_1} {α = G}
+  ⦃cα = cG⦄ {γ = G} (Eqᵖ {ℓu_1} G)).trans s6 s8 s9 ((inst_trans_eq-⁰ˢˢ {ℓu_1, ℓu_1} {α = G} ⦃cα = cG⦄
+  {γ = G} (Eqᵖ {ℓu_1} G)).trans s6 s11 s8 (i1.zpow_succ' x1 a) (≡ᵖ_intro {ℓu_1} G s11 s8 (λ i. s5 (≡ᵖ_elim {ℓu_1}
+  G cG s10 s7 x2.fst i) a))) (≡ᵖ_intro {ℓu_1} G s8 s9 (Eq-symm {ℓu_1} {α = G} {a = s9} {b = s8} (pow-succ {ℓu_1}
+  G cG s3 a x1))))) f
+
+abbrev pub zpow-nat_cast {ℓu_1} :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1} G) →
+    let s2 = i1.to_z_pow.zpow in
+    let s3 = i1.to_monoid.to_n_pow.npow in
+    (a : G) → (n : ℕ) →
+    let s4 : G = s2 (s1 n) a in
+    let s5 : G = s3 n a in
+    ◌≡◌ {ℓu_1} {A = G} s4 s5
+zpow-nat_cast =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ G. λ cG. λ i1.
+  let s2 = i1.to_z_pow.zpow in
+  let s3 = i1.to_monoid.to_n_pow.npow in
+  λ a. λ n.
+  let s4 : G = s2 (s1 n) a in
+  let s5 : G = s3 n a in
+  ≡ᵖ_elim {ℓu_1} G cG s4 s5 (Nat-brec_on {0} {motive = λ n1. El (Eqᵖ {ℓu_1} G (s2 (s1 n1) a) (s3 n1 a))}
+  ⦃cmotive = λ n1. El-coded' (Eqᵖ {ℓu_1} G (s2 (s1 n1) a) (s3 n1 a))⦄ n (λ n1 x. ≡ᵖ_intro {ℓu_1}
+  G (s2 (s1 n1) a) (s3 n1 a) (zpow-nat_cast-f {ℓu_1} G cG i1 a n1 x)))
+
+abbrev pub zpow-of_nat {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : DivInvMonoid {ℓu_1} G) (a : G)
+    (n : ℕ) → ◌≡◌ {ℓu_1} {A = G} (i1.to_z_pow.zpow (ℤ.of_nat n) a) (i1.to_monoid.to_n_pow.npow n a)
+zpow-of_nat G cG i1 a n = zpow-nat_cast {ℓu_1} G cG i1 a n
+
+abbrev pub zpow-one {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1} G) →
+    (a : G) → ◌≡◌ {ℓu_1} {A = G} (i1.to_z_pow.zpow (ℤ.of_nat 1) a) a
+zpow-one = λ G. λ cG. λ i1. λ a. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} (zpow-of_nat {ℓu_1} G cG i1 a 1 i)
+  a) (pow-one {ℓu_1} G cG i1.to_monoid a)
+
+pub record SubNegZeroMonoid {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_sub_neg_monoid : SubNegMonoid {ℓu_2} G
+  pub neg_zero : El (Eqᵖ {ℓu_2} G (to_sub_neg_monoid.to_neg.neg to_sub_neg_monoid.to_add_monoid.to_zero.zero)
+      to_sub_neg_monoid.to_add_monoid.to_zero.zero)
+
+abbrev pub inv-eq-one-div {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1}
+    G) →
+    let s1 : G = i1.to_monoid.to_one.one in
+    (x : G) →
+    let s2 : G = i1.to_inv.inv x in
+    ◌≡◌ {ℓu_1} {A = G} s2 (i1.to_div.div s1 x)
+inv-eq-one-div = λ G. λ cG. λ i1.
+  let s1 : G = i1.to_monoid.to_one.one in
+  λ x.
+  let s2 : G = i1.to_inv.inv x in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} s2 (div-eq-mul-inv {ℓu_1} G cG i1 s1 x i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = G} s2 (one-mul {ℓu_1} G cG (Monoid-to_mul_one_class {ℓu_1} {M = G} ⦃self = i1.to_monoid⦄) s2 i))
+  (λ _. s2))
+
+abbrev pub one-div {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1} G) →
+    (a : G) →
+    let s1 : G = i1.to_div.div i1.to_monoid.to_one.one a in
+    ◌≡◌ {ℓu_1} {A = G} s1 (i1.to_inv.inv a)
+one-div = λ G. λ cG. λ i1. λ a.
+  let s1 : G = i1.to_div.div i1.to_monoid.to_one.one a in
+  Eq-symm {ℓu_1} {α = G} {a = i1.to_inv.inv a} {b = s1} (inv-eq-one-div {ℓu_1} G cG i1 a)
+
+abbrev pub sub-eq-add-neg {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : SubNegMonoid {ℓu_1} G) (a b : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_sub.sub a b) (i1.to_add_monoid.to_add.add a (i1.to_neg.neg b))
+sub-eq-add-neg G cG i1 a b = ≡ᵖ_elim {ℓu_1} G cG (i1.to_sub.sub a b) (i1.to_add_monoid.to_add.add a (i1.to_neg.neg
+  b)) (i1.sub_eq_add_neg a b)
+
+abbrev pub neg-eq-zero-sub {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubNegMonoid {ℓu_1}
+    G) →
+    let s1 : G = i1.to_add_monoid.to_zero.zero in
+    (x : G) →
+    let s2 : G = i1.to_neg.neg x in
+    ◌≡◌ {ℓu_1} {A = G} s2 (i1.to_sub.sub s1 x)
+neg-eq-zero-sub = λ G. λ cG. λ i1.
+  let s1 : G = i1.to_add_monoid.to_zero.zero in
+  λ x.
+  let s2 : G = i1.to_neg.neg x in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} s2 (sub-eq-add-neg {ℓu_1} G cG i1 s1 x i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = G} s2 (zero-add {ℓu_1} G cG (AddMonoid-to_add_zero_class {ℓu_1} {M = G} ⦃self = i1.to_add_monoid⦄)
+  s2 i)) (λ _. s2))
+
+abbrev pub zero-sub {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubNegMonoid {ℓu_1} G) →
+    (a : G) →
+    let s1 : G = i1.to_sub.sub i1.to_add_monoid.to_zero.zero a in
+    ◌≡◌ {ℓu_1} {A = G} s1 (i1.to_neg.neg a)
+zero-sub = λ G. λ cG. λ i1. λ a.
+  let s1 : G = i1.to_sub.sub i1.to_add_monoid.to_zero.zero a in
+  Eq-symm {ℓu_1} {α = G} {a = i1.to_neg.neg a} {b = s1} (neg-eq-zero-sub {ℓu_1} G cG i1 a)
+
+abbrev pub inv-eq_of_mul-eq-one_right {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : DivisionMonoid {ℓu_1}
+    G) (a b : G) (a' : ◌≡◌ {ℓu_1} {A = G} (i1.to_div_inv_monoid.to_monoid.to_mul.mul a b) i1.to_div_inv_monoid.to_monoid.to_one.one) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_div_inv_monoid.to_inv.inv a) b
+inv-eq_of_mul-eq-one_right G cG i1 a b a' = ≡ᵖ_elim {ℓu_1} G cG (i1.to_div_inv_monoid.to_inv.inv a) b (i1.inv_eq_of_mul
+  a b a')
+
+abbrev pub neg-neg {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : InvolutiveNeg {ℓu_1} G) (a : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_neg.neg (i1.to_neg.neg a)) a
+neg-neg G cG i1 a = ≡ᵖ_elim {ℓu_1} G cG (i1.to_neg.neg (i1.to_neg.neg a)) a (i1.neg_neg a)
+
+abbrev pub inv-one {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : InvOneClass {ℓu_1} G) → ◌≡◌ {ℓu_1}
+    {A = G} (i1.to_inv.inv i1.to_one.one) i1.to_one.one
+inv-one G cG i1 = ≡ᵖ_elim {ℓu_1} G cG (i1.to_inv.inv i1.to_one.one) i1.to_one.one i1.inv_one
+
+pub record InvolutiveInv {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_inv : Inv {ℓu_2} G
+  pub inv_inv : (x : G) → El (Eqᵖ {ℓu_2} G (to_inv.inv (to_inv.inv x)) x)
+
+abbrev pub inv-inv {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : InvolutiveInv {ℓu_1} G) (a : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_inv.inv (i1.to_inv.inv a)) a
+inv-inv G cG i1 a = ≡ᵖ_elim {ℓu_1} G cG (i1.to_inv.inv (i1.to_inv.inv a)) a (i1.inv_inv a)
+
+abbrev pub SubNegZeroMonoid-to_neg_zero_class {ℓu_2} : {G : Type ℓu_2} ⦃self : SubNegZeroMonoid {ℓu_2} G⦄ →
+    NegZeroClass {ℓu_2} G
+SubNegZeroMonoid-to_neg_zero_class {G} ⦃self⦄ = record { to_zero = self.to_sub_neg_monoid.to_add_monoid.to_zero;
+  to_neg = self.to_sub_neg_monoid.to_neg; neg_zero = self.neg_zero }
+
+abbrev pub DivInvMonoid-div' {ℓu_2} : {G : Type ℓu_2} ⦃i1 : Monoid {ℓu_2} G⦄ ⦃i2 : Inv {ℓu_2} G⦄
+    (a b : G) → G
+DivInvMonoid-div' {G} ⦃i1⦄ ⦃i2⦄ a b = i1.to_mul.mul a (i2.inv b)
+
+abbrev pub SubtractionMonoid-to_involutive_neg {ℓu_2} : {G : Type ℓu_2} ⦃self : SubtractionMonoid {ℓu_2}
+    G⦄ → InvolutiveNeg {ℓu_2} G
+SubtractionMonoid-to_involutive_neg {G} ⦃self⦄ = record { to_neg = self.to_sub_neg_monoid.to_neg; neg_neg = self.neg_neg }
+
+abbrev pub zpow-neg_succ {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1}
+    G) →
+    let s1 : G → G = i1.to_inv.inv in
+    (a : G) → (n : ℕ) →
+    let s2 : G = i1.to_z_pow.zpow (ℤ.neg_succ n) a in
+    let s3 : ℕ = Nat-add n 1 in
+    ◌≡◌ {ℓu_1} {A = G} s2 (s1 (i1.to_monoid.to_n_pow.npow s3 a))
+zpow-neg_succ = λ G. λ cG. λ i1.
+  let s1 : G → G = i1.to_inv.inv in
+  λ a. λ n.
+  let s2 : G = i1.to_z_pow.zpow (ℤ.neg_succ n) a in
+  let s3 : ℕ = Nat-add n 1 in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = G} s2 (s1 (zpow-nat_cast {ℓu_1} G cG i1 a s3 i))) (≡ᵖ_elim {ℓu_1}
+  G cG s2 (s1 (i1.to_z_pow.zpow (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s3) a)) (i1.zpow_neg' n a))
+
+abbrev pub zpow-neg-one {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1}
+    G) → (x : G) → ◌≡◌ {ℓu_1} {A = G} (i1.to_z_pow.zpow (Int-neg (ℤ.of_nat 1)) x) (i1.to_inv.inv x)
+zpow-neg-one = λ G. λ cG. λ i1. λ x. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = G} (i1.to_z_pow.zpow (ℤ.neg_succ
+  0) x) (i1.to_inv.inv (pow-one {ℓu_1} G cG i1.to_monoid x i))) (zpow-neg_succ {ℓu_1} G cG i1 x 0)
+
+abbrev pub zsmul_rec {ℓu_1} : {G : Type ℓu_1} ⦃i1 : Zero {ℓu_1} G⦄ ⦃i2 : Add {ℓu_1} G⦄ ⦃i3 : Neg {ℓu_1}
+    G⦄ (nsmul : ℕ → G → G) (a : ℤ) (a' : G) → G
+zsmul_rec {G} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ nsmul a a' = elim a as (λ _. G) [ ℤ.of_nat a1 ↦ nsmul a1 a' | ℤ.neg_succ a1 ↦ i3.neg
+  (nsmul (suc a1) a') ]
+
+abbrev pub DivisionMonoid-to_involutive_inv {ℓu_2} : {G : Type ℓu_2} ⦃self : DivisionMonoid {ℓu_2} G⦄ →
+    InvolutiveInv {ℓu_2} G
+DivisionMonoid-to_involutive_inv {G} ⦃self⦄ = record { to_inv = self.to_div_inv_monoid.to_inv; inv_inv = self.inv_inv }
+
+abbrev pub inv-eq_of_mul-eq-one_left {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivisionMonoid {ℓu_1}
+    G) →
+    let s1 : Monoid {ℓu_1} G = i1.to_div_inv_monoid.to_monoid in
+    let s2 : G → G = i1.to_div_inv_monoid.to_inv.inv in
+    (a : G) → (b : G) → (h : ◌≡◌ {ℓu_1} {A = G} (s1.to_mul.mul a b) s1.to_one.one) → ◌≡◌ {ℓu_1}
+    {A = G} (s2 b) a
+inv-eq_of_mul-eq-one_left = λ G. λ cG. λ i1.
+  let s1 : Monoid {ℓu_1} G = i1.to_div_inv_monoid.to_monoid in
+  let s2 : G → G = i1.to_div_inv_monoid.to_inv.inv in
+  λ a. λ b. λ h. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = G} (s2 (inv-eq_of_mul-eq-one_right {ℓu_1} G cG i1 a b
+  h i)) a) (inv-inv {ℓu_1} G cG (DivisionMonoid-to_involutive_inv {ℓu_1} {G = G} ⦃self = i1⦄) a)
+
+abbrev pub eq-inv_of_mul-eq-one_left {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivisionMonoid {ℓu_1}
+    G) →
+    let s1 : Monoid {ℓu_1} G = i1.to_div_inv_monoid.to_monoid in
+    (a : G) → (b : G) →
+    let s2 : G = i1.to_div_inv_monoid.to_inv.inv b in
+    (h : ◌≡◌ {ℓu_1} {A = G} (s1.to_mul.mul a b) s1.to_one.one) → ◌≡◌ {ℓu_1} {A = G} a s2
+eq-inv_of_mul-eq-one_left = λ G. λ cG. λ i1.
+  let s1 : Monoid {ℓu_1} G = i1.to_div_inv_monoid.to_monoid in
+  λ a. λ b.
+  let s2 : G = i1.to_div_inv_monoid.to_inv.inv b in
+  λ h. Eq-symm {ℓu_1} {α = G} {a = s2} {b = a} (inv-eq_of_mul-eq-one_left {ℓu_1} G cG i1 a b h)
+
+abbrev pub DivInvOneMonoid-to_inv_one_class {ℓu_2} : {G : Type ℓu_2} ⦃self : DivInvOneMonoid {ℓu_2} G⦄ →
+    InvOneClass {ℓu_2} G
+DivInvOneMonoid-to_inv_one_class {G} ⦃self⦄ = record { to_one = self.to_div_inv_monoid.to_monoid.to_one; to_inv = self.to_div_inv_monoid.to_inv;
+  inv_one = self.inv_one }
+
+abbrev pub one-zsmul {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubNegMonoid {ℓu_1} G) →
+    (a : G) → ◌≡◌ {ℓu_1} {A = G} (i1.to_zs_mul.zsmul (ℤ.of_nat 1) a) a
+one-zsmul = λ G. λ cG. λ i1. λ a. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} (of_nat-zsmul {ℓu_1} G cG i1 a 1
+  i) a) (one-nsmul {ℓu_1} G cG i1.to_add_monoid a)
+
+abbrev pub neg_succ-zsmul {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubNegMonoid {ℓu_1}
+    G) →
+    let s1 : G → G = i1.to_neg.neg in
+    (a : G) → (n : ℕ) →
+    let s2 : G = i1.to_zs_mul.zsmul (ℤ.neg_succ n) a in
+    let s3 : ℕ = Nat-add n 1 in
+    ◌≡◌ {ℓu_1} {A = G} s2 (s1 (i1.to_add_monoid.to_ns_mul.nsmul s3 a))
+neg_succ-zsmul = λ G. λ cG. λ i1.
+  let s1 : G → G = i1.to_neg.neg in
+  λ a. λ n.
+  let s2 : G = i1.to_zs_mul.zsmul (ℤ.neg_succ n) a in
+  let s3 : ℕ = Nat-add n 1 in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = G} s2 (s1 (nat_cast-zsmul {ℓu_1} G cG i1 a s3 i))) (≡ᵖ_elim {ℓu_1}
+  G cG s2 (s1 (i1.to_zs_mul.zsmul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s3) a)) (i1.zsmul_neg' n
+  a))
+
+abbrev pub DivisionCommMonoid-to_comm_monoid {ℓu_2} : {G : Type ℓu_2} ⦃self : DivisionCommMonoid {ℓu_2}
+    G⦄ → CommMonoid {ℓu_2} G
+DivisionCommMonoid-to_comm_monoid {G} ⦃self⦄ = record { to_monoid = self.to_division_monoid.to_div_inv_monoid.to_monoid;
+  mul_comm = self.mul_comm }
+
+abbrev pub neg-eq_of_add-eq-zero_left {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubtractionMonoid {ℓu_1}
+    G) →
+    let s1 : AddMonoid {ℓu_1} G = i1.to_sub_neg_monoid.to_add_monoid in
+    let s2 : G → G = i1.to_sub_neg_monoid.to_neg.neg in
+    (a : G) → (b : G) → (h : ◌≡◌ {ℓu_1} {A = G} (s1.to_add.add a b) s1.to_zero.zero) → ◌≡◌ {ℓu_1}
+    {A = G} (s2 b) a
+neg-eq_of_add-eq-zero_left = λ G. λ cG. λ i1.
+  let s1 : AddMonoid {ℓu_1} G = i1.to_sub_neg_monoid.to_add_monoid in
+  let s2 : G → G = i1.to_sub_neg_monoid.to_neg.neg in
+  λ a. λ b. λ h. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = G} (s2 (neg-eq_of_add-eq-zero_right {ℓu_1} G cG i1 a b
+  h i)) a) (neg-neg {ℓu_1} G cG (SubtractionMonoid-to_involutive_neg {ℓu_1} {G = G} ⦃self = i1⦄) a)
+
+abbrev pub ZSMul-of_s_mul {ℓu_2} : {M : Type ℓu_2} ⦃i1 : SMul {0, ℓu_2} ℤ M⦄ → ZSMul {ℓu_2} M
+ZSMul-of_s_mul {M} ⦃i1⦄ = record { zsmul = i1.smul }
+
+abbrev pub mul-div_assoc {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivInvMonoid {ℓu_1}
+    G) →
+    let s1 : G → G → G = i1.to_monoid.to_mul.mul in
+    (a : G) → (b : G) →
+    let s2 : G = s1 a b in
+    (c : G) →
+    let s3 : G = s1 a (i1.to_div.div b c) in
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_div.div s2 c) s3
+mul-div_assoc = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_monoid.to_mul.mul in
+  λ a. λ b.
+  let s2 : G = s1 a b in
+  λ c.
+  let s3 : G = s1 a (i1.to_div.div b c) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} (div-eq-mul-inv {ℓu_1} G cG i1 s2 c i) s3) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = G} (s1 s2 (i1.to_inv.inv c)) (s1 a (div-eq-mul-inv {ℓu_1} G cG i1 b c i))) (mul_assoc {ℓu_1} G cG (Monoid-to_semigroup {ℓu_1}
+  {M = G} ⦃self = i1.to_monoid⦄) a b (i1.to_inv.inv c)))
+
+abbrev pub mul-inv_rev {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : DivisionMonoid {ℓu_1}
+    G) →
+    let s1 : G → G = i1.to_div_inv_monoid.to_inv.inv in
+    let s2 : G → G → G = i1.to_div_inv_monoid.to_monoid.to_mul.mul in
+    (a : G) → (b : G) →
+    let s3 : G = s1 (s2 a b) in
+    let s4 : G = s2 (s1 b) (s1 a) in
+    ◌≡◌ {ℓu_1} {A = G} s3 s4
+mul-inv_rev = λ G. λ cG. λ i1.
+  let s1 : G → G = i1.to_div_inv_monoid.to_inv.inv in
+  let s2 : G → G → G = i1.to_div_inv_monoid.to_monoid.to_mul.mul in
+  λ a. λ b.
+  let s3 : G = s1 (s2 a b) in
+  let s4 : G = s2 (s1 b) (s1 a) in
+  ≡ᵖ_elim {ℓu_1} G cG s3 s4 (i1.mul_inv_rev a b)
+
+abbrev pub eq-neg_of_add-eq-zero_left {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubtractionMonoid {ℓu_1}
+    G) →
+    let s1 : AddMonoid {ℓu_1} G = i1.to_sub_neg_monoid.to_add_monoid in
+    (a : G) → (b : G) →
+    let s2 : G = i1.to_sub_neg_monoid.to_neg.neg b in
+    (h : ◌≡◌ {ℓu_1} {A = G} (s1.to_add.add a b) s1.to_zero.zero) → ◌≡◌ {ℓu_1} {A = G} a s2
+eq-neg_of_add-eq-zero_left = λ G. λ cG. λ i1.
+  let s1 : AddMonoid {ℓu_1} G = i1.to_sub_neg_monoid.to_add_monoid in
+  λ a. λ b.
+  let s2 : G = i1.to_sub_neg_monoid.to_neg.neg b in
+  λ h. Eq-symm {ℓu_1} {α = G} {a = s2} {b = a} (neg-eq_of_add-eq-zero_left {ℓu_1} G cG i1 a b h)
+
+abbrev pub neg-add_rev {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubtractionMonoid {ℓu_1}
+    G) →
+    let s1 : G → G = i1.to_sub_neg_monoid.to_neg.neg in
+    let s2 : G → G → G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+    (a : G) → (b : G) →
+    let s3 : G = s1 (s2 a b) in
+    let s4 : G = s2 (s1 b) (s1 a) in
+    ◌≡◌ {ℓu_1} {A = G} s3 s4
+neg-add_rev = λ G. λ cG. λ i1.
+  let s1 : G → G = i1.to_sub_neg_monoid.to_neg.neg in
+  let s2 : G → G → G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  λ a. λ b.
+  let s3 : G = s1 (s2 a b) in
+  let s4 : G = s2 (s1 b) (s1 a) in
+  ≡ᵖ_elim {ℓu_1} G cG s3 s4 (i1.neg_add_rev a b)
+
+abbrev pub add-sub_assoc {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : SubNegMonoid {ℓu_1}
+    G) →
+    let s1 : G → G → G = i1.to_add_monoid.to_add.add in
+    (a : G) → (b : G) →
+    let s2 : G = s1 a b in
+    (c : G) →
+    let s3 : G = s1 a (i1.to_sub.sub b c) in
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_sub.sub s2 c) s3
+add-sub_assoc = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_add_monoid.to_add.add in
+  λ a. λ b.
+  let s2 : G = s1 a b in
+  λ c.
+  let s3 : G = s1 a (i1.to_sub.sub b c) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = G} (sub-eq-add-neg {ℓu_1} G cG i1 s2 c i) s3) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = G} (s1 s2 (i1.to_neg.neg c)) (s1 a (sub-eq-add-neg {ℓu_1} G cG i1 b c i))) (add_assoc {ℓu_1} G cG (AddMonoid-to_add_semigroup {ℓu_1}
+  {M = G} ⦃self = i1.to_add_monoid⦄) a b (i1.to_neg.neg c)))

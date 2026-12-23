@@ -1,0 +1,314 @@
+//! Turns a configuration into its quiz.
+
+use crate::quiz::{Question, Quiz, Table, copy};
+use std::marker::Model;
+use std::rc::Rc;
+use trees::contract::{Config, Mask, near, one_face};
+use trees::program::{Step, kernel_size, ring_size};
+
+ghost { from Rattle.trees.specs.Contract use all_true };
+
+/// What is known of one edge of the ring: whether its face is inside, how many faces it has met, and the question
+/// for what is behind it.
+#[derive(Drop)]
+struct Edge {
+    inside: bool,
+    arity: usize,
+    question: Question,
+}
+
+impl Model for Edge {
+    ghost Value = { specs.compile.Edge };
+    ghost Edge = { λ inside arity question. specs.compile.edge inside arity question };
+}
+
+/// The arity of an inner face that has met `n` faces when its last ones are counted.
+fn small_arity(n: usize) -> u8
+    ensures { result ≡ specs.compile.small_arity n }
+{
+    if n == 3 {
+        5
+    } else if n == 4 {
+        6
+    } else if n == 5 {
+        7
+    } else if n == 6 {
+        8
+    } else if n == 7 {
+        10
+    } else {
+        9
+    }
+}
+
+fn large_arity(n: usize) -> u8
+    ensures { result ≡ specs.compile.large_arity n }
+{
+    if n == 7 {
+        9
+    } else if n == 8 {
+        10
+    } else if n == 9 {
+        11
+    } else {
+        small_arity(n)
+    }
+}
+
+fn is_none(question: &Question) -> bool
+    ensures { result ≡ specs.compile.is_none question.now }
+{
+    match question {
+        Question::Ask0 => true,
+        _ => false,
+    }
+}
+
+fn copy_edge(edge: &Edge) -> Edge
+    ensures { result ≡ edge.now }
+{
+    Edge { inside: edge.inside, arity: edge.arity, question: copy(&edge.question) }
+}
+
+/// The edge after it has met one more face. Panics if there are too many.
+fn more(edge: &Edge, question: Question) -> Edge
+    ensures { result ≡ specs.compile.more edge.now question }
+{
+    assert!(edge.arity < 1000);
+    Edge { inside: edge.inside, arity: edge.arity + 1, question }
+}
+
+fn append(list: &mut Vec<Edge>, edges: &[Edge])
+    ensures { list.new ≡ list.old ++ edges.now }
+{
+    match edges.split_first() {
+        None => {}
+        Some((first, rest)) => {
+            list.push(copy_edge(first));
+            append(list, rest);
+        }
+    }
+}
+
+fn merged(a: u8, q1: &Question, q2: &Question) -> Question
+    ensures { result ≡ specs.compile.merged a q1.now q2.now }
+{
+    if is_none(q1) {
+        if is_none(q2) { Question::Ask1(a) } else { Question::AskL(a, Rc::new(copy(q2))) }
+    } else if is_none(q2) {
+        Question::AskR(a, Rc::new(copy(q1)))
+    } else {
+        Question::AskLR(a, Rc::new(copy(q2)), Rc::new(copy(q1)))
+    }
+}
+
+fn y_edges(e1: &Edge, e3: &Edge, rest: &[Edge], question: Question) -> Vec<Edge>
+    ensures { result ≡ specs.compile.y_edges e1.now e3.now rest.now question }
+{
+    let mut list = Vec::new();
+    list.push(more(e1, question));
+    list.push(more(e3, copy(&e3.question)));
+    append(&mut list, rest);
+    list
+}
+
+/// Joins two outer faces, which works past one face on the left or on the right.
+fn y_outer(e1: &Edge, e3: &Edge, rest: &[Edge], q1: &Question, q2: &Question) -> Vec<Edge>
+    ensures { result ≡ specs.compile.y_outer e1.now e3.now rest.now q1.now q2.now }
+{
+    match q1 {
+        Question::Ask0 => match q2 {
+            Question::Ask0 => y_edges(e1, e3, rest, Question::Ask0),
+            Question::AskL(a, q) => y_edges(e1, e3, rest, Question::AskLL(*a, Rc::new(copy(q)))),
+            _ => Vec::new(),
+        },
+        Question::AskR(a, q) => {
+            if is_none(q2) { y_edges(e1, e3, rest, Question::AskRR(*a, Rc::new(copy(q)))) } else { Vec::new() }
+        }
+        _ => Vec::new(),
+    }
+}
+
+fn after_y(e1: &Edge, e2: &Edge, e3: &Edge, rest: &[Edge]) -> Vec<Edge>
+    ensures { result ≡ specs.compile.after_y e1.now e2.now e3.now rest.now }
+{
+    if e2.inside {
+        let a = small_arity(e2.arity);
+        if a > 8 { Vec::new() } else { y_edges(e1, e3, rest, merged(a, &e1.question, &e2.question)) }
+    } else if e2.arity != 0 && e2.arity < 5 {
+        y_outer(e1, e3, rest, &e1.question, &e2.question)
+    } else {
+        Vec::new()
+    }
+}
+
+fn h_edges(e1: &Edge, e3: &Edge, rest: &[Edge], first: Question, second: Question) -> Vec<Edge>
+    ensures { result ≡ specs.compile.h_edges e1.now e3.now rest.now first second }
+{
+    let mut list = Vec::new();
+    list.push(more(e1, first));
+    list.push(Edge { inside: true, arity: 1, question: second });
+    list.push(more(e3, copy(&e3.question)));
+    append(&mut list, rest);
+    list
+}
+
+fn h_inner(e1: &Edge, e3: &Edge, rest: &[Edge], a: u8, q1: &Question, q2: &Question) -> Vec<Edge>
+    ensures { result ≡ specs.compile.h_inner e1.now e3.now rest.now a q1.now q2.now }
+{
+    if is_none(q1) {
+        if is_none(q2) {
+            if e1.inside {
+                h_edges(e1, e3, rest, Question::Ask1(a), Question::Ask0)
+            } else {
+                h_edges(e1, e3, rest, Question::Ask0, Question::Ask1(a))
+            }
+        } else {
+            h_edges(e1, e3, rest, Question::Ask0, Question::AskL(a, Rc::new(copy(q2))))
+        }
+    } else if is_none(q2) {
+        h_edges(e1, e3, rest, Question::AskR(a, Rc::new(copy(q1))), Question::Ask0)
+    } else {
+        Vec::new()
+    }
+}
+
+fn after_h(e1: &Edge, e2: &Edge, e3: &Edge, rest: &[Edge]) -> Vec<Edge>
+    ensures { result ≡ specs.compile.after_h e1.now e2.now e3.now rest.now }
+{
+    assert!(e2.arity < 1000);
+    if e2.inside {
+        let a = small_arity(e2.arity + 1);
+        if a > 8 { Vec::new() } else { h_inner(e1, e3, rest, a, &e1.question, &e2.question) }
+    } else if e2.arity + 1 < 5 && is_none(&e1.question) && is_none(&e2.question) {
+        h_edges(e1, e3, rest, Question::Ask0, Question::Ask0)
+    } else {
+        Vec::new()
+    }
+}
+
+fn no_quiz() -> Quiz
+    ensures { result ≡ specs.compile.no_quiz }
+{
+    Quiz { first: Question::Ask0, second: Question::Ask0 }
+}
+
+fn less_one(n: usize) -> usize
+    ensures { result ≡ n - 1 }
+{
+    if n == 0 { 0 } else { n - 1 }
+}
+
+fn last_quiz(edges: &[Edge]) -> Quiz
+    ensures { result ≡ specs.compile.last_quiz edges.now }
+{
+    let Some((e1, others)) = edges.split_first() else { return no_quiz(); };
+    let Some((e2, _)) = others.split_first() else { return no_quiz(); };
+    assert!(e1.arity < 1000);
+    let a = large_arity(less_one(e1.arity));
+    let b = small_arity(less_one(e2.arity));
+    if e1.inside && e2.inside && a as usize == e1.arity + 1 && b <= 8 {
+        Quiz {
+            first: Question::AskR(a, Rc::new(copy(&e2.question))),
+            second: Question::AskR(b, Rc::new(copy(&e1.question))),
+        }
+    } else {
+        no_quiz()
+    }
+}
+
+/// Panics if there are no edges.
+fn turned(by: usize, edges: &[Edge]) -> Vec<Edge>
+    ensures { result ≡ specs.compile.turned by edges.now }
+{
+    let size = edges.len();
+    assert!(size > 0);
+    let start = size - by % size;
+    let mut list = Vec::new();
+    append(&mut list, &edges[start..]);
+    append(&mut list, &edges[..start]);
+    list
+}
+
+fn compile(program: &[Step], edges: &[Edge]) -> Quiz
+    ensures { result ≡ specs.compile.compile program.now edges.now }
+{
+    let Some((step, steps)) = program.split_first() else { return last_quiz(edges); };
+    let Some((e1, others)) = edges.split_first() else { return no_quiz(); };
+    let Some((e2, others)) = others.split_first() else { return no_quiz(); };
+    let Some((e3, rest)) = others.split_first() else { return no_quiz(); };
+    match step {
+        Step::R(by) => compile(steps, &turned(*by, edges)),
+        Step::Y => compile(steps, &after_y(e1, e2, e3, rest)),
+        Step::H => compile(steps, &after_h(e1, e2, e3, rest)),
+        _ => no_quiz(),
+    }
+}
+
+fn all_true(list: &[bool]) -> bool
+    ensures { result ≡ all_true list.now }
+{
+    match list.split_first() {
+        None => true,
+        Some((first, rest)) => *first && all_true(rest),
+    }
+}
+
+/// Whether all inner faces are within two steps of face `i`.
+fn is_center(program: &[Step], i: usize) -> bool
+    ensures { result ≡ specs.compile.is_center program.now i }
+{
+    let one = one_face(program, i);
+    let kernel = near(program, &one).kernel;
+    let first = Mask { ring: one.ring, kernel };
+    all_true(&near(program, &first).kernel)
+}
+
+fn has_center(program: &[Step], i: usize) -> bool
+    ensures { result ≡ specs.compile.has_center program.now i }
+{
+    if i == 0 { false } else { is_center(program, i - 1) || has_center(program, i - 1) }
+}
+
+fn first_edges(size: usize) -> Vec<Edge>
+    ensures { result ≡ specs.compile.first_edges size }
+{
+    if size == 0 {
+        return Vec::new();
+    }
+    let mut list = Vec::new();
+    list.push(Edge { inside: false, arity: 0, question: Question::Ask0 });
+    append(&mut list, &first_edges(size - 1));
+    list
+}
+
+pub fn quiz(config: &Config) -> Quiz
+    ensures { result ≡ specs.compile.quiz config.now }
+{
+    if has_center(&config.program, kernel_size(&config.program)) {
+        compile(&config.program, &first_edges(ring_size(&config.program)))
+    } else {
+        no_quiz()
+    }
+}
+
+fn add_all(table: &mut Table, configs: &[Config])
+    ensures { table.new ≡ specs.compile.add_all configs.now table.old }
+{
+    match configs.split_first() {
+        None => {}
+        Some((config, rest)) => {
+            table.add(&quiz(config), config.symmetric);
+            add_all(table, rest);
+        }
+    }
+}
+
+/// The table of all configurations.
+pub fn table(configs: &[Config]) -> Table
+    ensures { result ≡ specs.compile.table configs.now }
+{
+    let mut table = Table::new();
+    add_all(&mut table, configs);
+    table
+}

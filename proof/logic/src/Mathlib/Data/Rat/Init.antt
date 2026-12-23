@@ -1,0 +1,22 @@
+from ml.Base.Data use ℕ
+from ml.Init.Data.Int.Basic use Int-nat_abs
+from ml.Init.Data.Rat.Basic use Rat, Rat-inst_le, Rat-inst_of_nat
+from ml.Init.Prelude use Subtype
+
+abbrev pub NNRat : Type 0
+NNRat = Subtype {0} {α = Rat} ((Rat-inst_le).le (Rat-inst_of_nat {n = 0}).of_nat)
+
+pub record NNRatCast {ℓu_1} (K : Type ℓu_1) : Type ℓu_1 where
+  pub nnrat_cast : NNRat → K
+
+abbrev pub NNRat-cast {ℓu_1} : {K : Type ℓu_1} ⦃i1 : NNRatCast {ℓu_1} K⦄ (a : NNRat) → K
+NNRat-cast {K} ⦃i1⦄ a = i1.nnrat_cast a
+
+abbrev pub Rat-inst_nn_rat_cast : NNRatCast {0} Rat
+Rat-inst_nn_rat_cast = record { nnrat_cast = λ self. self.val }
+
+abbrev pub NNRat-num : (q : NNRat) → ℕ
+NNRat-num q = Int-nat_abs (NNRat-cast {0} {K = Rat} ⦃i1 = Rat-inst_nn_rat_cast⦄ q).num
+
+abbrev pub NNRat-den : (q : NNRat) → ℕ
+NNRat-den q = (NNRat-cast {0} {K = Rat} ⦃i1 = Rat-inst_nn_rat_cast⦄ q).den

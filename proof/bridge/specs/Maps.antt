@@ -1,0 +1,84 @@
+-- The data of our specs, as that of the translated proof.
+from RattleGenerated.Prelude use Bool, List, cond, false, true, ℕ, ◌≡◌, refl
+from Rattle.bridge.specs.Base use to_list
+from Rattle.trees.specs.Color use Color, C0, C1, C2, C3
+from Rattle.trees.specs.Tree use Ctree, node, leaf, empty
+use Rattle.trees.specs.Gram as g
+from Rattle.trees.specs.Program use Step, R, Back, Y, H, U, K, A
+from Rattle.trees.specs.Contract use Config
+from ml.Base.Iter use Coded
+from ml.Base.Data use Bool-coded, ℕ_coded, Prod-coded
+use ml.Init.Prelude as prelude
+use ml.FourColor.Color as mc
+use ml.FourColor.Ctree as mt
+use ml.FourColor.Gtree as mg
+use ml.FourColor.CfMap as mp
+
+abbrev pub to_pair : {A B C D : Type 0} → (A → C) → (B → D) → A × B → C × D
+to_pair f g p = (f p.0, g p.1)
+
+abbrev pub to_color : Color → mc.Color
+to_color C0 = mc.Color-c0-con
+to_color C1 = mc.Color-c1-con
+to_color C2 = mc.Color-c2-con
+to_color C3 = mc.Color-c3-con
+
+abbrev pub to_tree : Ctree → mt.Ctree
+to_tree (node a b c) = mt.Ctree-node-con (to_tree a) (to_tree b) (to_tree c)
+to_tree (leaf t) = mt.Ctree-leaf-con (to_tree t)
+to_tree empty = mt.Ctree-empty-con
+
+abbrev pub to_grams : g.Gtree → mg.Gtree
+to_grams (g.node a b c d) = mg.Gtree-node-con (to_grams a) (to_grams b) (to_grams c) (to_grams d)
+to_grams g.leaf0 = mg.Gtree-leaf0-con
+to_grams g.leaf1 = mg.Gtree-leaf1-con
+to_grams g.leaf2 = mg.Gtree-leaf2-con
+to_grams g.leaf3 = mg.Gtree-leaf3-con
+to_grams g.leaf01 = mg.Gtree-leaf01-con
+to_grams g.leaf12 = mg.Gtree-leaf12-con
+to_grams g.leaf13 = mg.Gtree-leaf13-con
+to_grams g.leaf23 = mg.Gtree-leaf23-con
+to_grams g.empty = mg.Gtree-empty-con
+
+abbrev pub to_step : Step → mp.CpStep
+to_step (R n) = mp.CpStep-R-con n
+to_step Back = mp.CpStep-R'-con
+to_step Y = mp.CpStep-y-con
+to_step H = mp.CpStep-h-con
+to_step U = mp.CpStep-u-con
+to_step K = mp.CpStep-k-con
+to_step A = mp.CpStep-a-con
+
+abbrev pub to_config : Config → mp.Config
+to_config c = record { sym = c.symmetric; contract = to_list (λ x. x) c.contract; prog = to_list to_step c.program }
+
+pub cond-tree : (b : Bool) (x y : Ctree) → to_tree (cond b x y) ≡ cond b (to_tree x) (to_tree y)
+cond-tree true x y = refl
+cond-tree false x y = refl
+
+abbrev pub to_state : Ctree × g.Gtree × g.Gtree → mt.Ctree × (mg.Gtree × mg.Gtree)
+to_state s = (to_tree s.0, (to_grams s.1, to_grams s.2))
+
+instance abbrev pub coded_bool : Coded Bool
+coded_bool = Bool-coded
+
+instance abbrev pub coded_nat : Coded ℕ
+coded_nat = ℕ_coded
+
+instance abbrev pub coded_color : Coded mc.Color
+coded_color = mc.Color-coded
+
+instance abbrev pub coded_tree : Coded mt.Ctree
+coded_tree = mt.Ctree-coded
+
+instance abbrev pub coded_grams : Coded mg.Gtree
+coded_grams = mg.Gtree-coded
+
+instance abbrev pub coded_step : Coded mp.CpStep
+coded_step = mp.CpStep-coded
+
+instance abbrev pub coded_list : {A : Type 0} ⦃a : Coded A⦄ → Coded (prelude.List A)
+coded_list ⦃a⦄ = prelude.List-coded ⦃cα = a⦄
+
+instance abbrev pub coded_pair : {A B : Type 0} ⦃a : Coded A⦄ ⦃b : Coded B⦄ → Coded (A × B)
+coded_pair {A} {B} ⦃a⦄ ⦃b⦄ = Prod-coded A ⦃cα = a⦄ B ⦃cβ = b⦄

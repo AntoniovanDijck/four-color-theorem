@@ -1,0 +1,54 @@
+from ml.Base.Cases use or_rec
+from ml.Base.Explicit use Andᵖ, Falseᵖ, Orᵖ, Trueᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Lemmas use False-elim⁰
+from ml.Base.Notation use ◌≤◌
+from ml.Base.Primitives use Or-inl, Or-inr
+from ml.Base.Prop use El, Ω
+from ml.Init.PropLemmas use or_and_left
+from ml.Mathlib.Order.Basic use Prop-partial_order
+from ml.Mathlib.Order.BoundedOrder.Basic use BoundedOrder
+from ml.Mathlib.Order.Defs.Lattice use DistribLattice
+from ml.Mathlib.Order.Defs.Prop use Prop-le
+from std.Logic use ◌∨₁◌
+
+abbrev pub Prop-inst_distrib_lattice-proof_3 : (x : Ω) → (x1 : Ω) → (x2 : Ω) → (a : (◌∨₁◌ {0, 0}
+    (El x) (El x1)) × ◌∨₁◌ {0, 0} (El x) (El x2)) → El (Orᵖ x (Andᵖ x1 x2))
+Prop-inst_distrib_lattice-proof_3 = λ x. λ x1. λ x2. λ a. ∨ᵖ_intro {0, 0} x (Andᵖ x1 x2) (El x) ((El x1) ×
+  El x2) (λ x3. x3) (λ x3. ∧ᵖ_intro x1 x2 x3.0 x3.1) ((or_and_left x x1 x2).1 a)
+
+abbrev pub Prop-inst_distrib_lattice-proof_2 : (x : Ω) → (x1 : Ω) → (x2 : Ω) → ◌≤◌ {0} {α = Ω}
+    ⦃i = Prop-le⦄ x x1 → ◌≤◌ {0} {α = Ω} ⦃i = Prop-le⦄ x x2 → El x → (El x1) × El x2
+Prop-inst_distrib_lattice-proof_2 = λ x x1 x2 Hab Hac Ha. (∀ᵖ_elim {0} (El x) (λ _. x1) Hab.out Ha, ∀ᵖ_elim {0}
+  (El x) (λ _. x2) Hac.out Ha)
+
+abbrev pub Prop-inst_bounded_order : BoundedOrder {0} Ω ⦃i1 = Prop-le⦄
+Prop-inst_bounded_order = record { to_order_top = record { to_top = record { top = Trueᵖ }; le_top = λ x. record {
+  out = ∀ᵖ_intro {0} (El x) (λ _. Trueᵖ) (λ _. ⊤ᵖ_intro) } }; to_order_bot = record { to_bot = record {
+  bot = Falseᵖ }; bot_le = λ a. record { out = ∀ᵖ_intro {0} (El Falseᵖ) (λ _. a) (λ h. (let a1 : (x : Ω) →
+  ⊥ → El x = λ x. False-elim⁰ {C = x} in a1) a (⊥ᵖ_elim h)) } } }
+
+abbrev pub Prop-inst_distrib_lattice-proof_1 : (x : Ω) → (x1 : Ω) → (x2 : Ω) → (El x → El x2) → (El
+    x1 → El x2) → ◌∨₁◌ {0, 0} (El x) (El x1) → El x2
+Prop-inst_distrib_lattice-proof_1 = λ x x1 x2 inl' inr' t. or_rec {0, 0, 0} (El x) (El x1) (El x2) (λ x3 _ _. x3)
+  t inl' inr'
+
+abbrev pub Prop-inst_distrib_lattice : DistribLattice {0} Ω
+Prop-inst_distrib_lattice = record { to_lattice = record { to_semilattice_sup = record { to_partial_order = Prop-partial_order;
+  sup = λ a b. Orᵖ a b; le_sup_left = λ a b. record { out = ∀ᵖ_intro {0} (El a) (λ _. Orᵖ a b) (λ h. ∨ᵖ_intro {0, 0}
+  a b (El a) (El b) (λ h1. h1) (λ x. x) ((let a1 : (a2 : Ω) → (b1 : Ω) → El a2 → ◌∨₁◌ {0, 0} (El
+  a2) (El b1) = λ a2 b1. Or-inl {a = a2} {b = b1} in a1) a b h)) }; le_sup_right = λ a b. record { out = ∀ᵖ_intro {0}
+  (El b) (λ _. Orᵖ a b) (λ x. ∨ᵖ_intro {0, 0} a b (El a) (El b) (λ h. h) (λ x1. x1) ((let a1 : (a2 : Ω) →
+  (b1 : Ω) → El b1 → ◌∨₁◌ {0, 0} (El a2) (El b1) = λ a2 b1. Or-inr {a = a2} {b = b1} in a1) a b x)) };
+  sup_le = λ a b c a1 a2. record { out = ∀ᵖ_intro {0} (El (Orᵖ a b)) (λ _. c) (λ t. Prop-inst_distrib_lattice-proof_1
+  a b c (λ a3. ∀ᵖ_elim {0} (El a) (λ _. c) a1.out a3) (λ a3. ∀ᵖ_elim {0} (El b) (λ _. c) a2.out a3)
+  (∨ᵖ_elim {0, 0} a b (El a) (El b) (λ h. h) (λ h. h) t)) } }; inf = λ a b. Andᵖ a b; inf_le_left = λ a b. record {
+  out = ∀ᵖ_intro {0} (El (Andᵖ a b)) (λ _. a) (λ self. (let a1 : (a2 : Ω) → (b1 : Ω) → ((El a2) ×
+  El b1) → El a2 = λ _ _ self1. self1.0 in a1) a b (∧ᵖ_left a b self, ∧ᵖ_right a b self)) }; inf_le_right = λ a b. record {
+  out = ∀ᵖ_intro {0} (El (Andᵖ a b)) (λ _. b) (λ self. (let a1 : (a2 : Ω) → (b1 : Ω) → ((El a2) ×
+  El b1) → El b1 = λ _ _ self1. self1.1 in a1) a b (∧ᵖ_left a b self, ∧ᵖ_right a b self)) }; le_inf = λ a b c a1 a2. record {
+  out = ∀ᵖ_intro {0} (El a) (λ _. Andᵖ b c) (λ Ha.
+  let s1 = Prop-inst_distrib_lattice-proof_2 a b c a1 a2 Ha in
+  ∧ᵖ_intro b c s1.0 s1.1) } }; le_sup_inf = λ a b c. record { out = ∀ᵖ_intro {0} (El (Andᵖ (Orᵖ a b)
+  (Orᵖ a c))) (λ _. Orᵖ a (Andᵖ b c)) (λ a1. Prop-inst_distrib_lattice-proof_3 a b c (∨ᵖ_elim {0, 0}
+  a b (El a) (El b) (λ h. h) (λ h. h) (∧ᵖ_left (Orᵖ a b) (Orᵖ a c) a1), ∨ᵖ_elim {0, 0} a c (El a)
+  (El c) (λ a2. a2) (λ x. x) (∧ᵖ_right (Orᵖ a b) (Orᵖ a c) a1))) } }

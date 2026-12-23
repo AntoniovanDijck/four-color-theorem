@@ -1,0 +1,813 @@
+from ml.Base.Cases use by_contra, path-prop
+from ml.Base.Data use true
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, eq_true, le_of_eq_of_le
+from ml.Base.Notation use LE, SDiff, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Associative, Commutative-enc, Commutativeᵖ, IdempotentOp-enc, IdempotentOpᵖ, ge_iff_le-simp_1
+from ml.Init.Data.AC use Context-eq_of_norm, Lean-Data-AC-Context, Lean-Data-AC-Expr, Lean-Data-AC-Expr-op-con, Lean-Data-AC-Expr-var-con, Variable
+from ml.Init.Data.Function use Injective, Surjective
+from ml.Init.Data.Order.Classes use Std-IsPreorder
+from ml.Init.Grind.Lemmas use eq_congr', imp_eq_of_eq_true_left
+from ml.Init.Grind.Order use Lean-Grind-Order-le_trans, le_of_eq_1
+from ml.Init.Prelude use List, List-cons-con, List-nil-con, Option, Option-none-con, Option-some-con, PLift-⁰, inst_trans_eq-⁰ˢˢ, inst_trans_eq_1-⁰ˢˢ
+from ml.Mathlib.Logic.Function.Basic use Involutive, Involutive-injective, Involutive-surjective
+from ml.Mathlib.Order.Basic use Eq-le, Pi-inst_compl, inst_h_imp, inst_s_diff
+from ml.Mathlib.Order.BooleanAlgebra.Defs use BooleanAlgebra, BooleanAlgebra-to_bounded_order, GeneralizedBooleanAlgebra
+from ml.Mathlib.Order.BoundedOrder.Basic use OrderBot, OrderTop, bot-le, bot_unique, inst_bot_forall, inst_top_forall, top_unique
+from ml.Mathlib.Order.BoundedOrder.Lattice use bot-sup-eq, inf-bot-eq, inf-top-eq, top-inf-eq
+from ml.Mathlib.Order.Defs.Lattice use DistribLattice, Lattice, Lattice-to_semilattice_inf, SemilatticeInf, SemilatticeSup, eq_of_inf-eq-sup-eq, inf-idem, inf-inf-distrib_left, inf-le_left, inf-sup_left, inf-sup_right, inf_assoc, inf_comm, inf_of_le_right, inst_associative_max_mathlib, inst_associative_min_mathlib, inst_commutative_max_mathlib, inst_commutative_min_mathlib, inst_idempotent_op_max_mathlib, inst_idempotent_op_min_mathlib, le-sup_left, le-sup_right, le_of_inf-le-sup-le, sup-idem, sup-inf_self, sup-le-sup_right, sup_assoc, sup_comm, sup_of_le_left
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, inst_is_preorder_mathlib, inst_trans_le, le_of_eq, le_refl
+from ml.Mathlib.Order.Defs.Prop use has_le
+from ml.Mathlib.Order.Disjoint use Disjoint, Disjoint-le-bot, IsCompl, IsCompl-le-sup_right_iff_inf_left_le, IsCompl-of_eq, IsCompl-symm, disjoint_iff_inf-le
+from ml.Mathlib.Order.Heyting.Basic use BiheytingAlgebra, BiheytingAlgebra-to_coheyting_algebra, GeneralizedCoheytingAlgebra, HeytingAlgebra, IsCompl-compl-eq, Pi-inst_heyting_algebra, compl-le-compl, hnot-inf-distrib, inst_generalized_heyting_algebra, le-sup-sdiff
+from ml.Mathlib.Order.Lattice.Root use inst_lattice, inst_semilattice_sup
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub sup-inf-sdiff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : GeneralizedBooleanAlgebra {ℓu}
+    α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    (x : α) → (y : α) →
+    let s2 : α = s1.to_semilattice_sup.sup (s1.inf x y) (i1.to_s_diff.sdiff x y) in
+    ◌≡◌ {ℓu} {A = α} s2 x
+sup-inf-sdiff = λ α. λ cα. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  λ x. λ y.
+  let s2 : α = s1.to_semilattice_sup.sup (s1.inf x y) (i1.to_s_diff.sdiff x y) in
+  ≡ᵖ_elim {ℓu} α cα s2 x (i1.sup_inf_sdiff x y)
+
+abbrev pub sdiff-le' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) → (i1 : GeneralizedBooleanAlgebra {ℓu}
+    α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : SemilatticeSup {ℓu} α = s1.to_semilattice_sup in
+    let s3 : LE {ℓu} α = s2.to_partial_order.to_preorder.to_le in
+    let s4 : α = i1.to_s_diff.sdiff x y in
+    ◌≤◌ {ℓu} {α = α} ⦃i = s3⦄ s4 x
+sdiff-le' = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : SemilatticeSup {ℓu} α = s1.to_semilattice_sup in
+  let s3 : LE {ℓu} α = s2.to_partial_order.to_preorder.to_le in
+  let s4 : α = i1.to_s_diff.sdiff x y in
+  let s5 : α = s1.inf x y in
+  let s6 : α = s2.sup s5 s4 in
+  record { out = (inst_trans_eq_1-⁰ˢˢ {ℓu, ℓu} {α = α} {β = α} ⦃cβ = cα⦄ s3.le).trans s4 s6 x
+  (le-sup_right {ℓu} α s2 s5 s4).out (≡ᵖ_intro {ℓu} α s6 x (sup-inf-sdiff {ℓu} α cα i1 x y)) }
+
+abbrev pub sdiff-sup_self' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) → (i1 : GeneralizedBooleanAlgebra {ℓu}
+    α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : SemilatticeSup {ℓu} α = s1.to_semilattice_sup in
+    let s3 : α → α → α = s2.sup in
+    let s4 : α = i1.to_s_diff.sdiff y x in
+    let s5 : α = s3 s4 x in
+    let s6 : α = s3 y x in
+    ◌≡◌ {ℓu} {A = α} s5 s6
+sdiff-sup_self' = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : SemilatticeSup {ℓu} α = s1.to_semilattice_sup in
+  let s3 : α → α → α = s2.sup in
+  let s4 : α = i1.to_s_diff.sdiff y x in
+  let s5 : α = s3 s4 x in
+  let s6 : α = s3 y x in
+  let s7 : Lean-Data-AC-Expr = Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-var-con
+  1) in
+  let s8 : Lean-Data-AC-Expr = Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 1) (Lean-Data-AC-Expr-var-con
+  2) in
+  let s9 : Lean-Data-AC-Expr = Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 0) s8 in
+  let s10 = Lean-Data-AC-Context {ℓu} α in
+  let s11 : α → α → α = s1.inf in
+  let s12 : α = s11 y x in
+  let s13 : α = s3 (s3 s12 s4) x in
+  let s14 : α = s11 x y in
+  let s15 : α = s3 s4 (s3 x s14) in
+  let s16 : α = s3 s14 s4 in
+  let s17 : α = s3 x s16 in
+  let s18 : s10 = record { op = s3; assoc = inst_associative_max_mathlib {ℓu} α cα s2; comm = Option-some-con
+  (record { down = Commutative-enc {ℓu} {α = α} s3 (inst_commutative_max_mathlib {ℓu} α cα s2) }); idem = Option-some-con
+  (record { down = IdempotentOp-enc {ℓu} {α = α} s3 (inst_idempotent_op_max_mathlib {ℓu} α cα s2) }); vars = List-cons-con
+  (record { value = x; neutral = Option-none-con }) (List-cons-con (record { value = s14; neutral = Option-none-con })
+  (List-cons-con (record { value = s4; neutral = Option-none-con }) List-nil-con)); arbitrary = x } in
+  let s19 : SemilatticeInf {ℓu} α = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s1⦄ in
+  let s20 : s10 = record { op = s11; assoc = inst_associative_min_mathlib {ℓu} α cα s19; comm = Option-some-con
+  (record { down = Commutative-enc {ℓu} {α = α} s11 (inst_commutative_min_mathlib {ℓu} α cα s19) }); idem = Option-some-con
+  (record { down = IdempotentOp-enc {ℓu} {α = α} s11 (inst_idempotent_op_min_mathlib {ℓu} α cα s19) });
+  vars = List-cons-con (record { value = x; neutral = Option-none-con }) (List-cons-con (record { value = y; neutral = Option-none-con })
+  List-nil-con); arbitrary = x } in
+  ≡ᵖ_elim {ℓu} α cα s5 s6 ((inst_trans_eq-⁰ˢˢ {ℓu, ℓu} {α = α} ⦃cα = cα⦄ {γ = α} (Eqᵖ {ℓu}
+  α)).trans s5 s13 s6 ((inst_trans_eq-⁰ˢˢ {ℓu, ℓu} {α = α} ⦃cα = cα⦄ {γ = α} (Eqᵖ {ℓu} α)).trans
+  s5 s15 s13 (coe 1 0 (i. El (Eqᵖ {ℓu} α s5 (s3 s4 (sup-inf_self {ℓu} α cα s1 x y i)))) (≡ᵖ_intro {ℓu}
+  α s5 s5 (λ _. s5))) (coe 1 0 (i. El (Eqᵖ {ℓu} α ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} s15 ((let a : ◌≡◌ {ℓu}
+  {A = α} s15 s17 = Context-eq_of_norm {ℓu} α cα s18 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 2)
+  s7) s9 (λ _. true) in a) i2)) (λ i2. s3 s4 (s3 x ((let a : ◌≡◌ {ℓu} {A = α} s14 s14 = Context-eq_of_norm {ℓu}
+  α cα s20 s7 s7 (λ _. true) in a) i2)))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} s13 ((let a : ◌≡◌ {ℓu}
+  {A = α} (s3 s16 x) s17 = Context-eq_of_norm {ℓu} α cα s18 (Lean-Data-AC-Expr-op-con s8 (Lean-Data-AC-Expr-var-con
+  0)) s9 (λ _. true) in a) i2)) (λ i2. s3 (s3 ((let a : ◌≡◌ {ℓu} {A = α} s12 s14 = Context-eq_of_norm {ℓu}
+  α cα s20 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 1) (Lean-Data-AC-Expr-var-con 0)) s7 (λ _. true) in a)
+  i2) s4) x)) i))) (≡ᵖ_intro {ℓu} α s17 s17 (λ _. s17)))) (≡ᵖ_intro {ℓu} α s13 s6 (λ i. s3 (sup-inf-sdiff {ℓu}
+  α cα i1 y x i) x)))
+
+abbrev pub GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_4 {ℓu_1} : (α : Type ℓu_1) →
+    (cα : Coded {ℓu_1} α) → (i1 : GeneralizedBooleanAlgebra {ℓu_1} α) →
+    let s1 : SemilatticeSup {ℓu_1} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup in
+    let s2 = s1.to_partial_order.to_preorder in
+    let s3 : α → α → α = s1.sup in
+    (y : α) → (x : α) →
+    let s4 : α = i1.to_s_diff.sdiff y x in
+    (z : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = s2.to_le⦄ (s3 y s4) (s3 (s3 s4 x) z)
+GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_4 = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_1} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup in
+  let s2 = s1.to_partial_order.to_preorder in
+  let s3 : α → α → α = s1.sup in
+  λ y. λ x.
+  let s4 : α = i1.to_s_diff.sdiff y x in
+  λ z.
+  let s5 : LE {ℓu_1} α = s2.to_le in
+  let s6 : Std-IsPreorder {ℓu_1} α ⦃i1 = s5⦄ = inst_is_preorder_mathlib {ℓu_1} α s2 in
+  let s7 = λ (y1 : α) (x1 : α) (z1 : α). Lean-Grind-Order-le_trans {ℓu_1} α s5 s6 y1 x1 z1 in
+  let s8 : α = s3 y s4 in
+  let s9 : α = s3 s4 x in
+  let s10 : Ω = s5.le s4 y in
+  let s11 : Ω = Eqᵖ {ℓu_1} α s8 y in
+  let s12 : α = s3 y x in
+  let s13 : α = s3 s9 z in
+  by_contra {0} (◌≤◌ {ℓu_1} {α = α} ⦃i = s5⦄ s8 s13) (λ x1 _ _. x1) (λ h_1. h_1 (s7 s8 y s13 (le_of_eq_1 {ℓu_1}
+  α s5 s6 s8 y (≡ᵖ_elim {ℓu_1} α cα s8 y (coe 0 1 (i. El (imp_eq_of_eq_true_left s10 s11 (eq_true {p = s10}
+  (sdiff-le' {ℓu_1} α cα y x i1).out) i)) (∀ᵖ_intro {0} (El s10) (λ _. s11) (λ a. ≡ᵖ_intro {ℓu_1}
+  α s8 y (sup_of_le_left {ℓu_1} α cα s1 y s4 (record { out = a }))))))) (s7 y s12 s13 (le-sup_left {ℓu_1}
+  α s1 y x) (s7 s12 s9 s13 (le_of_eq_1 {ℓu_1} α s5 s6 s12 s9 (Eq-symm {ℓu_1} {α = α} {a = s9} {b = s12}
+  (sdiff-sup_self' {ℓu_1} α cα x y i1))) (le-sup_left {ℓu_1} α s1 s9 z)))))
+
+abbrev pub inf-inf-sdiff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : GeneralizedBooleanAlgebra {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_distrib_lattice.to_lattice.inf in
+    (x : α) → (y : α) →
+    let s2 : α = s1 (s1 x y) (i1.to_s_diff.sdiff x y) in
+    ◌≡◌ {ℓu} {A = α} s2 i1.to_bot.bot
+inf-inf-sdiff = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_distrib_lattice.to_lattice.inf in
+  λ x. λ y.
+  let s2 : α = s1 (s1 x y) (i1.to_s_diff.sdiff x y) in
+  ≡ᵖ_elim {ℓu} α cα s2 i1.to_bot.bot (i1.inf_inf_sdiff x y)
+
+abbrev pub GeneralizedBooleanAlgebra-to_order_bot {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : GeneralizedBooleanAlgebra {ℓu}
+    α⦄ → OrderBot {ℓu} α ⦃i1 = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+GeneralizedBooleanAlgebra-to_order_bot {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = i1.to_distrib_lattice.to_lattice in
+  let s2 : PartialOrder {ℓu} α = s1.to_semilattice_sup.to_partial_order in
+  let s3 = ◌≤◌ {ℓu} {α = α} ⦃i = s2.to_preorder.to_le⦄ in
+  let s4 : α → α → α = s1.inf in
+  let s5 : SemilatticeInf {ℓu} α = record { to_partial_order = s2; inf = s4; inf_le_left = s1.inf_le_left; inf_le_right = s1.inf_le_right;
+  le_inf = s1.le_inf } in
+  record { to_bot = i1.to_bot; bot_le = λ a.
+  let s6 : α = i1.to_s_diff.sdiff a a in
+  coe 0 1 (i. s3 (≡ᵖ_elim {ℓu} α cα (s4 (s4 a a) s6) i1.to_bot.bot (i1.inf_inf_sdiff a a) i) a) (coe 1 0 (i. s3
+  (inf_assoc {ℓu} α cα s5 a a s6 i) a) (inf-le_left {ℓu} α s5 a (s4 a s6))) }
+
+abbrev pub sdiff-inf-sdiff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) → (i1 : GeneralizedBooleanAlgebra {ℓu}
+    α) →
+    let s1 : DistribLattice {ℓu} α = i1.to_distrib_lattice in
+    let s2 : Lattice {ℓu} α = s1.to_lattice in
+    let s3 : α → α → α = s2.inf in
+    let s4 : α = i1.to_s_diff.sdiff x y in
+    let s5 : α = i1.to_s_diff.sdiff y x in
+    let s6 : α = s3 s4 s5 in
+    let s7 : α = i1.to_bot.bot in
+    ◌≡◌ {ℓu} {A = α} s6 s7
+sdiff-inf-sdiff = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : DistribLattice {ℓu} α = i1.to_distrib_lattice in
+  let s2 : Lattice {ℓu} α = s1.to_lattice in
+  let s3 : α → α → α = s2.inf in
+  let s4 : α = i1.to_s_diff.sdiff x y in
+  let s5 : α = i1.to_s_diff.sdiff y x in
+  let s6 : α = s3 s4 s5 in
+  let s7 : α = i1.to_bot.bot in
+  let s8 : Lean-Data-AC-Expr = Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-var-con
+  1) in
+  let s9 : Lean-Data-AC-Expr = Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-op-con
+  (Lean-Data-AC-Expr-var-con 1) (Lean-Data-AC-Expr-var-con 2)) in
+  let s10 = Lean-Data-AC-Context {ℓu} α in
+  let s11 : (x1 : α) → (y1 : α) → (c : α) → El (Eqᵖ {ℓu} α x1 y1) → El (Eqᵖ {ℓu} α y1 c) →
+  El (Eqᵖ {ℓu} α x1 c) = (inst_trans_eq-⁰ˢˢ {ℓu, ℓu} {α = α} ⦃cα = cα⦄ {γ = α} (Eqᵖ {ℓu}
+  α)).trans in
+  let s12 : α = s3 (s3 x s4) s5 in
+  let s13 : α = s3 x s5 in
+  let s14 : α = s3 s13 s4 in
+  let s15 : SemilatticeSup {ℓu} α = s2.to_semilattice_sup in
+  let s16 : α → α → α = s15.sup in
+  let s17 : α = s3 y (s3 x x) in
+  let s18 : α = s16 s17 s13 in
+  let s19 : α = s3 s18 s4 in
+  let s20 : α = s3 y x in
+  let s21 : α = s3 x s20 in
+  let s22 : α = s16 s21 s13 in
+  let s23 : α = s3 s22 s4 in
+  let s24 : α = s3 (s3 x (s16 s20 s5)) s4 in
+  let s25 = inf-inf-sdiff {ℓu} α cα i1 in
+  let s26 : α = s3 x y in
+  let s27 : α = s3 s26 s4 in
+  let s28 : α = s16 s26 s13 in
+  let s29 : α = s3 s28 s4 in
+  let s30 : SemilatticeInf {ℓu} α = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s2⦄ in
+  let s31 : Associative {ℓu} {α = α} s3 = inst_associative_min_mathlib {ℓu} α cα s30 in
+  let s32 : Option {0} (PLift-⁰ (Commutativeᵖ {ℓu} {α = α} s3)) = Option-some-con (record { down = Commutative-enc {ℓu}
+  {α = α} s3 (inst_commutative_min_mathlib {ℓu} α cα s30) }) in
+  let s33 : Option {0} (PLift-⁰ (IdempotentOpᵖ {ℓu} {α = α} s3)) = Option-some-con (record { down = IdempotentOp-enc {ℓu}
+  {α = α} s3 (inst_idempotent_op_min_mathlib {ℓu} α cα s30) }) in
+  let s34 = Variable {ℓu} {α = α} s3 in
+  let s35 : s34 = record { value = s4; neutral = Option-none-con } in
+  let s36 : ◌≡◌ {ℓu} {A = α} s29 s29 = Context-eq_of_norm {ℓu} α cα (record { op = s3; assoc = s31;
+  comm = s32; idem = s33; vars = List-cons-con (record { value = s28; neutral = Option-none-con }) (List-cons-con
+  s35 List-nil-con); arbitrary = s28 }) s8 s8 (λ _. true) in
+  let s37 : ◌≡◌ {ℓu} {A = α} s28 s28 = Context-eq_of_norm {ℓu} α cα (record { op = s16; assoc = inst_associative_max_mathlib {ℓu}
+  α cα s15; comm = Option-some-con (record { down = Commutative-enc {ℓu} {α = α} s16 (inst_commutative_max_mathlib {ℓu}
+  α cα s15) }); idem = Option-some-con (record { down = IdempotentOp-enc {ℓu} {α = α} s16 (inst_idempotent_op_max_mathlib {ℓu}
+  α cα s15) }); vars = List-cons-con (record { value = s26; neutral = Option-none-con }) (List-cons-con (record {
+  value = s13; neutral = Option-none-con }) List-nil-con); arbitrary = s26 }) s8 s8 (λ _. true) in
+  let s38 : s10 = record { op = s3; assoc = s31; comm = s32; idem = s33; vars = List-cons-con (record { value = x;
+  neutral = Option-none-con }) (List-cons-con (record { value = y; neutral = Option-none-con }) List-nil-con); arbitrary = x } in
+  let s39 : List {ℓu + 1} s34 = List-cons-con (record { value = s5; neutral = Option-none-con }) List-nil-con in
+  let s40 : ◌≡◌ {ℓu} {A = α} s13 s13 = Context-eq_of_norm {ℓu} α cα (record { op = s3; assoc = s31;
+  comm = s32; idem = s33; vars = List-cons-con (record { value = x; neutral = Option-none-con }) s39; arbitrary = x })
+  s8 s8 (λ _. true) in
+  let s41 : α = s3 x s6 in
+  let s42 : s10 = record { op = s3; assoc = s31; comm = s32; idem = s33; vars = List-cons-con (record { value = x;
+  neutral = Option-none-con }) (List-cons-con s35 s39); arbitrary = x } in
+  Eq-symm {ℓu} {α = α} {a = s7} {b = s6} (≡ᵖ_elim {ℓu} α cα s7 s6 (s11 s7 s12 s6 (s11 s7 s14 s12 (s11
+  s7 s19 s14 (s11 s7 s23 s19 (s11 s7 s24 s23 (coe 0 1 (i. El (Eqᵖ {ℓu} α (s25 x y i) s24)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} α s27 (s3 (s3 x (sup-inf-sdiff {ℓu} α cα i1 y x i)) s4))) (≡ᵖ_intro {ℓu} α s27 s27 (λ _. s27))))
+  (≡ᵖ_intro {ℓu} α s24 s23 (λ i. s3 (inf-sup_left {ℓu} α cα s1 x s20 s5 i) s4))) (coe 1 0 (i. El (Eqᵖ {ℓu}
+  α ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} s23 (s36 i2)) (λ i2. s3 ((coe 0 1 (i3. ◌≡◌ {ℓu} {A = α}
+  s22 (s37 i3)) (λ i3. s16 ((let a : ◌≡◌ {ℓu} {A = α} s21 s26 = Context-eq_of_norm {ℓu} α cα s38 (Lean-Data-AC-Expr-op-con
+  (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 1) (Lean-Data-AC-Expr-var-con
+  0))) s8 (λ _. true) in a) i3) (s40 i3))) i2) s4)) i) ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} s19 (s36 i2)) (λ i2. s3
+  ((coe 0 1 (i3. ◌≡◌ {ℓu} {A = α} s18 (s37 i3)) (λ i3. s16 ((let a : ◌≡◌ {ℓu} {A = α} s17 s26 = Context-eq_of_norm {ℓu}
+  α cα s38 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 1) (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con
+  0) (Lean-Data-AC-Expr-var-con 0))) s8 (λ _. true) in a) i3) (s40 i3))) i2) s4)) i))) (≡ᵖ_intro {ℓu} α
+  s29 s29 (λ _. s29)))) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s3 (s16 (s3 y (inf-idem {ℓu} α cα s30 x i)) s13)
+  s4) s14)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (inf-sup_right {ℓu} α cα s1 s20 s13 s4 i) s14)) (coe 0 1 (i. El
+  (Eqᵖ {ℓu} α (s16 (s3 (inf_comm {ℓu} α cα s30 x y i) s4) s14) s14)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s16
+  (s25 x y i) s14) s14)) (≡ᵖ_intro {ℓu} α (s16 s7 s14) s14 (bot-sup-eq {ℓu} α cα s15 (GeneralizedBooleanAlgebra-to_order_bot {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄) s14))))))) (coe 1 0 (i. El (Eqᵖ {ℓu} α ((let a : ◌≡◌ {ℓu}
+  {A = α} s14 s41 = Context-eq_of_norm {ℓu} α cα s42 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con
+  0) (Lean-Data-AC-Expr-var-con 2)) (Lean-Data-AC-Expr-var-con 1)) s9 (λ _. true) in a) i) ((let a : ◌≡◌ {ℓu}
+  {A = α} s12 s41 = Context-eq_of_norm {ℓu} α cα s42 (Lean-Data-AC-Expr-op-con s8 (Lean-Data-AC-Expr-var-con
+  2)) s9 (λ _. true) in a) i))) (≡ᵖ_intro {ℓu} α s41 s41 (λ _. s41)))) (≡ᵖ_intro {ℓu} α s12 s6 (λ i. s3
+  (inf_of_le_right {ℓu} α cα s30 x s4 (sdiff-le' {ℓu} α cα x y i1) i) s5))))
+
+abbrev pub inf-sdiff_self_right {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) →
+    (i1 : GeneralizedBooleanAlgebra {ℓu} α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : α → α → α = s1.inf in
+    let s3 : α = i1.to_s_diff.sdiff y x in
+    let s4 : α = s2 x s3 in
+    let s5 : α = i1.to_bot.bot in
+    ◌≡◌ {ℓu} {A = α} s4 s5
+inf-sdiff_self_right = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : α → α → α = s1.inf in
+  let s3 : α = i1.to_s_diff.sdiff y x in
+  let s4 : α = s2 x s3 in
+  let s5 : α = i1.to_bot.bot in
+  let s6 : SemilatticeSup {ℓu} α = s1.to_semilattice_sup in
+  let s7 : α → α → α = s6.sup in
+  let s8 : α = s2 x y in
+  let s9 : α = i1.to_s_diff.sdiff x y in
+  let s10 : α = s2 s9 s3 in
+  ≡ᵖ_elim {ℓu} α cα s4 s5 ((inst_trans_eq-⁰ˢˢ {ℓu, ℓu} {α = α} ⦃cα = cα⦄ {γ = α} (Eqᵖ {ℓu}
+  α)).trans s4 (s2 (s7 s8 s9) s3) s5 (coe 1 0 (i. El (Eqᵖ {ℓu} α s4 (s2 (sup-inf-sdiff {ℓu} α cα i1 x
+  y i) s3))) (≡ᵖ_intro {ℓu} α s4 s4 (λ _. s4))) (coe 1 0 (i. El (Eqᵖ {ℓu} α (inf-sup_right {ℓu} α
+  cα i1.to_distrib_lattice s8 s9 s3 i) s5)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s7 (s2 (inf_comm {ℓu} α cα (Lattice-to_semilattice_inf {ℓu}
+  {α = α} ⦃self = s1⦄) x y i) s3) s10) s5)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s7 (inf-inf-sdiff {ℓu} α
+  cα i1 y x i) s10) s5)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s7 s5 (sdiff-inf-sdiff {ℓu} α cα x y i1 i)) s5))
+  (≡ᵖ_intro {ℓu} α (s7 s5 s5) s5 (bot-sup-eq {ℓu} α cα s6 (GeneralizedBooleanAlgebra-to_order_bot {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄) s5)))))))
+
+abbrev pub GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_2 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = SemilatticeSup {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : GeneralizedBooleanAlgebra {ℓu_1} α) →
+    let s2 = i1.to_distrib_lattice in
+    let s3 : Lattice {ℓu_1} α = s2.to_lattice in
+    let s4 : s1 = s3.to_semilattice_sup in
+    let s5 : α → α → α = s3.inf in
+    (y : α) → (x : α) →
+    let s6 : α = i1.to_s_diff.sdiff y x in
+    (z : α) → (h : ◌≤◌ {ℓu_1} {α = α} ⦃i = s4.to_partial_order.to_preorder.to_le⦄ s6 z) → El
+    (Eqᵖ {ℓu_1} α (s5 y s6) (s5 (s4.sup x z) s6))
+GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_2 = λ α.
+  let s1 = SemilatticeSup {ℓu_1} α in
+  λ cα. λ i1.
+  let s2 = i1.to_distrib_lattice in
+  let s3 : Lattice {ℓu_1} α = s2.to_lattice in
+  let s4 : s1 = s3.to_semilattice_sup in
+  let s5 : α → α → α = s3.inf in
+  λ y. λ x.
+  let s6 : α = i1.to_s_diff.sdiff y x in
+  λ z. λ h.
+  let s7 : Lattice {ℓu_1} α = s2.to_lattice in
+  let s8 : α → α → α = s7.inf in
+  let s9 : s1 = s7.to_semilattice_sup in
+  let s10 : α → α → α = s9.sup in
+  let s11 : LE {ℓu_1} α = s9.to_partial_order.to_preorder.to_le in
+  let s12 : SemilatticeInf {ℓu_1} α = Lattice-to_semilattice_inf {ℓu_1} {α = α} ⦃self = s7⦄ in
+  let s13 : α = s8 y s6 in
+  let s14 : Ω = s11.le s6 y in
+  let s15 : Ω = Eqᵖ {ℓu_1} α s13 s6 in
+  let s16 : α = s8 (s10 x z) s6 in
+  let s17 : α = s8 z s6 in
+  let s18 : Ω = s11.le s6 z in
+  let s19 : Ω = Eqᵖ {ℓu_1} α s17 s6 in
+  ≡ᵖ_intro {ℓu_1} α s13 s16 (by_contra {ℓu_1} (◌≡◌ {ℓu_1} {A = α} s13 s16) (path-prop {ℓu_1}
+  α cα s13 s16) (λ h_1. h_1 (≡ᵖ_elim {ℓu_1} α cα s13 s16 (coe 0 1 (i. El (eq_congr' {ℓu_1} α cα s16
+  s6 s13 s16 (λ _. s16) (Eq-symm {ℓu_1} {α = α} {a = s13} {b = s6} (≡ᵖ_elim {ℓu_1} α cα s13 s6 (coe 0 1 (i2. El
+  (imp_eq_of_eq_true_left s14 s15 (eq_true {p = s14} (sdiff-le' {ℓu_1} α cα y x i1).out) i2)) (∀ᵖ_intro {0}
+  (El s14) (λ _. s15) (λ a. ≡ᵖ_intro {ℓu_1} α s13 s6 (inf_of_le_right {ℓu_1} α cα s12 y s6 (record {
+  out = a }))))))) i)) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α s16 (≡ᵖ_elim {ℓu_1} α cα s17 s6 (coe 0 1 (i2. El
+  (imp_eq_of_eq_true_left s18 s19 (eq_true {p = s18} h.out) i2)) (∀ᵖ_intro {0} (El s18) (λ _. s19) (λ a. ≡ᵖ_intro {ℓu_1}
+  α s17 s6 (inf_of_le_right {ℓu_1} α cα s12 z s6 (record { out = a }))))) i))) (coe 0 1 (i. El (Eqᵖ {ℓu_1}
+  α s16 (bot-sup-eq {ℓu_1} α cα s9 (GeneralizedBooleanAlgebra-to_order_bot {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄) s17 i))) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α s16 (s10 (inf-sdiff_self_right {ℓu_1} α cα x y
+  i1 i) s17))) (≡ᵖ_intro {ℓu_1} α s16 (s10 (s8 x s6) s17) (inf-sup_right {ℓu_1} α cα s2 x z s6)))))))))
+
+abbrev pub GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_7 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1}
+    α) (i1 : GeneralizedBooleanAlgebra {ℓu_1} α) → (a : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    i1.to_bot.bot a
+GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_7 α cα i1 = (GeneralizedBooleanAlgebra-to_order_bot {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).bot_le
+
+abbrev pub inf-sdiff_self_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) →
+    (i1 : GeneralizedBooleanAlgebra {ℓu} α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : α = i1.to_s_diff.sdiff y x in
+    ◌≡◌ {ℓu} {A = α} (s1.inf s2 x) i1.to_bot.bot
+inf-sdiff_self_left = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : α = i1.to_s_diff.sdiff y x in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (inf_comm {ℓu} α cα (Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s1⦄)
+  s2 x i) i1.to_bot.bot) (inf-sdiff_self_right {ℓu} α cα x y i1)
+
+abbrev pub GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_6 {ℓu_1} : (α : Type ℓu_1) →
+    (cα : Coded {ℓu_1} α) → (i1 : GeneralizedBooleanAlgebra {ℓu_1} α) →
+    let s1 : SemilatticeSup {ℓu_1} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup in
+    let s2 : Preorder {ℓu_1} α = s1.to_partial_order.to_preorder in
+    let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2.to_le⦄ in
+    let s4 : α → α → α = s1.sup in
+    (x : α) → (z : α) →
+    let s5 : α = s4 z x in
+    s3 (s4 (s4 x z) x) s5
+GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_6 = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_1} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup in
+  let s2 : Preorder {ℓu_1} α = s1.to_partial_order.to_preorder in
+  let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2.to_le⦄ in
+  let s4 : α → α → α = s1.sup in
+  λ x. λ z.
+  let s5 : α = s4 z x in
+  coe 1 0 (i. s3 (sup_assoc {ℓu_1} α cα s1 x z x i) s5) (coe 1 0 (i. s3 (sup_comm {ℓu_1} α cα s1 x s5 i)
+  s5) (coe 1 0 (i. s3 (sup_assoc {ℓu_1} α cα s1 z x x i) s5) (coe 1 0 (i. s3 (s4 z (sup-idem {ℓu_1} α cα
+  s1 x i)) s5) (le_refl {ℓu_1} α s2 s5))))
+
+abbrev pub GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu}
+    α⦄ ⦃i1 : GeneralizedBooleanAlgebra {ℓu} α⦄ → GeneralizedCoheytingAlgebra {ℓu} α
+GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = i1.to_distrib_lattice in
+  let s2 : Lattice {ℓu} α = s1.to_lattice in
+  let s3 = SemilatticeSup {ℓu} α in
+  let s4 : Lattice {ℓu} α = s1.to_lattice in
+  let s5 : s3 = s4.to_semilattice_sup in
+  let s6 : Preorder {ℓu} α = s5.to_partial_order.to_preorder in
+  let s7 : LE {ℓu} α = s6.to_le in
+  let s8 : α → α → Ω = s7.le in
+  let s9 : α → α → α = s5.sup in
+  let s10 : α → α → α = s4.inf in
+  let s11 : s3 = s2.to_semilattice_sup in
+  let s12 : α → α → α = s11.sup in
+  let s13 : Lean-Data-AC-Expr = Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-op-con
+  (Lean-Data-AC-Expr-var-con 1) (Lean-Data-AC-Expr-var-con 2)) in
+  record { to_lattice = s2; to_order_bot = record { to_bot = i1.to_bot; bot_le = GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_7 {ℓu}
+  α cα i1 }; to_s_diff = record { sdiff = i1.to_s_diff.sdiff }; sdiff_le_iff = λ y x z.
+  let s14 : α = i1.to_s_diff.sdiff y x in
+  let s15 : α = s10 y s14 in
+  let s16 : α = s9 s14 x in
+  let s17 : α = s9 y x in
+  let s18 : α = s9 x z in
+  let s19 : α = s10 s18 s14 in
+  let s20 : α = s12 x (s12 z s14) in
+  let s21 : Lean-Data-AC-Context {ℓu} α = record { op = s12; assoc = inst_associative_max_mathlib {ℓu} α cα
+  s11; comm = Option-some-con (record { down = Commutative-enc {ℓu} {α = α} s12 (inst_commutative_max_mathlib {ℓu}
+  α cα s11) }); idem = Option-some-con (record { down = IdempotentOp-enc {ℓu} {α = α} s12 (inst_idempotent_op_max_mathlib {ℓu}
+  α cα s11) }); vars = List-cons-con (record { value = x; neutral = Option-none-con }) (List-cons-con (record {
+  value = z; neutral = Option-none-con }) (List-cons-con (record { value = s14; neutral = Option-none-con }) List-nil-con));
+  arbitrary = x } in
+  let s22 : α = s10 z x in
+  let s23 : α = s9 s18 x in
+  ↔ᵖ_intro (s8 s14 z) (s8 y s18) (λ h. (le_of_inf-le-sup-le {ℓu} α cα s1 y s18 s14 (le_of_eq {ℓu} α
+  s6 s15 s19 (≡ᵖ_elim {ℓu} α cα s15 s19 (GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_2 {ℓu}
+  α cα i1 y x z (record { out = h })))) (record { out = (inst_trans_eq_1-⁰ˢˢ {ℓu, ℓu} {α = α} {β = α}
+  ⦃cβ = cα⦄ s8).trans (s9 y s14) (s9 s16 z) (s9 s18 s14) (GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_4 {ℓu}
+  α cα i1 y x z).out (coe 1 0 (i. El (Eqᵖ {ℓu} α ((let a : ◌≡◌ {ℓu} {A = α} (s12 (s12 s14 x) z)
+  s20 = Context-eq_of_norm {ℓu} α cα s21 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con
+  2) (Lean-Data-AC-Expr-var-con 0)) (Lean-Data-AC-Expr-var-con 1)) s13 (λ _. true) in a) i) ((let a : ◌≡◌ {ℓu}
+  {A = α} (s12 (s12 x z) s14) s20 = Context-eq_of_norm {ℓu} α cα s21 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-op-con
+  (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-var-con 1)) (Lean-Data-AC-Expr-var-con 2)) s13 (λ _. true) in a)
+  i))) (≡ᵖ_intro {ℓu} α s20 s20 (λ _. s20))) })).out) (λ h. (le_of_inf-le-sup-le {ℓu} α cα s1 s14 z
+  x (le_of_eq_of_le {ℓu} {α = α} {a = s10 s14 x} {b = i1.to_bot.bot} {c = s22} ⦃i = s7⦄ (inf-sdiff_self_left {ℓu}
+  α cα x y i1) (bot-le {ℓu} α s7 (GeneralizedBooleanAlgebra-to_order_bot {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄)
+  s22)) (record { out = (inst_trans_le {ℓu} {α = α} ⦃i1 = s6⦄).trans s16 s23 (s9 z x) ((inst_trans_eq-⁰ˢˢ {ℓu, ℓu}
+  {α = α} ⦃cα = cα⦄ {γ = α} s8).trans s16 s17 s23 (≡ᵖ_intro {ℓu} α s16 s17 (sdiff-sup_self' {ℓu}
+  α cα x y i1)) (sup-le-sup_right {ℓu} α s5 y s18 (record { out = h }) x).out) (GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_6 {ℓu}
+  α cα i1 x z).out })).out) }
+
+abbrev pub sup-compl-eq-top {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (i1 : BooleanAlgebra {ℓu}
+    α) →
+    let s1 : SemilatticeSup {ℓu} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup in
+    let s2 : α = s1.sup x (i1.to_compl.compl x) in
+    ◌≡◌ {ℓu} {A = α} s2 i1.to_top.top
+sup-compl-eq-top = λ α. λ cα. λ x. λ i1.
+  let s1 : SemilatticeSup {ℓu} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup in
+  let s2 : α = s1.sup x (i1.to_compl.compl x) in
+  top_unique {ℓu} α cα s1.to_partial_order (BooleanAlgebra-to_bounded_order {ℓu} {α = α} ⦃h = i1⦄).to_order_top
+  s2 (i1.top_le_sup_compl x)
+
+abbrev pub inf-compl-eq-bot' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (i1 : BooleanAlgebra {ℓu}
+    α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : α = s1.inf x (i1.to_compl.compl x) in
+    ◌≡◌ {ℓu} {A = α} s2 i1.to_bot.bot
+inf-compl-eq-bot' = λ α. λ cα. λ x. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : α = s1.inf x (i1.to_compl.compl x) in
+  bot_unique {ℓu} α cα s1.to_semilattice_sup.to_partial_order (BooleanAlgebra-to_bounded_order {ℓu} {α = α}
+  ⦃h = i1⦄).to_order_bot s2 (i1.inf_compl_le_bot x)
+
+abbrev pub BooleanAlgebra-to_generalized_boolean_algebra {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : BooleanAlgebra {ℓu}
+    α⦄ → GeneralizedBooleanAlgebra {ℓu} α
+BooleanAlgebra-to_generalized_boolean_algebra {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = i1.to_distrib_lattice in
+  let s2 : Lattice {ℓu} α = s1.to_lattice in
+  let s3 : α → α → α = s2.inf in
+  let s4 = BooleanAlgebra-to_bounded_order {ℓu} {α = α} ⦃h = i1⦄ in
+  let s5 : Lattice {ℓu} α = s1.to_lattice in
+  let s6 : α → α → α = s5.inf in
+  let s7 : α = i1.to_bot.bot in
+  record { to_distrib_lattice = s1; to_s_diff = i1.to_s_diff; to_bot = i1.to_bot; sup_inf_sdiff = λ a b.
+  let s8 : α = i1.to_compl.compl b in
+  coe 1 0 (i. El (Eqᵖ {ℓu} α (s2.to_semilattice_sup.sup (s3 a b) (≡ᵖ_elim {ℓu} α cα (i1.to_s_diff.sdiff
+  a b) (s3 a s8) (i1.sdiff_eq a b) i)) a)) (coe 0 1 (i. El (Eqᵖ {ℓu} α (inf-sup_left {ℓu} α cα s1 a b s8
+  i) a)) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s3 a (sup-compl-eq-top {ℓu} α cα b i1 i)) a)) (≡ᵖ_intro {ℓu}
+  α (s3 a i1.to_top.top) a (inf-top-eq {ℓu} α cα (Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s2⦄)
+  s4.to_order_top a)))); inf_inf_sdiff = λ a b.
+  let s8 : α = i1.to_compl.compl b in
+  coe 1 0 (i. El (Eqᵖ {ℓu} α (s6 (s6 a b) (≡ᵖ_elim {ℓu} α cα (i1.to_s_diff.sdiff a b) (s6 a s8) (i1.sdiff_eq
+  a b) i)) s7)) (coe 0 1 (i. El (Eqᵖ {ℓu} α (inf-inf-distrib_left {ℓu} α cα (record { to_partial_order = s5.to_semilattice_sup.to_partial_order;
+  inf = s6; inf_le_left = s5.inf_le_left; inf_le_right = s5.inf_le_right; le_inf = s5.le_inf }) a b s8 i) s7)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} α (s6 a (inf-compl-eq-bot' {ℓu} α cα b i1 i)) s7)) (≡ᵖ_intro {ℓu} α (s6 a s7) s7 (inf-bot-eq {ℓu}
+  α cα (Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s5⦄) s4.to_order_bot a)))) }
+
+abbrev pub IsCompl-compl {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (i1 : BooleanAlgebra {ℓu}
+    α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : α = i1.to_compl.compl x in
+    IsCompl {ℓu} {α = α} ⦃i1 = s1.to_semilattice_sup.to_partial_order⦄ ⦃i2 = BooleanAlgebra-to_bounded_order {ℓu}
+    {α = α} ⦃h = i1⦄⦄ x s2
+IsCompl-compl = λ α. λ cα. λ x. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : α = i1.to_compl.compl x in
+  IsCompl-of_eq {ℓu} α cα s1 (BooleanAlgebra-to_bounded_order {ℓu} {α = α} ⦃h = i1⦄) x s2 (inf-compl-eq-bot' {ℓu}
+  α cα x i1) (sup-compl-eq-top {ℓu} α cα x i1)
+
+abbrev pub himp-eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) → (i1 : BooleanAlgebra {ℓu}
+    α) →
+    let s1 : α = i1.to_h_imp.himp x y in
+    let s2 : α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.sup y (i1.to_compl.compl x) in
+    ◌≡◌ {ℓu} {A = α} s1 s2
+himp-eq = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : α = i1.to_h_imp.himp x y in
+  let s2 : α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.sup y (i1.to_compl.compl x) in
+  ≡ᵖ_elim {ℓu} α cα s1 s2 (i1.himp_eq x y)
+
+abbrev pub BooleanAlgebra-to_biheyting_algebra {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : BooleanAlgebra {ℓu}
+    α⦄ → BiheytingAlgebra {ℓu} α
+BooleanAlgebra-to_biheyting_algebra {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = i1.to_distrib_lattice in
+  let s2 : Lattice {ℓu} α = s1.to_lattice in
+  let s3 = SemilatticeSup {ℓu} α in
+  let s4 : Lattice {ℓu} α = s1.to_lattice in
+  let s5 : s3 = s4.to_semilattice_sup in
+  let s6 : LE {ℓu} α = s5.to_partial_order.to_preorder.to_le in
+  let s7 : α → α → Ω = s6.le in
+  let s8 = i1.to_compl.compl in
+  let s9 = BooleanAlgebra-to_bounded_order {ℓu} {α = α} ⦃h = i1⦄ in
+  let s10 : α = i1.to_bot.bot in
+  let s11 : s3 = s2.to_semilattice_sup in
+  let s12 : α = i1.to_top.top in
+  record { to_heyting_algebra = record { to_generalized_heyting_algebra = record { to_lattice = s2; to_order_top = record {
+  to_top = i1.to_top; le_top = i1.le_top }; to_h_imp = i1.to_h_imp; le_himp_iff = λ a b c.
+  let s13 : α = s8 b in
+  let s14 : α = s4.inf a b in
+  let s15 : α = s5.sup c s13 in
+  let s16 : Ω = s7 s14 c in
+  let s17 : ◌↔◌ {0, 0} (◌≤◌ {ℓu} {α = α} ⦃i = s6⦄ a s15) (◌≤◌ {ℓu} {α = α} ⦃i = s6⦄
+  s14 c) = IsCompl-le-sup_right_iff_inf_left_le {ℓu} α cα s1 s9 b s13 a c (IsCompl-compl {ℓu} α cα b i1) in
+  coe 1 0 (i. El (Iffᵖ (s7 a (≡ᵖ_elim {ℓu} α cα (i1.to_h_imp.himp b c) s15 (i1.himp_eq b c) i)) s16))
+  (coe 1 0 (i. El (Iffᵖ (propext {a = s7 a s15} {b = s16} (λ x. (s17.0 (record { out = x })).out, λ x. (s17.1
+  (record { out = x })).out) i) s16)) (↔ᵖ_intro s16 s16 (Iff-rfl {a = s16}).0 (Iff-rfl {a = s16}).1)) }; to_order_bot = record {
+  to_bot = i1.to_bot; bot_le = i1.bot_le }; to_compl = i1.to_compl; himp_bot = λ x.
+  let s13 : α = i1.to_h_imp.himp x s10 in
+  let s14 : α = s8 x in
+  coe 0 1 (i. El (Eqᵖ {ℓu} α s13 (bot-sup-eq {ℓu} α cα s11 s9.to_order_bot s14 i))) (≡ᵖ_intro {ℓu}
+  α s13 (s11.sup s10 s14) (himp-eq {ℓu} α cα x s10 i1)) }; to_s_diff = i1.to_s_diff; sdiff_le_iff = (GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = BooleanAlgebra-to_generalized_boolean_algebra {ℓu} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄⦄).sdiff_le_iff; to_h_not = record { hnot = i1.to_compl.compl }; top_sdiff = λ a.
+  let s13 : α = s8 a in
+  let s14 : α = s2.inf s12 s13 in
+  coe 1 0 (i. El (Eqᵖ {ℓu} α (≡ᵖ_elim {ℓu} α cα (i1.to_s_diff.sdiff s12 a) s14 (i1.sdiff_eq s12 a)
+  i) s13)) (≡ᵖ_intro {ℓu} α s14 s13 (top-inf-eq {ℓu} α cα (Lattice-to_semilattice_inf {ℓu} {α = α}
+  ⦃self = s2⦄) s9.to_order_top s13)) }
+
+abbrev pub Pi-instBooleanAlgebra-proof_7 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (α : ι → Type ℓu_2) →
+    (cα : (a1 : ι) → Coded {ℓu_2} (α a1)) → (i1 : (a1 : ι) → BooleanAlgebra {ℓu_2} (α a1)) → (a : (a1 : ι) →
+    α a1) → ◌≤◌ {ℓu_1 ⊔ ℓu_2} {α = (a1 : ι) → α a1} ⦃i = has_le {ℓu_1, ℓu_2} {ι = ι}
+    {π = α} ⦃i1 = λ i. (i1 i).to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄⦄
+    (inst_bot_forall {ℓu_1, ℓu_2} {ι = ι} {α' = α} ⦃i1 = λ i. (i1 i).to_bot⦄).bot a
+Pi-instBooleanAlgebra-proof_7 = λ ι. λ α. λ cα. λ i1. λ a. (Pi-inst_heyting_algebra {ℓu_1, ℓu_2} {ι = ι}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = λ i. (BooleanAlgebra-to_biheyting_algebra {ℓu_2} {α = α i} ⦃cα = cα
+  i⦄ ⦃i1 = i1 i⦄).to_heyting_algebra⦄).to_order_bot.bot_le a
+
+abbrev pub Pi-instBooleanAlgebra-proof_12 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (α : ι → Type ℓu_2) →
+    let s1 = (a : ι) → α a in
+    (cα : (a : ι) → Coded {ℓu_2} (α a)) → (i1 : (a : ι) → BooleanAlgebra {ℓu_2} (α a)) → (x : s1) →
+    (x' : s1) →
+    let s2 : s1 = (inst_h_imp {ℓu_1, ℓu_2} {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_h_imp⦄).himp x x' in
+    let s3 : s1 = (inst_semilattice_sup {ℓu_1, ℓu_2} {ι = ι} {α' = α} ⦃cα' = cα⦄ ⦃i1 = λ i. (i1
+    i).to_distrib_lattice.to_lattice.to_semilattice_sup⦄).sup x' ((Pi-inst_compl {ℓu_1, ℓu_2} {ι = ι} {π = α}
+    ⦃i1 = λ i. (i1 i).to_compl⦄).compl x) in
+    El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s2 s3)
+Pi-instBooleanAlgebra-proof_12 = λ ι. λ α.
+  let s1 = (a : ι) → α a in
+  λ cα. λ i1. λ x. λ x'.
+  let s2 : s1 = (inst_h_imp {ℓu_1, ℓu_2} {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_h_imp⦄).himp x x' in
+  let s3 : s1 = (inst_semilattice_sup {ℓu_1, ℓu_2} {ι = ι} {α' = α} ⦃cα' = cα⦄ ⦃i1 = λ i. (i1 i).to_distrib_lattice.to_lattice.to_semilattice_sup⦄).sup
+  x' ((Pi-inst_compl {ℓu_1, ℓu_2} {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_compl⦄).compl x) in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 s2 s3 (λ i x1. himp-eq {ℓu_2} (α x1) (cα x1) (x x1) (x' x1) (i1 x1) i)
+
+abbrev pub compl-compl {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : BooleanAlgebra {ℓu} α) →
+    (x : α) →
+    let s1 : α = i1.to_compl.compl x in
+    ◌≡◌ {ℓu} {A = α} (i1.to_compl.compl s1) x
+compl-compl = λ α. λ cα. λ i1. λ x.
+  let s1 : α = i1.to_compl.compl x in
+  IsCompl-compl-eq {ℓu} α cα (BooleanAlgebra-to_biheyting_algebra {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).to_heyting_algebra
+  s1 x (IsCompl-symm {ℓu} α i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order (BooleanAlgebra-to_bounded_order {ℓu}
+  {α = α} ⦃h = i1⦄) x s1 (IsCompl-compl {ℓu} α cα x i1))
+
+abbrev pub compl_involutive {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : BooleanAlgebra {ℓu}
+    α) →
+    let s1 : α → α = i1.to_compl.compl in
+    Involutive {ℓu} {α = α} s1
+compl_involutive = λ α. λ cα. λ i1.
+  let s1 : α → α = i1.to_compl.compl in
+  record { out = ∀ᵖ_intro {ℓu} α (λ x. Eqᵖ {ℓu} α (s1 (s1 x)) x) (λ x. ≡ᵖ_intro {ℓu} α (s1
+  (s1 x)) x (compl-compl {ℓu} α cα i1 x)) }
+
+abbrev pub sdiff-eq {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (x y : α) (i1 : BooleanAlgebra {ℓu} α) →
+    ◌≡◌ {ℓu} {A = α} (i1.to_s_diff.sdiff x y) (i1.to_distrib_lattice.to_lattice.inf x (i1.to_compl.compl
+    y))
+sdiff-eq α cα x y i1 = ≡ᵖ_elim {ℓu} α cα (i1.to_s_diff.sdiff x y) (i1.to_distrib_lattice.to_lattice.inf
+  x (i1.to_compl.compl y)) (i1.sdiff_eq x y)
+
+abbrev pub Pi-instBooleanAlgebra-proof_11 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (α : ι → Type ℓu_2) →
+    let s1 = (a : ι) → α a in
+    (cα : (a : ι) → Coded {ℓu_2} (α a)) → (i1 : (a : ι) → BooleanAlgebra {ℓu_2} (α a)) → (x : s1) →
+    (x' : s1) →
+    let s2 : s1 = (inst_s_diff {ℓu_1, ℓu_2} {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_s_diff⦄).sdiff x x' in
+    let s3 : s1 = (inst_lattice {ℓu_1, ℓu_2} {ι = ι} {α' = α} ⦃cα' = cα⦄ ⦃i1 = λ i. (i1 i).to_distrib_lattice.to_lattice⦄).inf
+    x ((Pi-inst_compl {ℓu_1, ℓu_2} {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_compl⦄).compl x') in
+    El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s2 s3)
+Pi-instBooleanAlgebra-proof_11 = λ ι. λ α.
+  let s1 = (a : ι) → α a in
+  λ cα. λ i1. λ x. λ x'.
+  let s2 : s1 = (inst_s_diff {ℓu_1, ℓu_2} {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_s_diff⦄).sdiff x x' in
+  let s3 : s1 = (inst_lattice {ℓu_1, ℓu_2} {ι = ι} {α' = α} ⦃cα' = cα⦄ ⦃i1 = λ i. (i1 i).to_distrib_lattice.to_lattice⦄).inf
+  x ((Pi-inst_compl {ℓu_1, ℓu_2} {ι = ι} {π = α} ⦃i1 = λ i. (i1 i).to_compl⦄).compl x') in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 s2 s3 (λ i x1. sdiff-eq {ℓu_2} (α x1) (cα x1) (x x1) (x' x1) (i1 x1)
+  i)
+
+abbrev pub sdiff_unique {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) → (z : α) →
+    (i1 : GeneralizedBooleanAlgebra {ℓu} α) →
+    let s2 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s3 : SemilatticeSup {ℓu} α = s2.to_semilattice_sup in
+    let s4 : α → α → α = s3.sup in
+    let s5 : α → α → α = s2.inf in
+    let s6 : α = s5 x y in
+    let s7 : α = s4 s6 z in
+    let s8 : α = s5 s6 z in
+    let s9 : α = i1.to_bot.bot in
+    let s10 : α = i1.to_s_diff.sdiff x y in
+    (s : ◌≡◌ {ℓu} {A = α} s7 x) → (i : ◌≡◌ {ℓu} {A = α} s8 s9) → ◌≡◌ {ℓu} {A = α}
+    s10 z
+sdiff_unique = λ α. λ cα. λ x. λ y. λ z. λ i1.
+  let s2 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s3 : SemilatticeSup {ℓu} α = s2.to_semilattice_sup in
+  let s4 : α → α → α = s3.sup in
+  let s5 : α → α → α = s2.inf in
+  let s6 : α = s5 x y in
+  let s7 : α = s4 s6 z in
+  let s8 : α = s5 s6 z in
+  let s9 : α = i1.to_bot.bot in
+  let s10 : α = i1.to_s_diff.sdiff x y in
+  λ s. λ i.
+  let s11 : SemilatticeInf {ℓu} α = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s2⦄ in
+  let s12 : α = s5 s10 s6 in
+  let s13 : Ω = Eqᵖ {ℓu} α s8 s9 in
+  let s14 : α = s4 s10 s6 in
+  let s15 : Ω = Eqᵖ {ℓu} α s7 x in
+  Eq-symm {ℓu} {α = α} {a = z} {b = s10} (eq_of_inf-eq-sup-eq {ℓu} α cα i1.to_distrib_lattice s6 z s10 (coe 0 1 (i2. ◌≡◌ {ℓu}
+  {A = α} (inf_comm {ℓu} α cα s11 s6 z i2) s12) (≡ᵖ_elim {ℓu} α cα s8 s12 (coe 0 1 (i2. El ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s13 (Eqᵖ {ℓu} α s8 ((coe 0 1 (i4. ◌≡◌ {ℓu} {A = α} (inf-inf-sdiff {ℓu} α cα i1 x y
+  i4) s12) (λ i4. inf_comm {ℓu} α cα s11 s6 s10 i4)) i3))) (λ _. s13)) i2)) (≡ᵖ_intro {ℓu} α s8 s9
+  i)))) (coe 0 1 (i2. ◌≡◌ {ℓu} {A = α} (sup_comm {ℓu} α cα s3 s6 z i2) s14) (≡ᵖ_elim {ℓu} α
+  cα s7 s14 (coe 0 1 (i2. El ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s15 (Eqᵖ {ℓu} α s7 ((coe 0 1 (i4. ◌≡◌ {ℓu}
+  {A = α} (sup-inf-sdiff {ℓu} α cα i1 x y i4) s14) (λ i4. sup_comm {ℓu} α cα s3 s6 s10 i4)) i3))) (λ _. s15))
+  i2)) (≡ᵖ_intro {ℓu} α s7 x s)))))
+
+abbrev pub inf-sdiff_assoc {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : GeneralizedBooleanAlgebra {ℓu}
+    α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : α → α → α = s1.inf in
+    (x : α) → (y : α) →
+    let s3 : α = s2 x y in
+    (z : α) →
+    let s4 : α = i1.to_s_diff.sdiff y z in
+    let s5 : α = s2 x s4 in
+    ◌≡◌ {ℓu} {A = α} (i1.to_s_diff.sdiff s3 z) s5
+inf-sdiff_assoc = λ α. λ cα. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : α → α → α = s1.inf in
+  λ x. λ y.
+  let s3 : α = s2 x y in
+  λ z.
+  let s4 : α = i1.to_s_diff.sdiff y z in
+  let s5 : α = s2 x s4 in
+  let s6 : Lean-Data-AC-Expr = Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-op-con
+  (Lean-Data-AC-Expr-var-con 1) (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con 2) (Lean-Data-AC-Expr-var-con
+  3))) in
+  let s7 : SemilatticeInf {ℓu} α = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s1⦄ in
+  let s8 : α = i1.to_bot.bot in
+  let s9 : α = s2 x x in
+  let s10 : α = s2 y z in
+  let s11 : α = s2 (s2 s3 z) s5 in
+  let s12 : α = s2 s9 (s2 s10 s4) in
+  let s13 : α = s2 x (s2 y (s2 z s4)) in
+  let s14 : Lean-Data-AC-Context {ℓu} α = record { op = s2; assoc = inst_associative_min_mathlib {ℓu} α cα
+  s7; comm = Option-some-con (record { down = Commutative-enc {ℓu} {α = α} s2 (inst_commutative_min_mathlib {ℓu}
+  α cα s7) }); idem = Option-some-con (record { down = IdempotentOp-enc {ℓu} {α = α} s2 (inst_idempotent_op_min_mathlib {ℓu}
+  α cα s7) }); vars = List-cons-con (record { value = x; neutral = Option-none-con }) (List-cons-con (record {
+  value = y; neutral = Option-none-con }) (List-cons-con (record { value = z; neutral = Option-none-con }) (List-cons-con
+  (record { value = s4; neutral = Option-none-con }) List-nil-con))); arbitrary = x } in
+  sdiff_unique {ℓu} α cα s3 z s5 i1 (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (s1.to_semilattice_sup.sup (inf_assoc {ℓu}
+  α cα s7 x y z i) s5) s3) (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (inf-sup_left {ℓu} α cα i1.to_distrib_lattice
+  x s10 s4 i) s3) (λ i. s2 x (sup-inf-sdiff {ℓu} α cα i1 y z i)))) (≡ᵖ_elim {ℓu} α cα s11 s8 ((inst_trans_eq-⁰ˢˢ {ℓu, ℓu}
+  {α = α} ⦃cα = cα⦄ {γ = α} (Eqᵖ {ℓu} α)).trans s11 s12 s8 (coe 1 0 (i. El (Eqᵖ {ℓu} α ((let a : ◌≡◌ {ℓu}
+  {A = α} s11 s13 = Context-eq_of_norm {ℓu} α cα s14 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-op-con
+  (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-var-con 1)) (Lean-Data-AC-Expr-var-con 2)) (Lean-Data-AC-Expr-op-con
+  (Lean-Data-AC-Expr-var-con 0) (Lean-Data-AC-Expr-var-con 3))) s6 (λ _. true) in a) i) ((let a : ◌≡◌ {ℓu}
+  {A = α} s12 s13 = Context-eq_of_norm {ℓu} α cα s14 (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con
+  0) (Lean-Data-AC-Expr-var-con 0)) (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-op-con (Lean-Data-AC-Expr-var-con
+  1) (Lean-Data-AC-Expr-var-con 2)) (Lean-Data-AC-Expr-var-con 3))) s6 (λ _. true) in a) i))) (≡ᵖ_intro {ℓu}
+  α s13 s13 (λ _. s13))) (coe 1 0 (i. El (Eqᵖ {ℓu} α (s2 s9 (inf-inf-sdiff {ℓu} α cα i1 y z i)) s8))
+  (≡ᵖ_intro {ℓu} α (s2 s9 s8) s8 (inf-bot-eq {ℓu} α cα s7 (GeneralizedBooleanAlgebra-to_order_bot {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄) s9)))))
+
+abbrev pub compl_injective {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : BooleanAlgebra {ℓu} α) →
+    Injective {ℓu, ℓu} {α = α} {β = α} i1.to_compl.compl
+compl_injective α cα i1 = Involutive-injective {ℓu} α cα i1.to_compl.compl (compl_involutive {ℓu} α cα
+  i1)
+
+abbrev pub Pi-instBooleanAlgebra-proof_6 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (α : ι → Type ℓu_2) →
+    (cα : (a1 : ι) → Coded {ℓu_2} (α a1)) → (i1 : (a1 : ι) → BooleanAlgebra {ℓu_2} (α a1)) → (a : (a1 : ι) →
+    α a1) → ◌≤◌ {ℓu_1 ⊔ ℓu_2} {α = (a1 : ι) → α a1} ⦃i = has_le {ℓu_1, ℓu_2} {ι = ι}
+    {π = α} ⦃i1 = λ i. (i1 i).to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄⦄
+    a (inst_top_forall {ℓu_1, ℓu_2} {ι = ι} {α' = α} ⦃i1 = λ i. (i1 i).to_top⦄).top
+Pi-instBooleanAlgebra-proof_6 = λ ι. λ α. λ cα. λ i1. λ a. (inst_generalized_heyting_algebra {ℓu_1, ℓu_2}
+  {ι = ι} {α = α} ⦃cα = cα⦄ ⦃i1 = λ i. (BooleanAlgebra-to_biheyting_algebra {ℓu_2} {α = α i} ⦃cα = cα
+  i⦄ ⦃i1 = i1 i⦄).to_heyting_algebra.to_generalized_heyting_algebra⦄).to_order_top.le_top a
+
+abbrev pub disjoint-sdiff_self_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) →
+    (i1 : GeneralizedBooleanAlgebra {ℓu} α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : PartialOrder {ℓu} α = s1.to_semilattice_sup.to_partial_order in
+    let s3 : Preorder {ℓu} α = s2.to_preorder in
+    let s4 : OrderBot {ℓu} α ⦃i1 = s3.to_le⦄ = GeneralizedBooleanAlgebra-to_order_bot {ℓu} {α = α} ⦃cα = cα⦄
+    ⦃i1 = i1⦄ in
+    let s5 : α = i1.to_s_diff.sdiff y x in
+    Disjoint {ℓu} {α = α} ⦃i1 = s2⦄ ⦃i2 = s4⦄ s5 x
+disjoint-sdiff_self_left = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : PartialOrder {ℓu} α = s1.to_semilattice_sup.to_partial_order in
+  let s3 : Preorder {ℓu} α = s2.to_preorder in
+  let s4 : OrderBot {ℓu} α ⦃i1 = s3.to_le⦄ = GeneralizedBooleanAlgebra-to_order_bot {ℓu} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄ in
+  let s5 : α = i1.to_s_diff.sdiff y x in
+  (disjoint_iff_inf-le {ℓu} α (Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s1⦄) s4 s5 x).1 (Eq-le {ℓu}
+  α s3 (s1.inf s5 x) i1.to_bot.bot (inf-sdiff_self_left {ℓu} α cα x y i1))
+
+abbrev pub compl-le_of_compl-le {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) →
+    (i1 : BooleanAlgebra {ℓu} α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+    let s2 : α = i1.to_compl.compl y in
+    let s3 : α = i1.to_compl.compl x in
+    (h : s1 s2 x) → s1 s3 y
+compl-le_of_compl-le = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+  let s2 : α = i1.to_compl.compl y in
+  let s3 : α = i1.to_compl.compl x in
+  λ h. coe 0 1 (i. s1 s3 (compl-compl {ℓu} α cα i1 y i)) (compl-le-compl {ℓu} α cα (BooleanAlgebra-to_biheyting_algebra {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).to_heyting_algebra s2 x h)
+
+abbrev pub compl-inf {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) → (i1 : BooleanAlgebra {ℓu}
+    α) →
+    let s1 : α → α = i1.to_compl.compl in
+    let s2 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    ◌≡◌ {ℓu} {A = α} (s1 (s2.inf x y)) (s2.to_semilattice_sup.sup (s1 x) (s1 y))
+compl-inf = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : α → α = i1.to_compl.compl in
+  let s2 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  hnot-inf-distrib {ℓu} α cα (BiheytingAlgebra-to_coheyting_algebra {ℓu} {α = α} ⦃self = BooleanAlgebra-to_biheyting_algebra {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄) x y
+
+abbrev pub compl-le-compl_iff_le {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) →
+    (i1 : BooleanAlgebra {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ in
+    let s3 : α = i1.to_compl.compl y in
+    let s4 : α = i1.to_compl.compl x in
+    ◌↔◌ {0, 0} (s2 s3 s4) (s2 x y)
+compl-le-compl_iff_le = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : LE {ℓu} α = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ in
+  let s3 : α = i1.to_compl.compl y in
+  let s4 : α = i1.to_compl.compl x in
+  let s5 : HeytingAlgebra {ℓu} α = (BooleanAlgebra-to_biheyting_algebra {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).to_heyting_algebra in
+  (λ h. record { out = coe 1 0 (i. El (ge_iff_le-simp_1 {ℓu} α s1 y x i)) (coe 0 1 (i. El (s1.le (compl-compl {ℓu}
+  α cα i1 x i) (compl-compl {ℓu} α cα i1 y i))) (compl-le-compl {ℓu} α cα s5 s3 s4 h).out) }, compl-le-compl {ℓu}
+  α cα s5 x y)
+
+abbrev pub compl_surjective {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : BooleanAlgebra {ℓu} α) →
+    Surjective {ℓu, ℓu} {α = α} {β = α} i1.to_compl.compl
+compl_surjective α cα i1 = Involutive-surjective {ℓu} α i1.to_compl.compl (compl_involutive {ℓu} α cα i1)
+
+abbrev pub disjoint-sdiff_self_right {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (x : α) → (y : α) →
+    (i1 : GeneralizedBooleanAlgebra {ℓu} α) →
+    let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+    let s2 : PartialOrder {ℓu} α = s1.to_semilattice_sup.to_partial_order in
+    let s3 : Preorder {ℓu} α = s2.to_preorder in
+    let s4 : OrderBot {ℓu} α ⦃i1 = s3.to_le⦄ = GeneralizedBooleanAlgebra-to_order_bot {ℓu} {α = α} ⦃cα = cα⦄
+    ⦃i1 = i1⦄ in
+    let s5 : α = i1.to_s_diff.sdiff y x in
+    Disjoint {ℓu} {α = α} ⦃i1 = s2⦄ ⦃i2 = s4⦄ x s5
+disjoint-sdiff_self_right = λ α. λ cα. λ x. λ y. λ i1.
+  let s1 : Lattice {ℓu} α = i1.to_distrib_lattice.to_lattice in
+  let s2 : PartialOrder {ℓu} α = s1.to_semilattice_sup.to_partial_order in
+  let s3 : Preorder {ℓu} α = s2.to_preorder in
+  let s4 : OrderBot {ℓu} α ⦃i1 = s3.to_le⦄ = GeneralizedBooleanAlgebra-to_order_bot {ℓu} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄ in
+  let s5 : α = i1.to_s_diff.sdiff y x in
+  (disjoint_iff_inf-le {ℓu} α (Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s1⦄) s4 x s5).1 (Eq-le {ℓu}
+  α s3 (s1.inf x s5) i1.to_bot.bot (inf-sdiff_self_right {ℓu} α cα x y i1))
+
+abbrev pub Pi-instBooleanAlgebra-proof_4 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α : ι → Type ℓu_1) (i1 : (a : ι) →
+    BooleanAlgebra {ℓu_1} (α a)) (x : (a : ι) → α a) (x' : ι) → ◌≤◌ {ℓu_1} {α = α x'} ⦃i = (i1
+    x').to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ ((i1 x').to_distrib_lattice.to_lattice.inf
+    (x x') ((i1 x').to_compl.compl (x x'))) (i1 x').to_bot.bot
+Pi-instBooleanAlgebra-proof_4 ι α i1 x x' = (i1 x').inf_compl_le_bot (x x')
+
+abbrev pub GeneralizedBooleanAlgebra-to_boolean_algebra {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : GeneralizedBooleanAlgebra {ℓu}
+    α⦄ ⦃i2 : OrderTop {ℓu} α ⦃i1 = i1.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄⦄ →
+    BooleanAlgebra {ℓu} α
+GeneralizedBooleanAlgebra-to_boolean_algebra {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 : DistribLattice {ℓu} α = i1.to_distrib_lattice in
+  let s2 : SDiff {ℓu} α = i1.to_s_diff in
+  let s3 : Lattice {ℓu} α = s1.to_lattice in
+  let s4 = s2.sdiff in
+  let s5 : α = i2.to_top.top in
+  let s6 = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s3⦄ in
+  record { to_distrib_lattice = s1; to_compl = record { compl = s2.sdiff i2.to_top.top }; to_s_diff = s2; to_h_imp = record {
+  himp = λ x y. s1.to_lattice.to_semilattice_sup.sup y (s2.sdiff i2.to_top.top x) }; to_top = i2.to_top; to_bot = i1.to_bot;
+  inf_compl_le_bot = λ x. Disjoint-le-bot {ℓu} α s6 (GeneralizedBooleanAlgebra-to_order_bot {ℓu} {α = α}
+  ⦃cα = cα⦄ ⦃i1 = i1⦄) x (s4 s5 x) (disjoint-sdiff_self_right {ℓu} α cα x s5 i1); top_le_sup_compl = λ x. le-sup-sdiff {ℓu}
+  α cα (GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄)
+  x s5; le_top = i2.le_top; bot_le = GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra-proof_7 {ℓu} α
+  cα i1; sdiff_eq = λ a b.
+  let s7 : α = s4 a b in
+  coe 0 1 (i. El (Eqᵖ {ℓu} α s7 (inf-sdiff_assoc {ℓu} α cα i1 a s5 b i))) (coe 1 0 (i. El (Eqᵖ {ℓu}
+  α s7 (s4 (inf-top-eq {ℓu} α cα s6 i2 a i) b))) (≡ᵖ_intro {ℓu} α s7 s7 (λ _. s7))); himp_eq = λ x y.
+  let s7 : α = s3.to_semilattice_sup.sup y (s4 s5 x) in
+  ≡ᵖ_intro {ℓu} α s7 s7 (λ _. s7) }
+
+abbrev pub Pi-instBooleanAlgebra-proof_5 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α : ι → Type ℓu_1) (i1 : (a : ι) →
+    BooleanAlgebra {ℓu_1} (α a)) (x : (a : ι) → α a) (x' : ι) → ◌≤◌ {ℓu_1} {α = α x'} ⦃i = (i1
+    x').to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ (i1 x').to_top.top
+    ((i1 x').to_distrib_lattice.to_lattice.to_semilattice_sup.sup (x x') ((i1 x').to_compl.compl (x x')))
+Pi-instBooleanAlgebra-proof_5 ι α i1 x x' = (i1 x').top_le_sup_compl (x x')

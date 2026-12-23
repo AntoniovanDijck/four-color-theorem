@@ -1,0 +1,131 @@
+from ml.Base.Cases use by_cases
+from ml.Base.Data use Prod, Prod-coded, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_false, eq_true
+from ml.Base.Nat use Nat-add, Nat-mul, Nat-sub
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Prod-mk-inj_eq, ite-eq_left, ite-eq_right
+from ml.Init.Data.Nat.Basic use Nat-add-le-add_left, Nat-add-sub_cancel_left, Nat-add_assoc, Nat-le-add_left, Nat-le-add_right-simp_1
+from ml.Init.Data.Nat.Lemmas use Nat-add-eq_left-simp_1, Nat-add-sub_cancel', Nat-sub-le_iff_le-add, Nat-sub-le_iff_le-add'
+from ml.Init.Data.Nat.Sqrt.Basic use Nat-sqrt
+from ml.Init.Data.Nat.Sqrt.Lemmas use Nat-sqrt-le
+from ml.Init.Prelude use Decidable, Nat-dec_lt, inst_le_nat, inst_lt_nat, ite
+from ml.Init.PropLemmas use ite-eq_right_iff-simp_1
+from ml.Init.SimpLemmas use ite-eq_left_of_eq_true, ite-eq_right_of_eq_false, ite_congr
+from ml.Mathlib.Basic.IsEmpty.Basic use is_empty_prop-simp_1
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty-dec, IsEmpty-forall_iff-simp_1
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_linear_order, Nat-inst_preorder
+from ml.Mathlib.Data.Nat.Sqrt use Nat-sqrt-add-eq, Nat-sqrt-le-add
+from ml.Mathlib.Order.Defs.LinearOrder use le_of_not_gt, not_lt-simp_1
+from ml.Mathlib.Order.Defs.PartialOrder use LE-Le-not_gt, le_of_lt, le_trans
+from std.Path use ◌≡◌
+
+abbrev pub Nat-unpair : (n : ℕ) → Prod {0, 0} ℕ ℕ
+Nat-unpair n =
+  let s1 : ℕ = Nat-sqrt n in
+  let s2 : ℕ = Nat-sub n (Nat-mul s1 s1) in
+  ite {0} {α = Prod {0, 0} ℕ ℕ} ((inst_lt_nat).lt s2 s1) ⦃h = Nat-dec_lt s2 s1⦄ (record { 0 = s2; 1 = s1 })
+  (record { 0 = s1; 1 = Nat-sub s2 s1 })
+
+abbrev pub Nat-pair : (a b : ℕ) → ℕ
+Nat-pair a b = ite {0} {α = ℕ} ((inst_lt_nat).lt a b) ⦃h = Nat-dec_lt a b⦄ (Nat-add (Nat-mul b b) a) (Nat-add
+  (Nat-add (Nat-mul a a) a) b)
+
+abbrev pub Nat-pair-unpair : (n : ℕ) →
+    let s1 = ◌≡◌ {0} {A = ℕ} (Nat-pair (Nat-unpair n).0 (Nat-unpair n).1) n in
+    s1
+Nat-pair-unpair = λ n.
+  let s1 = ◌≡◌ {0} {A = ℕ} (Nat-pair (Nat-unpair n).0 (Nat-unpair n).1) n in
+  let s2 = Prod {0, 0} ℕ ℕ in
+  let s3 : Coded {0} s2 = Prod-coded {0, 0} ℕ ⦃cα = ℕ_coded⦄ ℕ ⦃cβ = ℕ_coded⦄ in
+  let s4 : ℕ = Nat-sqrt n in
+  let s5 : ℕ = Nat-mul s4 s4 in
+  let s6 : ℕ = Nat-sub n s5 in
+  let s7 : ℕ = Nat-add s5 s6 in
+  let s8 : Ω = (inst_lt_nat).lt s6 s4 in
+  let s9 : Decidable s8 = Nat-dec_lt s6 s4 in
+  let s10 : s2 = record { 0 = s6; 1 = s4 } in
+  let s11 : ℕ = Nat-sub s6 s4 in
+  let s12 : s2 = record { 0 = s4; 1 = s11 } in
+  let s13 : ℕ = Nat-add (Nat-add (Nat-mul s6 s6) s6) s4 in
+  let sm : ◌≡◌ {0} {A = ℕ} s7 n = Nat-add-sub_cancel' n s5 (Nat-sqrt-le n) in by_cases {0, 0} (◌<◌ {0}
+  {α = ℕ} ⦃i = inst_lt_nat⦄ s6 s4) (λ x _ _. x) s1 (λ h. coe 1 0 (i.
+  let s14 = ite-eq_left {0} s8 s9 h.out s2 s3 s10 s12 i in
+  ◌≡◌ {0} {A = ℕ} (Nat-pair s14.0 s14.1) n) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℕ} (ite {0} {α = ℕ} s8 ⦃h = s9⦄ s7 s13) (sm i1)) (ite-eq_left_of_eq_true {0} ℕ ℕ_coded s8 s9
+  s7 s13 (eq_true {p = s8} h.out))) i) n) (λ _. n))) (λ h. coe 1 0 (i.
+  let s14 = ite-eq_right {0} s8 s9 (λ x. h (record { out = x })) s2 s3 s10 s12 i in
+  ◌≡◌ {0} {A = ℕ} (Nat-pair s14.0 s14.1) n) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℕ} (ite-eq_right_of_eq_false {0} ℕ ℕ_coded ((inst_lt_nat).lt s4 s11) (Nat-dec_lt s4 s11) (Nat-add (Nat-mul
+  s11 s11) s4) (Nat-add (Nat-add s5 s4) s11) (eq_false {p = (Nat-inst_preorder).to_lt.lt s4 s11} (λ x. LE-Le-not_gt {0}
+  ℕ Nat-inst_preorder s11 s4 ((Nat-sub-le_iff_le-add s6 s4 s4).1 ((Nat-sub-le_iff_le-add' n s5 (Nat-add s4 s4)).1
+  (coe 0 1 (i2. ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n (Nat-add_assoc s5 s4 s4 i2)) (Nat-sqrt-le-add n))))
+  (record { out = x }))) i1) n) (coe 1 0 (i1. ◌≡◌ {0} {A = ℕ} (Nat-add_assoc s5 s4 s11 i1) n) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℕ} (Nat-add s5 (Nat-add s4 s11)) (sm i1)) (λ i1. Nat-add s5 (Nat-add-sub_cancel' s6 s4 (le_of_not_gt {0}
+  ℕ Nat-inst_linear_order s4 s6 h) i1))))) i) n) (λ _. n)))
+
+abbrev pub Nat-unpair-pair :
+    let s1 = Prod {0, 0} ℕ ℕ in
+    (a : ℕ) → (b : ℕ) →
+    let s2 = ◌≡◌ {0} {A = s1} (Nat-unpair (Nat-pair a b)) (record { 0 = a; 1 = b }) in
+    s2
+Nat-unpair-pair =
+  let s1 = Prod {0, 0} ℕ ℕ in
+  λ a. λ b.
+  let s2 = ◌≡◌ {0} {A = s1} (Nat-unpair (Nat-pair a b)) (record { 0 = a; 1 = b }) in
+  let s3 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s4 : Coded {0} s1 = Prod-coded {0, 0} ℕ ⦃cα = ℕ_coded⦄ ℕ ⦃cβ = ℕ_coded⦄ in
+  let s5 : ℕ = Nat-mul a a in
+  let s6 : Ω = s3 a b in
+  let s7 : ℕ = Nat-add (Nat-mul b b) a in
+  let s8 : ℕ = Nat-add (Nat-add s5 a) b in
+  let s9 : ℕ = Nat-sqrt s7 in
+  let s10 : ℕ = Nat-sub s7 (Nat-mul s9 s9) in
+  let s11 : Ω = s3 s10 s9 in
+  let s12 : Decidable s11 = Nat-dec_lt s10 s9 in
+  let s13 : s1 = record { 0 = s10; 1 = s9 } in
+  let s14 : s1 = record { 0 = s9; 1 = Nat-sub s10 s9 } in
+  let s15 : ℕ = Nat-add a b in
+  let s16 : ℕ = Nat-sqrt s8 in
+  let s17 : ℕ = Nat-sub s8 (Nat-mul s16 s16) in
+  let s18 : Ω = s3 s15 a in
+  let s19 : ℕ = Nat-sub s17 s16 in
+  let s20 : Decidable s18 = Nat-dec_lt s15 a in
+  let s21 = El s18 in
+  let s22 : Ω = Eqᵖ {0} ℕ a b in
+  let s23 : Ω = Eqᵖ {0} ℕ b 0 in
+  let s24 : Ω = Andᵖ s23 s22 in
+  by_cases {0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a b) (λ x _ _. x) s2 (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (Nat-unpair (ite-eq_left {0} s6 (Nat-dec_lt a b) h.out ℕ ℕ_coded s7 s8 i)) (record { 0 = a; 1 = b }))
+  (let be : ◌≡◌ {0} {A = ℕ} s9 b = Nat-sqrt-add-eq a b (le_trans {0} ℕ Nat-inst_preorder a b (Nat-add
+  b b) (le_of_lt {0} ℕ Nat-inst_preorder a b h) (Nat-le-add_left b b)) in
+  let s25 : ◌≡◌ {0} {A = ℕ} s10 a = coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s10 (Nat-add-sub_cancel_left (Nat-mul
+  b b) a i)) (λ i. Nat-sub s7 (Nat-mul (be i) (be i))) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} ((coe 0 1 (i1. ◌≡◌ {0} {A = s1} (ite {0} {α = s1} s11 ⦃h = s12⦄
+  s13 s14) (record { 0 = s25 i1; 1 = be i1 })) (ite-eq_left_of_eq_true {0} s1 s4 s11 s12 s13 s14 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s11 (eq_true {p = s6} h.out i1)) (λ i1. s3 (s25 i1) (be i1))))) i) (record { 0 = a; 1 = b })) (λ _. record {
+  0 = a; 1 = b }))) (λ h. coe 1 0 (i. ◌≡◌ {0} {A = s1} (Nat-unpair (ite-eq_right {0} s6 (Nat-dec_lt a b)
+  (λ x. h (record { out = x })) ℕ ℕ_coded s7 s8 i)) (record { 0 = a; 1 = b })) (let ae : ◌≡◌ {0} {A = ℕ}
+  (Nat-sqrt (Nat-add s5 s15)) a = Nat-sqrt-add-eq s15 a (Nat-add-le-add_left b a (le_of_not_gt {0} ℕ Nat-inst_linear_order
+  b a h) a) in
+  let s25 : ◌≡◌ {0} {A = ℕ} s16 a = coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s16 (ae i)) (λ i. Nat-sqrt (Nat-add_assoc
+  s5 a b i)) in
+  let s26 : ◌≡◌ {0} {A = ℕ} s17 s15 = coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s17 (Nat-add-sub_cancel_left s5
+  s15 i)) (λ i.
+  let s27 = s25 i in
+  Nat-sub (Nat-add_assoc s5 a b i) (Nat-mul s27 s27)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (ite_congr {0} s1 s4 (s3 s17 s16) s18 (record { 0 = s17; 1 = s16 }) (record {
+  0 = s16; 1 = s19 }) (record { 0 = s15; 1 = a }) (record { 0 = a; 1 = b }) (Nat-dec_lt s17 s16) s20 (λ i1. s3
+  (s26 i1) (s25 i1)) (λ _ i1. record { 0 = s26 i1; 1 = s25 i1 }) (λ _ i1. record { 0 = s25 i1; 1 = (coe 0 1 (i2. ◌≡◌ {0}
+  {A = ℕ} s19 (Nat-add-sub_cancel_left a b i2)) (λ i2. Nat-sub (s26 i2) (s25 i2))) i1 }) i) (record { 0 = a;
+  1 = b })) (≡ᵖ_elim {0} s1 s4 (ite {0} {α = s1} s18 ⦃h = s20⦄ (record { 0 = s15; 1 = a }) (record { 0 = a;
+  1 = b })) (record { 0 = a; 1 = b }) (coe 1 0 (i. El (ite-eq_right_iff-simp_1 {0} s1 s4 s18 s20 (record { 0 = s15;
+  1 = a }) (record { 0 = a; 1 = b }) i)) (∀ᵖ_intro {0} s21 (λ _. Eqᵖ {0} s1 (record { 0 = s15; 1 = a }) (record {
+  0 = a; 1 = b })) (λ a1.
+  let s27 : El s24 = ∀ᵖ_elim {0} s21 (λ _. s24) (coe 1 0 (i. El (IsEmpty-forall_iff-simp_1 {0} s21 (IsEmpty-dec {0}
+  s21 (coe 1 0 (i1. El (is_empty_prop-simp_1 s18 i1)) (coe 1 0 (i1. El (not_lt-simp_1 {0} ℕ Nat-inst_linear_order
+  s15 a i1)) (coe 1 0 (i1. El (Nat-le-add_right-simp_1 a b i1)) ⊤ᵖ_intro)))) (λ _. s24) i)) ⊤ᵖ_intro) a1 in
+  coe 1 0 (i. El (Prod-mk-inj_eq {0, 0} ℕ ℕ_coded ℕ ℕ_coded s15 a a b i)) (∧ᵖ_intro (Eqᵖ {0} ℕ s15
+  a) s22 (coe 1 0 (i. El (Nat-add-eq_left-simp_1 a b i)) (∧ᵖ_left s23 s22 s27)) (∧ᵖ_right s23 s22 s27))))))))

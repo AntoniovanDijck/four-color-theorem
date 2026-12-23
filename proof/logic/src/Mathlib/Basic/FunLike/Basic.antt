@@ -1,0 +1,44 @@
+from ml.Base.Explicit use Eqᵖ, Π_coded', ∀ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Inductive use ind_field, ind_field_path, ind_law
+from ml.Base.Iter use Coded, by_paths
+from ml.Base.Logic use Allᵖ
+from ml.Base.Primitives use funext
+from ml.Base.Prop use El
+from ml.Init.Data.Function use Injective
+from std.Path use ◌≡◌
+
+pub record DFunLike {ℓu_1 ℓu_2 ℓu_3} (F : Type ℓu_1) (α : Type ℓu_2) (β : α → Type ℓu_3) : Type (ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3) where
+  pub coe' : F → (a : α) → β a
+  pub coe_injective : Injective {ℓu_1, ℓu_2 ⊔ ℓu_3} {α = F} {β = (a : α) → β a} coe'
+
+abbrev pub DFunLike-coded {ℓu_1 ℓu_2 ℓu_3} : {F : Type ℓu_1} ⦃cF : Coded {ℓu_1} F⦄ {α : Type ℓu_2}
+    ⦃cα : Coded {ℓu_2} α⦄ {β : α → Type ℓu_3} ⦃cβ : (a : α) → Coded {ℓu_3} (β a)⦄ → Coded {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3}
+    (DFunLike {ℓu_1, ℓu_2, ℓu_3} F α β)
+DFunLike-coded {F} ⦃cF⦄ {α} ⦃cα⦄ {β} ⦃cβ⦄ =
+  let s1 = (a : α) → β a in
+  let s2 = F → s1 in
+  let s3 = Π_coded' {ℓu_1, ℓu_2 ⊔ ℓu_3} F (λ _. s1) cF (λ _. Π_coded' {ℓu_2, ℓu_3} α (λ a. β
+  a) cα (λ a. cβ a)) in
+  by_paths {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} {α = DFunLike {ℓu_1, ℓu_2, ℓu_3} F α β} (λ s. ind_field {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3, ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3}
+  s2 s3 s.coe') (λ s t p.
+  let e = ind_field_path {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3, ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} (λ _. s2) (λ _. s3) s.coe'
+  t.coe' p in
+  let e1 = ind_law {0} (λ i. Injective {ℓu_1, ℓu_2 ⊔ ℓu_3} {α = F} {β = s1} (e i)) s.coe_injective in
+  λ i. record { coe' = e i; coe_injective = e1 i })
+
+abbrev pub DFunLike-congr_fun {ℓu_1 ℓu_2 ℓu_3} : (F : Type ℓu_1) (α : Type ℓu_2) (β : α → Type ℓu_3)
+    (i : DFunLike {ℓu_1, ℓu_2, ℓu_3} F α β) (f g : F) (h₁ : ◌≡◌ {ℓu_1} {A = F} f g) (x : α) →
+    ◌≡◌ {ℓu_3} {A = β x} (i.coe' f x) (i.coe' g x)
+DFunLike-congr_fun F α β i f g h₁ x = λ i1. i.coe' (h₁ i1) x
+
+abbrev pub DFunLike-ext {ℓu_1 ℓu_2 ℓu_3} : (F : Type ℓu_1) → (cF : Coded {ℓu_1} F) → (α : Type ℓu_2) →
+    (β : α → Type ℓu_3) → (i : DFunLike {ℓu_1, ℓu_2, ℓu_3} F α β) → (f : F) → (g : F) → (h : (x : α) →
+    ◌≡◌ {ℓu_3} {A = β x} (i.coe' f x) (i.coe' g x)) → ◌≡◌ {ℓu_1} {A = F} f g
+DFunLike-ext = λ F. λ cF. λ α. λ β. λ i. λ f. λ g. λ h.
+  let s1 = (a : α) → β a in
+  let s2 : s1 = i.coe' f in
+  ≡ᵖ_elim {ℓu_1} F cF f g (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_2 ⊔ ℓu_3} s1 s2 (i.coe' g))) (λ _. Eqᵖ {ℓu_1}
+  F f g) (∀ᵖ_elim {ℓu_1} F (λ g1. Allᵖ {0} (El (Eqᵖ {ℓu_2 ⊔ ℓu_3} s1 s2 (i.coe' g1))) (λ _. Eqᵖ {ℓu_1}
+  F f g1)) (∀ᵖ_elim {ℓu_1} F (λ f1. Allᵖ {ℓu_1} F (λ g1. Allᵖ {0} (El (Eqᵖ {ℓu_2 ⊔ ℓu_3} s1
+  (i.coe' f1) (i.coe' g1))) (λ _. Eqᵖ {ℓu_1} F f1 g1))) i.coe_injective.out f) g) (≡ᵖ_intro {ℓu_2 ⊔ ℓu_3}
+  s1 s2 (i.coe' g) (λ i1. funext {ℓu_2, ℓu_3} {α = α} {β = β} {f = s2} {g = i.coe' g} h i1)))

@@ -1,0 +1,77 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Trueᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_false, no_confusion_of_nat
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Option.Instances use Option-inst_membership, Option-mem_def-simp_1
+from ml.Init.Prelude use Option, Option-coded, Option-ctor_idx, Option-none-con, Option-some-con
+from ml.Init.PropLemmas use exists_false-simp_1
+from ml.Init.SimpLemmas use and_false, implies_true
+from ml.Mathlib.Basic.Finite.Defs use Finite
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Card use Finset-card, Finset-card-cons, Finset-card-map
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_set_like
+from ml.Mathlib.Data.Finset.Image use Finset-map, Finset-mem-map-simp_1
+from ml.Mathlib.Data.Finset.Insert use Finset-cons
+from ml.Mathlib.Data.Finset.Option use Finset-insert_none, Finset-mem-insert_none-simp_1
+from ml.Mathlib.Data.Fintype.Card use Fintype-card
+from ml.Mathlib.Data.Fintype.Defs use Finset-mem-univ-simp_1, Finset-univ, Fintype
+from ml.Mathlib.Data.Fintype.EquivFin use Finite-of_fintype, Fintype-of_finite
+from ml.Mathlib.Logic.Embedding.Basic use Embedding, Embedding-some, Embedding-some_apply
+from std.Path use ◌≡◌
+
+abbrev pub inst_fintype_option {ℓu_3} : {α : Type ℓu_3} ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Fintype {ℓu_3}
+    α ⦃cα = cα⦄⦄ → Fintype {ℓu_3} (Option {ℓu_3} α) ⦃cα = Option-coded {ℓu_3} {α = α} ⦃cα = cα⦄⦄
+inst_fintype_option {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Finset-univ {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s2 = (Option-inst_membership {ℓu_3} {α = α}).mem in
+  let s3 = (SetLike-inst_membership {ℓu_3, ℓu_3} {A = Finset {ℓu_3} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_3}
+  {α = α} ⦃cα = cα⦄⦄).mem in
+  record { elems = (Finset-insert_none {ℓu_3} {α = α} ⦃cα = cα⦄).to_embedding.to_fun s1; complete = λ a. record {
+  out = coe 1 0 (i. El (Finset-mem-insert_none-simp_1 {ℓu_3} α cα s1 a i)) (∀ᵖ_intro {ℓu_3} α (λ a1. Allᵖ {0}
+  (El (s2 a a1)) (λ _. s3 s1 a1)) (λ a1.
+  let s4 = El (Eqᵖ {ℓu_3} (Option {ℓu_3} α) a (Option-some-con a1)) in
+  ∀ᵖ_intro {0} (El (s2 a a1)) (λ _. s3 s1 a1) (λ x. coe 1 0 (i. El (Finset-mem-univ-simp_1 {ℓu_3} α cα
+  i1 a1 i)) (∀ᵖ_elim {0} s4 (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {0} s4 i)) ⊤ᵖ_intro) (coe 0 1 (i. El
+  (Option-mem_def-simp_1 {ℓu_3} α cα a1 a i)) x))))) } }
+
+abbrev pub inst_finite_option {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (i1 : Finite {ℓu_3}
+    α) → Finite {ℓu_3} (Option {ℓu_3} α)
+inst_finite_option = λ α. λ cα. λ i1. Finite-of_fintype {ℓu_3} (Option {ℓu_3} α) (Option-coded {ℓu_3}
+  {α = α} ⦃cα = cα⦄) (inst_fintype_option {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = Fintype-of_finite {ℓu_3}
+  α ⦃cα = cα⦄ ⦃i1 = i1⦄⦄)
+
+abbrev pub Fintype-card_option {ℓu_3} : (α : Type ℓu_3) →
+    let s1 = Option {ℓu_3} α in
+    (cα : Coded {ℓu_3} α) →
+    let s2 : Coded {ℓu_3} s1 = Option-coded {ℓu_3} {α = α} ⦃cα = cα⦄ in
+    (i1 : Fintype {ℓu_3} α ⦃cα = cα⦄) → ◌≡◌ {0} {A = ℕ} (Fintype-card {ℓu_3} s1 ⦃cα = s2⦄
+    ⦃i1 = inst_fintype_option {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄) (Nat-add (Fintype-card {ℓu_3}
+    α ⦃cα = cα⦄ ⦃i1 = i1⦄) 1)
+Fintype-card_option = λ α.
+  let s1 = Option {ℓu_3} α in
+  λ cα.
+  let s2 : Coded {ℓu_3} s1 = Option-coded {ℓu_3} {α = α} ⦃cα = cα⦄ in
+  λ i1.
+  let s3 = Finset {ℓu_3} s1 ⦃cα = s2⦄ in
+  let s4 : Embedding {ℓu_3, ℓu_3} α s1 = Embedding-some {ℓu_3} {α = α} ⦃cα = cα⦄ in
+  let s5 = Finset {ℓu_3} α ⦃cα = cα⦄ in
+  let s6 : s5 = Finset-univ {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s7 : s3 = Finset-map {ℓu_3, ℓu_3} {α = α} ⦃cα = cα⦄ {β = s1} ⦃cβ = s2⦄ s4 s6 in
+  let s8 : Membership-mem {ℓu_3, ℓu_3} {α = s1} {γ = s3} ⦃i = SetLike-inst_membership {ℓu_3, ℓu_3} {A = s3}
+  {B = s1} ⦃i = Finset-inst_set_like {ℓu_3} {α = s1} ⦃cα = s2⦄⦄⦄ s7 Option-none-con → ⊥ = λ x. ⊥ᵖ_elim
+  (coe 0 1 (i. El (exists_false-simp_1 {ℓu_3} α i)) (coe 0 1 (i. El (Existsᵖ {ℓu_3} α (λ a.
+  let s9 : Ω = Eqᵖ {ℓu_3} s1 (s4.to_fun a) Option-none-con in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ ((SetLike-inst_membership {ℓu_3, ℓu_3} {A = s5} {B = α} ⦃i = Finset-inst_set_like {ℓu_3}
+  {α = α} ⦃cα = cα⦄⦄).mem s6 a) s9) (and_false Trueᵖ i2)) (λ i2. Andᵖ (Finset-mem-univ-simp_1 {ℓu_3}
+  α cα i1 a i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s9 (eq_false {p = Eqᵖ {ℓu_3} s1 (Option-some-con a)
+  Option-none-con} (λ h. ⊥ᵖ_elim (no_confusion_of_nat {ℓu_3} {α = s1} (Option-ctor_idx {ℓu_3} {α = α})
+  {a = Option-some-con a} {b = Option-none-con} (≡ᵖ_elim {ℓu_3} s1 s2 (Option-some-con a) Option-none-con
+  h))) i3)) (λ i3. Eqᵖ {ℓu_3} s1 (Embedding-some_apply {ℓu_3} α cα i3 a) Option-none-con)) i2))) i))) (coe 0 1 (i. El
+  (Finset-mem-map-simp_1 {ℓu_3, ℓu_3} α cα s1 s2 s4 s6 Option-none-con i)) x.out))) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Finset-card {ℓu_3} {α = s1} ⦃cα = s2⦄ (Finset-cons {ℓu_3} {α = s1}
+  ⦃cα = s2⦄ Option-none-con s7 s8)) (Nat-add (Finset-card-map {ℓu_3, ℓu_3} α cα s1 s2 s6 s4 i) 1)) (Finset-card-cons {ℓu_3}
+  s1 s2 s7 Option-none-con s8)

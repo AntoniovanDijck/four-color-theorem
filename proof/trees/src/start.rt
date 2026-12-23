@@ -1,0 +1,212 @@
+//! The trees that a closure starts from: all colorings, each with its count of matches, and all chromograms.
+
+use crate::ctree;
+use crate::ctree::Ctree;
+use crate::gtree;
+use crate::gtree::Gtree;
+use std::marker::Model;
+use std::rc::Rc;
+
+#[derive(Clone, Drop)]
+pub struct Cpair {
+    pub even: Ctree,
+    pub odd: Ctree,
+}
+
+impl Model for Cpair {
+    ghost Value = { specs.start.Cpair };
+    ghost Cpair = { λ even odd. (even, odd) };
+}
+
+/// Adds as many leaves as there are ways to close `m` brackets in `m + 2 * n` steps. Panics if `m` is large.
+#[partial]
+fn add_dyck(m: usize, n: usize, t: Ctree) -> Ctree
+    ensures { result ≡ specs.start.dyck n m t }
+{
+    if n == 0 {
+        return Ctree::Leaf(Rc::new(t));
+    }
+    assert!(m < 1000);
+    let mut sum = t;
+    let mut i = 0;
+    while i <= m {
+        sum = add_dyck(i + 1, n - 1, sum);
+        i += 1;
+    }
+    sum
+}
+
+#[partial]
+fn leaf_table(height: usize) -> Vec<Cpair>
+    ensures { result ≡ specs.start.leaf_table height }
+{
+    let mut table = Vec::new();
+    table.push(Cpair { even: Ctree::Empty, odd: ctree::simple_leaf() });
+    let mut leaf = ctree::simple_leaf();
+    let mut n = 0;
+    let mut h = height;
+    while h >= 2 {
+        table.push(Cpair { even: leaf.clone(), odd: leaf.clone() });
+        table.push(Cpair { even: Ctree::Empty, odd: leaf.clone() });
+        leaf = add_dyck(2, n, leaf);
+        n += 1;
+        h -= 2;
+    }
+    if h == 1 {
+        table.push(Cpair { even: leaf.clone(), odd: leaf });
+    }
+    table
+}
+
+fn merge_pair(p: &Cpair, q: &Cpair) -> Cpair
+    ensures { result ≡ specs.start.merge_pair p.now q.now }
+{
+    Cpair {
+        even: ctree::cons(p.odd.clone(), q.even.clone(), q.odd.clone()),
+        odd: ctree::cons(p.even.clone(), q.odd.clone(), q.even.clone()),
+    }
+}
+
+fn merge_table(table: &[Cpair]) -> Vec<Cpair>
+    ensures { result ≡ specs.start.merge_table table.now }
+{
+    let mut merged = Vec::new();
+    match table.split_first() {
+        None => {}
+        Some((first, rest)) => {
+            let mut before = first;
+            for row in rest {
+                merged.push(merge_pair(before, row));
+                before = row;
+            }
+        }
+    }
+    merged
+}
+
+fn prune1(t: &Ctree) -> Ctree
+    ensures { result ≡ specs.start.prune1 t.now }
+{
+    match t {
+        Ctree::Node(k) => ctree::cons(prune1(&k.one), k.two.clone(), Ctree::Empty),
+        _ => t.clone(),
+    }
+}
+
+fn prune2(t: &Ctree) -> Ctree
+    ensures { result ≡ specs.start.prune2 t.now }
+{
+    match t {
+        Ctree::Node(k) => ctree::cons(Ctree::Empty, prune2(&k.two), k.three.clone()),
+        _ => t.clone(),
+    }
+}
+
+fn prune3(t: &Ctree) -> Ctree
+    ensures { result ≡ specs.start.prune3 t.now }
+{
+    match t {
+        Ctree::Node(k) => ctree::cons(k.one.clone(), Ctree::Empty, prune3(&k.three)),
+        _ => t.clone(),
+    }
+}
+
+fn top_tree(table: &[Cpair]) -> Ctree
+    ensures { result ≡ specs.start.top_tree table.now }
+{
+    if table.len() < 2 {
+        return Ctree::Empty;
+    }
+    ctree::cons(prune1(&table[0].odd), prune2(&table[1].even), prune3(&table[1].odd))
+}
+
+/// All colorings of a ring with `height + 1` edges.
+#[partial]
+pub fn colorings(height: usize) -> Ctree
+    ensures { result ≡ specs.start.colorings height }
+{
+    let mut table = leaf_table(height);
+    let mut left = if height == 0 { 0 } else { height - 1 };
+    while left > 0 {
+        table = merge_table(&table);
+        left -= 1;
+    }
+    top_tree(&table)
+}
+
+#[derive(Clone, Drop)]
+pub struct Gpair {
+    pub even: Gtree,
+    pub odd: Gtree,
+}
+
+impl Model for Gpair {
+    ghost Value = { specs.start.Gpair };
+    ghost Gpair = { λ even odd. (even, odd) };
+}
+
+fn no_pair() -> Gpair
+    ensures { result ≡ specs.start.no_pair }
+{
+    Gpair { even: Gtree::Empty, odd: Gtree::Empty }
+}
+
+fn merge_grams(p: &Gpair, q: &Gpair, r: &Gpair) -> Gpair
+    ensures { result ≡ specs.start.merge_grams p.now q.now r.now }
+{
+    Gpair {
+        even: gtree::node(p.even.clone(), q.odd.clone(), r.even.clone(), r.odd.clone()),
+        odd: gtree::node(p.odd.clone(), q.even.clone(), r.odd.clone(), r.even.clone()),
+    }
+}
+
+/// Adds the merged rows, of which only the first `depth + 1` will be needed.
+fn merge_line(table: &mut Vec<Gpair>, p: &Gpair, q: &Gpair, r: &Gpair, list: &[Gpair], depth: usize)
+    ensures { table.new ≡ table.old ++ specs.start.merge_line p.now q.now r.now list.now depth }
+{
+    table.push(merge_grams(p, q, r));
+    if depth > 0 {
+        match list.split_first() {
+            None => {
+                let none = no_pair();
+                table.push(merge_grams(&none, p, q));
+                table.push(merge_grams(&none, &none, p));
+            }
+            Some((next, rest)) => merge_line(table, next, p, q, rest, depth - 1),
+        }
+    }
+}
+
+/// The table for `height + 1` symbols, below `depth` more. Panics if they are too many.
+#[partial]
+fn gram_table(height: usize, depth: usize) -> Vec<Gpair>
+    ensures { result ≡ specs.start.gram_table height depth }
+{
+    if height == 0 {
+        let mut table = Vec::new();
+        table.push(Gpair { even: Gtree::Leaf01, odd: Gtree::Leaf0 });
+        table.push(Gpair { even: Gtree::Leaf13, odd: Gtree::Leaf12 });
+        table.push(Gpair { even: Gtree::Leaf23, odd: Gtree::Leaf23 });
+        return table;
+    }
+    assert!(depth < 1000);
+    let below = gram_table(height - 1, depth + 1);
+    if below.len() < 2 {
+        return below;
+    }
+    let mut table = Vec::new();
+    merge_line(&mut table, &below[1], &below[0], &no_pair(), &below[2..], depth);
+    table
+}
+
+/// All chromograms for `height` symbols, with brackets that close.
+#[partial]
+pub fn chromograms(height: usize) -> Gtree
+    ensures { result ≡ specs.start.chromograms height }
+{
+    if height == 0 {
+        return Gtree::Empty;
+    }
+    let table = gram_table(height - 1, 0);
+    if table.len() == 0 { Gtree::Empty } else { table[0].even.clone() }
+}

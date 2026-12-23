@@ -1,0 +1,351 @@
+from ml.Base.Cases use by_cases, ex_rec, or-prop, or_rec, trunc-prop
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-of_eq, eq_false, eq_true
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use LE, Membership, ◌≤◌
+from ml.Base.Primitives use Or-inl, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use Exists-choose, Exists-choose_spec, not_forall, prop_decidable
+from ml.Init.Control.Lawful.Lemmas use Exists-choose-congr_simp
+from ml.Init.Core use Or-symm, Std-Refl, Symm-mk, flip
+from ml.Init.Data.Order.Lemmas use Std-le_refl-simp_1
+from ml.Init.Prelude use Decidable, dite'
+from ml.Init.PropLemmas use exists_and_left, exists_and_left-simp_1, exists_prop, exists_prop_congr
+from ml.Init.SimpLemmas use dite-eq_left_of_eq_true, dite-eq_right_of_eq_false, not_and, true_and
+from ml.Mathlib.Basic.Logic.Basic use eq_or_ne
+from ml.Mathlib.Data.Set.Basic use Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-insert, Set-inst_le, Set-inst_membership, Set-inst_uses_set_notation_for_order
+from ml.Mathlib.Data.Set.Pairwise.Basic use Set-Pairwise-insert_of_symm, Set-Pairwise-mono'
+from ml.Mathlib.Logic.Pairwise use Set-Pairwiseᵖ
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Order.Defs.Prop use Prop-le, has_le
+from ml.Mathlib.Order.Defs.Unbundled use refl'
+from ml.Mathlib.Order.Directed use DirectedOn
+from ml.Mathlib.Order.RelClasses use inst_refl_le, ssubset_iff_subset-ne
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub IsChainᵖ {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (s : Set {ℓu_1} α) → Ω
+IsChainᵖ {α} r s = Set-Pairwiseᵖ {ℓu_1} {α = α} s (λ x y. Orᵖ (r x y) (r y x))
+
+pub record IsChain {ℓu_1} {α : Type ℓu_1} (r : α → α → Ω) (s : Set {ℓu_1} α) : Type 0 where
+  pub out : El (IsChainᵖ {ℓu_1} {α = α} r s)
+
+abbrev pub SuperChainᵖ {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (s t : Set {ℓu_1} α) → Ω
+SuperChainᵖ {α} r s t = Andᵖ (IsChainᵖ {ℓu_1} {α = α} r t) ((Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_lt.lt
+  s t)
+
+pub record SuperChain {ℓu_1} {α : Type ℓu_1} (r : α → α → Ω) (s t : Set {ℓu_1} α) : Type 0 where
+  pub out : El (SuperChainᵖ {ℓu_1} {α = α} r s t)
+
+abbrev pub succ_chain {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (r : α → α → Ω) (s : Set {ℓu_1}
+    α) → Set {ℓu_1} α
+succ_chain {α} ⦃cα⦄ r s =
+  let s2 = Set {ℓu_1} α in
+  let s3 : s2 → Ω = λ t. Andᵖ (IsChainᵖ {ℓu_1} {α = α} r s) (SuperChainᵖ {ℓu_1} {α = α} r s t) in
+  let s4 : Ω = Existsᵖ {ℓu_1} s2 s3 in
+  dite' {ℓu_1} {α = s2} s4 ⦃h = prop_decidable s4⦄ (Exists-choose {ℓu_1} {α = s2} ⦃cα = Set-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ {p = s3}) (λ _. s)
+
+abbrev pub succ_chain_spec {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 = SuperChain {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (s : s2) →
+    let s4 = IsChain {ℓu_1} {α = α} r s in
+    (h : ∥◌∥₁ {ℓu_1} ((t : s2) × (s4 × s3 r s t))) → s3 r s (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄
+    r s)
+succ_chain_spec = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 = SuperChain {ℓu_1} {α = α} in
+  λ cα. λ r. λ s.
+  let s4 = IsChain {ℓu_1} {α = α} r s in
+  λ h.
+  let s5 = s2 → Ω in
+  let s6 = SuperChainᵖ {ℓu_1} {α = α} in
+  let s7 : Coded {ℓu_1} s2 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s8 : Ω = IsChainᵖ {ℓu_1} {α = α} r s in
+  let s9 : s5 = λ t. Andᵖ s8 (s6 r s t) in
+  let s10 : Ω = Existsᵖ {ℓu_1} s2 s9 in
+  let s11 : Decidable s10 = prop_decidable s10 in
+  let s12 = El s10 in
+  let s13 : s12 → s2 = Exists-choose {ℓu_1} {α = s2} ⦃cα = s7⦄ {p = s9} in
+  let s14 : s5 = s6 r s in
+  let s15 = eq_true {p = s8} in
+  let s16 = El s8 in
+  let s17 : s12 = ∃ᵖ_intro {ℓu_1, 0} s2 s9 (λ t. s4 × s3 r s t) (λ t x. ∧ᵖ_intro s8 (s6 r s t) x.0.out
+  x.1.out) h in
+  let s18 : s16 × ∥◌∥₁ {ℓu_1} ((t : s2) × El (s6 r s t)) = (exists_and_left {ℓu_1} s2 s14 s8).0 (∃ᵖ_elim {ℓu_1, 0}
+  s2 s9 (λ t. s16 × El (s6 r s t)) (λ t x.
+  let s19 : Ω = s6 r s t in
+  (∧ᵖ_left s8 s19 x, ∧ᵖ_right s8 s19 x)) s17) in
+  let s19 = s18.0 in
+  let s20 : ◌≡◌ {ℓu_1} {A = s5} s9 s14 = λ i t.
+  let s21 : Ω = s6 r s t in
+  (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Andᵖ s8 s21) (true_and s21 i1)) (λ i1. Andᵖ (s15 s19 i1) s21)) i in
+  let s21 : ∥◌∥₁ {ℓu_1} ((t : s2) × El (Andᵖ s8 (s6 r s t))) = ∃ᵖ_elim {ℓu_1, 0} s2 s9 (λ t. El
+  (Andᵖ s8 (s6 r s t))) (λ _ x. x) s17 in
+  coe 1 0 (i. s3 r s ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = s2} (dite' {ℓu_1} {α = s2} s10 ⦃h = s11⦄ s13
+  (λ _. s)) (Exists-choose-congr_simp {ℓu_1} s2 s7 s9 s14 s20 (coe 1 0 (i2. ∥◌∥₁ {ℓu_1} ((x : s2) ×
+  (let s22 = s6 r s x in
+  El ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Andᵖ s8 s22) (true_and s22 i3)) (λ i3. Andᵖ (s15 s19 i3) s22))
+  i2)))) s18.1) i1)) (dite-eq_left_of_eq_true {ℓu_1} s2 s7 s10 s11 s13 (λ _. s) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s10 (eq_true {p = Existsᵖ {ℓu_1} s2 s14} (∃ᵖ_intro {ℓu_1, 0} s2 s14 (λ t. El (s6 r s t)) (λ _ x. x)
+  s18.1) i1)) (λ i1. Existsᵖ {ℓu_1} s2 (λ t.
+  let s22 : Ω = s6 r s t in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ s8 s22) (true_and s22 i2)) (λ i2. Andᵖ (s15 s19 i2) s22)) i1)))))
+  i)) (coe 0 1 (i. s3 r s (Exists-choose-congr_simp {ℓu_1} s2 s7 s9 s14 s20 s21 i)) (record { out = ∧ᵖ_right
+  s8 (s6 r s (Exists-choose {ℓu_1} {α = s2} ⦃cα = s7⦄ {p = s9} s17)) (Exists-choose_spec {ℓu_1} s2 s7
+  s9 s21) }))
+
+abbrev pub IsChain-succ {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 = IsChain {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (s : s2) →
+    let s4 = s3 r s in
+    let s5 : s2 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s in
+    let s6 = s3 r s5 in
+    (hs : s4) → s6
+IsChain-succ = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 = IsChain {ℓu_1} {α = α} in
+  λ cα. λ r. λ s.
+  let s4 = s3 r s in
+  let s5 : s2 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s in
+  let s6 = s3 r s5 in
+  λ hs.
+  let s7 = SuperChain {ℓu_1} {α = α} in
+  let s8 = s2 → Ω in
+  let s9 = SuperChainᵖ {ℓu_1} {α = α} in
+  let s10 : Coded {ℓu_1} s2 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s11 = (t : s2) × (s4 × s7 r s t) in
+  let s12 : Ω = IsChainᵖ {ℓu_1} {α = α} r s in
+  let s13 : s8 = λ t. Andᵖ s12 (s9 r s t) in
+  let s14 : Ω = Existsᵖ {ℓu_1} s2 s13 in
+  let s15 : s8 = s9 r s in
+  let s16 : Ω = Existsᵖ {ℓu_1} s2 s15 in
+  by_cases {ℓu_1, 0} (∥◌∥₁ {ℓu_1} s11) (trunc-prop {ℓu_1} s11) s6 (λ h. record { out = ∧ᵖ_left
+  (IsChainᵖ {ℓu_1} {α = α} r s5) ((Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_lt.lt
+  s s5) (succ_chain_spec {ℓu_1} α cα r s h).out }) (λ h. coe 1 0 (i. s3 r (dite-eq_right_of_eq_false {ℓu_1}
+  s2 s10 s14 (prop_decidable s14) (Exists-choose {ℓu_1} {α = s2} ⦃cα = s10⦄ {p = s13}) (λ _. s) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s14 (eq_false {p = Andᵖ s12 s16} (λ x. h (∃ᵖ_elim {ℓu_1, 0} s2 s13 (λ t. s4 × s7 r s t) (λ t x1.
+  let s17 : Ω = s9 r s t in
+  (record { out = ∧ᵖ_left s12 s17 x1 }, record { out = ∧ᵖ_right s12 s17 x1 })) (∃ᵖ_intro {ℓu_1, 0}
+  s2 s13 (λ t. (El s12) × El (s9 r s t)) (λ t x1. ∧ᵖ_intro s12 (s9 r s t) x1.0 x1.1) ((exists_and_left {ℓu_1}
+  s2 s15 s12).1 (∧ᵖ_left s12 s16 x, ∃ᵖ_elim {ℓu_1, 0} s2 s15 (λ t. El (s9 r s t)) (λ _ x1. x1) (∧ᵖ_right
+  s12 s16 x)))))) i1)) (exists_and_left-simp_1 {ℓu_1} s2 s15 s12)) i)) hs)
+
+abbrev pub IsChain-SuperChain_succ_chain-simp_1_4 : (b : Ω) → (a : Ω) →
+    let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+    ◌≡◌ {0} {A = Ω} s1 (Andᵖ a b)
+IsChain-SuperChain_succ_chain-simp_1_4 = λ b. λ a.
+  let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+  let s2 : ◌↔◌ {0, 0} (∥◌∥₁ {0} ((El a) × El b)) ((El a) × El b) = exists_prop b a in
+  propext {a = s1} {b = Andᵖ a b} (λ x.
+  let s3 = s2.0 (∃ᵖ_elim {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) x) in
+  ∧ᵖ_intro a b s3.0 s3.1, λ x. ∃ᵖ_intro {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) (s2.1 (∧ᵖ_left
+  a b x, ∧ᵖ_right a b x)))
+
+abbrev pub IsChain-SuperChain_succ_chain-simp_1_2 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Andᵖ a b in
+    let s2 : Ω = Allᵖ {0} (El a) (λ _. Notᵖ b) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) s2
+IsChain-SuperChain_succ_chain-simp_1_2 = λ a. λ b.
+  let s1 : Ω = Andᵖ a b in
+  let s2 : Ω = Allᵖ {0} (El a) (λ _. Notᵖ b) in
+  propext {a = Notᵖ s1} {b = s2} (λ x. ∀ᵖ_intro {0} (El a) (λ _. Notᵖ b) (λ a1. ¬ᵖ_intro b ((not_and
+  a b).0 (λ x1. ¬ᵖ_elim s1 x (∧ᵖ_intro a b x1.0 x1.1)) a1)), λ x. ¬ᵖ_intro s1 (λ x1. (not_and a b).1
+  (λ a1. ¬ᵖ_elim b (∀ᵖ_elim {0} (El a) (λ _. Notᵖ b) x a1)) (∧ᵖ_left a b x1, ∧ᵖ_right a b x1)))
+
+abbrev pub IsChain-symm {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = flip {ℓu_1, ℓu_1, 0} {α = α} {β = α} {φ = Ω} in
+    (r : α → α → Ω) → (s : Set {ℓu_1} α) → (h : IsChain {ℓu_1} {α = α} r s) → IsChain {ℓu_1}
+    {α = α} (s2 r) s
+IsChain-symm = λ α.
+  let s2 = flip {ℓu_1, ℓu_1, 0} {α = α} {β = α} {φ = Ω} in
+  λ r. λ s. λ h. record { out = (Set-Pairwise-mono' {ℓu_1} α (λ x x1. Orᵖ (s2 r x1 x) (s2 r x x1)) (λ x x1. Orᵖ
+  (s2 r x x1) (s2 r x1 x)) s (record { out = ∀ᵖ_intro {ℓu_1} α (λ x. (has_le {ℓu_1, 0} {ι = α} {π = λ _. Ω}
+  ⦃i1 = λ _. Prop-le⦄).le (λ x1. Orᵖ (s2 r x1 x) (s2 r x x1)) (λ x1. Orᵖ (s2 r x x1) (s2 r x1 x))) (λ x. ∀ᵖ_intro {ℓu_1}
+  α (λ x1.
+  let s3 : Ω = s2 r x1 x in
+  let s4 : Ω = s2 r x x1 in
+  (Prop-le).le (Orᵖ s3 s4) (Orᵖ s4 s3)) (λ x1.
+  let s3 : Ω = s2 r x1 x in
+  let s4 : Ω = s2 r x x1 in
+  let s5 = El s4 in
+  let s6 = El s3 in
+  ∀ᵖ_intro {0} (El (Orᵖ s3 s4)) (λ _. Orᵖ s4 s3) (λ a. ∨ᵖ_intro {0, 0} s4 s3 s5 s6 (λ x2. x2) (λ x2. x2)
+  (Or-symm s3 s4 (∨ᵖ_elim {0, 0} s3 s4 s6 s5 (λ x2. x2) (λ x2. x2) a))))) }) (record { out = h.out })).out }
+
+abbrev pub IsChain-total {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (s : s2) → (x : α) → (y : α) →
+    let s5 = El (r x y) in
+    let s6 = El (r y x) in
+    let s7 = ◌∨₁◌ {0, 0} s5 s6 in
+    (i1 : Std-Refl {ℓu_1} {α = α} r) → (h : IsChain {ℓu_1} {α = α} r s) → (hx : s4 s x) → (hy : s4
+    s y) → s7
+IsChain-total = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ cα. λ r. λ s. λ x. λ y.
+  let s5 = El (r x y) in
+  let s6 = El (r y x) in
+  let s7 = ◌∨₁◌ {0, 0} s5 s6 in
+  λ i1. λ h. λ hx. λ hy.
+  let s8 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  let s9 = ◌≡◌ {ℓu_1} {A = α} x y in
+  let s10 = El (s8 x y) in
+  let s11 : Ω = Orᵖ (r x y) (r y x) in
+  or_rec {ℓu_1, ℓu_1, 0} s9 (s9 → ⊥) s7 (or-prop {0, 0} s5 s6) (eq_or_ne {ℓu_1} α cα x y) (λ e. Or-inl
+  {a = r x y} {b = r y x} (coe 0 1 (i. El (r x (e i))) (refl' {ℓu_1} α r i1 x))) (λ x1. ∨ᵖ_elim {0, 0} (r
+  x y) (r y x) s5 s6 (λ x2. x2) (λ x2. x2) (∀ᵖ_elim {0} s10 (λ _. s11) (∀ᵖ_elim {0} (El (s3.mem s y))
+  (λ _. Allᵖ {0} s10 (λ _. s11)) (∀ᵖ_elim {ℓu_1} α (λ y1. Allᵖ {0} (El (s3.mem s y1)) (λ _. Allᵖ {0}
+  (El (s8 x y1)) (λ _. Orᵖ (r x y1) (r y1 x)))) (∀ᵖ_elim {0} (El (s3.mem s x)) (λ _. Allᵖ {ℓu_1} α
+  (λ y1. Allᵖ {0} (El (s3.mem s y1)) (λ _. Allᵖ {0} (El (s8 x y1)) (λ _. Orᵖ (r x y1) (r y1 x))))) (∀ᵖ_elim {ℓu_1}
+  α (λ x2. Allᵖ {0} (El (s3.mem s x2)) (λ _. Allᵖ {ℓu_1} α (λ y1. Allᵖ {0} (El (s3.mem s y1)) (λ _. Allᵖ {0}
+  (El (s8 x2 y1)) (λ _. Orᵖ (r x2 y1) (r y1 x2)))))) h.out x) hx.out) y) hy.out) (¬ᵖ_intro (Eqᵖ {ℓu_1}
+  α x y) (λ x2. x1 (≡ᵖ_elim {ℓu_1} α cα x y x2)))))
+
+abbrev pub IsChain-DirectedOn {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (r : α → α →
+    Ω) → (s : Set {ℓu_1} α) → (i1 : Std-Refl {ℓu_1} {α = α} r) → (H' : IsChain {ℓu_1} {α = α}
+    r s) → DirectedOn {ℓu_1} {α = α} r s
+IsChain-DirectedOn = λ α. λ cα. λ r. λ s. λ i1. λ H'.
+  let s2 : Set {ℓu_1} α → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  let s3 = refl' {ℓu_1} α r i1 in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {0} (El (s2 s x)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0}
+  (El (s2 s y)) (λ _. Existsᵖ {ℓu_1} α (λ x1. Andᵖ (s2 s x1) (Andᵖ (r x x1) (r y x1))))))) (λ x.
+  let s4 : Ω = s2 s x in
+  ∀ᵖ_intro {0} (El s4) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Existsᵖ {ℓu_1} α
+  (λ y1. Andᵖ (s2 s y1) (Andᵖ (r x y1) (r y y1)))))) (λ hx. ∀ᵖ_intro {ℓu_1} α (λ y. Allᵖ {0} (El
+  (s2 s y)) (λ _. Existsᵖ {ℓu_1} α (λ y1. Andᵖ (s2 s y1) (Andᵖ (r x y1) (r y y1))))) (λ y.
+  let s5 : Ω = s2 s y in
+  let s6 : α → Ω = λ z. Andᵖ (s2 s z) (Andᵖ (r x z) (r y z)) in
+  let s7 : Ω = Existsᵖ {ℓu_1} α s6 in
+  ∀ᵖ_intro {0} (El s5) (λ _. s7) (λ hy. or_rec {0, 0, 0} (El (r x y)) (El (r y x)) (El s7) (λ x1 _ _. x1)
+  (IsChain-total {ℓu_1} α cα r s x y i1 H' (record { out = hx }) (record { out = hy })) (λ h. ∃ᵖ_of {ℓu_1}
+  α s6 y (∧ᵖ_intro s5 (Andᵖ (r x y) (r y y)) hy (∧ᵖ_intro (r x y) (r y y) h (s3 y)))) (λ h. ∃ᵖ_of {ℓu_1}
+  α s6 x (∧ᵖ_intro s4 (Andᵖ (r x x) (r y x)) hx (∧ᵖ_intro (r x x) (r y x) (s3 x) h))))))) }
+
+abbrev pub IsChain-insert {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (r : α → α → Ω) →
+    (s : Set {ℓu_1} α) → (a : α) → (hs : IsChain {ℓu_1} {α = α} r s) → (ha : (y : α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1} {α = α}⦄ s y → (◌≡◌ {ℓu_1}
+    {A = α} a y → ⊥) → ◌∨₁◌ {0, 0} (El (r a y)) (El (r y a))) → IsChain {ℓu_1} {α = α} r (Set-insert {ℓu_1}
+    {α = α} a s)
+IsChain-insert = λ α. λ cα. λ r. λ s. λ a. λ hs. λ ha. record { out = (Set-Pairwise-insert_of_symm {ℓu_1}
+  α cα (λ x a1. Orᵖ (r x a1) (r a1 x)) s a (Symm-mk {ℓu_1} {α = α} {r = λ x a1. Orᵖ (r x a1) (r a1 x)}
+  (λ x a1 a2. ∨ᵖ_intro {0, 0} (r a1 x) (r x a1) (El (r a1 x)) (El (r x a1)) (λ x1. x1) (λ x1. x1) (Or-symm
+  (r x a1) (r a1 x) (∨ᵖ_elim {0, 0} (r x a1) (r a1 x) (El (r x a1)) (El (r a1 x)) (λ x1. x1) (λ x1. x1) a2))))
+  (record { out = hs.out }) (λ y a1 a2. ∨ᵖ_intro {0, 0} (r a y) (r y a) (El (r a y)) (El (r y a)) (λ x. x)
+  (λ x. x) (ha y a1 a2))).out }
+
+abbrev pub subset_succ_chain {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+    let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (s : s2) →
+    let s5 : s2 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s in
+    let s6 = s4 s s5 in
+    s6
+subset_succ_chain = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+  let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  λ cα. λ r. λ s.
+  let s5 : s2 = succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s in
+  let s6 = s4 s s5 in
+  let s7 = SuperChain {ℓu_1} {α = α} in
+  let s8 : Preorder {ℓu_1} s2 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s9 = SuperChainᵖ {ℓu_1} {α = α} in
+  let s10 : Coded {ℓu_1} s2 = Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s11 = IsChain {ℓu_1} {α = α} r s in
+  let s12 = (t : s2) × (s11 × s7 r s t) in
+  let s13 : Ω = IsChainᵖ {ℓu_1} {α = α} r s in
+  let s14 : s2 → Ω = λ t. Andᵖ s13 (s9 r s t) in
+  let s15 : Ω = Existsᵖ {ℓu_1} s2 s14 in
+  by_cases {ℓu_1, 0} (∥◌∥₁ {ℓu_1} s12) (trunc-prop {ℓu_1} s12) s6 (λ h. record { out = ∧ᵖ_left
+  (s3.le s s5) (Notᵖ (s3.le s5 s)) (∧ᵖ_right (IsChainᵖ {ℓu_1} {α = α} r s5) (s8.to_lt.lt s s5) (succ_chain_spec {ℓu_1}
+  α cα r s h).out) }) (λ h. coe 1 0 (i. s4 s (dite-eq_right_of_eq_false {ℓu_1} s2 s10 s15 (prop_decidable s15)
+  (Exists-choose {ℓu_1} {α = s2} ⦃cα = s10⦄ {p = s14}) (λ _. s) (eq_false {p = s15} (λ x. h (∃ᵖ_elim {ℓu_1, 0}
+  s2 s14 (λ t. s11 × s7 r s t) (λ t x1.
+  let s16 : Ω = s9 r s t in
+  (record { out = ∧ᵖ_left s13 s16 x1 }, record { out = ∧ᵖ_right s13 s16 x1 })) x))) i)) (record { out = coe 1 0 (i. El
+  (Std-le_refl-simp_1 {ℓu_1} s2 s3 (inst_refl_le {ℓu_1} s2 s8) s i)) ⊤ᵖ_intro }))
+
+abbrev pub IsMaxChainᵖ {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) (s : Set {ℓu_1} α) → Ω
+IsMaxChainᵖ {α} r s = Andᵖ (IsChainᵖ {ℓu_1} {α = α} r s) (Allᵖ {ℓu_1} (Set {ℓu_1} α) (λ t. Allᵖ {0}
+  (El (IsChainᵖ {ℓu_1} {α = α} r t)) (λ _. Allᵖ {0} (El ((Set-inst_le {ℓu_1} {α = α}).le s t)) (λ _. Eqᵖ {ℓu_1}
+  (Set {ℓu_1} α) s t))))
+
+pub record IsMaxChain {ℓu_1} {α : Type ℓu_1} (r : α → α → Ω) (s : Set {ℓu_1} α) : Type 0 where
+  pub out : El (IsMaxChainᵖ {ℓu_1} {α = α} r s)
+
+abbrev pub IsChain-SuperChain_succ_chain-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ (Allᵖ {ℓu_1} α (λ x. p x))) s1
+IsChain-SuperChain_succ_chain-simp_1_3 = λ α. λ p.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+  let s2 : Ω = Allᵖ {ℓu_1} α p in
+  propext {a = Notᵖ s2} {b = s1} (λ x. ∃ᵖ_intro {ℓu_1, 0} α (λ x1. Notᵖ (p x1)) (λ x1. El (p x1) →
+  ⊥) (λ x1. ¬ᵖ_intro (p x1)) ((not_forall {ℓu_1} α p).0 (λ x1. ¬ᵖ_elim s2 x (∀ᵖ_intro {ℓu_1}
+  α p x1))), λ x. ¬ᵖ_intro s2 (λ x1. (not_forall {ℓu_1} α p).1 (∃ᵖ_elim {ℓu_1, 0} α (λ x2. Notᵖ
+  (p x2)) (λ x2. El (p x2) → ⊥) (λ x2. ¬ᵖ_elim (p x2)) x) (∀ᵖ_elim {ℓu_1} α p x1)))
+
+abbrev pub IsChain-SuperChain_succ_chain {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (s : s2) →
+    let s3 = SuperChain {ℓu_1} {α = α} r s (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s) in
+    (hs₁ : IsChain {ℓu_1} {α = α} r s) → (hs₂ : IsMaxChain {ℓu_1} {α = α} r s → ⊥) → s3
+IsChain-SuperChain_succ_chain = λ α.
+  let s2 = Set {ℓu_1} α in
+  λ cα. λ r. λ s.
+  let s3 = SuperChain {ℓu_1} {α = α} r s (succ_chain {ℓu_1} {α = α} ⦃cα = cα⦄ r s) in
+  λ hs₁. λ hs₂.
+  let s4 = IsChainᵖ {ℓu_1} {α = α} in
+  let s5 = s2 → Ω in
+  let s6 : s2 → s5 = (Set-inst_le {ℓu_1} {α = α}).le in
+  let s7 : PartialOrder {ℓu_1} s2 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order in
+  let s8 : s5 = λ x. Allᵖ {0} (El (s4 r x)) (λ _. Allᵖ {0} (El (s6 s x)) (λ _. Eqᵖ {ℓu_1} s2 s x)) in
+  let s9 : Ω = s4 r s in
+  let s10 : Ω = Allᵖ {ℓu_1} s2 s8 in
+  ex_rec {ℓu_1, 0, 0} s2 (λ x. El (Andᵖ (s4 r x) (Andᵖ (s6 s x) (Notᵖ (Eqᵖ {ℓu_1} s2 s x))))) s3 (λ x _ _. x)
+  (coe 0 1 (i. ∥◌∥₁ {ℓu_1} ((x : s2) × (let s11 = s4 r x in
+  let s12 = El s11 in
+  let s13 = s6 s x in
+  let s14 = El s13 in
+  let s15 = Eqᵖ {ℓu_1} s2 s x in
+  let s16 = Allᵖ {0} s14 (λ _. s15) in
+  let s17 = Notᵖ s15 in
+  let s18 = Andᵖ s13 s17 in
+  let s19 = Notᵖ s16 in
+  let s20 = Existsᵖ {0} s12 (λ _. s19) in
+  let s21 = El s18 in
+  let s22 = exists_prop_congr s11 s11 (λ _. s19) (λ _. s18) (λ _. Iff-of_eq {a = s19} {b = s18} (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s19 (IsChain-SuperChain_succ_chain-simp_1_4 s17 s13 i1)) (IsChain-SuperChain_succ_chain-simp_1_3 {0}
+  s14 (λ _. s15)))) (Iff-of_eq {a = s11} {b = s11} (λ _. s11)) in
+  let s23 = El s19 in
+  El ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (IsChain-SuperChain_succ_chain-simp_1_3 {0} s12 (λ _. s16) i1) (Andᵖ
+  s11 s18)) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s20 (IsChain-SuperChain_succ_chain-simp_1_4 s18 s11 i1)) (propext
+  {a = s20} {b = Existsᵖ {0} s12 (λ _. s18)} (λ x1. ∃ᵖ_intro {0, 0} s12 (λ _. s18) (λ _. s21) (λ _ x2. x2)
+  (s22.0 (∃ᵖ_elim {0, 0} s12 (λ _. s19) (λ _. s23) (λ _ x2. x2) x1)), λ x1. ∃ᵖ_intro {0, 0} s12 (λ _. s19)
+  (λ _. s23) (λ _ x2. x2) (s22.1 (∃ᵖ_elim {0, 0} s12 (λ _. s18) (λ _. s21) (λ _ x2. x2) x1)))))) i))))
+  (∃ᵖ_elim {ℓu_1, 0} s2 (λ x. Notᵖ (Allᵖ {0} (El (s4 r x)) (λ _. Allᵖ {0} (El (s6 s x)) (λ _. Eqᵖ {ℓu_1}
+  s2 s x)))) (λ x. El (Notᵖ (Allᵖ {0} (El (s4 r x)) (λ _. Allᵖ {0} (El (s6 s x)) (λ _. Eqᵖ {ℓu_1} s2
+  s x))))) (λ _ x. x) (coe 0 1 (i. El (IsChain-SuperChain_succ_chain-simp_1_3 {ℓu_1} s2 s8 i)) (∀ᵖ_elim {0}
+  (El s9) (λ _. Notᵖ s10) (coe 0 1 (i. El (IsChain-SuperChain_succ_chain-simp_1_2 s9 s10 i)) (¬ᵖ_intro (IsMaxChainᵖ {ℓu_1}
+  {α = α} r s) (λ x. hs₂ (record { out = x })))) hs₁.out)))) (λ t h.
+  let s11 : Ω = s4 r t in
+  let s12 : Ω = s6 s t in
+  let s13 : Ω = Eqᵖ {ℓu_1} s2 s t in
+  let s14 : Ω = Andᵖ s12 (Notᵖ s13) in
+  let s15 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = s2} s t in
+  let s16 : El s14 = ∧ᵖ_right s11 s14 h in
+  succ_chain_spec {ℓu_1} α cα r s (∣◌∣₁ (t, (hs₁, record { out = ∧ᵖ_intro s11 (s7.to_preorder.to_lt.lt
+  s t) (∧ᵖ_left s11 s14 h) ((ssubset_iff_subset-ne {ℓu_1} s2 (Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄)
+  (Set-inst_uses_set_notation_for_order {ℓu_1} α) s7 s t).1 (record { out = ∧ᵖ_left s12 s15 s16 }, λ x. ¬ᵖ_elim
+  s13 (∧ᵖ_right s12 s15 s16) (≡ᵖ_intro {ℓu_1} s2 s t x))).out }))))

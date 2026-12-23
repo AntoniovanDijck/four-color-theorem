@@ -1,0 +1,15 @@
+from ml.Init.Prelude use Function-comp, List, List-cons, List-cons-con, List-flat_map, List-map, List-nil-con, Monad, Unit-unit, const
+
+abbrev pub List-inst_monad {ℓu} : Monad {ℓu, ℓu} (λ α. List {ℓu} α.carrier)
+List-inst_monad = record { to_applicative = record { to_functor = record { map = λ α β. List-map {ℓu, ℓu}
+  {α = α.carrier} {β = β.carrier} ⦃cβ = β.coded⦄; map_const = λ α β. Function-comp {ℓu, ℓu, ℓu}
+  {α = α.carrier} {β = β.carrier → α.carrier} {δ = List {ℓu} β.carrier → List {ℓu} α.carrier} (λ f l. List-map {ℓu, ℓu}
+  {α = β.carrier} {β = α.carrier} ⦃cβ = α.coded⦄ f l) (const {ℓu, ℓu} {α = α.carrier} β.carrier) };
+  to_pure = record { pure = λ α x. List-cons-con x List-nil-con }; to_seq = record { seq = λ α β f x. List-flat_map {ℓu, ℓu}
+  {α = α.carrier → β.carrier} {β = β.carrier} ⦃cβ = β.coded⦄ (λ y. List-map {ℓu, ℓu} {α = α.carrier}
+  {β = β.carrier} ⦃cβ = β.coded⦄ y (x Unit-unit)) f }; to_seq_left = record { seq_left = λ α β x y. List-flat_map {ℓu, ℓu}
+  {α = α.carrier} {β = α.carrier} ⦃cβ = α.coded⦄ (λ a. List-flat_map {ℓu, ℓu} {α = β.carrier} {β = α.carrier}
+  ⦃cβ = α.coded⦄ (λ _. List-cons {ℓu} {α = α.carrier} a List-nil-con) (y Unit-unit)) x }; to_seq_right = record {
+  seq_right = λ α β x y. List-flat_map {ℓu, ℓu} {α = α.carrier} {β = β.carrier} ⦃cβ = β.coded⦄
+  (λ _. y Unit-unit) x } }; to_bind = record { bind = λ α β x f. List-flat_map {ℓu, ℓu} {α = α.carrier}
+  {β = β.carrier} ⦃cβ = β.coded⦄ f x } }

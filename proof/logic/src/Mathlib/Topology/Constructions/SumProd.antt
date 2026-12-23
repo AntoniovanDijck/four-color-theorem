@@ -1,0 +1,725 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Prod, Prod-coded
+from ml.Base.Explicit use Andᵖ, Existsᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-trans
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, Membership, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use and_comm
+from ml.Init.Data.Prod use Prod-exists, Prod-forall
+from ml.Init.Prelude use Function-comp
+from ml.Init.PropLemmas use and_left_comm
+from ml.Init.SimpLemmas use and_assoc, iff_self
+from ml.Mathlib.Basic.Logic.Basic use Iff-and
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_le, Set-inst_membership
+from ml.Mathlib.Data.Set.Operations use Set-preimage, Set-prod
+from ml.Mathlib.Order.Filter.Bases.Basic use Filter-HasBasis, Filter-HasBasis-mem_iff, Filter-HasBasis-prod
+from ml.Mathlib.Order.Filter.Defs use Filter, Filter-comap, Filter-inst_inf, Filter-inst_membership, Filter-inst_s_prod, Filter-prod-eq-inf
+from ml.Mathlib.Topology.Continuous use IsOpen-preimage, continuous_id
+from ml.Mathlib.Topology.Defs.Basic use Continuous, Continuous-dec, Continuous-enc, Continuousᵖ, IsOpen, IsOpen-inter, IsOpenᵖ, TopologicalSpace
+from ml.Mathlib.Topology.Defs.Filter use nhds
+from ml.Mathlib.Topology.Defs.Induced use TopologicalSpace-induced
+from ml.Mathlib.Topology.Neighborhoods use is_open_iff_mem-nhds, nhds_basis_opens
+from ml.Mathlib.Topology.Order.Root use TopologicalSpace-inst_complete_lattice, continuous_induced_rng, continuous_inf_rng, nhds-induced, nhds-inf
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub mem-nhds-prod_iff'-simp_1_3 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Andᵖ a b in
+    (c : Ω) →
+    let s2 : Ω = Andᵖ s1 c in
+    let s3 : Ω = Andᵖ b c in
+    let s4 : Ω = Andᵖ a s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+mem-nhds-prod_iff'-simp_1_3 = λ a. λ b.
+  let s1 : Ω = Andᵖ a b in
+  λ c.
+  let s2 : Ω = Andᵖ s1 c in
+  let s3 : Ω = Andᵖ b c in
+  let s4 : Ω = Andᵖ a s3 in
+  let s5 : ◌↔◌ {0, 0} (((El a) × El b) × El c) ((El a) × ((El b) × El c)) = and_assoc a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_left s1 c x in
+  let s7 = s5.0 ((∧ᵖ_left a b s6, ∧ᵖ_right a b s6), ∧ᵖ_right s1 c x) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s3 s7.0 (∧ᵖ_intro b c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right a s3 x in
+  let s7 = s5.1 (∧ᵖ_left a s3 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.0 in
+  ∧ᵖ_intro s1 c (∧ᵖ_intro a b s8.0 s8.1) s7.1)
+
+abbrev pub inst_topological_space_prod {ℓu ℓv} : {X : Type ℓu} ⦃cX : Coded {ℓu} X⦄ {Y : Type ℓv} ⦃cY : Coded {ℓv}
+    Y⦄ ⦃t₁ : TopologicalSpace {ℓu} X⦄ ⦃t₂ : TopologicalSpace {ℓv} Y⦄ → TopologicalSpace {ℓu ⊔ ℓv}
+    (Prod {ℓu, ℓv} X Y)
+inst_topological_space_prod {X} ⦃cX⦄ {Y} ⦃cY⦄ ⦃t₁⦄ ⦃t₂⦄ =
+  let s1 = Prod {ℓu, ℓv} X Y in
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄ in
+  (TopologicalSpace-inst_complete_lattice {ℓu ⊔ ℓv} {α = s1} ⦃cα = s2⦄).to_lattice.inf (TopologicalSpace-induced {ℓu ⊔ ℓv, ℓu}
+  {X = s1} ⦃cX = s2⦄ {Y = X} ⦃cY = cX⦄ (λ a. a.0) t₁) (TopologicalSpace-induced {ℓu ⊔ ℓv, ℓv}
+  {X = s1} ⦃cX = s2⦄ {Y = Y} ⦃cY = cY⦄ (λ a. a.1) t₂)
+
+abbrev pub inst_topological_space_prod-eq_1 {ℓu ℓv} : (X : Type ℓu) (cX : Coded {ℓu} X) (Y : Type ℓv)
+    (cY : Coded {ℓv} Y) (t₁ : TopologicalSpace {ℓu} X) (t₂ : TopologicalSpace {ℓv} Y) → ◌≡◌ {ℓu ⊔ ℓv}
+    {A = TopologicalSpace {ℓu ⊔ ℓv} (Prod {ℓu, ℓv} X Y)} (inst_topological_space_prod {ℓu, ℓv} {X = X}
+    ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃t₁ = t₁⦄ ⦃t₂ = t₂⦄) ((TopologicalSpace-inst_complete_lattice {ℓu ⊔ ℓv}
+    {α = Prod {ℓu, ℓv} X Y} ⦃cα = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄).to_lattice.inf
+    (TopologicalSpace-induced {ℓu ⊔ ℓv, ℓu} {X = Prod {ℓu, ℓv} X Y} ⦃cX = Prod-coded {ℓu, ℓv}
+    X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄ {Y = X} ⦃cY = cX⦄ (λ a. a.0) t₁) (TopologicalSpace-induced {ℓu ⊔ ℓv, ℓv}
+    {X = Prod {ℓu, ℓv} X Y} ⦃cX = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄ {Y = Y} ⦃cY = cY⦄
+    (λ a. a.1) t₂))
+inst_topological_space_prod-eq_1 X cX Y cY t₁ t₂ = λ _. inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+  {Y = Y} ⦃cY = cY⦄ ⦃t₁ = t₁⦄ ⦃t₂ = t₂⦄
+
+abbrev pub nhds-prod-eq {ℓu ℓv} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} X Y in
+    let s2 = Filter {ℓu ⊔ ℓv} s1 in
+    (cY : Coded {ℓv} Y) →
+    let s3 : Coded {ℓu ⊔ ℓv} s1 = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄ in
+    (i1 : TopologicalSpace {ℓu} X) → (i2 : TopologicalSpace {ℓv} Y) → (x : X) →
+    let s4 : Filter {ℓu} X = nhds {ℓu} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄ x in
+    (y : Y) →
+    let s5 : s2 = nhds {ℓu ⊔ ℓv} {X = s1} ⦃cX = s3⦄ ⦃i1 = inst_topological_space_prod {ℓu, ℓv} {X = X}
+    ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄⦄ (record { 0 = x; 1 = y }) in
+    let s6 : Filter {ℓv} Y = nhds {ℓv} {X = Y} ⦃cX = cY⦄ ⦃i1 = i2⦄ y in
+    ◌≡◌ {ℓu ⊔ ℓv} {A = s2} s5 ((Filter-inst_s_prod {ℓu, ℓv} {α = X} ⦃cα = cX⦄ {β = Y} ⦃cβ = cY⦄).sprod
+    s4 s6)
+nhds-prod-eq = λ X. λ cX. λ Y.
+  let s1 = Prod {ℓu, ℓv} X Y in
+  let s2 = Filter {ℓu ⊔ ℓv} s1 in
+  λ cY.
+  let s3 : Coded {ℓu ⊔ ℓv} s1 = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄ in
+  λ i1. λ i2. λ x.
+  let s4 : Filter {ℓu} X = nhds {ℓu} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄ x in
+  λ y.
+  let s5 : s2 = nhds {ℓu ⊔ ℓv} {X = s1} ⦃cX = s3⦄ ⦃i1 = inst_topological_space_prod {ℓu, ℓv} {X = X}
+  ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄⦄ (record { 0 = x; 1 = y }) in
+  let s6 : Filter {ℓv} Y = nhds {ℓv} {X = Y} ⦃cX = cY⦄ ⦃i1 = i2⦄ y in
+  let s7 : s2 → s2 → s2 = (Filter-inst_inf {ℓu ⊔ ℓv} {α = s1} ⦃cα = s3⦄).min in
+  let s8 : TopologicalSpace {ℓu ⊔ ℓv} s1 = TopologicalSpace-induced {ℓu ⊔ ℓv, ℓv} {X = s1} ⦃cX = s3⦄
+  {Y = Y} ⦃cY = cY⦄ (λ a. a.1) i2 in
+  let s9 : s2 = Filter-comap {ℓu ⊔ ℓv, ℓu} {α = s1} {β = X} (λ a. a.0) s4 in
+  let s10 : s2 = s7 s9 (Filter-comap {ℓu ⊔ ℓv, ℓv} {α = s1} {β = Y} (λ a. a.1) s6) in
+  coe 1 0 (i. ◌≡◌ {ℓu ⊔ ℓv} {A = s2} s5 (Filter-prod-eq-inf {ℓu, ℓv} X cX Y cY s4 s6 i)) (coe 1 0 (i. ◌≡◌ {ℓu ⊔ ℓv}
+  {A = s2} (nhds {ℓu ⊔ ℓv} {X = s1} ⦃cX = s3⦄ ⦃i1 = inst_topological_space_prod-eq_1 {ℓu, ℓv} X
+  cX Y cY i1 i2 i⦄ (record { 0 = x; 1 = y })) s10) (coe 1 0 (i. ◌≡◌ {ℓu ⊔ ℓv} {A = s2} (nhds-inf {ℓu ⊔ ℓv}
+  s1 s3 (TopologicalSpace-induced {ℓu ⊔ ℓv, ℓu} {X = s1} ⦃cX = s3⦄ {Y = X} ⦃cY = cX⦄ (λ a. a.0)
+  i1) s8 (record { 0 = x; 1 = y }) i) s10) (coe 1 0 (i. ◌≡◌ {ℓu ⊔ ℓv} {A = s2} (s7 (nhds-induced {ℓu, ℓu ⊔ ℓv}
+  X cX s1 s3 i1 (λ a. a.0) (record { 0 = x; 1 = y }) i) (nhds {ℓu ⊔ ℓv} {X = s1} ⦃cX = s3⦄ ⦃i1 = s8⦄
+  (record { 0 = x; 1 = y }))) s10) (λ i. s7 s9 (nhds-induced {ℓv, ℓu ⊔ ℓv} Y cY s1 s3 i2 (λ a. a.1) (record {
+  0 = x; 1 = y }) i)))))
+
+abbrev pub mem-nhds-prod_iff'-simp_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    (p : s1 → Ω) →
+    let s2 : α → Ω = λ a. Existsᵖ {ℓu_2} β (λ b. p (record { 0 = a; 1 = b })) in
+    let s3 : Ω = Existsᵖ {ℓu_1} α s2 in
+    ◌≡◌ {0} {A = Ω} (Existsᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ x. p x)) s3
+mem-nhds-prod_iff'-simp_1_1 = λ α. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  λ p.
+  let s2 : α → Ω = λ a. Existsᵖ {ℓu_2} β (λ b. p (record { 0 = a; 1 = b })) in
+  let s3 : Ω = Existsᵖ {ℓu_1} α s2 in
+  let s4 : ◌↔◌ {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((x : s1) × El (p
+  x))) (∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((a : α) × ∥◌∥₁ {ℓu_2} ((b : β) × El (p (record { 0 = a;
+  1 = b }))))) = Prod-exists {ℓu_1, ℓu_2} α β p in
+  propext {a = Existsᵖ {ℓu_1 ⊔ ℓu_2} s1 p} {b = s3} (λ x. ∃ᵖ_intro {ℓu_1, ℓu_2} α s2 (λ a. ∥◌∥₁ {ℓu_2}
+  ((b : β) × El (p (record { 0 = a; 1 = b })))) (λ a x1. ∃ᵖ_intro {ℓu_2, 0} β (λ b. p (record { 0 = a;
+  1 = b })) (λ b. El (p (record { 0 = a; 1 = b }))) (λ _ x2. x2) x1) (s4.0 (∃ᵖ_elim {ℓu_1 ⊔ ℓu_2, 0}
+  s1 p (λ x1. El (p x1)) (λ _ x1. x1) x)), λ x. ∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0} s1 p (λ x1. El (p x1)) (λ _ x1. x1)
+  (s4.1 (∃ᵖ_elim {ℓu_1, ℓu_2} α s2 (λ a. ∥◌∥₁ {ℓu_2} ((b : β) × El (p (record { 0 = a; 1 = b }))))
+  (λ a x1. ∃ᵖ_elim {ℓu_2, 0} β (λ b. p (record { 0 = a; 1 = b })) (λ b. El (p (record { 0 = a; 1 = b })))
+  (λ _ x2. x2) x1) x)))
+
+abbrev pub continuous_prod_mk {ℓu ℓv ℓu_2} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    (cY : Coded {ℓv} Y) → (Z : Type ℓu_2) →
+    let s1 = Prod {ℓv, ℓu_2} Y Z in
+    let s2 = TopologicalSpace {ℓu_2 ⊔ ℓv} s1 in
+    (cZ : Coded {ℓu_2} Z) → (i1 : TopologicalSpace {ℓu} X) → (i2 : TopologicalSpace {ℓv} Y) →
+    let s3 = Continuous {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : TopologicalSpace {ℓu_2} Z) →
+    let s4 : s2 = inst_topological_space_prod {ℓv, ℓu_2} {X = Y} ⦃cX = cY⦄ {Y = Z} ⦃cY = cZ⦄ ⦃t₁ = i2⦄
+    ⦃t₂ = i3⦄ in
+    let s5 = Continuous {ℓu, ℓu_2} {X = X} {Y = Z} ⦃i1 = i1⦄ ⦃i2 = i3⦄ in
+    (f : X → Y) → (g : X → Z) → ◌↔◌ {ℓu_2 ⊔ ℓv, ℓu_2 ⊔ ℓv} (Continuous {ℓu, ℓu_2 ⊔ ℓv}
+    {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s4⦄ (λ x. record { 0 = f x; 1 = g x })) ((s3 f) × s5 g)
+continuous_prod_mk = λ X. λ cX. λ Y. λ cY. λ Z.
+  let s1 = Prod {ℓv, ℓu_2} Y Z in
+  let s2 = TopologicalSpace {ℓu_2 ⊔ ℓv} s1 in
+  λ cZ. λ i1. λ i2.
+  let s3 = Continuous {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3.
+  let s4 : s2 = inst_topological_space_prod {ℓv, ℓu_2} {X = Y} ⦃cX = cY⦄ {Y = Z} ⦃cY = cZ⦄ ⦃t₁ = i2⦄
+  ⦃t₂ = i3⦄ in
+  let s5 = Continuous {ℓu, ℓu_2} {X = X} {Y = Z} ⦃i1 = i1⦄ ⦃i2 = i3⦄ in
+  λ f. λ g.
+  let s6 : Coded {ℓu_2 ⊔ ℓv} s1 = Prod-coded {ℓv, ℓu_2} Y ⦃cα = cY⦄ Z ⦃cβ = cZ⦄ in
+  let s7 = Continuous-dec {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s8 = Continuousᵖ {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s9 : s2 = TopologicalSpace-induced {ℓu_2 ⊔ ℓv, ℓv} {X = s1} ⦃cX = s6⦄ {Y = Y} ⦃cY = cY⦄ (λ a. a.0)
+  i2 in
+  let s10 = Continuous-enc {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s9⦄ in
+  let s11 = Continuous-dec {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s9⦄ in
+  let s12 = Continuous-enc {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  let s13 = Continuousᵖ {ℓu, ℓu_2} {X = X} {Y = Z} ⦃i1 = i1⦄ ⦃i2 = i3⦄ in
+  let s14 : s2 = TopologicalSpace-induced {ℓu_2 ⊔ ℓv, ℓu_2} {X = s1} ⦃cX = s6⦄ {Y = Z} ⦃cY = cZ⦄
+  (λ a. a.1) i3 in
+  let s15 : s2 = (TopologicalSpace-inst_complete_lattice {ℓu_2 ⊔ ℓv} {α = s1} ⦃cα = s6⦄).to_lattice.inf
+  s9 s14 in
+  let s16 = Continuous-enc {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s14⦄ in
+  let s17 = Continuous-dec {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s14⦄ in
+  let s18 = Continuous-enc {ℓu, ℓu_2} {X = X} {Y = Z} ⦃i1 = i1⦄ ⦃i2 = i3⦄ in
+  let s19 = Continuous-dec {ℓu, ℓu_2} {X = X} {Y = Z} ⦃i1 = i1⦄ ⦃i2 = i3⦄ in
+  let s20 : Ω = s8 f in
+  let s21 : Ω = s13 g in
+  let s22 : Ω = Continuousᵖ {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s15⦄ (λ x. record {
+  0 = f x; 1 = g x }) in
+  let s23 : X → Y = Function-comp {ℓu, ℓu_2 ⊔ ℓv, ℓv} {α = X} {β = s1} {δ = Y} (λ a. a.0) (λ x. record {
+  0 = f x; 1 = g x }) in
+  let s24 : Ω = s8 s23 in
+  let s25 : X → Z = Function-comp {ℓu, ℓu_2 ⊔ ℓv, ℓu_2} {α = X} {β = s1} {δ = Z} (λ a. a.1) (λ x. record {
+  0 = f x; 1 = g x }) in
+  let s26 : Ω = s13 s25 in
+  let s27 : Ω = Andᵖ s24 s26 in
+  let s28 : Ω = Continuousᵖ {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s9⦄ (λ x. record {
+  0 = f x; 1 = g x }) in
+  let s29 : Ω = Continuousᵖ {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s14⦄ (λ x. record {
+  0 = f x; 1 = g x }) in
+  let s30 = Continuous {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s9⦄ (λ x. record { 0 = f
+  x; 1 = g x }) in
+  let s31 = Continuous {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s14⦄ (λ x. record { 0 = f
+  x; 1 = g x }) in
+  let s32 : ◌↔◌ {ℓu_2 ⊔ ℓv, ℓu_2 ⊔ ℓv} (Continuous {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄
+  ⦃i2 = s15⦄ (λ x. record { 0 = f x; 1 = g x })) (s30 × s31) = continuous_inf_rng {ℓu, ℓu_2 ⊔ ℓv}
+  X cX s1 s6 (λ x. record { 0 = f x; 1 = g x }) i1 s9 s14 in
+  let s33 : ◌↔◌ {ℓu_2 ⊔ ℓv, ℓv} s30 (s3 s23) = continuous_induced_rng {ℓu_2 ⊔ ℓv, ℓv, ℓu}
+  s1 s6 Y cY X cX (λ a. a.0) (λ x. record { 0 = f x; 1 = g x }) i2 i1 in
+  let s34 : ◌↔◌ {ℓu_2 ⊔ ℓv, ℓu_2} s31 (s5 s25) = continuous_induced_rng {ℓu_2 ⊔ ℓv, ℓu_2, ℓu}
+  s1 s6 Z cZ X cX (λ a. a.1) (λ x. record { 0 = f x; 1 = g x }) i3 i1 in
+  let s35 : ◌↔◌ {0, 0} ((El s28) × El s29) ((El s24) × El s26) = Iff-and s28 s24 s29 s26 (λ x. s12 s23
+  (s33.0 (s11 (λ x1. record { 0 = f x1; 1 = g x1 }) x)), λ x. s10 (λ x1. record { 0 = f x1; 1 = g x1 }) (s33.1
+  (s7 s23 x))) (λ x. s18 s25 (s34.0 (s17 (λ x1. record { 0 = f x1; 1 = g x1 }) x)), λ x. s16 (λ x1. record {
+  0 = f x1; 1 = g x1 }) (s34.1 (s19 s25 x))) in
+  let s36 : ◌↔◌ {0, 0} (El s22) (El s27) = Iff-trans {a = s22} {b = Andᵖ s28 s29} {c = s27} (λ x.
+  let s37 = s32.0 (Continuous-dec {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s15⦄ (λ x1. record {
+  0 = f x1; 1 = g x1 }) x) in
+  ∧ᵖ_intro s28 s29 (s10 (λ x1. record { 0 = f x1; 1 = g x1 }) s37.0) (s16 (λ x1. record { 0 = f x1; 1 = g
+  x1 }) s37.1), λ x. Continuous-enc {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s15⦄ (λ x1. record {
+  0 = f x1; 1 = g x1 }) (s32.1 (s11 (λ x1. record { 0 = f x1; 1 = g x1 }) (∧ᵖ_left s28 s29 x), s17 (λ x1. record {
+  0 = f x1; 1 = g x1 }) (∧ᵖ_right s28 s29 x)))) (λ x.
+  let s37 = s35.0 (∧ᵖ_left s28 s29 x, ∧ᵖ_right s28 s29 x) in
+  ∧ᵖ_intro s24 s26 s37.0 s37.1, λ x.
+  let s37 = s35.1 (∧ᵖ_left s24 s26 x, ∧ᵖ_right s24 s26 x) in
+  ∧ᵖ_intro s28 s29 s37.0 s37.1) in
+  (λ x.
+  let s37 = s36.0 (Continuous-enc {ℓu, ℓu_2 ⊔ ℓv} {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s4⦄ (λ x1. record {
+  0 = f x1; 1 = g x1 }) x) in
+  (s7 f (∧ᵖ_left s20 s21 s37), s19 g (∧ᵖ_right s20 s21 s37)), λ x. Continuous-dec {ℓu, ℓu_2 ⊔ ℓv}
+  {X = X} {Y = s1} ⦃i1 = i1⦄ ⦃i2 = s4⦄ (λ x1. record { 0 = f x1; 1 = g x1 }) (s36.1 (∧ᵖ_intro s20 s21
+  (s12 f x.0) (s18 g x.1))))
+
+abbrev pub continuous_fst {ℓu ℓv} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} X Y in
+    (cY : Coded {ℓv} Y) → (i1 : TopologicalSpace {ℓu} X) → (i2 : TopologicalSpace {ℓv} Y) →
+    let s2 : TopologicalSpace {ℓu ⊔ ℓv} s1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+    {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+    Continuous {ℓu ⊔ ℓv, ℓu} {X = s1} {Y = X} ⦃i1 = s2⦄ ⦃i2 = i1⦄ (λ a. a.0)
+continuous_fst = λ X. λ cX. λ Y.
+  let s1 = Prod {ℓu, ℓv} X Y in
+  λ cY. λ i1. λ i2.
+  let s2 : TopologicalSpace {ℓu ⊔ ℓv} s1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+  {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+  ((continuous_prod_mk {ℓu ⊔ ℓv, ℓu, ℓv} s1 (Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄)
+  X cX Y cY s2 i1 i2 (λ a. a.0) (λ a. a.1)).0 (continuous_id {ℓu ⊔ ℓv} s1 s2)).0
+
+abbrev pub continuous_snd {ℓu ℓv} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} X Y in
+    (cY : Coded {ℓv} Y) → (i1 : TopologicalSpace {ℓu} X) → (i2 : TopologicalSpace {ℓv} Y) →
+    let s2 : TopologicalSpace {ℓu ⊔ ℓv} s1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+    {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+    Continuous {ℓu ⊔ ℓv, ℓv} {X = s1} {Y = Y} ⦃i1 = s2⦄ ⦃i2 = i2⦄ (λ a. a.1)
+continuous_snd = λ X. λ cX. λ Y.
+  let s1 = Prod {ℓu, ℓv} X Y in
+  λ cY. λ i1. λ i2.
+  let s2 : TopologicalSpace {ℓu ⊔ ℓv} s1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+  {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+  ((continuous_prod_mk {ℓu ⊔ ℓv, ℓu, ℓv} s1 (Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄)
+  X cX Y cY s2 i1 i2 (λ a. a.0) (λ a. a.1)).0 (continuous_id {ℓu ⊔ ℓv} s1 s2)).1
+
+abbrev pub IsOpen-prod {ℓu ℓv} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s2 = Prod {ℓu, ℓv} X Y in
+    (cY : Coded {ℓv} Y) → (i1 : TopologicalSpace {ℓu} X) → (i2 : TopologicalSpace {ℓv} Y) →
+    let s3 : TopologicalSpace {ℓu ⊔ ℓv} s2 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+    {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+    (s : Set {ℓu} X) → (t : Set {ℓv} Y) → (hs : IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ s) → (ht : IsOpen {ℓv}
+    {X = Y} ⦃i1 = i2⦄ t) → IsOpen {ℓu ⊔ ℓv} {X = s2} ⦃i1 = s3⦄ (Set-prod {ℓu, ℓv} {α = X} {β = Y}
+    s t)
+IsOpen-prod = λ X. λ cX. λ Y.
+  let s2 = Prod {ℓu, ℓv} X Y in
+  λ cY. λ i1. λ i2.
+  let s3 : TopologicalSpace {ℓu ⊔ ℓv} s2 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+  {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+  λ s. λ t. λ hs. λ ht. IsOpen-inter {ℓu ⊔ ℓv} s2 s3 (Set-preimage {ℓu ⊔ ℓv, ℓu} {α = s2} {β = X}
+  (λ a. a.0) s) (λ p. t p.1) (IsOpen-preimage {ℓu ⊔ ℓv, ℓu} s2 X s3 i1 (λ a. a.0) (continuous_fst {ℓu, ℓv}
+  X cX Y cY i1 i2) s hs) (IsOpen-preimage {ℓu ⊔ ℓv, ℓv} s2 Y s3 i2 (λ a. a.1) (continuous_snd {ℓu, ℓv}
+  X cX Y cY i1 i2) t ht)
+
+abbrev pub is_open-prod_iff-simp_1_3 : (a : Ω) → (b : Ω) → (c : Ω) →
+    let s1 : Ω = Andᵖ b c in
+    let s2 : Ω = Andᵖ a s1 in
+    let s3 : Ω = Andᵖ a c in
+    let s4 : Ω = Andᵖ b s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+is_open-prod_iff-simp_1_3 = λ a. λ b. λ c.
+  let s1 : Ω = Andᵖ b c in
+  let s2 : Ω = Andᵖ a s1 in
+  let s3 : Ω = Andᵖ a c in
+  let s4 : Ω = Andᵖ b s3 in
+  let s5 : ◌↔◌ {0, 0} ((El a) × ((El b) × El c)) ((El b) × ((El a) × El c)) = and_left_comm a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_right a s1 x in
+  let s7 = s5.0 (∧ᵖ_left a s1 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro b s3 s7.0 (∧ᵖ_intro a c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right b s3 x in
+  let s7 = s5.1 (∧ᵖ_left b s3 x, (∧ᵖ_left a c s6, ∧ᵖ_right a c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s1 s7.0 (∧ᵖ_intro b c s8.0 s8.1))
+
+abbrev pub is_open-prod_iff-simp_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    (p : s1 → Ω) →
+    let s2 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {ℓu_2} β (λ b. p (record { 0 = a; 1 = b }))) in
+    ◌≡◌ {0} {A = Ω} (Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ x. p x)) s2
+is_open-prod_iff-simp_1_1 = λ α. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  λ p.
+  let s2 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {ℓu_2} β (λ b. p (record { 0 = a; 1 = b }))) in
+  propext {a = Allᵖ {ℓu_1 ⊔ ℓu_2} s1 p} {b = s2} (λ x. ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {ℓu_2}
+  β (λ b. p (record { 0 = a; 1 = b }))) (λ a. ∀ᵖ_intro {ℓu_2} β (λ b. p (record { 0 = a; 1 = b })) ((Prod-forall {ℓu_1, ℓu_2}
+  α β p).0 (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 p x) a)), λ x. ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 p ((Prod-forall {ℓu_1, ℓu_2}
+  α β p).1 (λ a b. ∀ᵖ_elim {ℓu_2} β (λ b1. p (record { 0 = a; 1 = b1 })) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {ℓu_2}
+  β (λ b1. p (record { 0 = a1; 1 = b1 }))) x a) b)))
+
+abbrev pub mem-nhds-prod_iff'-simp_1_2 : (a : Ω) → (b : Ω) → ◌≡◌ {0} {A = Ω} (Andᵖ a b) (Andᵖ b
+    a)
+mem-nhds-prod_iff'-simp_1_2 = λ a. λ b.
+  let s1 : ◌↔◌ {0, 0} ((El a) × El b) ((El b) × El a) = and_comm a b in
+  propext {a = Andᵖ a b} {b = Andᵖ b a} (λ x.
+  let s2 = s1.0 (∧ᵖ_left a b x, ∧ᵖ_right a b x) in
+  ∧ᵖ_intro b a s2.0 s2.1, λ x.
+  let s2 = s1.1 (∧ᵖ_left b a x, ∧ᵖ_right b a x) in
+  ∧ᵖ_intro a b s2.0 s2.1)
+
+abbrev pub mem-nhds-prod_iff'-simp_1_4 : (a : Ω) → (b : Ω) → (c : Ω) →
+    let s1 : Ω = Andᵖ b c in
+    let s2 : Ω = Andᵖ a s1 in
+    let s3 : Ω = Andᵖ a c in
+    let s4 : Ω = Andᵖ b s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+mem-nhds-prod_iff'-simp_1_4 = λ a. λ b. λ c.
+  let s1 : Ω = Andᵖ b c in
+  let s2 : Ω = Andᵖ a s1 in
+  let s3 : Ω = Andᵖ a c in
+  let s4 : Ω = Andᵖ b s3 in
+  let s5 : ◌↔◌ {0, 0} ((El a) × ((El b) × El c)) ((El b) × ((El a) × El c)) = and_left_comm a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_right a s1 x in
+  let s7 = s5.0 (∧ᵖ_left a s1 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro b s3 s7.0 (∧ᵖ_intro a c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right b s3 x in
+  let s7 = s5.1 (∧ᵖ_left b s3 x, (∧ᵖ_left a c s6, ∧ᵖ_right a c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s1 s7.0 (∧ᵖ_intro b c s8.0 s8.1))
+
+abbrev pub Continuous-prod_mk {ℓu ℓv ℓu_2} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    (cY : Coded {ℓv} Y) → (Z : Type ℓu_2) → (cZ : Coded {ℓu_2} Z) → (i1 : TopologicalSpace {ℓu} X) →
+    (i2 : TopologicalSpace {ℓv} Y) → (i3 : TopologicalSpace {ℓu_2} Z) → (f : Z → X) → (g : Z → Y) →
+    (hf : Continuous {ℓu_2, ℓu} {X = Z} {Y = X} ⦃i1 = i3⦄ ⦃i2 = i1⦄ f) → (hg : Continuous {ℓu_2, ℓv}
+    {X = Z} {Y = Y} ⦃i1 = i3⦄ ⦃i2 = i2⦄ g) → Continuous {ℓu_2, ℓu ⊔ ℓv} {X = Z} {Y = Prod {ℓu, ℓv}
+    X Y} ⦃i1 = i3⦄ ⦃i2 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄
+    ⦃t₁ = i1⦄ ⦃t₂ = i2⦄⦄ (λ x. record { 0 = f x; 1 = g x })
+Continuous-prod_mk = λ X. λ cX. λ Y. λ cY. λ Z. λ cZ. λ i1. λ i2. λ i3. λ f. λ g. λ hf. λ hg. (continuous_prod_mk {ℓu_2, ℓu, ℓv}
+  Z cZ X cX Y cY i3 i1 i2 f g).1 (hf, hg)
+
+abbrev pub Filter-HasBasis-prod-nhds {ℓu ℓv ℓu_5 ℓu_6} : (X : Type ℓu) → (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} X Y in
+    (cY : Coded {ℓv} Y) → (i1 : TopologicalSpace {ℓu} X) → (i2 : TopologicalSpace {ℓv} Y) → (ιX : Type ℓu_5) →
+    (cιX : Coded {ℓu_5} ιX) → (ιY : Type ℓu_6) →
+    let s2 = Prod {ℓu_5, ℓu_6} ιX ιY in
+    (cιY : Coded {ℓu_6} ιY) → (px : ιX → Ω) → (py : ιY → Ω) → (sx : ιX → Set {ℓu} X) →
+    (sy : ιY → Set {ℓv} Y) →
+    let s3 : s2 → Set {ℓu ⊔ ℓv} s1 = λ i. Set-prod {ℓu, ℓv} {α = X} {β = Y} (sx i.0) (sy i.1) in
+    (x : X) →
+    let s4 : Filter {ℓu} X = nhds {ℓu} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄ x in
+    (y : Y) →
+    let s5 : Filter {ℓv} Y = nhds {ℓv} {X = Y} ⦃cX = cY⦄ ⦃i1 = i2⦄ y in
+    (hx : Filter-HasBasis {ℓu, ℓu_5} {α = X} {ι = ιX} s4 px sx) → (hy : Filter-HasBasis {ℓv, ℓu_6}
+    {α = Y} {ι = ιY} s5 py sy) → Filter-HasBasis {ℓu ⊔ ℓv, ℓu_5 ⊔ ℓu_6} {α = s1} {ι = s2} (nhds {ℓu ⊔ ℓv}
+    {X = s1} ⦃cX = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄ ⦃i1 = inst_topological_space_prod {ℓu, ℓv}
+    {X = X} ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄⦄ (record { 0 = x; 1 = y })) (λ i. Andᵖ
+    (px i.0) (py i.1)) s3
+Filter-HasBasis-prod-nhds = λ X. λ cX. λ Y.
+  let s1 = Prod {ℓu, ℓv} X Y in
+  λ cY. λ i1. λ i2. λ ιX. λ cιX. λ ιY.
+  let s2 = Prod {ℓu_5, ℓu_6} ιX ιY in
+  λ cιY. λ px. λ py. λ sx. λ sy.
+  let s3 : s2 → Set {ℓu ⊔ ℓv} s1 = λ i. Set-prod {ℓu, ℓv} {α = X} {β = Y} (sx i.0) (sy i.1) in
+  λ x.
+  let s4 : Filter {ℓu} X = nhds {ℓu} {X = X} ⦃cX = cX⦄ ⦃i1 = i1⦄ x in
+  λ y.
+  let s5 : Filter {ℓv} Y = nhds {ℓv} {X = Y} ⦃cX = cY⦄ ⦃i1 = i2⦄ y in
+  λ hx. λ hy. coe 1 0 (i. Filter-HasBasis {ℓu ⊔ ℓv, ℓu_5 ⊔ ℓu_6} {α = s1} {ι = s2} (nhds-prod-eq {ℓu, ℓv}
+  X cX Y cY i1 i2 x y i) (λ i3. Andᵖ (px i3.0) (py i3.1)) s3) (Filter-HasBasis-prod {ℓu, ℓv, ℓu_5, ℓu_6}
+  X cX Y cY s4 s5 ιX cιX ιY cιY px sx py sy hx hy)
+
+abbrev pub mem-nhds-prod_iff' {ℓu ℓv} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+    (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s5 = Prod {ℓu, ℓv} X Y in
+    let s6 = Set {ℓu ⊔ ℓv} s5 in
+    let s7 = Filter {ℓu ⊔ ℓv} s5 in
+    let s8 = Set {ℓv} Y in
+    let s9 : Membership {ℓv, ℓv} Y s8 = Set-inst_membership {ℓv} {α = Y} in
+    let s10 = Membership-mem {ℓv, ℓv} {α = Y} {γ = s8} ⦃i = s9⦄ in
+    let s11 : LE {ℓu ⊔ ℓv} s6 = Set-inst_le {ℓu ⊔ ℓv} {α = s5} in
+    let s12 = ◌≤◌ {ℓu ⊔ ℓv} {α = s6} ⦃i = s11⦄ in
+    let s13 = Set-prod {ℓu, ℓv} {α = X} {β = Y} in
+    (cY : Coded {ℓv} Y) → (i1 : TopologicalSpace {ℓu} X) →
+    let s14 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+    (i2 : TopologicalSpace {ℓv} Y) →
+    let s15 = IsOpen {ℓv} {X = Y} ⦃i1 = i2⦄ in
+    (x : X) → (y : Y) →
+    let s16 : s7 = nhds {ℓu ⊔ ℓv} {X = s5} ⦃cX = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄
+    ⦃i1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄
+    ⦃t₂ = i2⦄⦄ (record { 0 = x; 1 = y }) in
+    (s : s6) →
+    let s17 = Membership-mem {ℓu ⊔ ℓv, ℓu ⊔ ℓv} {α = s6} {γ = s7} ⦃i = Filter-inst_membership {ℓu ⊔ ℓv}
+    {α = s5}⦄ s16 s in
+    ◌↔◌ {0, ℓu ⊔ ℓv} s17 (∥◌∥₁ {ℓu ⊔ ℓv} ((u : s2) × ∥◌∥₁ {ℓv} ((v : s8) ×
+    ((s14 u) × ((s4 u x) × ((s15 v) × ((s10 v y) × s12 (s13 u v) s)))))))
+mem-nhds-prod_iff' = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+  λ cX. λ Y.
+  let s5 = Prod {ℓu, ℓv} X Y in
+  let s6 = Set {ℓu ⊔ ℓv} s5 in
+  let s7 = Filter {ℓu ⊔ ℓv} s5 in
+  let s8 = Set {ℓv} Y in
+  let s9 : Membership {ℓv, ℓv} Y s8 = Set-inst_membership {ℓv} {α = Y} in
+  let s10 = Membership-mem {ℓv, ℓv} {α = Y} {γ = s8} ⦃i = s9⦄ in
+  let s11 : LE {ℓu ⊔ ℓv} s6 = Set-inst_le {ℓu ⊔ ℓv} {α = s5} in
+  let s12 = ◌≤◌ {ℓu ⊔ ℓv} {α = s6} ⦃i = s11⦄ in
+  let s13 = Set-prod {ℓu, ℓv} {α = X} {β = Y} in
+  λ cY. λ i1.
+  let s14 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+  λ i2.
+  let s15 = IsOpen {ℓv} {X = Y} ⦃i1 = i2⦄ in
+  λ x. λ y.
+  let s16 : s7 = nhds {ℓu ⊔ ℓv} {X = s5} ⦃cX = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄
+  ⦃i1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄ {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄⦄
+  (record { 0 = x; 1 = y }) in
+  λ s.
+  let s17 = Membership-mem {ℓu ⊔ ℓv, ℓu ⊔ ℓv} {α = s6} {γ = s7} ⦃i = Filter-inst_membership {ℓu ⊔ ℓv}
+  {α = s5}⦄ s16 s in
+  let s18 = λ (a : Ω) (b : Ω) (c : Ω). mem-nhds-prod_iff'-simp_1_3 a b c in
+  let s19 = λ (a : Ω) (b : Ω) (c : Ω). mem-nhds-prod_iff'-simp_1_4 a b c in
+  let s20 : s2 → X → Ω = s3.mem in
+  let s21 : s8 → Y → Ω = s9.mem in
+  let s22 : s6 → s6 → Ω = s11.le in
+  let s23 = Prod {ℓu, ℓv} s2 s8 in
+  let s24 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  let s25 = IsOpenᵖ {ℓv} {X = Y} ⦃i1 = i2⦄ in
+  let s26 : s2 → Ω = λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s20 u x) (Andᵖ (s25 v) (Andᵖ
+  (s21 v y) (s22 (s13 u v) s))))) in
+  let s27 : Ω = (Filter-inst_membership {ℓu ⊔ ℓv} {α = s5}).mem s16 s in
+  let s28 : Ω = Existsᵖ {ℓu} s2 s26 in
+  let s29 : s23 → Ω = λ i. Andᵖ (Andᵖ (Andᵖ (s20 i.0 x) (s24 i.0)) (Andᵖ (s21 i.1 y) (s25 i.1))) (s22
+  (s13 i.0 i.1) s) in
+  let s30 : Ω = Existsᵖ {ℓu ⊔ ℓv} s23 s29 in
+  let s31 : ◌↔◌ {0, ℓu ⊔ ℓv} s17 (∥◌∥₁ {ℓu ⊔ ℓv} ((i : s23) × ((El (Andᵖ (Andᵖ (s20
+  i.0 x) (s24 i.0)) (Andᵖ (s21 i.1 y) (s25 i.1)))) × s12 (s13 i.0 i.1) s))) = Filter-HasBasis-mem_iff {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  s5 s23 s16 (λ i. Andᵖ (Andᵖ (s20 i.0 x) (s24 i.0)) (Andᵖ (s21 i.1 y) (s25 i.1))) (λ i. s13 i.0 i.1) s
+  (Filter-HasBasis-prod-nhds {ℓu, ℓv, ℓu, ℓv} X cX Y cY i1 i2 s2 (Set-coded {ℓu} {α = X} ⦃cα = cX⦄)
+  s8 (Set-coded {ℓv} {α = Y} ⦃cα = cY⦄) (λ s32. Andᵖ (s20 s32 x) (s24 s32)) (λ s32. Andᵖ (s21 s32
+  y) (s25 s32)) (λ s32. s32) (λ s32. s32) x y (nhds_basis_opens {ℓu} X cX i1 x) (nhds_basis_opens {ℓv} Y cY
+  i2 y)) in
+  let s32 : Ω = Existsᵖ {ℓu} s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s20
+  u x) (Andᵖ (s21 v y) (s22 (s13 u v) s)))))) in
+  let s33 = coe 1 0 (i. El (iff_self s32 i)) ⊤ᵖ_intro in
+  let s34 : ◌↔◌ {0, 0} (El s27) (El s28) = Iff-trans {a = s27} {b = s30} {c = s28} (λ x1. ∃ᵖ_intro {ℓu ⊔ ℓv, 0}
+  s23 s29 (λ i. (El (Andᵖ (Andᵖ (s20 i.0 x) (s24 i.0)) (Andᵖ (s21 i.1 y) (s25 i.1)))) × s12 (s13 i.0 i.1)
+  s) (λ i x2. ∧ᵖ_intro (Andᵖ (Andᵖ (s20 i.0 x) (s24 i.0)) (Andᵖ (s21 i.1 y) (s25 i.1))) (s22 (s13 i.0
+  i.1) s) x2.0 x2.1.out) (s31.0 (record { out = x1 })), λ x1. (s31.1 (∃ᵖ_elim {ℓu ⊔ ℓv, 0} s23 s29 (λ i. (El
+  (Andᵖ (Andᵖ (s20 i.0 x) (s24 i.0)) (Andᵖ (s21 i.1 y) (s25 i.1)))) × s12 (s13 i.0 i.1) s) (λ i x2.
+  let s35 : Ω = Andᵖ (Andᵖ (s20 i.0 x) (s24 i.0)) (Andᵖ (s21 i.1 y) (s25 i.1)) in
+  let s36 : Ω = s22 (s13 i.0 i.1) s in
+  (∧ᵖ_left s35 s36 x2, record { out = ∧ᵖ_right s35 s36 x2 })) x1)).out) (coe 1 0 (i. ◌↔◌ {0, 0} (El
+  ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s30 (mem-nhds-prod_iff'-simp_1_1 {ℓu, ℓv} s2 s8 (λ i4. Andᵖ (s24
+  i4.0) (Andᵖ (s25 i4.1) (Andᵖ (s20 i4.0 x) (Andᵖ (s21 i4.1 y) (s22 (s13 i4.0 i4.1) s))))) i3)) (λ i3. Existsᵖ {ℓu ⊔ ℓv}
+  s23 (λ i4.
+  let s35 : Ω = s20 i4.0 x in
+  let s36 : Ω = s24 i4.0 in
+  let s37 : Ω = s21 i4.1 y in
+  let s38 : Ω = s25 i4.1 in
+  let s39 : Ω = Andᵖ (Andᵖ s35 s36) (Andᵖ s37 s38) in
+  let s40 : Ω = s22 (s13 i4.0 i4.1) s in
+  let s41 : Ω = Andᵖ s39 s40 in
+  let s42 : Ω = Andᵖ s35 s37 in
+  let s43 : Ω = Andᵖ s38 s42 in
+  let s44 : Ω = Andᵖ s36 s35 in
+  (coe 0 1 (i5. ◌≡◌ {0} {A = Ω} s41 (Andᵖ s36 ((coe 0 1 (i6. ◌≡◌ {0} {A = Ω} (Andᵖ s43 s40) (Andᵖ
+  s38 (s18 s35 s37 s40 i6))) (s18 s38 s42 s40)) i5))) (coe 0 1 (i5. ◌≡◌ {0} {A = Ω} s41 (s18 s36 s43 s40
+  i5)) (λ i5. Andᵖ ((coe 1 0 (i6. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i7. ◌≡◌ {0} {A = Ω} s39 (s19 s44 s38
+  s37 i7)) (λ i7. Andᵖ (mem-nhds-prod_iff'-simp_1_2 s35 s36 i7) (mem-nhds-prod_iff'-simp_1_2 s37 s38 i7))) i6)
+  (Andᵖ s36 s43)) (coe 0 1 (i6. ◌≡◌ {0} {A = Ω} (Andᵖ s38 (Andᵖ s44 s37)) (s19 s38 s36 s42 i6)) (λ i6. Andᵖ
+  s38 (s18 s36 s35 s37 i6)))) i5) s40))) i3))) i)) (El (Existsᵖ {ℓu} s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ
+  (s24 u) (s19 (s20 u x) (s25 v) (Andᵖ (s21 v y) (s22 (s13 u v) s)) i)))))) (↔ᵖ_mp s32 s32 s33, ↔ᵖ_mpr
+  s32 s32 s33)) in
+  (λ x1. ∃ᵖ_elim {ℓu, ℓv} s2 s26 (λ u. ∥◌∥₁ {ℓv} ((v : s8) × ((s14 u) × ((s4 u x) × ((s15
+  v) × ((s10 v y) × s12 (s13 u v) s)))))) (λ u x2.
+  let s35 : Ω = s24 u in
+  let s36 : Ω = s20 u x in
+  ∃ᵖ_elim {ℓv, 0} s8 (λ v. Andᵖ s35 (Andᵖ s36 (Andᵖ (s25 v) (Andᵖ (s21 v y) (s22 (s13 u v) s)))))
+  (λ v. (s14 u) × ((s4 u x) × ((s15 v) × ((s10 v y) × s12 (s13 u v) s)))) (λ v x3.
+  let s37 : Ω = s25 v in
+  let s38 : Ω = s21 v y in
+  let s39 : Ω = s22 (s13 u v) s in
+  let s40 : Ω = Andᵖ s38 s39 in
+  let s41 : Ω = Andᵖ s37 s40 in
+  let s42 : Ω = Andᵖ s36 s41 in
+  let s43 = ∧ᵖ_right s35 s42 x3 in
+  let s44 = ∧ᵖ_right s36 s41 s43 in
+  let s45 = ∧ᵖ_right s37 s40 s44 in
+  (record { out = ∧ᵖ_left s35 s42 x3 }, (record { out = ∧ᵖ_left s36 s41 s43 }, (record { out = ∧ᵖ_left
+  s37 s40 s44 }, (record { out = ∧ᵖ_left s38 s39 s45 }, record { out = ∧ᵖ_right s38 s39 s45 }))))) x2) (s34.0
+  x1.out), λ x1. record { out = s34.1 (∃ᵖ_intro {ℓu, ℓv} s2 s26 (λ u. ∥◌∥₁ {ℓv} ((v : s8) ×
+  ((s14 u) × ((s4 u x) × ((s15 v) × ((s10 v y) × s12 (s13 u v) s)))))) (λ u x2.
+  let s35 : Ω = s24 u in
+  let s36 : Ω = s20 u x in
+  ∃ᵖ_intro {ℓv, 0} s8 (λ v. Andᵖ s35 (Andᵖ s36 (Andᵖ (s25 v) (Andᵖ (s21 v y) (s22 (s13 u v) s)))))
+  (λ v. (s14 u) × ((s4 u x) × ((s15 v) × ((s10 v y) × s12 (s13 u v) s)))) (λ v x3.
+  let s37 : Ω = s25 v in
+  let s38 : Ω = s21 v y in
+  let s39 : Ω = s22 (s13 u v) s in
+  let s40 : Ω = Andᵖ s38 s39 in
+  let s41 : Ω = Andᵖ s37 s40 in
+  ∧ᵖ_intro s35 (Andᵖ s36 s41) x3.0.out (∧ᵖ_intro s36 s41 x3.1.0.out (∧ᵖ_intro s37 s40 x3.1.1.0.out
+  (∧ᵖ_intro s38 s39 x3.1.1.1.0.out x3.1.1.1.1.out)))) x2) x1) })
+
+abbrev pub is_open-prod_iff-simp_1_2 {ℓu ℓv} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+    let s4 = s3.mem in
+    (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s5 = Prod {ℓu, ℓv} X Y in
+    let s6 = Set {ℓu ⊔ ℓv} s5 in
+    let s7 = Set {ℓv} Y in
+    let s8 : Membership {ℓv, ℓv} Y s7 = Set-inst_membership {ℓv} {α = Y} in
+    let s9 = s8.mem in
+    let s10 : LE {ℓu ⊔ ℓv} s6 = Set-inst_le {ℓu ⊔ ℓv} {α = s5} in
+    let s11 = s10.le in
+    let s12 = Set-prod {ℓu, ℓv} {α = X} {β = Y} in
+    (cY : Coded {ℓv} Y) → (i1 : TopologicalSpace {ℓu} X) →
+    let s13 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+    (i2 : TopologicalSpace {ℓv} Y) →
+    let s14 = IsOpenᵖ {ℓv} {X = Y} ⦃i1 = i2⦄ in
+    (x : X) → (y : Y) → (s : s6) →
+    let s15 : Ω = (Filter-inst_membership {ℓu ⊔ ℓv} {α = s5}).mem (nhds {ℓu ⊔ ℓv} {X = s5} ⦃cX = Prod-coded {ℓu, ℓv}
+    X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄ ⦃i1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+    {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄⦄ (record { 0 = x; 1 = y })) s in
+    let s16 : s2 → Ω = λ u. Existsᵖ {ℓv} s7 (λ v. Andᵖ (s13 u) (Andᵖ (s4 u x) (Andᵖ (s14 v) (Andᵖ
+    (s9 v y) (s11 (s12 u v) s))))) in
+    let s17 : Ω = Existsᵖ {ℓu} s2 s16 in
+    ◌≡◌ {0} {A = Ω} s15 s17
+is_open-prod_iff-simp_1_2 = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+  let s4 = s3.mem in
+  λ cX. λ Y.
+  let s5 = Prod {ℓu, ℓv} X Y in
+  let s6 = Set {ℓu ⊔ ℓv} s5 in
+  let s7 = Set {ℓv} Y in
+  let s8 : Membership {ℓv, ℓv} Y s7 = Set-inst_membership {ℓv} {α = Y} in
+  let s9 = s8.mem in
+  let s10 : LE {ℓu ⊔ ℓv} s6 = Set-inst_le {ℓu ⊔ ℓv} {α = s5} in
+  let s11 = s10.le in
+  let s12 = Set-prod {ℓu, ℓv} {α = X} {β = Y} in
+  λ cY. λ i1.
+  let s13 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  λ i2.
+  let s14 = IsOpenᵖ {ℓv} {X = Y} ⦃i1 = i2⦄ in
+  λ x. λ y. λ s.
+  let s15 : Ω = (Filter-inst_membership {ℓu ⊔ ℓv} {α = s5}).mem (nhds {ℓu ⊔ ℓv} {X = s5} ⦃cX = Prod-coded {ℓu, ℓv}
+  X ⦃cα = cX⦄ Y ⦃cβ = cY⦄⦄ ⦃i1 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄ {Y = Y}
+  ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄⦄ (record { 0 = x; 1 = y })) s in
+  let s16 : s2 → Ω = λ u. Existsᵖ {ℓv} s7 (λ v. Andᵖ (s13 u) (Andᵖ (s4 u x) (Andᵖ (s14 v) (Andᵖ
+  (s9 v y) (s11 (s12 u v) s))))) in
+  let s17 : Ω = Existsᵖ {ℓu} s2 s16 in
+  let s18 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+  let s19 = Membership-mem {ℓv, ℓv} {α = Y} {γ = s7} ⦃i = s8⦄ in
+  let s20 = ◌≤◌ {ℓu ⊔ ℓv} {α = s6} ⦃i = s10⦄ in
+  let s21 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+  let s22 = IsOpen {ℓv} {X = Y} ⦃i1 = i2⦄ in
+  propext {a = s15} {b = s17} (λ x1. ∃ᵖ_intro {ℓu, ℓv} s2 s16 (λ u. ∥◌∥₁ {ℓv} ((v : s7) × ((s21
+  u) × ((s18 u x) × ((s22 v) × ((s19 v y) × s20 (s12 u v) s)))))) (λ u x2.
+  let s23 : Ω = s13 u in
+  let s24 : Ω = s4 u x in
+  ∃ᵖ_intro {ℓv, 0} s7 (λ v. Andᵖ s23 (Andᵖ s24 (Andᵖ (s14 v) (Andᵖ (s9 v y) (s11 (s12 u v) s)))))
+  (λ v. (s21 u) × ((s18 u x) × ((s22 v) × ((s19 v y) × s20 (s12 u v) s)))) (λ v x3.
+  let s25 : Ω = s14 v in
+  let s26 : Ω = s9 v y in
+  let s27 : Ω = s11 (s12 u v) s in
+  let s28 : Ω = Andᵖ s26 s27 in
+  let s29 : Ω = Andᵖ s25 s28 in
+  ∧ᵖ_intro s23 (Andᵖ s24 s29) x3.0.out (∧ᵖ_intro s24 s29 x3.1.0.out (∧ᵖ_intro s25 s28 x3.1.1.0.out
+  (∧ᵖ_intro s26 s27 x3.1.1.1.0.out x3.1.1.1.1.out)))) x2) ((mem-nhds-prod_iff' {ℓu, ℓv} X cX Y cY i1 i2
+  x y s).0 (record { out = x1 })), λ x1. ((mem-nhds-prod_iff' {ℓu, ℓv} X cX Y cY i1 i2 x y s).1 (∃ᵖ_elim {ℓu, ℓv}
+  s2 s16 (λ u. ∥◌∥₁ {ℓv} ((v : s7) × ((s21 u) × ((s18 u x) × ((s22 v) × ((s19 v y) × s20 (s12 u
+  v) s)))))) (λ u x2.
+  let s23 : Ω = s13 u in
+  let s24 : Ω = s4 u x in
+  ∃ᵖ_elim {ℓv, 0} s7 (λ v. Andᵖ s23 (Andᵖ s24 (Andᵖ (s14 v) (Andᵖ (s9 v y) (s11 (s12 u v) s)))))
+  (λ v. (s21 u) × ((s18 u x) × ((s22 v) × ((s19 v y) × s20 (s12 u v) s)))) (λ v x3.
+  let s25 : Ω = s14 v in
+  let s26 : Ω = s9 v y in
+  let s27 : Ω = s11 (s12 u v) s in
+  let s28 : Ω = Andᵖ s26 s27 in
+  let s29 : Ω = Andᵖ s25 s28 in
+  let s30 : Ω = Andᵖ s24 s29 in
+  let s31 = ∧ᵖ_right s23 s30 x3 in
+  let s32 = ∧ᵖ_right s24 s29 s31 in
+  let s33 = ∧ᵖ_right s25 s28 s32 in
+  (record { out = ∧ᵖ_left s23 s30 x3 }, (record { out = ∧ᵖ_left s24 s29 s31 }, (record { out = ∧ᵖ_left
+  s25 s28 s32 }, (record { out = ∧ᵖ_left s26 s27 s33 }, record { out = ∧ᵖ_right s26 s27 s33 }))))) x2) x1)).out)
+
+abbrev pub is_open-prod_iff {ℓu ℓv} : (X : Type ℓu) →
+    let s2 = Set {ℓu} X in
+    let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+    (cX : Coded {ℓu} X) → (Y : Type ℓv) →
+    let s5 = Prod {ℓu, ℓv} X Y in
+    let s6 = Set {ℓu ⊔ ℓv} s5 in
+    let s7 : Membership {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s5 s6 = Set-inst_membership {ℓu ⊔ ℓv} {α = s5} in
+    let s8 = Set {ℓv} Y in
+    let s9 : Membership {ℓv, ℓv} Y s8 = Set-inst_membership {ℓv} {α = Y} in
+    let s10 = Membership-mem {ℓv, ℓv} {α = Y} {γ = s8} ⦃i = s9⦄ in
+    let s11 : LE {ℓu ⊔ ℓv} s6 = Set-inst_le {ℓu ⊔ ℓv} {α = s5} in
+    let s12 = ◌≤◌ {ℓu ⊔ ℓv} {α = s6} ⦃i = s11⦄ in
+    (cY : Coded {ℓv} Y) → (i1 : TopologicalSpace {ℓu} X) →
+    let s13 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+    (i2 : TopologicalSpace {ℓv} Y) →
+    let s14 : TopologicalSpace {ℓu ⊔ ℓv} s5 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+    {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+    let s15 = IsOpen {ℓv} {X = Y} ⦃i1 = i2⦄ in
+    (s : s6) → ◌↔◌ {0, ℓu ⊔ ℓv} (IsOpen {ℓu ⊔ ℓv} {X = s5} ⦃i1 = s14⦄ s) ((a : X) → (b : Y) →
+    Membership-mem {ℓu ⊔ ℓv, ℓu ⊔ ℓv} {α = s5} {γ = s6} ⦃i = s7⦄ s (record { 0 = a; 1 = b }) →
+    ∥◌∥₁ {ℓu ⊔ ℓv} ((u : s2) × ∥◌∥₁ {ℓv} ((v : s8) × ((s13 u) × ((s15 v) × ((s4 u a) ×
+    ((s10 v b) × s12 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s)))))))
+is_open-prod_iff = λ X.
+  let s2 = Set {ℓu} X in
+  let s3 : Membership {ℓu, ℓu} X s2 = Set-inst_membership {ℓu} {α = X} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = X} {γ = s2} ⦃i = s3⦄ in
+  λ cX. λ Y.
+  let s5 = Prod {ℓu, ℓv} X Y in
+  let s6 = Set {ℓu ⊔ ℓv} s5 in
+  let s7 : Membership {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s5 s6 = Set-inst_membership {ℓu ⊔ ℓv} {α = s5} in
+  let s8 = Set {ℓv} Y in
+  let s9 : Membership {ℓv, ℓv} Y s8 = Set-inst_membership {ℓv} {α = Y} in
+  let s10 = Membership-mem {ℓv, ℓv} {α = Y} {γ = s8} ⦃i = s9⦄ in
+  let s11 : LE {ℓu ⊔ ℓv} s6 = Set-inst_le {ℓu ⊔ ℓv} {α = s5} in
+  let s12 = ◌≤◌ {ℓu ⊔ ℓv} {α = s6} ⦃i = s11⦄ in
+  λ cY. λ i1.
+  let s13 = IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ in
+  λ i2.
+  let s14 : TopologicalSpace {ℓu ⊔ ℓv} s5 = inst_topological_space_prod {ℓu, ℓv} {X = X} ⦃cX = cX⦄
+  {Y = Y} ⦃cY = cY⦄ ⦃t₁ = i1⦄ ⦃t₂ = i2⦄ in
+  let s15 = IsOpen {ℓv} {X = Y} ⦃i1 = i2⦄ in
+  λ s.
+  let s16 = s2 → Ω in
+  let s17 : s2 → X → Ω = s3.mem in
+  let s18 : s8 → Y → Ω = s9.mem in
+  let s19 : s6 → s6 → Ω = s11.le in
+  let s20 = s5 → Ω in
+  let s21 : s6 → s20 = s7.mem in
+  let s22 : Membership {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s6 (Filter {ℓu ⊔ ℓv} s5) = Filter-inst_membership {ℓu ⊔ ℓv}
+  {α = s5} in
+  let s23 : Coded {ℓu ⊔ ℓv} s5 = Prod-coded {ℓu, ℓv} X ⦃cα = cX⦄ Y ⦃cβ = cY⦄ in
+  let s24 = IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ in
+  let s25 = IsOpenᵖ {ℓv} {X = Y} ⦃i1 = i2⦄ in
+  let s26 = nhds {ℓu ⊔ ℓv} {X = s5} ⦃cX = s23⦄ ⦃i1 = s14⦄ in
+  let s27 : Ω = IsOpenᵖ {ℓu ⊔ ℓv} {X = s5} ⦃i1 = s14⦄ s in
+  let s28 : Ω = Allᵖ {ℓu} X (λ a. Allᵖ {ℓv} Y (λ b. Allᵖ {0} (El (s21 s (record { 0 = a; 1 = b })))
+  (λ _. Existsᵖ {ℓu} s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s17 u a)
+  (Andᵖ (s18 v b) (s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s))))))))) in
+  let s29 = El s28 in
+  let s30 : s20 = λ x. Allᵖ {0} (El (s21 s x)) (λ _. s22.mem (s26 x) s) in
+  let s31 : Ω = Allᵖ {ℓu} X (λ a. Allᵖ {ℓv} Y (λ b. Allᵖ {0} (El (s21 s (record { 0 = a; 1 = b })))
+  (λ _. Existsᵖ {ℓu} s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s17 u a)
+  (Andᵖ (s18 v b) (s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s))))))))) in
+  let s32 = coe 1 0 (i. El (iff_self s31 i)) ⊤ᵖ_intro in
+  let s33 : ◌↔◌ {0, 0} (El s27) s29 = Iff-trans {a = s27} {b = Allᵖ {ℓu ⊔ ℓv} s5 s30} {c = s28} (λ x. ∀ᵖ_intro {ℓu ⊔ ℓv}
+  s5 s30 (λ x1. ∀ᵖ_intro {0} (El (s21 s x1)) (λ _. s22.mem (s26 x1) s) (λ a. ((is_open_iff_mem-nhds {ℓu ⊔ ℓv}
+  s5 s23 s14 s).0 (record { out = x }) x1 (record { out = a })).out)), λ x. ((is_open_iff_mem-nhds {ℓu ⊔ ℓv}
+  s5 s23 s14 s).1 (λ x1 a. record { out = ∀ᵖ_elim {0} (El (s21 s x1)) (λ _. s22.mem (s26 x1) s) (∀ᵖ_elim {ℓu ⊔ ℓv}
+  s5 s30 x x1) a.out })).out) (coe 1 0 (i. ◌↔◌ {0, 0} (El (is_open-prod_iff-simp_1_1 {ℓu, ℓv} X Y s30
+  i)) s29) (coe 1 0 (i. ◌↔◌ {0, 0} (El (Allᵖ {ℓu} X (λ a. Allᵖ {ℓv} Y (λ b. Allᵖ {0} (El (s21
+  s (record { 0 = a; 1 = b }))) (λ _. is_open-prod_iff-simp_1_2 {ℓu, ℓv} X cX Y cY i1 i2 a b s i))))) s29)
+  (coe 1 0 (i. ◌↔◌ {0, 0} (El (Allᵖ {ℓu} X (λ a. Allᵖ {ℓv} Y (λ b. Allᵖ {0} (El (s21 s (record {
+  0 = a; 1 = b }))) (λ _. Existsᵖ {ℓu} s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (is_open-prod_iff-simp_1_3
+  (s17 u a) (s25 v) (Andᵖ (s18 v b) (s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s)) i)))))))) s29) (↔ᵖ_mp
+  s31 s28 s32, ↔ᵖ_mpr s31 s28 s32)))) in
+  (λ x a b a1.
+  let s34 : s16 = λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s17 u a) (Andᵖ (s18
+  v b) (s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s))))) in
+  ∃ᵖ_elim {ℓu, ℓv} s2 s34 (λ u. ∥◌∥₁ {ℓv} ((v : s8) × ((s13 u) × ((s15 v) × ((s4 u a) × ((s10
+  v b) × s12 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s)))))) (λ u x1.
+  let s35 : Ω = s24 u in
+  let s36 : Ω = s17 u a in
+  ∃ᵖ_elim {ℓv, 0} s8 (λ v. Andᵖ s35 (Andᵖ (s25 v) (Andᵖ s36 (Andᵖ (s18 v b) (s19 (Set-prod {ℓu, ℓv}
+  {α = X} {β = Y} u v) s))))) (λ v. (s13 u) × ((s15 v) × ((s4 u a) × ((s10 v b) × s12 (Set-prod {ℓu, ℓv}
+  {α = X} {β = Y} u v) s)))) (λ v x2.
+  let s37 : Ω = s25 v in
+  let s38 : Ω = s18 v b in
+  let s39 : Ω = s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s in
+  let s40 : Ω = Andᵖ s38 s39 in
+  let s41 : Ω = Andᵖ s36 s40 in
+  let s42 : Ω = Andᵖ s37 s41 in
+  let s43 = ∧ᵖ_right s35 s42 x2 in
+  let s44 = ∧ᵖ_right s37 s41 s43 in
+  let s45 = ∧ᵖ_right s36 s40 s44 in
+  (record { out = ∧ᵖ_left s35 s42 x2 }, (record { out = ∧ᵖ_left s37 s41 s43 }, (record { out = ∧ᵖ_left
+  s36 s40 s44 }, (record { out = ∧ᵖ_left s38 s39 s45 }, record { out = ∧ᵖ_right s38 s39 s45 }))))) x1) (∀ᵖ_elim {0}
+  (El (s21 s (record { 0 = a; 1 = b }))) (λ _. Existsᵖ {ℓu} s2 s34) (∀ᵖ_elim {ℓv} Y (λ b1. Allᵖ {0}
+  (El (s21 s (record { 0 = a; 1 = b1 }))) (λ _. Existsᵖ {ℓu} s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24
+  u) (Andᵖ (s25 v) (Andᵖ (s17 u a) (Andᵖ (s18 v b1) (s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s))))))))
+  (∀ᵖ_elim {ℓu} X (λ a2. Allᵖ {ℓv} Y (λ b1. Allᵖ {0} (El (s21 s (record { 0 = a2; 1 = b1 }))) (λ _. Existsᵖ {ℓu}
+  s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s17 u a2) (Andᵖ (s18 v b1) (s19
+  (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s))))))))) (s33.0 x.out) a) b) a1.out), λ x. record { out = s33.1
+  (∀ᵖ_intro {ℓu} X (λ a. Allᵖ {ℓv} Y (λ b. Allᵖ {0} (El (s21 s (record { 0 = a; 1 = b }))) (λ _. Existsᵖ {ℓu}
+  s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s17 u a) (Andᵖ (s18 v b) (s19 (Set-prod {ℓu, ℓv}
+  {α = X} {β = Y} u v) s))))))))) (λ a. ∀ᵖ_intro {ℓv} Y (λ b. Allᵖ {0} (El (s21 s (record { 0 = a; 1 = b })))
+  (λ _. Existsᵖ {ℓu} s2 (λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s17 u a)
+  (Andᵖ (s18 v b) (s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s)))))))) (λ b.
+  let s34 : s16 = λ u. Existsᵖ {ℓv} s8 (λ v. Andᵖ (s24 u) (Andᵖ (s25 v) (Andᵖ (s17 u a) (Andᵖ (s18
+  v b) (s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s))))) in
+  ∀ᵖ_intro {0} (El (s21 s (record { 0 = a; 1 = b }))) (λ _. Existsᵖ {ℓu} s2 s34) (λ a1. ∃ᵖ_intro {ℓu, ℓv}
+  s2 s34 (λ u. ∥◌∥₁ {ℓv} ((v : s8) × ((s13 u) × ((s15 v) × ((s4 u a) × ((s10 v b) × s12 (Set-prod {ℓu, ℓv}
+  {α = X} {β = Y} u v) s)))))) (λ u x1.
+  let s35 : Ω = s24 u in
+  let s36 : Ω = s17 u a in
+  ∃ᵖ_intro {ℓv, 0} s8 (λ v. Andᵖ s35 (Andᵖ (s25 v) (Andᵖ s36 (Andᵖ (s18 v b) (s19 (Set-prod {ℓu, ℓv}
+  {α = X} {β = Y} u v) s))))) (λ v. (s13 u) × ((s15 v) × ((s4 u a) × ((s10 v b) × s12 (Set-prod {ℓu, ℓv}
+  {α = X} {β = Y} u v) s)))) (λ v x2.
+  let s37 : Ω = s25 v in
+  let s38 : Ω = s18 v b in
+  let s39 : Ω = s19 (Set-prod {ℓu, ℓv} {α = X} {β = Y} u v) s in
+  let s40 : Ω = Andᵖ s38 s39 in
+  let s41 : Ω = Andᵖ s36 s40 in
+  ∧ᵖ_intro s35 (Andᵖ s37 s41) x2.0.out (∧ᵖ_intro s37 s41 x2.1.0.out (∧ᵖ_intro s36 s40 x2.1.1.0.out
+  (∧ᵖ_intro s38 s39 x2.1.1.1.0.out x2.1.1.1.1.out)))) x1) (x a b (record { out = a1 })))))) })

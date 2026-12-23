@@ -1,0 +1,96 @@
+-- The trees that a closure starts from.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, [], ℕ, ◌+◌, ◌++◌, ◌∷◌
+from Rattle.trees.specs.Tree use Ctree, cons, empty, leaf, node, simple_leaf
+from Rattle.trees.specs.Gram use Gtree, leaf0, leaf01, leaf12, leaf13, leaf23, empty as none, node as branch
+
+abbrev pub Cpair : Type 0
+Cpair = Ctree × Ctree
+
+abbrev pub repeat : (ℕ → Ctree → Ctree) → ℕ → Ctree → Ctree
+repeat _ zero t = t
+repeat f (suc k) t = f (suc k) (repeat f k t)
+
+-- Adds as many leaves as there are ways to close `m` brackets in `m + 2 * n` steps.
+abbrev pub dyck : ℕ → ℕ → Ctree → Ctree
+dyck zero _ t = leaf t
+dyck (suc n) m t = repeat (dyck n) (suc m) t
+
+abbrev pub leaf_rows : ℕ → Ctree → ℕ → List Cpair
+leaf_rows zero _ _ = []
+leaf_rows (suc zero) t _ = [ (t, t) ]
+leaf_rows (suc (suc h)) t n = (t, t) ∷ (empty, t) ∷ leaf_rows h (dyck n 2 t) (suc n)
+
+abbrev pub leaf_table : ℕ → List Cpair
+leaf_table h = (empty, simple_leaf) ∷ leaf_rows h simple_leaf 0
+
+abbrev pub merge_pair : Cpair → Cpair → Cpair
+merge_pair p q = (cons p.1 q.0 q.1, cons p.0 q.1 q.0)
+
+abbrev pub merge_from : Cpair → List Cpair → List Cpair
+merge_from _ [] = []
+merge_from p (q ∷ r) = merge_pair p q ∷ merge_from q r
+
+abbrev pub merge_table : List Cpair → List Cpair
+merge_table [] = []
+merge_table (p ∷ r) = merge_from p r
+
+abbrev pub merged : ℕ → List Cpair → List Cpair
+merged zero table = table
+merged (suc n) table = merged n (merge_table table)
+
+abbrev pub prune1 : Ctree → Ctree
+prune1 (node a b _) = cons (prune1 a) b empty
+prune1 (leaf t) = leaf t
+prune1 empty = empty
+
+abbrev pub prune2 : Ctree → Ctree
+prune2 (node _ b c) = cons empty (prune2 b) c
+prune2 (leaf t) = leaf t
+prune2 empty = empty
+
+abbrev pub prune3 : Ctree → Ctree
+prune3 (node a _ c) = cons a empty (prune3 c)
+prune3 (leaf t) = leaf t
+prune3 empty = empty
+
+abbrev pub top_tree : List Cpair → Ctree
+top_tree [] = empty
+top_tree (_ ∷ []) = empty
+top_tree (p ∷ q ∷ _) = cons (prune1 p.1) (prune2 q.0) (prune3 q.1)
+
+-- All colorings of a ring with `h + 1` edges, of which the last is told by the others.
+abbrev pub colorings : ℕ → Ctree
+colorings zero = top_tree (leaf_table 0)
+colorings (suc h) = top_tree (merged h (leaf_table (suc h)))
+
+abbrev pub Gpair : Type 0
+Gpair = Gtree × Gtree
+
+abbrev pub no_pair : Gpair
+no_pair = (none, none)
+
+abbrev pub merge_grams : Gpair → Gpair → Gpair → Gpair
+merge_grams p q r = (branch p.0 q.1 r.0 r.1, branch p.1 q.0 r.1 r.0)
+
+abbrev pub merge_line : Gpair → Gpair → Gpair → List Gpair → ℕ → List Gpair
+merge_line p q r _ zero = [ merge_grams p q r ]
+merge_line p q r [] (suc _) = merge_grams p q r ∷ merge_grams no_pair p q ∷ merge_grams no_pair no_pair p ∷ []
+merge_line p q r (o ∷ list) (suc d) = merge_grams p q r ∷ merge_line o p q list d
+
+abbrev pub merge_lines : List Gpair → ℕ → List Gpair
+merge_lines [] _ = []
+merge_lines (p ∷ []) _ = p ∷ []
+merge_lines (p ∷ q ∷ list) d = merge_line q p no_pair list d
+
+abbrev pub gram_table : ℕ → ℕ → List Gpair
+gram_table zero _ = (leaf01, leaf0) ∷ (leaf13, leaf12) ∷ (leaf23, leaf23) ∷ []
+gram_table (suc h) d = merge_lines (gram_table h (suc d)) d
+
+abbrev pub first_tree : List Gpair → Gtree
+first_tree [] = none
+first_tree (p ∷ _) = p.0
+
+abbrev pub chromograms : ℕ → Gtree
+chromograms zero = none
+chromograms (suc h) = first_tree (gram_table h 0)

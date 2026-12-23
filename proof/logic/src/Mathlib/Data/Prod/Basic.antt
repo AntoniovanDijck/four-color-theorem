@@ -1,0 +1,32 @@
+from ml.Base.Data use Prod, Prod-coded
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_intro, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Init.Data.Function use Injective, LeftInverse, LeftInverse-injective
+from ml.Init.Data.Prod use Prod-swap, Prod-swap-swap
+
+abbrev pub Prod-swap-LeftInverse {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_2, ℓu_1} β α in
+    let s2 = Prod {ℓu_1, ℓu_2} α β in
+    let s3 : s2 → s1 = Prod-swap {ℓu_1, ℓu_2} {α = α} {β = β} in
+    let s4 : s1 → s2 = Prod-swap {ℓu_2, ℓu_1} {α = β} {β = α} in
+    (cβ : Coded {ℓu_2} β) → LeftInverse {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s1} {β = s2} s3 s4
+Prod-swap-LeftInverse = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu_2, ℓu_1} β α in
+  let s2 = Prod {ℓu_1, ℓu_2} α β in
+  let s3 : s2 → s1 = Prod-swap {ℓu_1, ℓu_2} {α = α} {β = β} in
+  let s4 : s1 → s2 = Prod-swap {ℓu_2, ℓu_1} {α = β} {β = α} in
+  λ cβ. record { out = ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (λ x. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s3 (s4 x)) x)
+  (λ x. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (s3 (s4 x)) x (Prod-swap-swap {ℓu_2, ℓu_1} β cβ α cα x)) }
+
+abbrev pub Prod-swap_injective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    let s2 = Prod {ℓu_2, ℓu_1} β α in
+    let s3 : s1 → s2 = Prod-swap {ℓu_1, ℓu_2} {α = α} {β = β} in
+    (cβ : Coded {ℓu_2} β) → Injective {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s1} {β = s2} s3
+Prod-swap_injective = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  let s2 = Prod {ℓu_2, ℓu_1} β α in
+  let s3 : s1 → s2 = Prod-swap {ℓu_1, ℓu_2} {α = α} {β = β} in
+  λ cβ. LeftInverse-injective {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s1 (Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄
+  β ⦃cβ = cβ⦄) s2 (Prod-coded {ℓu_2, ℓu_1} β ⦃cα = cβ⦄ α ⦃cβ = cα⦄) (Prod-swap {ℓu_2, ℓu_1}
+  {α = β} {β = α}) s3 (Prod-swap-LeftInverse {ℓu_2, ℓu_1} β cβ α cα)

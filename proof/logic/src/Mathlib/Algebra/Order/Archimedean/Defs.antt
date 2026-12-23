@@ -1,0 +1,170 @@
+from ml.Base.Cases use ex_rec
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Existsᵖ, Prf-elim, Prf-intro, Trueᵖ, ∃ᵖ_elim, ∃ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-mpr⁰, Eq-symm, Exists-imp
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, LT, ◌<◌, ◌≤◌
+from ml.Base.Primitives use Exists-intro
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Prelude use Nat-lt-succ_self, inst_inhabited_nat, inst_nonempty_of_inhabited
+from ml.Init.PropLemmas use exists_const-simp_1
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddMonoid
+from ml.Mathlib.Algebra.GroupWithZero.NeZero use NeZero-one
+from ml.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid-to_add_left_mono, IsOrderedCancelAddMonoid-to_add_left_reflect_le
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use inst_is_left_cancel_add_of_add_left_reflect_le
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftStrictMono, IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Pow use nsmul-lt-nsmul_left
+from ml.Mathlib.Algebra.Order.Ring.Defs use IsOrderedRing, IsStrictOrderedRing, IsStrictOrderedRing-to_is_ordered_ring
+from ml.Mathlib.Algebra.Order.ZeroLEOne use one_pos, zero-lt-one
+from ml.Mathlib.Algebra.Ring.Defs use NonAssocSemiring-to_add_comm_monoid_with_one, Semiring, Semiring-to_non_assoc_semiring, inst_mul_zero_one_class_of_semiring
+from ml.Mathlib.Data.Nat.Cast.Defs use nsmul-one
+from ml.Mathlib.Order.Basic use LE-Le-trans_lt, le_of_subsingleton-simp_1
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Tactic.Nontriviality.Core use subsingleton_or_nontrivial_elim
+
+pub record Archimedean {ℓu_2} (R : Type ℓu_2) ⦃i1 : AddCommMonoid {ℓu_2} R⦄ ⦃i2 : PartialOrder {ℓu_2}
+    R⦄ : Type ℓu_2 where
+  pub arch : (x : R) → (y : R) → ◌<◌ {ℓu_2} {α = R} ⦃i = i2.to_preorder.to_lt⦄ i1.to_add_monoid.to_zero.zero
+      y → El (Existsᵖ {0} ℕ (λ n. i2.to_preorder.to_le.le x (i1.to_add_monoid.to_ns_mul.nsmul n y)))
+
+unfoldable pub Archimedeanᵖ {ℓu_2} : (R : Type ℓu_2) ⦃i1 : AddCommMonoid {ℓu_2} R⦄ ⦃i2 : PartialOrder {ℓu_2}
+    R⦄ → Ω
+Archimedeanᵖ R ⦃i1⦄ ⦃i2⦄ = ⟪◌⟫ {ℓu_2} (Archimedean {ℓu_2} R ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+pub Archimedean-enc {ℓu_2} : (R : Type ℓu_2) ⦃i1 : AddCommMonoid {ℓu_2} R⦄ ⦃i2 : PartialOrder {ℓu_2}
+    R⦄ → Archimedean {ℓu_2} R ⦃i1 = i1⦄ ⦃i2 = i2⦄ → El (Archimedeanᵖ {ℓu_2} R ⦃i1 = i1⦄
+    ⦃i2 = i2⦄)
+unfolding Archimedeanᵖ
+Archimedean-enc R ⦃i1⦄ ⦃i2⦄ = Prf-intro {ℓu_2} (Archimedean {ℓu_2} R ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+pub Archimedean-dec {ℓu_2} : (R : Type ℓu_2) ⦃i1 : AddCommMonoid {ℓu_2} R⦄ ⦃i2 : PartialOrder {ℓu_2}
+    R⦄ → El (Archimedeanᵖ {ℓu_2} R ⦃i1 = i1⦄ ⦃i2 = i2⦄) → Archimedean {ℓu_2} R ⦃i1 = i1⦄
+    ⦃i2 = i2⦄
+unfolding Archimedeanᵖ
+Archimedean-dec R ⦃i1⦄ ⦃i2⦄ = Prf-elim {ℓu_2} (Archimedean {ℓu_2} R ⦃i1 = i1⦄ ⦃i2 = i2⦄) (λ h _ _. h)
+
+abbrev pub Archimedean-mk {ℓu_2} : {R : Type ℓu_2} ⦃i1 : AddCommMonoid {ℓu_2} R⦄ ⦃i2 : PartialOrder {ℓu_2}
+    R⦄ (arch : (x : R) → (y : R) → ◌<◌ {ℓu_2} {α = R} ⦃i = i2.to_preorder.to_lt⦄ i1.to_add_monoid.to_zero.zero
+    y → El (Existsᵖ {0} ℕ (λ n. i2.to_preorder.to_le.le x (i1.to_add_monoid.to_ns_mul.nsmul n y)))) → Archimedean {ℓu_2}
+    R ⦃i1 = i1⦄ ⦃i2 = i2⦄
+Archimedean-mk {R} ⦃i1⦄ ⦃i2⦄ arch = record { arch = arch }
+
+abbrev pub exists_lt-nsmul-match_1_1 {ℓu_1} : (R : Type ℓu_1) → (i1 : AddCommMonoid {ℓu_1} R) →
+    let s1 : ℕ → R → R = i1.to_add_monoid.to_ns_mul.nsmul in
+    (i2 : PartialOrder {ℓu_1} R) →
+    let s2 = i2.to_preorder.to_le.le in
+    let s3 = ◌≤◌ {ℓu_1} {α = R} ⦃i = i2.to_preorder.to_le⦄ in
+    (a : R) → (b : R) →
+    let s4 : ℕ → Ω = λ n. s2 b (s1 n a) in
+    (motive : El (Existsᵖ {0} ℕ s4) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × s3 b (s1 n a))) →
+    let s5 = El (motive (∃ᵖ_intro {0, 0} ℕ s4 (λ n. s3 b (s1 n a)) (λ _ x1. x1.out) x)) in
+    (h_1 : (k : ℕ) → (hk : s3 b (s1 k a)) → El (motive (∃ᵖ_intro {0, 0} ℕ s4 (λ n. El (s2 b (s1 n a)))
+    (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s4} k hk.out)))) → s5
+exists_lt-nsmul-match_1_1 = λ R. λ i1.
+  let s1 : ℕ → R → R = i1.to_add_monoid.to_ns_mul.nsmul in
+  λ i2.
+  let s2 = i2.to_preorder.to_le.le in
+  let s3 = ◌≤◌ {ℓu_1} {α = R} ⦃i = i2.to_preorder.to_le⦄ in
+  λ a. λ b.
+  let s4 : ℕ → Ω = λ n. s2 b (s1 n a) in
+  λ motive. λ x.
+  let s5 = El (motive (∃ᵖ_intro {0, 0} ℕ s4 (λ n. s3 b (s1 n a)) (λ _ x1. x1.out) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. s3 b (s1 n a)) s5 (λ x1 _ _. x1) x h_1
+
+abbrev pub exists_nat_ge {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : Semiring {ℓu_1} R) →
+    let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} R) →
+    let s2 : Preorder {ℓu_1} R = i2.to_preorder in
+    let s3 = ◌≤◌ {ℓu_1} {α = R} ⦃i = s2.to_le⦄ in
+    (i3 : IsOrderedRing {ℓu_1} R ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : Archimedean {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid⦄
+    ⦃i2 = i2⦄) → (x : R) → ∥◌∥₁ {0} ((n : ℕ) × s3 x (s1 n))
+exists_nat_ge = λ R. λ cR. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s2 : Preorder {ℓu_1} R = i2.to_preorder in
+  let s3 = ◌≤◌ {ℓu_1} {α = R} ⦃i = s2.to_le⦄ in
+  λ i3. λ i4. λ x.
+  let s4 : AddMonoid {ℓu_1} R = i1.to_add_comm_monoid.to_add_monoid in
+  let s5 = s4.to_ns_mul.nsmul in
+  let s6 : R = i1.to_monoid.to_one.one in
+  let s7 : R → R → Ω = s2.to_le.le in
+  let s8 : ℕ → Ω = λ n. s7 x (s1 n) in
+  ∃ᵖ_elim {0, 0} ℕ s8 (λ n. s3 x (s1 n)) (λ n x1. record { out = x1 }) (subsingleton_or_nontrivial_elim {ℓu_1}
+  (Existsᵖ {0} ℕ s8) R cR (λ a. coe 1 0 (i. El (Existsᵖ {0} ℕ (λ n. le_of_subsingleton-simp_1 {ℓu_1}
+  R cR s2 x (s1 n) a i))) (coe 1 0 (i. El (exists_const-simp_1 {0} Trueᵖ ℕ (inst_nonempty_of_inhabited {0} ℕ
+  inst_inhabited_nat) i)) ⊤ᵖ_intro)) (λ a. ∃ᵖ_intro {0, 0} ℕ s8 (λ n. El (s7 x (s1 n))) (λ _ x1. x1)
+  (Exists-imp {0} {α = ℕ} {p = λ n. s7 x (s5 n s6)} {q = s8} (λ n.
+  let s9 : R = s1 n in
+  let s10 : R = s5 n s6 in
+  Eq-mpr⁰ {α = s7 x s9} {β = s7 x s10} (λ i. s7 x (Eq-symm {ℓu_1} {α = R} {a = s10} {b = s9} (nsmul-one {ℓu_1}
+  R cR (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = i1⦄⦄).to_add_monoid_with_one n) i))) (∃ᵖ_elim {0, 0} ℕ (λ n. s7 x (s5 n s6)) (λ n. El
+  (s7 x (s5 n s6))) (λ _ x1. x1) (i4.arch x s6 (one_pos {ℓu_1} R cR s4.to_zero i1.to_monoid.to_one i2 i3.to_zero_le_one_class
+  (NeZero-one {ℓu_1} R cR (inst_mul_zero_one_class_of_semiring {ℓu_1} {α = R} ⦃i1 = i1⦄) a)))))))
+
+abbrev pub exists_lt-nsmul {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddCommMonoid {ℓu_1}
+    R) →
+    let s1 : AddMonoid {ℓu_1} R = i1.to_add_monoid in
+    let s2 : ℕ → R → R = s1.to_ns_mul.nsmul in
+    (i2 : PartialOrder {ℓu_1} R) →
+    let s3 : Preorder {ℓu_1} R = i2.to_preorder in
+    let s4 : LT {ℓu_1} R = s3.to_lt in
+    let s5 = ◌<◌ {ℓu_1} {α = R} ⦃i = s4⦄ in
+    (i3 : AddLeftStrictMono {ℓu_1} R ⦃i1 = s1.to_add⦄ ⦃i2 = s4⦄) → (i4 : Archimedean {ℓu_1} R ⦃i1 = i1⦄
+    ⦃i2 = i2⦄) → (a : R) → (ha : s5 s1.to_zero.zero a) → (b : R) → ∥◌∥₁ {0} ((n : ℕ) × s5
+    b (s2 n a))
+exists_lt-nsmul = λ R. λ cR. λ i1.
+  let s1 : AddMonoid {ℓu_1} R = i1.to_add_monoid in
+  let s2 : ℕ → R → R = s1.to_ns_mul.nsmul in
+  λ i2.
+  let s3 : Preorder {ℓu_1} R = i2.to_preorder in
+  let s4 : LT {ℓu_1} R = s3.to_lt in
+  let s5 = ◌<◌ {ℓu_1} {α = R} ⦃i = s4⦄ in
+  λ i3. λ i4. λ a. λ ha. λ b.
+  let s6 : ℕ → Ω = λ n. s4.lt b (s2 n a) in
+  ∃ᵖ_elim {0, 0} ℕ s6 (λ n. s5 b (s2 n a)) (λ n x. record { out = x }) (exists_lt-nsmul-match_1_1 {ℓu_1}
+  R i1 i2 a b (λ _. Existsᵖ {0} ℕ s6) (∃ᵖ_elim {0, 0} ℕ (λ n. s3.to_le.le b (s2 n a)) (λ n. ◌≤◌ {ℓu_1}
+  {α = R} ⦃i = s3.to_le⦄ b (s2 n a)) (λ n x. record { out = x }) (i4.arch b a ha)) (λ n hk.
+  let s7 : ℕ = Nat-add n 1 in
+  ∃ᵖ_of {0} ℕ s6 s7 (LE-Le-trans_lt {ℓu_1} R s3 b (s2 n a) (s2 s7 a) hk (nsmul-lt-nsmul_left {ℓu_1} R
+  cR s1 s3 i3 a n s7 ha (Nat-lt-succ_self n))).out))
+
+abbrev pub exists_nat_gt {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : Semiring {ℓu_1} R) →
+    let s1 : AddCommMonoid {ℓu_1} R = i1.to_add_comm_monoid in
+    let s2 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} R) →
+    let s3 : Preorder {ℓu_1} R = i2.to_preorder in
+    let s4 = ◌<◌ {ℓu_1} {α = R} ⦃i = s3.to_lt⦄ in
+    (i3 : IsStrictOrderedRing {ℓu_1} R ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : Archimedean {ℓu_1} R ⦃i1 = s1⦄
+    ⦃i2 = i2⦄) → (x : R) → ∥◌∥₁ {0} ((n : ℕ) × s4 x (s2 n))
+exists_nat_gt = λ R. λ cR. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} R = i1.to_add_comm_monoid in
+  let s2 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s3 : Preorder {ℓu_1} R = i2.to_preorder in
+  let s4 = ◌<◌ {ℓu_1} {α = R} ⦃i = s3.to_lt⦄ in
+  λ i3. λ i4. λ x.
+  let s5 : AddMonoid {ℓu_1} R = s1.to_add_monoid in
+  let s6 = s5.to_ns_mul.nsmul in
+  let s7 : R = i1.to_monoid.to_one.one in
+  let s8 : Add {ℓu_1} R = s5.to_add in
+  let s9 : R → R → Ω = s3.to_lt.lt in
+  let s10 : ℕ → Ω = λ n. s9 x (s2 n) in
+  let s11 : ℕ → Ω = λ n. s9 x (s6 n s7) in
+  ∃ᵖ_elim {0, 0} ℕ s10 (λ n. s4 x (s2 n)) (λ n x1. record { out = x1 }) (∃ᵖ_intro {0, 0} ℕ s10 (λ n. El
+  (s9 x (s2 n))) (λ _ x1. x1) (Exists-imp {0} {α = ℕ} {p = s11} {q = s10} (λ n.
+  let s12 : R = s2 n in
+  let s13 : R = s6 n s7 in
+  Eq-mpr⁰ {α = s9 x s12} {β = s9 x s13} (λ i. s9 x (Eq-symm {ℓu_1} {α = R} {a = s13} {b = s12} (nsmul-one {ℓu_1}
+  R cR (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = i1⦄⦄).to_add_monoid_with_one n) i))) (∃ᵖ_elim {0, 0} ℕ s11 (λ n. El (s9 x (s6 n
+  s7))) (λ _ x1. x1) (∃ᵖ_intro {0, 0} ℕ s11 (λ n. s4 x (s6 n s7)) (λ _ x1. x1.out) (exists_lt-nsmul {ℓu_1}
+  R cR s1 i2 (IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono {ℓu_1} R cR s8 (inst_is_left_cancel_add_of_add_left_reflect_le {ℓu_1}
+  R cR s8 i2 (IsOrderedCancelAddMonoid-to_add_left_reflect_le {ℓu_1} R s1 s3 i3.to_is_ordered_cancel_add_monoid))
+  i2 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1} R s1 s3 (IsStrictOrderedRing-to_is_ordered_ring {ℓu_1} R cR
+  i1 i2 i3).to_is_ordered_add_monoid)) i4 s7 (zero-lt-one {ℓu_1} R cR s5.to_zero i1.to_monoid.to_one i2 i3.to_zero_le_one_class
+  (NeZero-one {ℓu_1} R cR (inst_mul_zero_one_class_of_semiring {ℓu_1} {α = R} ⦃i1 = i1⦄) i3.to_nontrivial))
+  x)))))

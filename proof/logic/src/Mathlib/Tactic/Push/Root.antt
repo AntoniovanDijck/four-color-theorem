@@ -1,0 +1,87 @@
+from ml.Base.Explicit use Andᵖ, Existsᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro
+from ml.Base.Logic use Allᵖ
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.BinderNameHint use binder_name_hint
+from ml.Init.Classical use Classical-not_not, not_forall, not_imp
+from ml.Init.PropLemmas use not_exists, not_or
+from ml.Init.SimpLemmas use not_and
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub not_or-simp_2 : (p : Ω) → (q : Ω) →
+    let s1 : Ω = Orᵖ p q in
+    let s2 : Ω = Andᵖ (Notᵖ p) (Notᵖ q) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) s2
+not_or-simp_2 = λ p. λ q.
+  let s1 : Ω = Orᵖ p q in
+  let s2 : Ω = Andᵖ (Notᵖ p) (Notᵖ q) in
+  propext {a = Notᵖ s1} {b = s2} (λ x.
+  let s3 = (not_or p q).0 (λ x1. ¬ᵖ_elim s1 x (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x2. x2) (λ x2. x2)
+  x1)) in
+  ∧ᵖ_intro (Notᵖ p) (Notᵖ q) (¬ᵖ_intro p s3.0) (¬ᵖ_intro q s3.1), λ x. ¬ᵖ_intro s1 (λ x1. (not_or
+  p q).1 (¬ᵖ_elim p (∧ᵖ_left (Notᵖ p) (Notᵖ q) x), ¬ᵖ_elim q (∧ᵖ_right (Notᵖ p) (Notᵖ q) x))
+  (∨ᵖ_elim {0, 0} p q (El p) (El q) (λ x2. x2) (λ x2. x2) x1)))
+
+abbrev pub Mathlib-Tactic-Push-not_exists {ℓu_1} : (α : Type ℓu_1) → (s : α → Ω) → ◌↔◌ {ℓu_1, ℓu_1}
+    (∥◌∥₁ {ℓu_1} ((x : α) × El (s x)) → ⊥) ((x : α) → El (binder_name_hint {ℓu_1, ℓu_1, 0}
+    {α = α} {β = α → Ω} {γ = Ω} x s (Notᵖ (s x))))
+Mathlib-Tactic-Push-not_exists = λ α. λ s. (λ x x1. ¬ᵖ_intro (s x1) ((not_exists {ℓu_1} α s).0 x x1),
+  λ x. (not_exists {ℓu_1} α s).1 (λ x1. ¬ᵖ_elim (s x1) (x x1)))
+
+abbrev pub Mathlib-Tactic-Push-not_exists-simp_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = binder_name_hint {ℓu_1, ℓu_1, 0} {α = α} {β = α → Ω} {γ = Ω} in
+    (s : α → Ω) →
+    let s3 : Ω = Existsᵖ {ℓu_1} α s in
+    let s4 : Ω = Notᵖ s3 in
+    let s5 : Ω = Allᵖ {ℓu_1} α (λ x. s2 x s (Notᵖ (s x))) in
+    ◌≡◌ {0} {A = Ω} s4 s5
+Mathlib-Tactic-Push-not_exists-simp_1 = λ α.
+  let s2 = binder_name_hint {ℓu_1, ℓu_1, 0} {α = α} {β = α → Ω} {γ = Ω} in
+  λ s.
+  let s3 : Ω = Existsᵖ {ℓu_1} α s in
+  let s4 : Ω = Notᵖ s3 in
+  let s5 : Ω = Allᵖ {ℓu_1} α (λ x. s2 x s (Notᵖ (s x))) in
+  propext {a = s4} {b = s5} (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. s2 x1 s (Notᵖ (s x1))) ((Mathlib-Tactic-Push-not_exists {ℓu_1}
+  α s).0 (λ x1. ¬ᵖ_elim s3 x (∃ᵖ_intro {ℓu_1, 0} α s (λ x2. El (s x2)) (λ _ x2. x2) x1))), λ x. ¬ᵖ_intro
+  s3 (λ x1. (Mathlib-Tactic-Push-not_exists {ℓu_1} α s).1 (∀ᵖ_elim {ℓu_1} α (λ x2. s2 x2 s (Notᵖ (s
+  x2))) x) (∃ᵖ_elim {ℓu_1, 0} α s (λ x2. El (s x2)) (λ _ x2. x2) x1)))
+
+abbrev pub not_and_eq : (p : Ω) → (q : Ω) →
+    let s1 : Ω = Andᵖ p q in
+    let s2 : Ω = Allᵖ {0} (El p) (λ _. Notᵖ q) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ s1) s2
+not_and_eq = λ p. λ q.
+  let s1 : Ω = Andᵖ p q in
+  let s2 : Ω = Allᵖ {0} (El p) (λ _. Notᵖ q) in
+  propext {a = Notᵖ s1} {b = s2} (λ x. ∀ᵖ_intro {0} (El p) (λ _. Notᵖ q) (λ a. ¬ᵖ_intro q ((not_and
+  p q).0 (λ x1. ¬ᵖ_elim s1 x (∧ᵖ_intro p q x1.0 x1.1)) a)), λ x. ¬ᵖ_intro s1 (λ x1. (not_and p q).1
+  (λ a. ¬ᵖ_elim q (∀ᵖ_elim {0} (El p) (λ _. Notᵖ q) x a)) (∧ᵖ_left p q x1, ∧ᵖ_right p q x1)))
+
+abbrev pub not_imp-simp_2 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+    let s2 : Ω = Notᵖ s1 in
+    ◌≡◌ {0} {A = Ω} s2 (Andᵖ a (Notᵖ b))
+not_imp-simp_2 = λ a. λ b.
+  let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+  let s2 : Ω = Notᵖ s1 in
+  propext {a = s2} {b = Andᵖ a (Notᵖ b)} (λ x.
+  let s3 = (not_imp a b).0 (λ x1. ¬ᵖ_elim s1 x (∀ᵖ_intro {0} (El a) (λ _. b) x1)) in
+  ∧ᵖ_intro a (Notᵖ b) s3.0 (¬ᵖ_intro b s3.1), λ x. ¬ᵖ_intro s1 (λ x1. (not_imp a b).1 (∧ᵖ_left
+  a (Notᵖ b) x, ¬ᵖ_elim b (∧ᵖ_right a (Notᵖ b) x)) (∀ᵖ_elim {0} (El a) (λ _. b) x1)))
+
+abbrev pub not_forall_eq {ℓu_1} : (α : Type ℓu_1) → (s : α → Ω) →
+    let s2 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (s x)) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ (Allᵖ {ℓu_1} α (λ x. s x))) s2
+not_forall_eq = λ α. λ s.
+  let s2 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (s x)) in
+  let s3 : Ω = Allᵖ {ℓu_1} α s in
+  propext {a = Notᵖ s3} {b = s2} (λ x. ∃ᵖ_intro {ℓu_1, 0} α (λ x1. Notᵖ (s x1)) (λ x1. El (s x1) →
+  ⊥) (λ x1. ¬ᵖ_intro (s x1)) ((not_forall {ℓu_1} α s).0 (λ x1. ¬ᵖ_elim s3 x (∀ᵖ_intro {ℓu_1}
+  α s x1))), λ x. ¬ᵖ_intro s3 (λ x1. (not_forall {ℓu_1} α s).1 (∃ᵖ_elim {ℓu_1, 0} α (λ x2. Notᵖ
+  (s x2)) (λ x2. El (s x2) → ⊥) (λ x2. ¬ᵖ_elim (s x2)) x) (∀ᵖ_elim {ℓu_1} α s x1)))
+
+abbrev pub Classical-not_not-simp_2 : (a : Ω) → ◌≡◌ {0} {A = Ω} (Notᵖ (Notᵖ a)) a
+Classical-not_not-simp_2 = λ a. propext {a = Notᵖ (Notᵖ a)} {b = a} (λ x. (Classical-not_not a).0 (λ x1. ¬ᵖ_elim
+  (Notᵖ a) x (¬ᵖ_intro a x1)), λ x. ¬ᵖ_intro (Notᵖ a) (λ x1. (Classical-not_not a).1 x (¬ᵖ_elim a
+  x1)))

@@ -1,0 +1,458 @@
+from ml.Base.Cases use by_cases, or_rec, or_recᵖ
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Orᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∨ᵖ_intro, ≡ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, LT, Max, Min, ◌<◌, ◌≤◌
+from ml.Base.Primitives use Or-inl, Or-inr
+from ml.Base.Prop use El, Ω
+from ml.Batteries.Logic use congr_fun₂'
+from ml.Init.Core use Total, ite-eq_left, ite-eq_right
+from ml.Init.Data.Ord.Basic use Ordering', compare_of_less_and_eq
+from ml.Init.Prelude use DecidableEq, DecidableRel, Or-resolve_left, ite
+from ml.Mathlib.Data.Int.Order.Basic use Int-inst_linear_order
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_linear_order
+from ml.Mathlib.Order.Basic use LE-Le-antisymm, LE-Le-trans_lt', Pi-partial_order
+from ml.Mathlib.Order.Defs.Lattice use DistribLattice, Lattice, Lattice-to_semilattice_inf, SemilatticeInf, SemilatticeInf-to_min, SemilatticeSup, SemilatticeSup-to_max, inf-eq_left, inf-eq_right, inf-le_left, inf-le_of_left_le, inf-le_of_right_le, inf-le_right, inf-sup-le, inf_of_le_left, inf_of_le_right, le-inf, le-sup-inf, le-sup_left, le-sup_right, sup-le, sup-le-sup_left, sup_of_le_left, sup_of_le_right
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, le-max_left, le-max_right, le-min, le_total, max-le, max_default, min-le_left, min-le_right, min_default
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_refl
+from ml.Mathlib.Order.Defs.Prop use has_le
+from ml.Mathlib.Order.Defs.Unbundled use total_of
+from ml.Mathlib.Order.Monotone.Defs use Monotone, Monotone-to_dual_cast_2
+from ml.Mathlib.Order.OrderDual use OrderDual, OrderDual-inst_partial_order
+from ml.Mathlib.Order.RelClasses use LE-total'
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub inf-eq-min_default {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : SemilatticeInf {ℓu}
+    α) →
+    let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 : α → α → Ω = s1.le in
+    (i2 : DecidableRel {ℓu, ℓu} {α = α} {β = α} s2) → (i3 : Total {ℓu} {α = α} s2) → ◌≡◌ {ℓu}
+    {A = α → α → α} i1.inf (min_default {ℓu} {α = α} ⦃i1 = s1⦄ ⦃i2 = i2⦄)
+inf-eq-min_default = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = s1.le in
+  λ i2. λ i3. λ i x y.
+  let s3 : α = i1.inf x y in
+  let s4 : Ω = s2 x y in
+  by_cases {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ x y) (λ x1 _ _. x1) (◌≡◌ {ℓu} {A = α} s3
+  (ite {ℓu} {α = α} s4 ⦃h = i2 x y⦄ x y)) (λ h'. coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} s3 (ite-eq_left {ℓu}
+  s4 (i2 x y) h'.out α cα x y i4)) (inf_of_le_left {ℓu} α cα i1 x y h')) (λ h'. coe 1 0 (i4. ◌≡◌ {ℓu}
+  {A = α} s3 (ite-eq_right {ℓu} s4 (i2 x y) (λ x1. h' (record { out = x1 })) α cα x y i4)) (inf_of_le_right {ℓu}
+  α cα i1 x y (record { out = Or-resolve_left s4 (s2 y x) (total_of {ℓu} α s2 i3 x y) (λ x1. h' (record {
+  out = x1 })) }))) i
+
+abbrev pub Lattice-to_linear_order-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1}
+    α) →
+    let s1 : α → α → Ω = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+    (i2 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α} s1) → (i3 : Total {ℓu_1} {α = α} s1) → (a : α) →
+    (b : α) → El (Eqᵖ {ℓu_1} α (i1.inf a b) (ite {ℓu_1} {α = α} (s1 a b) ⦃h = i2 a b⦄ a b))
+Lattice-to_linear_order-proof_1 = λ α. λ cα. λ i1.
+  let s1 : α → α → Ω = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+  λ i2. λ i3. λ a b. ≡ᵖ_intro {ℓu_1} α (i1.inf a b) (ite {ℓu_1} {α = α} (s1 a b) ⦃h = i2 a b⦄
+  a b) (congr_fun₂' {ℓu_1, ℓu_1, ℓu_1} α (λ _. α) (λ _ _. α) i1.inf (λ a1 b1. ite {ℓu_1} {α = α}
+  (s1 a1 b1) ⦃h = i2 a1 b1⦄ a1 b1) (inf-eq-min_default {ℓu_1} α cα (Lattice-to_semilattice_inf {ℓu_1}
+  {α = α} ⦃self = i1⦄) i2 i3) a b)
+
+abbrev pub Lattice-to_linear_order-proof_4 {ℓu_1} : (α : Type ℓu_1) → (i1 : Lattice {ℓu_1} α) →
+    let s1 : α → α → Ω = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+    (i2 : Total {ℓu_1} {α = α} s1) → (a : α) → (b : α) → El (Orᵖ (s1 a b) (s1 b a))
+Lattice-to_linear_order-proof_4 = λ α. λ i1.
+  let s1 : α → α → Ω = i1.to_semilattice_sup.to_partial_order.to_preorder.to_le.le in
+  λ i2. λ b b1.
+  let s2 : Ω = s1 b b1 in
+  let s3 : Ω = s1 b1 b in
+  ∨ᵖ_intro {0, 0} s2 s3 (El s2) (El s3) (λ x. x) (λ x. x) (total_of {ℓu_1} α s1 i2 b b1)
+
+abbrev pub LinearOrder-to_lattice {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : LinearOrder {ℓu}
+    α⦄ → Lattice {ℓu} α
+LinearOrder-to_lattice {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_partial_order.to_preorder.to_le⦄ in
+  record { to_semilattice_sup = record { to_partial_order = i1.to_partial_order; sup = i1.to_max.max; le_sup_left = le-max_left {ℓu}
+  α cα i1; le_sup_right = le-max_right {ℓu} α cα i1; sup_le = let a : (a1 : α) → (b : α) → (c : α) →
+  s1 a1 c → s1 b c → s1 (i1.to_max.max a1 b) c = λ a1 b c. max-le {ℓu} α cα i1 a1 b c in a }; inf = i1.to_min.min;
+  inf_le_left = min-le_left {ℓu} α cα i1; inf_le_right = min-le_right {ℓu} α cα i1; le_inf = λ a b c. le-min {ℓu}
+  α cα i1 b c a }
+
+abbrev pub sup-eq-max_default {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : SemilatticeSup {ℓu}
+    α) →
+    let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 : α → α → Ω = s1.le in
+    (i2 : DecidableRel {ℓu, ℓu} {α = α} {β = α} s2) → (i3 : Total {ℓu} {α = α} s2) → ◌≡◌ {ℓu}
+    {A = α → α → α} i1.sup (max_default {ℓu} {α = α} ⦃i1 = s1⦄ ⦃i2 = i2⦄)
+sup-eq-max_default = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = s1.le in
+  λ i2. λ i3. λ i x y.
+  let s3 : α = i1.sup x y in
+  let s4 : Ω = s2 x y in
+  by_cases {0, ℓu} (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ x y) (λ x1 _ _. x1) (◌≡◌ {ℓu} {A = α} s3
+  (ite {ℓu} {α = α} s4 ⦃h = i2 x y⦄ y x)) (λ h'. coe 1 0 (i4. ◌≡◌ {ℓu} {A = α} s3 (ite-eq_left {ℓu}
+  s4 (i2 x y) h'.out α cα y x i4)) (sup_of_le_right {ℓu} α cα i1 x y h')) (λ h'. coe 1 0 (i4. ◌≡◌ {ℓu}
+  {A = α} s3 (ite-eq_right {ℓu} s4 (i2 x y) (λ x1. h' (record { out = x1 })) α cα y x i4)) (sup_of_le_left {ℓu}
+  α cα i1 x y (record { out = Or-resolve_left s4 (s2 y x) (total_of {ℓu} α s2 i3 x y) (λ x1. h' (record {
+  out = x1 })) }))) i
+
+abbrev pub Lattice-to_linear_order-proof_2 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lattice {ℓu_1}
+    α) →
+    let s1 : SemilatticeSup {ℓu_1} α = i1.to_semilattice_sup in
+    let s2 : α → α → Ω = s1.to_partial_order.to_preorder.to_le.le in
+    let s3 : α → α → α = s1.sup in
+    (i2 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α} s2) → (i3 : Total {ℓu_1} {α = α} s2) → (a : α) →
+    (b : α) → El (Eqᵖ {ℓu_1} α (s3 a b) (ite {ℓu_1} {α = α} (s2 a b) ⦃h = i2 a b⦄ b a))
+Lattice-to_linear_order-proof_2 = λ α. λ cα. λ i1.
+  let s1 : SemilatticeSup {ℓu_1} α = i1.to_semilattice_sup in
+  let s2 : α → α → Ω = s1.to_partial_order.to_preorder.to_le.le in
+  let s3 : α → α → α = s1.sup in
+  λ i2. λ i3. λ a b. ≡ᵖ_intro {ℓu_1} α (s3 a b) (ite {ℓu_1} {α = α} (s2 a b) ⦃h = i2 a b⦄ b a)
+  (congr_fun₂' {ℓu_1, ℓu_1, ℓu_1} α (λ _. α) (λ _ _. α) s3 (λ a1 b1. ite {ℓu_1} {α = α} (s2 a1
+  b1) ⦃h = i2 a1 b1⦄ b1 a1) (sup-eq-max_default {ℓu_1} α cα s1 i2 i3) a b)
+
+abbrev pub Lattice-to_linear_order-proof_3 {ℓu_1} : (α : Type ℓu_1) → (i1 : Lattice {ℓu_1} α) →
+    let s1 : LT {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder.to_lt in
+    (i2 : DecidableEq {ℓu_1} α) → (i3 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α} s1.lt) → (a : α) →
+    (b : α) →
+    let s2 : Ordering' = compare_of_less_and_eq {ℓu_1} {α = α} a b ⦃i1 = record { lt = s1.lt }⦄ ⦃i2 = i3
+    a b⦄ ⦃i3 = i2⦄ in
+    let s3 : Ordering' = compare_of_less_and_eq {ℓu_1} {α = α} a b ⦃i1 = s1⦄ ⦃i2 = i3 a b⦄ ⦃i3 = i2⦄ in
+    El (Eqᵖ {0} Ordering' s2 s3)
+Lattice-to_linear_order-proof_3 = λ α. λ i1.
+  let s1 : LT {ℓu_1} α = i1.to_semilattice_sup.to_partial_order.to_preorder.to_lt in
+  λ i2. λ i3. λ a. λ b.
+  let s2 : Ordering' = compare_of_less_and_eq {ℓu_1} {α = α} a b ⦃i1 = record { lt = s1.lt }⦄ ⦃i2 = i3
+  a b⦄ ⦃i3 = i2⦄ in
+  let s3 : Ordering' = compare_of_less_and_eq {ℓu_1} {α = α} a b ⦃i1 = s1⦄ ⦃i2 = i3 a b⦄ ⦃i3 = i2⦄ in
+  ≡ᵖ_intro {0} Ordering' s2 s3 (λ _. s2)
+
+abbrev pub OrderDual-inst_semilattice_sup {ℓu_1} : (α : Type ℓu_1) ⦃cα : Coded {ℓu_1} α⦄ ⦃h : SemilatticeInf {ℓu_1}
+    α⦄ → SemilatticeSup {ℓu_1} (OrderDual {ℓu_1} α)
+OrderDual-inst_semilattice_sup α ⦃cα⦄ ⦃h⦄ = record { to_partial_order = OrderDual-inst_partial_order {ℓu_1}
+  α ⦃cα = cα⦄ ⦃i1 = h.to_partial_order⦄; sup = h.inf; le_sup_left = λ a b. record { out = (h.inf_le_left
+  a b).out }; le_sup_right = λ a b. record { out = (h.inf_le_right a b).out }; sup_le = λ a b x a1 a2. record {
+  out = (h.le_inf x a b (record { out = a1.out }) (record { out = a2.out })).out } }
+
+abbrev pub inst_semilattice_sup-proof_2 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α' : ι → Type ℓu_1) (i1 : (a : ι) →
+    SemilatticeSup {ℓu_1} (α' a)) → (x : (a : ι) → α' a) → (x1 : (a : ι) → α' a) → (x2 : ι) →
+    ◌≤◌ {ℓu_1} {α = α' x2} ⦃i = (i1 x2).to_partial_order.to_preorder.to_le⦄ (x1 x2) ((i1 x2).sup (x
+    x2) (x1 x2))
+inst_semilattice_sup-proof_2 ι α' i1 = λ x x1 x2. le-sup_right {ℓu_1} (α' x2) (i1 x2) (x x2) (x1 x2)
+
+abbrev pub inst_semilattice_sup-proof_3 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (α' : ι → Type ℓu_2) →
+    let s1 = (a : ι) → α' a in
+    (i1 : (a : ι) → SemilatticeSup {ℓu_2} (α' a)) →
+    let s2 = ◌≤◌ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i = has_le {ℓu_1, ℓu_2} {ι = ι} {π = α'} ⦃i1 = λ i. (i1
+    i).to_partial_order.to_preorder.to_le⦄⦄ in
+    (x : s1) → (x1 : s1) → (x2 : s1) → (ac : s2 x x2) → s2 x1 x2 → (i : ι) → ◌≤◌ {ℓu_2} {α = α'
+    i} ⦃i = (i1 i).to_partial_order.to_preorder.to_le⦄ ((i1 i).sup (x i) (x1 i)) (x2 i)
+inst_semilattice_sup-proof_3 = λ ι. λ α'.
+  let s1 = (a : ι) → α' a in
+  λ i1.
+  let s2 = ◌≤◌ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i = has_le {ℓu_1, ℓu_2} {ι = ι} {π = α'} ⦃i1 = λ i. (i1
+  i).to_partial_order.to_preorder.to_le⦄⦄ in
+  λ x. λ x1. λ x2. λ ac. λ bc i. sup-le {ℓu_2} (α' i) (i1 i) (x i) (x1 i) (x2 i) (record { out = ∀ᵖ_elim {ℓu_1}
+  ι (λ i2. (i1 i2).to_partial_order.to_preorder.to_le.le (x i2) (x2 i2)) ac.out i }) (record { out = ∀ᵖ_elim {ℓu_1}
+  ι (λ i2. (i1 i2).to_partial_order.to_preorder.to_le.le (x1 i2) (x2 i2)) bc.out i })
+
+abbrev pub inst_semilattice_inf-proof_1 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α' : ι → Type ℓu_1) (i1 : (a : ι) →
+    SemilatticeInf {ℓu_1} (α' a)) (x x' : (a : ι) → α' a) (x'' : ι) → ◌≤◌ {ℓu_1} {α = α' x''}
+    ⦃i = (i1 x'').to_partial_order.to_preorder.to_le⦄ ((i1 x'').inf (x x'') (x' x'')) (x x'')
+inst_semilattice_inf-proof_1 ι α' i1 x x' x'' = inf-le_left {ℓu_1} (α' x'') (i1 x'') (x x'') (x' x'')
+
+abbrev pub inst_semilattice_inf-proof_2 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α' : ι → Type ℓu_1) (i1 : (a : ι) →
+    SemilatticeInf {ℓu_1} (α' a)) (x x' : (a : ι) → α' a) (x'' : ι) → ◌≤◌ {ℓu_1} {α = α' x''}
+    ⦃i = (i1 x'').to_partial_order.to_preorder.to_le⦄ ((i1 x'').inf (x x'') (x' x'')) (x' x'')
+inst_semilattice_inf-proof_2 ι α' i1 x x' x'' = inf-le_right {ℓu_1} (α' x'') (i1 x'') (x x'') (x' x'')
+
+abbrev pub inst_semilattice_inf-proof_3 {ℓu_1 ℓu_2} : (ι : Type ℓu_1) → (α' : ι → Type ℓu_2) →
+    let s1 = (a : ι) → α' a in
+    (i1 : (a : ι) → SemilatticeInf {ℓu_2} (α' a)) →
+    let s2 = ◌≤◌ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i = has_le {ℓu_1, ℓu_2} {ι = ι} {π = α'} ⦃i1 = λ i2. (i1
+    i2).to_partial_order.to_preorder.to_le⦄⦄ in
+    (x : s1) → (x' : s1) → (x'' : s1) → (ac : s2 x'' x) → (bc : s2 x'' x') → (i : ι) → ◌≤◌ {ℓu_2}
+    {α = α' i} ⦃i = (i1 i).to_partial_order.to_preorder.to_le⦄ (x'' i) ((i1 i).inf (x i) (x' i))
+inst_semilattice_inf-proof_3 = λ ι. λ α'.
+  let s1 = (a : ι) → α' a in
+  λ i1.
+  let s2 = ◌≤◌ {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i = has_le {ℓu_1, ℓu_2} {ι = ι} {π = α'} ⦃i1 = λ i2. (i1
+  i2).to_partial_order.to_preorder.to_le⦄⦄ in
+  λ x. λ x'. λ x''. λ ac. λ bc. λ i. le-inf {ℓu_2} (α' i) (i1 i) (x'' i) (x i) (x' i) (record { out = ∀ᵖ_elim {ℓu_1}
+  ι (λ i2. (i1 i2).to_partial_order.to_preorder.to_le.le (x'' i2) (x i2)) ac.out i }) (record { out = ∀ᵖ_elim {ℓu_1}
+  ι (λ i2. (i1 i2).to_partial_order.to_preorder.to_le.le (x'' i2) (x' i2)) bc.out i })
+
+abbrev pub inst_semilattice_inf {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃cα' : (a : ι) →
+    Coded {ℓu_2} (α' a)⦄ ⦃i1 : (a : ι) → SemilatticeInf {ℓu_2} (α' a)⦄ → SemilatticeInf {ℓu_1 ⊔ ℓu_2}
+    ((a : ι) → α' a)
+inst_semilattice_inf {ι} {α'} ⦃cα'⦄ ⦃i1⦄ = record { to_partial_order = Pi-partial_order {ℓu_1, ℓu_2}
+  {ι = ι} {π = α'} ⦃cπ = cα'⦄ ⦃i1 = λ i. (i1 i).to_partial_order⦄; inf = λ x y i. (i1 i).inf (x
+  i) (y i); inf_le_left = λ x y. record { out = ∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).to_partial_order.to_preorder.to_le.le
+  ((i1 i).inf (x i) (y i)) (x i)) (λ i. (inst_semilattice_inf-proof_1 {ℓu_2, ℓu_1} ι α' i1 x y i).out) };
+  inf_le_right = λ x y. record { out = ∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).to_partial_order.to_preorder.to_le.le
+  ((i1 i).inf (x i) (y i)) (y i)) (λ i. (inst_semilattice_inf-proof_2 {ℓu_2, ℓu_1} ι α' i1 x y i).out) };
+  le_inf = λ x y x1 a a1. record { out = ∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).to_partial_order.to_preorder.to_le.le
+  (x i) ((i1 i).inf (y i) (x1 i))) (λ i. (inst_semilattice_inf-proof_3 {ℓu_1, ℓu_2} ι α' i1 y x1 x a a1 i).out) } }
+
+abbrev pub inf_ind {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LinearOrder {ℓu} α) → (a : α) →
+    (b : α) → (p : α → Ω) →
+    let s1 = El (p (i1.to_min.min a b)) in
+    (ha : El (p a)) → (hb : El (p b)) → s1
+inf_ind = λ α. λ cα. λ i1. λ a. λ b. λ p.
+  let s1 = El (p (i1.to_min.min a b)) in
+  λ ha. λ hb.
+  let s2 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+  let s3 : SemilatticeInf {ℓu} α = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = LinearOrder-to_lattice {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄ in
+  or_recᵖ {0} (s2.le b a) (s2.le a b) s1 (λ x _ _. x) ((LE-total' {ℓu} α i1).total a b) (λ h. coe 1 0 (i. El
+  (p ((inf-eq_right {ℓu} α cα s3 a b).1 (record { out = h }) i))) hb) (λ h. coe 1 0 (i. El (p ((inf-eq_left {ℓu}
+  α cα s3 a b).1 (record { out = h }) i))) ha)
+
+abbrev pub inst_semilattice_sup-proof_1 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α' : ι → Type ℓu_1) (i1 : (a : ι) →
+    SemilatticeSup {ℓu_1} (α' a)) → (x : (a : ι) → α' a) → (x1 : (a : ι) → α' a) → (x2 : ι) →
+    ◌≤◌ {ℓu_1} {α = α' x2} ⦃i = (i1 x2).to_partial_order.to_preorder.to_le⦄ (x x2) ((i1 x2).sup (x
+    x2) (x1 x2))
+inst_semilattice_sup-proof_1 ι α' i1 = λ x x1 x2. le-sup_left {ℓu_1} (α' x2) (i1 x2) (x x2) (x1 x2)
+
+abbrev pub inst_semilattice_sup {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃cα' : (a : ι) →
+    Coded {ℓu_2} (α' a)⦄ ⦃i1 : (a : ι) → SemilatticeSup {ℓu_2} (α' a)⦄ → SemilatticeSup {ℓu_1 ⊔ ℓu_2}
+    ((a : ι) → α' a)
+inst_semilattice_sup {ι} {α'} ⦃cα'⦄ ⦃i1⦄ = record { to_partial_order = Pi-partial_order {ℓu_1, ℓu_2}
+  {ι = ι} {π = α'} ⦃cπ = cα'⦄ ⦃i1 = λ i. (i1 i).to_partial_order⦄; sup = λ x y i. (i1 i).sup (x
+  i) (y i); le_sup_left = λ x y. record { out = ∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).to_partial_order.to_preorder.to_le.le
+  (x i) ((i1 i).sup (x i) (y i))) (λ i. (inst_semilattice_sup-proof_1 {ℓu_2, ℓu_1} ι α' i1 x y i).out) };
+  le_sup_right = λ x y. record { out = ∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).to_partial_order.to_preorder.to_le.le
+  (y i) ((i1 i).sup (x i) (y i))) (λ i. (inst_semilattice_sup-proof_2 {ℓu_2, ℓu_1} ι α' i1 x y i).out) };
+  sup_le = λ x y c a a1. record { out = ∀ᵖ_intro {ℓu_1} ι (λ i. (i1 i).to_partial_order.to_preorder.to_le.le
+  ((i1 i).sup (x i) (y i)) (c i)) (λ i. (inst_semilattice_sup-proof_3 {ℓu_1, ℓu_2} ι α' i1 x y c a a1 i).out) } }
+
+abbrev pub inst_lattice {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃cα' : (a : ι) → Coded {ℓu_2}
+    (α' a)⦄ ⦃i1 : (a : ι) → Lattice {ℓu_2} (α' a)⦄ → Lattice {ℓu_1 ⊔ ℓu_2} ((a : ι) → α'
+    a)
+inst_lattice {ι} {α'} ⦃cα'⦄ ⦃i1⦄ = record { to_semilattice_sup = inst_semilattice_sup {ℓu_1, ℓu_2}
+  {ι = ι} {α' = α'} ⦃cα' = cα'⦄ ⦃i1 = λ i. (i1 i).to_semilattice_sup⦄; inf = (inst_semilattice_inf {ℓu_1, ℓu_2}
+  {ι = ι} {α' = α'} ⦃cα' = cα'⦄ ⦃i1 = λ i. Lattice-to_semilattice_inf {ℓu_2} {α = α' i} ⦃self = i1
+  i⦄⦄).inf; inf_le_left = (inst_semilattice_inf {ℓu_1, ℓu_2} {ι = ι} {α' = α'} ⦃cα' = cα'⦄ ⦃i1 = λ i. Lattice-to_semilattice_inf {ℓu_2}
+  {α = α' i} ⦃self = i1 i⦄⦄).inf_le_left; inf_le_right = (inst_semilattice_inf {ℓu_1, ℓu_2} {ι = ι}
+  {α' = α'} ⦃cα' = cα'⦄ ⦃i1 = λ i. Lattice-to_semilattice_inf {ℓu_2} {α = α' i} ⦃self = i1 i⦄⦄).inf_le_right;
+  le_inf = (inst_semilattice_inf {ℓu_1, ℓu_2} {ι = ι} {α' = α'} ⦃cα' = cα'⦄ ⦃i1 = λ i. Lattice-to_semilattice_inf {ℓu_2}
+  {α = α' i} ⦃self = i1 i⦄⦄).le_inf }
+
+abbrev pub OrderDual-inst_semilattice_inf {ℓu_1} : (α : Type ℓu_1) ⦃cα : Coded {ℓu_1} α⦄ ⦃h : SemilatticeSup {ℓu_1}
+    α⦄ → SemilatticeInf {ℓu_1} (OrderDual {ℓu_1} α)
+OrderDual-inst_semilattice_inf α ⦃cα⦄ ⦃h⦄ = record { to_partial_order = OrderDual-inst_partial_order {ℓu_1}
+  α ⦃cα = cα⦄ ⦃i1 = h.to_partial_order⦄; inf = h.sup; inf_le_left = λ a b. record { out = (h.le_sup_left
+  a b).out }; inf_le_right = λ a b. record { out = (h.le_sup_right a b).out }; le_inf = λ a b x a1 a2. record {
+  out = (h.sup_le b x a (record { out = a1.out }) (record { out = a2.out })).out } }
+
+abbrev pub OrderDual-inst_lattice {ℓu_1} : (α : Type ℓu_1) ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Lattice {ℓu_1}
+    α⦄ → Lattice {ℓu_1} (OrderDual {ℓu_1} α)
+OrderDual-inst_lattice α ⦃cα⦄ ⦃i1⦄ =
+  let s1 = OrderDual-inst_semilattice_inf {ℓu_1} α ⦃cα = cα⦄ ⦃h = i1.to_semilattice_sup⦄ in
+  record { to_semilattice_sup = OrderDual-inst_semilattice_sup {ℓu_1} α ⦃cα = cα⦄ ⦃h = Lattice-to_semilattice_inf {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄; inf = i1.to_semilattice_sup.sup; inf_le_left = s1.inf_le_left; inf_le_right = s1.inf_le_right;
+  le_inf = s1.le_inf }
+
+abbrev pub inst_distrib_lattice_of_linear_order-match_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1}
+    α) →
+    let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+    (b : α) → (c : α) →
+    let s3 : Ω = s1.le b c in
+    let s4 : Ω = s1.le c b in
+    let s5 = s2 b c in
+    let s6 = s2 c b in
+    let s7 = El s3 in
+    let s8 = El s4 in
+    (motive : El (Orᵖ s3 s4) → Ω) → (x : ◌∨₁◌ {0, 0} s5 s6) →
+    let s9 = El (motive (∨ᵖ_intro {0, 0} s3 s4 s5 s6 (λ x1. x1.out) (λ x1. x1.out) x)) in
+    (h_1 : (h : s5) → El (motive (∨ᵖ_intro {0, 0} s3 s4 s7 s8 (λ x1. x1) (λ x1. x1) (Or-inl {a = s3} {b = s4}
+    h.out)))) → (h_2 : (h : s6) → El (motive (∨ᵖ_intro {0, 0} s3 s4 s7 s8 (λ x1. x1) (λ x1. x1) (Or-inr
+    {a = s3} {b = s4} h.out)))) → s9
+inst_distrib_lattice_of_linear_order-match_1 = λ α. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+  λ b. λ c.
+  let s3 : Ω = s1.le b c in
+  let s4 : Ω = s1.le c b in
+  let s5 = s2 b c in
+  let s6 = s2 c b in
+  let s7 = El s3 in
+  let s8 = El s4 in
+  λ motive. λ x.
+  let s9 = El (motive (∨ᵖ_intro {0, 0} s3 s4 s5 s6 (λ x1. x1.out) (λ x1. x1.out) x)) in
+  λ h_1. λ h_2. or_rec {0, 0, 0} s5 s6 s9 (λ x1 _ _. x1) x h_1 h_2
+
+abbrev pub inst_distrib_lattice_of_linear_order {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : LinearOrder {ℓu}
+    α⦄ → DistribLattice {ℓu} α
+inst_distrib_lattice_of_linear_order {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = LinearOrder-to_lattice {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s2 : Preorder {ℓu} α = i1.to_partial_order.to_preorder in
+  let s3 : α → α → α = i1.to_min.min in
+  let s4 : α → α → α = i1.to_max.max in
+  let s5 = SemilatticeInf {ℓu} α in
+  let s6 : s5 = record { to_partial_order = i1.to_partial_order; inf = s3; inf_le_left = s1.inf_le_left; inf_le_right = s1.inf_le_right;
+  le_inf = s1.le_inf } in
+  let s7 : SemilatticeSup {ℓu} α = s1.to_semilattice_sup in
+  let s8 : s5 = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = s1⦄ in
+  record { to_lattice = s1; le_sup_inf = λ x b c.
+  let s9 : α = s4 x b in
+  let s10 : α = s4 x c in
+  let s11 : α = s3 b c in
+  let s12 : α = s4 x s11 in
+  record { out = inst_distrib_lattice_of_linear_order-match_1 {ℓu} α i1 b c (λ _. s2.to_le.le (s3 s9 s10) s12)
+  (le_total {ℓu} α i1 b c) (λ h. (inf-le_of_left_le {ℓu} α s6 s9 s10 s12 (sup-le-sup_left {ℓu} α s7 b
+  s11 (le-inf {ℓu} α s8 b b c (le_refl {ℓu} α s2 b) h) x)).out) (λ h. (inf-le_of_right_le {ℓu} α s6 s9
+  s10 s12 (sup-le-sup_left {ℓu} α s7 c s11 (le-inf {ℓu} α s8 c b c h (le_refl {ℓu} α s2 c)) x)).out) } }
+
+abbrev pub Pi-inst_distrib_lattice-proof_1 {ℓu_1 ℓu_2} : (ι : Type ℓu_2) (α' : ι → Type ℓu_1) (i1 : (a : ι) →
+    DistribLattice {ℓu_1} (α' a)) → (x : (a : ι) → α' a) → (x1 : (a : ι) → α' a) → (x2 : (a : ι) →
+    α' a) → (x3 : ι) → ◌≤◌ {ℓu_1} {α = α' x3} ⦃i = (i1 x3).to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    ((i1 x3).to_lattice.inf ((i1 x3).to_lattice.to_semilattice_sup.sup (x x3) (x1 x3)) ((i1 x3).to_lattice.to_semilattice_sup.sup
+    (x x3) (x2 x3))) ((i1 x3).to_lattice.to_semilattice_sup.sup (x x3) ((i1 x3).to_lattice.inf (x1 x3) (x2 x3)))
+Pi-inst_distrib_lattice-proof_1 ι α' i1 = λ x x1 x2 x3. le-sup-inf {ℓu_1} (α' x3) (i1 x3) (x x3) (x1 x3) (x2
+  x3)
+
+abbrev pub Pi-inst_distrib_lattice {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃cα' : (a : ι) →
+    Coded {ℓu_2} (α' a)⦄ ⦃i1 : (a : ι) → DistribLattice {ℓu_2} (α' a)⦄ → DistribLattice {ℓu_1 ⊔ ℓu_2}
+    ((a : ι) → α' a)
+Pi-inst_distrib_lattice {ι} {α'} ⦃cα'⦄ ⦃i1⦄ = record { to_lattice = inst_lattice {ℓu_1, ℓu_2} {ι = ι}
+  {α' = α'} ⦃cα' = cα'⦄ ⦃i1 = λ i. (i1 i).to_lattice⦄; le_sup_inf = λ x y z. record { out = ∀ᵖ_intro {ℓu_1}
+  ι (λ x1.
+  let s1 : Lattice {ℓu_2} (α' x1) = (i1 x1).to_lattice in
+  let s2 : SemilatticeSup {ℓu_2} (α' x1) = s1.to_semilattice_sup in
+  s2.to_partial_order.to_preorder.to_le.le (s1.inf (s2.sup (x x1) (y x1)) (s2.sup (x x1) (z x1))) (s2.sup (x x1)
+  (s1.inf (y x1) (z x1)))) (λ x1. (Pi-inst_distrib_lattice-proof_1 {ℓu_2, ℓu_1} ι α' i1 x y z x1).out) } }
+
+abbrev pub Monotone-map-inf-le {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : SemilatticeInf {ℓu}
+    α) →
+    let s1 : Preorder {ℓu} α = i1.to_partial_order.to_preorder in
+    (i2 : SemilatticeInf {ℓv} β) →
+    let s2 : Preorder {ℓv} β = i2.to_partial_order.to_preorder in
+    let s3 : LE {ℓv} β = s2.to_le in
+    (f : α → β) → (h : Monotone {ℓu, ℓv} {α = α} {β = β} ⦃i1 = s1⦄ ⦃i2 = s2⦄ f) → (x : α) →
+    (y : α) →
+    let s4 : α = i1.inf x y in
+    let s5 : β = f s4 in
+    ◌≤◌ {ℓv} {α = β} ⦃i = s3⦄ s5 (i2.inf (f x) (f y))
+Monotone-map-inf-le = λ α. λ β. λ i1.
+  let s1 : Preorder {ℓu} α = i1.to_partial_order.to_preorder in
+  λ i2.
+  let s2 : Preorder {ℓv} β = i2.to_partial_order.to_preorder in
+  let s3 : LE {ℓv} β = s2.to_le in
+  λ f. λ h. λ x. λ y.
+  let s4 : α = i1.inf x y in
+  let s5 : β = f s4 in
+  let s6 : α → α → Ω = s1.to_le.le in
+  let s7 : β → β → Ω = s3.le in
+  let s8 : El (Allᵖ {ℓu} α (λ a. Allᵖ {ℓu} α (λ x1. Allᵖ {0} (El (s6 x1 a)) (λ _. s7 (f x1) (f a))))) = coe 0 1 (i. El
+  (Monotone-to_dual_cast_2 {ℓu, ℓv} α β s1 s2 f i)) h.out in
+  le-inf {ℓv} β i2 s5 (f x) (f y) (record { out = ∀ᵖ_elim {0} (El (s6 s4 x)) (λ _. s7 s5 (f x)) (∀ᵖ_elim {ℓu}
+  α (λ y1. Allᵖ {0} (El (s6 y1 x)) (λ _. s7 (f y1) (f x))) (∀ᵖ_elim {ℓu} α (λ a. Allᵖ {ℓu} α (λ x1. Allᵖ {0}
+  (El (s6 x1 a)) (λ _. s7 (f x1) (f a)))) s8 x) s4) (inf-le_left {ℓu} α i1 x y).out }) (record { out = ∀ᵖ_elim {0}
+  (El (s6 s4 y)) (λ _. s7 s5 (f y)) (∀ᵖ_elim {ℓu} α (λ b. Allᵖ {0} (El (s6 b y)) (λ _. s7 (f b) (f y)))
+  (∀ᵖ_elim {ℓu} α (λ a. Allᵖ {ℓu} α (λ x1. Allᵖ {0} (El (s6 x1 a)) (λ _. s7 (f x1) (f a)))) s8
+  y) s4) (inf-le_right {ℓu} α i1 x y).out })
+
+abbrev pub inst_distrib_lattice_nat : DistribLattice {0} ℕ
+inst_distrib_lattice_nat = inst_distrib_lattice_of_linear_order {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-inst_linear_order⦄
+
+abbrev pub OrderDual-inst_distrib_lattice {ℓu_1} : (α : Type ℓu_1) ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DistribLattice {ℓu_1}
+    α⦄ → DistribLattice {ℓu_1} (OrderDual {ℓu_1} α)
+OrderDual-inst_distrib_lattice α ⦃cα⦄ ⦃i1⦄ =
+  let s1 : Lattice {ℓu_1} α = i1.to_lattice in
+  let s2 : SemilatticeSup {ℓu_1} α = s1.to_semilattice_sup in
+  let s3 : α → α → α = s2.sup in
+  let s4 : α → α → α = s1.inf in
+  record { to_lattice = OrderDual-inst_lattice {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = s1⦄; le_sup_inf = λ x y z. record {
+  out = ((let a : (x1 : α) → (y1 : α) → (z1 : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = s2.to_partial_order.to_preorder.to_le⦄
+  (s4 x1 (s3 y1 z1)) (s3 (s4 x1 y1) (s4 x1 z1)) = λ x1 y1 z1. inf-sup-le {ℓu_1} α cα i1 x1 y1 z1 in a) x y
+  z).out } }
+
+abbrev pub Monotone-le-map-sup {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : SemilatticeSup {ℓu}
+    α) →
+    let s1 : Preorder {ℓu} α = i1.to_partial_order.to_preorder in
+    (i2 : SemilatticeSup {ℓv} β) →
+    let s2 : Preorder {ℓv} β = i2.to_partial_order.to_preorder in
+    let s3 : LE {ℓv} β = s2.to_le in
+    (f : α → β) → (h : Monotone {ℓu, ℓv} {α = α} {β = β} ⦃i1 = s1⦄ ⦃i2 = s2⦄ f) → (x : α) →
+    (y : α) →
+    let s4 : α = i1.sup x y in
+    let s5 : β = f s4 in
+    ◌≤◌ {ℓv} {α = β} ⦃i = s3⦄ (i2.sup (f x) (f y)) s5
+Monotone-le-map-sup = λ α. λ β. λ i1.
+  let s1 : Preorder {ℓu} α = i1.to_partial_order.to_preorder in
+  λ i2.
+  let s2 : Preorder {ℓv} β = i2.to_partial_order.to_preorder in
+  let s3 : LE {ℓv} β = s2.to_le in
+  λ f. λ h. λ x. λ y.
+  let s4 : α = i1.sup x y in
+  let s5 : β = f s4 in
+  let s6 : α → α → Ω = s1.to_le.le in
+  let s7 : β → β → Ω = s3.le in
+  sup-le {ℓv} β i2 (f x) (f y) s5 (record { out = ∀ᵖ_elim {0} (El (s6 x s4)) (λ _. s7 (f x) s5) (∀ᵖ_elim {ℓu}
+  α (λ y1. Allᵖ {0} (El (s6 x y1)) (λ _. s7 (f x) (f y1))) (∀ᵖ_elim {ℓu} α (λ a. Allᵖ {ℓu} α (λ x1. Allᵖ {0}
+  (El (s6 a x1)) (λ _. s7 (f a) (f x1)))) h.out x) s4) (le-sup_left {ℓu} α i1 x y).out }) (record { out = ∀ᵖ_elim {0}
+  (El (s6 y s4)) (λ _. s7 (f y) s5) (∀ᵖ_elim {ℓu} α (λ b. Allᵖ {0} (El (s6 y b)) (λ _. s7 (f y) (f b)))
+  (∀ᵖ_elim {ℓu} α (λ a. Allᵖ {ℓu} α (λ x1. Allᵖ {0} (El (s6 a x1)) (λ _. s7 (f a) (f x1)))) h.out
+  y) s4) (le-sup_right {ℓu} α i1 x y).out })
+
+abbrev pub inst_max_forall_mathlib {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃i1 : (a : ι) →
+    Max {ℓu_2} (α' a)⦄ → Max {ℓu_1 ⊔ ℓu_2} ((a : ι) → α' a)
+inst_max_forall_mathlib {ι} {α'} ⦃i1⦄ = record { max = λ f g i. (i1 i).max (f i) (g i) }
+
+abbrev pub Lattice-to_linear_order {ℓu} : (α : Type ℓu) ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Lattice {ℓu}
+    α⦄ ⦃i2 : DecidableEq {ℓu} α⦄ ⦃i3 : DecidableRel {ℓu, ℓu} {α = α} {β = α} i1.to_semilattice_sup.to_partial_order.to_preorder.to_le.le⦄
+    ⦃i4 : DecidableRel {ℓu, ℓu} {α = α} {β = α} i1.to_semilattice_sup.to_partial_order.to_preorder.to_lt.lt⦄
+    ⦃i5 : Total {ℓu} {α = α} i1.to_semilattice_sup.to_partial_order.to_preorder.to_le.le⦄ → LinearOrder {ℓu}
+    α
+Lattice-to_linear_order α ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃i5⦄ =
+  let s1 : PartialOrder {ℓu} α = i1.to_semilattice_sup.to_partial_order in
+  record { to_partial_order = s1; to_min = SemilatticeInf-to_min {ℓu} {α = α} ⦃i1 = Lattice-to_semilattice_inf {ℓu}
+  {α = α} ⦃self = i1⦄⦄; to_max = SemilatticeSup-to_max {ℓu} {α = α} ⦃i1 = i1.to_semilattice_sup⦄;
+  to_ord = record { compare = λ a b. compare_of_less_and_eq {ℓu} {α = α} a b ⦃i1 = s1.to_preorder.to_lt⦄
+  ⦃i2 = i4 a b⦄ ⦃i3 = i2⦄ }; le_total = Lattice-to_linear_order-proof_4 {ℓu} α i1 i5; to_decidable_le = i3;
+  to_decidable_eq = i2; to_decidable_lt = i4; min_def = Lattice-to_linear_order-proof_1 {ℓu} α cα i1 i3 i5;
+  max_def = Lattice-to_linear_order-proof_2 {ℓu} α cα i1 i3 i5; compare_eq_compare_of_less_and_eq = Lattice-to_linear_order-proof_3 {ℓu}
+  α i1 i2 i4 }
+
+abbrev pub inst_min_forall_mathlib {ℓu_1 ℓu_2} : {ι : Type ℓu_1} {α' : ι → Type ℓu_2} ⦃i1 : (a : ι) →
+    Min {ℓu_2} (α' a)⦄ → Min {ℓu_1 ⊔ ℓu_2} ((a : ι) → α' a)
+inst_min_forall_mathlib {ι} {α'} ⦃i1⦄ = record { min = λ f g i. (i1 i).min (f i) (g i) }
+
+abbrev pub lt-inf_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : LinearOrder {ℓu} α) →
+    let s1 : Preorder {ℓu} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu} α = s1.to_lt in
+    let s3 = ◌<◌ {ℓu} {α = α} ⦃i = s2⦄ in
+    (a : α) → (b : α) → (c : α) →
+    let s4 : α = i1.to_min.min b c in
+    ◌↔◌ {0, 0} (s3 a s4) ((s3 a b) × s3 a c)
+lt-inf_iff = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu} α = s1.to_lt in
+  let s3 = ◌<◌ {ℓu} {α = α} ⦃i = s2⦄ in
+  λ a. λ b. λ c.
+  let s4 : α = i1.to_min.min b c in
+  let s5 : SemilatticeInf {ℓu} α = Lattice-to_semilattice_inf {ℓu} {α = α} ⦃self = LinearOrder-to_lattice {ℓu}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄ in
+  (λ h. (LE-Le-trans_lt' {ℓu} α s1 b s4 a (inf-le_left {ℓu} α s5 b c) h, LE-Le-trans_lt' {ℓu} α s1 c s4
+  a (inf-le_right {ℓu} α s5 b c) h), λ h. record { out = inf_ind {ℓu} α cα i1 b c (s2.lt a) h.0.out h.1.out })
+
+abbrev pub sup_congr_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : SemilatticeSup {ℓu}
+    α) →
+    let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_partial_order.to_preorder.to_le⦄ in
+    (a : α) → (b : α) →
+    let s2 : α = i1.sup a b in
+    (c : α) →
+    let s3 : α = i1.sup a c in
+    (hb : s1 b s3) → (hc : s1 c s2) → ◌≡◌ {ℓu} {A = α} s2 s3
+sup_congr_left = λ α. λ cα. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_partial_order.to_preorder.to_le⦄ in
+  λ a. λ b.
+  let s2 : α = i1.sup a b in
+  λ c.
+  let s3 : α = i1.sup a c in
+  λ hb. λ hc. LE-Le-antisymm {ℓu} α cα i1.to_partial_order s2 s3 (sup-le {ℓu} α i1 a b s3 (le-sup_left {ℓu}
+  α i1 a c) hb) (sup-le {ℓu} α i1 a c s2 (le-sup_left {ℓu} α i1 a b) hc)
+
+abbrev pub inst_lattice_int : Lattice {0} ℤ
+inst_lattice_int = LinearOrder-to_lattice {0} {α = ℤ} ⦃cα = ℤ_coded⦄ ⦃i1 = Int-inst_linear_order⦄

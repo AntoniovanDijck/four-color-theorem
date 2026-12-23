@@ -1,0 +1,41 @@
+from ml.Base.Data use ℕ
+from ml.Base.Iter use Coded
+from ml.Base.Notation use Mul
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Nat.Basic use Nat-rec_aux
+from ml.Mathlib.Algebra.Group.Commute.Defs use Commute-one_left, Commute-symm
+from ml.Mathlib.Algebra.Group.Semigroup use Commute
+from ml.Mathlib.Algebra.GroupWithZero.Commute use Commute-zero_left
+from ml.Mathlib.Algebra.Ring.Commute use Commute-add_left
+from ml.Mathlib.Algebra.Ring.Defs use NonAssocSemiring, NonAssocSemiring-to_add_comm_monoid_with_one, NonAssocSemiring-to_mul_zero_one_class, NonUnitalNonAssocSemiring, NonUnitalNonAssocSemiring-to_distrib, NonUnitalNonAssocSemiring-to_mul_zero_class
+from ml.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-succ, Nat-cast-zero
+
+abbrev pub Nat-cast_commute {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : NonAssocSemiring {ℓu_1}
+    α) →
+    let s1 : NonUnitalNonAssocSemiring {ℓu_1} α = i1.to_non_unital_non_assoc_semiring in
+    let s2 = Commute {ℓu_1} {M = α} ⦃i1 = s1.to_mul⦄ in
+    let s3 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (n : ℕ) → (x : α) → s2 (s3 n) x
+Nat-cast_commute = λ α. λ cα. λ i1.
+  let s1 : NonUnitalNonAssocSemiring {ℓu_1} α = i1.to_non_unital_non_assoc_semiring in
+  let s2 = Commute {ℓu_1} {M = α} ⦃i1 = s1.to_mul⦄ in
+  let s3 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ n. λ x.
+  let s4 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = i1⦄).to_add_monoid_with_one in
+  Nat-rec_aux {0} {motive = λ n1. s2 (s3 n1) x} (coe 1 0 (i. s2 (Nat-cast-zero {ℓu_1} α cα s4 i) x) (Commute-zero_left {ℓu_1}
+  α cα (NonUnitalNonAssocSemiring-to_mul_zero_class {ℓu_1} {α = α} ⦃self = s1⦄) x)) (λ n1 ihn. coe 1 0 (i. s2
+  (Nat-cast-succ {ℓu_1} α cα s4 n1 i) x) (Commute-add_left {ℓu_1} α cα (NonUnitalNonAssocSemiring-to_distrib {ℓu_1}
+  {α = α} ⦃self = s1⦄) (s3 n1) i1.to_one.one x ihn (Commute-one_left {ℓu_1} α cα (NonAssocSemiring-to_mul_zero_one_class {ℓu_1}
+  {α = α} ⦃self = i1⦄).to_mul_one_class x))) n
+
+abbrev pub Nat-commute_cast {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : NonAssocSemiring {ℓu_1}
+    α) →
+    let s1 : Mul {ℓu_1} α = i1.to_non_unital_non_assoc_semiring.to_mul in
+    (x : α) → (n : ℕ) →
+    let s2 : α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ n in
+    Commute {ℓu_1} {M = α} ⦃i1 = s1⦄ x s2
+Nat-commute_cast = λ α. λ cα. λ i1.
+  let s1 : Mul {ℓu_1} α = i1.to_non_unital_non_assoc_semiring.to_mul in
+  λ x. λ n.
+  let s2 : α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ n in
+  Commute-symm {ℓu_1} α cα s1 s2 x (Nat-cast_commute {ℓu_1} α cα i1 n x)

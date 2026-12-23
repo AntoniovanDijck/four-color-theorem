@@ -1,0 +1,50 @@
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Prop use El
+from ml.Init.Data.Fin.Basic use Fin-cast
+from ml.Init.Data.Function use LeftInverse, RightInverse
+from ml.Init.Prelude use Fin
+from ml.Mathlib.Logic.Equiv.Defs use Equiv
+from std.Path use ◌≡◌
+
+abbrev pub Fin-RightInverse-cast : (n : ℕ) → (m : ℕ) →
+    let s1 = Fin-cast {n = m} {m = n} in
+    let s2 = Fin-cast {n = n} {m = m} in
+    (eq' : ◌≡◌ {0} {A = ℕ} n m) →
+    let s3 = ≡ᵖ_intro {0} ℕ m n (Eq-symm {0} {α = ℕ} {a = n} {b = m} eq') in
+    let s4 = ≡ᵖ_intro {0} ℕ n m eq' in
+    RightInverse {0, 0} {α = Fin n} {β = Fin m} (s1 s3) (s2 s4)
+Fin-RightInverse-cast = λ n. λ m.
+  let s1 = Fin-cast {n = m} {m = n} in
+  let s2 = Fin-cast {n = n} {m = m} in
+  λ eq'.
+  let s3 = ≡ᵖ_intro {0} ℕ m n (Eq-symm {0} {α = ℕ} {a = n} {b = m} eq') in
+  let s4 = ≡ᵖ_intro {0} ℕ n m eq' in
+  record { out = ∀ᵖ_intro {0} (Fin m) (λ x. Eqᵖ {0} (Fin m) (s2 s4 (s1 s3 x)) x) (λ x.
+  let s5 : Fin m = s2 s4 (s1 s3 x) in
+  ≡ᵖ_intro {0} (Fin m) s5 x (λ _. s5)) }
+
+abbrev pub Fin-LeftInverse-cast : (n : ℕ) → (m : ℕ) →
+    let s1 = Fin-cast {n = m} {m = n} in
+    let s2 = Fin-cast {n = n} {m = m} in
+    (eq' : ◌≡◌ {0} {A = ℕ} n m) →
+    let s3 = ≡ᵖ_intro {0} ℕ m n (Eq-symm {0} {α = ℕ} {a = n} {b = m} eq') in
+    let s4 = ≡ᵖ_intro {0} ℕ n m eq' in
+    LeftInverse {0, 0} {α = Fin n} {β = Fin m} (s1 s3) (s2 s4)
+Fin-LeftInverse-cast = λ n. λ m.
+  let s1 = Fin-cast {n = m} {m = n} in
+  let s2 = Fin-cast {n = n} {m = m} in
+  λ eq'.
+  let s3 = ≡ᵖ_intro {0} ℕ m n (Eq-symm {0} {α = ℕ} {a = n} {b = m} eq') in
+  let s4 = ≡ᵖ_intro {0} ℕ n m eq' in
+  record { out = ∀ᵖ_intro {0} (Fin n) (λ x. Eqᵖ {0} (Fin n) (s1 s3 (s2 s4 x)) x) (λ x.
+  let s5 : Fin n = s1 s3 (s2 s4 x) in
+  ≡ᵖ_intro {0} (Fin n) s5 x (λ _. s5)) }
+
+abbrev pub fin_congr : {n m : ℕ} (eq' : El (Eqᵖ {0} ℕ n m)) → Equiv {0, 0} (Fin n) (Fin m)
+fin_congr {n} {m} eq' =
+  let s1 : ◌≡◌ {0} {A = ℕ} n m = ≡ᵖ_elim {0} ℕ ℕ_coded n m eq' in
+  record { to_fun = Fin-cast {n = n} {m = m} eq'; inv_fun = Fin-cast {n = m} {m = n} (≡ᵖ_intro {0} ℕ m n (Eq-symm {0}
+  {α = ℕ} {a = n} {b = m} s1)); left_inv = Fin-LeftInverse-cast n m s1; right_inv = Fin-RightInverse-cast n m
+  s1 }

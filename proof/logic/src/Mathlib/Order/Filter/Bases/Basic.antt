@@ -1,0 +1,1111 @@
+from ml.Base.Cases use ex_rec, ex_recᵖ
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Prod, Prod-coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Iffᵖ, Trueᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl, Iff-symm, Iff-trans, exists_congr
+from ml.Base.Logic use Allᵖ, Nonemptyᵖ
+from ml.Base.Notation use LE, Membership, ◌≤◌, ◌≥ᵖ◌
+from ml.Base.Primitives use And-intro, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Function use Surjective
+from ml.Init.Prelude use Function-comp, PProd, PProd-coded, PProd-mk, Subtype, id
+from ml.Init.SimpLemmas use iff_self, true_and
+from ml.Mathlib.Basic.Logic.Basic use Iff-and
+from ml.Mathlib.Data.Set.Basic use Set-Nonempty-mono, Set-Subset-rfl, Set-inst_distrib_lattice, Set-inter-subset-inter
+from ml.Mathlib.Data.Set.Defs use Set, Set-Nonempty, Set-Nonemptyᵖ, Set-coded, Set-inst_le, Set-inst_membership, Set-inter, Set-of_pred
+from ml.Mathlib.Data.Set.Operations use Set-mem-preimage, Set-preimage, Set-prod
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-surjective, Equiv-symm
+from ml.Mathlib.Logic.Equiv.Prod use Equiv-pprod_equiv_prod
+from ml.Mathlib.Logic.Function.Basic use Surjective-exists
+from ml.Mathlib.Order.Basic use Preimageᵖ
+from ml.Mathlib.Order.Bounds.Defs use InfSet
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.Order.Directed use Antitone-directed_ge, Directed, Directed-mono_comp, DirectedOn, DirectedOn_iff_directed, DirectedOnᵖ, Directedᵖ, IsDirectedOrder, directed_comp
+from ml.Mathlib.Order.Filter.Basic use Filter-eq_bi_inf_of_mem_iff_exists_mem, Filter-exists_mem-subset_iff, Filter-forall_mem_nonempty_iff_NeBot, Filter-mem-i_inf_of_directed, Filter-mem-inf_iff, Filter-mem-inf_of_inter, Filter-mem_bi_inf_of_directed, Filter-monotone_principal, Filter-principal_mono
+from ml.Mathlib.Order.Filter.Defs use Filter, Filter-Eventually, Filter-Eventuallyᵖ, Filter-NeBot, Filter-NeBot-dec, Filter-NeBot-enc, Filter-NeBotᵖ, Filter-Tendsto, Filter-Tendstoᵖ, Filter-comap, Filter-inst_inf, Filter-inst_inf_set, Filter-inst_membership, Filter-inst_partial_order, Filter-inst_s_prod, Filter-map, Filter-mem-principal, Filter-mem_of_superset, Filter-principal
+from ml.Mathlib.Order.Filter.Map use Filter-mem-comap', Filter-mem-map'
+from ml.Mathlib.Order.Monotone.Basic use Monotone-dual
+from ml.Mathlib.Order.Monotone.Defs use Antitone
+from ml.Mathlib.Order.OrderDual use OrderDual, OrderDual-inst_le, OrderDual-of_dual, OrderDual-to_dual
+from ml.Mathlib.Order.SetNotation use i_inf
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record Filter-HasBasis {ℓu_1 ℓu_3} {α : Type ℓu_1} {ι : Type ℓu_3} (l : Filter {ℓu_1} α) (p : ι →
+    Ω) (s : ι → Set {ℓu_1} α) : Type ℓu_1 where
+  pub mem_iff' : (t : Set {ℓu_1} α) → El (Iffᵖ ((Filter-inst_membership {ℓu_1} {α = α}).mem l t) (Existsᵖ {ℓu_3}
+      ι (λ i. Andᵖ (p i) ((Set-inst_le {ℓu_1} {α = α}).le (s i) t))))
+
+abbrev pub Filter-HasBasis-mk {ℓu_1 ℓu_3} : {α : Type ℓu_1} {ι : Type ℓu_3} {l : Filter {ℓu_1} α} {p : ι →
+    Ω} {s : ι → Set {ℓu_1} α} (mem_iff' : (t : Set {ℓu_1} α) → El (Iffᵖ ((Filter-inst_membership {ℓu_1}
+    {α = α}).mem l t) (Existsᵖ {ℓu_3} ι (λ i. Andᵖ (p i) ((Set-inst_le {ℓu_1} {α = α}).le (s i) t))))) →
+    Filter-HasBasis {ℓu_1, ℓu_3} {α = α} {ι = ι} l p s
+Filter-HasBasis-mk {α} {ι} {l} {p} {s} mem_iff' = record { mem_iff' = mem_iff' }
+
+pub record Filter-HasAntitoneBasis {ℓu_1 ℓu_5} {α : Type ℓu_1} {ι'' : Type ℓu_5} ⦃i1 : Preorder {ℓu_5}
+    ι''⦄ (l : Filter {ℓu_1} α) (s : ι'' → Set {ℓu_1} α) : Type ℓu_1 where
+  pub to_has_basis : Filter-HasBasis {ℓu_1, ℓu_5} {α = α} {ι = ι''} l (λ _. Trueᵖ) s
+  pub antitone : Antitone {ℓu_5, ℓu_1} {α = ι''} {β = Set {ℓu_1} α} ⦃i1 = i1⦄ ⦃i2 = (Set-inst_distrib_lattice {ℓu_1}
+      {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder⦄ s
+
+abbrev pub Filter-HasAntitoneBasis-mk {ℓu_1 ℓu_5} : {α : Type ℓu_1} {ι'' : Type ℓu_5} ⦃i1 : Preorder {ℓu_5}
+    ι''⦄ {l : Filter {ℓu_1} α} {s : ι'' → Set {ℓu_1} α} (toHasBasis : Filter-HasBasis {ℓu_1, ℓu_5}
+    {α = α} {ι = ι''} l (λ _. Trueᵖ) s) (antitone : Antitone {ℓu_5, ℓu_1} {α = ι''} {β = Set {ℓu_1}
+    α} ⦃i1 = i1⦄ ⦃i2 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder⦄
+    s) → Filter-HasAntitoneBasis {ℓu_1, ℓu_5} {α = α} {ι'' = ι''} ⦃i1 = i1⦄ l s
+Filter-HasAntitoneBasis-mk {α} {ι''} ⦃i1⦄ {l} {s} toHasBasis antitone = record { to_has_basis = toHasBasis;
+  antitone = antitone }
+
+abbrev pub Filter-HasBasis-mem_iff {ℓu_1 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    let s3 = Set {ℓu_1} α in
+    let s4 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+    let s5 : LE {ℓu_1} s3 = Set-inst_le {ℓu_1} {α = α} in
+    let s6 = ◌≤◌ {ℓu_1} {α = s3} ⦃i = s5⦄ in
+    (ι : Type ℓu_3) → (l : s2) → (p : ι → Ω) → (s : ι → s3) → (t : s3) → (hl : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) → ◌↔◌ {0, ℓu_3} (Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s4⦄
+    l t) (∥◌∥₁ {ℓu_3} ((i : ι) × ((El (p i)) × s6 (s i) t)))
+Filter-HasBasis-mem_iff = λ α.
+  let s2 = Filter {ℓu_1} α in
+  let s3 = Set {ℓu_1} α in
+  let s4 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s5 : LE {ℓu_1} s3 = Set-inst_le {ℓu_1} {α = α} in
+  let s6 = ◌≤◌ {ℓu_1} {α = s3} ⦃i = s5⦄ in
+  λ ι. λ l. λ p. λ s. λ t. λ hl.
+  let s7 = s5.le in
+  let s8 : ι → Ω = λ i. Andᵖ (p i) (s7 (s i) t) in
+  let s9 : Ω = s4.mem l t in
+  let s10 : Ω = Existsᵖ {ℓu_3} ι s8 in
+  (λ x. ∃ᵖ_elim {ℓu_3, 0} ι s8 (λ i. (El (p i)) × s6 (s i) t) (λ i x1.
+  let s11 : Ω = s7 (s i) t in
+  (∧ᵖ_left (p i) s11 x1, record { out = ∧ᵖ_right (p i) s11 x1 })) (↔ᵖ_mp s9 s10 (hl.mem_iff' t) x.out),
+  λ x. record { out = ↔ᵖ_mpr s9 s10 (hl.mem_iff' t) (∃ᵖ_intro {ℓu_3, 0} ι s8 (λ i. (El (p i)) × s6
+  (s i) t) (λ i x1. ∧ᵖ_intro (p i) (s7 (s i) t) x1.0 x1.1.out) x) })
+
+abbrev pub Filter-HasBasis-comp_surjective {ℓu_1 ℓu_3 ℓu_4} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    let s3 = Set {ℓu_1} α in
+    (ι : Type ℓu_3) → (cι : Coded {ℓu_3} ι) → (ι' : Type ℓu_4) →
+    let s4 = Function-comp {ℓu_4, ℓu_3, 0} {α = ι'} {β = ι} {δ = Ω} in
+    let s5 = Function-comp {ℓu_4, ℓu_3, ℓu_1} {α = ι'} {β = ι} {δ = s3} in
+    (l : s2) → (p : ι → Ω) → (s : ι → s3) → (h : Filter-HasBasis {ℓu_1, ℓu_3} {α = α} {ι = ι}
+    l p s) → (g : ι' → ι) →
+    let s6 : ι' → Ω = s4 p g in
+    let s7 : ι' → s3 = s5 s g in
+    (hg : Surjective {ℓu_4, ℓu_3} {α = ι'} {β = ι} g) → Filter-HasBasis {ℓu_1, ℓu_4} {α = α} {ι = ι'}
+    l s6 s7
+Filter-HasBasis-comp_surjective = λ α.
+  let s2 = Filter {ℓu_1} α in
+  let s3 = Set {ℓu_1} α in
+  λ ι. λ cι. λ ι'.
+  let s4 = Function-comp {ℓu_4, ℓu_3, 0} {α = ι'} {β = ι} {δ = Ω} in
+  let s5 = Function-comp {ℓu_4, ℓu_3, ℓu_1} {α = ι'} {β = ι} {δ = s3} in
+  λ l. λ p. λ s. λ h. λ g.
+  let s6 : ι' → Ω = s4 p g in
+  let s7 : ι' → s3 = s5 s g in
+  λ hg.
+  let s8 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s9 : LE {ℓu_1} s3 = Set-inst_le {ℓu_1} {α = α} in
+  let s10 : s3 → s3 → Ω = s9.le in
+  let s11 = ◌≤◌ {ℓu_1} {α = s3} ⦃i = s9⦄ in
+  Filter-HasBasis-mk {ℓu_1, ℓu_4} {α = α} {ι = ι'} {l = l} {p = s6} {s = s7} (λ x.
+  let s12 : Ω = s8.mem l x in
+  let s13 : Ω = Existsᵖ {ℓu_4} ι' (λ i. Andᵖ (s4 p g i) (s10 (s5 s g i) x)) in
+  let s14 : ι → Ω = λ i. Andᵖ (p i) (s10 (s i) x) in
+  let s15 : ◌↔◌ {0, ℓu_3} (Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s8⦄ l x) (∥◌∥₁ {ℓu_3}
+  ((i : ι) × ((El (p i)) × s11 (s i) x))) = Filter-HasBasis-mem_iff {ℓu_1, ℓu_3} α ι l p s x h in
+  let s16 : ι' → Ω = λ i. Andᵖ (p (g i)) (s10 (s (g i)) x) in
+  let s17 : ◌↔◌ {ℓu_3, ℓu_4} (∥◌∥₁ {ℓu_3} ((i : ι) × El (Andᵖ (p i) (s10 (s i) x)))) (∥◌∥₁ {ℓu_4}
+  ((i : ι') × El (Andᵖ (p (g i)) (s10 (s (g i)) x)))) = Surjective-exists {ℓu_4, ℓu_3} ι' ι cι g hg s14 in
+  let s18 : ◌↔◌ {0, 0} (El s12) (El s13) = Iff-trans {a = s12} {b = Existsᵖ {ℓu_3} ι s14} {c = s13} (λ x1. ∃ᵖ_intro {ℓu_3, 0}
+  ι s14 (λ i. (El (p i)) × s11 (s i) x) (λ i x2. ∧ᵖ_intro (p i) (s10 (s i) x) x2.0 x2.1.out) (s15.0 (record {
+  out = x1 })), λ x1. (s15.1 (∃ᵖ_elim {ℓu_3, 0} ι s14 (λ i. (El (p i)) × s11 (s i) x) (λ i x2.
+  let s19 : Ω = s10 (s i) x in
+  (∧ᵖ_left (p i) s19 x2, record { out = ∧ᵖ_right (p i) s19 x2 })) x1)).out) (λ x1. ∃ᵖ_intro {ℓu_4, 0}
+  ι' s16 (λ i. El (Andᵖ (p (g i)) (s10 (s (g i)) x))) (λ _ x2. x2) (s17.0 (∃ᵖ_elim {ℓu_3, 0} ι s14 (λ i. El
+  (Andᵖ (p i) (s10 (s i) x))) (λ _ x2. x2) x1)), λ x1. ∃ᵖ_intro {ℓu_3, 0} ι s14 (λ i. El (Andᵖ (p
+  i) (s10 (s i) x))) (λ _ x2. x2) (s17.1 (∃ᵖ_elim {ℓu_4, 0} ι' s16 (λ i. El (Andᵖ (p (g i)) (s10 (s (g
+  i)) x))) (λ _ x2. x2) x1))) in
+  ↔ᵖ_intro s12 s13 s18.0 s18.1)
+
+abbrev pub Filter-HasBasis-comp_equiv {ℓu_1 ℓu_3 ℓu_4} : (α : Type ℓu_1) → (ι : Type ℓu_3) → (cι : Coded {ℓu_3}
+    ι) → (ι' : Type ℓu_4) → (cι' : Coded {ℓu_4} ι') → (l : Filter {ℓu_1} α) → (p : ι → Ω) →
+    (s : ι → Set {ℓu_1} α) → (h : Filter-HasBasis {ℓu_1, ℓu_3} {α = α} {ι = ι} l p s) → (e : Equiv {ℓu_4, ℓu_3}
+    ι' ι) → Filter-HasBasis {ℓu_1, ℓu_4} {α = α} {ι = ι'} l (Function-comp {ℓu_4, ℓu_3, 0} {α = ι'}
+    {β = ι} {δ = Ω} p e.to_fun) (Function-comp {ℓu_4, ℓu_3, ℓu_1} {α = ι'} {β = ι} {δ = Set {ℓu_1}
+    α} s e.to_fun)
+Filter-HasBasis-comp_equiv = λ α. λ ι. λ cι. λ ι'. λ cι'. λ l. λ p. λ s. λ h. λ e. Filter-HasBasis-comp_surjective {ℓu_1, ℓu_3, ℓu_4}
+  α ι cι ι' l p s h e.to_fun (Equiv-surjective {ℓu_4, ℓu_3} ι' cι' ι cι e)
+
+abbrev pub Filter-HasBasis-inf'-simp_1_1 {ℓu} : (α : Type ℓu) →
+    let s2 = Filter {ℓu} α in
+    let s3 = Set {ℓu} α in
+    let s4 = s3 → Ω in
+    let s5 : Membership {ℓu, ℓu} s3 s2 = Filter-inst_membership {ℓu} {α = α} in
+    let s6 : s2 → s4 = s5.mem in
+    let s7 = Set-inter {ℓu} {α = α} in
+    (cα : Coded {ℓu} α) → (f : s2) → (g : s2) → (s : s3) →
+    let s8 : Ω = s6 ((Filter-inst_inf {ℓu} {α = α} ⦃cα = cα⦄).min f g) s in
+    let s9 : s4 = λ a. Andᵖ (s6 f a) (Existsᵖ {ℓu} s3 (λ b. Andᵖ (s6 g b) (Eqᵖ {ℓu} s3 s (s7 a b)))) in
+    let s10 : Ω = Existsᵖ {ℓu} s3 s9 in
+    ◌≡◌ {0} {A = Ω} s8 s10
+Filter-HasBasis-inf'-simp_1_1 = λ α.
+  let s2 = Filter {ℓu} α in
+  let s3 = Set {ℓu} α in
+  let s4 = s3 → Ω in
+  let s5 : Membership {ℓu, ℓu} s3 s2 = Filter-inst_membership {ℓu} {α = α} in
+  let s6 : s2 → s4 = s5.mem in
+  let s7 = Set-inter {ℓu} {α = α} in
+  λ cα. λ f. λ g. λ s.
+  let s8 : Ω = s6 ((Filter-inst_inf {ℓu} {α = α} ⦃cα = cα⦄).min f g) s in
+  let s9 : s4 = λ a. Andᵖ (s6 f a) (Existsᵖ {ℓu} s3 (λ b. Andᵖ (s6 g b) (Eqᵖ {ℓu} s3 s (s7 a b)))) in
+  let s10 : Ω = Existsᵖ {ℓu} s3 s9 in
+  let s11 = Membership-mem {ℓu, ℓu} {α = s3} {γ = s2} ⦃i = s5⦄ in
+  propext {a = s8} {b = s10} (λ x. ∃ᵖ_intro {ℓu, ℓu} s3 s9 (λ a. (s11 f a) × ∥◌∥₁ {ℓu} ((b : s3) ×
+  ((s11 g b) × ◌≡◌ {ℓu} {A = s3} s (s7 a b)))) (λ a x1.
+  let s12 : s4 = λ b. Andᵖ (s6 g b) (Eqᵖ {ℓu} s3 s (s7 a b)) in
+  ∧ᵖ_intro (s6 f a) (Existsᵖ {ℓu} s3 s12) x1.0.out (∃ᵖ_intro {ℓu, ℓu} s3 s12 (λ b. (s11 g b) ×
+  ◌≡◌ {ℓu} {A = s3} s (s7 a b)) (λ b x2.
+  let s13 : s3 = s7 a b in
+  ∧ᵖ_intro (s6 g b) (Eqᵖ {ℓu} s3 s s13) x2.0.out (≡ᵖ_intro {ℓu} s3 s s13 x2.1)) x1.1)) ((Filter-mem-inf_iff {ℓu}
+  α cα f g s).0 (record { out = x })), λ x. ((Filter-mem-inf_iff {ℓu} α cα f g s).1 (∃ᵖ_elim {ℓu, ℓu}
+  s3 s9 (λ a. (s11 f a) × ∥◌∥₁ {ℓu} ((b : s3) × ((s11 g b) × ◌≡◌ {ℓu} {A = s3} s (s7 a b))))
+  (λ a x1.
+  let s12 : Ω = s6 f a in
+  let s13 : s4 = λ b. Andᵖ (s6 g b) (Eqᵖ {ℓu} s3 s (s7 a b)) in
+  let s14 : Ω = Existsᵖ {ℓu} s3 s13 in
+  (record { out = ∧ᵖ_left s12 s14 x1 }, ∃ᵖ_elim {ℓu, ℓu} s3 s13 (λ b. (s11 g b) × ◌≡◌ {ℓu}
+  {A = s3} s (s7 a b)) (λ b x2.
+  let s15 : Ω = s6 g b in
+  let s16 : s3 = s7 a b in
+  let s17 : Ω = Eqᵖ {ℓu} s3 s s16 in
+  (record { out = ∧ᵖ_left s15 s17 x2 }, ≡ᵖ_elim {ℓu} s3 (Set-coded {ℓu} {α = α} ⦃cα = cα⦄) s
+  s16 (∧ᵖ_right s15 s17 x2))) (∧ᵖ_right s12 s14 x1))) x)).out)
+
+abbrev pub Filter-HasBasis-mem_of_superset {ℓu_1 ℓu_3} : (α : Type ℓu_1) (ι : Type ℓu_3) (l : Filter {ℓu_1}
+    α) (p : ι → Ω) (s : ι → Set {ℓu_1} α) (t : Set {ℓu_1} α) (i : ι) (hl : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) (hi : El (p i)) (ht : ◌≤◌ {ℓu_1} {α = Set {ℓu_1} α} ⦃i = Set-inst_le {ℓu_1}
+    {α = α}⦄ (s i) t) → Membership-mem {ℓu_1, ℓu_1} {α = Set {ℓu_1} α} {γ = Filter {ℓu_1} α} ⦃i = Filter-inst_membership {ℓu_1}
+    {α = α}⦄ l t
+Filter-HasBasis-mem_of_superset α ι l p s t i hl hi ht = (Filter-HasBasis-mem_iff {ℓu_1, ℓu_3} α ι l p s
+  t hl).1 (∣◌∣₁ (i, (hi, ht)))
+
+abbrev pub Filter-HasBasis-mem_of_mem {ℓu_1 ℓu_3} : (α : Type ℓu_1) → (ι : Type ℓu_3) → (l : Filter {ℓu_1}
+    α) → (p : ι → Ω) → (s : ι → Set {ℓu_1} α) → (i : ι) → (hl : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) → (hi : El (p i)) → Membership-mem {ℓu_1, ℓu_1} {α = Set {ℓu_1} α} {γ = Filter {ℓu_1}
+    α} ⦃i = Filter-inst_membership {ℓu_1} {α = α}⦄ l (s i)
+Filter-HasBasis-mem_of_mem = λ α. λ ι. λ l. λ p. λ s. λ i. λ hl. λ hi. Filter-HasBasis-mem_of_superset {ℓu_1, ℓu_3}
+  α ι l p s (s i) i hl hi (Set-Subset-rfl {ℓu_1} α (s i))
+
+abbrev pub Filter-HasBasis-inf' {ℓu_1 ℓu_3 ℓu_4} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    let s3 = Set {ℓu_1} α in
+    let s4 = Set-inter {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ι : Type ℓu_3) → (ι' : Type ℓu_4) →
+    let s5 = PProd {ℓu_3, ℓu_4} ι ι' in
+    (l : s2) → (l' : s2) →
+    let s6 : s2 = (Filter-inst_inf {ℓu_1} {α = α} ⦃cα = cα⦄).min l l' in
+    (p : ι → Ω) → (s : ι → s3) → (p' : ι' → Ω) → (s' : ι' → s3) →
+    let s7 : s5 → s3 = λ i. s4 (s i.fst) (s' i.snd) in
+    (hl : Filter-HasBasis {ℓu_1, ℓu_3} {α = α} {ι = ι} l p s) → (hl' : Filter-HasBasis {ℓu_1, ℓu_4}
+    {α = α} {ι = ι'} l' p' s') → Filter-HasBasis {ℓu_1, ℓu_3 ⊔ ℓu_4} {α = α} {ι = s5} s6 (λ i. Andᵖ
+    (p i.fst) (p' i.snd)) s7
+Filter-HasBasis-inf' = λ α.
+  let s2 = Filter {ℓu_1} α in
+  let s3 = Set {ℓu_1} α in
+  let s4 = Set-inter {ℓu_1} {α = α} in
+  λ cα. λ ι. λ ι'.
+  let s5 = PProd {ℓu_3, ℓu_4} ι ι' in
+  λ l. λ l'.
+  let s6 : s2 = (Filter-inst_inf {ℓu_1} {α = α} ⦃cα = cα⦄).min l l' in
+  λ p. λ s. λ p'. λ s'.
+  let s7 : s5 → s3 = λ i. s4 (s i.fst) (s' i.snd) in
+  λ hl. λ hl'.
+  let s8 = s3 → Ω in
+  let s9 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s10 : s2 → s8 = s9.mem in
+  let s11 : LE {ℓu_1} s3 = Set-inst_le {ℓu_1} {α = α} in
+  let s12 : s3 → s8 = s11.le in
+  let s13 = ◌≤◌ {ℓu_1} {α = s3} ⦃i = s11⦄ in
+  Filter-HasBasis-mk {ℓu_1, ℓu_3 ⊔ ℓu_4} {α = α} {ι = s5} {l = s6} {p = λ i. Andᵖ (p i.fst) (p' i.snd)}
+  {s = s7} (λ t.
+  let s14 : Ω = s10 s6 t in
+  let s15 : s5 → Ω = λ i. Andᵖ (Andᵖ (p i.fst) (p' i.snd)) (s12 (s4 (s i.fst) (s' i.snd)) t) in
+  let s16 : Ω = Existsᵖ {ℓu_3 ⊔ ℓu_4} s5 s15 in
+  let s17 = El s16 in
+  ↔ᵖ_intro s14 s16 (λ x. ex_rec {ℓu_1, 0, 0} s3 (λ a. El (Andᵖ (Existsᵖ {ℓu_3} ι (λ i. Andᵖ (p
+  i) (s12 (s i) a))) (Existsᵖ {ℓu_1} s3 (λ b. Andᵖ (Existsᵖ {ℓu_4} ι' (λ i. Andᵖ (p' i) (s12 (s'
+  i) b))) (Eqᵖ {ℓu_1} s3 t (s4 a b)))))) s17 (λ x1 _ _. x1) (coe 0 1 (i. ∥◌∥₁ {ℓu_1} ((x1 : s3) ×
+  (let s18 = Filter-HasBasis-mem_iff {ℓu_1, ℓu_3} α ι l p s x1 hl in
+  El (Andᵖ (propext {a = s10 l x1} {b = Existsᵖ {ℓu_3} ι (λ i1. Andᵖ (p i1) (s12 (s i1) x1))} (λ x2. ∃ᵖ_intro {ℓu_3, 0}
+  ι (λ i1. Andᵖ (p i1) (s12 (s i1) x1)) (λ i1. (El (p i1)) × s13 (s i1) x1) (λ i1 x3. ∧ᵖ_intro (p i1)
+  (s12 (s i1) x1) x3.0 x3.1.out) (s18.0 (record { out = x2 })), λ x2. (s18.1 (∃ᵖ_elim {ℓu_3, 0} ι (λ i1. Andᵖ
+  (p i1) (s12 (s i1) x1)) (λ i1. (El (p i1)) × s13 (s i1) x1) (λ i1 x3.
+  let s19 = s12 (s i1) x1 in
+  (∧ᵖ_left (p i1) s19 x3, record { out = ∧ᵖ_right (p i1) s19 x3 })) x2)).out) i) (Existsᵖ {ℓu_1} s3
+  (λ t₂.
+  let s19 : ι' → Ω = λ i1. Andᵖ (p' i1) (s12 (s' i1) t₂) in
+  let s20 : ◌↔◌ {0, ℓu_4} (Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s9⦄ l' t₂) (∥◌∥₁ {ℓu_4}
+  ((i1 : ι') × ((El (p' i1)) × s13 (s' i1) t₂))) = Filter-HasBasis-mem_iff {ℓu_1, ℓu_4} α ι' l' p' s'
+  t₂ hl' in
+  Andᵖ (propext {a = s10 l' t₂} {b = Existsᵖ {ℓu_4} ι' s19} (λ x2. ∃ᵖ_intro {ℓu_4, 0} ι' s19 (λ i1. (El
+  (p' i1)) × s13 (s' i1) t₂) (λ i1 x3. ∧ᵖ_intro (p' i1) (s12 (s' i1) t₂) x3.0 x3.1.out) (s20.0 (record {
+  out = x2 })), λ x2. (s20.1 (∃ᵖ_elim {ℓu_4, 0} ι' s19 (λ i1. (El (p' i1)) × s13 (s' i1) t₂) (λ i1 x3.
+  let s21 : Ω = s12 (s' i1) t₂ in
+  (∧ᵖ_left (p' i1) s21 x3, record { out = ∧ᵖ_right (p' i1) s21 x3 })) x2)).out) i) (Eqᵖ {ℓu_1} s3 t
+  (s4 x1 t₂)))))))) (∃ᵖ_elim {ℓu_1, 0} s3 (λ a. Andᵖ (s10 l a) (Existsᵖ {ℓu_1} s3 (λ b. Andᵖ (s10
+  l' b) (Eqᵖ {ℓu_1} s3 t (s4 a b))))) (λ a. El (Andᵖ (s10 l a) (Existsᵖ {ℓu_1} s3 (λ b. Andᵖ (s10
+  l' b) (Eqᵖ {ℓu_1} s3 t (s4 a b)))))) (λ _ x1. x1) (coe 0 1 (i. El (Filter-HasBasis-inf'-simp_1_1 {ℓu_1}
+  α cα l l' t i)) x))) (λ b h.
+  let s18 : ι → Ω = λ i. Andᵖ (p i) (s12 (s i) b) in
+  let s19 : Ω = Existsᵖ {ℓu_3} ι s18 in
+  let s20 : s8 = λ t₁. Andᵖ (Existsᵖ {ℓu_4} ι' (λ i. Andᵖ (p' i) (s12 (s' i) t₁))) (Eqᵖ {ℓu_1}
+  s3 t (s4 b t₁)) in
+  let s21 : Ω = Existsᵖ {ℓu_1} s3 s20 in
+  ex_recᵖ {ℓu_3, 0} ι s18 s17 (λ x1 _ _. x1) (∧ᵖ_left s19 s21 h) (λ i h1.
+  let s22 : Ω = s12 (s i) b in
+  ex_recᵖ {ℓu_1, 0} s3 s20 s17 (λ x1 _ _. x1) (∧ᵖ_right s19 s21 h) (λ t' h2.
+  let s23 : ι' → Ω = λ i1. Andᵖ (p' i1) (s12 (s' i1) t') in
+  let s24 : Ω = Existsᵖ {ℓu_4} ι' s23 in
+  let s25 : s3 = s4 b t' in
+  let s26 : Ω = Eqᵖ {ℓu_1} s3 t s25 in
+  ex_recᵖ {ℓu_4, 0} ι' s23 s17 (λ x1 _ _. x1) (∧ᵖ_left s24 s26 h2) (λ i1 h3.
+  let s27 : s5 = PProd-mk {ℓu_3, ℓu_4} {α = ι} {β = ι'} i i1 in
+  let s28 : ι = s27.fst in
+  let s29 : Ω = p s28 in
+  let s30 : ι' = s27.snd in
+  let s31 : Ω = p' s30 in
+  let s32 : Ω = s12 (s' i1) t' in
+  coe 1 0 (i2. El (Existsᵖ {ℓu_3 ⊔ ℓu_4} s5 (λ i3. Andᵖ (Andᵖ (p i3.fst) (p' i3.snd)) (s12 (s4 (s i3.fst)
+  (s' i3.snd)) (≡ᵖ_elim {ℓu_1} s3 (Set-coded {ℓu_1} {α = α} ⦃cα = cα⦄) t s25 (∧ᵖ_right s24 s26
+  h2) i2))))) (∃ᵖ_of {ℓu_3 ⊔ ℓu_4} s5 (λ i2. Andᵖ (Andᵖ (p i2.fst) (p' i2.snd)) (s12 (s4 (s i2.fst)
+  (s' i2.snd)) s25)) (record { fst = i; snd = i1 }) (∧ᵖ_intro (Andᵖ s29 s31) (s12 (s4 (s s28) (s' s30)) s25)
+  (∧ᵖ_intro s29 s31 (∧ᵖ_left (p i) s22 h1) (∧ᵖ_left (p' i1) s32 h3)) (Set-inter-subset-inter {ℓu_1}
+  α (s i) (s' i1) b t' (record { out = ∧ᵖ_right (p i) s22 h1 }) (record { out = ∧ᵖ_right (p' i1) s32 h3 })).out)))))))
+  (λ a. ex_recᵖ {ℓu_3 ⊔ ℓu_4, 0} s5 s15 (El s14) (λ x _ _. x) a (λ w h.
+  let s18 : Ω = Andᵖ (p w.fst) (p' w.snd) in
+  let s19 : Ω = s12 (s4 (s w.fst) (s' w.snd)) t in
+  let s20 : El s18 = ∧ᵖ_left s18 s19 h in
+  (Filter-mem-inf_of_inter {ℓu_1} α cα l l' (s w.fst) (s' w.snd) t (Filter-HasBasis-mem_of_mem {ℓu_1, ℓu_3}
+  α ι l p s w.fst hl (∧ᵖ_left (p w.fst) (p' w.snd) s20)) (Filter-HasBasis-mem_of_mem {ℓu_1, ℓu_4} α ι'
+  l' p' s' w.snd hl' (∧ᵖ_right (p w.fst) (p' w.snd) s20)) (record { out = ∧ᵖ_right s18 s19 h })).out)))
+
+abbrev pub Filter-HasBasis-inf {ℓu_1 ℓu_5 ℓu_6} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (l : s2) → (l' : s2) →
+    let s3 : s2 = (Filter-inst_inf {ℓu_1} {α = α} ⦃cα = cα⦄).min l l' in
+    (ι : Type ℓu_5) → (cι : Coded {ℓu_5} ι) → (ι' : Type ℓu_6) →
+    let s4 = Prod {ℓu_5, ℓu_6} ι ι' in
+    (cι' : Coded {ℓu_6} ι') → (p : ι → Ω) → (s : ι → Set {ℓu_1} α) → (p' : ι' → Ω) → (s' : ι' →
+    Set {ℓu_1} α) → (hl : Filter-HasBasis {ℓu_1, ℓu_5} {α = α} {ι = ι} l p s) → (hl' : Filter-HasBasis {ℓu_1, ℓu_6}
+    {α = α} {ι = ι'} l' p' s') → Filter-HasBasis {ℓu_1, ℓu_5 ⊔ ℓu_6} {α = α} {ι = s4} s3 (λ i. Andᵖ
+    (p i.0) (p' i.1)) (λ i. Set-inter {ℓu_1} {α = α} (s i.0) (s' i.1))
+Filter-HasBasis-inf = λ α.
+  let s2 = Filter {ℓu_1} α in
+  λ cα. λ l. λ l'.
+  let s3 : s2 = (Filter-inst_inf {ℓu_1} {α = α} ⦃cα = cα⦄).min l l' in
+  λ ι. λ cι. λ ι'.
+  let s4 = Prod {ℓu_5, ℓu_6} ι ι' in
+  λ cι'. λ p. λ s. λ p'. λ s'. λ hl. λ hl'.
+  let s5 = PProd {ℓu_5, ℓu_6} ι ι' in
+  Filter-HasBasis-comp_equiv {ℓu_1, ℓu_5 ⊔ ℓu_6, ℓu_5 ⊔ ℓu_6} α s5 (PProd-coded {ℓu_5, ℓu_6}
+  {α = ι} ⦃cα = cι⦄ {β = ι'} ⦃cβ = cι'⦄) s4 (Prod-coded {ℓu_5, ℓu_6} ι ⦃cα = cι⦄ ι'
+  ⦃cβ = cι'⦄) s3 (λ i. Andᵖ (p i.fst) (p' i.snd)) (λ i. Set-inter {ℓu_1} {α = α} (s i.fst) (s' i.snd))
+  (Filter-HasBasis-inf' {ℓu_1, ℓu_5, ℓu_6} α cα ι ι' l l' p s p' s' hl hl') (Equiv-symm {ℓu_5 ⊔ ℓu_6, ℓu_5 ⊔ ℓu_6}
+  {α = s5} {β = s4} (Equiv-pprod_equiv_prod {ℓu_6, ℓu_5} {α = ι} {β = ι'}))
+
+abbrev pub Filter-HasBasis-comap-simp_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (cβ : Coded {ℓu_2}
+    β) → (f : α → β) → (l : Filter {ℓu_2} β) → (s : Set {ℓu_1} α) →
+    let s2 : Ω = (Filter-inst_membership {ℓu_1} {α = α}).mem (Filter-comap {ℓu_1, ℓu_2} {α = α} {β = β}
+    f l) s in
+    let s3 : Ω = (Filter-inst_membership {ℓu_2} {α = β}).mem l (Set-of_pred {ℓu_2} {α = β} (λ y. Allᵖ {ℓu_1}
+    α (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) y)) (λ _. (Set-inst_membership {ℓu_1} {α = α}).mem s
+    x)))) in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Filter-HasBasis-comap-simp_1_1 = λ α. λ β. λ cβ. λ f. λ l. λ s.
+  let s2 : Ω = (Filter-inst_membership {ℓu_1} {α = α}).mem (Filter-comap {ℓu_1, ℓu_2} {α = α} {β = β}
+  f l) s in
+  let s3 : Ω = (Filter-inst_membership {ℓu_2} {α = β}).mem l (Set-of_pred {ℓu_2} {α = β} (λ y. Allᵖ {ℓu_1}
+  α (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) y)) (λ _. (Set-inst_membership {ℓu_1} {α = α}).mem s x)))) in
+  propext {a = s2} {b = s3} (λ x. ((Filter-mem-comap' {ℓu_1, ℓu_2} α β cβ f l s).0 (record { out = x })).out,
+  λ x. ((Filter-mem-comap' {ℓu_1, ℓu_2} α β cβ f l s).1 (record { out = x })).out)
+
+abbrev pub Filter-HasBasis-comap {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    let s3 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s4 = Set {ℓu_2} β in
+    (ι : Type ℓu_3) → (l : s2) → (p : ι → Ω) → (s : ι → s3) → (f : β → α) →
+    let s5 : Filter {ℓu_2} β = Filter-comap {ℓu_2, ℓu_1} {α = β} {β = α} f l in
+    let s6 : ι → s4 = λ i. Set-preimage {ℓu_2, ℓu_1} {α = β} {β = α} f (s i) in
+    (hl : Filter-HasBasis {ℓu_1, ℓu_3} {α = α} {ι = ι} l p s) → Filter-HasBasis {ℓu_2, ℓu_3} {α = β}
+    {ι = ι} s5 p s6
+Filter-HasBasis-comap = λ α.
+  let s2 = Filter {ℓu_1} α in
+  let s3 = Set {ℓu_1} α in
+  λ cα. λ β.
+  let s4 = Set {ℓu_2} β in
+  λ ι. λ l. λ p. λ s. λ f.
+  let s5 : Filter {ℓu_2} β = Filter-comap {ℓu_2, ℓu_1} {α = β} {β = α} f l in
+  let s6 : ι → s4 = λ i. Set-preimage {ℓu_2, ℓu_1} {α = β} {β = α} f (s i) in
+  λ hl.
+  let s7 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s8 : LE {ℓu_1} s3 = Set-inst_le {ℓu_1} {α = α} in
+  let s9 = s8.le in
+  let s10 = ◌≤◌ {ℓu_1} {α = s3} ⦃i = s8⦄ in
+  let s11 : s3 → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  let s12 : s4 → β → Ω = (Set-inst_membership {ℓu_2} {α = β}).mem in
+  let s13 = (Set-inst_le {ℓu_2} {α = β}).le in
+  Filter-HasBasis-mk {ℓu_2, ℓu_3} {α = β} {ι = ι} {l = s5} {p = p} {s = s6} (λ t.
+  let s14 : s3 = Set-of_pred {ℓu_1} {α = α} (λ y. Allᵖ {ℓu_2} β (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1}
+  α (f x) y)) (λ _. s12 t x))) in
+  let s15 : ι → Ω = λ i. Andᵖ (p i) (s9 (s i) s14) in
+  let s16 : Ω = Existsᵖ {ℓu_3} ι s15 in
+  let s17 : ◌↔◌ {0, ℓu_3} (Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s7⦄ l s14) (∥◌∥₁ {ℓu_3}
+  ((i : ι) × ((El (p i)) × s10 (s i) s14))) = Filter-HasBasis-mem_iff {ℓu_1, ℓu_3} α ι l p s s14 hl in
+  let s18 : ι → Ω = λ i. Andᵖ (p i) (s13 (Set-preimage {ℓu_2, ℓu_1} {α = β} {β = α} f (s i)) t) in
+  let s19 : Ω = Existsᵖ {ℓu_3} ι s18 in
+  let s20 : ◌↔◌ {ℓu_3, ℓu_3} (∥◌∥₁ {ℓu_3} ((i : ι) × El (Andᵖ (p i) (s9 (s i) s14)))) (∥◌∥₁ {ℓu_3}
+  ((i : ι) × El (Andᵖ (p i) (s13 (Set-preimage {ℓu_2, ℓu_1} {α = β} {β = α} f (s i)) t)))) = exists_congr {ℓu_3}
+  {α = ι} {p = s15} {q = s18} (λ i.
+  let s21 : s4 = Set-preimage {ℓu_2, ℓu_1} {α = β} {β = α} f (s i) in
+  let s22 : Ω = s13 s21 t in
+  let s23 : Ω = s9 (s i) s14 in
+  let s24 : ◌↔◌ {0, 0} ((El (p i)) × El s23) ((El (p i)) × El s22) = Iff-and (p i) (p i) s23 s22 (Iff-rfl
+  {a = p i}) (λ h. ∀ᵖ_intro {ℓu_2} β (λ x. Allᵖ {0} (El (s12 s21 x)) (λ _. s12 t x)) (λ x.
+  let s25 : Ω = s12 t x in
+  ∀ᵖ_intro {0} (El (s12 s21 x)) (λ _. s25) (λ hx. ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} α (f x) (f x))) (λ _. s25)
+  (∀ᵖ_elim {ℓu_2} β (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (f x1) (f x))) (λ _. s12 t x1)) (∀ᵖ_elim {0}
+  (El (s11 (s i) (f x))) (λ _. s11 s14 (f x)) (∀ᵖ_elim {ℓu_1} α (λ a. Allᵖ {0} (El (s11 (s i) a)) (λ _. s11
+  s14 a)) h (f x)) hx) x) (≡ᵖ_intro {ℓu_1} α (f x) (f x) (λ _. f x)))), λ h. ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0}
+  (El (s11 (s i) a)) (λ _. s11 s14 a)) (λ y. ∀ᵖ_intro {0} (El (s11 (s i) y)) (λ _. s11 s14 y) (λ hy. ∀ᵖ_intro {ℓu_2}
+  β (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (f x) y)) (λ _. s12 t x)) (λ x.
+  let s25 : Ω = s12 t x in
+  let s26 : Ω = s12 s21 x in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} α (f x) y)) (λ _. s25) (λ hx. ∀ᵖ_elim {0} (El s26) (λ _. s25) (∀ᵖ_elim {ℓu_2}
+  β (λ x1. Allᵖ {0} (El (s12 s21 x1)) (λ _. s12 t x1)) h x) (coe 1 0 (i1. El (propext {a = s26} {b = s11 (s
+  i) (f x)} (λ a. ((Set-mem-preimage {ℓu_2, ℓu_1} β α f (s i) x).0 (record { out = a })).out, λ x1. ((Set-mem-preimage {ℓu_2, ℓu_1}
+  β α f (s i) x).1 (record { out = x1 })).out) i1)) (coe 1 0 (i1. El (s11 (s i) (≡ᵖ_elim {ℓu_1} α cα (f
+  x) y hx i1))) hy))))))) in
+  (λ x.
+  let s25 = s24.0 (∧ᵖ_left (p i) s23 x, ∧ᵖ_right (p i) s23 x) in
+  ∧ᵖ_intro (p i) s22 s25.0 s25.1, λ x.
+  let s25 = s24.1 (∧ᵖ_left (p i) s22 x, ∧ᵖ_right (p i) s22 x) in
+  ∧ᵖ_intro (p i) s23 s25.0 s25.1)) in
+  coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} ((Filter-inst_membership {ℓu_2} {α = β}).mem
+  s5 t) (propext {a = s7.mem l s14} {b = s16} (λ x. ∃ᵖ_intro {ℓu_3, 0} ι s15 (λ i2. (El (p i2)) × s10
+  (s i2) s14) (λ i2 x1. ∧ᵖ_intro (p i2) (s9 (s i2) s14) x1.0 x1.1.out) (s17.0 (record { out = x })), λ x. (s17.1
+  (∃ᵖ_elim {ℓu_3, 0} ι s15 (λ i2. (El (p i2)) × s10 (s i2) s14) (λ i2 x1.
+  let s21 : Ω = s9 (s i2) s14 in
+  (∧ᵖ_left (p i2) s21 x1, record { out = ∧ᵖ_right (p i2) s21 x1 })) x)).out) i1)) (Filter-HasBasis-comap-simp_1_1 {ℓu_2, ℓu_1}
+  β α cα f l t)) i) s19)) (↔ᵖ_intro s16 s19 (λ x. ∃ᵖ_intro {ℓu_3, 0} ι s18 (λ i. El (Andᵖ (p i)
+  (s13 (Set-preimage {ℓu_2, ℓu_1} {α = β} {β = α} f (s i)) t))) (λ _ x1. x1) (s20.0 (∃ᵖ_elim {ℓu_3, 0}
+  ι s15 (λ i. El (Andᵖ (p i) (s9 (s i) s14))) (λ _ x1. x1) x))) (λ x. ∃ᵖ_intro {ℓu_3, 0} ι s15 (λ i. El
+  (Andᵖ (p i) (s9 (s i) s14))) (λ _ x1. x1) (s20.1 (∃ᵖ_elim {ℓu_3, 0} ι s18 (λ i. El (Andᵖ (p i) (s13
+  (Set-preimage {ℓu_2, ℓu_1} {α = β} {β = α} f (s i)) t))) (λ _ x1. x1) x)))))
+
+abbrev pub Filter-HasBasis-prod {ℓu_1 ℓu_2 ℓu_5 ℓu_6} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) → (la : Filter {ℓu_1} α) → (lb : Filter {ℓu_2} β) → (ι : Type ℓu_5) →
+    (cι : Coded {ℓu_5} ι) → (ι' : Type ℓu_6) → (cι' : Coded {ℓu_6} ι') → (pa : ι → Ω) → (sa : ι →
+    Set {ℓu_1} α) → (pb : ι' → Ω) → (sb : ι' → Set {ℓu_2} β) → (hla : Filter-HasBasis {ℓu_1, ℓu_5}
+    {α = α} {ι = ι} la pa sa) → (hlb : Filter-HasBasis {ℓu_2, ℓu_6} {α = β} {ι = ι'} lb pb sb) →
+    Filter-HasBasis {ℓu_1 ⊔ ℓu_2, ℓu_5 ⊔ ℓu_6} {α = s1} {ι = Prod {ℓu_5, ℓu_6} ι ι'} ((Filter-inst_s_prod {ℓu_1, ℓu_2}
+    {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄).sprod la lb) (λ i. Andᵖ (pa i.0) (pb i.1)) (λ i. Set-prod {ℓu_1, ℓu_2}
+    {α = α} {β = β} (sa i.0) (sb i.1))
+Filter-HasBasis-prod = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  λ cβ. λ la. λ lb. λ ι. λ cι. λ ι'. λ cι'. λ pa. λ sa. λ pb. λ sb. λ hla. λ hlb. Filter-HasBasis-inf {ℓu_1 ⊔ ℓu_2, ℓu_5, ℓu_6}
+  s1 (Prod-coded {ℓu_1, ℓu_2} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄) (Filter-comap {ℓu_1 ⊔ ℓu_2, ℓu_1}
+  {α = s1} {β = α} (λ a. a.0) la) (Filter-comap {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s1} {β = β} (λ a. a.1)
+  lb) ι cι ι' cι' pa (λ i. Set-preimage {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = s1} {β = α} (λ a. a.0) (sa i))
+  pb (λ i. Set-preimage {ℓu_1 ⊔ ℓu_2, ℓu_2} {α = s1} {β = β} (λ a. a.1) (sb i)) (Filter-HasBasis-comap {ℓu_1, ℓu_1 ⊔ ℓu_2, ℓu_5}
+  α cα s1 ι la pa sa (λ a. a.0) hla) (Filter-HasBasis-comap {ℓu_2, ℓu_1 ⊔ ℓu_2, ℓu_6} β cβ s1 ι'
+  lb pb sb (λ a. a.1) hlb)
+
+abbrev pub Filter-HasBasis-ge_iff-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) →
+    let s1 = Set {ℓu_2} α in
+    let s2 : LE {ℓu_2} s1 = Set-inst_le {ℓu_2} {α = α} in
+    let s3 = ◌≤◌ {ℓu_2} {α = s1} ⦃i = s2⦄ in
+    (ι' : Type ℓu_1) → (p' : ι' → Ω) → (s' : ι' → s1) → (a : s1) →
+    let s4 : ι' → Ω = λ i. Andᵖ (p' i) (s2.le (s' i) a) in
+    (motive : El (Existsᵖ {ℓu_1} ι' s4) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((i : ι') × ((El (p' i)) ×
+    s3 (s' i) a))) →
+    let s5 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι' s4 (λ i. (El (p' i)) × s3 (s' i) a) (λ i x1. ∧ᵖ_intro
+    (p' i) (s2.le (s' i) a) x1.0 x1.1.out) x)) in
+    (h_1 : (x1 : ι') →
+    let s6 : Ω = s2.le (s' x1) a in
+    (hi' : El (p' x1)) → (hs : s3 (s' x1) a) →
+    let s7 : (El (p' x1)) × El s6 = And-intro {a = p' x1} {b = s6} hi' hs.out in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} ι' s4 (λ i. El (Andᵖ (p' i) (s2.le (s' i) a))) (λ _ x2. x2) (Exists-intro {ℓu_1}
+    {α = ι'} {p = s4} x1 (∧ᵖ_intro (p' x1) s6 s7.0 s7.1))))) → s5
+Filter-HasBasis-ge_iff-match_1_1 = λ α.
+  let s1 = Set {ℓu_2} α in
+  let s2 : LE {ℓu_2} s1 = Set-inst_le {ℓu_2} {α = α} in
+  let s3 = ◌≤◌ {ℓu_2} {α = s1} ⦃i = s2⦄ in
+  λ ι'. λ p'. λ s'. λ a.
+  let s4 : ι' → Ω = λ i. Andᵖ (p' i) (s2.le (s' i) a) in
+  λ motive. λ x.
+  let s5 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι' s4 (λ i. (El (p' i)) × s3 (s' i) a) (λ i x1. ∧ᵖ_intro
+  (p' i) (s2.le (s' i) a) x1.0 x1.1.out) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι' (λ i. (El (p' i)) × s3 (s' i) a) s5 (λ x1 _ _. x1) x (λ w h. h_1 w h.0 h.1)
+
+abbrev pub Filter-HasBasis-ge_iff {ℓu_1 ℓu_4} : (α : Type ℓu_1) →
+    let s1 = Filter {ℓu_1} α in
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} s2 s1 = Filter-inst_membership {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ι' : Type ℓu_4) → (l : s1) → (l' : s1) → (p' : ι' → Ω) → (s' : ι' →
+    s2) → (hl' : Filter-HasBasis {ℓu_1, ℓu_4} {α = α} {ι = ι'} l' p' s') → ◌↔◌ {0, ℓu_4} (◌≤◌ {ℓu_1}
+    {α = s1} ⦃i = (Filter-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ l l') ((i' : ι') →
+    El (p' i') → Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = s1} ⦃i = s3⦄ l (s' i'))
+Filter-HasBasis-ge_iff = λ α.
+  let s1 = Filter {ℓu_1} α in
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} s2 s1 = Filter-inst_membership {ℓu_1} {α = α} in
+  λ cα. λ ι'. λ l. λ l'. λ p'. λ s'. λ hl'.
+  let s4 : s1 → s2 → Ω = s3.mem in
+  (λ h x hi'. record { out = ∀ᵖ_elim {0} (El (s4 l' (s' x))) (λ _. s4 l (s' x)) (∀ᵖ_elim {ℓu_1} s2 (λ U'. Allᵖ {0}
+  (El (s4 l' U')) (λ _. s4 l U')) h.out (s' x)) (Filter-HasBasis-mem_of_mem {ℓu_1, ℓu_4} α ι' l' p' s' x
+  hl' hi').out }, λ h. record { out = ∀ᵖ_intro {ℓu_1} s2 (λ U'. Allᵖ {0} (El (s4 l' U')) (λ _. s4 l U'))
+  (λ x.
+  let s5 : Ω = s4 l x in
+  ∀ᵖ_intro {0} (El (s4 l' x)) (λ _. s5) (λ hs. Filter-HasBasis-ge_iff-match_1_1 {ℓu_4, ℓu_1} α ι' p'
+  s' x (λ _. s5) ((Filter-HasBasis-mem_iff {ℓu_1, ℓu_4} α ι' l' p' s' x hl').0 (record { out = hs })) (λ x1 hi' hs1. (Filter-mem_of_superset {ℓu_1}
+  α l (s' x1) x (h x1 hi') hs1).out))) })
+
+abbrev pub Filter-HasBasis-tendsto_right_iff-simp_1_2 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    (f : Filter {ℓu_1} α) → (m : α → β) → (t : Set {ℓu_2} β) →
+    let s1 : Ω = (Filter-inst_membership {ℓu_2} {α = β}).mem (Filter-map {ℓu_1, ℓu_2} {α = α} {β = β}
+    m f) t in
+    let s2 : Ω = (Filter-inst_membership {ℓu_1} {α = α}).mem f (Set-of_pred {ℓu_1} {α = α} (λ x. (Set-inst_membership {ℓu_2}
+    {α = β}).mem t (m x))) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Filter-HasBasis-tendsto_right_iff-simp_1_2 = λ α. λ β. λ f. λ m. λ t.
+  let s1 : Ω = (Filter-inst_membership {ℓu_2} {α = β}).mem (Filter-map {ℓu_1, ℓu_2} {α = α} {β = β}
+  m f) t in
+  let s2 : Ω = (Filter-inst_membership {ℓu_1} {α = α}).mem f (Set-of_pred {ℓu_1} {α = α} (λ x. (Set-inst_membership {ℓu_2}
+  {α = β}).mem t (m x))) in
+  propext {a = s1} {b = s2} (λ x. ((Filter-mem-map' {ℓu_1, ℓu_2} α β f m t).0 (record { out = x })).out,
+  λ x. ((Filter-mem-map' {ℓu_1, ℓu_2} α β f m t).1 (record { out = x })).out)
+
+abbrev pub Filter-HasBasis-tendsto_right_iff {ℓu_1 ℓu_2 ℓu_4} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = Filter {ℓu_2} β in
+    let s2 = Set {ℓu_2} β in
+    let s3 : s2 → β → Ω = (Set-inst_membership {ℓu_2} {α = β}).mem in
+    (cβ : Coded {ℓu_2} β) → (ι' : Type ℓu_4) → (la : Filter {ℓu_1} α) → (lb : s1) → (pb : ι' →
+    Ω) → (sb : ι' → s2) → (f : α → β) → (hlb : Filter-HasBasis {ℓu_2, ℓu_4} {α = β} {ι = ι'}
+    lb pb sb) → ◌↔◌ {0, ℓu_4} (Filter-Tendsto {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f la
+    lb) ((i : ι') → El (pb i) → Filter-Eventually {ℓu_1} {α = α} (λ x. s3 (sb i) (f x)) la)
+Filter-HasBasis-tendsto_right_iff = λ α. λ β.
+  let s1 = Filter {ℓu_2} β in
+  let s2 = Set {ℓu_2} β in
+  let s3 : s2 → β → Ω = (Set-inst_membership {ℓu_2} {α = β}).mem in
+  λ cβ. λ ι'. λ la. λ lb. λ pb. λ sb. λ f. λ hlb.
+  let s4 : Membership {ℓu_2, ℓu_2} s2 s1 = Filter-inst_membership {ℓu_2} {α = β} in
+  let s5 : LE {ℓu_2} s1 = (Filter-inst_partial_order {ℓu_2} {α = β} ⦃cα = cβ⦄).to_preorder.to_le in
+  let s6 : Ω = Filter-Tendstoᵖ {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f la lb in
+  let s7 : Ω = Allᵖ {ℓu_4} ι' (λ i. Allᵖ {0} (El (pb i)) (λ _. Filter-Eventuallyᵖ {ℓu_1} {α = α}
+  (λ x. s3 (sb i) (f x)) la)) in
+  let s8 : s1 = Filter-map {ℓu_1, ℓu_2} {α = α} {β = β} f la in
+  let s9 : Ω = s5.le s8 lb in
+  let s10 : Ω = Allᵖ {ℓu_4} ι' (λ i. Allᵖ {0} (El (pb i)) (λ _. (Filter-inst_membership {ℓu_1} {α = α}).mem
+  la (Set-of_pred {ℓu_1} {α = α} (λ x. s3 (sb i) (f x))))) in
+  let s11 : ◌↔◌ {0, ℓu_4} (◌≤◌ {ℓu_2} {α = s1} ⦃i = s5⦄ s8 lb) ((i : ι') → El (pb i) →
+  Membership-mem {ℓu_2, ℓu_2} {α = s2} {γ = s1} ⦃i = s4⦄ s8 (sb i)) = Filter-HasBasis-ge_iff {ℓu_2, ℓu_4}
+  β cβ ι' s8 lb pb sb hlb in
+  let s12 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s9 (Allᵖ {ℓu_4} ι' (λ i'. Allᵖ {0}
+  (El (pb i')) (λ _. Filter-HasBasis-tendsto_right_iff-simp_1_2 {ℓu_1, ℓu_2} α β la f (sb i') i1)))) (propext
+  {a = s9} {b = Allᵖ {ℓu_4} ι' (λ i1. Allᵖ {0} (El (pb i1)) (λ _. s4.mem s8 (sb i1)))} (λ x. ∀ᵖ_intro {ℓu_4}
+  ι' (λ i1. Allᵖ {0} (El (pb i1)) (λ _. s4.mem s8 (sb i1))) (λ i'. ∀ᵖ_intro {0} (El (pb i')) (λ _. s4.mem
+  s8 (sb i')) (λ a. (s11.0 (record { out = x }) i' a).out)), λ x. (s11.1 (λ i' a. record { out = ∀ᵖ_elim {0}
+  (El (pb i')) (λ _. s4.mem s8 (sb i')) (∀ᵖ_elim {ℓu_4} ι' (λ i1. Allᵖ {0} (El (pb i1)) (λ _. s4.mem
+  s8 (sb i1))) x i') a })).out))) i) s10)) (coe 1 0 (i. El (iff_self s10 i)) ⊤ᵖ_intro) in
+  (λ x i' a. record { out = ∀ᵖ_elim {0} (El (pb i')) (λ _. Filter-Eventuallyᵖ {ℓu_1} {α = α} (λ x1. s3
+  (sb i') (f x1)) la) (∀ᵖ_elim {ℓu_4} ι' (λ i. Allᵖ {0} (El (pb i)) (λ _. Filter-Eventuallyᵖ {ℓu_1}
+  {α = α} (λ x1. s3 (sb i) (f x1)) la)) (↔ᵖ_mp s6 s7 s12 x.out) i') a }, λ x. record { out = ↔ᵖ_mpr
+  s6 s7 s12 (∀ᵖ_intro {ℓu_4} ι' (λ i. Allᵖ {0} (El (pb i)) (λ _. Filter-Eventuallyᵖ {ℓu_1} {α = α}
+  (λ x1. s3 (sb i) (f x1)) la)) (λ i'. ∀ᵖ_intro {0} (El (pb i')) (λ _. Filter-Eventuallyᵖ {ℓu_1} {α = α}
+  (λ x1. s3 (sb i') (f x1)) la) (λ a. (x i' a).out))) })
+
+abbrev pub Filter-HasBasis-eventually_iff {ℓu_1 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (ι : Type ℓu_3) → (l : Filter {ℓu_1} α) → (p : ι → Ω) → (s : ι → s2) → (hl : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) → (q : α → Ω) → ◌↔◌ {0, ℓu_1 ⊔ ℓu_3} (Filter-Eventually {ℓu_1}
+    {α = α} q l) (∥◌∥₁ {ℓu_1 ⊔ ℓu_3} ((i : ι) × ((El (p i)) × ((x : α) → s4 (s i) x → El
+    (q x)))))
+Filter-HasBasis-eventually_iff = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ ι. λ l. λ p. λ s. λ hl. λ q.
+  let s5 : s2 → α → Ω = s3.mem in
+  let s6 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+  let s7 = s6.le in
+  let s8 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s6⦄ in
+  let s9 : ι → Ω = λ i. Andᵖ (p i) (Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s5 (s i) x)) (λ _. q x))) in
+  let s10 : s2 = Set-of_pred {ℓu_1} {α = α} q in
+  let s11 : ι → Ω = λ i. Andᵖ (p i) (s7 (s i) s10) in
+  let s12 : ◌↔◌ {0, ℓu_3} (Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = Filter {ℓu_1} α} ⦃i = Filter-inst_membership {ℓu_1}
+  {α = α}⦄ l s10) (∥◌∥₁ {ℓu_3} ((i : ι) × ((El (p i)) × s8 (s i) s10))) = Filter-HasBasis-mem_iff {ℓu_1, ℓu_3}
+  α ι l p s s10 hl in
+  (λ x. ∃ᵖ_elim {ℓu_3, ℓu_1} ι s9 (λ i. (El (p i)) × ((x1 : α) → s4 (s i) x1 → El (q x1))) (λ i x1.
+  let s13 : Ω = Allᵖ {ℓu_1} α (λ x2. Allᵖ {0} (El (s5 (s i) x2)) (λ _. q x2)) in
+  (∧ᵖ_left (p i) s13 x1, λ x2 a. ∀ᵖ_elim {0} (El (s5 (s i) x2)) (λ _. q x2) (∀ᵖ_elim {ℓu_1} α (λ x3. Allᵖ {0}
+  (El (s5 (s i) x3)) (λ _. q x3)) (∧ᵖ_right (p i) s13 x1) x2) a.out)) (∃ᵖ_intro {ℓu_3, 0} ι s11 (λ i. (El
+  (p i)) × s8 (s i) s10) (λ i x1. ∧ᵖ_intro (p i) (s7 (s i) s10) x1.0 x1.1.out) (s12.0 (record { out = x.out }))),
+  λ x. record { out = (s12.1 (∃ᵖ_elim {ℓu_3, 0} ι s11 (λ i. (El (p i)) × s8 (s i) s10) (λ i x1.
+  let s13 : Ω = s7 (s i) s10 in
+  (∧ᵖ_left (p i) s13 x1, record { out = ∧ᵖ_right (p i) s13 x1 })) (∃ᵖ_intro {ℓu_3, ℓu_1} ι s9 (λ i. (El
+  (p i)) × ((x1 : α) → s4 (s i) x1 → El (q x1))) (λ i x1. ∧ᵖ_intro (p i) (Allᵖ {ℓu_1} α (λ x2. Allᵖ {0}
+  (El (s5 (s i) x2)) (λ _. q x2))) x1.0 (∀ᵖ_intro {ℓu_1} α (λ x2. Allᵖ {0} (El (s5 (s i) x2)) (λ _. q
+  x2)) (λ x2. ∀ᵖ_intro {0} (El (s5 (s i) x2)) (λ _. q x2) (λ a. x1.1 x2 (record { out = a }))))) x))).out })
+
+abbrev pub Filter-HasBasis-tendsto_iff {ℓu_1 ℓu_2 ℓu_3 ℓu_4} : (α : Type ℓu_1) →
+    let s1 = Set {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = Set-inst_membership {ℓu_1} {α = α} in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+    (β : Type ℓu_2) →
+    let s4 = Set {ℓu_2} β in
+    let s5 : Membership {ℓu_2, ℓu_2} β s4 = Set-inst_membership {ℓu_2} {α = β} in
+    let s6 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s4} ⦃i = s5⦄ in
+    (cβ : Coded {ℓu_2} β) → (ι : Type ℓu_3) →
+    let s7 = ι → Ω in
+    (ι' : Type ℓu_4) → (la : Filter {ℓu_1} α) → (pa : s7) → (sa : ι → s1) → (lb : Filter {ℓu_2}
+    β) → (pb : ι' → Ω) → (sb : ι' → s4) → (f : α → β) →
+    let s8 = Filter-Tendsto {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f la lb in
+    (hla : Filter-HasBasis {ℓu_1, ℓu_3} {α = α} {ι = ι} la pa sa) → (hlb : Filter-HasBasis {ℓu_2, ℓu_4}
+    {α = β} {ι = ι'} lb pb sb) → ◌↔◌ {0, ℓu_1 ⊔ ℓu_3 ⊔ ℓu_4} s8 ((ib : ι') → El (pb ib) →
+    ∥◌∥₁ {ℓu_1 ⊔ ℓu_3} ((ia : ι) × ((El (pa ia)) × ((x : α) → s3 (sa ia) x → s6 (sb ib) (f
+    x)))))
+Filter-HasBasis-tendsto_iff = λ α.
+  let s1 = Set {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = Set-inst_membership {ℓu_1} {α = α} in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  λ β.
+  let s4 = Set {ℓu_2} β in
+  let s5 : Membership {ℓu_2, ℓu_2} β s4 = Set-inst_membership {ℓu_2} {α = β} in
+  let s6 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s4} ⦃i = s5⦄ in
+  λ cβ. λ ι.
+  let s7 = ι → Ω in
+  λ ι'. λ la. λ pa. λ sa. λ lb. λ pb. λ sb. λ f.
+  let s8 = Filter-Tendsto {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f la lb in
+  λ hla. λ hlb.
+  let s9 : s1 → α → Ω = s2.mem in
+  let s10 : s4 → β → Ω = s5.mem in
+  let s11 : Ω = Filter-Tendstoᵖ {ℓu_1, ℓu_2} {α = α} {β = β} ⦃cβ = cβ⦄ f la lb in
+  let s12 : Ω = Allᵖ {ℓu_4} ι' (λ ib. Allᵖ {0} (El (pb ib)) (λ _. Existsᵖ {ℓu_3} ι (λ ia. Andᵖ
+  (pa ia) (Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s9 (sa ia) x)) (λ _. s10 (sb ib) (f x))))))) in
+  let s13 : ◌↔◌ {0, ℓu_4} s8 ((ib : ι') → El (pb ib) → Filter-Eventually {ℓu_1} {α = α} (λ x. s10
+  (sb ib) (f x)) la) = Filter-HasBasis-tendsto_right_iff {ℓu_1, ℓu_2, ℓu_4} α β cβ ι' la lb pb sb f hlb in
+  let s14 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s11 (Allᵖ {ℓu_4} ι' (λ i2.
+  let s15 : α → Ω = λ x. s10 (sb i2) (f x) in
+  let s16 : s7 = λ i3. Andᵖ (pa i3) (Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s9 (sa i3) x)) (λ _. s10 (sb
+  i2) (f x)))) in
+  let s17 : ◌↔◌ {0, ℓu_1 ⊔ ℓu_3} (Filter-Eventually {ℓu_1} {α = α} s15 la) (∥◌∥₁ {ℓu_1 ⊔ ℓu_3}
+  ((i3 : ι) × ((El (pa i3)) × ((x : α) → s3 (sa i3) x → El (s10 (sb i2) (f x)))))) = Filter-HasBasis-eventually_iff {ℓu_1, ℓu_3}
+  α ι la pa sa hla s15 in
+  Allᵖ {0} (El (pb i2)) (λ _. propext {a = Filter-Eventuallyᵖ {ℓu_1} {α = α} s15 la} {b = Existsᵖ {ℓu_3}
+  ι s16} (λ x. ∃ᵖ_intro {ℓu_3, ℓu_1} ι s16 (λ i3. (El (pa i3)) × ((x1 : α) → s3 (sa i3) x1 → El
+  (s10 (sb i2) (f x1)))) (λ i3 x1. ∧ᵖ_intro (pa i3) (Allᵖ {ℓu_1} α (λ x2. Allᵖ {0} (El (s9 (sa i3)
+  x2)) (λ _. s10 (sb i2) (f x2)))) x1.0 (∀ᵖ_intro {ℓu_1} α (λ x2. Allᵖ {0} (El (s9 (sa i3) x2)) (λ _. s10
+  (sb i2) (f x2))) (λ x2. ∀ᵖ_intro {0} (El (s9 (sa i3) x2)) (λ _. s10 (sb i2) (f x2)) (λ a. x1.1 x2 (record {
+  out = a }))))) (s17.0 (record { out = x })), λ x. (s17.1 (∃ᵖ_elim {ℓu_3, ℓu_1} ι s16 (λ i3. (El (pa
+  i3)) × ((x1 : α) → s3 (sa i3) x1 → El (s10 (sb i2) (f x1)))) (λ i3 x1.
+  let s18 : Ω = Allᵖ {ℓu_1} α (λ x2. Allᵖ {0} (El (s9 (sa i3) x2)) (λ _. s10 (sb i2) (f x2))) in
+  (∧ᵖ_left (pa i3) s18 x1, λ x2 a. ∀ᵖ_elim {0} (El (s9 (sa i3) x2)) (λ _. s10 (sb i2) (f x2)) (∀ᵖ_elim {ℓu_1}
+  α (λ x3. Allᵖ {0} (El (s9 (sa i3) x3)) (λ _. s10 (sb i2) (f x3))) (∧ᵖ_right (pa i3) s18 x1) x2) a.out))
+  x)).out) i1)))) (propext {a = s11} {b = Allᵖ {ℓu_4} ι' (λ ib. Allᵖ {0} (El (pb ib)) (λ _. Filter-Eventuallyᵖ {ℓu_1}
+  {α = α} (λ x. s10 (sb ib) (f x)) la))} (λ x. ∀ᵖ_intro {ℓu_4} ι' (λ ib. Allᵖ {0} (El (pb ib)) (λ _. Filter-Eventuallyᵖ {ℓu_1}
+  {α = α} (λ x1. s10 (sb ib) (f x1)) la)) (λ i1. ∀ᵖ_intro {0} (El (pb i1)) (λ _. Filter-Eventuallyᵖ {ℓu_1}
+  {α = α} (λ x1. s10 (sb i1) (f x1)) la) (λ a. (s13.0 (record { out = x }) i1 a).out)), λ x. (s13.1 (λ i1 a. record {
+  out = ∀ᵖ_elim {0} (El (pb i1)) (λ _. Filter-Eventuallyᵖ {ℓu_1} {α = α} (λ x1. s10 (sb i1) (f x1))
+  la) (∀ᵖ_elim {ℓu_4} ι' (λ ib. Allᵖ {0} (El (pb ib)) (λ _. Filter-Eventuallyᵖ {ℓu_1} {α = α} (λ x1. s10
+  (sb ib) (f x1)) la)) x i1) a })).out))) i) s12)) (coe 1 0 (i. El (iff_self s12 i)) ⊤ᵖ_intro) in
+  (λ x i a.
+  let s15 : s7 = λ ia. Andᵖ (pa ia) (Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (s9 (sa ia) x1)) (λ _. s10 (sb
+  i) (f x1)))) in
+  ∃ᵖ_elim {ℓu_3, ℓu_1} ι s15 (λ ia. (El (pa ia)) × ((x1 : α) → s3 (sa ia) x1 → s6 (sb i) (f x1)))
+  (λ ia x1.
+  let s16 : Ω = Allᵖ {ℓu_1} α (λ x2. Allᵖ {0} (El (s9 (sa ia) x2)) (λ _. s10 (sb i) (f x2))) in
+  (∧ᵖ_left (pa ia) s16 x1, λ x2 a1. record { out = ∀ᵖ_elim {0} (El (s9 (sa ia) x2)) (λ _. s10 (sb i) (f
+  x2)) (∀ᵖ_elim {ℓu_1} α (λ x3. Allᵖ {0} (El (s9 (sa ia) x3)) (λ _. s10 (sb i) (f x3))) (∧ᵖ_right
+  (pa ia) s16 x1) x2) a1.out })) (∀ᵖ_elim {0} (El (pb i)) (λ _. Existsᵖ {ℓu_3} ι s15) (∀ᵖ_elim {ℓu_4}
+  ι' (λ ib. Allᵖ {0} (El (pb ib)) (λ _. Existsᵖ {ℓu_3} ι (λ ia. Andᵖ (pa ia) (Allᵖ {ℓu_1} α (λ x1. Allᵖ {0}
+  (El (s9 (sa ia) x1)) (λ _. s10 (sb ib) (f x1))))))) (↔ᵖ_mp s11 s12 s14 x.out) i) a), λ x. record { out = ↔ᵖ_mpr
+  s11 s12 s14 (∀ᵖ_intro {ℓu_4} ι' (λ ib. Allᵖ {0} (El (pb ib)) (λ _. Existsᵖ {ℓu_3} ι (λ ia. Andᵖ
+  (pa ia) (Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (s9 (sa ia) x1)) (λ _. s10 (sb ib) (f x1))))))) (λ i.
+  let s15 : s7 = λ ia. Andᵖ (pa ia) (Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (s9 (sa ia) x1)) (λ _. s10 (sb
+  i) (f x1)))) in
+  ∀ᵖ_intro {0} (El (pb i)) (λ _. Existsᵖ {ℓu_3} ι s15) (λ a. ∃ᵖ_intro {ℓu_3, ℓu_1} ι s15 (λ ia. (El
+  (pa ia)) × ((x1 : α) → s3 (sa ia) x1 → s6 (sb i) (f x1))) (λ ia x1. ∧ᵖ_intro (pa ia) (Allᵖ {ℓu_1}
+  α (λ x2. Allᵖ {0} (El (s9 (sa ia) x2)) (λ _. s10 (sb i) (f x2)))) x1.0 (∀ᵖ_intro {ℓu_1} α (λ x2. Allᵖ {0}
+  (El (s9 (sa ia) x2)) (λ _. s10 (sb i) (f x2))) (λ x2. ∀ᵖ_intro {0} (El (s9 (sa ia) x2)) (λ _. s10 (sb i)
+  (f x2)) (λ a1. (x1.1 x2 (record { out = a1 })).out)))) (x i a)))) })
+
+abbrev pub Filter-HasBasis-exists_iff-match_1_5 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (ι : Type ℓu_1) →
+    (p : ι → Ω) → (s : ι → Set {ℓu_2} α) → (P : Set {ℓu_2} α → Ω) → (motive : El (Existsᵖ {ℓu_1}
+    ι (λ i. Andᵖ (p i) (P (s i)))) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((i : ι) × ((El (p i)) × El (P
+    (s i))))) →
+    let s2 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ i. Andᵖ (p i) (P (s i))) (λ i. (El (p i)) × El (P (s
+    i))) (λ i x1. ∧ᵖ_intro (p i) (P (s i)) x1.0 x1.1) x)) in
+    (h_1 : (i : ι) → (hi : El (p i)) → (hP : El (P (s i))) →
+    let s3 : (El (p i)) × El (P (s i)) = And-intro {a = p i} {b = P (s i)} hi hP in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ i1. Andᵖ (p i1) (P (s i1))) (λ i1. El (Andᵖ (p i1) (P (s i1))))
+    (λ _ x1. x1) (Exists-intro {ℓu_1} {α = ι} {p = λ i1. Andᵖ (p i1) (P (s i1))} i (∧ᵖ_intro (p i) (P
+    (s i)) s3.0 s3.1))))) → s2
+Filter-HasBasis-exists_iff-match_1_5 = λ α. λ ι. λ p. λ s. λ P. λ motive. λ x.
+  let s2 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ i. Andᵖ (p i) (P (s i))) (λ i. (El (p i)) × El (P (s
+  i))) (λ i x1. ∧ᵖ_intro (p i) (P (s i)) x1.0 x1.1) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ i. (El (p i)) × El (P (s i))) s2 (λ x1 _ _. x1) x (λ w h. h_1 w h.0 h.1)
+
+abbrev pub Filter-HasBasis_bi_inf_principal {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : s2 → s2 → Ω = ◌≥ᵖ◌ {ℓu_1} {α = s2} ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ in
+    let s4 = Filter {ℓu_1} α in
+    let s5 : s2 → s4 = Filter-principal {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s6 : InfSet {ℓu_1} s4 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓu_2) →
+    let s7 = Set {ℓu_2} β in
+    let s8 = DirectedOn {ℓu_2} {α = β} in
+    let s9 = β → Ω in
+    let s10 : Membership {ℓu_2, ℓu_2} β s7 = Set-inst_membership {ℓu_2} {α = β} in
+    let s11 = s10.mem in
+    (s : β → s2) →
+    let s12 : β → s9 = Preimageᵖ {ℓu_2, ℓu_1} {α = β} {β = s2} s s3 in
+    (S : s7) →
+    let s13 = s8 s12 S in
+    let s14 : s4 = i_inf {ℓu_1, ℓu_2} {α = s4} {ι = β} ⦃i1 = s6⦄ (λ i. i_inf {ℓu_1, 0} {α = s4} {ι = El
+    (s11 S i)} ⦃i1 = s6⦄ (λ _. s5 (s i))) in
+    let s15 : s9 = s11 S in
+    (h : s13) → (ne : Set-Nonempty {ℓu_2} {α = β} S) → Filter-HasBasis {ℓu_1, ℓu_2} {α = α} {ι = β}
+    s14 s15 s
+Filter-HasBasis_bi_inf_principal = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : s2 → s2 → Ω = ◌≥ᵖ◌ {ℓu_1} {α = s2} ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ in
+  let s4 = Filter {ℓu_1} α in
+  let s5 : s2 → s4 = Filter-principal {ℓu_1} {α = α} in
+  λ cα.
+  let s6 : InfSet {ℓu_1} s4 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s7 = Set {ℓu_2} β in
+  let s8 = DirectedOn {ℓu_2} {α = β} in
+  let s9 = β → Ω in
+  let s10 : Membership {ℓu_2, ℓu_2} β s7 = Set-inst_membership {ℓu_2} {α = β} in
+  let s11 = s10.mem in
+  λ s.
+  let s12 : β → s9 = Preimageᵖ {ℓu_2, ℓu_1} {α = β} {β = s2} s s3 in
+  λ S.
+  let s13 = s8 s12 S in
+  let s14 : s4 = i_inf {ℓu_1, ℓu_2} {α = s4} {ι = β} ⦃i1 = s6⦄ (λ i. i_inf {ℓu_1, 0} {α = s4} {ι = El
+  (s11 S i)} ⦃i1 = s6⦄ (λ _. s5 (s i))) in
+  let s15 : s9 = s11 S in
+  λ h. λ ne.
+  let s16 = λ (a : Ω) (b : Ω). propext {a = a} {b = b} in
+  let s17 : Membership {ℓu_1, ℓu_1} s2 s4 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s18 = Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = s4} ⦃i = s17⦄ in
+  let s19 : s4 → s4 → Ω = ◌≥ᵖ◌ {ℓu_1} {α = s4} ⦃i = (Filter-inst_partial_order {ℓu_1} {α = α}
+  ⦃cα = cα⦄).to_preorder.to_le⦄ in
+  let s20 = Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = s7} ⦃i = s10⦄ in
+  let s21 : β → s9 = Preimageᵖ {ℓu_2, ℓu_1} {α = β} {β = s4} (λ i. s5 (s i)) s19 in
+  let s22 = Subtype {ℓu_2} {α = β} s15 in
+  let s23 : Ω = Directedᵖ {ℓu_2, ℓu_2} {α = β} {ι = s22} s21 (λ a. a.val) in
+  let s24 = Directed {ℓu_2, ℓu_2} {α = β} {ι = s22} in
+  let s25 = s24 s21 (λ a. a.val) in
+  let s26 : ◌↔◌ {0, 0} (s8 s21 S) s25 = DirectedOn_iff_directed {ℓu_2} β s21 S in
+  let s27 : s22 → s4 = Function-comp {ℓu_2, ℓu_2, ℓu_1} {α = s22} {β = β} {δ = s4} (λ i. s5 (s i))
+  (λ a. a.val) in
+  let s28 : ◌↔◌ {0, 0} (Directed {ℓu_1, ℓu_2} {α = s4} {ι = s22} s19 s27) s25 = directed_comp {ℓu_1, ℓu_2, ℓu_2}
+  s4 β s19 s22 (λ a. a.val) (λ i. s5 (s i)) in
+  let s29 : s22 → s2 = Function-comp {ℓu_2, ℓu_2, ℓu_1} {α = s22} {β = β} {δ = s2} s (λ a. a.val) in
+  let s30 : Ω = Directedᵖ {ℓu_2, ℓu_2} {α = β} {ι = s22} s12 (λ a. a.val) in
+  let s31 = s24 s12 (λ a. a.val) in
+  let s32 : ◌↔◌ {0, 0} (Directed {ℓu_1, ℓu_2} {α = s2} {ι = s22} s3 s29) s31 = directed_comp {ℓu_1, ℓu_2, ℓu_2}
+  s2 β s3 s22 (λ a. a.val) s in
+  let s33 : ◌↔◌ {0, 0} s13 s31 = DirectedOn_iff_directed {ℓu_2} β s12 S in
+  Filter-HasBasis-mk {ℓu_1, ℓu_2} {α = α} {ι = β} {l = s14} {p = s15} {s = s} (λ t.
+  let s34 : s9 = λ i. Andᵖ (s11 S i) (s17.mem (s5 (s i)) t) in
+  let s35 = (let a : (t1 : s2) → ◌↔◌ {0, ℓu_2} (s18 s14 t1) (∥◌∥₁ {ℓu_2} ((i : β) × ((s20
+  S i) × s18 (s5 (s i)) t1))) = λ t1. Filter-mem_bi_inf_of_directed {ℓu_1, ℓu_2} α cα β (λ i. s5 (s i))
+  S (record { out = coe 1 0 (i. El (s16 (DirectedOnᵖ {ℓu_2} {α = β} s21 S) s23 (λ x. (s26.0 (record { out = x })).out,
+  λ x. (s26.1 (record { out = x })).out) i)) (coe 0 1 (i. El (s16 (Directedᵖ {ℓu_1, ℓu_2} {α = s4} {ι = s22}
+  s19 s27) s23 (λ x. (s28.0 (record { out = x })).out, λ x. (s28.1 (record { out = x })).out) i)) (Directed-mono_comp {ℓu_1, ℓu_1, ℓu_2}
+  s2 s4 s3 s22 s19 s5 s29 (λ x x1 a1. ((Filter-principal_mono {ℓu_1} α cα x1 x).1 (record { out = a1 })).out)
+  (record { out = coe 1 0 (i. El (s16 (Directedᵖ {ℓu_1, ℓu_2} {α = s2} {ι = s22} s3 s29) s30 (λ x. (s32.0
+  (record { out = x })).out, λ x. (s32.1 (record { out = x })).out) i)) (coe 0 1 (i. El (s16 (DirectedOnᵖ {ℓu_2}
+  {α = β} s12 S) s30 (λ x. (s33.0 (record { out = x })).out, λ x. (s33.1 (record { out = x })).out) i)) h.out) })).out) })
+  ne t1 in a) t in
+  ↔ᵖ_intro (s17.mem s14 t) (Existsᵖ {ℓu_2} β s34) (λ x. ∃ᵖ_intro {ℓu_2, 0} β s34 (λ i. (s20 S
+  i) × s18 (s5 (s i)) t) (λ i x1. ∧ᵖ_intro (s11 S i) (s17.mem (s5 (s i)) t) x1.0.out x1.1.out) (s35.0 (record {
+  out = x }))) (λ x. (s35.1 (∃ᵖ_elim {ℓu_2, 0} β s34 (λ i. (s20 S i) × s18 (s5 (s i)) t) (λ i x1.
+  let s36 : Ω = s11 S i in
+  let s37 : Ω = s17.mem (s5 (s i)) t in
+  (record { out = ∧ᵖ_left s36 s37 x1 }, record { out = ∧ᵖ_right s36 s37 x1 })) x)).out))
+
+abbrev pub Filter-HasBasis_bi_inf_principal' {ℓu_1 ℓu_5} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+    let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+    let s5 = Filter {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s6 : InfSet {ℓu_1} s5 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (ι : Type ℓu_5) → (p : ι → Ω) → (s : ι → s2) → (h : (i : ι) → El (p i) → (j : ι) → El
+    (p j) → ∥◌∥₁ {ℓu_5} ((k : ι) × ((El (p k)) × ((s4 (s k) (s i)) × s4 (s k) (s j))))) → (ne : ∥◌∥₁ {ℓu_5}
+    ((a : ι) × El (p a))) → Filter-HasBasis {ℓu_1, ℓu_5} {α = α} {ι = ι} (i_inf {ℓu_1, ℓu_5} {α = s5}
+    {ι = ι} ⦃i1 = s6⦄ (λ i. i_inf {ℓu_1, 0} {α = s5} {ι = El (p i)} ⦃i1 = s6⦄ (λ _. Filter-principal {ℓu_1}
+    {α = α} (s i)))) p s
+Filter-HasBasis_bi_inf_principal' = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+  let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  let s5 = Filter {ℓu_1} α in
+  λ cα.
+  let s6 : InfSet {ℓu_1} s5 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ ι. λ p. λ s. λ h. λ ne.
+  let s7 : s2 → s2 → Ω = s3.le in
+  Filter-HasBasis_bi_inf_principal {ℓu_1, ℓu_5} α cα ι s p (record { out = ∀ᵖ_intro {ℓu_5} ι (λ i. Allᵖ {0}
+  (El (p i)) (λ _. Allᵖ {ℓu_5} ι (λ j. Allᵖ {0} (El (p j)) (λ _. Existsᵖ {ℓu_5} ι (λ k. Andᵖ (p
+  k) (Andᵖ (s7 (s k) (s i)) (s7 (s k) (s j)))))))) (λ j. ∀ᵖ_intro {0} (El (p j)) (λ _. Allᵖ {ℓu_5} ι
+  (λ k. Allᵖ {0} (El (p k)) (λ _. Existsᵖ {ℓu_5} ι (λ k1. Andᵖ (p k1) (Andᵖ (s7 (s k1) (s j)) (s7
+  (s k1) (s k))))))) (λ a. ∀ᵖ_intro {ℓu_5} ι (λ k. Allᵖ {0} (El (p k)) (λ _. Existsᵖ {ℓu_5} ι (λ k1. Andᵖ
+  (p k1) (Andᵖ (s7 (s k1) (s j)) (s7 (s k1) (s k)))))) (λ k.
+  let s8 : ι → Ω = λ k1. Andᵖ (p k1) (Andᵖ (s7 (s k1) (s j)) (s7 (s k1) (s k))) in
+  ∀ᵖ_intro {0} (El (p k)) (λ _. Existsᵖ {ℓu_5} ι s8) (λ a1. ∃ᵖ_intro {ℓu_5, 0} ι s8 (λ k1. (El
+  (p k1)) × ((s4 (s k1) (s j)) × s4 (s k1) (s k))) (λ k1 x.
+  let s9 : Ω = s7 (s k1) (s j) in
+  let s10 : Ω = s7 (s k1) (s k) in
+  ∧ᵖ_intro (p k1) (Andᵖ s9 s10) x.0 (∧ᵖ_intro s9 s10 x.1.0.out x.1.1.out)) (h j a k a1))))) }) (record {
+  out = ∃ᵖ_intro {ℓu_5, 0} ι p (λ a. El (p a)) (λ _ x. x) ne })
+
+abbrev pub Filter-HasBasis-forall_iff-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) →
+    let s2 = Set {ℓu_2} α in
+    let s3 : LE {ℓu_2} s2 = Set-inst_le {ℓu_2} {α = α} in
+    let s4 = ◌≤◌ {ℓu_2} {α = s2} ⦃i = s3⦄ in
+    (ι : Type ℓu_1) → (p : ι → Ω) → (s : ι → s2) → (a : s2) →
+    let s5 : ι → Ω = λ i. Andᵖ (p i) (s3.le (s i) a) in
+    (motive : El (Existsᵖ {ℓu_1} ι s5) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((i : ι) × ((El (p i)) × s4
+    (s i) a))) →
+    let s6 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s5 (λ i. (El (p i)) × s4 (s i) a) (λ i x1. ∧ᵖ_intro
+    (p i) (s3.le (s i) a) x1.0 x1.1.out) x)) in
+    (h_1 : (x1 : ι) →
+    let s7 : Ω = s3.le (s x1) a in
+    (hi' : El (p x1)) → (hs : s4 (s x1) a) →
+    let s8 : (El (p x1)) × El s7 = And-intro {a = p x1} {b = s7} hi' hs.out in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} ι s5 (λ i. El (Andᵖ (p i) (s3.le (s i) a))) (λ _ x2. x2) (Exists-intro {ℓu_1}
+    {α = ι} {p = s5} x1 (∧ᵖ_intro (p x1) s7 s8.0 s8.1))))) → s6
+Filter-HasBasis-forall_iff-match_1_1 = λ α.
+  let s2 = Set {ℓu_2} α in
+  let s3 : LE {ℓu_2} s2 = Set-inst_le {ℓu_2} {α = α} in
+  let s4 = ◌≤◌ {ℓu_2} {α = s2} ⦃i = s3⦄ in
+  λ ι. λ p. λ s. λ a.
+  let s5 : ι → Ω = λ i. Andᵖ (p i) (s3.le (s i) a) in
+  λ motive. λ x.
+  let s6 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s5 (λ i. (El (p i)) × s4 (s i) a) (λ i x1. ∧ᵖ_intro (p
+  i) (s3.le (s i) a) x1.0 x1.1.out) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ i. (El (p i)) × s4 (s i) a) s6 (λ x1 _ _. x1) x (λ w h. h_1 w h.0 h.1)
+
+abbrev pub Filter-HasBasis-forall_iff {ℓu_1 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    (ι : Type ℓu_3) → (l : Filter {ℓu_1} α) → (p : ι → Ω) → (s : ι → s2) → (hl : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) → (P : s2 → Ω) → (mono : (s3 : s2) → (t : s2) → ◌≤◌ {ℓu_1} {α = s2}
+    ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ s3 t → El (P s3) → El (P t)) → ◌↔◌ {ℓu_1, ℓu_3} ((s3 : s2) →
+    Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = Filter {ℓu_1} α} ⦃i = Filter-inst_membership {ℓu_1} {α = α}⦄
+    l s3 → El (P s3)) ((i : ι) → El (p i) → El (P (s i)))
+Filter-HasBasis-forall_iff = λ α.
+  let s2 = Set {ℓu_1} α in
+  λ ι. λ l. λ p. λ s. λ hl. λ P. λ mono. (λ H' i hi. H' (s i) (Filter-HasBasis-mem_of_mem {ℓu_1, ℓu_3}
+  α ι l p s i hl hi), λ H' x hs. Filter-HasBasis-forall_iff-match_1_1 {ℓu_3, ℓu_1} α ι p s x (λ _. P x)
+  ((Filter-HasBasis-mem_iff {ℓu_1, ℓu_3} α ι l p s x hl).0 hs) (λ i hi his. mono (s i) x his (H' i hi)))
+
+abbrev pub Filter-HasBasis-NeBot_iff {ℓu_1 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    let s3 = Set {ℓu_1} α in
+    let s4 = Set-Nonempty {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ι : Type ℓu_3) → (l : s2) → (p : ι → Ω) → (s : ι → s3) → (hl : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) → ◌↔◌ {ℓu_1, ℓu_3} (Filter-NeBot {ℓu_1} {α = α} l) ((i : ι) →
+    El (p i) → s4 (s i))
+Filter-HasBasis-NeBot_iff = λ α.
+  let s2 = Filter {ℓu_1} α in
+  let s3 = Set {ℓu_1} α in
+  let s4 = Set-Nonempty {ℓu_1} {α = α} in
+  λ cα. λ ι. λ l. λ p. λ s. λ hl.
+  let s5 = s3 → Ω in
+  let s6 : s5 = Set-Nonemptyᵖ {ℓu_1} {α = α} in
+  let s7 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s8 : s2 → s5 = s7.mem in
+  let s9 : Ω = Filter-NeBotᵖ {ℓu_1} {α = α} l in
+  let s10 : Ω = Allᵖ {ℓu_1} s3 (λ s11. Allᵖ {0} (El (s8 l s11)) (λ _. s6 s11)) in
+  let s11 : Ω = Allᵖ {ℓu_3} ι (λ i. Allᵖ {0} (El (p i)) (λ _. s6 (s i))) in
+  let s12 : ◌↔◌ {ℓu_1, ℓu_3} ((s13 : s3) → Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s7⦄
+  l s13 → El (s6 s13)) ((i : ι) → El (p i) → El (s6 (s i))) = Filter-HasBasis-forall_iff {ℓu_1, ℓu_3}
+  α ι l p s hl s6 (λ s13 t a a1. ((let a2 : (s14 : s3) → (t1 : s3) → ◌≤◌ {ℓu_1} {α = s3} ⦃i = Set-inst_le {ℓu_1}
+  {α = α}⦄ s14 t1 → s4 s14 → s4 t1 = λ s14 t1. Set-Nonempty-mono {ℓu_1} α s14 t1 in a2) s13 t a (record {
+  out = a1 })).out) in
+  let s13 : ◌↔◌ {0, 0} (El s9) (El s11) = Iff-trans {a = s9} {b = s10} {c = s11} (Iff-symm {a = s10} {b = s9}
+  (λ x. Filter-NeBot-enc {ℓu_1} {α = α} l ((Filter-forall_mem_nonempty_iff_NeBot {ℓu_1} α cα l).0 (λ s14 a. record {
+  out = ∀ᵖ_elim {0} (El (s8 l s14)) (λ _. s6 s14) (∀ᵖ_elim {ℓu_1} s3 (λ s15. Allᵖ {0} (El (s8 l s15))
+  (λ _. s6 s15)) x s14) a.out })), λ x. ∀ᵖ_intro {ℓu_1} s3 (λ s14. Allᵖ {0} (El (s8 l s14)) (λ _. s6
+  s14)) (λ s14. ∀ᵖ_intro {0} (El (s8 l s14)) (λ _. s6 s14) (λ a. ((Filter-forall_mem_nonempty_iff_NeBot {ℓu_1}
+  α cα l).1 (Filter-NeBot-dec {ℓu_1} {α = α} l x) s14 (record { out = a })).out)))) (λ x. ∀ᵖ_intro {ℓu_3}
+  ι (λ i. Allᵖ {0} (El (p i)) (λ _. s6 (s i))) (λ i. ∀ᵖ_intro {0} (El (p i)) (λ _. s6 (s i)) (s12.0 (λ s14 a. ∀ᵖ_elim {0}
+  (El (s8 l s14)) (λ _. s6 s14) (∀ᵖ_elim {ℓu_1} s3 (λ s15. Allᵖ {0} (El (s8 l s15)) (λ _. s6 s15)) x
+  s14) a.out) i)), λ x. ∀ᵖ_intro {ℓu_1} s3 (λ s14. Allᵖ {0} (El (s8 l s14)) (λ _. s6 s14)) (λ s14. ∀ᵖ_intro {0}
+  (El (s8 l s14)) (λ _. s6 s14) (λ a. s12.1 (λ i a1. ∀ᵖ_elim {0} (El (p i)) (λ _. s6 (s i)) (∀ᵖ_elim {ℓu_3}
+  ι (λ i1. Allᵖ {0} (El (p i1)) (λ _. s6 (s i1))) x i) a1) s14 (record { out = a })))) in
+  (λ x i a. record { out = ∀ᵖ_elim {0} (El (p i)) (λ _. s6 (s i)) (∀ᵖ_elim {ℓu_3} ι (λ i1. Allᵖ {0}
+  (El (p i1)) (λ _. s6 (s i1))) (s13.0 (Filter-NeBot-enc {ℓu_1} {α = α} l x)) i) a }, λ x. Filter-NeBot-dec {ℓu_1}
+  {α = α} l (s13.1 (∀ᵖ_intro {ℓu_3} ι (λ i. Allᵖ {0} (El (p i)) (λ _. s6 (s i))) (λ i. ∀ᵖ_intro {0}
+  (El (p i)) (λ _. s6 (s i)) (λ a. (x i a).out)))))
+
+abbrev pub Filter-HasBasis-i_inf-principal {ℓu_1 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+    let s4 = Filter {ℓu_1} α in
+    let s5 : s2 → s4 = Filter-principal {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (ι : Type ℓu_3) →
+    let s6 = i_inf {ℓu_1, ℓu_3} {α = s4} {ι = ι} ⦃i1 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄⦄ in
+    (s : ι → s2) →
+    let s7 : s4 = s6 (λ i. s5 (s i)) in
+    (h : Directed {ℓu_1, ℓu_3} {α = s2} {ι = ι} (◌≥ᵖ◌ {ℓu_1} {α = s2} ⦃i = s3⦄) s) → (i1 : El
+    (Nonemptyᵖ {ℓu_3} ι)) → Filter-HasBasis {ℓu_1, ℓu_3} {α = α} {ι = ι} s7 (λ _. Trueᵖ) s
+Filter-HasBasis-i_inf-principal = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+  let s4 = Filter {ℓu_1} α in
+  let s5 : s2 → s4 = Filter-principal {ℓu_1} {α = α} in
+  λ cα. λ ι.
+  let s6 = i_inf {ℓu_1, ℓu_3} {α = s4} {ι = ι} ⦃i1 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄⦄ in
+  λ s.
+  let s7 : s4 = s6 (λ i. s5 (s i)) in
+  λ h. λ i1.
+  let s8 : Membership {ℓu_1, ℓu_1} s2 s4 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s9 : s4 → s2 → Ω = s8.mem in
+  let s10 = OrderDual {ℓu_1} s2 in
+  let s11 = Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = s10} {β = s4} {δ = OrderDual {ℓu_1} s4} in
+  let s12 = (OrderDual-to_dual {ℓu_1} {α = s4}).to_fun in
+  let s13 = Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = s10} {β = s2} {δ = s4} s5 (OrderDual-of_dual {ℓu_1}
+  {α = s2}).to_fun in
+  let s14 : s10 → s4 = s11 s12 s13 in
+  let s15 = Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = s4} ⦃i = s8⦄ in
+  let s16 : s10 → s10 → Ω = (OrderDual-inst_le {ℓu_1} s2 ⦃h = s3⦄).le in
+  let s17 : Preorder {ℓu_1} s4 = (Filter-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder in
+  let s18 : s4 → s4 → Ω = ◌≥ᵖ◌ {ℓu_1} {α = s4} ⦃i = s17.to_le⦄ in
+  let s19 = Function-comp {ℓu_3, ℓu_1, ℓu_1} {α = ι} {β = s10} {δ = s4} in
+  let s20 : ι → s4 = s19 s14 s in
+  let s21 : s4 = s6 s20 in
+  Filter-HasBasis-mk {ℓu_1, ℓu_3} {α = α} {ι = ι} {l = s7} {p = λ _. Trueᵖ} {s = s} (λ t.
+  let s22 : ι → Ω = λ i. s9 (s19 s14 s i) t in
+  let s23 : ◌↔◌ {0, ℓu_3} (s15 s21 t) (∥◌∥₁ {ℓu_3} ((i : ι) × s15 (s19 s14 s i) t)) = Filter-mem-i_inf_of_directed {ℓu_1, ℓu_3}
+  α cα ι s20 (Directed-mono_comp {ℓu_1, ℓu_1, ℓu_3} s10 s4 s16 ι s18 s14 s (λ x y a.
+  let s24 : s4 = s11 s12 s13 x in
+  ∀ᵖ_elim {0} (El (s16 x y)) (λ _. s18 s24 (s11 s12 s13 y)) (∀ᵖ_elim {ℓu_1} s10 (λ y1. Allᵖ {0} (El
+  (s16 x y1)) (λ _. s18 s24 (s11 s12 s13 y1))) (∀ᵖ_elim {ℓu_1} s10 (λ x1. Allᵖ {ℓu_1} s10 (λ y1. Allᵖ {0}
+  (El (s16 x1 y1)) (λ _. s18 (s11 s12 s13 x1) (s11 s12 s13 y1)))) (Monotone-dual {ℓu_1, ℓu_1} s2 s4 (Set-inst_distrib_lattice {ℓu_1}
+  {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder s17 s5 (Filter-monotone_principal {ℓu_1}
+  α cα)).out x) y) a) h) i1 t in
+  coe 1 0 (i. El (Iffᵖ (s9 s7 t) (Existsᵖ {ℓu_3} ι (λ i2. true_and (s3.le (s i2) t) i)))) (↔ᵖ_intro
+  (s9 s21 t) (Existsᵖ {ℓu_3} ι s22) (λ x. ∃ᵖ_intro {ℓu_3, 0} ι s22 (λ i. s15 (s19 s14 s i) t) (λ _ x1. x1.out)
+  (s23.0 (record { out = x }))) (λ x. (s23.1 (∃ᵖ_elim {ℓu_3, 0} ι s22 (λ i. s15 (s19 s14 s i) t) (λ i x1. record {
+  out = x1 }) x)).out)))
+
+abbrev pub Filter-HasAntitoneBasis-i_inf-principal {ℓu_1 ℓu_6} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Preorder {ℓu_1} s2 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    (cα : Coded {ℓu_1} α) → (ι : Type ℓu_6) → (i1 : Preorder {ℓu_6} ι) → (i2 : El (Nonemptyᵖ {ℓu_6}
+    ι)) → (i3 : IsDirectedOrder {ℓu_6} ι ⦃i1 = i1.to_le⦄) → (s : ι → s2) →
+    let s4 : Filter {ℓu_1} α = i_inf {ℓu_1, ℓu_6} {α = Filter {ℓu_1} α} {ι = ι} ⦃i1 = Filter-inst_inf_set {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ (λ i. Filter-principal {ℓu_1} {α = α} (s i)) in
+    (hs : Antitone {ℓu_6, ℓu_1} {α = ι} {β = s2} ⦃i1 = i1⦄ ⦃i2 = s3⦄ s) → Filter-HasAntitoneBasis {ℓu_1, ℓu_6}
+    {α = α} {ι'' = ι} ⦃i1 = i1⦄ s4 s
+Filter-HasAntitoneBasis-i_inf-principal = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Preorder {ℓu_1} s2 = (Set-inst_distrib_lattice {ℓu_1} {α = α}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  λ cα. λ ι. λ i1. λ i2. λ i3. λ s.
+  let s4 : Filter {ℓu_1} α = i_inf {ℓu_1, ℓu_6} {α = Filter {ℓu_1} α} {ι = ι} ⦃i1 = Filter-inst_inf_set {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ (λ i. Filter-principal {ℓu_1} {α = α} (s i)) in
+  λ hs. Filter-HasAntitoneBasis-mk {ℓu_1, ℓu_6} {α = α} {ι'' = ι} ⦃i1 = i1⦄ {l = s4} {s = s} (Filter-HasBasis-i_inf-principal {ℓu_1, ℓu_6}
+  α cα ι s (Antitone-directed_ge {ℓu_6, ℓu_1} ι s2 i1 i3 s3 s hs) i2) hs
+
+abbrev pub Filter-HasBasis-exists_iff-match_1_3 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Filter {ℓu_1} α in
+    let s2 = Set {ℓu_1} α in
+    let s3 = s2 → Ω in
+    let s4 : Membership {ℓu_1, ℓu_1} s2 s1 = Filter-inst_membership {ℓu_1} {α = α} in
+    let s5 = Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = s1} ⦃i = s4⦄ in
+    (l : s1) → (P : s3) →
+    let s6 : s3 = λ s. Andᵖ (s4.mem l s) (P s) in
+    (motive : El (Existsᵖ {ℓu_1} s2 s6) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((s : s2) × ((s5 l s) × El
+    (P s)))) →
+    let s7 = El (motive (∃ᵖ_intro {ℓu_1, 0} s2 s6 (λ s. (s5 l s) × El (P s)) (λ s x1. ∧ᵖ_intro (s4.mem
+    l s) (P s) x1.0.out x1.1) x)) in
+    (h_1 : (x1 : s2) →
+    let s8 : Ω = s4.mem l x1 in
+    (hs : s5 l x1) → (hP : El (P x1)) →
+    let s9 : (El s8) × El (P x1) = And-intro {a = s8} {b = P x1} hs.out hP in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} s2 s6 (λ s. El (Andᵖ (s4.mem l s) (P s))) (λ _ x2. x2) (Exists-intro {ℓu_1}
+    {α = s2} {p = s6} x1 (∧ᵖ_intro s8 (P x1) s9.0 s9.1))))) → s7
+Filter-HasBasis-exists_iff-match_1_3 = λ α.
+  let s1 = Filter {ℓu_1} α in
+  let s2 = Set {ℓu_1} α in
+  let s3 = s2 → Ω in
+  let s4 : Membership {ℓu_1, ℓu_1} s2 s1 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s5 = Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = s1} ⦃i = s4⦄ in
+  λ l. λ P.
+  let s6 : s3 = λ s. Andᵖ (s4.mem l s) (P s) in
+  λ motive. λ x.
+  let s7 = El (motive (∃ᵖ_intro {ℓu_1, 0} s2 s6 (λ s. (s5 l s) × El (P s)) (λ s x1. ∧ᵖ_intro (s4.mem
+  l s) (P s) x1.0.out x1.1) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} s2 (λ s. (s5 l s) × El (P s)) s7 (λ x1 _ _. x1) x (λ w h. h_1 w h.0 h.1)
+
+abbrev pub Filter-HasBasis-eq_bi_inf-simp_1_1 {ℓu_1} : (α : Type ℓu_1) → (s : Set {ℓu_1} α) → (t : Set {ℓu_1}
+    α) →
+    let s2 : Ω = (Filter-inst_membership {ℓu_1} {α = α}).mem (Filter-principal {ℓu_1} {α = α} t) s in
+    let s3 : Ω = (Set-inst_le {ℓu_1} {α = α}).le t s in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Filter-HasBasis-eq_bi_inf-simp_1_1 = λ α. λ s. λ t.
+  let s2 : Ω = (Filter-inst_membership {ℓu_1} {α = α}).mem (Filter-principal {ℓu_1} {α = α} t) s in
+  let s3 : Ω = (Set-inst_le {ℓu_1} {α = α}).le t s in
+  propext {a = s2} {b = s3} (λ x. ((Filter-mem-principal {ℓu_1} α s t).0 (record { out = x })).out, λ x. ((Filter-mem-principal {ℓu_1}
+  α s t).1 (record { out = x })).out)
+
+abbrev pub Filter-HasBasis-eq_bi_inf {ℓu_1 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    let s3 = Set {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s4 : InfSet {ℓu_1} s2 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (ι : Type ℓu_3) → (l : s2) → (p : ι → Ω) → (s : ι → s3) → (h : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) → ◌≡◌ {ℓu_1} {A = s2} l (i_inf {ℓu_1, ℓu_3} {α = s2} {ι = ι} ⦃i1 = s4⦄
+    (λ i. i_inf {ℓu_1, 0} {α = s2} {ι = El (p i)} ⦃i1 = s4⦄ (λ _. Filter-principal {ℓu_1} {α = α}
+    (s i))))
+Filter-HasBasis-eq_bi_inf = λ α.
+  let s2 = Filter {ℓu_1} α in
+  let s3 = Set {ℓu_1} α in
+  λ cα.
+  let s4 : InfSet {ℓu_1} s2 = Filter-inst_inf_set {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ ι. λ l. λ p. λ s. λ h.
+  let s5 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s5⦄ in
+  let s7 : LE {ℓu_1} s3 = Set-inst_le {ℓu_1} {α = α} in
+  let s8 = s7.le in
+  let s9 = ◌≤◌ {ℓu_1} {α = s3} ⦃i = s7⦄ in
+  Filter-eq_bi_inf_of_mem_iff_exists_mem {ℓu_1, ℓu_3} α cα ι (λ i. Filter-principal {ℓu_1} {α = α} (s
+  i)) p l (λ x.
+  let s10 : ι → Ω = λ i. Andᵖ (p i) (s5.mem (Filter-principal {ℓu_1} {α = α} (s i)) x) in
+  let s11 : Ω = s5.mem l x in
+  let s12 : Ω = Existsᵖ {ℓu_3} ι s10 in
+  let s13 : ι → Ω = λ i. Andᵖ (p i) (s8 (s i) x) in
+  let s14 : Ω = Existsᵖ {ℓu_3} ι s13 in
+  let s15 : ◌↔◌ {0, ℓu_3} (s6 l x) (∥◌∥₁ {ℓu_3} ((i : ι) × ((El (p i)) × s9 (s i) x))) = Filter-HasBasis-mem_iff {ℓu_1, ℓu_3}
+  α ι l p s x h in
+  let s16 = coe 1 0 (i. El (Iffᵖ (propext {a = s11} {b = s14} (λ x1. ∃ᵖ_intro {ℓu_3, 0} ι s13 (λ i1. (El
+  (p i1)) × s9 (s i1) x) (λ i1 x2. ∧ᵖ_intro (p i1) (s8 (s i1) x) x2.0 x2.1.out) (s15.0 (record { out = x1 })),
+  λ x1. (s15.1 (∃ᵖ_elim {ℓu_3, 0} ι s13 (λ i1. (El (p i1)) × s9 (s i1) x) (λ i1 x2.
+  let s17 : Ω = s8 (s i1) x in
+  (∧ᵖ_left (p i1) s17 x2, record { out = ∧ᵖ_right (p i1) s17 x2 })) x1)).out) i) (Existsᵖ {ℓu_3} ι
+  (λ i1. Andᵖ (p i1) (Filter-HasBasis-eq_bi_inf-simp_1_1 {ℓu_1} α x (s i1) i))))) (coe 1 0 (i. El (iff_self
+  s14 i)) ⊤ᵖ_intro) in
+  (λ x1. ∃ᵖ_elim {ℓu_3, 0} ι s10 (λ i. (El (p i)) × s6 (Filter-principal {ℓu_1} {α = α} (s i)) x)
+  (λ i x2.
+  let s17 : Ω = s5.mem (Filter-principal {ℓu_1} {α = α} (s i)) x in
+  (∧ᵖ_left (p i) s17 x2, record { out = ∧ᵖ_right (p i) s17 x2 })) (↔ᵖ_mp s11 s12 s16 x1.out), λ x1. record {
+  out = ↔ᵖ_mpr s11 s12 s16 (∃ᵖ_intro {ℓu_3, 0} ι s10 (λ i. (El (p i)) × s6 (Filter-principal {ℓu_1}
+  {α = α} (s i)) x) (λ i x2. ∧ᵖ_intro (p i) (s5.mem (Filter-principal {ℓu_1} {α = α} (s i)) x) x2.0 x2.1.out)
+  x1) }))
+
+abbrev pub Filter-HasBasis-exists_iff-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) →
+    let s2 = Set {ℓu_2} α in
+    let s3 : LE {ℓu_2} s2 = Set-inst_le {ℓu_2} {α = α} in
+    let s4 = ◌≤◌ {ℓu_2} {α = s2} ⦃i = s3⦄ in
+    (ι : Type ℓu_1) → (p : ι → Ω) → (s : ι → s2) → (a : s2) →
+    let s5 : ι → Ω = λ i. Andᵖ (p i) (s3.le (s i) a) in
+    (motive : El (Existsᵖ {ℓu_1} ι s5) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((i : ι) × ((El (p i)) × s4
+    (s i) a))) →
+    let s6 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s5 (λ i. (El (p i)) × s4 (s i) a) (λ i x1. ∧ᵖ_intro
+    (p i) (s3.le (s i) a) x1.0 x1.1.out) x)) in
+    (h_1 : (x1 : ι) →
+    let s7 : Ω = s3.le (s x1) a in
+    (hi' : El (p x1)) → (hs : s4 (s x1) a) →
+    let s8 : (El (p x1)) × El s7 = And-intro {a = p x1} {b = s7} hi' hs.out in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} ι s5 (λ i. El (Andᵖ (p i) (s3.le (s i) a))) (λ _ x2. x2) (Exists-intro {ℓu_1}
+    {α = ι} {p = s5} x1 (∧ᵖ_intro (p x1) s7 s8.0 s8.1))))) → s6
+Filter-HasBasis-exists_iff-match_1_1 = λ α.
+  let s2 = Set {ℓu_2} α in
+  let s3 : LE {ℓu_2} s2 = Set-inst_le {ℓu_2} {α = α} in
+  let s4 = ◌≤◌ {ℓu_2} {α = s2} ⦃i = s3⦄ in
+  λ ι. λ p. λ s. λ a.
+  let s5 : ι → Ω = λ i. Andᵖ (p i) (s3.le (s i) a) in
+  λ motive. λ x.
+  let s6 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι s5 (λ i. (El (p i)) × s4 (s i) a) (λ i x1. ∧ᵖ_intro (p
+  i) (s3.le (s i) a) x1.0 x1.1.out) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ i. (El (p i)) × s4 (s i) a) s6 (λ x1 _ _. x1) x (λ w h. h_1 w h.0 h.1)
+
+abbrev pub Filter-HasBasis-exists_iff {ℓu_1 ℓu_3} : (α : Type ℓu_1) →
+    let s2 = Filter {ℓu_1} α in
+    let s3 = Set {ℓu_1} α in
+    let s4 = s3 → Ω in
+    let s5 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+    let s6 = Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s5⦄ in
+    (ι : Type ℓu_3) → (l : s2) → (p : ι → Ω) → (s : ι → s3) → (hl : Filter-HasBasis {ℓu_1, ℓu_3}
+    {α = α} {ι = ι} l p s) → (P : s4) → (mono : (s7 : s3) → (t : s3) → ◌≤◌ {ℓu_1} {α = s3}
+    ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ s7 t → El (P t) → El (P s7)) → ◌↔◌ {ℓu_1, ℓu_3} (∥◌∥₁ {ℓu_1}
+    ((s7 : s3) × ((s6 l s7) × El (P s7)))) (∥◌∥₁ {ℓu_3} ((i : ι) × ((El (p i)) × El (P (s i)))))
+Filter-HasBasis-exists_iff = λ α.
+  let s2 = Filter {ℓu_1} α in
+  let s3 = Set {ℓu_1} α in
+  let s4 = s3 → Ω in
+  let s5 : Membership {ℓu_1, ℓu_1} s3 s2 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = s3} {γ = s2} ⦃i = s5⦄ in
+  λ ι. λ l. λ p. λ s. λ hl. λ P. λ mono.
+  let s7 : Ω = Existsᵖ {ℓu_3} ι (λ i. Andᵖ (p i) (P (s i))) in
+  let s8 : s4 = λ s9. Andᵖ (s5.mem l s9) (P s9) in
+  (λ x. ∃ᵖ_elim {ℓu_3, 0} ι (λ i. Andᵖ (p i) (P (s i))) (λ i. (El (p i)) × El (P (s i))) (λ i x1. (∧ᵖ_left
+  (p i) (P (s i)) x1, ∧ᵖ_right (p i) (P (s i)) x1)) (Filter-HasBasis-exists_iff-match_1_3 {ℓu_1} α l P (λ _. s7)
+  x (λ t hs hP. Filter-HasBasis-exists_iff-match_1_1 {ℓu_3, ℓu_1} α ι p s t (λ _. s7) ((Filter-HasBasis-mem_iff {ℓu_1, ℓu_3}
+  α ι l p s t hl).0 hs) (λ i hi his. ∃ᵖ_of {ℓu_3} ι (λ i1. Andᵖ (p i1) (P (s i1))) i (∧ᵖ_intro
+  (p i) (P (s i)) hi (mono (s i) t his hP))))), λ x. ∃ᵖ_elim {ℓu_1, 0} s3 s8 (λ s9. (s6 l s9) × El (P s9))
+  (λ s9 x1.
+  let s10 : Ω = s5.mem l s9 in
+  (record { out = ∧ᵖ_left s10 (P s9) x1 }, ∧ᵖ_right s10 (P s9) x1)) (Filter-HasBasis-exists_iff-match_1_5 {ℓu_3, ℓu_1}
+  α ι p s P (λ _. Existsᵖ {ℓu_1} s3 s8) x (λ i hi hP. ∃ᵖ_of {ℓu_1} s3 s8 (s i) (∧ᵖ_intro (s5.mem
+  l (s i)) (P (s i)) (Filter-HasBasis-mem_of_mem {ℓu_1, ℓu_3} α ι l p s i hl hi).out hP))))
+
+abbrev pub Filter-basis_sets {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Filter {ℓu_1} α in
+    let s2 = Set {ℓu_1} α in
+    let s3 = s2 → Ω in
+    let s4 : Membership {ℓu_1, ℓu_1} s2 s1 = Filter-inst_membership {ℓu_1} {α = α} in
+    let s5 = s4.mem in
+    let s6 : s2 → s2 = id {ℓu_1} {α = s2} in
+    (l : s1) →
+    let s7 : s3 = s5 l in
+    Filter-HasBasis {ℓu_1, ℓu_1} {α = α} {ι = s2} l s7 s6
+Filter-basis_sets = λ α.
+  let s1 = Filter {ℓu_1} α in
+  let s2 = Set {ℓu_1} α in
+  let s3 = s2 → Ω in
+  let s4 : Membership {ℓu_1, ℓu_1} s2 s1 = Filter-inst_membership {ℓu_1} {α = α} in
+  let s5 = s4.mem in
+  let s6 : s2 → s2 = id {ℓu_1} {α = s2} in
+  λ l.
+  let s7 : s3 = s5 l in
+  let s8 : LE {ℓu_1} s2 = Set-inst_le {ℓu_1} {α = α} in
+  let s9 = s8.le in
+  let s10 = Membership-mem {ℓu_1, ℓu_1} {α = s2} {γ = s1} ⦃i = s4⦄ in
+  let s11 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s8⦄ in
+  Filter-HasBasis-mk {ℓu_1, ℓu_1} {α = α} {ι = s2} {l = l} {p = s7} {s = s6} (λ x.
+  let s12 : Ω = s5 l x in
+  let s13 : s3 = λ t. Andᵖ (s5 l t) (s9 t x) in
+  let s14 : Ω = Existsᵖ {ℓu_1} s2 s13 in
+  let s15 : ◌↔◌ {0, 0} (El s12) (El s14) = Iff-symm {a = s14} {b = s12} (λ x1. ((Filter-exists_mem-subset_iff {ℓu_1}
+  α l x).0 (∃ᵖ_elim {ℓu_1, 0} s2 s13 (λ t. (s10 l t) × s11 t x) (λ t x2.
+  let s16 : Ω = s5 l t in
+  let s17 : Ω = s9 t x in
+  (record { out = ∧ᵖ_left s16 s17 x2 }, record { out = ∧ᵖ_right s16 s17 x2 })) x1)).out, λ x1. ∃ᵖ_intro {ℓu_1, 0}
+  s2 s13 (λ t. (s10 l t) × s11 t x) (λ t x2. ∧ᵖ_intro (s5 l t) (s9 t x) x2.0.out x2.1.out) ((Filter-exists_mem-subset_iff {ℓu_1}
+  α l x).1 (record { out = x1 }))) in
+  ↔ᵖ_intro s12 s14 s15.0 s15.1)

@@ -1,0 +1,387 @@
+from ml.Base.Cases use by_contra, ex_recᵖ, trunc-prop
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use False-elim⁰, Iff-of_eq, Iff-symm
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use And-intro, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.BinderNameHint use binder_name_hint
+from ml.Init.Classical use not_forall, or_iff_not_imp_right
+from ml.Init.Core use imp_self-simp_1
+from ml.Init.PropLemmas use exists_prop, exists_prop_congr
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Basic.Logic.Basic use Iff-not_left
+from ml.Mathlib.Data.Set.Defs use Set, Set-Nonempty, Set-Nonemptyᵖ, Set-coded, Set-ext, Set-inst_empty_collection, Set-inst_membership, Set-singleton
+from ml.Mathlib.Data.Set.Insert use Set-eq_of_mem-singleton, Set-mem-singleton
+from ml.Mathlib.Tactic.Push.Root use Classical-not_not-simp_2, Mathlib-Tactic-Push-not_exists-simp_1, not_and_eq
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Set-Subsingletonᵖ {ℓu} : {α : Type ℓu} (s : Set {ℓu} α) → Ω
+Set-Subsingletonᵖ {α} s = Allᵖ {ℓu} α (λ x. Allᵖ {0} (El ((Set-inst_membership {ℓu} {α = α}).mem
+  s x)) (λ _. Allᵖ {ℓu} α (λ y. Allᵖ {0} (El ((Set-inst_membership {ℓu} {α = α}).mem s y)) (λ _. Eqᵖ {ℓu}
+  α x y))))
+
+pub record Set-Subsingleton {ℓu} {α : Type ℓu} (s : Set {ℓu} α) : Type 0 where
+  pub out : El (Set-Subsingletonᵖ {ℓu} {α = α} s)
+
+abbrev pub Set-subsingleton_singleton {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (a : α) →
+    let s1 : Set {ℓu} α = Set-singleton {ℓu} {α = α} a in
+    Set-Subsingleton {ℓu} {α = α} s1
+Set-subsingleton_singleton = λ α. λ cα. λ a.
+  let s1 : Set {ℓu} α = Set-singleton {ℓu} {α = α} a in
+  let s2 : Membership {ℓu, ℓu} α (Set {ℓu} α) = Set-inst_membership {ℓu} {α = α} in
+  record { out = ∀ᵖ_intro {ℓu} α (λ x. Allᵖ {0} (El (s2.mem s1 x)) (λ _. Allᵖ {ℓu} α (λ y. Allᵖ {0}
+  (El (s2.mem s1 y)) (λ _. Eqᵖ {ℓu} α x y)))) (λ x. ∀ᵖ_intro {0} (El (s2.mem s1 x)) (λ _. Allᵖ {ℓu}
+  α (λ y. Allᵖ {0} (El (s2.mem s1 y)) (λ _. Eqᵖ {ℓu} α x y))) (λ hx. ∀ᵖ_intro {ℓu} α (λ y. Allᵖ {0}
+  (El (s2.mem s1 y)) (λ _. Eqᵖ {ℓu} α x y)) (λ x1. ∀ᵖ_intro {0} (El (s2.mem s1 x1)) (λ _. Eqᵖ {ℓu}
+  α x x1) (λ hy. coe 1 0 (i. El (Eqᵖ {ℓu} α (Set-eq_of_mem-singleton {ℓu} α cα x a (record { out = hx })
+  i) x1)) (coe 1 0 (i. El (Eqᵖ {ℓu} α a (Set-eq_of_mem-singleton {ℓu} α cα x1 a (record { out = hy }) i)))
+  (≡ᵖ_intro {ℓu} α a a (λ _. a))))))) }
+
+abbrev pub Set-Nontrivialᵖ {ℓu} : {α : Type ℓu} (s : Set {ℓu} α) → Ω
+Set-Nontrivialᵖ {α} s = Existsᵖ {ℓu} α (λ x. Andᵖ ((Set-inst_membership {ℓu} {α = α}).mem s x) (Existsᵖ {ℓu}
+  α (λ y. Andᵖ ((Set-inst_membership {ℓu} {α = α}).mem s y) (◌≢ᵖ◌ {ℓu} {A = α} x y))))
+
+pub record Set-Nontrivial {ℓu} {α : Type ℓu} (s : Set {ℓu} α) : Type 0 where
+  pub out : El (Set-Nontrivialᵖ {ℓu} {α = α} s)
+
+abbrev pub Set-Nontrivial-exists_ne {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (cα : Coded {ℓu} α) → (s : s2) → (hs : Set-Nontrivial {ℓu} {α = α} s) → (z : α) →
+    let s5 = (x : α) × ((s4 s x) × (◌≡◌ {ℓu} {A = α} x z → ⊥)) in
+    let s6 = ∥◌∥₁ {ℓu} s5 in
+    s6
+Set-Nontrivial-exists_ne = λ α.
+  let s2 = Set {ℓu} α in
+  let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ cα. λ s. λ hs. λ z.
+  let s5 = (x : α) × ((s4 s x) × (◌≡◌ {ℓu} {A = α} x z → ⊥)) in
+  let s6 = ∥◌∥₁ {ℓu} s5 in
+  let s7 = α → Ω in
+  let s8 : s2 → s7 = s3.mem in
+  let s9 = ◌≢ᵖ◌ {ℓu} {A = α} in
+  let s10 = binder_name_hint {ℓu, ℓu, 0} {α = α} {β = s7} {γ = Ω} in
+  let s11 : s7 = λ x. Andᵖ (s8 s x) (s9 x z) in
+  by_contra {ℓu} s6 (trunc-prop {ℓu} s5) (λ h.
+  let s12 : El (Allᵖ {ℓu} α (λ x. s10 x s11 (Notᵖ (Andᵖ (s8 s x) (s9 x z))))) = coe 0 1 (i. El (Mathlib-Tactic-Push-not_exists-simp_1 {ℓu}
+  α s11 i)) (¬ᵖ_intro (Existsᵖ {ℓu} α s11) (λ x. h (∃ᵖ_elim {ℓu, ℓu} α s11 (λ x1. (s4 s x1) ×
+  (◌≡◌ {ℓu} {A = α} x1 z → ⊥)) (λ x1 x2.
+  let s13 : Ω = s8 s x1 in
+  let s14 : Ω = s9 x1 z in
+  (record { out = ∧ᵖ_left s13 s14 x2 }, λ x3. ¬ᵖ_elim (Eqᵖ {ℓu} α x1 z) (∧ᵖ_right s13 s14 x2) (≡ᵖ_intro {ℓu}
+  α x1 z x3))) x))) in
+  ex_recᵖ {ℓu, 0} α (λ x. Andᵖ (s8 s x) (Existsᵖ {ℓu} α (λ z1. Andᵖ (s8 s z1) (s9 x z1)))) ⊥ (λ x _ _. x)
+  hs.out (λ x h1.
+  let s13 : s7 = λ y. Andᵖ (s8 s y) (s9 x y) in
+  let s14 : Ω = s8 s x in
+  let s15 : Ω = Existsᵖ {ℓu} α s13 in
+  let s16 : Ω = s9 x z in
+  ex_recᵖ {ℓu, 0} α s13 ⊥ (λ x1 _ _. x1) (∧ᵖ_right s14 s15 h1) (λ y h2.
+  let s17 : Ω = s8 s y in
+  let s18 : Ω = s9 y z in
+  let s19 : Ω = s9 x y in
+  (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} z (≡ᵖ_elim {ℓu} α cα y z (coe 0 1 (i1. El (Classical-not_not-simp_2
+  (Eqᵖ {ℓu} α y z) i1)) (∀ᵖ_elim {0} (El s17) (λ _. Notᵖ s18) (coe 0 1 (i1. El (not_and_eq s17 s18 i1))
+  (∀ᵖ_elim {ℓu} α (λ x1. s10 x1 s11 (Notᵖ (Andᵖ (s8 s x1) (s9 x1 z)))) s12 y)) (∧ᵖ_left s17 s19
+  h2))) i) → ⊥) (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (≡ᵖ_elim {ℓu} α cα x z (coe 0 1 (i1. El (Classical-not_not-simp_2
+  (Eqᵖ {ℓu} α x z) i1)) (∀ᵖ_elim {0} (El s14) (λ _. Notᵖ s16) (coe 0 1 (i1. El (not_and_eq s14 s16 i1))
+  (∀ᵖ_elim {ℓu} α (λ x1. s10 x1 s11 (Notᵖ (Andᵖ (s8 s x1) (s9 x1 z)))) s12 x)) (∧ᵖ_left s14 s15
+  h1))) i) y → ⊥) (λ x1. ¬ᵖ_elim (Eqᵖ {ℓu} α x y) (∧ᵖ_right s17 s19 h2) (≡ᵖ_intro {ℓu} α
+  x y x1)))) (λ _. z))))
+
+abbrev pub Set-subsingleton_or_nontrivial-simp_1_1 : (a : Ω) → (b : Ω) →
+    let s1 = El (Notᵖ b) in
+    let s2 : Ω = Allᵖ {0} s1 (λ _. a) in
+    ◌≡◌ {0} {A = Ω} (Orᵖ a b) s2
+Set-subsingleton_or_nontrivial-simp_1_1 = λ a. λ b.
+  let s1 = El (Notᵖ b) in
+  let s2 : Ω = Allᵖ {0} s1 (λ _. a) in
+  propext {a = Orᵖ a b} {b = s2} (λ x. ∀ᵖ_intro {0} s1 (λ _. a) (λ a1. (or_iff_not_imp_right a b).0 (∨ᵖ_elim {0, 0}
+  a b (El a) (El b) (λ x1. x1) (λ x1. x1) x) (¬ᵖ_elim b a1)), λ x. ∨ᵖ_intro {0, 0} a b (El a) (El b) (λ x1. x1)
+  (λ x1. x1) ((or_iff_not_imp_right a b).1 (λ a1. ∀ᵖ_elim {0} s1 (λ _. a) x (¬ᵖ_intro b a1))))
+
+abbrev pub Set-not_subsingleton_iff-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ (Allᵖ {ℓu_1} α (λ x. p x))) s1
+Set-not_subsingleton_iff-simp_1_3 = λ α. λ p.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+  let s2 : Ω = Allᵖ {ℓu_1} α p in
+  propext {a = Notᵖ s2} {b = s1} (λ x. ∃ᵖ_intro {ℓu_1, 0} α (λ x1. Notᵖ (p x1)) (λ x1. El (p x1) →
+  ⊥) (λ x1. ¬ᵖ_intro (p x1)) ((not_forall {ℓu_1} α p).0 (λ x1. ¬ᵖ_elim s2 x (∀ᵖ_intro {ℓu_1}
+  α p x1))), λ x. ¬ᵖ_intro s2 (λ x1. (not_forall {ℓu_1} α p).1 (∃ᵖ_elim {ℓu_1, 0} α (λ x2. Notᵖ
+  (p x2)) (λ x2. El (p x2) → ⊥) (λ x2. ¬ᵖ_elim (p x2)) x) (∀ᵖ_elim {ℓu_1} α p x1)))
+
+abbrev pub Set-not_subsingleton_iff-simp_1_4 : (b : Ω) → (a : Ω) →
+    let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+    ◌≡◌ {0} {A = Ω} s1 (Andᵖ a b)
+Set-not_subsingleton_iff-simp_1_4 = λ b. λ a.
+  let s1 : Ω = Existsᵖ {0} (El a) (λ _. b) in
+  let s2 : ◌↔◌ {0, 0} (∥◌∥₁ {0} ((El a) × El b)) ((El a) × El b) = exists_prop b a in
+  propext {a = s1} {b = Andᵖ a b} (λ x.
+  let s3 = s2.0 (∃ᵖ_elim {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) x) in
+  ∧ᵖ_intro a b s3.0 s3.1, λ x. ∃ᵖ_intro {0, 0} (El a) (λ _. b) (λ _. El b) (λ _ x1. x1) (s2.1 (∧ᵖ_left
+  a b x, ∧ᵖ_right a b x)))
+
+abbrev pub Set-not_subsingleton_iff {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    (cα : Coded {ℓu} α) → (s : s2) → ◌↔◌ {0, 0} (Set-Subsingleton {ℓu} {α = α} s → ⊥) (Set-Nontrivial {ℓu}
+    {α = α} s)
+Set-not_subsingleton_iff = λ α.
+  let s2 = Set {ℓu} α in
+  λ cα. λ s.
+  let s3 = λ (a : Ω) (b : Ω). Iff-of_eq {a = a} {b = b} in
+  let s4 = α → Ω in
+  let s5 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  let s6 : s2 → s4 = s5.mem in
+  let s7 = ◌≢ᵖ◌ {ℓu} {A = α} in
+  let s8 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s5⦄ in
+  let s9 : s4 = λ x. Andᵖ (s6 s x) (Existsᵖ {ℓu} α (λ x1. Andᵖ (s6 s x1) (s7 x x1))) in
+  let s10 : s4 = λ x. Allᵖ {0} (El (s6 s x)) (λ _. Allᵖ {ℓu} α (λ x1. Allᵖ {0} (El (s6 s x1)) (λ _. Eqᵖ {ℓu}
+  α x x1))) in
+  let s11 : Ω = Notᵖ (Allᵖ {ℓu} α s10) in
+  let s12 = ∥◌∥₁ {ℓu} ((x : α) × ((s8 s x) × ∥◌∥₁ {ℓu} ((x1 : α) × ((s8 s x1) × (◌≡◌ {ℓu}
+  {A = α} x x1 → ⊥))))) in
+  let s13 : Ω = Existsᵖ {ℓu} α (λ x. Andᵖ (s6 s x) (Existsᵖ {ℓu} α (λ x1. Andᵖ (s6 s x1) (Notᵖ
+  (Eqᵖ {ℓu} α x x1))))) in
+  let s14 : Ω = Existsᵖ {ℓu} α s9 in
+  let s15 = coe 1 0 (i. El (iff_self s13 i)) ⊤ᵖ_intro in
+  let s16 : ◌↔◌ {0, ℓu} (El s11) s12 = coe 1 0 (i. ◌↔◌ {0, ℓu} (El ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s11 (Existsᵖ {ℓu} α (λ x.
+  let s17 : Ω = s6 s x in
+  let s18 = El s17 in
+  let s19 : s4 = λ y. Allᵖ {0} (El (s6 s y)) (λ _. Eqᵖ {ℓu} α x y) in
+  let s20 : Ω = Allᵖ {ℓu} α s19 in
+  let s21 : Ω = Notᵖ s20 in
+  let s22 : Ω = Existsᵖ {ℓu} α (λ y. Existsᵖ {0} (El (s6 s y)) (λ _. Notᵖ (Eqᵖ {ℓu} α x y))) in
+  let s23 = El s22 in
+  let s24 = El s21 in
+  let s25 : ◌↔◌ {0, 0} (∥◌∥₁ {0} (s18 × s24)) (∥◌∥₁ {0} (s18 × s23)) = exists_prop_congr
+  s17 s17 (λ _. s21) (λ _. s22) (λ _. s3 s21 s22 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s21 (Existsᵖ {ℓu} α
+  (λ x1. Set-not_subsingleton_iff-simp_1_3 {0} (El (s6 s x1)) (λ _. Eqᵖ {ℓu} α x x1) i2))) (Set-not_subsingleton_iff-simp_1_3 {ℓu}
+  α s19))) (s3 s17 s17 (λ _. s17)) in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Notᵖ (Allᵖ {0} s18 (λ _. s20))) (propext {a = Existsᵖ {0} s18 (λ _. s21)}
+  {b = Existsᵖ {0} s18 (λ _. s22)} (λ x1. ∃ᵖ_intro {0, 0} s18 (λ _. s22) (λ _. s23) (λ _ x2. x2) (s25.0
+  (∃ᵖ_elim {0, 0} s18 (λ _. s21) (λ _. s24) (λ _ x2. x2) x1)), λ x1. ∃ᵖ_intro {0, 0} s18 (λ _. s21)
+  (λ _. s24) (λ _ x2. x2) (s25.1 (∃ᵖ_elim {0, 0} s18 (λ _. s22) (λ _. s23) (λ _ x2. x2) x1))) i2)) (Set-not_subsingleton_iff-simp_1_3 {0}
+  s18 (λ _. s20))) i1))) (Set-not_subsingleton_iff-simp_1_3 {ℓu} α s10)) i)) s12) (coe 1 0 (i. ◌↔◌ {0, ℓu}
+  (El (Existsᵖ {ℓu} α (λ x.
+  let s17 : Ω = s6 s x in
+  let s18 = El s17 in
+  let s19 : Ω = Existsᵖ {ℓu} α (λ y. Existsᵖ {0} (El (s6 s y)) (λ _. Notᵖ (Eqᵖ {ℓu} α x y))) in
+  let s20 : Ω = Existsᵖ {0} s18 (λ _. s19) in
+  let s21 : Ω = Existsᵖ {ℓu} α (λ y. Andᵖ (s6 s y) (Notᵖ (Eqᵖ {ℓu} α x y))) in
+  let s22 = El s21 in
+  let s23 = El s19 in
+  let s24 : ◌↔◌ {0, 0} (∥◌∥₁ {0} (s18 × s23)) (∥◌∥₁ {0} (s18 × s22)) = exists_prop_congr
+  s17 s17 (λ _. s19) (λ _. s21) (λ _. s3 s19 s21 (λ i1. Existsᵖ {ℓu} α (λ x1. Set-not_subsingleton_iff-simp_1_4
+  (Notᵖ (Eqᵖ {ℓu} α x x1)) (s6 s x1) i1))) (s3 s17 s17 (λ _. s17)) in
+  (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s20 (Set-not_subsingleton_iff-simp_1_4 s21 s17 i1)) (propext {a = s20} {b = Existsᵖ {0}
+  s18 (λ _. s21)} (λ x1. ∃ᵖ_intro {0, 0} s18 (λ _. s21) (λ _. s22) (λ _ x2. x2) (s24.0 (∃ᵖ_elim {0, 0}
+  s18 (λ _. s19) (λ _. s23) (λ _ x2. x2) x1)), λ x1. ∃ᵖ_intro {0, 0} s18 (λ _. s19) (λ _. s23) (λ _ x2. x2)
+  (s24.1 (∃ᵖ_elim {0, 0} s18 (λ _. s21) (λ _. s22) (λ _ x2. x2) x1))))) i))) s12) (λ x. ∃ᵖ_elim {ℓu, ℓu}
+  α s9 (λ x1. (s8 s x1) × ∥◌∥₁ {ℓu} ((x2 : α) × ((s8 s x2) × (◌≡◌ {ℓu} {A = α} x1 x2 →
+  ⊥)))) (λ x1 x2.
+  let s17 : Ω = s6 s x1 in
+  let s18 : s4 = λ x3. Andᵖ (s6 s x3) (s7 x1 x3) in
+  let s19 : Ω = Existsᵖ {ℓu} α s18 in
+  (record { out = ∧ᵖ_left s17 s19 x2 }, ∃ᵖ_elim {ℓu, ℓu} α s18 (λ x3. (s8 s x3) × (◌≡◌ {ℓu}
+  {A = α} x1 x3 → ⊥)) (λ x3 x4.
+  let s20 : Ω = s6 s x3 in
+  let s21 : Ω = s7 x1 x3 in
+  (record { out = ∧ᵖ_left s20 s21 x4 }, λ x5. ¬ᵖ_elim (Eqᵖ {ℓu} α x1 x3) (∧ᵖ_right s20 s21 x4)
+  (≡ᵖ_intro {ℓu} α x1 x3 x5))) (∧ᵖ_right s17 s19 x2))) (↔ᵖ_mp s13 s14 s15 x), λ x. ↔ᵖ_mpr s13
+  s14 s15 (∃ᵖ_intro {ℓu, ℓu} α s9 (λ x1. (s8 s x1) × ∥◌∥₁ {ℓu} ((x2 : α) × ((s8 s x2) ×
+  (◌≡◌ {ℓu} {A = α} x1 x2 → ⊥)))) (λ x1 x2.
+  let s17 : s4 = λ x3. Andᵖ (s6 s x3) (s7 x1 x3) in
+  ∧ᵖ_intro (s6 s x1) (Existsᵖ {ℓu} α s17) x2.0.out (∃ᵖ_intro {ℓu, ℓu} α s17 (λ x3. (s8 s x3) ×
+  (◌≡◌ {ℓu} {A = α} x1 x3 → ⊥)) (λ x3 x4. ∧ᵖ_intro (s6 s x3) (s7 x1 x3) x4.0.out (¬ᵖ_intro
+  (Eqᵖ {ℓu} α x1 x3) (λ x5. x4.1 (≡ᵖ_elim {ℓu} α cα x1 x3 x5)))) x2.1)) x))) in
+  let s17 : Ω = Set-Subsingletonᵖ {ℓu} {α = α} s in
+  (λ x. record { out = ∃ᵖ_intro {ℓu, ℓu} α s9 (λ x1. (s8 s x1) × ∥◌∥₁ {ℓu} ((x2 : α) × ((s8
+  s x2) × (◌≡◌ {ℓu} {A = α} x1 x2 → ⊥)))) (λ x1 x2.
+  let s18 : s4 = λ x3. Andᵖ (s6 s x3) (s7 x1 x3) in
+  ∧ᵖ_intro (s6 s x1) (Existsᵖ {ℓu} α s18) x2.0.out (∃ᵖ_intro {ℓu, ℓu} α s18 (λ x3. (s8 s x3) ×
+  (◌≡◌ {ℓu} {A = α} x1 x3 → ⊥)) (λ x3 x4. ∧ᵖ_intro (s6 s x3) (s7 x1 x3) x4.0.out (¬ᵖ_intro
+  (Eqᵖ {ℓu} α x1 x3) (λ x5. x4.1 (≡ᵖ_elim {ℓu} α cα x1 x3 x5)))) x2.1)) (s16.0 (¬ᵖ_intro s17 (λ x1. x
+  (record { out = x1 })))) }, λ x x1. ¬ᵖ_elim s17 (s16.1 (∃ᵖ_elim {ℓu, ℓu} α s9 (λ x2. (s8 s x2) ×
+  ∥◌∥₁ {ℓu} ((x3 : α) × ((s8 s x3) × (◌≡◌ {ℓu} {A = α} x2 x3 → ⊥)))) (λ x2 x3.
+  let s18 : Ω = s6 s x2 in
+  let s19 : s4 = λ x4. Andᵖ (s6 s x4) (s7 x2 x4) in
+  let s20 : Ω = Existsᵖ {ℓu} α s19 in
+  (record { out = ∧ᵖ_left s18 s20 x3 }, ∃ᵖ_elim {ℓu, ℓu} α s19 (λ x4. (s8 s x4) × (◌≡◌ {ℓu}
+  {A = α} x2 x4 → ⊥)) (λ x4 x5.
+  let s21 : Ω = s6 s x4 in
+  let s22 : Ω = s7 x2 x4 in
+  (record { out = ∧ᵖ_left s21 s22 x5 }, λ x6. ¬ᵖ_elim (Eqᵖ {ℓu} α x2 x4) (∧ᵖ_right s21 s22 x5)
+  (≡ᵖ_intro {ℓu} α x2 x4 x6))) (∧ᵖ_right s18 s20 x3))) x.out)) x1.out)
+
+abbrev pub Set-not_nontrivial_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (s : Set {ℓu} α) →
+    let s2 = Set-Nontrivial {ℓu} {α = α} s in
+    let s3 = Set-Subsingleton {ℓu} {α = α} s in
+    ◌↔◌ {0, 0} (s2 → ⊥) s3
+Set-not_nontrivial_iff = λ α. λ cα. λ s.
+  let s2 = Set-Nontrivial {ℓu} {α = α} s in
+  let s3 = Set-Subsingleton {ℓu} {α = α} s in
+  let s4 : Ω = Set-Nontrivialᵖ {ℓu} {α = α} s in
+  let s5 = El s4 in
+  let s6 : Ω = Set-Subsingletonᵖ {ℓu} {α = α} s in
+  let s7 : Ω = Notᵖ s6 in
+  let s8 : ◌↔◌ {0, 0} (s3 → ⊥) s2 = Set-not_subsingleton_iff {ℓu} α cα s in
+  let s9 : ◌↔◌ {0, 0} s5 (El s7) = Iff-symm {a = s7} {b = s4} (λ x. (s8.0 (λ x1. ¬ᵖ_elim s6 x x1.out)).out,
+  λ x. ¬ᵖ_intro s6 (λ x1. s8.1 (record { out = x }) (record { out = x1 }))) in
+  let s10 : ◌↔◌ {0, 0} (s5 → ⊥) (El s6) = Iff-not_left s4 s6 (λ x. ¬ᵖ_elim s6 (s9.0 x), λ x. s9.1
+  (¬ᵖ_intro s6 x)) in
+  (λ x. record { out = s10.0 (λ x1. x (record { out = x1 })) }, λ x x1. s10.1 x.out x1.out)
+
+abbrev pub Set-not_nontrivial_iff-simp_1 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (s : Set {ℓu}
+    α) →
+    let s2 : Ω = Set-Nontrivialᵖ {ℓu} {α = α} s in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Set-Subsingletonᵖ {ℓu} {α = α} s in
+    ◌≡◌ {0} {A = Ω} s3 s4
+Set-not_nontrivial_iff-simp_1 = λ α. λ cα. λ s.
+  let s2 : Ω = Set-Nontrivialᵖ {ℓu} {α = α} s in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Set-Subsingletonᵖ {ℓu} {α = α} s in
+  propext {a = s3} {b = s4} (λ x. ((Set-not_nontrivial_iff {ℓu} α cα s).0 (λ x1. ¬ᵖ_elim s2 x x1.out)).out,
+  λ x. ¬ᵖ_intro s2 (λ x1. (Set-not_nontrivial_iff {ℓu} α cα s).1 (record { out = x }) (record { out = x1 })))
+
+abbrev pub Set-Nontrivial-nonempty-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    let s5 = α → Ω in
+    let s6 : s2 → s5 = s3.mem in
+    let s7 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+    (cα : Coded {ℓu_1} α) → (s : s2) →
+    let s8 : s5 = λ x. Andᵖ (s6 s x) (Existsᵖ {ℓu_1} α (λ x1. Andᵖ (s6 s x1) (s7 x x1))) in
+    (motive : El (Set-Nontrivialᵖ {ℓu_1} {α = α} s) → Ω) → (hs : Set-Nontrivial {ℓu_1} {α = α} s) →
+    (h_1 : (x : α) →
+    let s9 : Ω = s6 s x in
+    let s10 : s5 = λ y. Andᵖ (s6 s y) (s7 x y) in
+    let s11 : Ω = Existsᵖ {ℓu_1} α s10 in
+    (hx : s4 s x) → (right : ∥◌∥₁ {ℓu_1} ((y : α) × ((s4 s y) × (◌≡◌ {ℓu_1} {A = α} x y →
+    ⊥)))) →
+    let s12 : (El s9) × El s11 = And-intro {a = s9} {b = s11} hx.out (∃ᵖ_intro {ℓu_1, ℓu_1} α s10 (λ y. (s4
+    s y) × (◌≡◌ {ℓu_1} {A = α} x y → ⊥)) (λ y x1. ∧ᵖ_intro (s6 s y) (s7 x y) x1.0.out (¬ᵖ_intro
+    (Eqᵖ {ℓu_1} α x y) (λ x2. x1.1 (≡ᵖ_elim {ℓu_1} α cα x y x2)))) right) in
+    El (motive (∃ᵖ_intro {ℓu_1, 0} α s8 (λ x1. El (Andᵖ (s6 s x1) (Existsᵖ {ℓu_1} α (λ x2. Andᵖ
+    (s6 s x2) (s7 x1 x2))))) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = s8} x (∧ᵖ_intro s9 s11 s12.0
+    s12.1))))) → El (motive hs.out)
+Set-Nontrivial-nonempty-match_1_1 = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s5 = α → Ω in
+  let s6 : s2 → s5 = s3.mem in
+  let s7 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  λ cα. λ s.
+  let s8 : s5 = λ x. Andᵖ (s6 s x) (Existsᵖ {ℓu_1} α (λ x1. Andᵖ (s6 s x1) (s7 x x1))) in
+  λ motive. λ hs. λ h_1. ex_recᵖ {ℓu_1, 0} α s8 (El (motive hs.out)) (λ x _ _. x) hs.out (λ w h.
+  let s9 : Ω = s6 s w in
+  let s10 : s5 = λ y. Andᵖ (s6 s y) (s7 w y) in
+  let s11 : Ω = Existsᵖ {ℓu_1} α s10 in
+  h_1 w (record { out = ∧ᵖ_left s9 s11 h }) (∃ᵖ_elim {ℓu_1, ℓu_1} α s10 (λ y. (s4 s y) × (◌≡◌ {ℓu_1}
+  {A = α} w y → ⊥)) (λ y x.
+  let s12 : Ω = s6 s y in
+  let s13 : Ω = s7 w y in
+  (record { out = ∧ᵖ_left s12 s13 x }, λ x1. ¬ᵖ_elim (Eqᵖ {ℓu_1} α w y) (∧ᵖ_right s12 s13 x) (≡ᵖ_intro {ℓu_1}
+  α w y x1))) (∧ᵖ_right s9 s11 h)))
+
+abbrev pub Set-Nontrivial-nonempty {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (s : Set {ℓu} α) →
+    (hs : Set-Nontrivial {ℓu} {α = α} s) → Set-Nonempty {ℓu} {α = α} s
+Set-Nontrivial-nonempty = λ α. λ cα. λ s. λ hs. record { out = Set-Nontrivial-nonempty-match_1_1 {ℓu} α
+  cα s (λ _. Set-Nonemptyᵖ {ℓu} {α = α} s) hs (λ x hx _. ∃ᵖ_of {ℓu} α ((Set-inst_membership {ℓu}
+  {α = α}).mem s) x hx.out) }
+
+abbrev pub Set-subsingleton_empty {ℓu} : (α : Type ℓu) →
+    let s1 : Set {ℓu} α = (Set-inst_empty_collection {ℓu} {α = α}).empty_collection in
+    Set-Subsingleton {ℓu} {α = α} s1
+Set-subsingleton_empty = λ α.
+  let s1 : Set {ℓu} α = (Set-inst_empty_collection {ℓu} {α = α}).empty_collection in
+  let s2 : Set {ℓu} α → α → Ω = (Set-inst_membership {ℓu} {α = α}).mem in
+  record { out = ∀ᵖ_intro {ℓu} α (λ x. Allᵖ {0} (El (s2 s1 x)) (λ _. Allᵖ {ℓu} α (λ y. Allᵖ {0}
+  (El (s2 s1 y)) (λ _. Eqᵖ {ℓu} α x y)))) (λ x.
+  let s3 : Ω = Allᵖ {ℓu} α (λ y. Allᵖ {0} (El (s2 s1 y)) (λ _. Eqᵖ {ℓu} α x y)) in
+  ∀ᵖ_intro {0} (El Falseᵖ) (λ _. s3) (λ h. False-elim⁰ {C = s3} (⊥ᵖ_elim h))) }
+
+abbrev pub Set-subsingleton_or_nontrivial {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (s : Set {ℓu}
+    α) →
+    let s2 = Set-Subsingleton {ℓu} {α = α} s in
+    let s3 = Set-Nontrivial {ℓu} {α = α} s in
+    ◌∨₁◌ {0, 0} s2 s3
+Set-subsingleton_or_nontrivial = λ α. λ cα. λ s.
+  let s2 = Set-Subsingleton {ℓu} {α = α} s in
+  let s3 = Set-Nontrivial {ℓu} {α = α} s in
+  let s4 : Ω = Set-Subsingletonᵖ {ℓu} {α = α} s in
+  let s5 : Ω = Set-Nontrivialᵖ {ℓu} {α = α} s in
+  ∨ᵖ_elim {0, 0} s4 s5 s2 s3 (λ a. record { out = a }) (λ x. record { out = x }) (coe 1 0 (i. El (Set-subsingleton_or_nontrivial-simp_1_1
+  s4 s5 i)) (∀ᵖ_intro {0} (El (Notᵖ s5)) (λ _. s4) (λ x. ∀ᵖ_elim {0} (El s4) (λ _. s4) (coe 1 0 (i. El
+  (imp_self-simp_1 s4 i)) ⊤ᵖ_intro) (coe 0 1 (i. El (Set-not_nontrivial_iff-simp_1 {ℓu} α cα s i)) x))))
+
+abbrev pub Set-Subsingleton-eq-singleton_of_mem {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+    let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (cα : Coded {ℓu} α) → (s : s2) → (hs : Set-Subsingleton {ℓu} {α = α} s) → (x : α) →
+    let s5 : s2 = Set-singleton {ℓu} {α = α} x in
+    (hx : s4 s x) → ◌≡◌ {ℓu} {A = s2} s s5
+Set-Subsingleton-eq-singleton_of_mem = λ α.
+  let s2 = Set {ℓu} α in
+  let s3 : Membership {ℓu, ℓu} α s2 = Set-inst_membership {ℓu} {α = α} in
+  let s4 = Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ cα. λ s. λ hs. λ x.
+  let s5 : s2 = Set-singleton {ℓu} {α = α} x in
+  λ hx.
+  let s6 : s2 → α → Ω = s3.mem in
+  Set-ext {ℓu} α s s5 (λ x1. (λ hy. coe 0 1 (i. s4 s5 (≡ᵖ_elim {ℓu} α cα x x1 (∀ᵖ_elim {0} (El
+  (s6 s x1)) (λ _. Eqᵖ {ℓu} α x x1) (∀ᵖ_elim {ℓu} α (λ y. Allᵖ {0} (El (s6 s y)) (λ _. Eqᵖ {ℓu}
+  α x y)) (∀ᵖ_elim {0} (El (s6 s x)) (λ _. Allᵖ {ℓu} α (λ y. Allᵖ {0} (El (s6 s y)) (λ _. Eqᵖ {ℓu}
+  α x y))) (∀ᵖ_elim {ℓu} α (λ x2. Allᵖ {0} (El (s6 s x2)) (λ _. Allᵖ {ℓu} α (λ x3. Allᵖ {0}
+  (El (s6 s x3)) (λ _. Eqᵖ {ℓu} α x2 x3)))) hs.out x) hx.out) x1) hy.out) i)) (Set-mem-singleton {ℓu} α
+  x), λ hy. coe 1 0 (i. s4 s (Set-eq_of_mem-singleton {ℓu} α cα x1 x hy i)) hx))
+
+abbrev pub Set-subsingleton_iff_singleton {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    (cα : Coded {ℓu} α) → (s : s2) → (x : α) → (hx : Membership-mem {ℓu, ℓu} {α = α} {γ = s2}
+    ⦃i = Set-inst_membership {ℓu} {α = α}⦄ s x) → ◌↔◌ {0, ℓu} (Set-Subsingleton {ℓu} {α = α}
+    s) (◌≡◌ {ℓu} {A = s2} s (Set-singleton {ℓu} {α = α} x))
+Set-subsingleton_iff_singleton = λ α.
+  let s2 = Set {ℓu} α in
+  λ cα. λ s. λ x. λ hx. (λ h. Set-Subsingleton-eq-singleton_of_mem {ℓu} α cα s h x hx, λ h. coe 1 0 (i. Set-Subsingleton {ℓu}
+  {α = α} (h i)) (Set-subsingleton_singleton {ℓu} α cα x))
+
+abbrev pub Set-eq-singleton_or_nontrivial {ℓu} : (α : Type ℓu) →
+    let s2 = Set {ℓu} α in
+    (cα : Coded {ℓu} α) → (a : α) →
+    let s3 : s2 = Set-singleton {ℓu} {α = α} a in
+    (s : s2) →
+    let s4 = ◌≡◌ {ℓu} {A = s2} s s3 in
+    let s5 = Set-Nontrivial {ℓu} {α = α} s in
+    (ha : Membership-mem {ℓu, ℓu} {α = α} {γ = s2} ⦃i = Set-inst_membership {ℓu} {α = α}⦄ s a) →
+    ◌∨₁◌ {ℓu, 0} s4 s5
+Set-eq-singleton_or_nontrivial = λ α.
+  let s2 = Set {ℓu} α in
+  λ cα. λ a.
+  let s3 : s2 = Set-singleton {ℓu} {α = α} a in
+  λ s.
+  let s4 = ◌≡◌ {ℓu} {A = s2} s s3 in
+  let s5 = Set-Nontrivial {ℓu} {α = α} s in
+  λ ha.
+  let s6 : Coded {ℓu} s2 = Set-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s7 : Ω = Eqᵖ {ℓu} s2 s s3 in
+  let s8 : Ω = Set-Nontrivialᵖ {ℓu} {α = α} s in
+  let s9 : Ω = Set-Subsingletonᵖ {ℓu} {α = α} s in
+  let s10 = Set-Subsingleton {ℓu} {α = α} s in
+  let s11 : ◌↔◌ {0, ℓu} s10 s4 = Set-subsingleton_iff_singleton {ℓu} α cα s a ha in
+  ∨ᵖ_elim {ℓu, 0} s7 s8 s4 s5 (≡ᵖ_elim {ℓu} s2 s6 s s3) (λ x. record { out = x }) (coe 0 1 (i. El (Orᵖ
+  (propext {a = s9} {b = s7} (λ x. ≡ᵖ_intro {ℓu} s2 s s3 (s11.0 (record { out = x })), λ x. (s11.1 (≡ᵖ_elim {ℓu}
+  s2 s6 s s3 x)).out) i) s8)) (∨ᵖ_intro {0, 0} s9 s8 s10 s5 (λ x. x.out) (λ x. x.out) (Set-subsingleton_or_nontrivial {ℓu}
+  α cα s)))

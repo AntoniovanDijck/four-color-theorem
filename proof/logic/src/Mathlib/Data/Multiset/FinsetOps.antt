@@ -1,0 +1,917 @@
+from ml.Base.Cases use by_cases
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Iffᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Quot-induction_on, eq_self
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use HasSubset, LE, Membership, ◌≤◌, ◌⊆ₗ◌
+from ml.Base.Primitives use And-intro, Or-inl, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Quot use Quot, Quot-mk, Quot-sound
+from ml.Batteries.Data.List.Basic use List-union
+from ml.Batteries.Data.List.Lemmas use List-mem-union_iff
+from ml.Batteries.Data.List.Perm use List-Perm-union, List-Sublist-subperm
+from ml.Init.Core use Quotient-lift_on₂, Setoid, Setoid-R, and_comm, inst_lawful_b_eq
+from ml.Init.Data.List.Basic use List-Nodupᵖ, List-insert, List-inst_membership
+from ml.Init.Data.List.Lemmas use List-insert_of_mem, List-insert_of_not_mem, List-mem-insert_iff
+from ml.Init.Data.List.Perm use List-Perm-insert, List-is_setoid
+from ml.Init.Data.List.Sublist use List-IsSuffix-sublist
+from ml.Init.Prelude use BEq, DecidableEq, DecidablePred, List, Quot-lift_on, inst_b_eq_of_decidable_eq
+from ml.Init.PropLemmas use and_left_comm
+from ml.Init.SimpLemmas use and_assoc, iff_self, true_and, true_or
+from ml.Mathlib.Data.List.Infix use List-sublist_insert
+from ml.Mathlib.Data.List.Lattice use List-suffix_union_right
+from ml.Mathlib.Data.List.Nodup use List-Nodup-insert, List-Nodup-union
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-cons-erase, Multiset-erase
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-Nodup, Multiset-Nodupᵖ, Multiset-coded, Multiset-decidable_mem, Multiset-inst_has_subset, Multiset-inst_membership, Multiset-inst_partial_order, Multiset-le_iff_subset, Multiset-mem_of_le, Multiset-of_list, Multiset-subset_iff, Multiset-subset_of_le
+from ml.Mathlib.Data.Multiset.Filter use Multiset-Nodup-filter, Multiset-filter, Multiset-le-filter, Multiset-mem-filter-simp_1
+from ml.Mathlib.Data.Multiset.UnionInter use Multiset-inter, Multiset-inter-le_left, Multiset-inter-le_right, Multiset-le-inter, Multiset-le-union_left, Multiset-le-union_right, Multiset-union, Multiset-union-le
+from ml.Mathlib.Data.Multiset.ZeroCons use Multiset-cons, Multiset-cons-le-cons_iff, Multiset-cons-subset, Multiset-induction_on, Multiset-le-cons_of_not_mem, Multiset-zero, Multiset-zero-subset-simp_1
+from ml.Mathlib.Data.Quot use Quot-induction_on₂
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder, le_antisymm, le_rfl, le_trans
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-ndinter {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ (s t : Multiset {ℓu_1} α) → Multiset {ℓu_1} α
+Multiset-ndinter {α} ⦃cα⦄ ⦃i1⦄ s t = Multiset-filter {ℓu_1} {α = α} ⦃cα = cα⦄ ((Multiset-inst_membership {ℓu_1}
+  {α = α} ⦃cα = cα⦄).mem t) ⦃i1 = λ a. Multiset-decidable_mem {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  a t⦄ s
+
+abbrev pub Multiset-ndunion {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ (s t : Multiset {ℓu_1} α) → Multiset {ℓu_1} α
+Multiset-ndunion {α} ⦃cα⦄ ⦃i1⦄ s t =
+  let s2 = List {ℓu_1} α in
+  let s3 : Setoid {ℓu_1} s2 = List-is_setoid {ℓu_1} α in
+  let s4 = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s5 : s2 → s2 → Ω = s3.r in
+  Quotient-lift_on₂ {ℓu_1, ℓu_1, ℓu_1} {α = s2} {β = s2} {φ = Multiset {ℓu_1} α} ⦃cφ = Multiset-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ {s₁ = s3} {s₂ = s3} s t (λ l₁ l₂. Multiset-of_list {ℓu_1} {α = α} (List-union {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = s4⦄ l₁ l₂)) (λ x x1 x2 x3 p₁ p₂.
+  let s6 : s2 = List-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s4⦄ x x1 in
+  let s7 : s2 = List-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s4⦄ x2 x3 in
+  ≡ᵖ_intro {ℓu_1} (Quot {ℓu_1} {α = s2} s5) (Quot-mk {ℓu_1} {α = s2} s5 s6) (Quot-mk {ℓu_1} {α = s2}
+  s5 s7) (Quot-sound {ℓu_1} {α = s2} {r = s5} {a = s6} {b = s7} (List-Perm-union {ℓu_1} α cα s4 (inst_lawful_b_eq {ℓu_1}
+  α cα i1) x x2 x1 x3 (record { out = p₁.out }) (record { out = p₂.out })).out))
+
+abbrev pub Multiset-mem-ndunion {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s5 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    (a : α) →
+    let s6 = s4 s a in
+    let s7 = s4 t a in
+    ◌↔◌ {0, 0} (s4 s5 a) (◌∨₁◌ {0, 0} s6 s7)
+Multiset-mem-ndunion = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1. λ s. λ t.
+  let s5 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  λ a.
+  let s6 = s4 s a in
+  let s7 = s4 t a in
+  let s8 = List {ℓu_1} α in
+  let s9 : s8 → s8 → Ω = (List-is_setoid {ℓu_1} α).r in
+  let s10 : Membership {ℓu_1, ℓu_1} α s8 = List-inst_membership {ℓu_1} {α = α} in
+  let s11 : s8 → α → Ω = s10.mem in
+  let s12 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s8} ⦃i = s10⦄ in
+  let s13 : s2 → α → Ω = s3.mem in
+  let s14 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s15 : Ω = s13 s a in
+  let s16 : Ω = s13 t a in
+  let s17 : Ω = s13 s5 a in
+  let s18 : Ω = Orᵖ s15 s16 in
+  let s19 : El (Iffᵖ s17 s18) = Quot-induction_on₂ {ℓu_1, ℓu_1} s8 s8 s9 s9 (λ x x1. Iffᵖ (s13 (Multiset-ndunion {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ x x1) a) (Orᵖ (s13 x a) (s13 x1 a))) s t (λ a1 b.
+  let s20 : Ω = s11 a1 a in
+  let s21 = s12 a1 a in
+  let s22 : Ω = s11 b a in
+  let s23 = s12 b a in
+  let s24 = (let a2 : (l₁ : s8) → (l₂ : s8) → ◌↔◌ {0, 0} (s12 (List-union {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = s14⦄ l₁ l₂) a) (◌∨₁◌ {0, 0} (s12 l₁ a) (s12 l₂ a)) = λ l₁ l₂. List-mem-union_iff {ℓu_1}
+  α cα s14 (inst_lawful_b_eq {ℓu_1} α cα i1) a l₁ l₂ in a2) a1 b in
+  ↔ᵖ_intro (s11 (List-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = s14⦄ a1 b) a) (Orᵖ s20 s22) (λ x. ∨ᵖ_intro {0, 0}
+  s20 s22 s21 s23 (λ x1. x1.out) (λ x1. x1.out) (s24.0 (record { out = x }))) (λ x. (s24.1 (∨ᵖ_elim {0, 0}
+  s20 s22 s21 s23 (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) x)).out)) in
+  (λ x. ∨ᵖ_elim {0, 0} s15 s16 s6 s7 (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) (↔ᵖ_mp s17
+  s18 s19 x.out), λ x. record { out = ↔ᵖ_mpr s17 s18 s19 (∨ᵖ_intro {0, 0} s15 s16 s6 s7 (λ x1. x1.out)
+  (λ x1. x1.out) x) })
+
+abbrev pub Multiset-subset-ndunion_left {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    ◌⊆ₗ◌ {ℓu_1} {α = s2} ⦃i = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄⦄ s s3
+Multiset-subset-ndunion_left = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  let s4 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 : s2 → α → Ω = s4.mem in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {0} (El (s5 s x)) (λ _. s5 s3 x)) (λ x.
+  let s7 : Ω = s5 s x in
+  let s8 = El s7 in
+  let s9 : Ω = s5 t x in
+  ∀ᵖ_intro {0} s8 (λ _. s5 s3 x) (λ h. ((Multiset-mem-ndunion {ℓu_1} α cα i1 s t x).1 (∨ᵖ_elim {0, 0}
+  s7 s9 (s6 s x) (s6 t x) (λ h1. record { out = h1 }) (λ x1. record { out = x1 }) (∨ᵖ_intro {0, 0} s7 s9 s8
+  (El s9) (λ h1. h1) (λ x1. x1) (Or-inl {a = s7} {b = s9} h)))).out)) }
+
+abbrev pub Multiset-le-ndunion_left {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    (d : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → ◌≤◌ {ℓu_1} {α = s2} ⦃i = (Multiset-inst_partial_order {ℓu_1}
+    {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ s s3
+Multiset-le-ndunion_left = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  λ d. (Multiset-le_iff_subset {ℓu_1} α cα s s3 d).1 (Multiset-subset-ndunion_left {ℓu_1} α cα i1 s t)
+
+abbrev pub Multiset-le-ndinter-simp_1_2 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s4 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (p : α → Ω) → (i1 : DecidablePred {ℓu_1} {α = α} p) → (s : s2) →
+    let s5 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s4.mem s a)) (λ _. p a)) in
+    (t : s2) →
+    let s6 : s2 = Multiset-filter {ℓu_1} {α = α} ⦃cα = cα⦄ p ⦃i1 = i1⦄ t in
+    let s7 : Ω = s3.le s s6 in
+    let s8 : Ω = s3.le s t in
+    let s9 : Ω = Andᵖ s8 s5 in
+    ◌≡◌ {0} {A = Ω} s7 s9
+Multiset-le-ndinter-simp_1_2 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s4 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ p. λ i1. λ s.
+  let s5 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s4.mem s a)) (λ _. p a)) in
+  λ t.
+  let s6 : s2 = Multiset-filter {ℓu_1} {α = α} ⦃cα = cα⦄ p ⦃i1 = i1⦄ t in
+  let s7 : Ω = s3.le s s6 in
+  let s8 : Ω = s3.le s t in
+  let s9 : Ω = Andᵖ s8 s5 in
+  let s10 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  let s11 : ◌↔◌ {0, ℓu_1} (s10 s s6) ((s10 s t) × ((a : α) → Membership-mem {ℓu_1, ℓu_1} {α = α}
+  {γ = s2} ⦃i = s4⦄ s a → El (p a))) = Multiset-le-filter {ℓu_1} α cα p i1 s t in
+  propext {a = s7} {b = s9} (λ x.
+  let s12 = s11.0 (record { out = x }) in
+  ∧ᵖ_intro s8 s5 s12.0.out (∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s4.mem s a)) (λ _. p a)) (λ a. ∀ᵖ_intro {0}
+  (El (s4.mem s a)) (λ _. p a) (λ a1. s12.1 a (record { out = a1 })))), λ x. (s11.1 (record { out = ∧ᵖ_left
+  s8 s5 x }, λ a a1. ∀ᵖ_elim {0} (El (s4.mem s a)) (λ _. p a) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0}
+  (El (s4.mem s a2)) (λ _. p a2)) (∧ᵖ_right s8 s5 x) a) a1.out)).out)
+
+abbrev pub Multiset-ndunion-le-simp_1_5 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Andᵖ a b in
+    (c : Ω) →
+    let s2 : Ω = Andᵖ s1 c in
+    let s3 : Ω = Andᵖ b c in
+    let s4 : Ω = Andᵖ a s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Multiset-ndunion-le-simp_1_5 = λ a. λ b.
+  let s1 : Ω = Andᵖ a b in
+  λ c.
+  let s2 : Ω = Andᵖ s1 c in
+  let s3 : Ω = Andᵖ b c in
+  let s4 : Ω = Andᵖ a s3 in
+  let s5 : ◌↔◌ {0, 0} (((El a) × El b) × El c) ((El a) × ((El b) × El c)) = and_assoc a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_left s1 c x in
+  let s7 = s5.0 ((∧ᵖ_left a b s6, ∧ᵖ_right a b s6), ∧ᵖ_right s1 c x) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s3 s7.0 (∧ᵖ_intro b c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right a s3 x in
+  let s7 = s5.1 (∧ᵖ_left a s3 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.0 in
+  ∧ᵖ_intro s1 c (∧ᵖ_intro a b s8.0 s8.1) s7.1)
+
+abbrev pub Multiset-mem-ndinter {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s5 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    (a : α) → ◌↔◌ {0, 0} (s4 s5 a) ((s4 s a) × s4 t a)
+Multiset-mem-ndinter = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1. λ s. λ t.
+  let s5 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  λ a.
+  let s6 : s2 → α → Ω = s3.mem in
+  let s7 : Ω = s6 s a in
+  let s8 : Ω = s6 t a in
+  let s9 : Ω = s6 s5 a in
+  let s10 : Ω = Andᵖ s7 s8 in
+  let s11 = coe 1 0 (i. El (Iffᵖ (Multiset-mem-filter-simp_1 {ℓu_1} α cα (s6 t) (λ a1. Multiset-decidable_mem {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a1 t) a s i) s10)) (coe 1 0 (i. El (iff_self s10 i)) ⊤ᵖ_intro) in
+  (λ x.
+  let s12 = ↔ᵖ_mp s9 s10 s11 x.out in
+  (record { out = ∧ᵖ_left s7 s8 s12 }, record { out = ∧ᵖ_right s7 s8 s12 }), λ x. record { out = ↔ᵖ_mpr
+  s9 s10 s11 (∧ᵖ_intro s7 s8 x.0.out x.1.out) })
+
+abbrev pub Multiset-ndunion-le-simp_1_2 : (a : Ω) → (b : Ω) → ◌≡◌ {0} {A = Ω} (Andᵖ a b) (Andᵖ
+    b a)
+Multiset-ndunion-le-simp_1_2 = λ a. λ b.
+  let s1 : ◌↔◌ {0, 0} ((El a) × El b) ((El b) × El a) = and_comm a b in
+  propext {a = Andᵖ a b} {b = Andᵖ b a} (λ x.
+  let s2 = s1.0 (∧ᵖ_left a b x, ∧ᵖ_right a b x) in
+  ∧ᵖ_intro b a s2.0 s2.1, λ x.
+  let s2 = s1.1 (∧ᵖ_left b a x, ∧ᵖ_right b a x) in
+  ∧ᵖ_intro a b s2.0 s2.1)
+
+abbrev pub Multiset-ndunion-le-simp_1_4 : (a : Ω) → (b : Ω) → (c : Ω) →
+    let s1 : Ω = Andᵖ b c in
+    let s2 : Ω = Andᵖ a s1 in
+    let s3 : Ω = Andᵖ a c in
+    let s4 : Ω = Andᵖ b s3 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Multiset-ndunion-le-simp_1_4 = λ a. λ b. λ c.
+  let s1 : Ω = Andᵖ b c in
+  let s2 : Ω = Andᵖ a s1 in
+  let s3 : Ω = Andᵖ a c in
+  let s4 : Ω = Andᵖ b s3 in
+  let s5 : ◌↔◌ {0, 0} ((El a) × ((El b) × El c)) ((El b) × ((El a) × El c)) = and_left_comm a b c in
+  propext {a = s2} {b = s4} (λ x.
+  let s6 = ∧ᵖ_right a s1 x in
+  let s7 = s5.0 (∧ᵖ_left a s1 x, (∧ᵖ_left b c s6, ∧ᵖ_right b c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro b s3 s7.0 (∧ᵖ_intro a c s8.0 s8.1), λ x.
+  let s6 = ∧ᵖ_right b s3 x in
+  let s7 = s5.1 (∧ᵖ_left b s3 x, (∧ᵖ_left a c s6, ∧ᵖ_right a c s6)) in
+  let s8 = s7.1 in
+  ∧ᵖ_intro a s1 s7.0 (∧ᵖ_intro b c s8.0 s8.1))
+
+abbrev pub Multiset-zero-ndunion {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    let s3 : s2 = Multiset-zero {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) →
+    let s4 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s3 s in
+    ◌≡◌ {ℓu_1} {A = s2} s4 s
+Multiset-zero-ndunion = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  let s3 : s2 = Multiset-zero {ℓu_1} {α = α} in
+  λ cα. λ i1. λ s.
+  let s4 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s3 s in
+  let s5 = List {ℓu_1} α in
+  let s6 : s5 → s5 → Ω = (List-is_setoid {ℓu_1} α).r in
+  ≡ᵖ_elim {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s4 s (Quot-induction_on {ℓu_1} {α = s5}
+  {r = s6} {motive = λ s7. Eqᵖ {ℓu_1} s2 (Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  s3 s7) s7} s (λ x.
+  let s7 : s2 = Quot-mk {ℓu_1} {α = s5} s6 x in
+  let s8 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s3 s7 in
+  ≡ᵖ_intro {ℓu_1} s2 s8 s7 (λ _. s8)))
+
+abbrev pub Multiset-ndinsert-proof_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Setoid {ℓu_1} s1 = List-is_setoid {ℓu_1} α in
+    let s3 : s1 → s1 → Ω = s2.r in
+    let s4 = Quot {ℓu_1} {α = s1} s3 in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) →
+    let s5 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (a : α) → (x : s1) →
+    let s6 : s1 = List-insert {ℓu_1} {α = α} ⦃i1 = s5⦄ a x in
+    let s7 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s6 in
+    (x1 : s1) →
+    let s8 : s1 = List-insert {ℓu_1} {α = α} ⦃i1 = s5⦄ a x1 in
+    let s9 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s8 in
+    (p : Setoid-R {ℓu_1} {α = s1} ⦃self = s2⦄ x x1) → El (Eqᵖ {ℓu_1} s4 s7 s9)
+Multiset-ndinsert-proof_1 = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Setoid {ℓu_1} s1 = List-is_setoid {ℓu_1} α in
+  let s3 : s1 → s1 → Ω = s2.r in
+  let s4 = Quot {ℓu_1} {α = s1} s3 in
+  λ cα. λ i1.
+  let s5 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ a. λ x.
+  let s6 : s1 = List-insert {ℓu_1} {α = α} ⦃i1 = s5⦄ a x in
+  let s7 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s6 in
+  λ x1.
+  let s8 : s1 = List-insert {ℓu_1} {α = α} ⦃i1 = s5⦄ a x1 in
+  let s9 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s8 in
+  λ p. ≡ᵖ_intro {ℓu_1} s4 s7 s9 (Quot-sound {ℓu_1} {α = s1} {r = s3} {a = s6} {b = s8} (List-Perm-insert {ℓu_1}
+  α cα s5 (inst_lawful_b_eq {ℓu_1} α cα i1) a x x1 (record { out = p.out })).out)
+
+abbrev pub Multiset-ndinsert {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ (a : α) (s : Multiset {ℓu_1} α) → Multiset {ℓu_1} α
+Multiset-ndinsert {α} ⦃cα⦄ ⦃i1⦄ a s = Quot-lift_on {ℓu_1, ℓu_1} {α = List {ℓu_1} α} {β = Multiset {ℓu_1}
+  α} ⦃cβ = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄⦄ {r = (List-is_setoid {ℓu_1} α).r} s (λ l. Multiset-of_list {ℓu_1}
+  {α = α} (List-insert {ℓu_1} {α = α} ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄⦄
+  a l)) (λ l b a1. Multiset-ndinsert-proof_1 {ℓu_1} α cα i1 a l b (record { out = a1 }))
+
+abbrev pub Multiset-cons-ndunion {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s4 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    let s5 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (s : s2) → (t : s2) → (a : α) →
+    let s6 : s2 = s4 (s3 a s) t in
+    let s7 : s2 = s5 a (s4 s t) in
+    ◌≡◌ {ℓu_1} {A = s2} s6 s7
+Multiset-cons-ndunion = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1.
+  let s4 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s5 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ s. λ t. λ a.
+  let s6 : s2 = s4 (s3 a s) t in
+  let s7 : s2 = s5 a (s4 s t) in
+  let s8 = List {ℓu_1} α in
+  let s9 : s8 → s8 → Ω = (List-is_setoid {ℓu_1} α).r in
+  ≡ᵖ_elim {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s6 s7 (Quot-induction_on₂ {ℓu_1, ℓu_1}
+  s8 s8 s9 s9 (λ x x1. Eqᵖ {ℓu_1} s2 (s4 (s3 a x) x1) (s5 a (s4 x x1))) s t (λ x x1.
+  let s10 : s2 = Quot-mk {ℓu_1} {α = s8} s9 x in
+  let s11 : s2 = Quot-mk {ℓu_1} {α = s8} s9 x1 in
+  let s12 : s2 = s4 (s3 a s10) s11 in
+  ≡ᵖ_intro {ℓu_1} s2 s12 (s5 a (s4 s10 s11)) (λ _. s12)))
+
+abbrev pub Multiset-le-ndunion_right {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s4 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (s : s2) → (t : s2) → ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ t (s4 s t)
+Multiset-le-ndunion_right = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  λ i1.
+  let s4 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ s. λ t.
+  let s5 = List {ℓu_1} α in
+  let s6 : s5 → s5 → Ω = (List-is_setoid {ℓu_1} α).r in
+  record { out = Quot-induction_on₂ {ℓu_1, ℓu_1} s5 s5 s6 s6 (λ s7 t1. s3.le t1 (s4 s7 t1)) s t (λ x x1.
+  let s7 : s5 = List-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_1} {α = α}
+  ⦃i1 = i1⦄⦄ x x1 in
+  (List-Sublist-subperm {ℓu_1} α x1 s7 (List-IsSuffix-sublist {ℓu_1} α cα x1 s7 (List-suffix_union_right {ℓu_1}
+  α cα i1 x x1))).out) }
+
+abbrev pub Multiset-ndinsert_of_not_mem {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : s2) →
+    let s4 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+    let s5 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+    (a' : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s a → ⊥) → ◌≡◌ {ℓu_1} {A = s2}
+    s4 s5
+Multiset-ndinsert_of_not_mem = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ a. λ s.
+  let s4 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+  let s5 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+  λ a'.
+  let s6 = List {ℓu_1} α in
+  let s7 : s6 → s6 → Ω = (List-is_setoid {ℓu_1} α).r in
+  let s8 : Ω = s3.mem s a in
+  ≡ᵖ_elim {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s4 s5 (∀ᵖ_elim {0} (El (Notᵖ
+  s8)) (λ _. Eqᵖ {ℓu_1} s2 s4 s5) (Quot-induction_on {ℓu_1} {α = s6} {r = s7} {motive = λ s9. Allᵖ {0}
+  (El (Notᵖ (s3.mem s9 a))) (λ _. Eqᵖ {ℓu_1} s2 (Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  a s9) (Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s9))} s (λ x.
+  let s9 : s2 = Quot-mk {ℓu_1} {α = s6} s7 x in
+  let s10 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s9 in
+  let s11 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s9 in
+  ∀ᵖ_intro {0} (El (Notᵖ (s3.mem s9 a))) (λ _. Eqᵖ {ℓu_1} s2 s10 s11) (λ h. ≡ᵖ_intro {ℓu_1} s2
+  s10 s11 (λ i. Multiset-of_list {ℓu_1} {α = α} (List-insert_of_not_mem {ℓu_1} α cα (inst_b_eq_of_decidable_eq {ℓu_1}
+  {α = α} ⦃i1 = i1⦄) (inst_lawful_b_eq {ℓu_1} α cα i1) a x (λ x1. ¬ᵖ_elim ((List-inst_membership {ℓu_1}
+  {α = α}).mem x a) h x1.out) i))))) (¬ᵖ_intro s8 (λ x. a' (record { out = x }))))
+
+abbrev pub Multiset-le-ndinter-simp_1_3 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : s2 → α → Ω = (Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem in
+    (s : s2) → (t : s2) →
+    let s4 : Ω = (Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄).subset s t in
+    let s5 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s3 s a)) (λ _. s3 t a)) in
+    ◌≡◌ {0} {A = Ω} s4 s5
+Multiset-le-ndinter-simp_1_3 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : s2 → α → Ω = (Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem in
+  λ s. λ t.
+  let s4 : Ω = (Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄).subset s t in
+  let s5 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s3 s a)) (λ _. s3 t a)) in
+  propext {a = s4} {b = s5} (λ x. ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s3 s a)) (λ _. s3 t a)) (λ a. ∀ᵖ_intro {0}
+  (El (s3 s a)) (λ _. s3 t a) (λ a1. ((Multiset-subset_iff {ℓu_1} α cα s t).0 (record { out = x }) a (record {
+  out = a1 })).out)), λ x. ((Multiset-subset_iff {ℓu_1} α cα s t).1 (λ a a1. record { out = ∀ᵖ_elim {0}
+  (El (s3 s a)) (λ _. s3 t a) (∀ᵖ_elim {ℓu_1} α (λ a2. Allᵖ {0} (El (s3 s a2)) (λ _. s3 t a2)) x a)
+  a1.out })).out)
+
+abbrev pub Multiset-le-ndinter {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+    let s5 : HasSubset {ℓu_1} s2 = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) → (u : s2) →
+    let s6 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ t u in
+    ◌↔◌ {0, 0} (s4 s s6) ((s4 s t) × ◌⊆ₗ◌ {ℓu_1} {α = s2} ⦃i = s5⦄ s u)
+Multiset-le-ndinter = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  let s5 : HasSubset {ℓu_1} s2 = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ s. λ t. λ u.
+  let s6 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ t u in
+  let s7 : s2 → α → Ω = (Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem in
+  let s8 : Ω = s3.le s t in
+  let s9 : Ω = s5.subset s u in
+  let s10 : Ω = s3.le s s6 in
+  let s11 : Ω = Andᵖ s8 s9 in
+  let s12 = coe 1 0 (i. El (Iffᵖ (Multiset-le-ndinter-simp_1_2 {ℓu_1} α cα (s7 u) (λ a. Multiset-decidable_mem {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a u) s t i) (Andᵖ s8 (Multiset-le-ndinter-simp_1_3 {ℓu_1} α cα s
+  u i)))) (coe 1 0 (i. El (iff_self (Andᵖ s8 (Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s7 s a)) (λ _. s7 u a))))
+  i)) ⊤ᵖ_intro) in
+  (λ x.
+  let s13 = ↔ᵖ_mp s10 s11 s12 x.out in
+  (record { out = ∧ᵖ_left s8 s9 s13 }, record { out = ∧ᵖ_right s8 s9 s13 }), λ x. record { out = ↔ᵖ_mpr
+  s10 s11 s12 (∧ᵖ_intro s8 s9 x.0.out x.1.out) })
+
+abbrev pub Multiset-ndinter-le_left {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Preorder {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s4 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3.to_le⦄ s4 s
+Multiset-ndinter-le_left = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Preorder {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder in
+  λ i1. λ s. λ t.
+  let s4 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  ((Multiset-le-ndinter {ℓu_1} α cα i1 s4 s t).0 (le_rfl {ℓu_1} s2 s3 s4)).0
+
+abbrev pub Multiset-Nodup-ndinter {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1}
+    α) → (s : Multiset {ℓu_1} α) → (t : Multiset {ℓu_1} α) → (a : Multiset-Nodup {ℓu_1} {α = α}
+    ⦃cα = cα⦄ s) → Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ (Multiset-ndinter {ℓu_1} {α = α}
+    ⦃cα = cα⦄ ⦃i1 = i1⦄ s t)
+Multiset-Nodup-ndinter = λ α. λ cα. λ i1. λ s. λ t. λ a. Multiset-Nodup-filter {ℓu_1} α cα ((Multiset-inst_membership {ℓu_1}
+  {α = α} ⦃cα = cα⦄).mem t) (λ a1. Multiset-decidable_mem {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  a1 t) s a
+
+abbrev pub Multiset-ndinter-subset_right {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    ◌⊆ₗ◌ {ℓu_1} {α = s2} ⦃i = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄⦄ s3 t
+Multiset-ndinter-subset_right = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  ((Multiset-le-ndinter {ℓu_1} α cα i1 s3 s t).0 (le_rfl {ℓu_1} s2 (Multiset-inst_partial_order {ℓu_1} {α = α}
+  ⦃cα = cα⦄).to_preorder s3)).1
+
+abbrev pub Multiset-ndinter-le_right {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    (d : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → ◌≤◌ {ℓu_1} {α = s2} ⦃i = (Multiset-inst_partial_order {ℓu_1}
+    {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ s3 t
+Multiset-ndinter-le_right = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  λ d. (Multiset-le_iff_subset {ℓu_1} α cα s3 t (Multiset-Nodup-ndinter {ℓu_1} α cα i1 s t d)).1 (Multiset-ndinter-subset_right {ℓu_1}
+  α cα i1 s t)
+
+abbrev pub Multiset-inter-le-ndinter {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    ◌≤◌ {ℓu_1} {α = s2} ⦃i = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄
+    s3 (Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t)
+Multiset-inter-le-ndinter = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  (Multiset-le-ndinter {ℓu_1} α cα i1 s3 s t).1 (Multiset-inter-le_left {ℓu_1} α cα i1 s t, Multiset-subset_of_le {ℓu_1}
+  α cα s3 t (Multiset-inter-le_right {ℓu_1} α cα i1 s t))
+
+abbrev pub Multiset-ndinter-eq-inter {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    let s4 : s2 = Multiset-inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    (d : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → ◌≡◌ {ℓu_1} {A = s2} s3 s4
+Multiset-ndinter-eq-inter = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-ndinter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  let s4 : s2 = Multiset-inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  λ d. le_antisymm {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) (Multiset-inst_partial_order {ℓu_1}
+  {α = α} ⦃cα = cα⦄) s3 s4 (Multiset-le-inter {ℓu_1} α cα i1 s3 s t (Multiset-ndinter-le_left {ℓu_1}
+  α cα i1 s t) (Multiset-ndinter-le_right {ℓu_1} α cα i1 s t d)) (Multiset-inter-le-ndinter {ℓu_1} α cα
+  i1 s t)
+
+abbrev pub Multiset-ndinsert-le-match_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a : α) (s t : Multiset {ℓu_1}
+    α) (motive : El (Andᵖ ((Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le
+    s t) ((Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem t a)) → Ω) (x : (◌≤◌ {ℓu_1}
+    {α = Multiset {ℓu_1} α} ⦃i = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄
+    s t) × Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ t a) (h_1 : (l : ◌≤◌ {ℓu_1} {α = Multiset {ℓu_1} α} ⦃i = (Multiset-inst_partial_order {ℓu_1}
+    {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄ s t) → (m : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1}
+    α} ⦃i = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄⦄ t a) → El (motive (∧ᵖ_intro
+    ((Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le s t) ((Multiset-inst_membership {ℓu_1}
+    {α = α} ⦃cα = cα⦄).mem t a) (And-intro {a = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le
+    s t} {b = (Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem t a} l.out m.out).0 (And-intro {a = (Multiset-inst_partial_order {ℓu_1}
+    {α = α} ⦃cα = cα⦄).to_preorder.to_le.le s t} {b = (Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem
+    t a} l.out m.out).1))) → El (motive (∧ᵖ_intro ((Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le.le
+    s t) ((Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem t a) x.0.out x.1.out))
+Multiset-ndinsert-le-match_1_1 α cα a s t motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Multiset-le-ndinsert_self {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s4 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (a : α) → (s : s2) → ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ s (s4 a s)
+Multiset-le-ndinsert_self = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  λ i1.
+  let s4 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ a. λ s. record { out = Quot-induction_on {ℓu_1} {α = List {ℓu_1} α} {r = (List-is_setoid {ℓu_1} α).r}
+  {motive = λ s5. s3.le s5 (s4 a s5)} s (λ x. (List-Sublist-subperm {ℓu_1} α x (List-insert {ℓu_1} {α = α}
+  ⦃i1 = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄⦄ a x) (List-sublist_insert {ℓu_1} α cα
+  i1 a x)).out) }
+
+abbrev pub Multiset-mem-ndinsert {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s5 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (a : α) → (b : α) →
+    let s6 = ◌≡◌ {ℓu_1} {A = α} a b in
+    (s : s2) →
+    let s7 : s2 = s5 b s in
+    let s8 = s4 s a in
+    ◌↔◌ {0, ℓu_1} (s4 s7 a) (◌∨₁◌ {ℓu_1, 0} s6 s8)
+Multiset-mem-ndinsert = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1.
+  let s5 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ a. λ b.
+  let s6 = ◌≡◌ {ℓu_1} {A = α} a b in
+  λ s.
+  let s7 : s2 = s5 b s in
+  let s8 = s4 s a in
+  let s9 = List {ℓu_1} α in
+  let s10 : Membership {ℓu_1, ℓu_1} α s9 = List-inst_membership {ℓu_1} {α = α} in
+  let s11 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s9} ⦃i = s10⦄ in
+  let s12 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s13 : Ω = Eqᵖ {ℓu_1} α a b in
+  let s14 = ≡ᵖ_elim {ℓu_1} α cα a b in
+  let s15 = ≡ᵖ_intro {ℓu_1} α a b in
+  let s16 : Ω = s3.mem s a in
+  let s17 : Ω = s3.mem s7 a in
+  let s18 : Ω = Orᵖ s13 s16 in
+  let s19 : El (Iffᵖ s17 s18) = Quot-induction_on {ℓu_1} {α = s9} {r = (List-is_setoid {ℓu_1} α).r} {motive = λ s20. Iffᵖ
+  (s3.mem (s5 b s20) a) (Orᵖ s13 (s3.mem s20 a))} s (λ a1.
+  let s20 : Ω = s10.mem a1 a in
+  let s21 = s11 a1 a in
+  let s22 = (let a2 : (l : s9) → ◌↔◌ {0, ℓu_1} (s11 (List-insert {ℓu_1} {α = α} ⦃i1 = s12⦄ b l)
+  a) (◌∨₁◌ {ℓu_1, 0} s6 (s11 l a)) = λ l. List-mem-insert_iff {ℓu_1} α cα s12 (inst_lawful_b_eq {ℓu_1}
+  α cα i1) b a l in a2) a1 in
+  ↔ᵖ_intro (s10.mem (List-insert {ℓu_1} {α = α} ⦃i1 = s12⦄ b a1) a) (Orᵖ s13 s20) (λ x. ∨ᵖ_intro {ℓu_1, 0}
+  s13 s20 s6 s21 s15 (λ x1. x1.out) (s22.0 (record { out = x }))) (λ x. (s22.1 (∨ᵖ_elim {ℓu_1, 0} s13 s20
+  s6 s21 s14 (λ x1. record { out = x1 }) x)).out)) in
+  (λ x. ∨ᵖ_elim {ℓu_1, 0} s13 s16 s6 s8 s14 (λ x1. record { out = x1 }) (↔ᵖ_mp s17 s18 s19 x.out), λ x. record {
+  out = ↔ᵖ_mpr s17 s18 s19 (∨ᵖ_intro {ℓu_1, 0} s13 s16 s6 s8 s15 (λ x1. x1.out) x) })
+
+abbrev pub Multiset-mem-ndinsert-simp_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (b : α) →
+    let s4 : Ω = Eqᵖ {ℓu_1} α a b in
+    (s : s2) →
+    let s5 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ b s in
+    let s6 : Ω = s3.mem s5 a in
+    let s7 : Ω = s3.mem s a in
+    let s8 : Ω = Orᵖ s4 s7 in
+    ◌≡◌ {0} {A = Ω} s6 s8
+Multiset-mem-ndinsert-simp_1 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ a. λ b.
+  let s4 : Ω = Eqᵖ {ℓu_1} α a b in
+  λ s.
+  let s5 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ b s in
+  let s6 : Ω = s3.mem s5 a in
+  let s7 : Ω = s3.mem s a in
+  let s8 : Ω = Orᵖ s4 s7 in
+  let s9 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s10 = ◌≡◌ {ℓu_1} {A = α} a b in
+  let s11 = s9 s a in
+  let s12 : ◌↔◌ {0, ℓu_1} (s9 s5 a) (◌∨₁◌ {ℓu_1, 0} s10 s11) = Multiset-mem-ndinsert {ℓu_1}
+  α cα i1 a b s in
+  propext {a = s6} {b = s8} (λ x. ∨ᵖ_intro {ℓu_1, 0} s4 s7 s10 s11 (≡ᵖ_intro {ℓu_1} α a b) (λ x1. x1.out)
+  (s12.0 (record { out = x })), λ x. (s12.1 (∨ᵖ_elim {ℓu_1, 0} s4 s7 s10 s11 (≡ᵖ_elim {ℓu_1} α cα
+  a b) (λ x1. record { out = x1 }) x)).out)
+
+abbrev pub Multiset-mem-ndinsert_self {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : s2) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2}
+    ⦃i = s3⦄ (Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s) a
+Multiset-mem-ndinsert_self = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ a. λ s.
+  let s4 : Ω = s3.mem s a in
+  record { out = coe 1 0 (i. El (Multiset-mem-ndinsert-simp_1 {ℓu_1} α cα i1 a a s i)) (coe 1 0 (i. El (Orᵖ
+  (eq_self {ℓu_1} {α = α} a i) s4)) (coe 1 0 (i. El (true_or s4 i)) ⊤ᵖ_intro)) }
+
+abbrev pub Multiset-ndinsert_of_mem {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : s2) →
+    let s4 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+    (a' : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s a) → ◌≡◌ {ℓu_1} {A = s2}
+    s4 s
+Multiset-ndinsert_of_mem = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ a. λ s.
+  let s4 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+  λ a'.
+  let s5 = List {ℓu_1} α in
+  let s6 : s5 → s5 → Ω = (List-is_setoid {ℓu_1} α).r in
+  ≡ᵖ_elim {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s4 s (∀ᵖ_elim {0} (El (s3.mem
+  s a)) (λ _. Eqᵖ {ℓu_1} s2 s4 s) (Quot-induction_on {ℓu_1} {α = s5} {r = s6} {motive = λ s7. Allᵖ {0}
+  (El (s3.mem s7 a)) (λ _. Eqᵖ {ℓu_1} s2 (Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  a s7) s7)} s (λ x.
+  let s7 : s2 = Quot-mk {ℓu_1} {α = s5} s6 x in
+  let s8 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s7 in
+  ∀ᵖ_intro {0} (El (s3.mem s7 a)) (λ _. Eqᵖ {ℓu_1} s2 s8 s7) (λ h. ≡ᵖ_intro {ℓu_1} s2 s8 s7 (λ i. Multiset-of_list {ℓu_1}
+  {α = α} (List-insert_of_mem {ℓu_1} α cα (inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄) (inst_lawful_b_eq {ℓu_1}
+  α cα i1) a x (record { out = h }) i))))) a'.out)
+
+abbrev pub Multiset-ndinsert-le {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Preorder {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder in
+    let s4 : LE {ℓu_1} s2 = s3.to_le in
+    let s5 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s4⦄ in
+    let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = Multiset-inst_membership {ℓu_1} {α = α}
+    ⦃cα = cα⦄⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : s2) →
+    let s7 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+    (t : s2) → ◌↔◌ {0, 0} (s5 s7 t) ((s5 s t) × s6 t a)
+Multiset-ndinsert-le = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Preorder {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder in
+  let s4 : LE {ℓu_1} s2 = s3.to_le in
+  let s5 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s4⦄ in
+  let s6 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = Multiset-inst_membership {ℓu_1} {α = α}
+  ⦃cα = cα⦄⦄ in
+  λ i1. λ a. λ s.
+  let s7 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+  λ t.
+  let s8 : s2 → s2 → Ω = s4.le in
+  let s9 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+  let s10 : Ω = s8 s7 t in
+  let s11 = Multiset-cons-erase {ℓu_1} α cα i1 t a in
+  let s12 : s2 = Multiset-erase {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ t a in
+  let s13 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s12 in
+  let s14 : Ω = s8 s s12 in
+  let s15 = s5 s s12 in
+  let s16 : ◌↔◌ {0, 0} (s5 s9 s13) s15 = Multiset-cons-le-cons_iff {ℓu_1} α cα s s12 a in
+  (λ h. (le_trans {ℓu_1} s2 s3 s s7 t (Multiset-le-ndinsert_self {ℓu_1} α cα i1 a s) h, Multiset-mem_of_le {ℓu_1}
+  α cα s7 t a h (Multiset-mem-ndinsert_self {ℓu_1} α cα i1 a s)), λ x. record { out = Multiset-ndinsert-le-match_1_1 {ℓu_1}
+  α cα a s t (λ _. s10) x (λ l m. by_cases {0, 0} (s6 s a) (λ x1 _ _. x1) (El s10) (λ h. coe 1 0 (i. El (s8
+  (Multiset-ndinsert_of_mem {ℓu_1} α cα i1 a s h i) t)) l.out) (λ h.
+  let s17 : ◌↔◌ {0, 0} (s5 s s13) s15 = Multiset-le-cons_of_not_mem {ℓu_1} α cα s s12 a h in
+  coe 1 0 (i. El (s8 (Multiset-ndinsert_of_not_mem {ℓu_1} α cα i1 a s h i) t)) (coe 0 1 (i. El (s8 s9 (s11 m
+  i))) (coe 1 0 (i. El (propext {a = s8 s9 s13} {b = s14} (λ x1. (s16.0 (record { out = x1 })).out, λ x1. (s16.1
+  (record { out = x1 })).out) i)) (coe 0 1 (i. El (propext {a = s8 s s13} {b = s14} (λ x1. (s17.0 (record { out = x1 })).out,
+  λ x1. (s17.1 (record { out = x1 })).out) i)) (coe 1 0 (i. El (s8 s (s11 m i))) l.out)))))) })
+
+abbrev pub Multiset-ndunion-le-simp_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s4 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a : α) → (s : s2) →
+    let s5 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+    (t : s2) →
+    let s6 : Ω = s3.le s5 t in
+    let s7 : Ω = s3.le s t in
+    let s8 : Ω = s4.mem t a in
+    let s9 : Ω = Andᵖ s7 s8 in
+    ◌≡◌ {0} {A = Ω} s6 s9
+Multiset-ndunion-le-simp_1_1 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s4 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ a. λ s.
+  let s5 : s2 = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+  λ t.
+  let s6 : Ω = s3.le s5 t in
+  let s7 : Ω = s3.le s t in
+  let s8 : Ω = s4.mem t a in
+  let s9 : Ω = Andᵖ s7 s8 in
+  let s10 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  let s11 : ◌↔◌ {0, 0} (s10 s5 t) ((s10 s t) × Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄
+  t a) = Multiset-ndinsert-le {ℓu_1} α cα i1 a s t in
+  propext {a = s6} {b = s9} (λ x.
+  let s12 = s11.0 (record { out = x }) in
+  ∧ᵖ_intro s7 s8 s12.0.out s12.1.out, λ x. (s11.1 (record { out = ∧ᵖ_left s7 s8 x }, record { out = ∧ᵖ_right
+  s7 s8 x })).out)
+
+abbrev pub Multiset-ndunion-le-simp_1_3 {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : HasSubset {ℓu_1} s2 = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (a : α) → (s : s2) →
+    let s5 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+    (t : s2) →
+    let s6 : Ω = s3.subset s5 t in
+    let s7 : Ω = s4.mem t a in
+    let s8 : Ω = s3.subset s t in
+    let s9 : Ω = Andᵖ s7 s8 in
+    ◌≡◌ {0} {A = Ω} s6 s9
+Multiset-ndunion-le-simp_1_3 = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : HasSubset {ℓu_1} s2 = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ a. λ s.
+  let s5 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ a s in
+  λ t.
+  let s6 : Ω = s3.subset s5 t in
+  let s7 : Ω = s4.mem t a in
+  let s8 : Ω = s3.subset s t in
+  let s9 : Ω = Andᵖ s7 s8 in
+  let s10 = ◌⊆ₗ◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  let s11 : ◌↔◌ {0, 0} (s10 s5 t) ((Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s4⦄ t a) ×
+  s10 s t) = Multiset-cons-subset {ℓu_1} α cα a s t in
+  propext {a = s6} {b = s9} (λ x.
+  let s12 = s11.0 (record { out = x }) in
+  ∧ᵖ_intro s7 s8 s12.0.out s12.1.out, λ x. (s11.1 (record { out = ∧ᵖ_left s7 s8 x }, record { out = ∧ᵖ_right
+  s7 s8 x })).out)
+
+abbrev pub Multiset-ndunion-le {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+    let s5 : HasSubset {ℓu_1} s2 = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s6 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (s : s2) → (t : s2) →
+    let s7 : s2 = s6 s t in
+    (u : s2) → ◌↔◌ {0, 0} (s4 s7 u) ((◌⊆ₗ◌ {ℓu_1} {α = s2} ⦃i = s5⦄ s u) × s4 t u)
+Multiset-ndunion-le = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : LE {ℓu_1} s2 = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  let s4 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ in
+  let s5 : HasSubset {ℓu_1} s2 = Multiset-inst_has_subset {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1.
+  let s6 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ s. λ t.
+  let s7 : s2 = s6 s t in
+  λ u.
+  let s8 = s2 → s2 → Ω in
+  let s9 : s8 = s5.subset in
+  let s10 : s8 = s3.le in
+  let s11 : Ω = s9 s u in
+  let s12 : Ω = s10 t u in
+  let s13 : Ω = s10 s7 u in
+  let s14 : Ω = Andᵖ s11 s12 in
+  let s15 : El (Iffᵖ s13 s14) = Multiset-induction_on {ℓu_1} α cα (λ x. Iffᵖ (s10 (s6 x t) u) (Andᵖ (s9
+  x u) s12)) s (coe 1 0 (i. El (Iffᵖ (s10 (Multiset-zero-ndunion {ℓu_1} α cα i1 t i) u) ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} (Andᵖ (s9 (Multiset-zero {ℓu_1} {α = α}) u) s12) (true_and s12 i2)) (λ i2. Andᵖ (Multiset-zero-subset-simp_1 {ℓu_1}
+  α cα u i2) s12)) i))) (coe 1 0 (i. El (iff_self s12 i)) ⊤ᵖ_intro)) (λ x x1 h.
+  let s16 : Ω = (Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄).mem u x in
+  let s17 : s2 = Multiset-cons {ℓu_1} {α = α} ⦃cα = cα⦄ x x1 in
+  let s18 : s2 = s6 x1 t in
+  let s19 : Ω = s9 x1 u in
+  let s20 : Ω = Andᵖ s19 (Andᵖ s12 s16) in
+  let s21 : Ω = s10 s18 u in
+  let s22 : Ω = Andᵖ s19 s12 in
+  let s23 : Ω = s9 s17 u in
+  let s24 : Ω = Andᵖ s23 s12 in
+  coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i2. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (s10 (s6 s17
+  t) u) (Multiset-ndunion-le-simp_1_1 {ℓu_1} α cα i1 x s18 u i3)) (λ i3. s10 (Multiset-cons-ndunion {ℓu_1}
+  α cα i1 x1 t x i3) u)) i2) s20) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Andᵖ s21 s16) (Multiset-ndunion-le-simp_1_5
+  s19 s12 s16 i2)) (λ i2. Andᵖ (propext {a = s21} {b = s22} (↔ᵖ_mp s21 s22 h, ↔ᵖ_mpr s21 s22 h) i2) s16)))
+  i) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s24 (Multiset-ndunion-le-simp_1_4 s12 s19 s16 i2)) (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s24 (Multiset-ndunion-le-simp_1_2 (Andᵖ s19 s16) s12 i2)) (λ i2. Andᵖ ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s23 (Multiset-ndunion-le-simp_1_2 s16 s19 i3)) (Multiset-ndunion-le-simp_1_3 {ℓu_1} α cα x x1 u))
+  i2) s12))) i))) (coe 1 0 (i. El (iff_self s20 i)) ⊤ᵖ_intro)) in
+  (λ x.
+  let s16 = ↔ᵖ_mp s13 s14 s15 x.out in
+  (record { out = ∧ᵖ_left s11 s12 s16 }, record { out = ∧ᵖ_right s11 s12 s16 }), λ x. record { out = ↔ᵖ_mpr
+  s13 s14 s15 (∧ᵖ_intro s11 s12 x.0.out x.1.out) })
+
+abbrev pub Multiset-ndunion-le-union {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    ◌≤◌ {ℓu_1} {α = s2} ⦃i = (Multiset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄
+    (Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t) s3
+Multiset-ndunion-le-union = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  (Multiset-ndunion-le {ℓu_1} α cα i1 s t s3).1 (Multiset-subset_of_le {ℓu_1} α cα s s3 (Multiset-le-union_left {ℓu_1}
+  α cα i1 s t), Multiset-le-union_right {ℓu_1} α cα i1 s t)
+
+abbrev pub Multiset-Nodup-ndunion {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 = Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s4 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (s : s2) → (t : s2) →
+    let s5 : s2 = s4 s t in
+    (a : s3 t) → s3 s5
+Multiset-Nodup-ndunion = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 = Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1.
+  let s4 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ s. λ t.
+  let s5 : s2 = s4 s t in
+  λ a.
+  let s6 = List {ℓu_1} α in
+  let s7 : s6 → s6 → Ω = (List-is_setoid {ℓu_1} α).r in
+  let s8 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  record { out = ∀ᵖ_elim {0} (El (Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ t)) (λ _. Multiset-Nodupᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ s5) (Quot-induction_on₂ {ℓu_1, ℓu_1} s6 s6 s7 s7 (λ s9 t1. Allᵖ {0} (El (Multiset-Nodupᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ t1)) (λ _. Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ (s4 s9 t1))) s t (λ x x1. ∀ᵖ_intro {0}
+  (El (List-Nodupᵖ {ℓu_1} {α = α} x1)) (λ _. List-Nodupᵖ {ℓu_1} {α = α} (List-union {ℓu_1} {α = α}
+  ⦃cα = cα⦄ ⦃i1 = s8⦄ x x1)) (λ h. (List-Nodup-union {ℓu_1} α cα x1 s8 (inst_lawful_b_eq {ℓu_1}
+  α cα i1) x (record { out = h })).out))) a.out }
+
+abbrev pub Multiset-Nodup-ndinsert {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : Multiset {ℓu_1} α) → (a : α) →
+    let s3 : Multiset {ℓu_1} α = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+    (a' : s2 s) → s2 s3
+Multiset-Nodup-ndinsert = λ α. λ cα.
+  let s2 = Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1. λ s. λ a.
+  let s3 : Multiset {ℓu_1} α = Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a s in
+  λ a'.
+  let s4 = Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 : BEq {ℓu_1} α = inst_b_eq_of_decidable_eq {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  record { out = ∀ᵖ_elim {0} (El (s4 s)) (λ _. s4 s3) (Quot-induction_on {ℓu_1} {α = List {ℓu_1} α} {r = (List-is_setoid {ℓu_1}
+  α).r} {motive = λ x. Allᵖ {0} (El (s4 x)) (λ _. s4 (Multiset-ndinsert {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄ a x))} s (λ x. ∀ᵖ_intro {0} (El (List-Nodupᵖ {ℓu_1} {α = α} x)) (λ _. List-Nodupᵖ {ℓu_1}
+  {α = α} (List-insert {ℓu_1} {α = α} ⦃i1 = s5⦄ a x)) (λ h. (List-Nodup-insert {ℓu_1} α cα x a s5
+  (inst_lawful_b_eq {ℓu_1} α cα i1) (record { out = h })).out))) a'.out }
+
+abbrev pub Multiset-ndunion-eq-union {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s3 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    let s4 : s2 = Multiset-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+    (d : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → ◌≡◌ {ℓu_1} {A = s2} s3 s4
+Multiset-ndunion-eq-union = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1. λ s. λ t.
+  let s3 : s2 = Multiset-ndunion {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  let s4 : s2 = Multiset-union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s t in
+  λ d. le_antisymm {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) (Multiset-inst_partial_order {ℓu_1}
+  {α = α} ⦃cα = cα⦄) s3 s4 (Multiset-ndunion-le-union {ℓu_1} α cα i1 s t) (Multiset-union-le {ℓu_1}
+  α cα i1 s t s3 (Multiset-le-ndunion_left {ℓu_1} α cα i1 s t d) (Multiset-le-ndunion_right {ℓu_1} α cα
+  i1 s t))

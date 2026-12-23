@@ -1,0 +1,284 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, Membership, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_le, Set-inst_membership
+from ml.Mathlib.Order.BoundedOrder.Basic use BoundedOrder, OrderDual-inst_bounded_order
+from ml.Mathlib.Order.Bounds.Basic use IsGLB-mono, IsLUB-le_iff, le-IsGLB_iff
+from ml.Mathlib.Order.Bounds.Defs use InfSet, IsGLB, IsLUB, OrderInfSet, OrderSupSet, SupSet, lower_bounds, upper_bounds
+from ml.Mathlib.Order.Defs.Lattice use Lattice
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Order.Lattice.Root use OrderDual-inst_lattice
+from ml.Mathlib.Order.OrderDual use OrderDual, OrderDual-inst_partial_order
+from std.Logic use ◌↔◌
+
+pub record CompleteSemilatticeInf {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_partial_order : PartialOrder {ℓu_4} α
+  pub to_inf_set : InfSet {ℓu_4} α
+  pub is_glb_s_inf : (s : Set {ℓu_4} α) → IsGLB {ℓu_4} {α = α} ⦃i1 = to_partial_order.to_preorder.to_le⦄
+      s (to_inf_set.s_inf s)
+
+abbrev pub IsGLB-s_inf {ℓu_1} : (α : Type ℓu_1) (i1 : CompleteSemilatticeInf {ℓu_1} α) (s : Set {ℓu_1}
+    α) → IsGLB {ℓu_1} {α = α} ⦃i1 = i1.to_partial_order.to_preorder.to_le⦄ s (i1.to_inf_set.s_inf s)
+IsGLB-s_inf α i1 s = i1.is_glb_s_inf s
+
+abbrev pub le-s_inf_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : CompleteSemilatticeInf {ℓu_1} α) →
+    let s5 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s6 : LE {ℓu_1} α = s5.to_le in
+    let s7 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+    (s : s2) →
+    let s8 : α = i1.to_inf_set.s_inf s in
+    (a : α) →
+    let s9 = s7 a s8 in
+    ◌↔◌ {0, ℓu_1} s9 ((b : α) → s4 s b → s7 a b)
+le-s_inf_iff = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1.
+  let s5 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s6 : LE {ℓu_1} α = s5.to_le in
+  let s7 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+  λ s.
+  let s8 : α = i1.to_inf_set.s_inf s in
+  λ a.
+  let s9 = s7 a s8 in
+  let s10 : ◌↔◌ {0, 0} s9 (s4 (lower_bounds {ℓu_1} {α = α} ⦃i1 = s6⦄ s) a) = le-IsGLB_iff {ℓu_1}
+  α s5 s s8 a (IsGLB-s_inf {ℓu_1} α i1 s) in
+  (λ x b a1. record { out = ∀ᵖ_elim {0} (El (s3.mem s b)) (λ _. s6.le a b) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s3.mem s b1)) (λ _. s6.le a b1)) (s10.0 x).out b) a1.out }, λ x. s10.1 (record { out = ∀ᵖ_intro {ℓu_1}
+  α (λ b. Allᵖ {0} (El (s3.mem s b)) (λ _. s6.le a b)) (λ b. ∀ᵖ_intro {0} (El (s3.mem s b)) (λ _. s6.le
+  a b) (λ a1. (x b (record { out = a1 })).out)) }))
+
+abbrev pub s_inf-le-s_inf {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    (i1 : CompleteSemilatticeInf {ℓu_1} α) →
+    let s3 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    (s : s2) →
+    let s4 : α = i1.to_inf_set.s_inf s in
+    (t : s2) →
+    let s5 : α = i1.to_inf_set.s_inf t in
+    (h : ◌≤◌ {ℓu_1} {α = s2} ⦃i = Set-inst_le {ℓu_1} {α = α}⦄ s t) → ◌≤◌ {ℓu_1} {α = α}
+    ⦃i = s3.to_le⦄ s5 s4
+s_inf-le-s_inf = λ α.
+  let s2 = Set {ℓu_1} α in
+  λ i1.
+  let s3 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  λ s.
+  let s4 : α = i1.to_inf_set.s_inf s in
+  λ t.
+  let s5 : α = i1.to_inf_set.s_inf t in
+  λ h. IsGLB-mono {ℓu_1} α s3 s t s4 s5 (IsGLB-s_inf {ℓu_1} α i1 s) (IsGLB-s_inf {ℓu_1} α i1 t) h
+
+pub record CompleteLattice {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_lattice : Lattice {ℓu_4} α
+  pub to_sup_set : SupSet {ℓu_4} α
+  pub is_lub_s_sup : (s : Set {ℓu_4} α) → IsLUB {ℓu_4} {α = α} ⦃i1 = to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+      s (to_sup_set.s_sup s)
+  pub to_inf_set : InfSet {ℓu_4} α
+  pub is_glb_s_inf : (s : Set {ℓu_4} α) → IsGLB {ℓu_4} {α = α} ⦃i1 = to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+      s (to_inf_set.s_inf s)
+  pub to_bounded_order : BoundedOrder {ℓu_4} α ⦃i1 = to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+
+pub record CompleteSemilatticeSup {ℓu_4} (α : Type ℓu_4) : Type ℓu_4 where
+  pub to_partial_order : PartialOrder {ℓu_4} α
+  pub to_sup_set : SupSet {ℓu_4} α
+  pub is_lub_s_sup : (s : Set {ℓu_4} α) → IsLUB {ℓu_4} {α = α} ⦃i1 = to_partial_order.to_preorder.to_le⦄
+      s (to_sup_set.s_sup s)
+
+abbrev pub OrderDual-InfSet {ℓu_4} : (α : Type ℓu_4) ⦃h : SupSet {ℓu_4} α⦄ → InfSet {ℓu_4} (OrderDual {ℓu_4}
+    α)
+OrderDual-InfSet α ⦃h⦄ = record { s_inf = h.s_sup }
+
+abbrev pub IsLUB-s_sup {ℓu_1} : (α : Type ℓu_1) (i1 : CompleteSemilatticeSup {ℓu_1} α) (s : Set {ℓu_1}
+    α) → IsLUB {ℓu_1} {α = α} ⦃i1 = i1.to_partial_order.to_preorder.to_le⦄ s (i1.to_sup_set.s_sup s)
+IsLUB-s_sup α i1 s = i1.is_lub_s_sup s
+
+abbrev pub inst_complete_semilattice_inf_order_dual_of_complete_semilattice_sup {ℓu_4} : {α : Type ℓu_4} ⦃cα : Coded {ℓu_4}
+    α⦄ ⦃i1 : CompleteSemilatticeSup {ℓu_4} α⦄ → CompleteSemilatticeInf {ℓu_4} (OrderDual {ℓu_4}
+    α)
+inst_complete_semilattice_inf_order_dual_of_complete_semilattice_sup {α} ⦃cα⦄ ⦃i1⦄ = record { to_partial_order = OrderDual-inst_partial_order {ℓu_4}
+  α ⦃cα = cα⦄ ⦃i1 = i1.to_partial_order⦄; to_inf_set = OrderDual-InfSet {ℓu_4} α ⦃h = i1.to_sup_set⦄;
+  is_glb_s_inf = λ s. record { out = (IsLUB-s_sup {ℓu_4} α i1 s).out } }
+
+abbrev pub CompleteLattice-to_complete_semilattice_sup {ℓu_4} : {α : Type ℓu_4} ⦃self : CompleteLattice {ℓu_4}
+    α⦄ → CompleteSemilatticeSup {ℓu_4} α
+CompleteLattice-to_complete_semilattice_sup {α} ⦃self⦄ = record { to_partial_order = self.to_lattice.to_semilattice_sup.to_partial_order;
+  to_sup_set = self.to_sup_set; is_lub_s_sup = self.is_lub_s_sup }
+
+abbrev pub s_sup-le_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : CompleteSemilatticeSup {ℓu_1} α) →
+    let s5 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s6 : LE {ℓu_1} α = s5.to_le in
+    let s7 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+    (s : s2) →
+    let s8 : α = i1.to_sup_set.s_sup s in
+    (a : α) →
+    let s9 = s7 s8 a in
+    ◌↔◌ {0, ℓu_1} s9 ((b : α) → s4 s b → s7 b a)
+s_sup-le_iff = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1.
+  let s5 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s6 : LE {ℓu_1} α = s5.to_le in
+  let s7 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+  λ s.
+  let s8 : α = i1.to_sup_set.s_sup s in
+  λ a.
+  let s9 = s7 s8 a in
+  let s10 : ◌↔◌ {0, 0} s9 (s4 (upper_bounds {ℓu_1} {α = α} ⦃i1 = s6⦄ s) a) = IsLUB-le_iff {ℓu_1}
+  α s5 s s8 a (IsLUB-s_sup {ℓu_1} α i1 s) in
+  (λ x b a1. record { out = ∀ᵖ_elim {0} (El (s3.mem s b)) (λ _. s6.le b a) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s3.mem s b1)) (λ _. s6.le b1 a)) (s10.0 x).out b) a1.out }, λ x. s10.1 (record { out = ∀ᵖ_intro {ℓu_1}
+  α (λ b. Allᵖ {0} (El (s3.mem s b)) (λ _. s6.le b a)) (λ b. ∀ᵖ_intro {0} (El (s3.mem s b)) (λ _. s6.le
+  b a) (λ a1. (x b (record { out = a1 })).out)) }))
+
+abbrev pub le-s_inf {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    (i1 : CompleteSemilatticeInf {ℓu_1} α) →
+    let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+    (s : s2) →
+    let s6 : α = i1.to_inf_set.s_inf s in
+    (a : α) → (h : (b : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s b → s5 a
+    b) → s5 a s6
+le-s_inf = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  λ i1.
+  let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+  λ s.
+  let s6 : α = i1.to_inf_set.s_inf s in
+  λ a. λ h.
+  let s7 : s2 → α → Ω = s3.mem in
+  let s8 : α → α → Ω = s4.le in
+  let s9 : s2 = lower_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s in
+  record { out = ∀ᵖ_elim {0} (El (s7 s9 a)) (λ _. s8 a s6) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El
+  (s7 s9 a1)) (λ _. s8 a1 s6)) (∧ᵖ_right (s7 s9 s6) (s7 (upper_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s9)
+  s6) (IsGLB-s_inf {ℓu_1} α i1 s).out) a) (∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (s7 s b)) (λ _. s8
+  a b)) (λ b. ∀ᵖ_intro {0} (El (s7 s b)) (λ _. s8 a b) (λ a1. (h b (record { out = a1 })).out))) }
+
+abbrev pub CompleteSemilatticeInf-to_order_inf_set {ℓu_1} : {α : Type ℓu_1} ⦃i1 : CompleteSemilatticeInf {ℓu_1}
+    α⦄ → OrderInfSet {ℓu_1} α ⦃i1 = i1.to_partial_order.to_preorder.to_le⦄
+CompleteSemilatticeInf-to_order_inf_set {α} ⦃i1⦄ = record { to_inf_set = i1.to_inf_set; is_glb_s_inf_of_is_glb = λ x _ _. i1.is_glb_s_inf
+  x }
+
+abbrev pub OrderDual-SupSet {ℓu_4} : (α : Type ℓu_4) ⦃h : InfSet {ℓu_4} α⦄ → SupSet {ℓu_4} (OrderDual {ℓu_4}
+    α)
+OrderDual-SupSet α ⦃h⦄ = record { s_sup = h.s_inf }
+
+abbrev pub s_inf-le {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    (i1 : CompleteSemilatticeInf {ℓu_1} α) →
+    let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    (s : s2) →
+    let s5 : α = i1.to_inf_set.s_inf s in
+    (a : α) → (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s a) → ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = s4⦄ s5 a
+s_inf-le = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  λ i1.
+  let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  λ s.
+  let s5 : α = i1.to_inf_set.s_inf s in
+  λ a. λ h.
+  let s6 : s2 → α → Ω = s3.mem in
+  let s7 = s4.le in
+  let s8 : s2 = lower_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s in
+  record { out = ∀ᵖ_elim {0} (El (s6 s a)) (λ _. s7 s5 a) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El (s6
+  s a1)) (λ _. s7 s5 a1)) (∧ᵖ_left (s6 s8 s5) (s6 (upper_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s8) s5) (IsGLB-s_inf {ℓu_1}
+  α i1 s).out) a) h.out }
+
+abbrev pub inst_complete_semilattice_sup_order_dual_of_complete_semilattice_inf {ℓu_4} : {α : Type ℓu_4} ⦃cα : Coded {ℓu_4}
+    α⦄ ⦃i1 : CompleteSemilatticeInf {ℓu_4} α⦄ → CompleteSemilatticeSup {ℓu_4} (OrderDual {ℓu_4}
+    α)
+inst_complete_semilattice_sup_order_dual_of_complete_semilattice_inf {α} ⦃cα⦄ ⦃i1⦄ = record { to_partial_order = OrderDual-inst_partial_order {ℓu_4}
+  α ⦃cα = cα⦄ ⦃i1 = i1.to_partial_order⦄; to_sup_set = OrderDual-SupSet {ℓu_4} α ⦃h = i1.to_inf_set⦄;
+  is_lub_s_sup = λ s. record { out = (IsGLB-s_inf {ℓu_4} α i1 s).out } }
+
+abbrev pub CompleteLattice-to_complete_semilattice_inf {ℓu_4} : {α : Type ℓu_4} ⦃self : CompleteLattice {ℓu_4}
+    α⦄ → CompleteSemilatticeInf {ℓu_4} α
+CompleteLattice-to_complete_semilattice_inf {α} ⦃self⦄ = record { to_partial_order = self.to_lattice.to_semilattice_sup.to_partial_order;
+  to_inf_set = self.to_inf_set; is_glb_s_inf = self.is_glb_s_inf }
+
+abbrev pub OrderDual-inst_complete_lattice {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : CompleteLattice {ℓu_1}
+    α⦄ → CompleteLattice {ℓu_1} (OrderDual {ℓu_1} α)
+OrderDual-inst_complete_lattice {α} ⦃cα⦄ ⦃i1⦄ = record { to_lattice = OrderDual-inst_lattice {ℓu_1}
+  α ⦃cα = cα⦄ ⦃i1 = i1.to_lattice⦄; to_sup_set = OrderDual-SupSet {ℓu_1} α ⦃h = i1.to_inf_set⦄;
+  is_lub_s_sup = (inst_complete_semilattice_sup_order_dual_of_complete_semilattice_inf {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = CompleteLattice-to_complete_semilattice_inf {ℓu_1} {α = α} ⦃self = i1⦄⦄).is_lub_s_sup; to_inf_set = OrderDual-InfSet {ℓu_1}
+  α ⦃h = i1.to_sup_set⦄; is_glb_s_inf = (inst_complete_semilattice_inf_order_dual_of_complete_semilattice_sup {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = CompleteLattice-to_complete_semilattice_sup {ℓu_1} {α = α} ⦃self = i1⦄⦄).is_glb_s_inf;
+  to_bounded_order = OrderDual-inst_bounded_order {ℓu_1} α ⦃i1 = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+  ⦃i2 = i1.to_bounded_order⦄ }
+
+abbrev pub CompleteSemilatticeSup-to_order_sup_set {ℓu_1} : {α : Type ℓu_1} ⦃i1 : CompleteSemilatticeSup {ℓu_1}
+    α⦄ → OrderSupSet {ℓu_1} α ⦃i1 = i1.to_partial_order.to_preorder.to_le⦄
+CompleteSemilatticeSup-to_order_sup_set {α} ⦃i1⦄ = record { to_sup_set = i1.to_sup_set; is_lub_s_sup_of_is_lub = λ x _ _. i1.is_lub_s_sup
+  x }
+
+abbrev pub le-s_sup {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    (i1 : CompleteSemilatticeSup {ℓu_1} α) →
+    let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    (s : s2) →
+    let s5 : α = i1.to_sup_set.s_sup s in
+    (a : α) → (h : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s a) → ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = s4⦄ a s5
+le-s_sup = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  λ i1.
+  let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  λ s.
+  let s5 : α = i1.to_sup_set.s_sup s in
+  λ a. λ h.
+  let s6 : s2 → α → Ω = s3.mem in
+  let s7 = s4.le in
+  let s8 : s2 = upper_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s in
+  record { out = ∀ᵖ_elim {0} (El (s6 s a)) (λ _. s7 a s5) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El (s6
+  s a1)) (λ _. s7 a1 s5)) (∧ᵖ_left (s6 s8 s5) (s6 (lower_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s8) s5) (IsLUB-s_sup {ℓu_1}
+  α i1 s).out) a) h.out }
+
+abbrev pub s_sup-le {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    (i1 : CompleteSemilatticeSup {ℓu_1} α) →
+    let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+    (s : s2) →
+    let s6 : α = i1.to_sup_set.s_sup s in
+    (a : α) → (h : (b : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ s b → s5 b
+    a) → s5 s6 a
+s_sup-le = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  λ i1.
+  let s4 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+  λ s.
+  let s6 : α = i1.to_sup_set.s_sup s in
+  λ a. λ h.
+  let s7 : s2 → α → Ω = s3.mem in
+  let s8 : α → α → Ω = s4.le in
+  let s9 : s2 = upper_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s in
+  record { out = ∀ᵖ_elim {0} (El (s7 s9 a)) (λ _. s8 s6 a) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El
+  (s7 s9 a1)) (λ _. s8 s6 a1)) (∧ᵖ_right (s7 s9 s6) (s7 (lower_bounds {ℓu_1} {α = α} ⦃i1 = s4⦄ s9)
+  s6) (IsLUB-s_sup {ℓu_1} α i1 s).out) a) (∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (s7 s b)) (λ _. s8
+  b a)) (λ b. ∀ᵖ_intro {0} (El (s7 s b)) (λ _. s8 b a) (λ a1. (h b (record { out = a1 })).out))) }

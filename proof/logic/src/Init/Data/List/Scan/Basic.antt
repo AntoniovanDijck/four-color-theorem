@@ -1,0 +1,46 @@
+from ml.Base.Codes use U
+from ml.Base.Explicit use Π_coded'
+from ml.Base.Iter use Coded
+from ml.Init.Control.Id use Id', Id'-coded, Id-inst_monad, Id-run
+from ml.Init.Data.List.Basic use List-reverse
+from ml.Init.Prelude use List, List-Below, List-coded, List-cons-con, List-nil-con, Monad, PProd, PUnit-unit
+
+abbrev pub List-go {ℓu_1 ℓu_2 ℓu_3} : {m : U {ℓu_1} → Type ℓu_2} ⦃cm : (a : U {ℓu_1}) → Coded {ℓu_2}
+    (m a)⦄ {β : Type ℓu_1} ⦃cβ : Coded {ℓu_1} β⦄ {α : Type ℓu_3} ⦃i1 : Monad {ℓu_1, ℓu_2}
+    m⦄ (f : β → α → m (record { carrier = β; coded = cβ })) (a : List {ℓu_3} α) (a' : β) (a'' : List {ℓu_1}
+    β) → m (record { carrier = List {ℓu_1} β; coded = List-coded {ℓu_1} {α = β} ⦃cα = cβ⦄ })
+List-go {m} ⦃cm⦄ {β} ⦃cβ⦄ {α} ⦃i1⦄ f a a' a'' =
+  let s1 = List {ℓu_1} β in
+  let s2 : Coded {ℓu_1} s1 = List-coded {ℓu_1} {α = β} ⦃cα = cβ⦄ in
+  let s3 : U {ℓu_1} = record { carrier = s1; coded = s2 } in
+  let s4 = m s3 in
+  let s5 = s1 → s4 in
+  let s6 = β → s5 in
+  (elim a as (λ t. PProd {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} s6 (List-Below {ℓu_1 ⊔ ℓu_2, ℓu_3}
+  {α = α} {motive = λ _. s6} ⦃cmotive = λ _. Π_coded' {ℓu_1, ℓu_1 ⊔ ℓu_2} β (λ _. s5) cβ (λ _. Π_coded' {ℓu_1, ℓu_2}
+  s1 (λ _. s4) s2 (λ _. cm s3))⦄ t)) [ List-nil-con ↦ record { fst = λ a1 a2. i1.to_applicative.to_pure.pure
+  s3 (List-cons-con a1 a2); snd = PUnit-unit {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = λ a1 a2. i1.to_bind.bind (record { carrier = β; coded = cβ }) s3 (f a1 head) (λ x. tail_ih.fst x (List-cons-con
+  a1 a2)); snd = tail_ih } ]).fst a' a''
+
+abbrev pub List-scan_aux_m {ℓu_1 ℓu_2 ℓu_3} : {m : U {ℓu_1} → Type ℓu_2} ⦃cm : (a : U {ℓu_1}) →
+    Coded {ℓu_2} (m a)⦄ {β : Type ℓu_1} ⦃cβ : Coded {ℓu_1} β⦄ {α : Type ℓu_3} ⦃i1 : Monad {ℓu_1, ℓu_2}
+    m⦄ (f : β → α → m (record { carrier = β; coded = cβ })) (init : β) (l : List {ℓu_3} α) → m (record {
+    carrier = List {ℓu_1} β; coded = List-coded {ℓu_1} {α = β} ⦃cα = cβ⦄ })
+List-scan_aux_m {m} ⦃cm⦄ {β} ⦃cβ⦄ {α} ⦃i1⦄ f init l = List-go {ℓu_1, ℓu_2, ℓu_3} {m = m} ⦃cm = cm⦄
+  {β = β} ⦃cβ = cβ⦄ {α = α} ⦃i1 = i1⦄ f l init List-nil-con
+
+abbrev pub List-scanl_m {ℓu_1 ℓu_2 ℓu_3} : {m : U {ℓu_1} → Type ℓu_2} ⦃cm : (a : U {ℓu_1}) → Coded {ℓu_2}
+    (m a)⦄ {β : Type ℓu_1} ⦃cβ : Coded {ℓu_1} β⦄ {α : Type ℓu_3} ⦃i1 : Monad {ℓu_1, ℓu_2}
+    m⦄ (f : β → α → m (record { carrier = β; coded = cβ })) (init : β) (l : List {ℓu_3} α) → m (record {
+    carrier = List {ℓu_1} β; coded = List-coded {ℓu_1} {α = β} ⦃cα = cβ⦄ })
+List-scanl_m {m} ⦃cm⦄ {β} ⦃cβ⦄ {α} ⦃i1⦄ f init l =
+  let s1 : U {ℓu_1} = record { carrier = List {ℓu_1} β; coded = List-coded {ℓu_1} {α = β} ⦃cα = cβ⦄ } in
+  i1.to_applicative.to_functor.map s1 s1 (List-reverse {ℓu_1} {α = β} ⦃cα = cβ⦄) (List-scan_aux_m {ℓu_1, ℓu_2, ℓu_3}
+  {m = m} ⦃cm = cm⦄ {β = β} ⦃cβ = cβ⦄ {α = α} ⦃i1 = i1⦄ f init l)
+
+abbrev pub List-scanl {ℓu_1 ℓu_2} : {β : Type ℓu_1} ⦃cβ : Coded {ℓu_1} β⦄ {α : Type ℓu_2} (f : β →
+    α → β) (init : β) (as' : List {ℓu_2} α) → List {ℓu_1} β
+List-scanl {β} ⦃cβ⦄ {α} f init as' = Id-run {ℓu_1} {α = List {ℓu_1} β} (List-scanl_m {ℓu_1, ℓu_1, ℓu_2}
+  {m = λ α1. Id' {ℓu_1} α1.carrier} ⦃cm = λ α1. Id'-coded {ℓu_1} {type = α1.carrier} ⦃ctype = α1.coded⦄⦄
+  {β = β} ⦃cβ = cβ⦄ {α = α} ⦃i1 = Id-inst_monad {ℓu_1}⦄ f init as')

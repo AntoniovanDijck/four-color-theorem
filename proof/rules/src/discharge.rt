@@ -1,0 +1,356 @@
+//! The rules that move charge between faces, sorted by the arity of a hub.
+
+use crate::part::{Part, Sector, compare, copy, mirrored, rotated, sector_at};
+use crate::range::{Range, any};
+use std::marker::Model;
+
+/// A range by its two digits.
+fn digits(n: u8) -> Range
+    ensures { result ≡ specs.discharge.digits n }
+{
+    Range { low: n / 10, high: n % 10 }
+}
+
+fn plain(s: u8, h: u8) -> Sector
+    ensures { result ≡ specs.discharge.plain s h }
+{
+    Sector::Plain(digits(s), digits(h))
+}
+
+fn six(h: u8, a: u8) -> Sector
+    ensures { result ≡ specs.discharge.six h a }
+{
+    Sector::Six(digits(h), digits(a))
+}
+
+fn seven(h: u8, a: u8, b: u8) -> Sector
+    ensures { result ≡ specs.discharge.seven h a b }
+{
+    Sector::Seven(digits(h), digits(a), digits(b))
+}
+
+// The rules, up to reflection. Each moves one unit of charge out of its hub, through the third spoke.
+
+fn rules1() -> Vec<Part>
+    ensures { result ≡ specs.discharge.rules1 }
+{
+    let mut new = Vec::new();
+    // drule1
+    new.push(copy(&[plain(59, 59), plain(59, 59), plain(69, 59), plain(59, 59), plain(59, 59)]));
+    // drule1
+    new.push(copy(&[plain(59, 59), plain(59, 59), plain(69, 59), plain(59, 59), plain(59, 59)]));
+    // drule2
+    new.push(copy(&[plain(59, 59), plain(55, 59), plain(79, 59), plain(59, 59), plain(59, 59)]));
+    // drule2'
+    new.push(copy(&[plain(59, 59), plain(55, 59), plain(79, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule3
+    new.push(copy(&[plain(55, 59), plain(56, 59), plain(69, 59), plain(59, 59), plain(59, 59)]));
+    // drule3'
+    new.push(copy(&[plain(55, 59), plain(56, 59), plain(69, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule4
+    new.push(copy(&[plain(56, 59), plain(55, 55), plain(69, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule4'
+    new.push(copy(&[plain(56, 59), plain(66, 55), plain(69, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule5
+    new.push(copy(&[plain(66, 59), six(56, 55), plain(69, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule6
+    new.push(copy(&[plain(66, 59), plain(55, 56), plain(79, 55), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    new
+}
+
+fn rules2() -> Vec<Part>
+    ensures { result ≡ specs.discharge.rules2 }
+{
+    let mut new = Vec::new();
+    // drule7
+    new.push(copy(&[plain(66, 59), six(66, 56), plain(79, 55), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule8
+    new.push(copy(&[plain(55, 59), plain(56, 59), plain(79, 59), plain(59, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule9
+    new.push(copy(&[plain(56, 59), plain(56, 59), plain(79, 59), plain(59, 59), plain(59, 59), plain(59, 59), plain(55, 59)]));
+    // drule10
+    new.push(copy(&[plain(55, 59), plain(55, 59), plain(79, 59), plain(55, 59), plain(69, 59), plain(59, 59), plain(59, 59)]));
+    // drule10'
+    new.push(copy(&[plain(55, 59), plain(55, 59), plain(79, 59), plain(55, 59), plain(55, 59), plain(59, 59), plain(59, 59)]));
+    // drule11
+    new.push(copy(&[plain(66, 59), plain(55, 55), plain(79, 59), plain(55, 59), plain(69, 59), plain(59, 59), plain(59, 59)]));
+    // drule12
+    new.push(copy(&[plain(55, 59), plain(55, 55), plain(79, 59), plain(55, 59), plain(55, 55), plain(59, 59), plain(59, 59)]));
+    // drule13
+    new.push(copy(&[plain(66, 59), plain(55, 55), plain(89, 55), plain(55, 59), plain(55, 59), plain(59, 59), plain(59, 59)]));
+    // drule14
+    new.push(copy(&[plain(55, 59), plain(66, 55), plain(79, 59), plain(55, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule15
+    new.push(copy(&[plain(55, 59), plain(66, 59), plain(79, 59), plain(55, 59), plain(79, 59), plain(55, 59), plain(66, 59)]));
+    new
+}
+
+fn rules3() -> Vec<Part>
+    ensures { result ≡ specs.discharge.rules3 }
+{
+    let mut new = Vec::new();
+    // drule16
+    new.push(copy(&[plain(66, 59), plain(66, 59), plain(79, 59), plain(55, 59), plain(55, 59), plain(55, 59), plain(66, 59)]));
+    // drule17
+    new.push(copy(&[plain(55, 59), plain(66, 66), plain(79, 59), plain(55, 59), plain(55, 59), plain(79, 59), plain(55, 59)]));
+    // drule18
+    new.push(copy(&[plain(66, 59), plain(55, 55), plain(77, 55), plain(69, 59), plain(59, 59), plain(59, 59), plain(55, 59)]));
+    // drule19
+    new.push(copy(&[plain(66, 59), plain(69, 59), plain(89, 59), plain(55, 55), plain(66, 55), plain(55, 59), plain(66, 59)]));
+    // drule20
+    new.push(copy(&[plain(55, 59), plain(66, 59), plain(79, 59), plain(66, 59), plain(66, 59), plain(55, 59), plain(55, 59)]));
+    // drule21
+    new.push(copy(&[plain(56, 59), plain(66, 59), plain(77, 55), plain(69, 59), plain(59, 59), plain(55, 59), plain(55, 59)]));
+    // drule22
+    new.push(copy(&[plain(55, 59), plain(66, 59), plain(77, 55), plain(69, 59), plain(59, 59), plain(55, 59), plain(66, 59)]));
+    // drule23
+    new.push(copy(&[plain(55, 59), plain(77, 55), plain(79, 59), plain(55, 59), plain(59, 59), plain(59, 59), plain(59, 59)]));
+    // drule24
+    new.push(copy(&[plain(55, 59), plain(55, 59), plain(77, 55), plain(79, 59), plain(66, 59), plain(66, 59), plain(55, 59)]));
+    // drule25
+    new.push(copy(&[plain(55, 59), plain(55, 59), plain(79, 59), seven(59, 59, 55), plain(55, 66), plain(55, 59), plain(59, 59)]));
+    new
+}
+
+fn rules4() -> Vec<Part>
+    ensures { result ≡ specs.discharge.rules4 }
+{
+    let mut new = Vec::new();
+    // drule26
+    new.push(copy(&[plain(66, 59), plain(66, 59), plain(77, 55), plain(79, 59), plain(55, 59), plain(55, 59), plain(66, 59)]));
+    // drule27
+    new.push(copy(&[plain(79, 59), plain(66, 59), seven(66, 55, 69), plain(77, 59), plain(56, 55), plain(59, 59), plain(59, 59)]));
+    // drule28
+    new.push(copy(&[plain(55, 59), plain(55, 59), plain(79, 59), plain(55, 59), plain(55, 59), plain(59, 59), plain(59, 59), plain(55, 59)]));
+    // drule29
+    new.push(copy(&[plain(55, 59), plain(55, 55), plain(79, 59), plain(55, 59), plain(59, 59), plain(59, 59), plain(55, 59), plain(55, 59)]));
+    // drule30
+    new.push(copy(&[plain(55, 59), plain(55, 59), plain(79, 59), plain(55, 59), plain(66, 55), plain(55, 59), plain(59, 59), plain(59, 59)]));
+    // drule31
+    new.push(copy(&[plain(55, 59), plain(55, 55), plain(79, 59), plain(55, 59), plain(55, 69), plain(69, 59), plain(59, 59), plain(69, 59)]));
+    // drule31'
+    new.push(copy(&[plain(55, 59), plain(55, 55), plain(79, 59), plain(55, 59), plain(55, 55), plain(69, 59), plain(59, 59), plain(69, 59)]));
+    // drule32
+    new.push(copy(&[plain(55, 59), plain(66, 59), plain(77, 55), plain(79, 59), plain(66, 59), plain(55, 59), plain(55, 59), plain(55, 59)]));
+    new
+}
+
+fn back_one(part: &[Sector]) -> Part
+    ensures { result ≡ specs.discharge.back_one part.now }
+{
+    assert!(part.len() > 0);
+    rotated(part, part.len() - 1)
+}
+
+/// The reflection across the third spoke.
+fn reflected(part: &[Sector]) -> Part
+    ensures { result ≡ specs.discharge.reflected part.now }
+{
+    back_one(&back_one(&back_one(&back_one(&back_one(&mirrored(part))))))
+}
+
+fn add_with_reflections(new: &mut Vec<Part>, rules: &[Part])
+    ensures { new.new ≡ new.old ++ specs.discharge.with_reflections rules.now }
+{
+    match rules.split_first() {
+        None => {}
+        Some((rule, rest)) => {
+            let other = reflected(rule);
+            if !compare(rule, &other).is_subset() {
+                new.push(other);
+            }
+            new.push(copy(rule));
+            add_with_reflections(new, rest);
+        }
+    }
+}
+
+fn all_rules() -> Vec<Part>
+    ensures { result ≡ specs.discharge.all_rules }
+{
+    let mut base = rules1();
+    base.append(&mut rules2());
+    base.append(&mut rules3());
+    base.append(&mut rules4());
+    let mut new = Vec::new();
+    add_with_reflections(&mut new, &base);
+    new
+}
+
+fn is_any(range: Range) -> bool
+    ensures { result ≡ specs.discharge.is_any range }
+{
+    range.low == 5 && range.high == 9
+}
+
+fn is_exactly(n: u8, range: Range) -> bool
+    ensures { result ≡ specs.discharge.is_exactly n range }
+{
+    range.low == n && range.high == n
+}
+
+fn bare(spoke: Range) -> Sector
+    ensures { result ≡ specs.discharge.bare spoke }
+{
+    Sector::Plain(spoke, any())
+}
+
+fn nothing() -> Sector
+    ensures { result ≡ specs.part.nothing }
+{
+    Sector::Plain(any(), any())
+}
+
+fn converse2(sector: Sector, fan: Range) -> Sector
+    ensures { result ≡ specs.discharge.converse2 sector fan }
+{
+    match sector {
+        Sector::Plain(s, _) => {
+            if is_any(fan) {
+                bare(s)
+            } else if is_exactly(5, s) {
+                Sector::Plain(s, fan)
+            } else if is_exactly(6, s) {
+                Sector::Six(any(), fan)
+            } else if is_exactly(7, s) {
+                Sector::Seven(any(), any(), fan)
+            } else {
+                nothing()
+            }
+        }
+        Sector::Six(_, a) => Sector::Six(a, fan),
+        Sector::Seven(_, a, b) => Sector::Seven(a, b, fan),
+        Sector::Eight(_, _, _, _) => nothing(),
+    }
+}
+
+fn converse3(part: &[Sector], hat: Range) -> Sector
+    ensures { result ≡ specs.discharge.converse3 part.now hat }
+{
+    let Some((x, rest)) = part.split_first() else { return Sector::Plain(Range::exactly(5), hat); };
+    let Some((y, rest)) = rest.split_first() else { return Sector::Plain(Range::exactly(6), hat); };
+    let Some((z, _)) = rest.split_first() else {
+        return if is_any(x.spoke()) && is_any(y.spoke()) {
+            Sector::Plain(Range::exactly(7), hat)
+        } else {
+            Sector::Seven(hat, x.spoke(), y.spoke())
+        };
+    };
+    Sector::Eight(hat, x.spoke(), y.spoke(), z.spoke())
+}
+
+fn converse4(hat: Range, sector: Sector) -> Sector
+    ensures { result ≡ specs.discharge.converse4 hat sector }
+{
+    match sector {
+        Sector::Plain(s, f) => {
+            if is_any(f) || is_exactly(5, s) {
+                Sector::Plain(s, hat)
+            } else if is_exactly(6, s) {
+                Sector::Six(hat, f)
+            } else if is_exactly(7, s) {
+                Sector::Seven(hat, f, any())
+            } else {
+                nothing()
+            }
+        }
+        Sector::Six(a, _) => Sector::Six(hat, a),
+        Sector::Seven(a, b, _) => Sector::Seven(hat, a, b),
+        Sector::Eight(_, _, _, _) => nothing(),
+    }
+}
+
+fn last_hat(sector: Sector) -> Range
+    ensures { result ≡ specs.discharge.last_hat sector }
+{
+    match sector {
+        Sector::Plain(s, f) => if is_exactly(5, s) { f } else { any() },
+        Sector::Six(_, a) => a,
+        Sector::Seven(_, _, b) => b,
+        Sector::Eight(_, _, _, _) => any(),
+    }
+}
+
+/// The rule as seen from the face that gets the charge.
+fn converse(rule: &[Sector]) -> Part
+    ensures { result ≡ specs.discharge.converse rule.now }
+{
+    assert!(rule.len() >= 5);
+    let (a, b, c) = (sector_at(rule, 0), sector_at(rule, 1), sector_at(rule, 2));
+    let (d, e) = (sector_at(rule, 3), sector_at(rule, 4));
+    let mut new = Vec::new();
+    new.push(bare(d.hat()));
+    new.push(converse2(d, e.hat()));
+    new.push(converse3(&rule[5..], e.spoke()));
+    new.push(converse4(a.spoke(), b));
+    match c {
+        Sector::Plain(_, s) => new.push(Sector::Plain(s, last_hat(b))),
+        Sector::Seven(s, x, y) => {
+            new.push(Sector::Plain(s, last_hat(b)));
+            new.push(bare(x));
+            new.push(bare(y));
+        }
+        _ => {}
+    }
+    new
+}
+
+/// Whether a face with `n` sides may get charge by a rule.
+fn reaches(rule: &[Sector], n: usize) -> bool
+    ensures { result ≡ specs.discharge.reaches rule.now n }
+{
+    let arity = sector_at(rule, 2).spoke();
+    arity.low as usize <= n && (n <= arity.high as usize || arity.high == 9)
+}
+
+fn add_sources(new: &mut Vec<Part>, n: usize, rules: &[Part])
+    ensures { new.new ≡ new.old ++ specs.discharge.sources n rules.now }
+{
+    match rules.split_first() {
+        None => {}
+        Some((rule, rest)) => {
+            if rule.len() == n {
+                new.push(copy(rule));
+            }
+            add_sources(new, n, rest);
+        }
+    }
+}
+
+fn add_targets(new: &mut Vec<Part>, n: usize, rules: &[Part])
+    ensures { new.new ≡ new.old ++ specs.discharge.targets n rules.now }
+{
+    match rules.split_first() {
+        None => {}
+        Some((rule, rest)) => {
+            if reaches(rule, n) {
+                new.push(converse(rule));
+            }
+            add_targets(new, n, rest);
+        }
+    }
+}
+
+/// The rules that take charge from the hub, and those that bring it.
+#[derive(Drop)]
+pub struct Rules {
+    pub source: Vec<Part>,
+    pub target: Vec<Part>,
+}
+
+impl Model for Rules {
+    ghost Value = { specs.discharge.Rules };
+    ghost Rules = { λ source target. specs.discharge.rules_of source target };
+}
+
+/// The rules for a hub with `n` sides.
+pub fn rules(n: usize) -> Rules
+    ensures { result ≡ specs.discharge.rules n }
+{
+    let all = all_rules();
+    let mut source = Vec::new();
+    add_sources(&mut source, n, &all);
+    let mut target = Vec::new();
+    add_targets(&mut target, n, &all);
+    Rules { source, target }
+}

@@ -1,0 +1,72 @@
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_intro, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Notation use Add, Mul, One, Zero
+from ml.Mathlib.Algebra.Group.Monoid use AddMonoid, AddZeroClass, Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, MulOneClass, add-zero, mul-one, one-mul, zero-add
+from ml.Mathlib.Algebra.Group.Semigroup use AddSemigroup, Semigroup, mul_assoc
+from ml.Mathlib.Logic.Equiv.Defs use Equiv
+
+abbrev pub Additive {ℓu_1} : (α : Type ℓu_1) → Type ℓu_1
+Additive α = α
+
+abbrev pub Additive-coded {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → Coded {ℓu_1} (Additive {ℓu_1}
+    α)
+Additive-coded {α} ⦃cα⦄ = cα
+
+abbrev pub Additive-of_mul {ℓu} : {α : Type ℓu} → Equiv {ℓu, ℓu} α (Additive {ℓu} α)
+Additive-of_mul {α} =
+  let s1 = Additive {ℓu} α in
+  record { to_fun = λ x. x; inv_fun = λ x. x; left_inv = record { out = ∀ᵖ_intro {ℓu} α (λ x. Eqᵖ {ℓu}
+  α x x) (λ x. ≡ᵖ_intro {ℓu} α x x (λ _. x)) }; right_inv = record { out = ∀ᵖ_intro {ℓu} s1 (λ x. Eqᵖ {ℓu}
+  s1 x x) (λ x. ≡ᵖ_intro {ℓu} s1 x x (λ _. x)) } }
+
+abbrev pub inst_zero_additive_of_one {ℓu} : {α : Type ℓu} ⦃i1 : One {ℓu} α⦄ → Zero {ℓu} (Additive {ℓu}
+    α)
+inst_zero_additive_of_one {α} ⦃i1⦄ = record { zero = i1.one }
+
+abbrev pub Additive-add {ℓu} : {α : Type ℓu} ⦃i1 : Mul {ℓu} α⦄ → Add {ℓu} (Additive {ℓu} α)
+Additive-add {α} ⦃i1⦄ = record { add = i1.mul }
+
+abbrev pub Additive-add_semigroup {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Semigroup {ℓu}
+    α⦄ → AddSemigroup {ℓu} (Additive {ℓu} α)
+Additive-add_semigroup {α} ⦃cα⦄ ⦃i1⦄ = record { to_add = Additive-add {ℓu} {α = α} ⦃i1 = i1.to_mul⦄;
+  add_assoc = λ a b c. ≡ᵖ_intro {ℓu} α (i1.to_mul.mul (i1.to_mul.mul a b) c) (i1.to_mul.mul a (i1.to_mul.mul
+  b c)) (mul_assoc {ℓu} α cα i1 a b c) }
+
+abbrev pub Additive-add_zero_class {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : MulOneClass {ℓu}
+    α⦄ → AddZeroClass {ℓu} (Additive {ℓu} α)
+Additive-add_zero_class {α} ⦃cα⦄ ⦃i1⦄ = record { to_zero = inst_zero_additive_of_one {ℓu} {α = α}
+  ⦃i1 = i1.to_one⦄; to_add = Additive-add {ℓu} {α = α} ⦃i1 = i1.to_mul⦄; zero_add = λ a. ≡ᵖ_intro {ℓu}
+  α (i1.to_mul.mul i1.to_one.one a) a (one-mul {ℓu} α cα i1 a); add_zero = λ a. ≡ᵖ_intro {ℓu} α (i1.to_mul.mul
+  a i1.to_one.one) a (mul-one {ℓu} α cα i1 a) }
+
+abbrev pub Additive-add_monoid {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃h : Monoid {ℓu} α⦄ →
+    AddMonoid {ℓu} (Additive {ℓu} α)
+Additive-add_monoid {α} ⦃cα⦄ ⦃h⦄ =
+  let s1 = Additive-add_zero_class {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = Monoid-to_mul_one_class {ℓu} {M = α}
+  ⦃self = h⦄⦄ in
+  record { to_zero = inst_zero_additive_of_one {ℓu} {α = α} ⦃i1 = h.to_one⦄; to_add = Additive-add {ℓu}
+  {α = α} ⦃i1 = h.to_mul⦄; add_assoc = (Additive-add_semigroup {ℓu} {α = α} ⦃cα = cα⦄ ⦃i1 = Monoid-to_semigroup {ℓu}
+  {M = α} ⦃self = h⦄⦄).add_assoc; zero_add = s1.zero_add; add_zero = s1.add_zero; to_ns_mul = record { nsmul = h.to_n_pow.npow };
+  nsmul_zero = h.npow_zero; nsmul_succ = h.npow_succ }
+
+abbrev pub Multiplicative {ℓu_1} : (α : Type ℓu_1) → Type ℓu_1
+Multiplicative α = α
+
+abbrev pub Multiplicative-coded {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → Coded {ℓu_1} (Multiplicative {ℓu_1}
+    α)
+Multiplicative-coded {α} ⦃cα⦄ = cα
+
+abbrev pub Multiplicative-mul {ℓu} : {α : Type ℓu} ⦃i1 : Add {ℓu} α⦄ → Mul {ℓu} (Multiplicative {ℓu}
+    α)
+Multiplicative-mul {α} ⦃i1⦄ = record { mul = i1.add }
+
+abbrev pub inst_one_multiplicative_of_zero {ℓu} : {α : Type ℓu} ⦃i1 : Zero {ℓu} α⦄ → One {ℓu} (Multiplicative {ℓu}
+    α)
+inst_one_multiplicative_of_zero {α} ⦃i1⦄ = record { one = i1.zero }
+
+abbrev pub Multiplicative-mul_one_class {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : AddZeroClass {ℓu}
+    α⦄ → MulOneClass {ℓu} (Multiplicative {ℓu} α)
+Multiplicative-mul_one_class {α} ⦃cα⦄ ⦃i1⦄ = record { to_one = inst_one_multiplicative_of_zero {ℓu}
+  {α = α} ⦃i1 = i1.to_zero⦄; to_mul = Multiplicative-mul {ℓu} {α = α} ⦃i1 = i1.to_add⦄; one_mul = λ a. ≡ᵖ_intro {ℓu}
+  α (i1.to_add.add i1.to_zero.zero a) a (zero-add {ℓu} α cα i1 a); mul_one = λ a. ≡ᵖ_intro {ℓu} α (i1.to_add.add
+  a i1.to_zero.zero) a (add-zero {ℓu} α cα i1 a) }

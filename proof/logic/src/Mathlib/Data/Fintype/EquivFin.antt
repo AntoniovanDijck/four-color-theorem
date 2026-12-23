@@ -1,0 +1,549 @@
+from ml.Base.Cases use by_cases, by_contra, ex_rec, path-prop, some_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use U
+from ml.Base.Data use suc, ℕ, ℕ_coded
+from ml.Base.Explicit use El-coded', Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Π_coded', ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, lt_of_lt_of_eq
+from ml.Base.Logic use Allᵖ, Nonemptyᵖ
+from ml.Base.Notation use Membership, ◌<◌, ◌≤◌
+from ml.Base.Primitives use Nonempty-intro
+from ml.Base.Prop use El, Ω
+from ml.Base.Quot use Quot, Quot-coded, Quot-mk
+from ml.Init.Classical use choose, choose_spec, not_forall, prop_decidable
+from ml.Init.Core use InvImage, InvImageᵖ, Pi-inst_subsingleton, Quot-rec_on_subsingleton, Quotient, Setoid, Subsingleton
+from ml.Init.Data.Function use Injective, Injective-comp, Surjective
+from ml.Init.Data.List.Basic use List-inst_membership
+from ml.Init.Data.List.Perm use List-is_setoid
+from ml.Init.Prelude use DecidableEq, Fin, Fin-coded, Function-comp, List, List-coded, List-length, Nat-lt-succ_self, PUnit, PUnit-coded, Subtype, Subtype-coded, Unit-unit, const, id, inst_le_nat, inst_lt_nat
+from ml.Init.WF use WellFounded-Nat-fix, WellFounded-Nat-fix-eq, wf_param
+from ml.Mathlib.Basic.Finite.Defs use Finite, Finite-dec, Finite-enc, Finite-exists_equiv_fin, Finite-false, Finite-intro, Finite-of_equiv, Finiteᵖ, Infinite, Infinite-dec, Infinite-enc, Infinite-mk, Infiniteᵖ, not_finite
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty, IsEmpty-dec, IsEmpty-enc, IsEmpty-mk, IsEmptyᵖ
+from ml.Mathlib.Basic.Logic.Basic use Classical-dec_eq
+from ml.Mathlib.Basic.Nonempty use Nonempty-some
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Fin.SuccPred use fin_congr
+from ml.Mathlib.Data.Finset.Card use Finset-card, Finset-card-range
+from ml.Mathlib.Data.Finset.Dedup use Multiset-mem-to_finset, Multiset-to_finset
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-inst_set_like
+from ml.Mathlib.Data.Finset.Range use Finset-range
+from ml.Mathlib.Data.Fintype.Basic use Fin-fintype, PUnit-fintype, nonempty_fintype
+from ml.Mathlib.Data.Fintype.Card use Finset-card-le-univ, Fintype-card, Fintype-card-coe, Fintype-card_congr
+from ml.Mathlib.Data.Fintype.Defs use Finset-mem-univ_val, Finset-univ, Fintype, Fintype-coded
+from ml.Mathlib.Data.Fintype.Sets use Finset-Subtype-fintype, Subtype-fintype
+from ml.Mathlib.Data.List.NodupEquivFin use List-Nodup-get_equiv_of_forall_mem_list
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-Nodup, Multiset-Nodupᵖ, Multiset-card, Multiset-inst_membership, Multiset-mem-pmap, Multiset-pmap
+from ml.Mathlib.Data.Multiset.Range use Multiset-mem-range, Multiset-range
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_linear_order, Nat-inst_partial_order, Nat-inst_preorder
+from ml.Mathlib.Data.Quot use Quot-mk_surjective, Trunc, Trunc-bind, Trunc-coded, Trunc-inst_subsingleton_trunc, Trunc-map, Trunc-mk, Trunc-nonempty, Trunc-out
+from ml.Mathlib.Data.Set.Defs use Set-inst_membership
+from ml.Mathlib.Data.Set.Operations use Set-range
+from ml.Mathlib.Data.Subtype use Subtype-coe_injective
+from ml.Mathlib.Logic.Embedding.Basic use Embedding
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-coded, Equiv-injective, Equiv-symm, Equiv-trans
+from ml.Mathlib.Logic.Equiv.Set use Equiv-of_injective
+from ml.Mathlib.Logic.Function.Basic use injective_of_subsingleton, injective_surj_inv, surj_inv
+from ml.Mathlib.Order.Defs.LinearOrder use le_of_not_ge
+from ml.Mathlib.Order.Defs.PartialOrder use LE-Le-not_gt, lt_of_le_of_ne
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Infinite-nat_embedding_aux-proof_1 : (a m : ℕ) (x : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m
+    a) → InvImage {0, 0} {α = ℕ} {β = ℕ} (inst_lt_nat).lt (λ a1. a1) m a
+Infinite-nat_embedding_aux-proof_1 a m x = record { out = x.out }
+
+abbrev pub Infinite-nat_embedding_aux-proof_2 : (a : ℕ) → (x : ℕ) → Membership-mem {0, 0} {α = ℕ} {γ = Multiset {0}
+    ℕ} ⦃i = Multiset-inst_membership {0} {α = ℕ} ⦃cα = ℕ_coded⦄⦄ (Multiset-range a) x → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ x a
+Infinite-nat_embedding_aux-proof_2 a = λ x. (Multiset-mem-range x a).0
+
+abbrev pub Infinite-nat_embedding_aux-proof_3 : (a m : ℕ) (x : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m
+    a) → InvImage {0, 0} {α = ℕ} {β = ℕ} (inst_lt_nat).lt (λ a1. a1) m a
+Infinite-nat_embedding_aux-proof_3 a m x = record { out = x.out }
+
+abbrev pub Infinite-nat_embedding_aux-proof_4 : (a x : ℕ) (a' : Membership-mem {0, 0} {α = ℕ} {γ = Multiset {0}
+    ℕ} ⦃i = Multiset-inst_membership {0} {α = ℕ} ⦃cα = ℕ_coded⦄⦄ (Multiset-range a) x) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ x a
+Infinite-nat_embedding_aux-proof_4 a x a' = (Multiset-mem-range x a).0 a'
+
+abbrev pub Fintype-trunc_equiv_fin-proof_2 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Fintype {ℓu_1}
+    α ⦃cα = cα⦄) → Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ (Finset-univ {ℓu_1} {α = α} ⦃cα = cα⦄
+    ⦃i1 = i1⦄).val
+Fintype-trunc_equiv_fin-proof_2 α cα i1 = (Finset-univ {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).nodup
+
+abbrev pub Fintype-trunc_equiv_fin {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : DecidableEq {ℓu_3}
+    α⦄ ⦃i2 : Fintype {ℓu_3} α ⦃cα = cα⦄⦄ → Trunc {ℓu_3} (Equiv {ℓu_3, 0} α (Fin (Fintype-card {ℓu_3}
+    α ⦃cα = cα⦄ ⦃i1 = i2⦄)))
+Fintype-trunc_equiv_fin α ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 : Finset {ℓu_3} α ⦃cα = cα⦄ = Finset-univ {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = i2⦄ in
+  let s2 = List {ℓu_3} α in
+  let s3 : s2 → s2 → Ω = (List-is_setoid {ℓu_3} α).r in
+  let s4 : Multiset {ℓu_3} α → α → Ω = (Multiset-inst_membership {ℓu_3} {α = α} ⦃cα = cα⦄).mem in
+  let s5 = Multiset-Nodupᵖ {ℓu_3} {α = α} ⦃cα = cα⦄ in
+  let s6 = Quot-mk {ℓu_3} {α = s2} in
+  id {ℓu_3} {α = Trunc {ℓu_3} (Equiv {ℓu_3, 0} α (Fin (Fintype-card {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i2⦄)))}
+  (id {ℓu_3} {α = Trunc {ℓu_3} (Equiv {ℓu_3, 0} α (Fin (Finset-card {ℓu_3} {α = α} ⦃cα = cα⦄ s1)))}
+  (Quot-rec_on_subsingleton {ℓu_3, ℓu_3} {α = s2} ⦃cα = List-coded {ℓu_3} {α = α} ⦃cα = cα⦄⦄
+  {r = s3} {motive = λ s. El (Allᵖ {ℓu_3} α (λ x. s4 s x)) → El (s5 s) → Trunc {ℓu_3} (Equiv {ℓu_3, 0}
+  α (Fin (Multiset-card {ℓu_3} {α = α} s)))} ⦃cmotive = λ s.
+  let s8 : Ω = Allᵖ {ℓu_3} α (λ x. s4 s x) in
+  let s9 : Ω = s5 s in
+  let s10 = El s9 in
+  let s11 : ℕ = Multiset-card {ℓu_3} {α = α} s in
+  let s12 = Fin s11 in
+  let s13 = Equiv {ℓu_3, 0} α s12 in
+  let s14 = Trunc {ℓu_3} s13 in
+  Π_coded' {0, ℓu_3} (El s8) (λ _. s10 → s14) (El-coded' s8) (λ _. Π_coded' {0, ℓu_3} s10 (λ _. s14)
+  (El-coded' s9) (λ _. Trunc-coded {ℓu_3} {α = s13} ⦃cα = Equiv-coded {ℓu_3, 0} {α = α} ⦃cα = cα⦄
+  {β = s12} ⦃cβ = Fin-coded {n = s11}⦄⦄))⦄ ⦃h = λ a.
+  let s7 : Multiset {ℓu_3} α = s6 s3 a in
+  let s8 : Ω = s5 s7 in
+  let s9 = El s8 in
+  let s10 : ℕ = Multiset-card {ℓu_3} {α = α} s7 in
+  let s11 = Fin s10 in
+  let s12 = Equiv {ℓu_3, 0} α s11 in
+  let s13 = Trunc {ℓu_3} s12 in
+  let s14 : Coded {ℓu_3} s12 = Equiv-coded {ℓu_3, 0} {α = α} ⦃cα = cα⦄ {β = s11} ⦃cβ = Fin-coded
+  {n = s10}⦄ in
+  let s15 : Coded {ℓu_3} s13 = Trunc-coded {ℓu_3} {α = s12} ⦃cα = s14⦄ in
+  Pi-inst_subsingleton {0, ℓu_3} (El (Allᵖ {ℓu_3} α (s4 s7))) (λ _. s9 → s13) (λ _. Π_coded' {0, ℓu_3}
+  s9 (λ _. s13) (El-coded' s8) (λ _. s15)) (λ _. Pi-inst_subsingleton {0, ℓu_3} s9 (λ _. s13) (λ _. s15)
+  (λ _. Trunc-inst_subsingleton_trunc {ℓu_3} s12 s14))⦄ s1.val (λ l h nd. Trunc-mk {ℓu_3} {α = Equiv {ℓu_3, 0}
+  α (Fin (Multiset-card {ℓu_3} {α = α} (s6 s3 l)))} (Equiv-symm {0, ℓu_3} {α = Fin (List-length {ℓu_3}
+  {α = α} l)} {β = α} (List-Nodup-get_equiv_of_forall_mem_list {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  l (record { out = nd }) (λ x. record { out = ∀ᵖ_elim {ℓu_3} α (λ x1. (List-inst_membership {ℓu_3} {α = α}).mem
+  l x1) h x })))) (∀ᵖ_intro {ℓu_3} α (λ x. s4 s1.val x) (λ x. (Finset-mem-univ_val {ℓu_3} α cα i2 x).out))
+  (Fintype-trunc_equiv_fin-proof_2 {ℓu_3} α cα i2).out))
+
+abbrev pub Fintype-equiv_fin {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Fintype {ℓu_3}
+    α ⦃cα = cα⦄⦄ → Equiv {ℓu_3, 0} α (Fin (Fintype-card {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄))
+Fintype-equiv_fin α ⦃cα⦄ ⦃i1⦄ =
+  let s1 : ℕ = Fintype-card {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s2 = Fin s1 in
+  Trunc-out {ℓu_3} {α = Equiv {ℓu_3, 0} α s2} ⦃cα = Equiv-coded {ℓu_3, 0} {α = α} ⦃cα = cα⦄ {β = s2}
+  ⦃cβ = Fin-coded {n = s1}⦄⦄ (Fintype-trunc_equiv_fin {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_3}
+  α⦄ ⦃i2 = i1⦄)
+
+abbrev pub Fintype-finite {ℓu_3} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (a : Fintype {ℓu_3} α ⦃cα = cα⦄) →
+    Finite {ℓu_3} α
+Fintype-finite α cα a = Finite-intro {ℓu_3} {α = α} {n = Fintype-card {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = a⦄}
+  (Fintype-equiv_fin {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = a⦄)
+
+abbrev pub Finite-of_fintype {ℓu_3} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (i1 : Fintype {ℓu_3} α ⦃cα = cα⦄) →
+    Finite {ℓu_3} α
+Finite-of_fintype α cα i1 = Fintype-finite {ℓu_3} α cα i1
+
+abbrev pub Fintype-false {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Infinite {ℓu_1} α) (a : Fintype {ℓu_1}
+    α ⦃cα = cα⦄) → ⊥
+Fintype-false α cα i1 a = not_finite {ℓu_1} α i1 (Finite-of_fintype {ℓu_1} α cα a)
+
+abbrev pub Infinite-exists_not_mem_finset {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : Infinite {ℓu_1} α) → (s : s2) → ∥◌∥₁ {ℓu_1} ((x : α) × (s4 s x → ⊥))
+Infinite-exists_not_mem_finset = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1. λ s.
+  let s5 = s3.mem in
+  let s6 : α → Ω = λ x. Notᵖ (s5 s x) in
+  ∃ᵖ_elim {ℓu_1, 0} α s6 (λ x. s4 s x → ⊥) (λ x x1 x2. ¬ᵖ_elim (s5 s x) x1 x2.out) (∃ᵖ_intro {ℓu_1, 0}
+  α s6 (λ x. El (s5 s x) → ⊥) (λ x. ¬ᵖ_intro (s5 s x)) ((not_forall {ℓu_1} α (s5 s)).0 (λ h. Fintype-false {ℓu_1}
+  α cα i1 (record { elems = s; complete = λ x. record { out = h x } }))))
+
+abbrev pub Infinite-nat_embedding_aux-proof_5 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s3 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_1} α⦄ in
+    (i1 : Infinite {ℓu_1} α) → (a : ℕ) → (a' : (y : ℕ) → El (InvImageᵖ {0, 0} {α = ℕ} {β = ℕ}
+    (inst_lt_nat).lt (λ n. n) y a) → α) → El (Existsᵖ {ℓu_1} α (λ x. Notᵖ (s2.mem (s3 (Multiset-pmap {ℓu_1, 0}
+    {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄ {p = λ y. (inst_lt_nat).lt y a} (λ m x1. a' m (Infinite-nat_embedding_aux-proof_3
+    a m (record { out = x1 })).out) (Multiset-range a) (λ y a1. (Infinite-nat_embedding_aux-proof_4 a y a1).out)))
+    x)))
+Infinite-nat_embedding_aux-proof_5 = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s3 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_1} α⦄ in
+  λ i1. λ a. λ a'.
+  let s4 : s1 = s3 (Multiset-pmap {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄ {p = λ y. (inst_lt_nat).lt
+  y a} a' (Multiset-range a) (λ y a1. ((Multiset-mem-range y a).0 a1).out)) in
+  ∃ᵖ_intro {ℓu_1, 0} α (λ x. Notᵖ (s2.mem s4 x)) (λ x. Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1}
+  ⦃i = s2⦄ s4 x → ⊥) (λ x x1. ¬ᵖ_intro (s2.mem s4 x) (λ x2. x1 (record { out = x2 }))) (Infinite-exists_not_mem_finset {ℓu_1}
+  α cα i1 s4)
+
+unfoldable pub Infinite-nat_embedding_aux {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Infinite {ℓu_3}
+    α⦄ (a : ℕ) → α
+Infinite-nat_embedding_aux α ⦃cα⦄ ⦃i1⦄ a = WellFounded-Nat-fix {0, ℓu_3} {α = ℕ} {motive = λ _. α}
+  (λ n. n) (λ a1 a2. choose {ℓu_3} {α = α} ⦃cα = cα⦄ {p = λ x. Notᵖ ((SetLike-inst_membership {ℓu_3, ℓu_3}
+  {A = Finset {ℓu_3} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α} ⦃cα = cα⦄⦄).mem
+  (Multiset-to_finset {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_3} α⦄ (Multiset-pmap {ℓu_3, 0}
+  {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄ {p = λ m. (inst_lt_nat).lt m a1} (λ m x1. a2 m (Infinite-nat_embedding_aux-proof_1
+  a1 m (record { out = x1 })).out) (Multiset-range a1) (λ m a3. (Infinite-nat_embedding_aux-proof_2 a1 m a3).out)))
+  x)} (Infinite-nat_embedding_aux-proof_5 {ℓu_3} α cα i1 a1 a2)) a
+
+abbrev pub Infinite-nat_embedding_aux-proof_7 : (x x' : ℕ) (a : Membership-mem {0, 0} {α = ℕ} {γ = Multiset {0}
+    ℕ} ⦃i = Multiset-inst_membership {0} {α = ℕ} ⦃cα = ℕ_coded⦄⦄ (Multiset-range x) x') → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ x' x
+Infinite-nat_embedding_aux-proof_7 x x' a = (Multiset-mem-range x' x).0 a
+
+abbrev pub Infinite-nat_embedding_aux-proof_8 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s3 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_1} α⦄ in
+    (i1 : Infinite {ℓu_1} α) →
+    let s4 = Infinite-nat_embedding_aux {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (x : ℕ) → El (Existsᵖ {ℓu_1} α (λ x1. Notᵖ (s2.mem (s3 (Multiset-pmap {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄
+    {β = α} ⦃cβ = cα⦄ {p = λ m. (inst_lt_nat).lt m x} (λ m _. s4 m) (Multiset-range x) (λ m a. (Infinite-nat_embedding_aux-proof_7
+    x m a).out))) x1)))
+Infinite-nat_embedding_aux-proof_8 = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s3 = Multiset-to_finset {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_1} α⦄ in
+  λ i1.
+  let s4 = Infinite-nat_embedding_aux {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ x.
+  let s5 : s1 = s3 (Multiset-pmap {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄ {p = λ m. (inst_lt_nat).lt
+  m x} (λ m _. s4 m) (Multiset-range x) (λ m a. ((Multiset-mem-range m x).0 a).out)) in
+  ∃ᵖ_intro {ℓu_1, 0} α (λ x1. Notᵖ (s2.mem s5 x1)) (λ x1. Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1}
+  ⦃i = s2⦄ s5 x1 → ⊥) (λ x1 x2. ¬ᵖ_intro (s2.mem s5 x1) (λ x3. x2 (record { out = x3 }))) (Infinite-exists_not_mem_finset {ℓu_1}
+  α cα i1 s5)
+
+abbrev pub Fintype-trunc_equiv_fin_of_card_eq {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Fintype {ℓu_1}
+    α ⦃cα = cα⦄⦄ ⦃i2 : DecidableEq {ℓu_1} α⦄ {n : ℕ} (h : El (Eqᵖ {0} ℕ (Fintype-card {ℓu_1}
+    α ⦃cα = cα⦄ ⦃i1 = i1⦄) n)) → Trunc {ℓu_1} (Equiv {ℓu_1, 0} α (Fin n))
+Fintype-trunc_equiv_fin_of_card_eq {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ {n} h =
+  let s1 : ℕ = Fintype-card {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s2 = Fin s1 in
+  Trunc-map {ℓu_1, ℓu_1} {α = Equiv {ℓu_1, 0} α s2} {β = Equiv {ℓu_1, 0} α (Fin n)} ⦃cβ = Equiv-coded {ℓu_1, 0}
+  {α = α} ⦃cα = cα⦄ {β = Fin n} ⦃cβ = Fin-coded {n = n}⦄⦄ (λ e. Equiv-trans {ℓu_1, 0, 0} {α = α}
+  ⦃cα = cα⦄ {β = s2} ⦃cβ = Fin-coded {n = s1}⦄ {γ = Fin n} ⦃cγ = Fin-coded {n = n}⦄ e (fin_congr
+  {n = s1} {m = n} h)) (Fintype-trunc_equiv_fin {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i2⦄ ⦃i2 = i1⦄)
+
+abbrev pub Fintype-trunc_equiv_of_card_eq {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃i1 : Fintype {ℓu_1} α ⦃cα = cα⦄⦄ ⦃i2 : Fintype {ℓu_2} β ⦃cα = cβ⦄⦄
+    ⦃i3 : DecidableEq {ℓu_1} α⦄ ⦃i4 : DecidableEq {ℓu_2} β⦄ (h : El (Eqᵖ {0} ℕ (Fintype-card {ℓu_1}
+    α ⦃cα = cα⦄ ⦃i1 = i1⦄) (Fintype-card {ℓu_2} β ⦃cα = cβ⦄ ⦃i1 = i2⦄))) → Trunc {ℓu_1 ⊔ ℓu_2}
+    (Equiv {ℓu_1, ℓu_2} α β)
+Fintype-trunc_equiv_of_card_eq {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ h =
+  let s1 : ℕ = Fintype-card {ℓu_2} β ⦃cα = cβ⦄ ⦃i1 = i2⦄ in
+  let s2 = Fin s1 in
+  let s3 = Equiv {ℓu_1, ℓu_2} α β in
+  let s4 : Coded {ℓu_1 ⊔ ℓu_2} s3 = Equiv-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  Trunc-bind {ℓu_1, ℓu_1 ⊔ ℓu_2} {α = Equiv {ℓu_1, 0} α s2} {β = s3} ⦃cβ = s4⦄ (Fintype-trunc_equiv_fin_of_card_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i3⦄ {n = s1} h) (λ e. Trunc-map {ℓu_2, ℓu_1 ⊔ ℓu_2}
+  {α = Equiv {ℓu_2, 0} β s2} {β = s3} ⦃cβ = s4⦄ (λ e'. Equiv-trans {ℓu_1, 0, ℓu_2} {α = α} ⦃cα = cα⦄
+  {β = s2} ⦃cβ = Fin-coded {n = s1}⦄ {γ = β} ⦃cγ = cβ⦄ e (Equiv-symm {ℓu_2, 0} {α = β} {β = s2}
+  e')) (Fintype-trunc_equiv_fin {ℓu_2} β ⦃cα = cβ⦄ ⦃i1 = i4⦄ ⦃i2 = i2⦄))
+
+abbrev pub Fintype-equiv_of_card_eq {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃i1 : Fintype {ℓu_1} α ⦃cα = cα⦄⦄ ⦃i2 : Fintype {ℓu_2} β ⦃cα = cβ⦄⦄
+    (h : El (Eqᵖ {0} ℕ (Fintype-card {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄) (Fintype-card {ℓu_2} β ⦃cα = cβ⦄
+    ⦃i1 = i2⦄))) → Equiv {ℓu_1, ℓu_2} α β
+Fintype-equiv_of_card_eq {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ ⦃i2⦄ h = Trunc-out {ℓu_1 ⊔ ℓu_2} {α = Equiv {ℓu_1, ℓu_2}
+  α β} ⦃cα = Equiv-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄⦄ (Fintype-trunc_equiv_of_card_eq {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = Classical-dec_eq {ℓu_1}
+  α⦄ ⦃i4 = Classical-dec_eq {ℓu_2} β⦄ h)
+
+abbrev pub Finite-of_injective {ℓu_3 ℓu_4} : (α : Type ℓu_3) →
+    let s1 = Finite {ℓu_3} α in
+    (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) → (cβ : Coded {ℓu_4} β) → (i1 : Finite {ℓu_4} β) →
+    (f : α → β) → (H' : Injective {ℓu_3, ℓu_4} {α = α} {β = β} f) → s1
+Finite-of_injective = λ α.
+  let s1 = Finite {ℓu_3} α in
+  λ cα. λ β. λ cβ. λ i1. λ f. λ H'. ex_rec {0, 0, 0} ℕ (λ n. El (Nonemptyᵖ {ℓu_4} (Equiv {ℓu_4, 0}
+  β (Fin n)))) s1 (λ x _ _. x) (Finite-exists_equiv_fin {ℓu_4} β i1) (λ n h.
+  let s2 = (Set-inst_membership {0} {α = Fin n}).mem in
+  let s3 : Coded {0} (Fin n) = Fin-coded {n = n} in
+  some_rec {ℓu_4, 0} (Equiv {ℓu_4, 0} β (Fin n)) s1 (λ x _ _. x) h (λ e.
+  let s4 : α → Fin n = Function-comp {ℓu_3, ℓu_4, 0} {α = α} {β = β} {δ = Fin n} e.to_fun f in
+  let s5 = Set-range {0, ℓu_3} {α = Fin n} {ι = α} s4 in
+  let s6 : Fin n → Ω = s2 s5 in
+  let s7 = Subtype {0} {α = Fin n} s6 in
+  let s8 : Coded {0} s7 = Subtype-coded {0} {α = Fin n} ⦃cα = s3⦄ {p = s6} in
+  Finite-of_equiv {ℓu_3, 0} α cα s7 s8 (Finite-of_fintype {0} s7 s8 (Subtype-fintype {0} {α = Fin n} ⦃cα = s3⦄
+  s6 ⦃i1 = λ a. prop_decidable (s2 s5 a)⦄ ⦃i2 = Fin-fintype n⦄)) (Equiv-symm {ℓu_3, 0} {α = α} {β = s7}
+  (Equiv-of_injective {ℓu_3, 0} {α = α} ⦃cα = cα⦄ {β = Fin n} ⦃cβ = s3⦄ s4 (Injective-comp {ℓu_3, ℓu_4, 0}
+  α β (Fin n) e.to_fun f (Equiv-injective {ℓu_4, 0} β cβ (Fin n) s3 e) H')))))
+
+abbrev pub Finite-of_subsingleton {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (i1 : Subsingleton {ℓu_3}
+    α) → Finite {ℓu_3} α
+Finite-of_subsingleton = λ α. λ cα. λ i1.
+  let s1 : α → PUnit {0} = const {0, ℓu_3} {α = PUnit {0}} α Unit-unit in
+  Finite-of_injective {ℓu_3, 0} α cα (PUnit {0}) (PUnit-coded {0}) (Finite-of_fintype {0} (PUnit {0}) (PUnit-coded {0})
+  (PUnit-fintype {0})) s1 (injective_of_subsingleton {ℓu_3, 0} α cα (PUnit {0}) i1 s1)
+
+abbrev pub Finite-of_surjective {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    (cβ : Coded {ℓu_4} β) → (i1 : Finite {ℓu_3} α) → (f : α → β) → (H' : Surjective {ℓu_3, ℓu_4}
+    {α = α} {β = β} f) → Finite {ℓu_4} β
+Finite-of_surjective = λ α. λ cα. λ β. λ cβ. λ i1. λ f. λ H'. Finite-of_injective {ℓu_4, ℓu_3} β
+  cβ α cα i1 (surj_inv {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} {f = f} H') (injective_surj_inv {ℓu_3, ℓu_4}
+  α cα β cβ f H')
+
+abbrev pub is_empty-fintype-match_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (motive : El (IsEmptyᵖ {ℓu_1}
+    (Fintype {ℓu_1} α ⦃cα = cα⦄)) → Ω) (x : IsEmpty {ℓu_1} (Fintype {ℓu_1} α ⦃cα = cα⦄))
+    (h_1 : (h : Fintype {ℓu_1} α ⦃cα = cα⦄ → ⊥) → El (motive (IsEmpty-enc {ℓu_1} (Fintype {ℓu_1}
+    α ⦃cα = cα⦄) (IsEmpty-mk {ℓu_1} {α = Fintype {ℓu_1} α ⦃cα = cα⦄} (λ a. ⊥ᵖ_intro (h a)))))) →
+    El (motive (IsEmpty-enc {ℓu_1} (Fintype {ℓu_1} α ⦃cα = cα⦄) x))
+is_empty-fintype-match_1_1 α cα motive x h_1 = h_1 (λ a. ⊥ᵖ_elim (x.false a))
+
+abbrev pub is_empty-fintype-match_1_3 {ℓu_1} : (α : Type ℓu_1) (motive : El (Infiniteᵖ {ℓu_1} α) → Ω)
+    (x : Infinite {ℓu_1} α) (h_1 : (h : Finite {ℓu_1} α → ⊥) → El (motive (Infinite-enc {ℓu_1} α
+    (Infinite-mk {ℓu_1} {α = α} h)))) → El (motive (Infinite-enc {ℓu_1} α x))
+is_empty-fintype-match_1_3 α motive x h_1 = h_1 x.not_finite
+
+abbrev pub is_empty-fintype {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) →
+    let s1 = Fintype {ℓu_3} α ⦃cα = cα⦄ in
+    ◌↔◌ {ℓu_3, 0} (IsEmpty {ℓu_3} s1) (Infinite {ℓu_3} α)
+is_empty-fintype = λ α. λ cα.
+  let s1 = Fintype {ℓu_3} α ⦃cα = cα⦄ in
+  (λ x. Infinite-dec {ℓu_3} α (is_empty-fintype-match_1_1 {ℓu_3} α cα (λ _. Infiniteᵖ {ℓu_3} α) x
+  (λ h. Infinite-enc {ℓu_3} α (Infinite-mk {ℓu_3} {α = α} (λ h'. some_rec {ℓu_3, 0} s1 ⊥ (λ x1 _ _. x1)
+  (nonempty_fintype {ℓu_3} α cα h') h)))), λ x. IsEmpty-dec {ℓu_3} s1 (is_empty-fintype-match_1_3 {ℓu_3}
+  α (λ _. IsEmptyᵖ {ℓu_3} s1) x (λ h. IsEmpty-enc {ℓu_3} s1 (IsEmpty-mk {ℓu_3} {α = s1} (λ h'. ⊥ᵖ_intro
+  (h (Fintype-finite {ℓu_3} α cα h')))))))
+
+abbrev pub Infinite-of_not_fintype {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (h : Fintype {ℓu_1}
+    α ⦃cα = cα⦄ → ⊥) → Infinite {ℓu_1} α
+Infinite-of_not_fintype α cα h = (is_empty-fintype {ℓu_1} α cα).0 (IsEmpty-mk {ℓu_1} {α = Fintype {ℓu_1}
+  α ⦃cα = cα⦄} (λ a. ⊥ᵖ_intro (h a)))
+
+abbrev pub Infinite-nat_embedding_aux-proof_6 : (x x' : ℕ) (a : Membership-mem {0, 0} {α = ℕ} {γ = Multiset {0}
+    ℕ} ⦃i = Multiset-inst_membership {0} {α = ℕ} ⦃cα = ℕ_coded⦄⦄ (Multiset-range x) x') → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ x' x
+Infinite-nat_embedding_aux-proof_6 x x' a = (Multiset-mem-range x' x).0 a
+
+pub Infinite-nat_embedding_aux-eq_def {ℓu_3} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (i1 : Infinite {ℓu_3}
+    α) (x : ℕ) → ◌≡◌ {ℓu_3} {A = α} (Infinite-nat_embedding_aux {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄
+    x) (choose {ℓu_3} {α = α} ⦃cα = cα⦄ {p = λ x1. Notᵖ ((SetLike-inst_membership {ℓu_3, ℓu_3}
+    {A = Finset {ℓu_3} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α} ⦃cα = cα⦄⦄).mem
+    (Multiset-to_finset {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_3} α⦄ (Multiset-pmap {ℓu_3, 0}
+    {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄ {p = λ m. (inst_lt_nat).lt m x} (λ m _. Infinite-nat_embedding_aux {ℓu_3}
+    α ⦃cα = cα⦄ ⦃i1 = i1⦄ m) (Multiset-range x) (λ m a. (Infinite-nat_embedding_aux-proof_6 x m a).out)))
+    x1)} (Infinite-nat_embedding_aux-proof_8 {ℓu_3} α cα i1 x))
+unfolding Infinite-nat_embedding_aux
+Infinite-nat_embedding_aux-eq_def α cα i1 x =
+  let s1 = wf_param {ℓu_3 + 1} {α = U {ℓu_3}} (let a : U {ℓu_3} = record { carrier = α; coded = cα } in a) in
+  let s2 = s1.carrier in
+  let s3 = s1.coded in
+  let s4 = Finset {ℓu_3} s2 ⦃cα = s3⦄ in
+  let s5 = SetLike-inst_membership {ℓu_3, ℓu_3} {A = s4} {B = s2} ⦃i = Finset-inst_set_like {ℓu_3} {α = s2}
+  ⦃cα = s3⦄⦄ in
+  let s6 = s5.mem in
+  let s7 = Multiset-to_finset {ℓu_3} {α = s2} ⦃cα = s3⦄ ⦃i1 = Classical-dec_eq {ℓu_3} s2⦄ in
+  let s8 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s9 = (let a : U {ℓu_3} = record { carrier = α; coded = cα } in a).carrier in
+  let s10 = wf_param {0} {α = Infinite {ℓu_3} s9} (Infinite-dec {ℓu_3} s9 (Infinite-enc {ℓu_3} α i1)) in
+  let s11 = Infinite-nat_embedding_aux {ℓu_3} s2 ⦃cα = s3⦄ ⦃i1 = s10⦄ in
+  let s12 = wf_param {0} {α = ℕ} x in
+  let s13 = Multiset-range s12 in
+  let s14 = s7 (Multiset-pmap {ℓu_3, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = s2} ⦃cβ = s3⦄ {p = λ m. s8
+  m s12} (λ m _. s11 m) s13 (λ m a. ((Multiset-mem-range m s12).0 a).out)) in
+  coe 1 0 (_. ◌≡◌ {ℓu_3} {A = α} (Infinite-nat_embedding_aux {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄
+  x) (choose {ℓu_3} {α = s2} ⦃cα = s3⦄ {p = λ x1. Notᵖ (s6 (s7 (Multiset-pmap {ℓu_3, 0} {α = ℕ}
+  ⦃cα = ℕ_coded⦄ {β = s2} ⦃cβ = s3⦄ {p = λ m. wf_param {0} {α = Ω} (s8 m x)} (λ m _. s11 m) s13
+  (λ m a. ((Multiset-mem-range m s12).0 a).out))) x1)} (∃ᵖ_intro {ℓu_3, 0} s2 (λ x1. Notᵖ (s6 s14 x1))
+  (λ x1. Membership-mem {ℓu_3, ℓu_3} {α = s2} {γ = s4} ⦃i = s5⦄ s14 x1 → ⊥) (λ x1 x2. ¬ᵖ_intro
+  (s6 s14 x1) (λ x3. x2 (record { out = x3 }))) (Infinite-exists_not_mem_finset {ℓu_3} s2 s3 s10 s14)))) (WellFounded-Nat-fix-eq {0, ℓu_3}
+  ℕ (λ _. α) (λ n. n) (λ x1 a. choose {ℓu_3} {α = α} ⦃cα = cα⦄ {p = λ x2. Notᵖ ((SetLike-inst_membership {ℓu_3, ℓu_3}
+  {A = Finset {ℓu_3} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α} ⦃cα = cα⦄⦄).mem
+  (Multiset-to_finset {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_3} α⦄ (Multiset-pmap {ℓu_3, 0}
+  {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄ {p = λ m. s8 m x1} (λ m x3. a m (Infinite-nat_embedding_aux-proof_1
+  x1 m (record { out = x3 })).out) (Multiset-range x1) (λ m a1. (Infinite-nat_embedding_aux-proof_2 x1 m a1).out)))
+  x2)} (Infinite-nat_embedding_aux-proof_5 {ℓu_3} α cα i1 x1 a)) x)
+
+abbrev pub Infinite-nat_embedding_aux-eq_1 {ℓu_3} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (i1 : Infinite {ℓu_3}
+    α) (x : ℕ) → ◌≡◌ {ℓu_3} {A = α} (Infinite-nat_embedding_aux {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄
+    x) (choose {ℓu_3} {α = α} ⦃cα = cα⦄ {p = λ x1. Notᵖ ((SetLike-inst_membership {ℓu_3, ℓu_3}
+    {A = Finset {ℓu_3} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_3} {α = α} ⦃cα = cα⦄⦄).mem
+    (Multiset-to_finset {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = Classical-dec_eq {ℓu_3} α⦄ (Multiset-pmap {ℓu_3, 0}
+    {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄ {p = λ m. (inst_lt_nat).lt m x} (λ m _. Infinite-nat_embedding_aux {ℓu_3}
+    α ⦃cα = cα⦄ ⦃i1 = i1⦄ m) (Multiset-range x) (λ m a. (Infinite-nat_embedding_aux-proof_6 x m a).out)))
+    x1)} (Infinite-nat_embedding_aux-proof_8 {ℓu_3} α cα i1 x))
+Infinite-nat_embedding_aux-eq_1 α cα i1 x = Infinite-nat_embedding_aux-eq_def {ℓu_3} α cα i1 x
+
+abbrev pub Infinite-nat_embedding_aux_injective {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) →
+    (i1 : Infinite {ℓu_3} α) →
+    let s1 : ℕ → α = Infinite-nat_embedding_aux {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    Injective {0, ℓu_3} {α = ℕ} {β = α} s1
+Infinite-nat_embedding_aux_injective = λ α. λ cα. λ i1.
+  let s1 : ℕ → α = Infinite-nat_embedding_aux {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s2 = λ (m : ℕ) (n : ℕ). Multiset-mem-range m n in
+  let s3 : DecidableEq {ℓu_3} α = Classical-dec_eq {ℓu_3} α in
+  let s4 = Finset {ℓu_3} α ⦃cα = cα⦄ in
+  let s5 : Membership {ℓu_3, ℓu_3} α s4 = SetLike-inst_membership {ℓu_3, ℓu_3} {A = s4} {B = α} ⦃i = Finset-inst_set_like {ℓu_3}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s6 : s4 → α → Ω = s5.mem in
+  let s7 = Multiset-to_finset {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = s3⦄ in
+  let s8 = Membership-mem {ℓu_3, ℓu_3} {α = α} {γ = s4} ⦃i = s5⦄ in
+  record { out = ∀ᵖ_intro {0} ℕ (λ m. Allᵖ {0} ℕ (λ n. Allᵖ {0} (El (Eqᵖ {ℓu_3} α (s1 m) (s1
+  n))) (λ _. Eqᵖ {0} ℕ m n))) (λ m.
+  let s9 : α = s1 m in
+  let s10 : Multiset {0} ℕ = Multiset-range m in
+  let s11 : Multiset {ℓu_3} α = Multiset-pmap {ℓu_3, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄
+  {p = λ n. (inst_lt_nat).lt n m} (λ n _. s1 n) s10 (λ n a. ((s2 n m).0 a).out) in
+  let s12 : s4 = s7 s11 in
+  let s13 : α → Ω = λ x. Notᵖ (s6 s12 x) in
+  let s14 : El (Existsᵖ {ℓu_3} α (λ x. Notᵖ (s6 (s7 (Multiset-pmap {ℓu_3, 0} {α = ℕ} ⦃cα = ℕ_coded⦄
+  {β = α} ⦃cβ = cα⦄ {p = λ n. (inst_lt_nat).lt n m} (λ n _. s1 n) s10 (λ n a. ((Multiset-mem-range n
+  m).0 a).out))) x))) = ∃ᵖ_intro {ℓu_3, 0} α s13 (λ x. s8 s12 x → ⊥) (λ x x1. ¬ᵖ_intro (s6 s12 x)
+  (λ x2. x1 (record { out = x2 }))) (Infinite-exists_not_mem_finset {ℓu_3} α cα i1 s12) in
+  let s15 : α = choose {ℓu_3} {α = α} ⦃cα = cα⦄ {p = s13} s14 in
+  ∀ᵖ_intro {0} ℕ (λ n. Allᵖ {0} (El (Eqᵖ {ℓu_3} α s9 (s1 n))) (λ _. Eqᵖ {0} ℕ m n)) (λ n.
+  let s16 : α = s1 n in
+  let s17 : Multiset {0} ℕ = Multiset-range n in
+  let s18 : Multiset {ℓu_3} α = Multiset-pmap {ℓu_3, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {β = α} ⦃cβ = cα⦄
+  {p = λ m1. (inst_lt_nat).lt m1 n} (λ m1 _. s1 m1) s17 (λ m1 a. ((s2 m1 n).0 a).out) in
+  let s19 : s4 = s7 s18 in
+  let s20 : α → Ω = λ x. Notᵖ (s6 s19 x) in
+  let s21 : El (Existsᵖ {ℓu_3} α (λ x. Notᵖ (s6 (s7 (Multiset-pmap {ℓu_3, 0} {α = ℕ} ⦃cα = ℕ_coded⦄
+  {β = α} ⦃cβ = cα⦄ {p = λ m1. (inst_lt_nat).lt m1 n} (λ m1 _. s1 m1) s17 (λ m1 a. ((Multiset-mem-range
+  m1 n).0 a).out))) x))) = ∃ᵖ_intro {ℓu_3, 0} α s20 (λ x. s8 s19 x → ⊥) (λ x x1. ¬ᵖ_intro (s6 s19
+  x) (λ x2. x1 (record { out = x2 }))) (Infinite-exists_not_mem_finset {ℓu_3} α cα i1 s19) in
+  let s22 : α = choose {ℓu_3} {α = α} ⦃cα = cα⦄ {p = s20} s21 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_3} α s9 s16)) (λ _. Eqᵖ {0} ℕ m n) (λ h. by_cases {0, 0} (◌≤◌ {0}
+  {α = ℕ} ⦃i = inst_le_nat⦄ m n) (λ x _ _. x) (El (Eqᵖ {0} ℕ m n)) (λ x. ≡ᵖ_intro {0} ℕ m n (by_contra {0}
+  (◌≡◌ {0} {A = ℕ} m n) (path-prop {0} ℕ ℕ_coded m n) (λ hmn. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (s6
+  s19 s22)) (λ _. Falseᵖ) (choose_spec {ℓu_3} α cα s20 (∃ᵖ_elim {ℓu_3, 0} α s20 (λ x1. El (Notᵖ
+  (s6 s19 x1))) (λ _ x1. x1) s21)) ((Multiset-mem-to_finset {ℓu_3} α cα s3 s22 s18).1 ((Multiset-mem-pmap {ℓu_3, 0}
+  ℕ ℕ_coded α cα (λ m1. (inst_lt_nat).lt m1 n) (λ m1 _. s1 m1) s17 (λ m1 a. ((s2 m1 n).0 a).out) s22).1
+  (∣◌∣₁ (m, ∣◌∣₁ (((s2 m n).1 (lt_of_le_of_ne {0} ℕ ℕ_coded Nat-inst_partial_order m n x hmn)).out,
+  coe 1 0 (i. ◌≡◌ {ℓu_3} {A = α} (≡ᵖ_elim {ℓu_3} α cα s9 s16 h i) s22) (Infinite-nat_embedding_aux-eq_1 {ℓu_3}
+  α cα i1 n)))))).out)))) (λ hmlen. ≡ᵖ_intro {0} ℕ m n (Eq-symm {0} {α = ℕ} {a = n} {b = m} (by_contra {0}
+  (◌≡◌ {0} {A = ℕ} n m) (path-prop {0} ℕ ℕ_coded n m) (λ hmn. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (s6
+  s12 s15)) (λ _. Falseᵖ) (choose_spec {ℓu_3} α cα s13 (∃ᵖ_elim {ℓu_3, 0} α s13 (λ x. El (Notᵖ
+  (s6 s12 x))) (λ _ x. x) s14)) ((Multiset-mem-to_finset {ℓu_3} α cα s3 s15 s11).1 ((Multiset-mem-pmap {ℓu_3, 0}
+  ℕ ℕ_coded α cα (λ n1. (inst_lt_nat).lt n1 m) (λ n1 _. s1 n1) s10 (λ n1 a. ((s2 n1 m).0 a).out) s15).1
+  (∣◌∣₁ (n, ∣◌∣₁ (((s2 n m).1 (lt_of_le_of_ne {0} ℕ ℕ_coded Nat-inst_partial_order n m (le_of_not_ge {0}
+  ℕ Nat-inst_linear_order m n hmlen) hmn)).out, coe 0 1 (i. ◌≡◌ {ℓu_3} {A = α} (≡ᵖ_elim {ℓu_3}
+  α cα s9 s16 h i) s15) (Infinite-nat_embedding_aux-eq_1 {ℓu_3} α cα i1 m)))))).out)))))))) }
+
+abbrev pub Fintype-of_finite {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Finite {ℓu_3}
+    α⦄ → Fintype {ℓu_3} α ⦃cα = cα⦄
+Fintype-of_finite α ⦃cα⦄ ⦃i1⦄ = Nonempty-some {ℓu_3} {α = Fintype {ℓu_3} α ⦃cα = cα⦄} ⦃cα = Fintype-coded {ℓu_3}
+  {α = α} ⦃cα = cα⦄⦄ (nonempty_fintype {ℓu_3} α cα i1)
+
+abbrev pub Infinite-of_injective {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    (cβ : Coded {ℓu_4} β) → (i1 : Infinite {ℓu_4} β) → (f : β → α) → (hf : Injective {ℓu_4, ℓu_3}
+    {α = β} {β = α} f) → Infinite {ℓu_3} α
+Infinite-of_injective = λ α. λ cα. λ β. λ cβ. λ i1. λ f. λ hf. Infinite-mk {ℓu_3} {α = α} (λ h. Finite-false {ℓu_4}
+  β i1 (Finite-of_injective {ℓu_4, ℓu_3} β cβ α cα h f hf))
+
+abbrev pub Fintype-card-eq-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) (β : Type ℓu_1) (motive : El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2}
+    (Equiv {ℓu_2, ℓu_1} α β)) → Ω) (x : El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} (Equiv {ℓu_2, ℓu_1} α
+    β))) (h_1 : (f : Equiv {ℓu_2, ℓu_1} α β) → El (motive (Nonempty-intro {ℓu_1 ⊔ ℓu_2} {α = Equiv {ℓu_2, ℓu_1}
+    α β} f))) → El (motive x)
+Fintype-card-eq-match_1_1 α β motive x h_1 = some_rec {ℓu_1 ⊔ ℓu_2, 0} (Equiv {ℓu_2, ℓu_1} α β) (El
+  (motive x)) (λ x1 _ _. x1) x h_1
+
+abbrev pub Fintype-card-eq {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    let s1 = Equiv {ℓu_3, ℓu_4} α β in
+    (cβ : Coded {ℓu_4} β) → (i1 : Fintype {ℓu_3} α ⦃cα = cα⦄) →
+    let s2 : ℕ = Fintype-card {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (i2 : Fintype {ℓu_4} β ⦃cα = cβ⦄) →
+    let s3 : ℕ = Fintype-card {ℓu_4} β ⦃cα = cβ⦄ ⦃i1 = i2⦄ in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s2 s3) (El (Nonemptyᵖ {ℓu_3 ⊔ ℓu_4} s1))
+Fintype-card-eq = λ α. λ cα. λ β.
+  let s1 = Equiv {ℓu_3, ℓu_4} α β in
+  λ cβ. λ i1.
+  let s2 : ℕ = Fintype-card {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ i2.
+  let s3 : ℕ = Fintype-card {ℓu_4} β ⦃cα = cβ⦄ ⦃i1 = i2⦄ in
+  (λ h. Trunc-nonempty {ℓu_3 ⊔ ℓu_4} s1 (Equiv-coded {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β}
+  ⦃cβ = cβ⦄) (Fintype-trunc_equiv_of_card_eq {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = λ a b. prop_decidable (Eqᵖ {ℓu_3} α a b)⦄ ⦃i4 = λ a b. prop_decidable
+  (Eqᵖ {ℓu_4} β a b)⦄ (≡ᵖ_intro {0} ℕ s2 s3 h)), λ x. ≡ᵖ_elim {0} ℕ ℕ_coded s2 s3 (Fintype-card-eq-match_1_1 {ℓu_4, ℓu_3}
+  α β (λ _. Eqᵖ {0} ℕ s2 s3) x (λ f. ≡ᵖ_intro {0} ℕ s2 s3 (Fintype-card_congr {ℓu_3, ℓu_4} α
+  cα β cβ i1 i2 f))))
+
+abbrev pub Subtype-finite {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (i1 : Finite {ℓu_3}
+    α) → (p : α → Ω) →
+    let s1 = Subtype {ℓu_3} {α = α} p in
+    Finite {ℓu_3} s1
+Subtype-finite = λ α. λ cα. λ i1. λ p.
+  let s1 = Subtype {ℓu_3} {α = α} p in
+  Finite-of_injective {ℓu_3, ℓu_3} s1 (Subtype-coded {ℓu_3} {α = α} ⦃cα = cα⦄ {p = p}) α cα i1 (λ a. a.val)
+  (Subtype-coe_injective {ℓu_3} α cα p)
+
+abbrev pub finite_iff_nonempty_fintype-match_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (motive : El
+    (Nonemptyᵖ {ℓu_1} (Fintype {ℓu_1} α ⦃cα = cα⦄)) → Ω) (x : El (Nonemptyᵖ {ℓu_1} (Fintype {ℓu_1}
+    α ⦃cα = cα⦄))) (h_1 : (val : Fintype {ℓu_1} α ⦃cα = cα⦄) → El (motive (Nonempty-intro {ℓu_1}
+    {α = Fintype {ℓu_1} α ⦃cα = cα⦄} val))) → El (motive x)
+finite_iff_nonempty_fintype-match_1_1 α cα motive x h_1 = some_rec {ℓu_1, 0} (Fintype {ℓu_1} α ⦃cα = cα⦄)
+  (El (motive x)) (λ x1 _ _. x1) x h_1
+
+abbrev pub Quot-finite {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (i1 : Finite {ℓu_3} α) →
+    (r : α → α → Ω) →
+    let s1 = Quot {ℓu_3} {α = α} r in
+    Finite {ℓu_3} s1
+Quot-finite = λ α. λ cα. λ i1. λ r.
+  let s1 = Quot {ℓu_3} {α = α} r in
+  Finite-of_surjective {ℓu_3, ℓu_3} α cα s1 (Quot-coded {ℓu_3} {α = α} ⦃cα = cα⦄ r) i1 (Quot-mk {ℓu_3}
+  {α = α} r) (Quot-mk_surjective {ℓu_3} α cα r)
+
+abbrev pub inst_infinite_nat : Infinite {0} ℕ
+inst_infinite_nat = Infinite-of_not_fintype {0} ℕ ℕ_coded (λ h.
+  let s1 : ℕ = Fintype-card {0} ℕ ⦃cα = ℕ_coded⦄ ⦃i1 = h⦄ in
+  let s2 : ℕ = suc s1 in
+  let s3 : ℕ = Finset-card {0} {α = ℕ} ⦃cα = ℕ_coded⦄ (Finset-range s2) in
+  LE-Le-not_gt {0} ℕ Nat-inst_preorder s3 s1 (Finset-card-le-univ {0} ℕ ℕ_coded h (Finset-range s2)) (lt_of_lt_of_eq {0}
+  {α = ℕ} {a = s1} {b = s2} {c = s3} ⦃i = inst_lt_nat⦄ (Nat-lt-succ_self s1) (Eq-symm {0} {α = ℕ} {a = s3}
+  {b = s2} (Finset-card-range s2))))
+
+abbrev pub Fintype-equiv_fin_of_card_eq {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Fintype {ℓu_1}
+    α ⦃cα = cα⦄⦄ {n : ℕ} (h : El (Eqᵖ {0} ℕ (Fintype-card {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄)
+    n)) → Equiv {ℓu_1, 0} α (Fin n)
+Fintype-equiv_fin_of_card_eq {α} ⦃cα⦄ ⦃i1⦄ {n} h = Trunc-out {ℓu_1} {α = Equiv {ℓu_1, 0} α (Fin
+  n)} ⦃cα = Equiv-coded {ℓu_1, 0} {α = α} ⦃cα = cα⦄ {β = Fin n} ⦃cβ = Fin-coded {n = n}⦄⦄ (Fintype-trunc_equiv_fin_of_card_eq {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = Classical-dec_eq {ℓu_1} α⦄ {n = n} h)
+
+abbrev pub Finset-equiv_fin {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (s : Finset {ℓu_1} α
+    ⦃cα = cα⦄) → Equiv {ℓu_1, 0} (Subtype {ℓu_1} {α = α} ((SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄).mem
+    s)) (Fin (Finset-card {ℓu_1} {α = α} ⦃cα = cα⦄ s))
+Finset-equiv_fin {α} ⦃cα⦄ s =
+  let s2 = Subtype {ℓu_1} {α = α} in
+  let s3 : α → Ω = (SetLike-inst_membership {ℓu_1, ℓu_1} {A = Finset {ℓu_1} α ⦃cα = cα⦄} {B = α}
+  ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄).mem s in
+  let s4 = Finset-Subtype-fintype {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 = Finset-card {ℓu_1} {α = α} ⦃cα = cα⦄ s in
+  Fintype-equiv_fin_of_card_eq {ℓu_1} {α = s2 s3} ⦃cα = Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s3}⦄
+  ⦃i1 = s4 s⦄ {n = s5} (≡ᵖ_intro {0} ℕ (Fintype-card {ℓu_1} (s2 s3) ⦃cα = Subtype-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {p = s3}⦄ ⦃i1 = s4 s⦄) s5 (Fintype-card-coe {ℓu_1} α cα s (s4 s)))
+
+abbrev pub Infinite-nat_embedding {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Infinite {ℓu_3}
+    α⦄ → Embedding {0, ℓu_3} ℕ α
+Infinite-nat_embedding α ⦃cα⦄ ⦃i1⦄ = record { to_fun = Infinite-nat_embedding_aux {ℓu_3} α ⦃cα = cα⦄
+  ⦃i1 = i1⦄; inj' = Infinite-nat_embedding_aux_injective {ℓu_3} α cα i1 }
+
+abbrev pub finite_iff_nonempty_fintype {ℓu_3} : (α : Type ℓu_3) →
+    let s1 = Finite {ℓu_3} α in
+    (cα : Coded {ℓu_3} α) →
+    let s2 = Fintype {ℓu_3} α ⦃cα = cα⦄ in
+    let s3 = El (Nonemptyᵖ {ℓu_3} s2) in
+    ◌↔◌ {0, 0} s1 s3
+finite_iff_nonempty_fintype = λ α.
+  let s1 = Finite {ℓu_3} α in
+  λ cα.
+  let s2 = Fintype {ℓu_3} α ⦃cα = cα⦄ in
+  let s3 = El (Nonemptyᵖ {ℓu_3} s2) in
+  (let a : s1 → s3 = λ inst. nonempty_fintype {ℓu_3} α cα inst in a, λ x. Finite-dec {ℓu_3} α (finite_iff_nonempty_fintype-match_1_1 {ℓu_3}
+  α cα (λ _. Finiteᵖ {ℓu_3} α) x (λ val. Finite-enc {ℓu_3} α ((let a : s2 → s1 = λ val1. Finite-of_fintype {ℓu_3}
+  α cα val1 in a) val))))
+
+abbrev pub not_injective_infinite_finite {ℓu_3 ℓu_4} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (β : Type ℓu_4)
+    (cβ : Coded {ℓu_4} β) (i1 : Infinite {ℓu_3} α) (i2 : Finite {ℓu_4} β) (f : α → β) → Injective {ℓu_3, ℓu_4}
+    {α = α} {β = β} f → ⊥
+not_injective_infinite_finite α cα β cβ i1 i2 f = λ hf. Finite-false {ℓu_3} α i1 (Finite-of_injective {ℓu_3, ℓu_4}
+  α cα β cβ i2 f hf)
+
+abbrev pub Quotient-finite {ℓu_3} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (i1 : Finite {ℓu_3} α) (s : Setoid {ℓu_3}
+    α) → Finite {ℓu_3} (Quotient {ℓu_3} {α = α} s)
+Quotient-finite α cα i1 s = Quot-finite {ℓu_3} α cα i1 s.r

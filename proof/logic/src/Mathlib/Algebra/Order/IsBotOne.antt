@@ -1,0 +1,135 @@
+from ml.Base.Explicit use Eqᵖ, Falseᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-trans, eq_false, eq_true
+from ml.Base.Logic use ◌≢ᵖ◌
+from ml.Base.Notation use LE, One, Zero, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use ne_comm
+from ml.Init.Data.NeZero use NeZero
+from ml.Mathlib.Algebra.Order.ZeroLEOne use ZeroLEOneClass, ZeroLEOneClass-mk
+from ml.Mathlib.Order.Basic use LE-Le-ge_iff_eq', LE-Le-lt_iff_ne, LE-Le-trans_lt
+from ml.Mathlib.Order.Defs.PartialOrder use LE-Le-not_gt, PartialOrder, Preorder
+from ml.Mathlib.Order.Max use IsBot
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record IsBotZeroClass {ℓu_1} (α : Type ℓu_1) ⦃i1 : LE {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄ : Type 0 where
+  pub is_bot_zero : IsBot {ℓu_1} {α = α} ⦃i1 = i1⦄ i2.zero
+
+abbrev pub IsBotZeroClass-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄
+    (isBot_zero : IsBot {ℓu_1} {α = α} ⦃i1 = i1⦄ i2.zero) → IsBotZeroClass {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsBotZeroClass-mk {α} ⦃i1⦄ ⦃i2⦄ isBot_zero = record { is_bot_zero = isBot_zero }
+
+abbrev pub IsBot-zero {ℓu_1} : (α : Type ℓu_1) (i1 : LE {ℓu_1} α) (i2 : Zero {ℓu_1} α) (i3 : IsBotZeroClass {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → IsBot {ℓu_1} {α = α} ⦃i1 = i1⦄ i2.zero
+IsBot-zero α i1 i2 i3 = i3.is_bot_zero
+
+abbrev pub zero-le' {ℓu_1} : (α : Type ℓu_1) (i1 : LE {ℓu_1} α) (i2 : Zero {ℓu_1} α) (i3 : IsBotZeroClass {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) (a : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ i2.zero a
+zero-le' α i1 i2 i3 a = record { out = ∀ᵖ_elim {ℓu_1} α (i1.le i2.zero) (IsBot-zero {ℓu_1} α i1 i2 i3).out
+  a }
+
+abbrev pub zero-le'-simp_1 {ℓu_1} : (α : Type ℓu_1) (i1 : LE {ℓu_1} α) (i2 : Zero {ℓu_1} α) (i3 : IsBotZeroClass {ℓu_1}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄) (a : α) → ◌≡◌ {0} {A = Ω} (i1.le i2.zero a) Trueᵖ
+zero-le'-simp_1 α i1 i2 i3 a = eq_true {p = i1.le i2.zero a} (zero-le' {ℓu_1} α i1 i2 i3 a).out
+
+abbrev pub pos_iff_ne-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+    (i2 : Zero {ℓu_1} α) →
+    let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ i2.zero a in
+    (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = s1.to_le⦄ ⦃i2 = i2⦄) → ◌↔◌ {0, ℓu_1} s2 (◌≡◌ {ℓu_1}
+    {A = α} a i2.zero → ⊥)
+pos_iff_ne-zero = λ α. λ cα. λ a. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+  λ i2.
+  let s2 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ i2.zero a in
+  λ i3.
+  let s3 : Ω = Eqᵖ {ℓu_1} α a i2.zero in
+  let s4 : Ω = s1.to_lt.lt i2.zero a in
+  let s5 : Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} a i2.zero in
+  let s6 : Ω = Eqᵖ {ℓu_1} α i2.zero a in
+  let s7 : ◌↔◌ {0, ℓu_1} s2 (◌≡◌ {ℓu_1} {A = α} i2.zero a → ⊥) = LE-Le-lt_iff_ne {ℓu_1} α
+  cα i1 i2.zero a (zero-le' {ℓu_1} α s1.to_le i2 i3 a) in
+  let s8 : ◌↔◌ {0, 0} (El s4) (El s5) = Iff-trans {a = s4} {b = ◌≢ᵖ◌ {ℓu_1} {A = α} i2.zero a}
+  {c = s5} (λ x. ¬ᵖ_intro s6 (λ x1. s7.0 (record { out = x }) (≡ᵖ_elim {ℓu_1} α cα i2.zero a x1)),
+  λ x. (s7.1 (λ x1. ¬ᵖ_elim s6 x (≡ᵖ_intro {ℓu_1} α i2.zero a x1))).out) (λ x. ¬ᵖ_intro s3 (λ x1. (ne_comm {ℓu_1}
+  α i2.zero a).0 (λ x2. ¬ᵖ_elim s6 x (≡ᵖ_intro {ℓu_1} α i2.zero a x2)) (≡ᵖ_elim {ℓu_1} α cα
+  a i2.zero x1)), λ x. ¬ᵖ_intro s6 (λ x1. (ne_comm {ℓu_1} α i2.zero a).1 (λ x2. ¬ᵖ_elim s3 x (≡ᵖ_intro {ℓu_1}
+  α a i2.zero x2)) (≡ᵖ_elim {ℓu_1} α cα i2.zero a x1))) in
+  (λ x x1. ¬ᵖ_elim s3 (s8.0 x.out) (≡ᵖ_intro {ℓu_1} α a i2.zero x1), λ x. record { out = s8.1 (¬ᵖ_intro
+  s3 (λ x1. x (≡ᵖ_elim {ℓu_1} α cα a i2.zero x1))) })
+
+abbrev pub pos_of_ne-zero {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a : α) (i1 : PartialOrder {ℓu_1}
+    α) (i2 : Zero {ℓu_1} α) (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = i1.to_preorder.to_le⦄ ⦃i2 = i2⦄)
+    (a' : ◌≡◌ {ℓu_1} {A = α} a i2.zero → ⊥) → ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_preorder.to_lt⦄
+    i2.zero a
+pos_of_ne-zero α cα a i1 i2 i3 a' = (pos_iff_ne-zero {ℓu_1} α cα a i1 i2 i3).1 a'
+
+abbrev pub Ne-pos {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a : α) (i1 : PartialOrder {ℓu_1} α)
+    (i2 : Zero {ℓu_1} α) (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = i1.to_preorder.to_le⦄ ⦃i2 = i2⦄) (a' : ◌≡◌ {ℓu_1}
+    {A = α} a i2.zero → ⊥) → ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_preorder.to_lt⦄ i2.zero a
+Ne-pos α cα a i1 i2 i3 a' = pos_of_ne-zero {ℓu_1} α cα a i1 i2 i3 a'
+
+abbrev pub NeZero-pos {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Zero {ℓu_1} α) (i2 : PartialOrder {ℓu_1}
+    α) (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = i2.to_preorder.to_le⦄ ⦃i2 = i1⦄) (a : α) (i4 : NeZero {ℓu_1}
+    {R = α} ⦃i1 = i1⦄ a) → ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_preorder.to_lt⦄ i1.zero a
+NeZero-pos α cα i1 i2 i3 a i4 = Ne-pos {ℓu_1} α cα a i2 i1 i3 i4.out
+
+abbrev pub pos_of_gt {ℓu_1} : (α : Type ℓu_1) → (a : α) → (b : α) → (i1 : Preorder {ℓu_1} α) →
+    let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ in
+    (i2 : Zero {ℓu_1} α) → (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = i2⦄) → (h : s1
+    a b) → s1 i2.zero b
+pos_of_gt = λ α. λ a. λ b. λ i1.
+  let s1 = ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ in
+  λ i2. λ i3. λ h. LE-Le-trans_lt {ℓu_1} α i1 i2.zero a b (zero-le' {ℓu_1} α i1.to_le i2 i3 a) h
+
+abbrev pub inst_zero_le_one_class_of_is_bot_zero_class {ℓu_1} : (α : Type ℓu_1) (i1 : LE {ℓu_1} α) (i2 : Zero {ℓu_1}
+    α) (i3 : One {ℓu_1} α) (i4 : IsBotZeroClass {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → ZeroLEOneClass {ℓu_1}
+    α ⦃i1 = i2⦄ ⦃i2 = i3⦄ ⦃i3 = i1⦄
+inst_zero_le_one_class_of_is_bot_zero_class α i1 i2 i3 i4 = ZeroLEOneClass-mk {ℓu_1} {α = α} ⦃i1 = i2⦄
+  ⦃i2 = i3⦄ ⦃i3 = i1⦄ (zero-le' {ℓu_1} α i1 i2 i4 i3.one)
+
+abbrev pub nonpos_iff_eq-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+    (i2 : Zero {ℓu_1} α) → (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2⦄) → ◌↔◌ {0, ℓu_1}
+    (◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ a i2.zero) (◌≡◌ {ℓu_1} {A = α} a i2.zero)
+nonpos_iff_eq-zero = λ α. λ cα. λ a. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+  λ i2. λ i3. LE-Le-ge_iff_eq' {ℓu_1} α cα i1 a i2.zero (zero-le' {ℓu_1} α s1 i2 i3 a)
+
+abbrev pub LT-Lt-pos {ℓu_1} : (α : Type ℓu_1) (a b : α) (i1 : Preorder {ℓu_1} α) (i2 : Zero {ℓu_1} α)
+    (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = i2⦄) (h : ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄
+    a b) → ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ i2.zero b
+LT-Lt-pos α a b i1 i2 i3 h = pos_of_gt {ℓu_1} α a b i1 i2 i3 h
+
+abbrev pub not_lt-zero {ℓu_1} : (α : Type ℓu_1) (a : α) (i1 : Preorder {ℓu_1} α) (i2 : Zero {ℓu_1} α)
+    (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = i2⦄) → ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄
+    a i2.zero → ⊥
+not_lt-zero α a i1 i2 i3 = LE-Le-not_gt {ℓu_1} α i1 i2.zero a (zero-le' {ℓu_1} α i1.to_le i2 i3 a)
+
+abbrev pub not_lt-zero-simp_1 {ℓu_1} : (α : Type ℓu_1) (a : α) (i1 : Preorder {ℓu_1} α) (i2 : Zero {ℓu_1}
+    α) (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = i2⦄) → ◌≡◌ {0} {A = Ω} (i1.to_lt.lt
+    a i2.zero) Falseᵖ
+not_lt-zero-simp_1 α a i1 i2 i3 = eq_false {p = i1.to_lt.lt a i2.zero} (λ x. not_lt-zero {ℓu_1} α a i1 i2 i3
+  (record { out = x }))
+
+abbrev pub nonpos_iff_eq-zero-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) →
+    (i1 : PartialOrder {ℓu_1} α) →
+    let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+    (i2 : Zero {ℓu_1} α) →
+    let s2 : Ω = s1.le a i2.zero in
+    let s3 : Ω = Eqᵖ {ℓu_1} α a i2.zero in
+    (i3 : IsBotZeroClass {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2⦄) → ◌≡◌ {0} {A = Ω} s2 s3
+nonpos_iff_eq-zero-simp_1 = λ α. λ cα. λ a. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : Ω = s1.le a i2.zero in
+  let s3 : Ω = Eqᵖ {ℓu_1} α a i2.zero in
+  λ i3.
+  let s4 : ◌↔◌ {0, ℓu_1} (◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ a i2.zero) (◌≡◌ {ℓu_1} {A = α}
+  a i2.zero) = nonpos_iff_eq-zero {ℓu_1} α cα a i1 i2 i3 in
+  propext {a = s2} {b = s3} (λ x. ≡ᵖ_intro {ℓu_1} α a i2.zero (s4.0 (record { out = x })), λ x. (s4.1 (≡ᵖ_elim {ℓu_1}
+  α cα a i2.zero x)).out)

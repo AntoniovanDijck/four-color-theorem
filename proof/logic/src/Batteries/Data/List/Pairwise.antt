@@ -1,0 +1,314 @@
+from ml.Base.Cases use by_cases, void
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Bool, Bool-coded, true
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Falseᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership, ◌⊆ₗ◌
+from ml.Base.Primitives use And-intro, Eq-rec⁰, propext
+from ml.Base.Prop use El, Ω
+from ml.Batteries.Data.List.Basic use List-pw_filter
+from ml.Init.Core use Not-elim, ite-eq_left, ite-eq_right
+from ml.Init.Data.List.Basic use List-Pairwise, List-Pairwise-nil, List-Pairwiseᵖ, List-Sublist, List-Sublist-cons, List-Sublist-cons-cons, List-Sublistᵖ, List-decidable_b_all, List-find?, List-foldr, List-inst_has_subset, List-inst_membership, List-pairwise_cons
+from ml.Init.Data.List.Find use List-find?-eq-none, List-find?-some, List-mem_of_find?-eq-some
+from ml.Init.Data.List.Lemmas use List-forall_mem-cons, List-mem-cons-simp_1, List-not_mem-nil
+from ml.Init.Data.List.Sublist use List-Sublist-subset, List-nil_sublist
+from ml.Init.Prelude use Bool-not, Decidable, DecidableRel, List, List-Below, List-brec_on, List-cases_on, List-coded, List-cons-con, List-nil-con, List-rec, Option, Option-cases_on, Option-none-con, Option-some-con, Or-resolve_right, inst_decidable_not, ite
+from ml.Init.PropLemmas use Decidable-not_not-simp_1, decide-eq_true_iff, forall_eq_or_imp-simp_1
+from ml.Init.SimpLemmas use Bool-not_eq-eq-eq_not-simp_1, Bool-not_true, and_imp-simp_1, decide-eq_false_iff_not-simp_1, decide_not
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub List-pw_filter-cons_of_pos {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (R : α → α → Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α}
+    R) →
+    let s3 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (a : α) → (l : s1) →
+    let s4 : s1 = s3 l in
+    (h : (b : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ s4 b → El (R a b)) →
+    ◌≡◌ {ℓu_1} {A = s1} (s3 (List-cons-con a l)) (List-cons-con a s4)
+List-pw_filter-cons_of_pos = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  λ cα. λ R. λ i1.
+  let s3 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ a. λ l.
+  let s4 : s1 = s3 l in
+  λ h.
+  let s5 : s1 → α → Ω = s2.mem in
+  let s6 : Coded {ℓu_1} s1 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 : s1 = List-foldr {ℓu_1, ℓu_1} {α = α} {β = s1} ⦃cβ = s6⦄ (λ a1 l1. ite {ℓu_1} {α = s1}
+  (Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (s5 l1 b)) (λ _. R a1 b))) ⦃h = List-decidable_b_all {ℓu_1} {α = α}
+  ⦃cα = cα⦄ (R a1) ⦃i1 = i1 a1⦄ l1⦄ (List-cons-con a1 l1) l1) List-nil-con l in
+  ite-eq_left {ℓu_1} (Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (s5 s4 b)) (λ _. R a b))) (List-decidable_b_all {ℓu_1}
+  {α = α} ⦃cα = cα⦄ (R a) ⦃i1 = i1 a⦄ s7) (∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (s5 s4 b))
+  (λ _. R a b)) (λ b. ∀ᵖ_intro {0} (El (s5 s4 b)) (λ _. R a b) (λ a1. h b (record { out = a1 })))) s1 s6
+  (List-cons-con a s7) s7
+
+abbrev pub List-pw_filter-cons_of_neg {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (R : α → α → Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α}
+    R) →
+    let s3 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (a : α) → (l : s1) →
+    let s4 : s1 = s3 l in
+    (h : ((b : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ s4 b → El (R a b)) →
+    ⊥) → ◌≡◌ {ℓu_1} {A = s1} (s3 (List-cons-con a l)) s4
+List-pw_filter-cons_of_neg = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  λ cα. λ R. λ i1.
+  let s3 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ a. λ l.
+  let s4 : s1 = s3 l in
+  λ h.
+  let s5 : s1 → α → Ω = s2.mem in
+  let s6 : Coded {ℓu_1} s1 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 : s1 = List-foldr {ℓu_1, ℓu_1} {α = α} {β = s1} ⦃cβ = s6⦄ (λ a1 l1. ite {ℓu_1} {α = s1}
+  (Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (s5 l1 b)) (λ _. R a1 b))) ⦃h = List-decidable_b_all {ℓu_1} {α = α}
+  ⦃cα = cα⦄ (R a1) ⦃i1 = i1 a1⦄ l1⦄ (List-cons-con a1 l1) l1) List-nil-con l in
+  ite-eq_right {ℓu_1} (Allᵖ {ℓu_1} α (λ b. Allᵖ {0} (El (s5 s4 b)) (λ _. R a b))) (List-decidable_b_all {ℓu_1}
+  {α = α} ⦃cα = cα⦄ (R a) ⦃i1 = i1 a⦄ s7) (λ x. h (λ b a1. ∀ᵖ_elim {0} (El (s5 s4 b)) (λ _. R
+  a b) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0} (El (s5 s4 b1)) (λ _. R a b1)) x b) a1.out)) s1 s6 (List-cons-con
+  a s7) s7
+
+abbrev pub List-pw_filter_sublist-f {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 = List-Sublistᵖ {ℓu_1} {α = α} in
+    let s3 = List-Sublist {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (R : α → α → Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α}
+    R) →
+    let s4 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (x : s1) → (f : List-Below {0, ℓu_1} {α = α} {motive = λ x1. El (s2 (s4 x1) x1)} ⦃cmotive = λ x1. El-coded'
+    (s2 (s4 x1) x1)⦄ x) → s3 (s4 x) x
+List-pw_filter_sublist-f = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 = List-Sublistᵖ {ℓu_1} {α = α} in
+  let s3 = List-Sublist {ℓu_1} {α = α} in
+  λ cα. λ R. λ i1.
+  let s4 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ x. λ f. List-cases_on {ℓu_1, ℓu_1} {α = α} {motive = λ x1. List-Below {0, ℓu_1} {α = α} {motive = λ x2. El
+  (s2 (s4 x2) x2)} ⦃cmotive = λ x2. El-coded' (s2 (s4 x2) x2)⦄ x1 → s3 (s4 x1) x1} x (λ _. List-nil_sublist {ℓu_1}
+  α List-nil-con) (λ x1 l x2.
+  let s5 : s1 = s4 l in
+  by_cases {ℓu_1, 0} ((b : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ s5 b → El (R x1 b)) (λ x3 _ _. x3) (s3 (s4 (List-cons-con x1 l)) (List-cons-con x1 l)) (λ h. coe 1 0 (i. s3
+  (List-pw_filter-cons_of_pos {ℓu_1} α cα R i1 x1 l h i) (List-cons-con x1 l)) (List-Sublist-cons-cons {ℓu_1}
+  {α = α} {l₁ = s5} {l₂ = l} x1 (record { out = x2.fst }))) (λ h. coe 1 0 (i. s3 (List-pw_filter-cons_of_neg {ℓu_1}
+  α cα R i1 x1 l h i) (List-cons-con x1 l)) (List-Sublist-cons {ℓu_1} {α = α} {l₁ = s5} {l₂ = l} x1 (record {
+  out = x2.fst })))) f
+
+abbrev pub List-pw_filter_sublist {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (R : α → α →
+    Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α} R) →
+    let s1 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (l : List {ℓu_1} α) → List-Sublist {ℓu_1} {α = α} (s1 l) l
+List-pw_filter_sublist = λ α. λ cα. λ R. λ i1.
+  let s1 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ l.
+  let s2 = List-Sublistᵖ {ℓu_1} {α = α} in
+  record { out = List-brec_on {0, ℓu_1} {α = α} {motive = λ l1. El (s2 (s1 l1) l1)} ⦃cmotive = λ l1. El-coded'
+  (s2 (s1 l1) l1)⦄ l (λ l1 x. (List-pw_filter_sublist-f {ℓu_1} α cα R i1 l1 x).out) }
+
+abbrev pub List-pairwise_pw_filter-f {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 = List-Pairwiseᵖ {ℓu_1} {α = α} in
+    let s3 = List-Pairwise {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (R : α → α → Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α}
+    R) →
+    let s4 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (x : s1) → (f : List-Below {0, ℓu_1} {α = α} {motive = λ x1. El (s2 R (s4 x1))} ⦃cmotive = λ x1. El-coded'
+    (s2 R (s4 x1))⦄ x) → s3 R (s4 x)
+List-pairwise_pw_filter-f = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 = List-Pairwiseᵖ {ℓu_1} {α = α} in
+  let s3 = List-Pairwise {ℓu_1} {α = α} in
+  λ cα. λ R. λ i1.
+  let s4 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ x. λ f. List-cases_on {ℓu_1, ℓu_1} {α = α} {motive = λ x1. List-Below {0, ℓu_1} {α = α} {motive = λ x2. El
+  (s2 R (s4 x2))} ⦃cmotive = λ x2. El-coded' (s2 R (s4 x2))⦄ x1 → s3 R (s4 x1)} x (λ _. List-Pairwise-nil {ℓu_1}
+  {α = α} {R = R}) (λ x1 l x2.
+  let s5 : s1 = s4 l in
+  by_cases {ℓu_1, 0} ((b : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1}
+  {α = α}⦄ s5 b → El (R x1 b)) (λ x3 _ _. x3) (s3 R (s4 (List-cons-con x1 l))) (λ h. coe 1 0 (i. s3 R (List-pw_filter-cons_of_pos {ℓu_1}
+  α cα R i1 x1 l h i)) ((List-pairwise_cons {ℓu_1} α cα R x1 s5).1 (h, record { out = x2.fst }))) (λ h. coe 1 0 (i. s3
+  R (List-pw_filter-cons_of_neg {ℓu_1} α cα R i1 x1 l h i)) (record { out = x2.fst }))) f
+
+abbrev pub List-pairwise_pw_filter {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (R : α → α →
+    Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α} R) →
+    let s1 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (l : List {ℓu_1} α) → List-Pairwise {ℓu_1} {α = α} R (s1 l)
+List-pairwise_pw_filter = λ α. λ cα. λ R. λ i1.
+  let s1 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ l.
+  let s2 = List-Pairwiseᵖ {ℓu_1} {α = α} in
+  record { out = List-brec_on {0, ℓu_1} {α = α} {motive = λ l1. El (s2 R (s1 l1))} ⦃cmotive = λ l1. El-coded'
+  (s2 R (s1 l1))⦄ l (λ l1 x. (List-pairwise_pw_filter-f {ℓu_1} α cα R i1 l1 x).out) }
+
+abbrev pub List-pw_filter-subset {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (R : α → α → Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α}
+    R) → (l : s1) →
+    let s2 : s1 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ l in
+    ◌⊆ₗ◌ {ℓu_1} {α = s1} ⦃i = List-inst_has_subset {ℓu_1} {α = α}⦄ s2 l
+List-pw_filter-subset = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα. λ R. λ i1. λ l.
+  let s2 : s1 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ l in
+  List-Sublist-subset {ℓu_1} α cα s2 l (List-pw_filter_sublist {ℓu_1} α cα R i1 l)
+
+abbrev pub List-forall_mem-pw_filter-simp_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    let s3 : s1 → α → Ω = s2.mem in
+    (cα : Coded {ℓu_1} α) → (p : α → Ω) → (a : α) → (l : s1) →
+    let s4 : Ω = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s3 (List-cons-con a l) x)) (λ _. p x)) in
+    let s5 : Ω = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s3 l x)) (λ _. p x)) in
+    let s6 : Ω = Andᵖ (p a) s5 in
+    ◌≡◌ {0} {A = Ω} s4 s6
+List-forall_mem-pw_filter-simp_1_1 = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s3 : s1 → α → Ω = s2.mem in
+  λ cα. λ p. λ a. λ l.
+  let s4 : Ω = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s3 (List-cons-con a l) x)) (λ _. p x)) in
+  let s5 : Ω = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El (s3 l x)) (λ _. p x)) in
+  let s6 : Ω = Andᵖ (p a) s5 in
+  let s7 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  let s8 : ◌↔◌ {ℓu_1, ℓu_1} ((x : α) → s7 (List-cons-con a l) x → El (p x)) ((El (p a)) × ((x : α) →
+  s7 l x → El (p x))) = List-forall_mem-cons {ℓu_1} α cα p a l in
+  propext {a = s4} {b = s6} (λ x.
+  let s9 = s8.0 (λ x1 a1. ∀ᵖ_elim {0} (El (s3 (List-cons-con a l) x1)) (λ _. p x1) (∀ᵖ_elim {ℓu_1} α
+  (λ x2. Allᵖ {0} (El (s3 (List-cons-con a l) x2)) (λ _. p x2)) x x1) a1.out) in
+  ∧ᵖ_intro (p a) s5 s9.0 (∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (s3 l x1)) (λ _. p x1)) (λ x1. ∀ᵖ_intro {0}
+  (El (s3 l x1)) (λ _. p x1) (λ a1. s9.1 x1 (record { out = a1 })))), λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0}
+  (El (s3 (List-cons-con a l) x1)) (λ _. p x1)) (λ x1. ∀ᵖ_intro {0} (El (s3 (List-cons-con a l) x1)) (λ _. p
+  x1) (λ a1. s8.1 (∧ᵖ_left (p a) s5 x, λ x2 a2. ∀ᵖ_elim {0} (El (s3 l x2)) (λ _. p x2) (∀ᵖ_elim {ℓu_1}
+  α (λ x3. Allᵖ {0} (El (s3 l x3)) (λ _. p x3)) (∧ᵖ_right (p a) s5 x) x2) a2.out) x1 (record { out = a1 }))))
+
+abbrev pub List-pw_filter-eq_self-match_1_1 {ℓu_1} : (α : Type ℓu_1) (R : α → α → Ω) (x : α) (l : List {ℓu_1}
+    α) (motive : El (Andᵖ (Allᵖ {ℓu_1} α (λ a'. Allᵖ {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem
+    l a')) (λ _. R x a'))) (List-Pairwiseᵖ {ℓu_1} {α = α} R l)) → Ω) (x' : ((a' : α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l a' → El (R x a')) ×
+    List-Pairwise {ℓu_1} {α = α} R l) (h_1 : (al : (a' : α) → Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = List {ℓu_1}
+    α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l a' → El (R x a')) → (p : List-Pairwise {ℓu_1}
+    {α = α} R l) → El (motive (∧ᵖ_intro (Allᵖ {ℓu_1} α (λ a'. Allᵖ {0} (El ((List-inst_membership {ℓu_1}
+    {α = α}).mem l a')) (λ _. R x a'))) (List-Pairwiseᵖ {ℓu_1} {α = α} R l) (And-intro {a = Allᵖ {ℓu_1}
+    α (λ a'. Allᵖ {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem l a')) (λ _. R x a'))} {b = List-Pairwiseᵖ {ℓu_1}
+    {α = α} R l} (∀ᵖ_intro {ℓu_1} α (λ a'. Allᵖ {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem
+    l a')) (λ _. R x a')) (λ a'. ∀ᵖ_intro {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem l a')) (λ _. R
+    x a') (λ a. al a' (record { out = a })))) p.out).0 (And-intro {a = Allᵖ {ℓu_1} α (λ a'. Allᵖ {0} (El
+    ((List-inst_membership {ℓu_1} {α = α}).mem l a')) (λ _. R x a'))} {b = List-Pairwiseᵖ {ℓu_1} {α = α}
+    R l} (∀ᵖ_intro {ℓu_1} α (λ a'. Allᵖ {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem l a'))
+    (λ _. R x a')) (λ a'. ∀ᵖ_intro {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem l a')) (λ _. R
+    x a') (λ a. al a' (record { out = a })))) p.out).1))) → El (motive (∧ᵖ_intro (Allᵖ {ℓu_1} α (λ a'. Allᵖ {0}
+    (El ((List-inst_membership {ℓu_1} {α = α}).mem l a')) (λ _. R x a'))) (List-Pairwiseᵖ {ℓu_1} {α = α}
+    R l) (∀ᵖ_intro {ℓu_1} α (λ a'. Allᵖ {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem l a'))
+    (λ _. R x a')) (λ a'. ∀ᵖ_intro {0} (El ((List-inst_membership {ℓu_1} {α = α}).mem l a')) (λ _. R
+    x a') (λ a. x'.0 a' (record { out = a })))) x'.1.out))
+List-pw_filter-eq_self-match_1_1 α R x l motive x' h_1 = h_1 x'.0 x'.1
+
+abbrev pub List-pw_filter-eq_self {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (R : α → α → Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α}
+    R) →
+    let s2 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (l : s1) →
+    let s3 : s1 = s2 l in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s1} s3 l) (List-Pairwise {ℓu_1} {α = α} R l)
+List-pw_filter-eq_self = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα. λ R. λ i1.
+  let s2 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ l.
+  let s3 : s1 = s2 l in
+  (λ t. record { out = Eq-rec⁰ {ℓu_1} {α = s1} {a = s3} {motive = λ x _. List-Pairwiseᵖ {ℓu_1} {α = α}
+  R x} (List-pairwise_pw_filter {ℓu_1} α cα R i1 l).out {b = l} t }, List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ l1. List-Pairwise {ℓu_1}
+  {α = α} R l1 → ◌≡◌ {ℓu_1} {A = s1} (s2 l1) l1} (λ _ _. s2 List-nil-con) (λ x x1 IH p.
+  let s4 : s1 = s2 (List-cons-con x x1) in
+  ≡ᵖ_elim {ℓu_1} s1 (List-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s4 (List-cons-con x x1) (List-pw_filter-eq_self-match_1_1 {ℓu_1}
+  α R x x1 (λ _. Eqᵖ {ℓu_1} s1 s4 (List-cons-con x x1)) ((List-pairwise_cons {ℓu_1} α cα R x x1).0 p)
+  (λ al p1. coe 1 0 (i. El (Eqᵖ {ℓu_1} s1 (List-pw_filter-cons_of_pos {ℓu_1} α cα R i1 x x1 (λ b hb. al
+  b (coe 0 1 (i2. Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄
+  (IH p1 i2) b) hb)) i) (List-cons-con x x1))) (≡ᵖ_intro {ℓu_1} s1 (List-cons-con x (s2 x1)) (List-cons-con
+  x x1) (λ i. List-cons-con x (IH p1 i)))))) l)
+
+abbrev pub List-forall_mem-pw_filter-match_1_3 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Option {ℓu_1} α in
+    (motive : s1 → Ω) → (x : s1) → (h_1 : ◌≡◌ {ℓu_1} {A = s1} x Option-none-con → El (motive Option-none-con)) →
+    (h_2 : (k : α) → ◌≡◌ {ℓu_1} {A = s1} x (Option-some-con k) → El (motive (Option-some-con k))) →
+    El (motive x)
+List-forall_mem-pw_filter-match_1_3 = λ α.
+  let s1 = Option {ℓu_1} α in
+  λ motive. λ x. λ h_1. λ h_2. Option-cases_on {ℓu_1, ℓu_1} {α = α} {motive = λ x1. ◌≡◌ {ℓu_1}
+  {A = s1} x x1 → El (motive x1)} x h_1 h_2 (λ _. x)
+
+abbrev pub List-forall_mem-pw_filter {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+    (cα : Coded {ℓu_1} α) → (R : α → α → Ω) → (i1 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α}
+    R) →
+    let s4 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+    (neg_trans : (x : α) → (y : α) → (a1 : α) → El (R x a1) → ◌∨₁◌ {0, 0} (El (R x y)) (El (R
+    y a1))) → (a : α) → (l : s1) →
+    let s5 : s1 = s4 l in
+    ◌↔◌ {ℓu_1, ℓu_1} ((b : α) → s3 s5 b → El (R a b)) ((b : α) → s3 l b → El (R a b))
+List-forall_mem-pw_filter = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Membership {ℓu_1, ℓu_1} α s1 = List-inst_membership {ℓu_1} {α = α} in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s2⦄ in
+  λ cα. λ R. λ i1.
+  let s4 = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ R ⦃i1 = i1⦄ in
+  λ neg_trans. λ a. λ l.
+  let s5 : s1 = s4 l in
+  let s6 : s1 → α → Ω = s2.mem in
+  (List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ l1. ((b : α) → s3 (s4 l1) b → El (R a b)) → (b : α) →
+  s3 l1 b → El (R a b)} (λ _ x h. void {0} (El (R a x)) (List-not_mem-nil {ℓu_1} α cα x h)) (λ x l1 IH x1 b a1.
+  let s7 = El (R a x) in
+  let s8 : s1 = s4 l1 in
+  let s9 : Ω = Allᵖ {ℓu_1} α (λ b1. Allᵖ {0} (El (s6 l1 b1)) (λ _. R a b1)) in
+  let s10 : Ω = Andᵖ (R a x) s9 in
+  let s11 : Ω = Allᵖ {ℓu_1} α (λ b1. Allᵖ {0} (El (s6 s8 b1)) (λ _. R a b1)) in
+  let s12 = El s11 in
+  let s13 = s7 × ((b1 : α) → s3 l1 b1 → El (R a b1)) in
+  ∀ᵖ_elim {0} (El (s6 (List-cons-con x l1) b)) (λ _. R a b) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0} (El
+  (s6 (List-cons-con x l1) b1)) (λ _. R a b1)) (coe 1 0 (i. El (List-forall_mem-pw_filter-simp_1_1 {ℓu_1} α
+  cα (R a) x l1 i)) (by_cases {ℓu_1, 0} ((b1 : α) → s3 s8 b1 → El (R x b1)) (λ x2 _ _. x2) (El s10) (λ h. ∀ᵖ_elim {0}
+  (El (Andᵖ (R a x) s11)) (λ _. s10) (coe 1 0 (i. El (and_imp-simp_1 (R a x) s11 s10 i)) (∀ᵖ_intro {0} s7
+  (λ _. Allᵖ {0} s12 (λ _. s10)) (λ r. ∀ᵖ_intro {0} s12 (λ _. s10) (λ H'. ∧ᵖ_intro (R a x) s9 r (∀ᵖ_intro {ℓu_1}
+  α (λ b1. Allᵖ {0} (El (s6 l1 b1)) (λ _. R a b1)) (λ b1. ∀ᵖ_intro {0} (El (s6 l1 b1)) (λ _. R a b1)
+  (λ a2. IH (λ b2 a3. ∀ᵖ_elim {0} (El (s6 s8 b2)) (λ _. R a b2) (∀ᵖ_elim {ℓu_1} α (λ b3. Allᵖ {0}
+  (El (s6 s8 b3)) (λ _. R a b3)) H' b2) a3.out) b1 (record { out = a2 })))))))) (coe 0 1 (i. El (forall_eq_or_imp-simp_1 {ℓu_1}
+  α cα x (R a) (s6 s8) i)) (∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0} (El (Orᵖ (Eqᵖ {ℓu_1} α b1 x) (s6
+  s8 b1))) (λ _. R a b1)) (λ b1. ∀ᵖ_intro {0} (El (Orᵖ (Eqᵖ {ℓu_1} α b1 x) (s6 s8 b1))) (λ _. R a
+  b1) (λ x2. x1 b1 (coe 1 0 (i. s3 (List-pw_filter-cons_of_pos {ℓu_1} α cα R i1 x l1 h i) b1) (record { out = coe 1 0 (i. El
+  (List-mem-cons-simp_1 {ℓu_1} α cα x s8 b1 i)) x2 }))))))) (λ h.
+  let s14 : s13 = (coe 1 0 (i. ((b1 : α) → s3 (List-pw_filter-cons_of_neg {ℓu_1} α cα R i1 x l1 h i) b1 →
+  El (R a b1)) → s13) (λ H'. (List-forall_mem-pw_filter-match_1_3 {ℓu_1} α (λ _. R a x) (List-find? {ℓu_1}
+  {α = α} ⦃cα = cα⦄ (λ b1. Bool-not (i1 x b1).decide) s8) (λ e. Not-elim {0} {a = Allᵖ {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s6 s8 b1)) (λ _. R x b1))} {α = s7} (λ x2. h (λ y a2. ∀ᵖ_elim {0} (El (s6 s8 y)) (λ _. R x y) (∀ᵖ_elim {ℓu_1}
+  α (λ b1. Allᵖ {0} (El (s6 s8 b1)) (λ _. R x b1)) x2 y) a2.out)) (∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s6 s8 b1)) (λ _. R x b1)) (λ y.
+  let s15 : Bool = (i1 x y).decide in
+  ∀ᵖ_intro {0} (El (s6 s8 y)) (λ _. R x y) (λ a2. coe 0 1 (i. El (Decidable-not_not-simp_1 (R x y) (i1 x y)
+  i)) (∀ᵖ_intro {0} (El (Notᵖ (R x y))) (λ _. Falseᵖ) (λ x2. ⊥ᵖ_intro ((List-find?-eq-none {ℓu_1}
+  α cα (λ b1. Bool-not (i1 x b1).decide) s8).0 e y (record { out = a2 }) (coe 1 0 (i. ◌≡◌ {0} {A = Bool}
+  (decide_not (R x y) (i1 x y) (inst_decidable_not {p = R x y} ⦃dp = i1 x y⦄) i) true) (≡ᵖ_elim {0} Bool
+  Bool-coded (Bool-not s15) true (coe 1 0 (i. El (Bool-not_eq-eq-eq_not-simp_1 s15 true i)) (coe 1 0 (i. El (Eqᵖ {0}
+  Bool s15 (Bool-not_true i))) (coe 1 0 (i. El (decide-eq_false_iff_not-simp_1 (R x y) (i1 x y) i)) x2))))))))))))
+  (λ y e.
+  let s15 : Bool = Bool-not (i1 x y).decide in
+  let s16 : Ω = Notᵖ (R x y) in
+  let s17 : Decidable s16 = inst_decidable_not {p = R x y} ⦃dp = i1 x y⦄ in
+  Or-resolve_right (R a x) (R x y) (neg_trans a x y (H' y (List-mem_of_find?-eq-some {ℓu_1} α cα (λ b1. Bool-not
+  (i1 x b1).decide) y s8 e))) (¬ᵖ_elim (R x y) (coe 0 1 (i. El (propext {a = Eqᵖ {0} Bool s15 true} {b = s16}
+  (λ x2. (decide-eq_true_iff s16 s17).0 (≡ᵖ_elim {0} Bool Bool-coded s15 true x2), λ a2. ≡ᵖ_intro {0}
+  Bool s15 true ((decide-eq_true_iff s16 s17).1 a2)) i)) (≡ᵖ_intro {0} Bool s15 true (List-find?-some {ℓu_1}
+  α cα (λ b1. Bool-not (i1 x b1).decide) y s8 e))))), IH H'))) x1 in
+  ∧ᵖ_intro (R a x) s9 s14.0 (∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0} (El (s6 l1 b1)) (λ _. R a b1)) (λ b1. ∀ᵖ_intro {0}
+  (El (s6 l1 b1)) (λ _. R a b1) (λ a2. s14.1 b1 (record { out = a2 }))))))) b) a1.out) l, λ h b hb. h b (record {
+  out = ∀ᵖ_elim {0} (El (s6 s5 b)) (λ _. s6 l b) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0} (El (s6 s5 b1))
+  (λ _. s6 l b1)) (List-pw_filter-subset {ℓu_1} α cα R i1 l).out b) hb.out }))

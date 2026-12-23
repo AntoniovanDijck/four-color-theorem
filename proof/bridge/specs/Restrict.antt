@@ -1,0 +1,173 @@
+-- The functions of specs/Restrict.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, List, [], false, true, ℕ, ◌||◌, ◌∷◌
+from Rattle.trees.specs.Tree use Ctree, empty as gone, leaf, node as split
+from Rattle.trees.specs.Gram use Gtree, empty, node
+from Rattle.trees.specs.Color use Color, C0, C1, C2, C3
+from std.Path use ◌∙◌
+from Rattle.trees.specs.Restrict use Grams, Colorings
+from Rattle.bridge.specs.Base use to_list, append-to
+from Rattle.bridge.specs.Maps use to_pair, to_color, to_tree, to_grams, coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+use Rattle.trees.specs.Restrict as our
+use Rattle.trees.specs.Gram as specGram
+use Rattle.bridge.specs.Gram as bGram
+use Rattle.bridge.specs.Tree as bTree
+use ml.FourColor.Twin.Trees as wTrees
+from Rattle.trees.specs.Gram use leaf0, leaf1, leaf2, leaf3, leaf01, leaf12, leaf13, leaf23
+
+pub add_grams-to : (x0 : List Bool) (x1 : Gtree) → (to_list (to_pair (to_list (λ x. x)) to_grams)) (our.add_grams x0 x1) ≡ wTrees.add_grams (to_list (λ x. x) x0) (to_grams x1)
+add_grams-to bits t = grind (bGram.no_grams-to)
+
+pub add_colorings-to : (x0 : List Bool) (x1 : Ctree) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.add_colorings x0 x1) ≡ wTrees.add_colorings (to_list (λ x. x) x0) (to_tree x1)
+add_colorings-to bits t = grind (bTree.is_empty-to)
+
+pub split_gram-to : (x0 : Color) (x1 : List Bool) (x2 : Gtree) → (to_list (to_pair (to_list (λ x. x)) to_grams)) (our.split_gram x0 x1 x2) ≡ wTrees.split_gram (to_color x0) (to_list (λ x. x) x1) (to_grams x2)
+split_gram-to C0 u1 u2 = refl
+split_gram-to C1 bits (node u1 skip u2 u3) = simp (add_grams-to)
+split_gram-to C2 [] (node push u1 u2 u3) = simp (add_grams-to)
+split_gram-to C2 (b ∷ bits) (node push u1 pop0 pop1) = grind (add_grams-to, append-to)
+split_gram-to C3 [] (node push u1 u2 u3) = simp (add_grams-to)
+split_gram-to C3 (b ∷ bits) (node push u1 pop0 pop1) = grind (add_grams-to, append-to)
+split_gram-to u1 u2 u3 = refl
+
+pub split_grams-to : (x0 : Color) (x1 : List Grams) → (to_list (to_pair (to_list (λ x. x)) to_grams)) (our.split_grams x0 x1) ≡ wTrees.split_grams (to_color x0) (to_list (to_pair (to_list (λ x. x)) to_grams) x1)
+split_grams-to u1 [] = refl
+split_grams-to c (p ∷ r) = simp (split_gram-to, append-to, split_grams-to c r)
+
+pub less-to : (x0 : Ctree) → to_tree (our.less x0) ≡ wTrees.FourColor-Twin-less (to_tree x0)
+less-to (leaf t) = refl
+less-to (split a b c) = refl
+less-to gone = refl
+
+pub less_if-to : (x0 : Ctree) (x1 : Bool) → to_tree (our.less_if x0 x1) ≡ wTrees.less_if (to_tree x0) x1
+less_if-to t b = grind (less-to)
+
+pub top_pop-to : (x0 : Bool) (x1 : List Bool) (x2 : Gtree) → (our.top_pop x0 x1 x2) ≡ wTrees.top_pop x0 (to_list (λ x. x) x1) (to_grams x2)
+top_pop-to u1 [] u2 = refl
+top_pop-to c (b ∷ u1) t = grind (bGram.has_pop1-to, bGram.has_pop0-to)
+
+pub leaf_one-to : (x0 : Ctree) (x1 : List Grams) → to_tree (our.leaf_one x0 x1) ≡ wTrees.leaf_one (to_tree x0) (to_list (to_pair (to_list (λ x. x)) to_grams) x1)
+leaf_one-to t [] = refl
+leaf_one-to t (p ∷ r) = rw (leaf_one-to (our.less_if t (specGram.has_skip p.1)) r) (simp (less_if-to, bGram.has_skip-to))
+
+pub leaf_two-to : (x0 : Ctree) (x1 : List Grams) → to_tree (our.leaf_two x0 x1) ≡ wTrees.leaf_two (to_tree x0) (to_list (to_pair (to_list (λ x. x)) to_grams) x1)
+leaf_two-to t [] = refl
+leaf_two-to t (p ∷ r) = rw (leaf_two-to (our.less_if (our.less_if t (specGram.has_push p.1)) (our.top_pop false p.0 p.1)) r) (simp (less_if-to, bGram.has_push-to, top_pop-to))
+
+pub leaf_three-to : (x0 : Ctree) (x1 : List Grams) → to_tree (our.leaf_three x0 x1) ≡ wTrees.leaf_three (to_tree x0) (to_list (to_pair (to_list (λ x. x)) to_grams) x1)
+leaf_three-to t [] = refl
+leaf_three-to t (p ∷ r) = rw (leaf_three-to (our.less_if (our.less_if t (specGram.has_push p.1)) (our.top_pop true p.0 p.1)) r) (simp (less_if-to, bGram.has_push-to, top_pop-to))
+
+pub lost-to : (x0 : Ctree) (x1 : Ctree) → to_tree (our.lost x0 x1) ≡ wTrees.FourColor-Twin-lost (to_tree x0) (to_tree x1)
+lost-to before after = grind (bTree.is_empty-to)
+
+pub restrict_leaves-to : (x0 : Ctree) (x1 : Ctree) (x2 : Ctree) (x3 : List Grams) → (to_pair to_tree to_tree) (our.restrict_leaves x0 x1 x2 x3) ≡ wTrees.restrict_leaves (to_tree x0) (to_tree x1) (to_tree x2) (to_list (to_pair (to_list (λ x. x)) to_grams) x3)
+restrict_leaves-to a b c r = simp (bTree.cons-to, leaf_one-to, leaf_two-to, leaf_three-to, lost-to)
+
+pub cons_pairs-to : (x0 : Ctree × Ctree) (x1 : Ctree × Ctree) (x2 : Ctree × Ctree) → (to_pair to_tree to_tree) (our.cons_pairs x0 x1 x2) ≡ wTrees.FourColor-Twin-cons_pairs (to_pair to_tree to_tree x0) (to_pair to_tree to_tree x1) (to_pair to_tree to_tree x2)
+cons_pairs-to a b c = simp (bTree.cons-to)
+
+pub restrict-to : (x0 : ℕ) (x1 : Ctree) (x2 : List Grams) → (to_pair to_tree to_tree) (our.restrict x0 x1 x2) ≡ wTrees.restrict x0 (to_tree x1) (to_list (to_pair (to_list (λ x. x)) to_grams) x2)
+restrict-to zero (split a b c) [] = refl
+restrict-to zero (leaf t) [] = refl
+restrict-to zero gone [] = refl
+restrict-to (suc h) (split a b c) [] = refl
+restrict-to (suc h) (leaf t) [] = refl
+restrict-to (suc h) gone [] = refl
+restrict-to zero (split a b c) (p ∷ r) = restrict_leaves-to a b c (p ∷ r)
+restrict-to (suc h) (split a b c) (p ∷ r) = cons_pairs-to (our.restrict h a (our.split_grams C1 (p ∷ r))) (our.restrict h b (our.split_grams C2 (p ∷ r))) (our.restrict h c (our.split_grams C3 (p ∷ r))) ∙ (λ i25. wTrees.FourColor-Twin-cons_pairs ((restrict-to h a (our.split_grams C1 (p ∷ r)) ∙ (λ i26. wTrees.restrict h (to_tree a) ((split_grams-to C1 (p ∷ r)) i26))) i25) ((restrict-to h b (our.split_grams C2 (p ∷ r)) ∙ (λ i34. wTrees.restrict h (to_tree b) ((split_grams-to C2 (p ∷ r)) i34))) i25) ((restrict-to h c (our.split_grams C3 (p ∷ r)) ∙ (λ i42. wTrees.restrict h (to_tree c) ((split_grams-to C3 (p ∷ r)) i42))) i25))
+restrict-to zero (leaf u1) (u2 ∷ u3) = refl
+restrict-to zero gone (u1 ∷ u2) = refl
+restrict-to (suc u1) (leaf u2) (u3 ∷ u4) = refl
+restrict-to (suc u1) gone (u2 ∷ u3) = refl
+
+pub push_one-to : (x0 : List Bool) (x1 : Ctree) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.push_one x0 x1) ≡ wTrees.push_one (to_list (λ x. x) x0) (to_tree x1)
+push_one-to bits (split u1 b c) = simp (add_colorings-to, append-to)
+push_one-to u1 (leaf u2) = refl
+push_one-to u1 gone = refl
+
+pub skip_one-to : (x0 : List Bool) (x1 : Ctree) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.skip_one x0 x1) ≡ wTrees.skip_one (to_list (λ x. x) x0) (to_tree x1)
+skip_one-to bits (split a u1 u2) = simp (add_colorings-to)
+skip_one-to u1 (leaf u2) = refl
+skip_one-to u1 gone = refl
+
+pub pop0_one-to : (x0 : List Bool) (x1 : Ctree) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.pop0_one x0 x1) ≡ wTrees.pop0_one (to_list (λ x. x) x0) (to_tree x1)
+pop0_one-to (b ∷ bits) (split u1 two three) = grind (add_colorings-to)
+pop0_one-to u1 u2 = refl
+
+pub pop1_one-to : (x0 : List Bool) (x1 : Ctree) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.pop1_one x0 x1) ≡ wTrees.pop1_one (to_list (λ x. x) x0) (to_tree x1)
+pop1_one-to (b ∷ bits) (split u1 two three) = grind (add_colorings-to)
+pop1_one-to u1 u2 = refl
+
+pub push_all-to : (x0 : List Colorings) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.push_all x0) ≡ wTrees.push_all (to_list (to_pair (to_list (λ x. x)) to_tree) x0)
+push_all-to [] = refl
+push_all-to (p ∷ r) = simp (push_one-to, append-to, push_all-to r)
+
+pub skip_all-to : (x0 : List Colorings) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.skip_all x0) ≡ wTrees.skip_all (to_list (to_pair (to_list (λ x. x)) to_tree) x0)
+skip_all-to [] = refl
+skip_all-to (p ∷ r) = simp (skip_one-to, append-to, skip_all-to r)
+
+pub pop0_all-to : (x0 : List Colorings) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.pop0_all x0) ≡ wTrees.pop0_all (to_list (to_pair (to_list (λ x. x)) to_tree) x0)
+pop0_all-to [] = refl
+pop0_all-to (p ∷ r) = simp (pop0_one-to, append-to, pop0_all-to r)
+
+pub pop1_all-to : (x0 : List Colorings) → (to_list (to_pair (to_list (λ x. x)) to_tree)) (our.pop1_all x0) ≡ wTrees.pop1_all (to_list (to_pair (to_list (λ x. x)) to_tree) x0)
+pop1_all-to [] = refl
+pop1_all-to (p ∷ r) = simp (pop1_one-to, append-to, pop1_all-to r)
+
+pub push_leaf-to : (x0 : Ctree) → (our.push_leaf x0) ≡ wTrees.push_leaf (to_tree x0)
+push_leaf-to (split u1 b c) = grind (bTree.is_leaf-to)
+push_leaf-to (leaf u1) = refl
+push_leaf-to gone = refl
+
+pub skip_leaf-to : (x0 : Ctree) → (our.skip_leaf x0) ≡ wTrees.skip_leaf (to_tree x0)
+skip_leaf-to (split a u1 u2) = simp (bTree.is_leaf-to)
+skip_leaf-to (leaf u1) = refl
+skip_leaf-to gone = refl
+
+pub pop0_leaf-to : (x0 : List Bool) (x1 : Ctree) → (our.pop0_leaf x0 x1) ≡ wTrees.pop0_leaf (to_list (λ x. x) x0) (to_tree x1)
+pop0_leaf-to (b ∷ u1) (split u2 two three) = grind (bTree.is_leaf-to)
+pop0_leaf-to u1 u2 = refl
+
+pub pop1_leaf-to : (x0 : List Bool) (x1 : Ctree) → (our.pop1_leaf x0 x1) ≡ wTrees.pop1_leaf (to_list (λ x. x) x0) (to_tree x1)
+pop1_leaf-to (b ∷ u1) (split u2 two three) = grind (bTree.is_leaf-to)
+pop1_leaf-to u1 u2 = refl
+
+pub any_push-to : (x0 : Bool) (x1 : List Colorings) → (our.any_push x0 x1) ≡ wTrees.any_push x0 (to_list (to_pair (to_list (λ x. x)) to_tree) x1)
+any_push-to so_far [] = refl
+any_push-to so_far (p ∷ r) = rw (any_push-to (so_far || our.push_leaf p.1) r) (grind (push_leaf-to))
+
+pub any_skip-to : (x0 : Bool) (x1 : List Colorings) → (our.any_skip x0 x1) ≡ wTrees.any_skip x0 (to_list (to_pair (to_list (λ x. x)) to_tree) x1)
+any_skip-to so_far [] = refl
+any_skip-to so_far (p ∷ r) = rw (any_skip-to (so_far || our.skip_leaf p.1) r) (grind (skip_leaf-to))
+
+pub any_pop0-to : (x0 : Bool) (x1 : List Colorings) → (our.any_pop0 x0 x1) ≡ wTrees.any_pop0 x0 (to_list (to_pair (to_list (λ x. x)) to_tree) x1)
+any_pop0-to so_far [] = refl
+any_pop0-to so_far (p ∷ r) = rw (any_pop0-to (so_far || our.pop0_leaf p.0 p.1) r) (grind (pop0_leaf-to))
+
+pub any_pop1-to : (x0 : Bool) (x1 : List Colorings) → (our.any_pop1 x0 x1) ≡ wTrees.any_pop1 x0 (to_list (to_pair (to_list (λ x. x)) to_tree) x1)
+any_pop1-to so_far [] = refl
+any_pop1-to so_far (p ∷ r) = rw (any_pop1-to (so_far || our.pop1_leaf p.0 p.1) r) (grind (pop1_leaf-to))
+
+pub restrict_gram_leaf-to : (x0 : Gtree) (x1 : List Colorings) → (to_pair to_grams to_grams) (our.restrict_gram_leaf x0 x1) ≡ wTrees.restrict_gram_leaf (to_grams x0) (to_list (to_pair (to_list (λ x. x)) to_tree) x1)
+restrict_gram_leaf-to t r = simp (bGram.filter-to, any_push-to, any_skip-to, any_pop0-to, any_pop1-to)
+
+pub all_empty-to : (x0 : Gtree) (x1 : Gtree) (x2 : Gtree) (x3 : Gtree) → (our.all_empty x0 x1 x2 x3) ≡ wTrees.all_empty (to_grams x0) (to_grams x1) (to_grams x2) (to_grams x3)
+all_empty-to a b c d = grind (bGram.no_grams-to)
+
+pub gram_pairs-to : (x0 : Gtree) (x1 : Gtree × Gtree) (x2 : Gtree × Gtree) (x3 : Gtree × Gtree) (x4 : Gtree × Gtree) → (to_pair to_grams to_grams) (our.gram_pairs x0 x1 x2 x3 x4) ≡ wTrees.gram_pairs (to_grams x0) (to_pair to_grams to_grams x1) (to_pair to_grams to_grams x2) (to_pair to_grams to_grams x3) (to_pair to_grams to_grams x4)
+gram_pairs-to t a b c d = grind (all_empty-to)
+
+pub restrict_grams-to : (x0 : Gtree) (x1 : List Colorings) → (to_pair to_grams to_grams) (our.restrict_grams x0 x1) ≡ wTrees.restrict_grams (to_grams x0) (to_list (to_pair (to_list (λ x. x)) to_tree) x1)
+restrict_grams-to (node a b c d) [] = refl
+restrict_grams-to (node a b c d) (p ∷ r) = gram_pairs-to (node a b c d) (our.restrict_grams a (our.push_all (p ∷ r))) (our.restrict_grams b (our.skip_all (p ∷ r))) (our.restrict_grams c (our.pop0_all (p ∷ r))) (our.restrict_grams d (our.pop1_all (p ∷ r))) ∙ (λ i62. wTrees.gram_pairs (to_grams (node a b c d)) ((restrict_grams-to a (our.push_all (p ∷ r)) ∙ (λ i64. wTrees.restrict_grams (to_grams a) ((push_all-to (p ∷ r)) i64))) i62) ((restrict_grams-to b (our.skip_all (p ∷ r)) ∙ (λ i70. wTrees.restrict_grams (to_grams b) ((skip_all-to (p ∷ r)) i70))) i62) ((restrict_grams-to c (our.pop0_all (p ∷ r)) ∙ (λ i76. wTrees.restrict_grams (to_grams c) ((pop0_all-to (p ∷ r)) i76))) i62) ((restrict_grams-to d (our.pop1_all (p ∷ r)) ∙ (λ i82. wTrees.restrict_grams (to_grams d) ((pop1_all-to (p ∷ r)) i82))) i62))
+restrict_grams-to leaf0 r = simp (restrict_gram_leaf-to)
+restrict_grams-to leaf1 r = simp (restrict_gram_leaf-to)
+restrict_grams-to leaf2 r = simp (restrict_gram_leaf-to)
+restrict_grams-to leaf3 r = simp (restrict_gram_leaf-to)
+restrict_grams-to leaf01 r = simp (restrict_gram_leaf-to)
+restrict_grams-to leaf12 r = simp (restrict_gram_leaf-to)
+restrict_grams-to leaf13 r = simp (restrict_gram_leaf-to)
+restrict_grams-to leaf23 r = simp (restrict_gram_leaf-to)
+restrict_grams-to empty r = simp (restrict_gram_leaf-to)
+

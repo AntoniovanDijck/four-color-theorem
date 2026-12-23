@@ -1,0 +1,45 @@
+//! Reads a certificate from standard input, and ends with status 0 only if the Four Color Theorem holds.
+//!
+//! Only the contract of `main` has to be read, with the statement that it names. Nothing is promised
+//! about the certificate or how it is read: a bad one is refused.
+#![targets("x86_64-linux")]
+
+mod certificate;
+mod check;
+
+use std::io;
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+ghost { from Rattle.bridge.specs.Theorem use FourColorTheorem };
+ghost { from Rattle.fourcolor.specs use Anything };
+ghost { from Rattle.std.specs.System.Io use Own };
+
+fn main() -> u8
+    ensures { result ≡ 0 → FourColorTheorem }
+    always io { Own Anything io.log }
+{
+    let Some(bytes) = read_all() else { return 2; };
+    let certificate = certificate::parse(&bytes);
+    if check::accepts(&certificate.configs, &certificate.scripts) {
+        let _ = io::write_all(OUTPUT, b"Every map can be colored with four colors.\n");
+        0
+    } else {
+        let _ = io::write_all(OUTPUT, b"The certificate is wrong.\n");
+        1
+    }
+}
+
+fn read_all() -> Option<Vec<u8>>
+    always io { Own Anything io.log }
+{
+    let (mut input, mut buffer) = (Vec::new(), [0; 4096]);
+    loop {
+        let Ok(count) = io::read(INPUT, &mut buffer) else { return None; };
+        input.extend_from_slice(&buffer[..count]);
+        if count == 0 {
+            return Some(input);
+        }
+    }
+}

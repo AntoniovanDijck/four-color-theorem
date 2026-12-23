@@ -1,0 +1,111 @@
+from ml.Base.Explicit use ∨ᵖ_intro, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Notation use LE, LT, ◌<◌, ◌≤◌, ◌≥ᵖ◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Antisymm, Antisymm-mk, Irrefl, Irrefl-mk, Refl-mk, Std-Refl, Total, Total-mk
+from ml.Init.WF use WellFounded, WellFounded-dec, WellFoundedᵖ
+from ml.Mathlib.Order.Basic use Eq-le, LT-Lt-le, lt_iff_le_and_ne
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, le_total
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_antisymm, le_refl, le_trans, lt_irrefl, lt_trans
+from ml.Mathlib.Order.Defs.Unbundled use IsTrans, IsTrans-mk
+from ml.Mathlib.Tactic.SetNotationForOrder use UsesSetNotationForOrder
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub ssubset_iff_subset_and_ne {ℓu_2} : (α : Type ℓu_2) (cα : Coded {ℓu_2} α) (i1 : UsesSetNotationForOrder {ℓu_2}
+    α) (i2 : PartialOrder {ℓu_2} α) (a b : α) → ◌↔◌ {0, ℓu_2} (◌<◌ {ℓu_2} {α = α} ⦃i = i2.to_preorder.to_lt⦄
+    a b) ((◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_preorder.to_le⦄ a b) × (◌≡◌ {ℓu_2} {A = α} a b →
+    ⊥))
+ssubset_iff_subset_and_ne α cα i1 i2 a b = lt_iff_le_and_ne {ℓu_2} α cα i2 a b
+
+abbrev pub inst_refl_ge {ℓu} : (α : Type ℓu) (i1 : Preorder {ℓu} α) → Std-Refl {ℓu} {α = α} (λ x1 x2. i1.to_le.le
+    x2 x1)
+inst_refl_ge α i1 = Refl-mk {ℓu} {α = α} {r = λ x1 x2. i1.to_le.le x2 x1} (λ x1. (le_refl {ℓu} α i1 x1).out)
+
+abbrev pub inst_refl_le {ℓu} : (α : Type ℓu) (i1 : Preorder {ℓu} α) → Std-Refl {ℓu} {α = α} i1.to_le.le
+inst_refl_le α i1 = Refl-mk {ℓu} {α = α} {r = i1.to_le.le} (λ a. (le_refl {ℓu} α i1 a).out)
+
+abbrev pub LE-total' {ℓu} : (α : Type ℓu) → (i1 : LinearOrder {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 : α → α → Ω = λ x1 x2. s1.le x2 x1 in
+    Total {ℓu} {α = α} s2
+LE-total' = λ α. λ i1.
+  let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = λ x1 x2. s1.le x2 x1 in
+  Total-mk {ℓu} {α = α} {r = s2} (λ x1 x2. ∨ᵖ_intro {0, 0} (s1.le x2 x1) (s1.le x1 x2) (◌≤◌ {ℓu}
+  {α = α} ⦃i = s1⦄ x2 x1) (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ x1 x2) (λ x. x.out) (λ x. x.out) (le_total {ℓu}
+  α i1 x2 x1))
+
+abbrev pub ge_refl {ℓu_1} : (α : Type ℓu_1) (i1 : LE {ℓu_1} α) (i2 : Std-Refl {ℓu_1} {α = α} (◌≥ᵖ◌ {ℓu_1}
+    {α = α} ⦃i = i1⦄)) (a : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ a a
+ge_refl α i1 i2 a = record { out = i2.refl a }
+
+abbrev pub inst_is_trans_lt {ℓu} : (α : Type ℓu) → (i1 : Preorder {ℓu} α) → IsTrans {ℓu} α i1.to_lt.lt
+inst_is_trans_lt = λ α. λ i1.
+  let s1 = ◌<◌ {ℓu} {α = α} ⦃i = i1.to_lt⦄ in
+  IsTrans-mk {ℓu} {α = α} {r = i1.to_lt.lt} (λ a b c a1 a2. ((let a3 : (a4 : α) → (b1 : α) → (c1 : α) →
+  s1 a4 b1 → s1 b1 c1 → s1 a4 c1 = λ a4 b1 c1. lt_trans {ℓu} α i1 a4 b1 c1 in a3) a b c (record { out = a1 })
+  (record { out = a2 })).out)
+
+abbrev pub WellFoundedLTᵖ {ℓu_1} : (α : Type ℓu_1) ⦃i1 : LT {ℓu_1} α⦄ → Ω
+WellFoundedLTᵖ α ⦃i1⦄ = WellFoundedᵖ {ℓu_1} {α = α} i1.lt
+
+pub record WellFoundedLT {ℓu_1} (α : Type ℓu_1) ⦃i1 : LT {ℓu_1} α⦄ : Type 0 where
+  pub out : El (WellFoundedLTᵖ {ℓu_1} α ⦃i1 = i1⦄)
+
+abbrev pub inst_antisymm_le {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : PartialOrder {ℓu}
+    α) →
+    let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+    Antisymm {ℓu} {α = α} s1.le
+inst_antisymm_le = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu} α = i1.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ in
+  Antisymm-mk {ℓu} {α = α} {r = s1.le} (λ a b a1 a2. ≡ᵖ_intro {ℓu} α a b ((let a3 : (a4 : α) → (b1 : α) →
+  s2 a4 b1 → s2 b1 a4 → ◌≡◌ {ℓu} {A = α} a4 b1 = λ a4 b1. le_antisymm {ℓu} α cα i1 a4 b1 in a3)
+  a b (record { out = a1 }) (record { out = a2 })))
+
+abbrev pub inst_irrefl_lt {ℓu} : (α : Type ℓu) (i1 : Preorder {ℓu} α) → Irrefl {ℓu} {α = α} i1.to_lt.lt
+inst_irrefl_lt α i1 = Irrefl-mk {ℓu} {α = α} {r = i1.to_lt.lt} (λ a x. lt_irrefl {ℓu} α i1 a (record {
+  out = x }))
+
+abbrev pub inst_is_trans_le {ℓu} : (α : Type ℓu) → (i1 : Preorder {ℓu} α) → IsTrans {ℓu} α i1.to_le.le
+inst_is_trans_le = λ α. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄ in
+  IsTrans-mk {ℓu} {α = α} {r = i1.to_le.le} (λ a b c a1 a2. ((let a3 : (a4 : α) → (b1 : α) → (c1 : α) →
+  s1 a4 b1 → s1 b1 c1 → s1 a4 c1 = λ a4 b1 c1. le_trans {ℓu} α i1 a4 b1 c1 in a3) a b c (record { out = a1 })
+  (record { out = a2 })).out)
+
+abbrev pub ssubset_iff_subset-ne {ℓu_2} : (α : Type ℓu_2) (cα : Coded {ℓu_2} α) (i1 : UsesSetNotationForOrder {ℓu_2}
+    α) (i2 : PartialOrder {ℓu_2} α) (a b : α) → ◌↔◌ {0, ℓu_2} (◌<◌ {ℓu_2} {α = α} ⦃i = i2.to_preorder.to_lt⦄
+    a b) ((◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_preorder.to_le⦄ a b) × (◌≡◌ {ℓu_2} {A = α} a b →
+    ⊥))
+ssubset_iff_subset-ne α cα i1 i2 a b = ssubset_iff_subset_and_ne {ℓu_2} α cα i1 i2 a b
+
+abbrev pub WellFounded-lt {ℓu} : (α : Type ℓu) (i1 : LT {ℓu} α) (i : WellFoundedLT {ℓu} α ⦃i1 = i1⦄) →
+    WellFounded {ℓu} {α = α} i1.lt
+WellFounded-lt α i1 i = WellFounded-dec {ℓu} {α = α} i1.lt i.out
+
+abbrev pub subset_refl {ℓu_1} : (α : Type ℓu_1) (i1 : UsesSetNotationForOrder {ℓu_1} α) (i2 : Preorder {ℓu_1}
+    α) (a : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ a a
+subset_refl α i1 i2 a = le_refl {ℓu_1} α i2 a
+
+abbrev pub LT-Lt-subset {ℓu_1} : (α : Type ℓu_1) (i1 : UsesSetNotationForOrder {ℓu_1} α) (i2 : Preorder {ℓu_1}
+    α) (a b : α) (hab : ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_lt⦄ a b) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄
+    a b
+LT-Lt-subset α i1 i2 a b hab = LT-Lt-le {ℓu_1} α i2 a b hab
+
+abbrev pub Eq-subset {ℓu_1} : (α : Type ℓu_1) (i1 : UsesSetNotationForOrder {ℓu_1} α) (i2 : Preorder {ℓu_1}
+    α) (a b : α) (hab : ◌≡◌ {ℓu_1} {A = α} a b) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ a
+    b
+Eq-subset α i1 i2 a b hab = Eq-le {ℓu_1} α i2 a b hab
+
+abbrev pub LE-total {ℓu} : (α : Type ℓu) → (i1 : LinearOrder {ℓu} α) →
+    let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 : α → α → Ω = s1.le in
+    Total {ℓu} {α = α} s2
+LE-total = λ α. λ i1.
+  let s1 : LE {ℓu} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = s1.le in
+  Total-mk {ℓu} {α = α} {r = s2} (λ a b. ∨ᵖ_intro {0, 0} (s2 a b) (s2 b a) (◌≤◌ {ℓu} {α = α}
+  ⦃i = s1⦄ a b) (◌≤◌ {ℓu} {α = α} ⦃i = s1⦄ b a) (λ x. x.out) (λ x. x.out) (le_total {ℓu} α
+  i1 a b))

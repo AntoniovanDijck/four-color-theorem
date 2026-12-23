@@ -1,0 +1,201 @@
+from ml.Base.Cases use ex_rec
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, Iffᵖ, Notᵖ, Orᵖ, Prf-elim, Prf-intro, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Classical-em
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Primitives use Exists-intro, propext
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use Classical-not_not
+from ml.Init.Core use Subsingleton, Subsingleton-dec, Subsingleton-elim, Subsingleton-enc, Subsingleton-intro, Subsingletonᵖ, or_comm
+from ml.Init.Data.Function use Injective, Injective-ne
+from ml.Init.PropLemmas use not_exists
+from ml.Init.SimpLemmas use iff_self
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record Nontrivial {ℓu_3} (α : Type ℓu_3) : Type 0 where
+  pub exists_pair_ne : El (Existsᵖ {ℓu_3} α (λ x. Existsᵖ {ℓu_3} α (λ y. ◌≢ᵖ◌ {ℓu_3} {A = α}
+      x y)))
+
+unfoldable pub Nontrivialᵖ {ℓu_3} : (α : Type ℓu_3) → Ω
+Nontrivialᵖ α = ⟪◌⟫ {0} (Nontrivial {ℓu_3} α)
+
+pub Nontrivial-enc {ℓu_3} : (α : Type ℓu_3) → Nontrivial {ℓu_3} α → El (Nontrivialᵖ {ℓu_3} α)
+unfolding Nontrivialᵖ
+Nontrivial-enc α = Prf-intro {0} (Nontrivial {ℓu_3} α)
+
+pub Nontrivial-dec {ℓu_3} : (α : Type ℓu_3) → El (Nontrivialᵖ {ℓu_3} α) → Nontrivial {ℓu_3} α
+unfolding Nontrivialᵖ
+Nontrivial-dec α = Prf-elim {0} (Nontrivial {ℓu_3} α) (λ h _ _. h)
+
+abbrev pub Nontrivial-mk {ℓu_3} : {α : Type ℓu_3} (exists_pair_ne : El (Existsᵖ {ℓu_3} α (λ x. Existsᵖ {ℓu_3}
+    α (λ y. ◌≢ᵖ◌ {ℓu_3} {A = α} x y)))) → Nontrivial {ℓu_3} α
+Nontrivial-mk {α} exists_pair_ne = record { exists_pair_ne = exists_pair_ne }
+
+abbrev pub exists_pair-ne {ℓu_3} : (α : Type ℓu_3) → (i1 : Nontrivial {ℓu_3} α) → ∥◌∥₁ {ℓu_3}
+    ((x : α) × ∥◌∥₁ {ℓu_3} ((y : α) × (◌≡◌ {ℓu_3} {A = α} x y → ⊥)))
+exists_pair-ne = λ α. λ i1.
+  let s1 = ◌≢ᵖ◌ {ℓu_3} {A = α} in
+  ∃ᵖ_elim {ℓu_3, ℓu_3} α (λ x. Existsᵖ {ℓu_3} α (s1 x)) (λ x. ∥◌∥₁ {ℓu_3} ((y : α) ×
+  (◌≡◌ {ℓu_3} {A = α} x y → ⊥))) (λ x x1. ∃ᵖ_elim {ℓu_3, ℓu_3} α (s1 x) (λ y. ◌≡◌ {ℓu_3}
+  {A = α} x y → ⊥) (λ y x2 x3. ¬ᵖ_elim (Eqᵖ {ℓu_3} α x y) x2 (≡ᵖ_intro {ℓu_3} α x y x3)) x1)
+  i1.exists_pair_ne
+
+abbrev pub nontrivial_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Nontrivial {ℓu_1} α in
+    let s2 = ∥◌∥₁ {ℓu_1} ((x : α) × ∥◌∥₁ {ℓu_1} ((y : α) × (◌≡◌ {ℓu_1} {A = α}
+    x y → ⊥))) in
+    (cα : Coded {ℓu_1} α) → ◌↔◌ {0, ℓu_1} s1 s2
+nontrivial_iff = λ α.
+  let s1 = Nontrivial {ℓu_1} α in
+  let s2 = ∥◌∥₁ {ℓu_1} ((x : α) × ∥◌∥₁ {ℓu_1} ((y : α) × (◌≡◌ {ℓu_1} {A = α} x
+  y → ⊥))) in
+  λ cα.
+  let s3 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  let s4 : α → Ω = λ x. Existsᵖ {ℓu_1} α (s3 x) in
+  (let a : s1 → s2 = λ self. ∃ᵖ_elim {ℓu_1, ℓu_1} α s4 (λ x. ∥◌∥₁ {ℓu_1} ((y : α) × (◌≡◌ {ℓu_1}
+  {A = α} x y → ⊥))) (λ x x1. ∃ᵖ_elim {ℓu_1, ℓu_1} α (s3 x) (λ y. ◌≡◌ {ℓu_1} {A = α} x
+  y → ⊥) (λ y x2 x3. ¬ᵖ_elim (Eqᵖ {ℓu_1} α x y) x2 (≡ᵖ_intro {ℓu_1} α x y x3)) x1) self.exists_pair_ne in a,
+  λ exists_pair_ne. Nontrivial-mk {ℓu_1} {α = α} (∃ᵖ_intro {ℓu_1, ℓu_1} α s4 (λ x. ∥◌∥₁ {ℓu_1}
+  ((y : α) × (◌≡◌ {ℓu_1} {A = α} x y → ⊥))) (λ x x1. ∃ᵖ_intro {ℓu_1, ℓu_1} α (s3 x) (λ y. ◌≡◌ {ℓu_1}
+  {A = α} x y → ⊥) (λ y x2. ¬ᵖ_intro (Eqᵖ {ℓu_1} α x y) (λ x3. x2 (≡ᵖ_elim {ℓu_1} α cα x
+  y x3))) x1) exists_pair_ne))
+
+abbrev pub not_nontrivial_iff_subsingleton-simp_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = Nontrivialᵖ {ℓu_1} α in
+    let s2 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+    (cα : Coded {ℓu_1} α) → ◌≡◌ {0} {A = Ω} s1 (Existsᵖ {ℓu_1} α (λ x. Existsᵖ {ℓu_1} α
+    (λ y. s2 x y)))
+not_nontrivial_iff_subsingleton-simp_1_1 = λ α.
+  let s1 : Ω = Nontrivialᵖ {ℓu_1} α in
+  let s2 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  λ cα.
+  let s3 : α → Ω = λ x. Existsᵖ {ℓu_1} α (s2 x) in
+  propext {a = s1} {b = Existsᵖ {ℓu_1} α s3} (λ self. ∃ᵖ_intro {ℓu_1, ℓu_1} α s3 (λ x. ∥◌∥₁ {ℓu_1}
+  ((y : α) × (◌≡◌ {ℓu_1} {A = α} x y → ⊥))) (λ x x1. ∃ᵖ_intro {ℓu_1, ℓu_1} α (s2 x) (λ y. ◌≡◌ {ℓu_1}
+  {A = α} x y → ⊥) (λ y x2. ¬ᵖ_intro (Eqᵖ {ℓu_1} α x y) (λ x3. x2 (≡ᵖ_elim {ℓu_1} α cα x
+  y x3))) x1) ((nontrivial_iff {ℓu_1} α cα).0 (Nontrivial-dec {ℓu_1} α self)), λ exists_pair_ne. Nontrivial-enc {ℓu_1}
+  α ((nontrivial_iff {ℓu_1} α cα).1 (∃ᵖ_elim {ℓu_1, ℓu_1} α s3 (λ x. ∥◌∥₁ {ℓu_1} ((y : α) ×
+  (◌≡◌ {ℓu_1} {A = α} x y → ⊥))) (λ x x1. ∃ᵖ_elim {ℓu_1, ℓu_1} α (s2 x) (λ y. ◌≡◌ {ℓu_1}
+  {A = α} x y → ⊥) (λ y x2 x3. ¬ᵖ_elim (Eqᵖ {ℓu_1} α x y) x2 (≡ᵖ_intro {ℓu_1} α x y x3)) x1)
+  exists_pair_ne)))
+
+abbrev pub not_nontrivial_iff_subsingleton-simp_1_3 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 : Ω = Allᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ (Existsᵖ {ℓu_1} α (λ x. p x))) s1
+not_nontrivial_iff_subsingleton-simp_1_3 = λ α. λ p.
+  let s1 : Ω = Allᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+  let s2 : Ω = Existsᵖ {ℓu_1} α p in
+  propext {a = Notᵖ s2} {b = s1} (λ x. ∀ᵖ_intro {ℓu_1} α (λ x1. Notᵖ (p x1)) (λ x1. ¬ᵖ_intro (p
+  x1) ((not_exists {ℓu_1} α p).0 (λ x2. ¬ᵖ_elim s2 x (∃ᵖ_intro {ℓu_1, 0} α p (λ x3. El (p x3)) (λ _ x3. x3)
+  x2)) x1)), λ x. ¬ᵖ_intro s2 (λ x1. (not_exists {ℓu_1} α p).1 (λ x2. ¬ᵖ_elim (p x2) (∀ᵖ_elim {ℓu_1}
+  α (λ x3. Notᵖ (p x3)) x x2)) (∃ᵖ_elim {ℓu_1, 0} α p (λ x2. El (p x2)) (λ _ x2. x2) x1)))
+
+abbrev pub not_nontrivial_iff_subsingleton-simp_1_4 : (a : Ω) → ◌≡◌ {0} {A = Ω} (Notᵖ (Notᵖ a)) a
+not_nontrivial_iff_subsingleton-simp_1_4 = λ a. propext {a = Notᵖ (Notᵖ a)} {b = a} (λ x. (Classical-not_not
+  a).0 (λ x1. ¬ᵖ_elim (Notᵖ a) x (¬ᵖ_intro a x1)), λ x. ¬ᵖ_intro (Notᵖ a) (λ x1. (Classical-not_not
+  a).1 x (¬ᵖ_elim a x1)))
+
+abbrev pub subsingleton_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Subsingleton {ℓu_1} α in
+    let s2 = (a : α) → (b : α) → ◌≡◌ {ℓu_1} {A = α} a b in
+    (cα : Coded {ℓu_1} α) → ◌↔◌ {ℓu_1, ℓu_1} s1 s2
+subsingleton_iff = λ α.
+  let s1 = Subsingleton {ℓu_1} α in
+  let s2 = (a : α) → (b : α) → ◌≡◌ {ℓu_1} {A = α} a b in
+  λ cα. (let a : s1 → s2 = λ h. Subsingleton-elim {ℓu_1} α cα h in a, λ allEq. Subsingleton-intro {ℓu_1}
+  {α = α} (λ b b1. ≡ᵖ_intro {ℓu_1} α b b1 (allEq b b1)))
+
+abbrev pub not_nontrivial_iff_subsingleton-simp_1_2 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = Subsingletonᵖ {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → ◌≡◌ {0} {A = Ω} s1 (Allᵖ {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (λ b. Eqᵖ {ℓu_1}
+    α a b)))
+not_nontrivial_iff_subsingleton-simp_1_2 = λ α.
+  let s1 : Ω = Subsingletonᵖ {ℓu_1} α in
+  λ cα. propext {a = s1} {b = Allᵖ {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (Eqᵖ {ℓu_1} α a))} (λ h. ∀ᵖ_intro {ℓu_1}
+  α (λ a. Allᵖ {ℓu_1} α (Eqᵖ {ℓu_1} α a)) (λ b. ∀ᵖ_intro {ℓu_1} α (Eqᵖ {ℓu_1} α b) (λ b1. ≡ᵖ_intro {ℓu_1}
+  α b b1 ((subsingleton_iff {ℓu_1} α cα).0 (Subsingleton-dec {ℓu_1} α h) b b1))), λ allEq. Subsingleton-enc {ℓu_1}
+  α ((subsingleton_iff {ℓu_1} α cα).1 (λ b b1. ≡ᵖ_elim {ℓu_1} α cα b b1 (∀ᵖ_elim {ℓu_1} α (Eqᵖ {ℓu_1}
+  α b) (∀ᵖ_elim {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (Eqᵖ {ℓu_1} α a)) allEq b) b1))))
+
+abbrev pub not_nontrivial_iff_subsingleton {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → ◌↔◌ {0, ℓu_1}
+    (Nontrivial {ℓu_1} α → ⊥) (Subsingleton {ℓu_1} α)
+not_nontrivial_iff_subsingleton = λ α. λ cα.
+  let s1 : Ω = Nontrivialᵖ {ℓu_1} α in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 : Ω = Subsingletonᵖ {ℓu_1} α in
+  let s4 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s2 (Allᵖ {ℓu_1} α (λ x.
+  let s5 : α → Ω = ◌≢ᵖ◌ {ℓu_1} {A = α} x in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Notᵖ (Existsᵖ {ℓu_1} α s5)) (Allᵖ {ℓu_1} α (λ x1. not_nontrivial_iff_subsingleton-simp_1_4
+  (Eqᵖ {ℓu_1} α x x1) i2))) (not_nontrivial_iff_subsingleton-simp_1_3 {ℓu_1} α s5)) i1))) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s2 (not_nontrivial_iff_subsingleton-simp_1_3 {ℓu_1} α (λ x. Existsᵖ {ℓu_1} α (◌≢ᵖ◌ {ℓu_1}
+  {A = α} x)) i1)) (λ i1. Notᵖ (not_nontrivial_iff_subsingleton-simp_1_1 {ℓu_1} α cα i1)))) i) (not_nontrivial_iff_subsingleton-simp_1_2 {ℓu_1}
+  α cα i))) (coe 1 0 (i. El (iff_self (Allᵖ {ℓu_1} α (λ x. Allᵖ {ℓu_1} α (Eqᵖ {ℓu_1} α x))) i))
+  ⊤ᵖ_intro) in
+  (λ x. Subsingleton-dec {ℓu_1} α (↔ᵖ_mp s2 s3 s4 (¬ᵖ_intro s1 (λ x1. x (Nontrivial-dec {ℓu_1} α
+  x1)))), λ x x1. ¬ᵖ_elim s1 (↔ᵖ_mpr s2 s3 s4 (Subsingleton-enc {ℓu_1} α x)) (Nontrivial-enc {ℓu_1}
+  α x1))
+
+abbrev pub subsingleton_or_nontrivial {ℓu_3} : (α : Type ℓu_3) →
+    let s1 = Subsingleton {ℓu_3} α in
+    let s2 = Nontrivial {ℓu_3} α in
+    (cα : Coded {ℓu_3} α) → ◌∨₁◌ {ℓu_3, 0} s1 s2
+subsingleton_or_nontrivial = λ α.
+  let s1 = Subsingleton {ℓu_3} α in
+  let s2 = Nontrivial {ℓu_3} α in
+  λ cα.
+  let s3 : Ω = Subsingletonᵖ {ℓu_3} α in
+  let s4 : Ω = Nontrivialᵖ {ℓu_3} α in
+  let s5 : Ω = Notᵖ s4 in
+  let s6 = El s4 in
+  let s7 = El s5 in
+  ∨ᵖ_elim {ℓu_3, 0} s3 s4 s1 s2 (Subsingleton-dec {ℓu_3} α) (Nontrivial-dec {ℓu_3} α) (coe 0 1 (i. El
+  (Orᵖ (propext {a = s5} {b = s3} (λ x. Subsingleton-enc {ℓu_3} α ((not_nontrivial_iff_subsingleton {ℓu_3}
+  α cα).0 (λ x1. ¬ᵖ_elim s4 x (Nontrivial-enc {ℓu_3} α x1))), λ x. ¬ᵖ_intro s4 (λ x1. (not_nontrivial_iff_subsingleton {ℓu_3}
+  α cα).1 (Subsingleton-dec {ℓu_3} α x) (Nontrivial-dec {ℓu_3} α x1))) i) s4)) (coe 1 0 (i. El (propext
+  {a = Orᵖ s5 s4} {b = Orᵖ s4 s5} (λ x. ∨ᵖ_intro {0, 0} s4 s5 s6 s7 (λ x1. x1) (λ x1. x1) ((or_comm s5
+  s4).0 (∨ᵖ_elim {0, 0} s5 s4 s7 s6 (λ x1. x1) (λ x1. x1) x)), λ x. ∨ᵖ_intro {0, 0} s5 s4 s7 s6 (λ x1. x1)
+  (λ x1. x1) ((or_comm s5 s4).1 (∨ᵖ_elim {0, 0} s4 s5 s6 s7 (λ x1. x1) (λ x1. x1) x))) i)) (∨ᵖ_intro {0, 0}
+  s4 s5 s6 (s6 → ⊥) (λ x. x) (¬ᵖ_intro s4) (Classical-em s4))))
+
+abbrev pub Injective-nontrivial-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : α → Ω = λ x1. Existsᵖ {ℓu_1} α (λ y. ◌≢ᵖ◌ {ℓu_1} {A = α} x1 y) in
+    (cα : Coded {ℓu_1} α) → (motive : El (Existsᵖ {ℓu_1} α s1) → Ω) → (x : ∥◌∥₁ {ℓu_1}
+    ((x1 : α) × ∥◌∥₁ {ℓu_1} ((y : α) × (◌≡◌ {ℓu_1} {A = α} x1 y → ⊥)))) →
+    let s2 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_1} α s1 (λ x1. ∥◌∥₁ {ℓu_1} ((y : α) × (◌≡◌ {ℓu_1}
+    {A = α} x1 y → ⊥))) (λ x1 x2. ∃ᵖ_intro {ℓu_1, ℓu_1} α (λ y. ◌≢ᵖ◌ {ℓu_1} {A = α} x1
+    y) (λ y. ◌≡◌ {ℓu_1} {A = α} x1 y → ⊥) (λ y x3. ¬ᵖ_intro (Eqᵖ {ℓu_1} α x1 y) (λ x4. x3
+    (≡ᵖ_elim {ℓu_1} α cα x1 y x4))) x2) x)) in
+    (h_1 : (y : α) → (y1 : α) → (h : ◌≡◌ {ℓu_1} {A = α} y y1 → ⊥) → El (motive (∃ᵖ_intro {ℓu_1, 0}
+    α s1 (λ x1. El (Existsᵖ {ℓu_1} α (λ y2. ◌≢ᵖ◌ {ℓu_1} {A = α} x1 y2))) (λ _ x1. x1) (Exists-intro {ℓu_1}
+    {α = α} {p = s1} y (∃ᵖ_intro {ℓu_1, 0} α (λ y2. ◌≢ᵖ◌ {ℓu_1} {A = α} y y2) (λ y2. El (◌≢ᵖ◌ {ℓu_1}
+    {A = α} y y2)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = λ y2. ◌≢ᵖ◌ {ℓu_1} {A = α} y
+    y2} y1 (¬ᵖ_intro (Eqᵖ {ℓu_1} α y y1) (λ x1. h (≡ᵖ_elim {ℓu_1} α cα y y1 x1))))))))) → s2
+Injective-nontrivial-match_1_1 = λ α.
+  let s1 : α → Ω = λ x1. Existsᵖ {ℓu_1} α (λ y. ◌≢ᵖ◌ {ℓu_1} {A = α} x1 y) in
+  λ cα. λ motive. λ x.
+  let s2 = El (motive (∃ᵖ_intro {ℓu_1, ℓu_1} α s1 (λ x1. ∥◌∥₁ {ℓu_1} ((y : α) × (◌≡◌ {ℓu_1}
+  {A = α} x1 y → ⊥))) (λ x1 x2. ∃ᵖ_intro {ℓu_1, ℓu_1} α (λ y. ◌≢ᵖ◌ {ℓu_1} {A = α} x1
+  y) (λ y. ◌≡◌ {ℓu_1} {A = α} x1 y → ⊥) (λ y x3. ¬ᵖ_intro (Eqᵖ {ℓu_1} α x1 y) (λ x4. x3
+  (≡ᵖ_elim {ℓu_1} α cα x1 y x4))) x2) x)) in
+  λ h_1. ex_rec {ℓu_1, ℓu_1, 0} α (λ x1. ∥◌∥₁ {ℓu_1} ((y : α) × (◌≡◌ {ℓu_1} {A = α}
+  x1 y → ⊥))) s2 (λ x1 _ _. x1) x (λ w h. ex_rec {ℓu_1, ℓu_1, 0} α (λ y. ◌≡◌ {ℓu_1} {A = α}
+  w y → ⊥) s2 (λ x1 _ _. x1) h (h_1 w))
+
+abbrev pub Injective-nontrivial {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (i1 : Nontrivial {ℓu_1} α) → (f : α → β) → (hf : Injective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f) → Nontrivial {ℓu_2} β
+Injective-nontrivial = λ α. λ cα. λ β. λ cβ. λ i1. λ f. λ hf. Nontrivial-dec {ℓu_2} β (Injective-nontrivial-match_1_1 {ℓu_1}
+  α cα (λ _. Nontrivialᵖ {ℓu_2} β) (exists_pair-ne {ℓu_1} α i1) (λ x y h. Nontrivial-enc {ℓu_2} β
+  (Nontrivial-mk {ℓu_2} {α = β} (∃ᵖ_of {ℓu_2} β (λ x1. Existsᵖ {ℓu_2} β (◌≢ᵖ◌ {ℓu_2}
+  {A = β} x1)) (f x) (∃ᵖ_of {ℓu_2} β (◌≢ᵖ◌ {ℓu_2} {A = β} (f x)) (f y) (¬ᵖ_intro (Eqᵖ {ℓu_2}
+  β (f x) (f y)) (λ x1. Injective-ne {ℓu_1, ℓu_2} α cα β f hf x y h (≡ᵖ_elim {ℓu_2} β cβ (f x)
+  (f y) x1))))))))
+
+abbrev pub nontrivial_of_ne {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (y : α) →
+    (h : ◌≡◌ {ℓu_1} {A = α} x y → ⊥) → Nontrivial {ℓu_1} α
+nontrivial_of_ne = λ α. λ cα. λ x. λ y. λ h.
+  let s1 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  Nontrivial-mk {ℓu_1} {α = α} (∃ᵖ_of {ℓu_1} α (λ x1. Existsᵖ {ℓu_1} α (s1 x1)) x (∃ᵖ_of {ℓu_1}
+  α (s1 x) y (¬ᵖ_intro (Eqᵖ {ℓu_1} α x y) (λ x1. h (≡ᵖ_elim {ℓu_1} α cα x y x1)))))

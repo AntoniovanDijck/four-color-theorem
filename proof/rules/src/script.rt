@@ -1,0 +1,111 @@
+//! Proof scripts that no map around a face of some arity is a smallest one that needs five colors.
+
+use crate::discharge::{Rules, rules};
+use crate::find::is_reducible;
+use crate::hubcap;
+use crate::hubcap::Cap;
+use crate::part;
+use crate::part::{Part, Place, Sector};
+use crate::quiz::Table;
+use std::marker::Model;
+
+#[derive(Drop)]
+pub enum Script {
+    /// Splits one range, and settles both halves.
+    Split(Place, usize, u8, bool, Box<Script>, Box<Script>),
+    /// Like a part that was settled before: how many back, how far to rotate, and whether to reflect first.
+    Similar(usize, usize, bool),
+    /// Every such map holds a reducible configuration.
+    Reducible,
+    /// No such face has any charge left.
+    Capped(Vec<Cap>),
+}
+
+impl Model for Script {
+    ghost Value = { specs.script.Script };
+    ghost Split = { specs.script.Split };
+    ghost Similar = { specs.script.Similar };
+    ghost Reducible = { specs.script.Reducible };
+    ghost Capped = { specs.script.Capped };
+}
+
+fn is_similar(settled: &[Sector], part: &[Sector], turn: usize, mirror: bool) -> bool
+    ensures { result ≡ specs.script.is_similar settled.now part.now turn mirror }
+{
+    if turn > part.len() || settled.len() != part.len() {
+        return false;
+    }
+    let turned = if mirror { part::rotated(&part::mirrored(part), turn) } else { part::rotated(part, turn) };
+    part::compare(&turned, settled).is_subset()
+}
+
+/// Whether the part is similar to the one settled `back` before the last.
+fn is_like(settled: &[Part], back: usize, part: &[Sector], turn: usize, mirror: bool) -> bool
+    ensures { result ≡ specs.script.is_like settled.now back part.now turn mirror }
+{
+    match settled.split_first() {
+        None => false,
+        Some((last, rest)) => {
+            if back == 0 {
+                is_similar(last, part, turn, mirror)
+            } else {
+                is_like(rest, back - 1, part, turn, mirror)
+            }
+        }
+    }
+}
+
+/// What the first half of a split settles, for parts that fit `whole`.
+fn goal(whole: &[Sector], part: &[Sector], place: Place, j: usize, k: u8, low: bool) -> Part
+    ensures { result ≡ specs.script.goal whole.now part.now place j k low }
+{
+    if part::is_split(whole, place, j, k) {
+        part::split(whole, place, j, k, low)
+    } else {
+        part::split(part, place, j, k, low)
+    }
+}
+
+/// Whether the script settles `part`, given the parts in `settled`, the last one first. What it settles fits `whole`.
+fn settles(
+    table: &Table,
+    rules: &Rules,
+    script: &Script,
+    settled: &[Part],
+    whole: &[Sector],
+    part: &[Sector],
+) -> bool
+    ensures { result ≡ specs.script.settles table.now rules.now script.now settled.now whole.now part.now }
+{
+    match script {
+        Script::Split(place, j, k, low, first, second) => {
+            if !part::is_split(part, *place, *j, *k) {
+                return false;
+            }
+            let new = goal(whole, part, *place, *j, *k, *low);
+            if !settles(table, rules, first, settled, &new, &part::split(part, *place, *j, *k, *low)) {
+                return false;
+            }
+            let all = hubcap::with_first(&new, settled);
+            settles(table, rules, second, &all, whole, &part::split(part, *place, *j, *k, !*low))
+        }
+        Script::Similar(back, turn, mirror) => is_like(settled, *back, part, *turn, *mirror),
+        Script::Reducible => is_reducible(table, part),
+        Script::Capped(caps) => hubcap::holds(table, rules, part, caps),
+    }
+}
+
+/// Whether the script settles every face of this arity.
+pub fn excludes(table: &Table, arity: usize, script: &Script) -> bool
+    ensures { result ≡ specs.script.excludes table.now arity script.now }
+{
+    let whole = part::free(arity);
+    settles(table, &rules(arity), script, &[], &whole, &whole)
+}
+
+/// Whether a face of this arity gives at most 5 by the rules.
+pub fn gives_five(table: &Table, arity: usize) -> bool
+    ensures { result ≡ specs.script.gives_five table.now arity }
+{
+    hubcap::source_at_most(table, &rules(arity), &part::free(arity), 5)
+}

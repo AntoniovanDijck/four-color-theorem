@@ -1,0 +1,118 @@
+from ml.Base.Cases use eq-along
+from ml.Base.Data use suc, zero, ℕ, ℕ_coded
+from ml.Base.Explicit use El-coded', Π_coded', ≡ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Fin.Basic use Fin-of_nat, Fin-succ
+from ml.Init.Data.Nat.Basic use Nat-inst_ne_zero_succ, Nat-le_of_lt, Nat-rec_aux, Nat-zero-add
+from ml.Init.Data.NeZero use inst_ne_zero_nat_h_add_1
+from ml.Init.Prelude use Fin, Nat-Below, Nat-le_of_succ-le-succ, Nat-le_refl, Nat-zero-le, PProd, PUnit-unit, inst_le_nat, inst_lt_nat
+from std.Path use ◌≡◌
+
+abbrev pub Fin-foldr-loop {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (n : ℕ) (f : Fin n → α →
+    α) (i : ℕ) (a : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ i n) (a' : α) → α
+Fin-foldr-loop {α} ⦃cα⦄ n f i a a' =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  (elim i as (λ t. PProd {ℓu_1, ℓu_1} (El (s1 t n) → α → α) (Nat-Below {ℓu_1} {motive = λ i1. El (s1
+  i1 n) → α → α} ⦃cmotive = λ i1.
+  let s2 : Ω = s1 i1 n in
+  Π_coded' {0, ℓu_1} (El s2) (λ _. α → α) (El-coded' s2) (λ _. Π_coded' {ℓu_1, ℓu_1} α (λ _. α)
+  cα (λ _. cα))⦄ t)) [ zero ↦ record { fst = λ _ a1. a1; snd = PUnit-unit {ℓu_1} } | suc (t → n_ih) ↦ record {
+  fst = λ a1 a2. n_ih.fst (Nat-le_of_lt t n (record { out = a1 })).out (f (record { val = t; is_lt = record { out = a1 } })
+  a2); snd = n_ih } ]).fst a.out a'
+
+abbrev pub Fin-foldr-loop-eq_2 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (n : ℕ) (f : Fin n →
+    α → α) (a : α) (i_1 : ℕ) (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-add i_1 1) n) → ◌≡◌ {ℓu_1}
+    {A = α} (Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ n f (suc i_1) h a) (Fin-foldr-loop {ℓu_1} {α = α}
+    ⦃cα = cα⦄ n f i_1 (Nat-le_of_lt i_1 n (record { out = h.out })) (f (record { val = i_1; is_lt = record {
+    out = h.out } }) a))
+Fin-foldr-loop-eq_2 α cα n f a i_1 h = λ _. Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ n f (suc i_1) h
+  a
+
+abbrev pub Fin-foldr {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (n : ℕ) (f : Fin n → α →
+    α) (init : α) → α
+Fin-foldr {α} ⦃cα⦄ n f init = Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ n f n (Nat-le_refl n) init
+
+abbrev pub Fin-foldr-loop-congr_simp {ℓu_1} :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (n : ℕ) →
+    let s3 = Fin n → α → α in
+    (f : s3) → (f' : s3) → (e_f : ◌≡◌ {ℓu_1} {A = s3} f f') → (i : ℕ) → (i' : ℕ) → (e_i : ◌≡◌ {0}
+    {A = ℕ} i i') → (a : s1 i n) → (a' : α) → (a'' : α) → (e_a : ◌≡◌ {ℓu_1} {A = α} a' a'') →
+    ◌≡◌ {ℓu_1} {A = α} (s2 n f i a a') (s2 n f' i' (coe 0 1 (i1. s1 (e_i i1) n) a) a'')
+Fin-foldr-loop-congr_simp =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ α. λ cα.
+  let s2 = Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ n.
+  let s3 = Fin n → α → α in
+  λ f. λ f'. λ e_f. λ i. λ i'. λ e_i. λ a. λ a'. λ a''. λ e_a. (coe 0 1 (i1. (i2 : ℕ) → (i3 : ℕ) →
+  (e_i1 : ◌≡◌ {0} {A = ℕ} i2 i3) → (a1 : s1 i2 n) → (a2 : α) → (a3 : α) → ◌≡◌ {ℓu_1} {A = α}
+  a2 a3 → ◌≡◌ {ℓu_1} {A = α} (s2 n f i2 a1 a2) (s2 n (e_f i1) i3 (coe 0 1 (i4. s1 (e_i1 i4) n) a1) a3))
+  (λ i1 i2 e_i1. coe 0 1 (i3. (a1 : s1 i1 n) → (a''1 : α) → (a2 : α) → ◌≡◌ {ℓu_1} {A = α} a''1
+  a2 → ◌≡◌ {ℓu_1} {A = α} (s2 n f i1 a1 a''1) (s2 n f (e_i1 i3) (coe 0 1 (i4. s1 (≡ᵖ_elim {0} ℕ
+  ℕ_coded i1 (e_i1 i3) (eq-along {0} ℕ i1 i2 e_i1 i3) i4) n) a1) a2)) (λ a1 _ _ e_a1 i3. s2 n f i1 a1 (e_a1
+  i3)))) i i' e_i a a' a'' e_a
+
+abbrev pub Fin-foldr-loop-succ {ℓu_1} : (n : ℕ) (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i : ℕ) (f : Fin
+    n → α → α) (x : α) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i n) → ◌≡◌ {ℓu_1} {A = α}
+    (Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ n f (Nat-add i 1) (record { out = h.out }) x) (Fin-foldr-loop {ℓu_1}
+    {α = α} ⦃cα = cα⦄ n f i (Nat-le_of_lt i n h) (f (record { val = i; is_lt = h }) x))
+Fin-foldr-loop-succ n α cα i f x h = Fin-foldr-loop-eq_2 {ℓu_1} α cα n f x i (record { out = h.out })
+
+abbrev pub Fin-foldr-loop-eq_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (n : ℕ) (f : Fin n →
+    α → α) (a : α) (x_3 : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 0 n) → ◌≡◌ {ℓu_1} {A = α}
+    (Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ n f 0 x_3 a) a
+Fin-foldr-loop-eq_1 α cα n f a x_3 = λ _. Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ n f 0 x_3 a
+
+abbrev pub Fin-foldr-loop-zero {ℓu_1} : (n : ℕ) (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : Fin n →
+    α → α) (x : α) → ◌≡◌ {ℓu_1} {A = α} (Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ n f 0
+    (Nat-zero-le n) x) x
+Fin-foldr-loop-zero n α cα f x = Fin-foldr-loop-eq_1 {ℓu_1} α cα n f x (Nat-zero-le n)
+
+abbrev pub Fin-foldr-loop-94eb {ℓu_1} :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) →
+    let s2 : ℕ = Nat-add n 1 in
+    let s3 : Fin s2 = Fin-of_nat s2 ⦃i1 = inst_ne_zero_nat_h_add_1 n 1 (Nat-inst_ne_zero_succ 0)⦄ 0 in
+    let s4 = Fin-succ {n = n} in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s5 = Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i : ℕ) → (f : Fin s2 → α → α) → (x : α) → (h : s1 (Nat-add i 1) s2) → ◌≡◌ {ℓu_1} {A = α}
+    (s5 s2 f (Nat-add i 1) h x) (f s3 (s5 n (λ j. f (s4 j)) i (Nat-le_of_succ-le-succ i n h) x))
+Fin-foldr-loop-94eb =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n.
+  let s2 : ℕ = Nat-add n 1 in
+  let s3 : Fin s2 = Fin-of_nat s2 ⦃i1 = inst_ne_zero_nat_h_add_1 n 1 (Nat-inst_ne_zero_succ 0)⦄ 0 in
+  let s4 = Fin-succ {n = n} in
+  λ α. λ cα.
+  let s5 = Fin-foldr-loop {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i. λ f. λ x. λ h. Nat-rec_aux {ℓu_1} {motive = λ i1. (x1 : α) → (h1 : s1 (Nat-add i1 1) s2) → ◌≡◌ {ℓu_1}
+  {A = α} (s5 s2 f (Nat-add i1 1) h1 x1) (f s3 (s5 n (λ j. f (s4 j)) i1 (Nat-le_of_succ-le-succ i1 n h1) x1))}
+  (λ x1 h1.
+  let s6 : α = f s3 x1 in
+  let s7 : α = s5 s2 f (Nat-add 0 1) h1 x1 in
+  coe 1 0 (i1. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s7 (Fin-foldr-loop-zero {ℓu_1}
+  s2 α cα f s6 i2)) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s7 (Fin-foldr-loop-succ {ℓu_1} s2 α cα 0 f x1
+  (record { out = coe 0 1 (i3. El ((inst_le_nat).le (Nat-zero-add 1 i3) s2)) h1.out }) i2)) (Fin-foldr-loop-congr_simp {ℓu_1}
+  α cα s2 f f (λ _. f) (Nat-add 0 1) 1 (Nat-zero-add 1) h1 x1 x1 (λ _. x1)))) i1) (f s3 (Fin-foldr-loop-zero {ℓu_1}
+  n α cα (λ j. f (s4 j)) x1 i1))) (λ _. s6)) (λ i1 ih x1 h1.
+  let s6 : ℕ = Nat-add i1 1 in
+  coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = α} (Fin-foldr-loop-succ {ℓu_1} s2 α cα s6 f x1 (record { out = h1.out })
+  i2) (f s3 (s5 n (λ j. f (s4 j)) s6 (Nat-le_of_succ-le-succ s6 n h1) x1))) (ih (f (record { val = s6; is_lt = record {
+  out = h1.out } }) x1) (Nat-le_of_lt s6 s2 (record { out = h1.out })))) i x h
+
+abbrev pub Fin-foldr-zero {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : Fin 0 → α → α) (x : α) →
+    ◌≡◌ {ℓu_1} {A = α} (Fin-foldr {ℓu_1} {α = α} ⦃cα = cα⦄ 0 f x) x
+Fin-foldr-zero α cα f x = Fin-foldr-loop-zero {ℓu_1} 0 α cα f x
+
+abbrev pub Fin-foldr-succ {ℓu_1} : (n : ℕ) (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (f : Fin (Nat-add n
+    1) → α → α) (x : α) → ◌≡◌ {ℓu_1} {A = α} (Fin-foldr {ℓu_1} {α = α} ⦃cα = cα⦄ (Nat-add
+    n 1) f x) (f (Fin-of_nat (Nat-add n 1) ⦃i1 = inst_ne_zero_nat_h_add_1 n 1 (Nat-inst_ne_zero_succ 0)⦄ 0)
+    (Fin-foldr {ℓu_1} {α = α} ⦃cα = cα⦄ n (λ i. f (Fin-succ {n = n} i)) x))
+Fin-foldr-succ n α cα f x = Fin-foldr-loop-94eb {ℓu_1} n α cα n f x (Nat-le_refl (Nat-add n 1))

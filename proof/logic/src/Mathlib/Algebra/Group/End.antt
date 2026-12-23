@@ -1,0 +1,852 @@
+from ml.Base.Cases use by_cases, eq-along, path-prop, void
+from ml.Base.Data use suc, ℕ
+from ml.Base.Explicit use El-coded', Eqᵖ, Falseᵖ, Iffᵖ, Trueᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, Iff-trans, eq_self
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Inv, Mul, One, Pow
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Iff-comm, ite-eq_left, ite-eq_right
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-cases_on, inst_nat_cast_int
+from ml.Init.Data.Nat.Basic use Nat-rec_aux
+from ml.Init.Data.Zero use One-to_of_nat1
+from ml.Init.Prelude use Decidable, DecidableEq, DecidablePred, Function-comp, Nat-Below, Nat-brec_on, Nat-cases_on, Subtype, Subtype-coded, Subtype-mk, inst_h_pow, ite
+from ml.Init.SimpLemmas use iff_self, not_true_eq_false
+from ml.Init.SizeOf use Subtype-mk-congr_simp
+from ml.Mathlib.Algebra.Group.Basic use zpow-mul_comm
+from ml.Mathlib.Algebra.Group.Defs use Group, mul-inv_cancel_right
+from ml.Mathlib.Algebra.Group.DivInvMonoid use DivInvMonoid, DivInvMonoid-div', zpow-neg_succ, zpow_rec
+from ml.Mathlib.Algebra.Group.Hom.Defs use MonoidHom
+from ml.Mathlib.Algebra.Group.Monoid use Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, MulOneClass-to_mul_one, one-mul, pow-succ', pow-zero
+from ml.Mathlib.Algebra.Group.Semigroup use Semigroup, mul_assoc
+from ml.Mathlib.Basic.FunLike.Equiv use EquivLike-to_fun_like
+from ml.Mathlib.Data.Subtype use Subtype-coe_eta
+from ml.Mathlib.Logic.Equiv.Basic use Equiv-Perm-extend_domain, Equiv-Perm-extend_domain_apply_not_subtype, Equiv-Perm-extend_domain_apply_subtype, Equiv-Perm-extend_domain_refl, Equiv-Perm-extend_domain_trans, Equiv-swap, Equiv-swap-swap, Equiv-swap_apply_left, Equiv-swap_apply_of_ne_of_ne, Equiv-swap_comm
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-Perm, Equiv-apply_symm_apply, Equiv-coded, Equiv-coe_fn_injective, Equiv-eq_symm_apply, Equiv-ext, Equiv-inst_equiv_like, Equiv-refl, Equiv-refl_trans, Equiv-self_trans_symm, Equiv-surjective, Equiv-symm, Equiv-symm_apply_apply, Equiv-symm_apply_eq, Equiv-trans, Equiv-trans_assoc, Equiv-trans_refl
+from ml.Mathlib.Logic.Function.Basic use Surjective-forall
+from ml.Mathlib.Logic.Function.Iterate use LeftInverse-iterate, Nat-iterate, RightInverse-iterate, iterate-succ
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Equiv-Perm-inst_one {ℓu_4} : {α : Type ℓu_4} → One {ℓu_4} (Equiv {ℓu_4, ℓu_4} α α)
+Equiv-Perm-inst_one {α} = record { one = Equiv-refl {ℓu_4} α }
+
+abbrev pub Equiv-Perm-extend_domain-one {ℓu_4 ℓu_5} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (β : Type ℓu_5)
+    (cβ : Coded {ℓu_5} β) (p : β → Ω) (i1 : DecidablePred {ℓu_5} {α = β} p) (f : Equiv {ℓu_4, ℓu_5}
+    α (Subtype {ℓu_5} {α = β} p)) → ◌≡◌ {ℓu_5} {A = Equiv {ℓu_5, ℓu_5} β β} (Equiv-Perm-extend_domain {ℓu_4, ℓu_5}
+    {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ (Equiv-refl {ℓu_4} α) {p = p} ⦃i1 = i1⦄ f) (Equiv-refl {ℓu_5}
+    β)
+Equiv-Perm-extend_domain-one α cα β cβ p i1 f = Equiv-Perm-extend_domain_refl {ℓu_4, ℓu_5} α cα β cβ
+  p i1 f
+
+abbrev pub Equiv-Perm-inst_inv {ℓu_4} : {α : Type ℓu_4} → Inv {ℓu_4} (Equiv {ℓu_4, ℓu_4} α α)
+Equiv-Perm-inst_inv {α} = record { inv = Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} }
+
+abbrev pub Equiv-Perm-inv_aux-simp_1_1 : (a : Ω) → (b : Ω) → ◌≡◌ {0} {A = Ω} (Iffᵖ a b) (Iffᵖ b
+    a)
+Equiv-Perm-inv_aux-simp_1_1 = λ a. λ b.
+  let s1 : ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b)) (◌↔◌ {0, 0} (El b) (El a)) = Iff-comm a b in
+  propext {a = Iffᵖ a b} {b = Iffᵖ b a} (λ x.
+  let s2 = s1.0 (↔ᵖ_mp a b x, ↔ᵖ_mpr a b x) in
+  ↔ᵖ_intro b a s2.0 s2.1, λ x.
+  let s2 = s1.1 (↔ᵖ_mp b a x, ↔ᵖ_mpr b a x) in
+  ↔ᵖ_intro a b s2.0 s2.1)
+
+abbrev pub Equiv-Perm-inv_aux {ℓu_4} : (α : Type ℓu_4) → (cα : Coded {ℓu_4} α) → (p : α → Ω) →
+    (f : Equiv {ℓu_4, ℓu_4} α α) → ◌↔◌ {ℓu_4, ℓu_4} ((x : α) → ◌↔◌ {0, 0} (El (p (f.to_fun
+    x))) (El (p x))) ((x : α) → ◌↔◌ {0, 0} (El (p (f.inv_fun x))) (El (p x)))
+Equiv-Perm-inv_aux = λ α. λ cα. λ p. λ f.
+  let s1 : Ω = Allᵖ {ℓu_4} α (λ x. Iffᵖ (p (f.to_fun x)) (p x)) in
+  let s2 : Ω = Allᵖ {ℓu_4} α (λ x. Iffᵖ (p (f.inv_fun x)) (p x)) in
+  let s3 : ◌↔◌ {ℓu_4, ℓu_4} ((x : α) → El (Iffᵖ (p (f.to_fun x)) (p x))) ((x : α) → El (Iffᵖ
+  (p (f.to_fun (f.inv_fun x))) (p (f.inv_fun x)))) = Surjective-forall {ℓu_4, ℓu_4} α α cα f.inv_fun (Equiv-surjective {ℓu_4, ℓu_4}
+  α cα α cα (Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} f)) (λ x. Iffᵖ (p (f.to_fun x)) (p x)) in
+  let s4 : Ω = Allᵖ {ℓu_4} α (λ x. Iffᵖ (p x) (p (f.inv_fun x))) in
+  let s5 = coe 1 0 (i. El (iff_self s4 i)) ⊤ᵖ_intro in
+  let s6 : ◌↔◌ {0, 0} (El s1) (El s2) = Iff-trans {a = s1} {b = Allᵖ {ℓu_4} α (λ x. Iffᵖ (p (f.to_fun
+  (f.inv_fun x))) (p (f.inv_fun x)))} {c = s2} (λ x. ∀ᵖ_intro {ℓu_4} α (λ x1. Iffᵖ (p (f.to_fun (f.inv_fun
+  x1))) (p (f.inv_fun x1))) (s3.0 (∀ᵖ_elim {ℓu_4} α (λ x1. Iffᵖ (p (f.to_fun x1)) (p x1)) x)), λ x. ∀ᵖ_intro {ℓu_4}
+  α (λ x1. Iffᵖ (p (f.to_fun x1)) (p x1)) (s3.1 (∀ᵖ_elim {ℓu_4} α (λ x1. Iffᵖ (p (f.to_fun (f.inv_fun
+  x1))) (p (f.inv_fun x1))) x))) (coe 1 0 (i. ◌↔◌ {0, 0} (El (Allᵖ {ℓu_4} α (λ x. Iffᵖ (p (Equiv-apply_symm_apply {ℓu_4, ℓu_4}
+  α α cα f x i)) (p (f.inv_fun x))))) (El (Allᵖ {ℓu_4} α (λ x. Equiv-Perm-inv_aux-simp_1_1 (p (f.inv_fun
+  x)) (p x) i)))) (↔ᵖ_mp s4 s4 s5, ↔ᵖ_mpr s4 s4 s5)) in
+  (λ x x1.
+  let s7 = ∀ᵖ_elim {ℓu_4} α (λ x2. Iffᵖ (p (f.inv_fun x2)) (p x2)) (s6.0 (∀ᵖ_intro {ℓu_4} α (λ x2. Iffᵖ
+  (p (f.to_fun x2)) (p x2)) (λ x2. ↔ᵖ_intro (p (f.to_fun x2)) (p x2) (x x2).0 (x x2).1))) x1 in
+  (↔ᵖ_mp (p (f.inv_fun x1)) (p x1) s7, ↔ᵖ_mpr (p (f.inv_fun x1)) (p x1) s7), λ x x1.
+  let s7 = ∀ᵖ_elim {ℓu_4} α (λ x2. Iffᵖ (p (f.to_fun x2)) (p x2)) (s6.1 (∀ᵖ_intro {ℓu_4} α (λ x2. Iffᵖ
+  (p (f.inv_fun x2)) (p x2)) (λ x2. ↔ᵖ_intro (p (f.inv_fun x2)) (p x2) (x x2).0 (x x2).1))) x1 in
+  (↔ᵖ_mp (p (f.to_fun x1)) (p x1) s7, ↔ᵖ_mpr (p (f.to_fun x1)) (p x1) s7))
+
+abbrev pub Equiv-Perm-inst_mul {ℓu_4} : {α : Type ℓu_4} ⦃cα : Coded {ℓu_4} α⦄ → Mul {ℓu_4} (Equiv {ℓu_4, ℓu_4}
+    α α)
+Equiv-Perm-inst_mul {α} ⦃cα⦄ = record { mul = λ f g. Equiv-trans {ℓu_4, ℓu_4, ℓu_4} {α = α} ⦃cα = cα⦄
+  {β = α} ⦃cβ = cα⦄ {γ = α} ⦃cγ = cα⦄ g f }
+
+abbrev pub Equiv-swap-mul-eq-mul-swap-simp_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (β : Type ℓu_2) → (cβ : Coded {ℓu_2} β) → (e : Equiv {ℓu_1, ℓu_2} α β) → (x : β) →
+    let s1 : α = e.inv_fun x in
+    (y : α) →
+    let s2 : Ω = Eqᵖ {ℓu_1} α y s1 in
+    let s3 : β = e.to_fun y in
+    let s4 : Ω = Eqᵖ {ℓu_2} β s3 x in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Equiv-swap-mul-eq-mul-swap-simp_1_1 = λ α. λ cα. λ β. λ cβ. λ e. λ x.
+  let s1 : α = e.inv_fun x in
+  λ y.
+  let s2 : Ω = Eqᵖ {ℓu_1} α y s1 in
+  let s3 : β = e.to_fun y in
+  let s4 : Ω = Eqᵖ {ℓu_2} β s3 x in
+  let s5 : ◌↔◌ {ℓu_1, ℓu_2} (◌≡◌ {ℓu_1} {A = α} y s1) (◌≡◌ {ℓu_2} {A = β} s3 x) = Equiv-eq_symm_apply {ℓu_1, ℓu_2}
+  α cα β cβ e x y in
+  propext {a = s2} {b = s4} (λ x1. ≡ᵖ_intro {ℓu_2} β s3 x (s5.0 (≡ᵖ_elim {ℓu_1} α cα y s1 x1)),
+  λ x1. ≡ᵖ_intro {ℓu_1} α y s1 (s5.1 (≡ᵖ_elim {ℓu_2} β cβ s3 x x1)))
+
+abbrev pub Equiv-swap-mul-eq-mul-swap {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+    (i1 : DecidableEq {ℓu_4} α) → (f : s1) → (x : α) →
+    let s3 : α = f.inv_fun x in
+    (y : α) →
+    let s4 : s1 = s2 (Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ x y) f in
+    let s5 : α = f.inv_fun y in
+    let s6 : s1 = s2 f (Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s3 s5) in
+    ◌≡◌ {ℓu_4} {A = s1} s4 s6
+Equiv-swap-mul-eq-mul-swap = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+  λ i1. λ f. λ x.
+  let s3 : α = f.inv_fun x in
+  λ y.
+  let s4 : s1 = s2 (Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ x y) f in
+  let s5 : α = f.inv_fun y in
+  let s6 : s1 = s2 f (Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s3 s5) in
+  let s7 : α = f.to_fun s3 in
+  let s8 : α = f.to_fun s5 in
+  Equiv-ext {ℓu_4, ℓu_4} α cα α cα s4 s6 (λ z.
+  let s9 : α = f.to_fun z in
+  let s10 : Ω = Eqᵖ {ℓu_4} α s9 x in
+  let s11 : Ω = Eqᵖ {ℓu_4} α s9 y in
+  let s12 : Decidable s11 = i1 s9 y in
+  let s13 : α = ite {ℓu_4} {α = α} s11 ⦃h = s12⦄ x s9 in
+  let s14 : Ω = Eqᵖ {ℓu_4} α z s3 in
+  let s15 : Decidable s14 = i1 z s3 in
+  let s16 : Ω = Eqᵖ {ℓu_4} α z s5 in
+  let s17 : Decidable s16 = i1 z s5 in
+  let s18 : α = ite {ℓu_4} {α = α} s16 ⦃h = s17⦄ s3 z in
+  let s19 : α = f.to_fun (ite {ℓu_4} {α = α} s14 ⦃h = s15⦄ s5 s18) in
+  let s20 = ◌≡◌ {ℓu_4} {A = α} z s3 in
+  let s21 = path-prop {ℓu_4} α cα z s3 in
+  let s22 = ◌≡◌ {ℓu_4} {A = α} z s5 in
+  let s23 = path-prop {ℓu_4} α cα z s5 in
+  let s24 : α = f.to_fun s18 in
+  by_cases {ℓu_4, ℓu_4} (◌≡◌ {ℓu_4} {A = α} s9 x) (path-prop {ℓu_4} α cα s9 x) (◌≡◌ {ℓu_4}
+  {A = α} (s4.to_fun z) (s6.to_fun z)) (λ h. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} (ite-eq_left {ℓu_4} s10
+  (i1 s9 x) (≡ᵖ_intro {ℓu_4} α s9 x h) α cα y s13 i) s19) (by_cases {ℓu_4, ℓu_4} s20 s21 (◌≡◌ {ℓu_4}
+  {A = α} y s19) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} y (f.to_fun (ite-eq_left {ℓu_4} s14 s15 (≡ᵖ_intro {ℓu_4}
+  α z s3 h1) α cα s5 s18 i))) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} y (Equiv-apply_symm_apply {ℓu_4, ℓu_4}
+  α α cα f y i)) (λ _. y))) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} y (f.to_fun (ite-eq_right {ℓu_4}
+  s14 s15 (λ x1. h1 (≡ᵖ_elim {ℓu_4} α cα z s3 x1)) α cα s5 s18 i))) (by_cases {ℓu_4, ℓu_4} s22 s23
+  (◌≡◌ {ℓu_4} {A = α} y s24) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} y (f.to_fun (ite-eq_left {ℓu_4}
+  s16 s17 (≡ᵖ_intro {ℓu_4} α z s5 h2) α cα s3 z i))) (void {ℓu_4} (◌≡◌ {ℓu_4} {A = α} y s7)
+  (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro
+  (h1 (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_4} {A = α} z (f.inv_fun ((coe 0 1 (i3. ◌≡◌ {ℓu_4}
+  {A = α} ((coe 0 1 (i4. ◌≡◌ {ℓu_4} {A = α} s9 (Equiv-apply_symm_apply {ℓu_4, ℓu_4} α α cα f y
+  i4)) (λ i4. f.to_fun (h2 i4))) i3) x) h) i2))) h2) i) s3) (≡ᵖ_elim {ℓu_4} α cα s3 s3 (coe 1 0 (i. El
+  (eq_self {ℓu_4} {α = α} s3 i)) x1)))))))))) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} y (f.to_fun (ite-eq_right {ℓu_4}
+  s16 s17 (λ x1. h2 (≡ᵖ_elim {ℓu_4} α cα z s5 x1)) α cα s3 z i))) (void {ℓu_4} (◌≡◌ {ℓu_4}
+  {A = α} y s9) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ)
+  (λ x1. ⊥ᵖ_intro (h1 (≡ᵖ_elim {ℓu_4} α cα z s3 (coe 1 0 (i. El (Equiv-swap-mul-eq-mul-swap-simp_1_1 {ℓu_4, ℓu_4}
+  α cα α cα f x z i)) (coe 1 0 (i. El (Eqᵖ {ℓu_4} α (h i) x)) (coe 1 0 (i. El (eq_self {ℓu_4} {α = α}
+  x i)) x1))))))))))))))) (λ h. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} (ite-eq_right {ℓu_4} s10 (i1 s9 x) (λ x1. h
+  (≡ᵖ_elim {ℓu_4} α cα s9 x x1)) α cα y s13 i) s19) (by_cases {ℓu_4, ℓu_4} (◌≡◌ {ℓu_4} {A = α}
+  s9 y) (path-prop {ℓu_4} α cα s9 y) (◌≡◌ {ℓu_4} {A = α} s13 s19) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_4}
+  {A = α} (ite-eq_left {ℓu_4} s11 s12 (≡ᵖ_intro {ℓu_4} α s9 y h1) α cα x s9 i) s19) (by_cases {ℓu_4, ℓu_4}
+  s20 s21 (◌≡◌ {ℓu_4} {A = α} x s19) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} x (f.to_fun (ite-eq_left {ℓu_4}
+  s14 s15 (≡ᵖ_intro {ℓu_4} α z s3 h2) α cα s5 s18 i))) (void {ℓu_4} (◌≡◌ {ℓu_4} {A = α} x s8)
+  (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro
+  (h (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_4} {A = α} s9 (Equiv-apply_symm_apply {ℓu_4, ℓu_4}
+  α α cα f x i2)) (λ i2. f.to_fun (h2 i2))) i) x) (≡ᵖ_elim {ℓu_4} α cα x x (coe 1 0 (i. El (eq_self {ℓu_4}
+  {α = α} x i)) x1)))))))))) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} x (f.to_fun (ite-eq_right {ℓu_4}
+  s14 s15 (λ x1. h2 (≡ᵖ_elim {ℓu_4} α cα z s3 x1)) α cα s5 s18 i))) (by_cases {ℓu_4, ℓu_4} s22 s23
+  (◌≡◌ {ℓu_4} {A = α} x s24) (λ h3. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} x (f.to_fun (ite-eq_left {ℓu_4}
+  s16 s17 (≡ᵖ_intro {ℓu_4} α z s5 h3) α cα s3 z i))) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} x (Equiv-apply_symm_apply {ℓu_4, ℓu_4}
+  α α cα f x i)) (λ _. x))) (λ h3. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} x (f.to_fun (ite-eq_right {ℓu_4}
+  s16 s17 (λ x1. h3 (≡ᵖ_elim {ℓu_4} α cα z s5 x1)) α cα s3 z i))) (void {ℓu_4} (◌≡◌ {ℓu_4}
+  {A = α} x s9) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ)
+  (λ x1. ⊥ᵖ_intro (h3 (≡ᵖ_elim {ℓu_4} α cα z s5 (coe 1 0 (i. El (Equiv-swap-mul-eq-mul-swap-simp_1_1 {ℓu_4, ℓu_4}
+  α cα α cα f y z i)) (coe 1 0 (i. El (Eqᵖ {ℓu_4} α (h1 i) y)) (coe 1 0 (i. El (eq_self {ℓu_4} {α = α}
+  y i)) x1))))))))))))))) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} (ite-eq_right {ℓu_4} s11 s12 (λ x1. h1
+  (≡ᵖ_elim {ℓu_4} α cα s9 y x1)) α cα x s9 i) s19) (by_cases {ℓu_4, ℓu_4} s20 s21 (◌≡◌ {ℓu_4}
+  {A = α} s9 s19) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} s9 (f.to_fun (ite-eq_left {ℓu_4} s14 s15 (≡ᵖ_intro {ℓu_4}
+  α z s3 h2) α cα s5 s18 i))) (void {ℓu_4} (◌≡◌ {ℓu_4} {A = α} s9 s8) (⊥ᵖ_elim (coe 0 1 (i. El
+  (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro (h (coe 1 0 (i. ◌≡◌ {ℓu_4}
+  {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_4} {A = α} s9 (Equiv-apply_symm_apply {ℓu_4, ℓu_4} α α cα f x
+  i2)) (λ i2. f.to_fun (h2 i2))) i) x) (≡ᵖ_elim {ℓu_4} α cα x x (coe 1 0 (i. El (eq_self {ℓu_4} {α = α}
+  x i)) x1)))))))))) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} s9 (f.to_fun (ite-eq_right {ℓu_4} s14 s15
+  (λ x1. h2 (≡ᵖ_elim {ℓu_4} α cα z s3 x1)) α cα s5 s18 i))) (by_cases {ℓu_4, ℓu_4} s22 s23 (◌≡◌ {ℓu_4}
+  {A = α} s9 s24) (λ h3. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} s9 (f.to_fun (ite-eq_left {ℓu_4} s16 s17 (≡ᵖ_intro {ℓu_4}
+  α z s5 h3) α cα s3 z i))) (void {ℓu_4} (◌≡◌ {ℓu_4} {A = α} s9 s7) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false
+  i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro (h1 (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α}
+  ((coe 0 1 (i2. ◌≡◌ {ℓu_4} {A = α} s9 (Equiv-apply_symm_apply {ℓu_4, ℓu_4} α α cα f y i2)) (λ i2. f.to_fun
+  (h3 i2))) i) y) (≡ᵖ_elim {ℓu_4} α cα y y (coe 1 0 (i. El (eq_self {ℓu_4} {α = α} y i)) x1))))))))))
+  (λ h3. coe 1 0 (i. ◌≡◌ {ℓu_4} {A = α} s9 (f.to_fun (ite-eq_right {ℓu_4} s16 s17 (λ x1. h3 (≡ᵖ_elim {ℓu_4}
+  α cα z s5 x1)) α cα s3 z i))) (λ _. s9)))))))))
+
+abbrev pub Equiv-mul-swap-eq-swap-mul {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+    (i1 : DecidableEq {ℓu_4} α) →
+    let s3 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (f : s1) → (x : α) → (y : α) →
+    let s4 : s1 = s2 f (s3 x y) in
+    let s5 : s1 = s2 (s3 (f.to_fun x) (f.to_fun y)) f in
+    ◌≡◌ {ℓu_4} {A = s1} s4 s5
+Equiv-mul-swap-eq-swap-mul = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+  λ i1.
+  let s3 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ f. λ x. λ y.
+  let s4 : s1 = s2 f (s3 x y) in
+  let s5 : s1 = s2 (s3 (f.to_fun x) (f.to_fun y)) f in
+  coe 1 0 (i. ◌≡◌ {ℓu_4} {A = s1} s4 ((coe 0 1 (i2. ◌≡◌ {ℓu_4} {A = s1} s5 (s2 f (s3 (Equiv-symm_apply_apply {ℓu_4, ℓu_4}
+  α cα α f x i2) (Equiv-symm_apply_apply {ℓu_4, ℓu_4} α cα α f y i2)))) (Equiv-swap-mul-eq-mul-swap {ℓu_4}
+  α cα i1 f (f.to_fun x) (f.to_fun y))) i)) (λ _. s4)
+
+abbrev pub Equiv-Perm-inst_pow_nat {ℓu_4} : {α : Type ℓu_4} ⦃cα : Coded {ℓu_4} α⦄ → Pow {ℓu_4, 0}
+    (Equiv {ℓu_4, ℓu_4} α α) ℕ
+Equiv-Perm-inst_pow_nat {α} ⦃cα⦄ = record { pow = λ f n. record { to_fun = Nat-iterate {ℓu_4} {α = α}
+  ⦃cα = cα⦄ f.to_fun n; inv_fun = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ f.inv_fun n; left_inv = LeftInverse-iterate {ℓu_4}
+  α cα f.to_fun f.inv_fun f.left_inv n; right_inv = RightInverse-iterate {ℓu_4} α cα f.to_fun f.inv_fun f.right_inv
+  n } }
+
+abbrev pub Equiv-Perm-perm_group-proof_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Equiv {ℓu_1, ℓu_1} α α in
+    let s2 : s1 = Equiv-refl {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (x : s1) →
+    let s3 : s1 = (Equiv-Perm-inst_pow_nat {ℓu_1} {α = α} ⦃cα = cα⦄).pow x 0 in
+    El (Eqᵖ {ℓu_1} s1 s3 s2)
+Equiv-Perm-perm_group-proof_1 = λ α.
+  let s1 = Equiv {ℓu_1, ℓu_1} α α in
+  let s2 : s1 = Equiv-refl {ℓu_1} α in
+  λ cα. λ x.
+  let s3 : s1 = (Equiv-Perm-inst_pow_nat {ℓu_1} {α = α} ⦃cα = cα⦄).pow x 0 in
+  ≡ᵖ_intro {ℓu_1} s1 s3 s2 (λ _. s3)
+
+abbrev pub Equiv-Perm-perm_group {ℓu_4} : {α : Type ℓu_4} ⦃cα : Coded {ℓu_4} α⦄ → Group {ℓu_4}
+    (Equiv {ℓu_4, ℓu_4} α α)
+Equiv-Perm-perm_group {α} ⦃cα⦄ =
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  let s2 : One {ℓu_4} s1 = Equiv-Perm-inst_one {ℓu_4} {α = α} in
+  let s3 : Mul {ℓu_4} s1 = Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄ in
+  let s4 = Equiv-trans {ℓu_4, ℓu_4, ℓu_4} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ {γ = α} ⦃cγ = cα⦄ in
+  let s5 = Equiv-trans_assoc {ℓu_4, ℓu_4, ℓu_4, ℓu_4} α cα α cα α cα α cα in
+  let s6 : s1 = Equiv-refl {ℓu_4} α in
+  let s7 = Equiv-trans_refl {ℓu_4, ℓu_4} α cα α cα in
+  let s8 = Equiv-refl_trans {ℓu_4, ℓu_4} α cα α cα in
+  let s9 = (Equiv-Perm-inst_pow_nat {ℓu_4} {α = α} ⦃cα = cα⦄).pow in
+  let s10 : ℕ → s1 → s1 = λ n x. s9 x n in
+  let s11 = s3.mul in
+  let s12 = α → α in
+  let s13 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+  let s14 = (Equiv-coe_fn_injective {ℓu_4, ℓu_4} α cα α cα).out in
+  let s15 = Function-comp {ℓu_4, ℓu_4, ℓu_4} {α = α} {β = α} {δ = α} in
+  let s16 = iterate-succ {ℓu_4} α cα in
+  let s17 : Monoid {ℓu_4} s1 = record { to_one = s2; to_mul = s3; mul_assoc = λ x x1 x2.
+  let s18 : s1 = s4 x2 (s4 x1 x) in
+  let s19 : s1 = s4 (s4 x2 x1) x in
+  ≡ᵖ_intro {ℓu_4} s1 s18 s19 (Eq-symm {ℓu_4} {α = s1} {a = s19} {b = s18} (s5 x2 x1 x)); one_mul = λ x. ≡ᵖ_intro {ℓu_4}
+  s1 (s4 x s6) x (s7 x); mul_one = λ x. ≡ᵖ_intro {ℓu_4} s1 (s4 s6 x) x (s8 x); to_n_pow = record { npow = s10 };
+  npow_zero = Equiv-Perm-perm_group-proof_1 {ℓu_4} α cα; npow_succ = λ x x1.
+  let s18 : s12 = s13 x1.to_fun (Nat-add x 1) in
+  let s19 : s1 = s11 (s9 x1 x) x1 in
+  let s20 : s1 = s9 x1 (Nat-add x 1) in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_4} s12 s18 s19.to_fun)) (λ _. Eqᵖ {ℓu_4} s1 s20 s19) (∀ᵖ_elim {ℓu_4}
+  s1 (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_4} s12 s18 a₂.to_fun)) (λ _. Eqᵖ {ℓu_4} s1 s20 a₂)) (∀ᵖ_elim {ℓu_4}
+  s1 (λ a. Allᵖ {ℓu_4} s1 (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_4} s12 a.to_fun x2.to_fun)) (λ _. Eqᵖ {ℓu_4}
+  s1 a x2))) s14 s20) s19) (≡ᵖ_intro {ℓu_4} s12 (s13 x1.to_fun (suc x)) (s15 (s13 x1.to_fun x) x1.to_fun)
+  (s16 x1.to_fun x)) } in
+  let s18 : Inv {ℓu_4} s1 = Equiv-Perm-inst_inv {ℓu_4} {α = α} in
+  let s19 = α → α in
+  let s20 : s1 → s1 = Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} in
+  let s21 = zpow_rec {ℓu_4} {G = s1} ⦃i1 = s2⦄ ⦃i2 = s3⦄ ⦃i3 = s18⦄ in
+  let s22 = zpow_rec {ℓu_4} {G = s1} ⦃i1 = s2⦄ ⦃i2 = s3⦄ ⦃i3 = s18⦄ in
+  let s23 : ℕ → s1 → s1 = λ x x1. s9 x1 x in
+  let s24 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s25 = α → α in
+  let s26 : ℕ → s1 → s1 = λ n a. s9 a n in
+  record { to_div_inv_monoid = record { to_monoid = s17; to_inv = s18; to_div = record { div = DivInvMonoid-div' {ℓu_4}
+  {G = s1} ⦃i1 = s17⦄ ⦃i2 = s18⦄ }; to_z_pow = record { zpow = zpow_rec {ℓu_4} {G = s1} ⦃i1 = s2⦄
+  ⦃i2 = s3⦄ ⦃i3 = s18⦄ s10 }; div_eq_mul_inv = λ a b.
+  let s27 : s1 = DivInvMonoid-div' {ℓu_4} {G = s1} ⦃i1 = record { to_one = record { one = s6 }; to_mul = record {
+  mul = s11 }; mul_assoc = λ a1 b1 x.
+  let s28 : s1 = s4 x (s4 b1 a1) in
+  let s29 : s1 = s4 (s4 x b1) a1 in
+  ≡ᵖ_intro {ℓu_4} s1 s28 s29 (Eq-symm {ℓu_4} {α = s1} {a = s29} {b = s28} (s5 x b1 a1)); one_mul = λ a1. ≡ᵖ_intro {ℓu_4}
+  s1 (s4 a1 s6) a1 (s7 a1); mul_one = λ a1. ≡ᵖ_intro {ℓu_4} s1 (s4 s6 a1) a1 (s8 a1); to_n_pow = record {
+  npow = λ n b1. s9 b1 n }; npow_zero = Equiv-Perm-perm_group-proof_1 {ℓu_4} α cα; npow_succ = λ n b1.
+  let s28 : s19 = s13 b1.to_fun (Nat-add n 1) in
+  let s29 : s1 = s11 (s9 b1 n) b1 in
+  let s30 : s1 = s9 b1 (Nat-add n 1) in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_4} s19 s28 s29.to_fun)) (λ _. Eqᵖ {ℓu_4} s1 s30 s29) (∀ᵖ_elim {ℓu_4}
+  s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_4} s19 s28 x.to_fun)) (λ _. Eqᵖ {ℓu_4} s1 s30 x)) (∀ᵖ_elim {ℓu_4}
+  s1 (λ a1. Allᵖ {ℓu_4} s1 (λ b2. Allᵖ {0} (El (Eqᵖ {ℓu_4} s19 a1.to_fun b2.to_fun)) (λ _. Eqᵖ {ℓu_4}
+  s1 a1 b2))) s14 s30) s29) (≡ᵖ_intro {ℓu_4} s19 (s13 b1.to_fun (suc n)) (s15 (s13 b1.to_fun n) b1.to_fun)
+  (s16 b1.to_fun n)) }⦄ ⦃i2 = record { inv = s20 }⦄ a b in
+  ≡ᵖ_intro {ℓu_4} s1 s27 (s11 a (s20 b)) (λ _. s27); zpow_zero' = λ a.
+  let s27 : s1 = s21 (λ n f. s9 f n) (ℤ.of_nat 0) a in
+  ≡ᵖ_intro {ℓu_4} s1 s27 s6 (λ _. s27); zpow_succ' = λ x x1.
+  let s27 : s1 = s22 s23 (s24 (suc x)) x1 in
+  let s28 : s25 = s27.to_fun in
+  let s29 : s1 = s3.mul (s22 s23 (s24 x) x1) x1 in
+  ∀ᵖ_elim {0} (El (Eqᵖ {ℓu_4} s25 s28 s29.to_fun)) (λ _. Eqᵖ {ℓu_4} s1 s27 s29) (∀ᵖ_elim {ℓu_4}
+  s1 (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_4} s25 s28 a₂.to_fun)) (λ _. Eqᵖ {ℓu_4} s1 s27 a₂)) (∀ᵖ_elim {ℓu_4}
+  s1 (λ a. Allᵖ {ℓu_4} s1 (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_4} s25 a.to_fun x2.to_fun)) (λ _. Eqᵖ {ℓu_4}
+  s1 a x2))) s14 s27) s29) (≡ᵖ_intro {ℓu_4} s25 (s13 x1.to_fun (suc x)) (s15 (s13 x1.to_fun x) x1.to_fun)
+  (s16 x1.to_fun x)); zpow_neg' = λ n a.
+  let s27 : s1 = s21 s26 (ℤ.neg_succ n) a in
+  ≡ᵖ_intro {ℓu_4} s1 s27 (s20 (s21 s26 (s24 (suc n)) a)) (λ _. s27) }; inv_mul_cancel = λ x. ≡ᵖ_intro {ℓu_4}
+  s1 (s4 x (s20 x)) s6 (Equiv-self_trans_symm {ℓu_4, ℓu_4} α cα α cα x) }
+
+abbrev pub Equiv-Perm-extend_domain-mul {ℓu_4 ℓu_5} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (β : Type ℓu_5)
+    (cβ : Coded {ℓu_5} β) (p : β → Ω) (i1 : DecidablePred {ℓu_5} {α = β} p) (f : Equiv {ℓu_4, ℓu_5}
+    α (Subtype {ℓu_5} {α = β} p)) (e e' : Equiv {ℓu_4, ℓu_4} α α) → ◌≡◌ {ℓu_5} {A = Equiv {ℓu_5, ℓu_5}
+    β β} ((Equiv-Perm-inst_mul {ℓu_5} {α = β} ⦃cα = cβ⦄).mul (Equiv-Perm-extend_domain {ℓu_4, ℓu_5}
+    {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ e {p = p} ⦃i1 = i1⦄ f) (Equiv-Perm-extend_domain {ℓu_4, ℓu_5}
+    {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ e' {p = p} ⦃i1 = i1⦄ f)) (Equiv-Perm-extend_domain {ℓu_4, ℓu_5}
+    {α' = α} ⦃cα' = cα⦄ {β' = β} ⦃cβ' = cβ⦄ ((Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul
+    e e') {p = p} ⦃i1 = i1⦄ f)
+Equiv-Perm-extend_domain-mul α cα β cβ p i1 f e e' = Equiv-Perm-extend_domain_trans {ℓu_4, ℓu_5} α cα
+  β cβ p i1 f e' e
+
+abbrev pub Equiv-Perm-of_subtype {ℓu_4} : {α : Type ℓu_4} ⦃cα : Coded {ℓu_4} α⦄ {p : α → Ω} ⦃i1 : DecidablePred {ℓu_4}
+    {α = α} p⦄ → MonoidHom {ℓu_4, ℓu_4} (Equiv {ℓu_4, ℓu_4} (Subtype {ℓu_4} {α = α} p) (Subtype {ℓu_4}
+    {α = α} p)) (Equiv {ℓu_4, ℓu_4} α α) ⦃i1 = MulOneClass-to_mul_one {ℓu_4} {M = Equiv {ℓu_4, ℓu_4}
+    (Subtype {ℓu_4} {α = α} p) (Subtype {ℓu_4} {α = α} p)} ⦃self = Monoid-to_mul_one_class {ℓu_4} {M = Equiv {ℓu_4, ℓu_4}
+    (Subtype {ℓu_4} {α = α} p) (Subtype {ℓu_4} {α = α} p)} ⦃self = (Equiv-Perm-perm_group {ℓu_4} {α = Subtype {ℓu_4}
+    {α = α} p} ⦃cα = Subtype-coded {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p}⦄).to_div_inv_monoid.to_monoid⦄⦄⦄
+    ⦃i2 = MulOneClass-to_mul_one {ℓu_4} {M = Equiv {ℓu_4, ℓu_4} α α} ⦃self = Monoid-to_mul_one_class {ℓu_4}
+    {M = Equiv {ℓu_4, ℓu_4} α α} ⦃self = (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄).to_div_inv_monoid.to_monoid⦄⦄⦄
+Equiv-Perm-of_subtype {α} ⦃cα⦄ {p} ⦃i1⦄ =
+  let s1 = Subtype {ℓu_4} {α = α} p in
+  let s2 = Equiv {ℓu_4, ℓu_4} α α in
+  let s3 : Coded {ℓu_4} s1 = Subtype-coded {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} in
+  let s4 = Equiv-refl {ℓu_4} s1 in
+  record { to_one_hom = record { to_fun = λ f. Equiv-Perm-extend_domain {ℓu_4, ℓu_4} {α' = s1} ⦃cα' = s3⦄
+  {β' = α} ⦃cβ' = cα⦄ f {p = p} ⦃i1 = i1⦄ s4; map_one' = ≡ᵖ_intro {ℓu_4} s2 (Equiv-Perm-extend_domain {ℓu_4, ℓu_4}
+  {α' = s1} ⦃cα' = s3⦄ {β' = α} ⦃cβ' = cα⦄ s4 {p = p} ⦃i1 = i1⦄ s4) (Equiv-refl {ℓu_4} α) (Equiv-Perm-extend_domain-one {ℓu_4, ℓu_4}
+  s1 s3 α cα p i1 s4) }; map_mul' = λ f g.
+  let s5 : s2 = Equiv-Perm-extend_domain {ℓu_4, ℓu_4} {α' = s1} ⦃cα' = s3⦄ {β' = α} ⦃cβ' = cα⦄
+  ((Equiv-Perm-inst_mul {ℓu_4} {α = s1} ⦃cα = s3⦄).mul f g) {p = p} ⦃i1 = i1⦄ s4 in
+  let s6 : s2 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul (Equiv-Perm-extend_domain {ℓu_4, ℓu_4}
+  {α' = s1} ⦃cα' = s3⦄ {β' = α} ⦃cβ' = cα⦄ f {p = p} ⦃i1 = i1⦄ s4) (Equiv-Perm-extend_domain {ℓu_4, ℓu_4}
+  {α' = s1} ⦃cα' = s3⦄ {β' = α} ⦃cβ' = cα⦄ g {p = p} ⦃i1 = i1⦄ s4) in
+  ≡ᵖ_intro {ℓu_4} s2 s5 s6 (Eq-symm {ℓu_4} {α = s2} {a = s6} {b = s5} (Equiv-Perm-extend_domain-mul {ℓu_4, ℓu_4}
+  s1 s3 α cα p i1 s4 f g)) }
+
+abbrev pub Equiv-Perm-of_subtype_apply_of_not_mem {ℓu_4} : (α : Type ℓu_4) → (cα : Coded {ℓu_4} α) →
+    (p : α → Ω) →
+    let s1 = Subtype {ℓu_4} {α = α} p in
+    (i1 : DecidablePred {ℓu_4} {α = α} p) → (a : α) → (f : Equiv {ℓu_4, ℓu_4} s1 s1) → (ha : El (p
+    a) → ⊥) → ◌≡◌ {ℓu_4} {A = α} (((Equiv-Perm-of_subtype {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p}
+    ⦃i1 = i1⦄).to_one_hom.to_fun f).to_fun a) a
+Equiv-Perm-of_subtype_apply_of_not_mem = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu_4} {α = α} p in
+  λ i1. λ a. λ f. λ ha. Equiv-Perm-extend_domain_apply_not_subtype {ℓu_4, ℓu_4} s1 (Subtype-coded {ℓu_4}
+  {α = α} ⦃cα = cα⦄ {p = p}) α cα f p i1 (Equiv-refl {ℓu_4} s1) a ha
+
+abbrev pub Equiv-Perm-mul_apply {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (f g : Equiv {ℓu_4, ℓu_4}
+    α α) (x : α) → ◌≡◌ {ℓu_4} {A = α} (((Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul
+    f g).to_fun x) (f.to_fun (g.to_fun x))
+Equiv-Perm-mul_apply α cα f g x = λ _. ((Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul f g).to_fun
+  x
+
+abbrev pub Equiv-Perm-zpow_apply_comm {ℓu_7} : (α : Type ℓu_7) →
+    let s1 = Equiv {ℓu_7, ℓu_7} α α in
+    (cα : Coded {ℓu_7} α) →
+    let s2 : Group {ℓu_7} s1 = Equiv-Perm-perm_group {ℓu_7} {α = α} ⦃cα = cα⦄ in
+    let s3 : ℤ → s1 → s1 = s2.to_div_inv_monoid.to_z_pow.zpow in
+    (σ : s1) → (m : ℤ) →
+    let s4 : s1 = s3 m σ in
+    let s5 : α → α = s4.to_fun in
+    (n : ℤ) →
+    let s6 : s1 = s3 n σ in
+    let s7 : α → α = s6.to_fun in
+    (x : α) →
+    let s8 : α = s7 (s5 x) in
+    ◌≡◌ {ℓu_7} {A = α} (s5 (s7 x)) s8
+Equiv-Perm-zpow_apply_comm = λ α.
+  let s1 = Equiv {ℓu_7, ℓu_7} α α in
+  λ cα.
+  let s2 : Group {ℓu_7} s1 = Equiv-Perm-perm_group {ℓu_7} {α = α} ⦃cα = cα⦄ in
+  let s3 : ℤ → s1 → s1 = s2.to_div_inv_monoid.to_z_pow.zpow in
+  λ σ. λ m.
+  let s4 : s1 = s3 m σ in
+  let s5 : α → α = s4.to_fun in
+  λ n.
+  let s6 : s1 = s3 n σ in
+  let s7 : α → α = s6.to_fun in
+  λ x.
+  let s8 : α = s7 (s5 x) in
+  coe 0 1 (i. ◌≡◌ {ℓu_7} {A = α} (Equiv-Perm-mul_apply {ℓu_7} α cα s4 s6 x i) s8) (coe 0 1 (i. ◌≡◌ {ℓu_7}
+  {A = α} (((Equiv-Perm-inst_mul {ℓu_7} {α = α} ⦃cα = cα⦄).mul s4 s6).to_fun x) (Equiv-Perm-mul_apply {ℓu_7}
+  α cα s6 s4 x i)) (λ i. (zpow-mul_comm {ℓu_7} s1 (Equiv-coded {ℓu_7, ℓu_7} {α = α} ⦃cα = cα⦄ {β = α}
+  ⦃cβ = cα⦄) s2 σ m n i).to_fun x))
+
+abbrev pub Equiv-Perm-iterate-eq-pow {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (f : Equiv {ℓu_4, ℓu_4}
+    α α) (n : ℕ) → ◌≡◌ {ℓu_4} {A = α → α} (Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ ((EquivLike-to_fun_like {ℓu_4, ℓu_4, ℓu_4}
+    {E = Equiv-Perm {ℓu_4} α} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ ⦃i1 = Equiv-inst_equiv_like {ℓu_4, ℓu_4}
+    {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄⦄).coe' f) n) ((EquivLike-to_fun_like {ℓu_4, ℓu_4, ℓu_4}
+    {E = Equiv-Perm {ℓu_4} α} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ ⦃i1 = Equiv-inst_equiv_like {ℓu_4, ℓu_4}
+    {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄⦄).coe' ((inst_h_pow {ℓu_4, 0} {α = Equiv-Perm {ℓu_4}
+    α} {β = ℕ} ⦃i1 = Equiv-Perm-inst_pow_nat {ℓu_4} {α = α} ⦃cα = cα⦄⦄).h_pow f n))
+Equiv-Perm-iterate-eq-pow α cα f n = λ _. Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ f.to_fun n
+
+abbrev pub Equiv-Perm-pow_aux-f {ℓu_4} : (α : Type ℓu_4) → (cα : Coded {ℓu_4} α) →
+    let s1 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+    (p : α → Ω) → (f : Equiv {ℓu_4, ℓu_4} α α) → (hf : (x1 : α) → ◌↔◌ {0, 0} (El (p (f.to_fun
+    x1))) (El (p x1))) → (x : ℕ) → (f' : Nat-Below {0} {motive = λ x1. El (Allᵖ {ℓu_4} α (λ x2. Iffᵖ
+    (p (s1 f.to_fun x1 x2)) (p x2)))} ⦃cmotive = λ x1. El-coded' (Allᵖ {ℓu_4} α (λ x2. Iffᵖ (p (s1 f.to_fun
+    x1 x2)) (p x2)))⦄ x) → (x' : α) → ◌↔◌ {0, 0} (El (p (s1 f.to_fun x x'))) (El (p x'))
+Equiv-Perm-pow_aux-f = λ α. λ cα.
+  let s1 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+  λ p. λ f. λ hf. λ x. λ f'. λ x'.
+  let s2 : α = f.to_fun x' in
+  let s3 : Ω = p s2 in
+  Nat-cases_on {0} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Allᵖ {ℓu_4} α (λ x3. Iffᵖ (p (s1
+  f.to_fun x2 x3)) (p x3)))} ⦃cmotive = λ x2. El-coded' (Allᵖ {ℓu_4} α (λ x3. Iffᵖ (p (s1 f.to_fun x2
+  x3)) (p x3)))⦄ x1 → ◌↔◌ {0, 0} (El (p (s1 f.to_fun x1 x'))) (El (p x'))} x (λ _. Iff-rfl {a = p (s1
+  f.to_fun 0 x')}) (λ x1 x2.
+  let s4 : Ω = p (s1 f.to_fun x1 s2) in
+  let s5 : El (Iffᵖ s4 s3) = ∀ᵖ_elim {ℓu_4} α (λ x3. Iffᵖ (p (s1 f.to_fun x1 x3)) (p x3)) x2.fst s2 in
+  Iff-trans {a = s4} {b = s3} {c = p x'} (↔ᵖ_mp s4 s3 s5, ↔ᵖ_mpr s4 s3 s5) (hf x')) f'
+
+abbrev pub Equiv-Perm-pow_aux {ℓu_4} : (α : Type ℓu_4) → (cα : Coded {ℓu_4} α) →
+    let s1 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+    (p : α → Ω) → (f : Equiv {ℓu_4, ℓu_4} α α) → (hf : (x1 : α) → ◌↔◌ {0, 0} (El (p (f.to_fun
+    x1))) (El (p x1))) → (n : ℕ) → (x : α) →
+    let s2 : Ω = p (s1 f.to_fun n x) in
+    ◌↔◌ {0, 0} (El s2) (El (p x))
+Equiv-Perm-pow_aux = λ α. λ cα.
+  let s1 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+  λ p. λ f. λ hf. λ n. λ x.
+  let s2 : Ω = p (s1 f.to_fun n x) in
+  let s3 : El (Iffᵖ s2 (p x)) = ∀ᵖ_elim {ℓu_4} α (λ x1. Iffᵖ (p (s1 f.to_fun n x1)) (p x1)) (Nat-brec_on {0}
+  {motive = λ x1. El (Allᵖ {ℓu_4} α (λ x2. Iffᵖ (p (s1 f.to_fun x1 x2)) (p x2)))} ⦃cmotive = λ x1. El-coded'
+  (Allᵖ {ℓu_4} α (λ x2. Iffᵖ (p (s1 f.to_fun x1 x2)) (p x2)))⦄ n (λ n1 f1. ∀ᵖ_intro {ℓu_4} α (λ x1. Iffᵖ
+  (p (s1 f.to_fun n1 x1)) (p x1)) (λ x1.
+  let s4 = Equiv-Perm-pow_aux-f {ℓu_4} α cα p f hf n1 f1 x1 in
+  ↔ᵖ_intro (p (s1 f.to_fun n1 x1)) (p x1) s4.0 s4.1))) x in
+  (↔ᵖ_mp s2 (p x) s3, ↔ᵖ_mpr s2 (p x) s3)
+
+abbrev pub Equiv-swap-inv {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (i1 : DecidableEq {ℓu_4} α)
+    (x y : α) → ◌≡◌ {ℓu_4} {A = Equiv {ℓu_4, ℓu_4} α α} (Equiv-symm {ℓu_4, ℓu_4} {α = α}
+    {β = α} (Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ x y)) (Equiv-swap {ℓu_4} {α = α}
+    ⦃cα = cα⦄ ⦃i1 = i1⦄ x y)
+Equiv-swap-inv α cα i1 x y = λ _. Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} (Equiv-swap {ℓu_4} {α = α}
+  ⦃cα = cα⦄ ⦃i1 = i1⦄ x y)
+
+abbrev pub Equiv-swap_apply_apply {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+    (i1 : DecidableEq {ℓu_4} α) → (f : s1) →
+    let s3 : s1 = Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} f in
+    (x : α) → (y : α) →
+    let s4 : s1 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (f.to_fun x) (f.to_fun y) in
+    ◌≡◌ {ℓu_4} {A = s1} s4 (s2 (s2 f (Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ x y))
+    s3)
+Equiv-swap_apply_apply = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+  λ i1. λ f.
+  let s3 : s1 = Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} f in
+  λ x. λ y.
+  let s4 : s1 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (f.to_fun x) (f.to_fun y) in
+  coe 1 0 (i. ◌≡◌ {ℓu_4} {A = s1} s4 (s2 (Equiv-mul-swap-eq-swap-mul {ℓu_4} α cα i1 f x y i) s3)) (coe 1 0 (i. ◌≡◌ {ℓu_4}
+  {A = s1} s4 (mul-inv_cancel_right {ℓu_4} s1 (Equiv-coded {ℓu_4, ℓu_4} {α = α} ⦃cα = cα⦄ {β = α}
+  ⦃cβ = cα⦄) (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄) s4 f i)) (λ _. s4))
+
+abbrev pub Equiv-swap-mul-swap-mul-swap {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+    (i1 : DecidableEq {ℓu_4} α) →
+    let s3 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (x : α) → (y : α) → (z : α) →
+    let s4 : s1 = s3 y z in
+    let s5 : s1 = s2 s4 (s3 x y) in
+    let s6 : s1 = s3 z x in
+    (hxy : ◌≡◌ {ℓu_4} {A = α} x y → ⊥) → (hxz : ◌≡◌ {ℓu_4} {A = α} x z → ⊥) → ◌≡◌ {ℓu_4}
+    {A = s1} (s2 s5 s4) s6
+Equiv-swap-mul-swap-mul-swap = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+  λ i1.
+  let s3 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ x. λ y. λ z.
+  let s4 : s1 = s3 y z in
+  let s5 : s1 = s2 s4 (s3 x y) in
+  let s6 : s1 = s3 z x in
+  λ hxy. λ hxz. coe 0 1 (i. ◌≡◌ {ℓu_4} {A = s1} (s2 s5 (Equiv-swap-inv {ℓu_4} α cα i1 y z i)) s6)
+  (coe 0 1 (i. ◌≡◌ {ℓu_4} {A = s1} (Equiv-swap_apply_apply {ℓu_4} α cα i1 s4 x y i) s6) (coe 1 0 (i. ◌≡◌ {ℓu_4}
+  {A = s1} (s3 (s4.to_fun x) (Equiv-swap_apply_left {ℓu_4} α cα i1 y z i)) s6) (coe 1 0 (i. ◌≡◌ {ℓu_4}
+  {A = s1} (s3 (Equiv-swap_apply_of_ne_of_ne {ℓu_4} α cα i1 y z x hxy hxz i) z) s6) (Equiv-swap_comm {ℓu_4}
+  α cα i1 x z))))
+
+abbrev pub Equiv-Perm-one_apply {ℓu_4} : (α : Type ℓu_4) (x : α) → ◌≡◌ {ℓu_4} {A = α} ((Equiv-refl {ℓu_4}
+    α).to_fun x) x
+Equiv-Perm-one_apply α x = λ _. (Equiv-refl {ℓu_4} α).to_fun x
+
+abbrev pub Equiv-Perm-coe-pow {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (f : Equiv {ℓu_4, ℓu_4}
+    α α) (n : ℕ) → ◌≡◌ {ℓu_4} {A = α → α} ((EquivLike-to_fun_like {ℓu_4, ℓu_4, ℓu_4} {E = Equiv-Perm {ℓu_4}
+    α} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ ⦃i1 = Equiv-inst_equiv_like {ℓu_4, ℓu_4} {α = α}
+    ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄⦄).coe' ((inst_h_pow {ℓu_4, 0} {α = Equiv-Perm {ℓu_4} α} {β = ℕ}
+    ⦃i1 = Equiv-Perm-inst_pow_nat {ℓu_4} {α = α} ⦃cα = cα⦄⦄).h_pow f n)) (Nat-iterate {ℓu_4} {α = α}
+    ⦃cα = cα⦄ ((EquivLike-to_fun_like {ℓu_4, ℓu_4, ℓu_4} {E = Equiv-Perm {ℓu_4} α} {α = α} ⦃cα = cα⦄
+    {β = α} ⦃cβ = cα⦄ ⦃i1 = Equiv-inst_equiv_like {ℓu_4, ℓu_4} {α = α} ⦃cα = cα⦄ {β = α}
+    ⦃cβ = cα⦄⦄).coe' f) n)
+Equiv-Perm-coe-pow α cα f n = λ _. Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ f.to_fun n
+
+abbrev pub Equiv-Perm-inv-eq_iff_eq {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (f : Equiv {ℓu_4, ℓu_4}
+    α α) (x y : α) → ◌↔◌ {ℓu_4, ℓu_4} (◌≡◌ {ℓu_4} {A = α} (f.inv_fun x) y) (◌≡◌ {ℓu_4}
+    {A = α} x (f.to_fun y))
+Equiv-Perm-inv-eq_iff_eq α cα f x y = Equiv-symm_apply_eq {ℓu_4, ℓu_4} α cα α cα f x y
+
+abbrev pub Equiv-Perm-zpow_aux-match_1_1 : (motive : ℤ → Ω) (x : ℤ) (h_1 : (a : ℕ) → El (motive (ℤ.of_nat
+    a))) (h_2 : (a : ℕ) → El (motive (ℤ.neg_succ a))) → El (motive x)
+Equiv-Perm-zpow_aux-match_1_1 motive x h_1 h_2 = Int-cases_on {0} {motive = λ x1. El (motive x1)} x h_1 h_2
+
+abbrev pub Equiv-Perm-subtype_perm-proof_4 {ℓu_1} : (α : Type ℓu_1) (p : α → Ω) (f : Equiv {ℓu_1, ℓu_1}
+    α α) (h : (x : α) → El (Iffᵖ (p (f.to_fun x)) (p x))) (x : Subtype {ℓu_1} {α = α} p) → El (p (f.to_fun
+    x.val))
+Equiv-Perm-subtype_perm-proof_4 α p f h x = ↔ᵖ_mpr (p (f.to_fun x.val)) (p x.val) (h x.val) x.property
+
+abbrev pub Equiv-Perm-subtype_perm-proof_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (p : α → Ω)
+    (f : Equiv {ℓu_1, ℓu_1} α α) (x : Subtype {ℓu_1} {α = α} p) → El (p (f.to_fun (f.inv_fun x.val)))
+Equiv-Perm-subtype_perm-proof_1 α cα p f x = coe 1 0 (i. El (p (Equiv-apply_symm_apply {ℓu_1, ℓu_1} α α
+  cα f x.val i))) x.property
+
+abbrev pub Equiv-Perm-subtype_perm-proof_5 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (p : α →
+    Ω) → (f : Equiv {ℓu_1, ℓu_1} α α) → (h : (x1 : α) → El (Iffᵖ (p (f.to_fun x1)) (p x1))) →
+    (x : Subtype {ℓu_1} {α = α} p) →
+    let s1 : α = f.inv_fun x.val in
+    let s2 : Ω = p s1 in
+    El s2
+Equiv-Perm-subtype_perm-proof_5 = λ α. λ cα. λ p. λ f. λ h. λ x.
+  let s1 : α = f.inv_fun x.val in
+  let s2 : Ω = p s1 in
+  ↔ᵖ_mp (p (f.to_fun s1)) s2 (h s1) (Equiv-Perm-subtype_perm-proof_1 {ℓu_1} α cα p f x)
+
+abbrev pub Equiv-Perm-subtype_perm {ℓu_4} : {α : Type ℓu_4} ⦃cα : Coded {ℓu_4} α⦄ {p : α → Ω} (f : Equiv {ℓu_4, ℓu_4}
+    α α) (h : (x : α) → El (Iffᵖ (p (f.to_fun x)) (p x))) → Equiv {ℓu_4, ℓu_4} (Subtype {ℓu_4} {α = α}
+    p) (Subtype {ℓu_4} {α = α} p)
+Equiv-Perm-subtype_perm {α} ⦃cα⦄ {p} f h =
+  let s1 = Subtype {ℓu_4} {α = α} p in
+  let s2 = Subtype-mk {ℓu_4} {α = α} {p = p} in
+  let s3 = Subtype-coe_eta {ℓu_4} α cα p in
+  let s4 = Equiv-symm_apply_apply {ℓu_4, ℓu_4} α cα α in
+  let s5 = Subtype-mk-congr_simp {ℓu_4} α cα p in
+  let s6 = Equiv-apply_symm_apply {ℓu_4, ℓu_4} α α cα in
+  record { to_fun = λ x. record { val = f.to_fun x.val; property = Equiv-Perm-subtype_perm-proof_4 {ℓu_4} α
+  p f h x }; inv_fun = λ x. record { val = f.inv_fun x.val; property = Equiv-Perm-subtype_perm-proof_5 {ℓu_4}
+  α cα p f h x }; left_inv = record { out = ∀ᵖ_intro {ℓu_4} s1 (λ x.
+  let s7 : α = f.to_fun x.val in
+  let s8 : α = f.inv_fun s7 in
+  Eqᵖ {ℓu_4} s1 (s2 s8 (↔ᵖ_mp (p (f.to_fun s8)) (p s8) (h s8) (Equiv-Perm-subtype_perm-proof_1 {ℓu_4}
+  α cα p f (s2 s7 (↔ᵖ_mpr (p s7) (p x.val) (h x.val) x.property))))) x) (λ x.
+  let s7 : α = f.to_fun x.val in
+  let s8 : α = f.inv_fun s7 in
+  let s9 : Ω = p s8 in
+  let s10 : El s9 = ↔ᵖ_mp (p (f.to_fun s8)) s9 (h s8) (Equiv-Perm-subtype_perm-proof_1 {ℓu_4} α cα p f (s2
+  s7 (↔ᵖ_mpr (p s7) (p x.val) (h x.val) x.property))) in
+  coe 1 0 (i. El (Eqᵖ {ℓu_4} s1 ((coe 0 1 (i1. ◌≡◌ {ℓu_4} {A = s1} (record { val = s8; property = s10 })
+  (s3 x (coe 0 1 (i2. El (p (s4 f x.val i2))) s10) i1)) (s5 s8 x.val (s4 f x.val) s10)) i) x)) (≡ᵖ_intro {ℓu_4}
+  s1 x x (λ _. x))) }; right_inv = record { out = ∀ᵖ_intro {ℓu_4} s1 (λ x.
+  let s7 : α = f.inv_fun x.val in
+  let s8 : α = f.to_fun s7 in
+  let s9 : Ω = p s8 in
+  let s10 : Ω = p s7 in
+  Eqᵖ {ℓu_4} s1 (s2 s8 (↔ᵖ_mpr s9 s10 (h s7) (s2 s7 (↔ᵖ_mp s9 s10 (h s7) (Equiv-Perm-subtype_perm-proof_1 {ℓu_4}
+  α cα p f x))).property)) x) (λ x.
+  let s7 : α = f.inv_fun x.val in
+  let s8 : α = f.to_fun s7 in
+  let s9 : Ω = p s8 in
+  let s10 : Ω = p s7 in
+  let s11 : El s9 = ↔ᵖ_mpr s9 s10 (h s7) (s2 s7 (↔ᵖ_mp s9 s10 (h s7) (Equiv-Perm-subtype_perm-proof_1 {ℓu_4}
+  α cα p f x))).property in
+  coe 1 0 (i. El (Eqᵖ {ℓu_4} s1 ((coe 0 1 (i1. ◌≡◌ {ℓu_4} {A = s1} (record { val = s8; property = s11 })
+  (s3 x (coe 0 1 (i2. El (p (s6 f x.val i2))) s11) i1)) (s5 s8 x.val (s6 f x.val) s11)) i) x)) (≡ᵖ_intro {ℓu_4}
+  s1 x x (λ _. x))) } }
+
+abbrev pub Equiv-Perm-zpow_aux {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : DivInvMonoid {ℓu_4} s1 = (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄).to_div_inv_monoid in
+    let s3 : ℤ → s1 → s1 = s2.to_z_pow.zpow in
+    (p : α → Ω) → (f : s1) → (hf : (x1 : α) → ◌↔◌ {0, 0} (El (p (f.to_fun x1))) (El (p x1))) →
+    (n : ℤ) →
+    let s4 = (s3 n f).to_fun in
+    (x : α) →
+    let s5 : Ω = p (s4 x) in
+    ◌↔◌ {0, 0} (El s5) (El (p x))
+Equiv-Perm-zpow_aux = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : DivInvMonoid {ℓu_4} s1 = (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄).to_div_inv_monoid in
+  let s3 : ℤ → s1 → s1 = s2.to_z_pow.zpow in
+  λ p. λ f. λ hf. λ n.
+  let s4 = (s3 n f).to_fun in
+  λ x.
+  let s5 : Ω = p (s4 x) in
+  let s6 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+  let s7 : El (Iffᵖ s5 (p x)) = ∀ᵖ_elim {ℓu_4} α (λ x1. Iffᵖ (p (s4 x1)) (p x1)) (Equiv-Perm-zpow_aux-match_1_1
+  (λ x1. Allᵖ {ℓu_4} α (λ x2. Iffᵖ (p ((s3 x1 f).to_fun x2)) (p x2))) n (λ a. ∀ᵖ_intro {ℓu_4} α
+  (λ x1. Iffᵖ (p (s6 f.to_fun a x1)) (p x1)) (λ x1.
+  let s8 = (let a1 : (n1 : ℕ) → (x2 : α) → ◌↔◌ {0, 0} (El (p (s6 f.to_fun n1 x2))) (El (p x2)) = λ n1. Equiv-Perm-pow_aux {ℓu_4}
+  α cα p f hf n1 in a1) a x1 in
+  ↔ᵖ_intro (p (s6 f.to_fun a x1)) (p x1) s8.0 s8.1)) (λ n1.
+  let s8 : ℕ = Nat-add n1 1 in
+  coe 1 0 (i. El (Allᵖ {ℓu_4} α (λ x1. Iffᵖ (p ((zpow-neg_succ {ℓu_4} s1 (Equiv-coded {ℓu_4, ℓu_4}
+  {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄) s2 f n1 i).to_fun x1)) (p x1)))) (∀ᵖ_intro {ℓu_4} α
+  (λ x1. Iffᵖ (p (s6 f.inv_fun s8 x1)) (p x1)) (λ x1.
+  let s9 = Equiv-Perm-pow_aux {ℓu_4} α cα p (Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} f) ((Equiv-Perm-inv_aux {ℓu_4}
+  α cα p f).0 hf) s8 x1 in
+  ↔ᵖ_intro (p (s6 f.inv_fun s8 x1)) (p x1) s9.0 s9.1)))) x in
+  (↔ᵖ_mp s5 (p x) s7, ↔ᵖ_mpr s5 (p x) s7)
+
+abbrev pub Equiv-Perm-subtype_perm-congr_simp {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) → (p : α → Ω) →
+    let s2 = Subtype {ℓu_4} {α = α} p in
+    let s3 = Equiv {ℓu_4, ℓu_4} s2 s2 in
+    (f : s1) →
+    let s4 = (x : α) → ◌↔◌ {0, 0} (El (p (f.to_fun x))) (El (p x)) in
+    let s5 = (x : α) → El (Iffᵖ (p (f.to_fun x)) (p x)) in
+    (f' : s1) → (e_f : ◌≡◌ {ℓu_4} {A = s1} f f') → (h : s4) →
+    let s6 : s5 = λ x. ↔ᵖ_intro (p (f.to_fun x)) (p x) (h x).0 (h x).1 in
+    ◌≡◌ {ℓu_4} {A = s3} (Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} f s6) (Equiv-Perm-subtype_perm {ℓu_4}
+    {α = α} ⦃cα = cα⦄ {p = p} f' (coe 0 1 (i. (x : α) → El (Iffᵖ (p ((e_f i).to_fun x)) (p x))) s6))
+Equiv-Perm-subtype_perm-congr_simp = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα. λ p.
+  let s2 = Subtype {ℓu_4} {α = α} p in
+  let s3 = Equiv {ℓu_4, ℓu_4} s2 s2 in
+  λ f.
+  let s4 = (x : α) → ◌↔◌ {0, 0} (El (p (f.to_fun x))) (El (p x)) in
+  let s5 = (x : α) → El (Iffᵖ (p (f.to_fun x)) (p x)) in
+  λ f'. λ e_f. λ h.
+  let s6 : s5 = λ x. ↔ᵖ_intro (p (f.to_fun x)) (p x) (h x).0 (h x).1 in
+  (coe 0 1 (i. (h1 : s4) →
+  let s7 : s5 = λ x. ↔ᵖ_intro (p (f.to_fun x)) (p x) (h1 x).0 (h1 x).1 in
+  ◌≡◌ {ℓu_4} {A = s3} (Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} f s7) (Equiv-Perm-subtype_perm {ℓu_4}
+  {α = α} ⦃cα = cα⦄ {p = p} (e_f i) (coe 0 1 (i1. (x : α) → El (Iffᵖ (p ((≡ᵖ_elim {ℓu_4} s1 (Equiv-coded {ℓu_4, ℓu_4}
+  {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄) f (e_f i) (eq-along {ℓu_4} s1 f f' e_f i) i1).to_fun x))
+  (p x))) s7))) (λ h1 _. Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} f (λ x. ↔ᵖ_intro
+  (p (f.to_fun x)) (p x) (h1 x).0 (h1 x).1))) h
+
+abbrev pub Equiv-Perm-subtype_perm-pow {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : s1 → ℕ → s1 = (Equiv-Perm-inst_pow_nat {ℓu_4} {α = α} ⦃cα = cα⦄).pow in
+    let s3 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+    (p : α → Ω) →
+    let s4 = Subtype {ℓu_4} {α = α} p in
+    let s5 = Equiv {ℓu_4, ℓu_4} s4 s4 in
+    let s6 : Coded {ℓu_4} s4 = Subtype-coded {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} in
+    let s7 : s5 → ℕ → s5 = (Equiv-Perm-inst_pow_nat {ℓu_4} {α = s4} ⦃cα = s6⦄).pow in
+    (f : s1) → (n : ℕ) → (hf : (x : α) → ◌↔◌ {0, 0} (El (p (f.to_fun x))) (El (p x))) →
+    let s8 : s5 = Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} f (λ x. ↔ᵖ_intro (p (f.to_fun
+    x)) (p x) (hf x).0 (hf x).1) in
+    ◌≡◌ {ℓu_4} {A = s5} (s7 s8 n) (Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} (s2
+    f n) (λ x.
+    let s9 = Equiv-Perm-pow_aux {ℓu_4} α cα p f hf n x in
+    ↔ᵖ_intro (p (s3 f.to_fun n x)) (p x) s9.0 s9.1))
+Equiv-Perm-subtype_perm-pow = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : s1 → ℕ → s1 = (Equiv-Perm-inst_pow_nat {ℓu_4} {α = α} ⦃cα = cα⦄).pow in
+  let s3 = Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ in
+  λ p.
+  let s4 = Subtype {ℓu_4} {α = α} p in
+  let s5 = Equiv {ℓu_4, ℓu_4} s4 s4 in
+  let s6 : Coded {ℓu_4} s4 = Subtype-coded {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} in
+  let s7 : s5 → ℕ → s5 = (Equiv-Perm-inst_pow_nat {ℓu_4} {α = s4} ⦃cα = s6⦄).pow in
+  λ f. λ n. λ hf.
+  let s8 : s5 = Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} f (λ x. ↔ᵖ_intro (p (f.to_fun
+  x)) (p x) (hf x).0 (hf x).1) in
+  let s9 = λ (p1 : α → Ω) (f1 : s1) (hf1 : (x : α) → ◌↔◌ {0, 0} (El (p1 (f1.to_fun x))) (El (p1 x))) (n1 : ℕ). Equiv-Perm-pow_aux {ℓu_4}
+  α cα p1 f1 hf1 n1 in
+  let s10 : Coded {ℓu_4} s1 = Equiv-coded {ℓu_4, ℓu_4} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ in
+  let s11 : Monoid {ℓu_4} s1 = (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄).to_div_inv_monoid.to_monoid in
+  let s12 = pow-succ' {ℓu_4} s1 s10 s11 in
+  let s13 : Coded {ℓu_4} s5 = Equiv-coded {ℓu_4, ℓu_4} {α = s4} ⦃cα = s6⦄ {β = s4} ⦃cβ = s6⦄ in
+  let s14 : Monoid {ℓu_4} s5 = (Equiv-Perm-perm_group {ℓu_4} {α = s4} ⦃cα = s6⦄).to_div_inv_monoid.to_monoid in
+  Nat-rec_aux {ℓu_4} {motive = λ n1. ◌≡◌ {ℓu_4} {A = s5} (s7 s8 n1) (Equiv-Perm-subtype_perm {ℓu_4}
+  {α = α} ⦃cα = cα⦄ {p = p} (s2 f n1) (λ x.
+  let s15 : Ω = p (s3 f.to_fun n1 x) in
+  let s16 : ◌↔◌ {0, 0} (El s15) (El (p x)) = s9 p f hf n1 x in
+  ↔ᵖ_intro s15 (p x) s16.0 s16.1))} (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = s5} (pow-zero {ℓu_4} s5 s13 s14 s8
+  i) (Equiv-Perm-subtype_perm-congr_simp {ℓu_4} α cα p (s2 f 0) (Equiv-refl {ℓu_4} α) (pow-zero {ℓu_4}
+  s1 s10 s11 f) (s9 p f hf 0) i)) (λ _. Equiv-refl {ℓu_4} s4)) (λ n1 ih.
+  let s15 : ℕ = Nat-add n1 1 in
+  let s16 : s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul f (s2 f n1) in
+  coe 1 0 (i. ◌≡◌ {ℓu_4} {A = s5} (pow-succ' {ℓu_4} s5 s13 s14 s8 n1 i) (Equiv-Perm-subtype_perm-congr_simp {ℓu_4}
+  α cα p (s2 f s15) s16 (s12 f n1) (s9 p f hf s15) i)) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = s5} ((Equiv-Perm-inst_mul {ℓu_4}
+  {α = s4} ⦃cα = s6⦄).mul s8 (ih i)) (Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} s16
+  (coe 0 1 (i1. (x : α) → El (Iffᵖ (p ((s12 f n1 i1).to_fun x)) (p x))) (λ x.
+  let s17 = s9 p f hf s15 x in
+  ↔ᵖ_intro (p (s3 f.to_fun s15 x)) (p x) s17.0 s17.1)))) (λ _. Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄
+  {p = p} s16 (λ x.
+  let s17 : α = s3 f.to_fun n1 x in
+  let s18 : Ω = p (f.to_fun s17) in
+  let s19 : ◌↔◌ {0, 0} (El s18) (El (p x)) = Iff-trans {a = s18} {b = p s17} {c = p x} (hf s17) (s9 p f hf
+  n1 x) in
+  ↔ᵖ_intro s18 (p x) s19.0 s19.1)))) n
+
+abbrev pub Equiv-Perm-subtype_perm-zpow {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : DivInvMonoid {ℓu_4} s1 = (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄).to_div_inv_monoid in
+    let s3 : ℤ → s1 → s1 = s2.to_z_pow.zpow in
+    (p : α → Ω) →
+    let s4 = Subtype {ℓu_4} {α = α} p in
+    let s5 = Equiv {ℓu_4, ℓu_4} s4 s4 in
+    let s6 = s5 → s5 in
+    let s7 : Coded {ℓu_4} s4 = Subtype-coded {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} in
+    let s8 : DivInvMonoid {ℓu_4} s5 = (Equiv-Perm-perm_group {ℓu_4} {α = s4} ⦃cα = s7⦄).to_div_inv_monoid in
+    let s9 : ℤ → s6 = s8.to_z_pow.zpow in
+    let s10 = Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} in
+    (f : s1) → (n : ℤ) →
+    let s11 : s1 = s3 n f in
+    let s12 : α → α = s11.to_fun in
+    (hf : (x : α) → ◌↔◌ {0, 0} (El (p (f.to_fun x))) (El (p x))) →
+    let s13 : s5 = s10 f (λ x. ↔ᵖ_intro (p (f.to_fun x)) (p x) (hf x).0 (hf x).1) in
+    let s14 : s5 = s9 n s13 in
+    ◌≡◌ {ℓu_4} {A = s5} s14 (s10 s11 (λ x.
+    let s15 = Equiv-Perm-zpow_aux {ℓu_4} α cα p f hf n x in
+    ↔ᵖ_intro (p (s12 x)) (p x) s15.0 s15.1))
+Equiv-Perm-subtype_perm-zpow = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : DivInvMonoid {ℓu_4} s1 = (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄).to_div_inv_monoid in
+  let s3 : ℤ → s1 → s1 = s2.to_z_pow.zpow in
+  λ p.
+  let s4 = Subtype {ℓu_4} {α = α} p in
+  let s5 = Equiv {ℓu_4, ℓu_4} s4 s4 in
+  let s6 = s5 → s5 in
+  let s7 : Coded {ℓu_4} s4 = Subtype-coded {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} in
+  let s8 : DivInvMonoid {ℓu_4} s5 = (Equiv-Perm-perm_group {ℓu_4} {α = s4} ⦃cα = s7⦄).to_div_inv_monoid in
+  let s9 : ℤ → s6 = s8.to_z_pow.zpow in
+  let s10 = Equiv-Perm-subtype_perm {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} in
+  λ f. λ n.
+  let s11 : s1 = s3 n f in
+  let s12 : α → α = s11.to_fun in
+  λ hf.
+  let s13 : s5 = s10 f (λ x. ↔ᵖ_intro (p (f.to_fun x)) (p x) (hf x).0 (hf x).1) in
+  let s14 : s5 = s9 n s13 in
+  let s15 = λ (p1 : α → Ω) (f1 : s1) (hf1 : (x : α) → ◌↔◌ {0, 0} (El (p1 (f1.to_fun x))) (El (p1 x))) (n1 : ℤ). Equiv-Perm-zpow_aux {ℓu_4}
+  α cα p1 f1 hf1 n1 in
+  let s16 : s6 = (Equiv-Perm-inst_inv {ℓu_4} {α = s4}).inv in
+  Int-cases_on {ℓu_4} {motive = λ t. ◌≡◌ {0} {A = ℤ} n t → ◌≡◌ {ℓu_4} {A = s5} s14 (s10 s11
+  (λ x.
+  let s17 = s15 p f hf n x in
+  ↔ᵖ_intro (p (s12 x)) (p x) s17.0 s17.1))} n (λ n1 h. coe 1 0 (i.
+  let s17 = s3 (h i) f in
+  ◌≡◌ {ℓu_4} {A = s5} (s9 (h i) s13) (s10 s17 (λ x.
+  let s18 = s15 p f hf (h i) x in
+  ↔ᵖ_intro (p (s17.to_fun x)) (p x) s18.0 s18.1))) (Equiv-Perm-subtype_perm-pow {ℓu_4} α cα p f n1 hf))
+  (λ n1 h.
+  let s17 = ℤ.neg_succ n1 in
+  let s18 : ℕ = Nat-add n1 1 in
+  let s19 : s1 = (Equiv-Perm-inst_pow_nat {ℓu_4} {α = α} ⦃cα = cα⦄).pow f s18 in
+  coe 1 0 (i.
+  let s20 = s3 (h i) f in
+  ◌≡◌ {ℓu_4} {A = s5} (s9 (h i) s13) (s10 s20 (λ x.
+  let s21 = s15 p f hf (h i) x in
+  ↔ᵖ_intro (p (s20.to_fun x)) (p x) s21.0 s21.1))) (coe 1 0 (i. ◌≡◌ {ℓu_4} {A = s5} ((coe 0 1 (i1. ◌≡◌ {ℓu_4}
+  {A = s5} (s9 s17 s13) (s16 (Equiv-Perm-subtype_perm-pow {ℓu_4} α cα p f s18 hf i1))) (zpow-neg_succ {ℓu_4}
+  s5 (Equiv-coded {ℓu_4, ℓu_4} {α = s4} ⦃cα = s7⦄ {β = s4} ⦃cβ = s7⦄) s8 s13 n1)) i) (Equiv-Perm-subtype_perm-congr_simp {ℓu_4}
+  α cα p (s3 s17 f) (Equiv-symm {ℓu_4, ℓu_4} {α = α} {β = α} s19) (zpow-neg_succ {ℓu_4} s1 (Equiv-coded {ℓu_4, ℓu_4}
+  {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄) s2 f n1) (s15 p f hf s17) i)) (λ _. s16 (s10 s19 (λ x.
+  let s20 = Equiv-Perm-pow_aux {ℓu_4} α cα p f hf s18 x in
+  ↔ᵖ_intro (p (Nat-iterate {ℓu_4} {α = α} ⦃cα = cα⦄ f.to_fun s18 x)) (p x) s20.0 s20.1))))) (λ _. n)
+
+abbrev pub Equiv-Perm-of_subtype_apply_of_mem {ℓu_4} : (α : Type ℓu_4) → (cα : Coded {ℓu_4} α) → (p : α →
+    Ω) →
+    let s1 = Subtype {ℓu_4} {α = α} p in
+    (i1 : DecidablePred {ℓu_4} {α = α} p) → (a : α) → (f : Equiv {ℓu_4, ℓu_4} s1 s1) → (ha : El (p
+    a)) → ◌≡◌ {ℓu_4} {A = α} (((Equiv-Perm-of_subtype {ℓu_4} {α = α} ⦃cα = cα⦄ {p = p} ⦃i1 = i1⦄).to_one_hom.to_fun
+    f).to_fun a) (f.to_fun (record { val = a; property = ha })).val
+Equiv-Perm-of_subtype_apply_of_mem = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu_4} {α = α} p in
+  λ i1. λ a. λ f. λ ha. Equiv-Perm-extend_domain_apply_subtype {ℓu_4, ℓu_4} s1 (Subtype-coded {ℓu_4} {α = α}
+  ⦃cα = cα⦄ {p = p}) α cα f p i1 (Equiv-refl {ℓu_4} s1) a ha
+
+abbrev pub Equiv-swap-mul_self_mul-simp_1_1 {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Semigroup {ℓu_1}
+    G) →
+    let s1 : G → G → G = i1.to_mul.mul in
+    (a : G) → (b : G) → (c : G) →
+    let s2 : G = s1 a (s1 b c) in
+    let s3 : G = s1 (s1 a b) c in
+    ◌≡◌ {ℓu_1} {A = G} s2 s3
+Equiv-swap-mul_self_mul-simp_1_1 = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_mul.mul in
+  λ a. λ b. λ c.
+  let s2 : G = s1 a (s1 b c) in
+  let s3 : G = s1 (s1 a b) c in
+  Eq-symm {ℓu_1} {α = G} {a = s3} {b = s2} (mul_assoc {ℓu_1} G cG i1 a b c)
+
+abbrev pub Equiv-swap-mul_self {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (i1 : DecidableEq {ℓu_4}
+    α) (i j : α) → ◌≡◌ {ℓu_4} {A = Equiv {ℓu_4, ℓu_4} α α} ((Equiv-Perm-inst_mul {ℓu_4} {α = α}
+    ⦃cα = cα⦄).mul (Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ i j) (Equiv-swap {ℓu_4}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ i j)) (Equiv-refl {ℓu_4} α)
+Equiv-swap-mul_self α cα i1 i j = Equiv-swap-swap {ℓu_4} α cα i1 i j
+
+abbrev pub Equiv-swap-mul_self_mul {ℓu_4} : (α : Type ℓu_4) →
+    let s1 = Equiv {ℓu_4, ℓu_4} α α in
+    (cα : Coded {ℓu_4} α) →
+    let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+    (i1 : DecidableEq {ℓu_4} α) → (i : α) → (j : α) →
+    let s3 : s1 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ i j in
+    (σ : s1) → ◌≡◌ {ℓu_4} {A = s1} (s2 s3 (s2 s3 σ)) σ
+Equiv-swap-mul_self_mul = λ α.
+  let s1 = Equiv {ℓu_4, ℓu_4} α α in
+  λ cα.
+  let s2 : s1 → s1 → s1 = (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul in
+  λ i1. λ i. λ j.
+  let s3 : s1 = Equiv-swap {ℓu_4} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ i j in
+  λ σ.
+  let s4 : Coded {ℓu_4} s1 = Equiv-coded {ℓu_4, ℓu_4} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ in
+  let s5 : Monoid {ℓu_4} s1 = (Equiv-Perm-perm_group {ℓu_4} {α = α} ⦃cα = cα⦄).to_div_inv_monoid.to_monoid in
+  coe 1 0 (i2. ◌≡◌ {ℓu_4} {A = s1} ((coe 1 0 (i3. ◌≡◌ {ℓu_4} {A = s1} (Equiv-swap-mul_self_mul-simp_1_1 {ℓu_4}
+  s1 s4 (Monoid-to_semigroup {ℓu_4} {M = s1} ⦃self = s5⦄) s3 s3 σ i3) σ) (coe 0 1 (i3. ◌≡◌ {ℓu_4}
+  {A = s1} (s2 (s2 s3 s3) σ) (one-mul {ℓu_4} s1 s4 (Monoid-to_mul_one_class {ℓu_4} {M = s1} ⦃self = s5⦄)
+  σ i3)) (λ i3. s2 (Equiv-swap-mul_self {ℓu_4} α cα i1 i j i3) σ))) i2) σ) (λ _. σ)
+
+abbrev pub Equiv-Perm-mul_def {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (f g : Equiv {ℓu_4, ℓu_4}
+    α α) → ◌≡◌ {ℓu_4} {A = Equiv {ℓu_4, ℓu_4} α α} ((Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul
+    f g) (Equiv-trans {ℓu_4, ℓu_4, ℓu_4} {α = α} ⦃cα = cα⦄ {β = α} ⦃cβ = cα⦄ {γ = α} ⦃cγ = cα⦄
+    g f)
+Equiv-Perm-mul_def α cα f g = λ _. (Equiv-Perm-inst_mul {ℓu_4} {α = α} ⦃cα = cα⦄).mul f g
+
+abbrev pub Equiv-Perm-eq-inv_iff_eq {ℓu_4} : (α : Type ℓu_4) (cα : Coded {ℓu_4} α) (f : Equiv {ℓu_4, ℓu_4}
+    α α) (x y : α) → ◌↔◌ {ℓu_4, ℓu_4} (◌≡◌ {ℓu_4} {A = α} x (f.inv_fun y)) (◌≡◌ {ℓu_4}
+    {A = α} (f.to_fun x) y)
+Equiv-Perm-eq-inv_iff_eq α cα f x y = Equiv-eq_symm_apply {ℓu_4, ℓu_4} α cα α cα f y x
+
+abbrev pub Equiv-Perm-one_def {ℓu_4} : (α : Type ℓu_4) → ◌≡◌ {ℓu_4} {A = Equiv-Perm {ℓu_4} α}
+    (One-to_of_nat1 {ℓu_4} {α = Equiv-Perm {ℓu_4} α} ⦃i1 = Equiv-Perm-inst_one {ℓu_4} {α = α}⦄).of_nat
+    (Equiv-refl {ℓu_4} α)
+Equiv-Perm-one_def α = λ _. Equiv-refl {ℓu_4} α

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Four Color Theorem in Rattle</title>
+<meta name="description" content="Draw a map and watch four colors suffice. The Four Color Theorem, checked by a proved Rattle program.">
+<meta property="og:title" content="Four colors are enough for every map">
+<meta property="og:description" content="The Four Color Theorem, checked by a proved Rattle program. Draw a map and try to break it.">
+<meta property="og:image" content="https://antoniovandijck.github.io/four-color-theorem/card.png">
+<meta property="og:url" content="https://antoniovandijck.github.io/four-color-theorem/">
+<meta property="og:type" content="website">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A map in four colors, with the words: Four colors are enough for every map">
+<link rel="canonical" href="https://antoniovandijck.github.io/four-color-theorem/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11141d);--ink:light-dark(#151823,#f1f3f8);--soft:light-dark(#5a6072,#a9b0c2);--line:light-dark(#d9dce4,#2d3342);
+--c0:#ef5b45;--c1:#f8c537;--c2:#1c8c8a;--c3:#2f4bb0;--deep:#12162b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,"Century Gothic",sans-serif;overflow-x:clip}
+section,footer{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+section>*,footer>*{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:600;margin-block:0 12px}
+h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;font-weight:600;margin-block:0 10px}
+p{max-width:66ch;margin-block:0 14px}section>p,footer>p{margin-inline:auto;max-width:1240px}section>p>span,footer>p>span{display:block;max-width:66ch}
+canvas{display:block;width:100%;touch-action:none}
+#top{padding-bottom:0}#map{cursor:crosshair;touch-action:pan-y}
+#bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-block:6px 18px}
+button{font:500 16px Jost,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ink);color:var(--bg);cursor:pointer}
+.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--c0);outline-offset:3px}
+#deep{background:var(--deep);color:#fff}#deep p{color:#d5dcf7}
+#all{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:32px;align-items:start}
+#grid{touch-action:pan-y;cursor:pointer}#one{position:sticky;top:20px}
+#one p{margin-top:12px}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:24px;color:#fff}
+ol li{padding:20px;display:flex;flex-direction:column;gap:8px}ol b{font-size:clamp(30px,3.4vw,42px);line-height:1;font-weight:600}
+ol li:nth-child(1){background:var(--c0);color:#1d0d09}ol li:nth-child(2){background:var(--c1);color:#241a00}ol li:nth-child(3){background:#176f6e}ol li:nth-child(4){background:var(--c3)}
+pre{overflow-x:auto;font:15px/1.6 "JetBrains Mono",monospace;padding:20px;margin-block:18px;border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 48px}h3{font-size:21px;font-weight:600;margin:0 0 4px}
+footer{color:var(--soft);border-top:1px solid var(--line);font-size:16px}a{color:inherit}
+@media(max-width:820px){#all,.two{grid-template-columns:minmax(0,1fr)}#one{position:static;order:-1;display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:16px;align-items:center}ol{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<section id="top"><h1>Four colors are enough for every map</h1>
+<p><span>Draw across the map to carve out countries. However you cut it up, four colors keep neighbors apart. A proved program in Rattle now shows that this never fails.</span></p>
+<div id="bar"><button id="fresh">New map</button><button id="save" class="quiet">Save picture</button><button id="share" class="quiet">Copy link</button><a href="https://github.com/AntoniovanDijck/four-color-theorem">Code and proof on GitHub</a><span id="count" aria-live="polite"></span></div></section>
+<canvas id="map" aria-label="A map that you can redraw. It is always colored with four colors."></canvas>
+<section id="deep"><h2>The 633 shapes behind the proof</h2>
+<p><span>The smallest map that needed five colors would have to contain one of these pieces. It also can't contain any of them, so there is no such map. The program checks both claims.</span></p>
+<div id="all"><canvas id="grid" tabindex="0" aria-label="All 633 configurations. Arrow keys move through them."></canvas>
+<div id="one"><canvas id="big"></canvas><p id="about" aria-live="polite">Loading the shapes…</p></div></div></section>
+<section><h2>What the program promises</h2>
+<p><span>This is the contract of its main function. The build fails unless the contract is proved for the machine code. So a run that ends with status 0 is a proof of the theorem.</span></p>
+<pre>fn main() -> u8
+    ensures { result ≡ 0 → FourColorTheorem }</pre>
+<ol id="steps">
+<li><b>633</b>shapes that can't be in a smallest map that needs five colors, checked by running through their colorings</li>
+<li><b>7</b>scripts, for faces with 5 to 11 sides, which show that one of the shapes can't be avoided</li>
+<li><b>22,126</b>definitions and lemmas that turn those checks into the theorem about maps in the real plane</li>
+<li><b>3:52</b>minutes for the whole run, on 4 cores</li></ol>
+<h2>Run the proof yourself</h2>
+<p><span>The download is 140 KB, for Linux on an x86-64 processor with AVX2. It took 3 minutes and 52 seconds on 4 cores.</span></p>
+<pre>curl -LO https://github.com/AntoniovanDijck/four-color-theorem/raw/main/download/fourcolor-linux-x86_64.tar.gz
+tar xzf fourcolor-linux-x86_64.tar.gz
+./fourcolor-linux-x86_64/run.sh</pre>
+<div class="two"><div><h3>What you still have to trust</h3><p>The Rattle compiler and its proof checker, the hardware, and three axioms: excluded middle, the axiom of choice, and one fixed choice function. The certificate and the code that reads it need no trust, because a wrong certificate is refused.</p></div>
+<div><h3>What is not proved</h3><p>The colors on this page come from ordinary JavaScript that searches for a coloring. The theorem says that there always is one, not how quickly this search finds it.</p></div></div></section>
+<footer><p><span>The proof follows Georges Gonthier and Benjamin Werner's Coq proof of 2005, by way of the Lean 4 port <a href="https://github.com/corun1024/4ct">corun1024/4ct</a>. The set of 633 shapes is from Robertson, Sanders, Seymour and Thomas, 1997.</span></p></footer>
+<script>{
+const $=i=>document.getElementById(i), COLORS=['#ef5b45','#f8c537','#1c8c8a','#2f4bb0'], still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fit=(c,h)=>{const r=devicePixelRatio||1,w=c.clientWidth;c.style.height=h+'px';c.width=w*r;c.height=h*r;const x=c.getContext('2d');x.scale(r,r);return x};
+
+// Colors a graph with 4 colors, and keeps the old ones where it can.
+function solve(near,old){
+  const n=near.length;
+  for(let round=0;round<60;round++){
+    const c=Array(n).fill(-1),ban=near.map(()=>[0,0,0,0]);let steps=0;
+    const go=left=>{
+      if(!left)return true;if(++steps>4000)return false;
+      let best=-1,score=-1;
+      for(let i=0;i<n;i++)if(c[i]<0){const s=ban[i].filter(x=>x).length*100+near[i].length+(round?Math.random()*round:0);if(s>score){score=s;best=i}}
+      const order=[0,1,2,3].sort((a,b)=>(b===old[best])-(a===old[best])||(round?Math.random()-.5:0));
+      for(const q of order)if(!ban[best][q]){
+        c[best]=q;for(const j of near[best])ban[j][q]++;
+        if(go(left-1))return true;
+        c[best]=-1;for(const j of near[best])ban[j][q]--;
+        if(steps>4000)return false}
+      return false};
+    if(go(n))return c}
+  return null}
+
+// The map: small cells, each in a country.
+let W=0,H=0,cells=[],land=[],shade=[],frame=0;
+function voronoi(points){
+  return points.map((p,i)=>{
+    let poly=[[0,0,-1],[W,0,-1],[W,H,-1],[0,H,-1]]; // each corner, with the cell across the edge after it
+    const others=points.map((q,j)=>[(q[0]-p[0])**2+(q[1]-p[1])**2,j]).filter(o=>o[1]!==i).sort((a,b)=>a[0]-b[0]);
+    for(const [d,j] of others){
+      if(d>4*Math.max(...poly.map(v=>(v[0]-p[0])**2+(v[1]-p[1])**2)))break;
+      const q=points[j],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,side=v=>(v[0]-mx)*(q[0]-p[0])+(v[1]-my)*(q[1]-p[1]),out=[];
+      poly.forEach((a,k)=>{const b=poly[(k+1)%poly.length],s=side(a),t=side(b);
+        if(s<=0)out.push(a);
+        if((s<=0)!==(t<=0)){const u=s/(s-t);out.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1]),s<=0?j:a[2]])}});
+      poly=out}
+    return poly})}
+const mid=v=>{let a=0,x=0,y=0;v.forEach((p,i)=>{const q=v[(i+1)%v.length],k=p[0]*q[1]-q[0]*p[1];a+=k;x+=(p[0]+q[0])*k;y+=(p[1]+q[1])*k});return[x/3/a,y/3/a]};
+function fresh(){
+  const n=Math.round(Math.min(620,Math.max(260,W*H/900)));
+  let points=Array.from({length:n},()=>[Math.random()*W,Math.random()*H]);
+  points=voronoi(points).map(mid);cells=voronoi(points);
+  cells.forEach((v,i)=>{v.near=v.filter((p,k)=>{const q=v[(k+1)%v.length];return p[2]>=0&&Math.hypot(p[0]-q[0],p[1]-q[1])>.5}).map(p=>p[2]);v.at=points[i]});
+  land=Array(n).fill(-1);const edge=[];
+  for(let k=0;k<n/11;k++){let i;do i=Math.floor(Math.random()*n);while(land[i]>=0);land[i]=k;edge.push(i)}
+  while(edge.length){const k=Math.floor(Math.random()*edge.length),i=edge[k],free=cells[i].near.filter(j=>land[j]<0);
+    if(!free.length){edge.splice(k,1);continue}const j=free[Math.floor(Math.random()*free.length)];land[j]=land[i];edge.push(j)}
+  shade=[];settle()}
+function settle(){ // Splits a country that has come apart, then colors all of them.
+  const id=Array(cells.length).fill(-1),old=[];let m=0;
+  cells.forEach((_,i)=>{if(id[i]>=0)return;const todo=[i];id[i]=m;old.push(shade[land[i]]);
+    while(todo.length)for(const j of cells[todo.pop()].near)if(id[j]<0&&land[j]===land[i]){id[j]=m;todo.push(j)}m++});
+  const near=Array.from({length:m},()=>new Set()); // The countries that touch each one.
+  cells.forEach((v,i)=>v.near.forEach(j=>{if(id[i]!==id[j]){near[id[i]].add(id[j]);near[id[j]].add(id[i])}}));
+  const c=solve(near.map(s=>[...s]),old);land=id;shade=c||old.map(x=>x??0);
+  $('count').textContent=c?`${m} countries, ${new Set(c).size} colors.${needsFour(near)?' Three would not be enough here.':''}`:`${m} countries: this search gave up, draw on`;paint()}
+// If the neighbors of a country can't be colored with two colors, the map needs four.
+function needsFour(near){
+  return near.some(ring=>{const c=new Map();
+    for(const s of ring){if(c.has(s))continue;c.set(s,0);const todo=[s];
+      while(todo.length){const a=todo.pop();for(const b of near[a])if(ring.has(b)){if(!c.has(b)){c.set(b,1-c.get(a));todo.push(b)}else if(c.get(b)===c.get(a))return true}}}
+    return false})}
+function paint(){
+  const x=$('map').getContext('2d'),ink=getComputedStyle(document.body).backgroundColor;x.lineJoin=x.lineCap='round';
+  cells.forEach((v,i)=>{x.beginPath();v.forEach(p=>x.lineTo(p[0],p[1]));x.closePath();x.fillStyle=x.strokeStyle=COLORS[shade[land[i]]];x.lineWidth=1;x.fill();x.stroke()});
+  x.beginPath();cells.forEach((v,i)=>v.forEach((p,k)=>{if(p[2]>i&&land[p[2]]!==land[i]){const q=v[(k+1)%v.length];x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1])}}));
+  x.strokeStyle=ink;x.lineWidth=3.5;x.stroke()}
+let brush=-1;
+const under=e=>{const r=$('map').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=0,d=1e9;cells.forEach((v,i)=>{const s=(v.at[0]-X)**2+(v.at[1]-Y)**2;if(s<d){d=s;b=i}});return b};
+$('map').onpointerdown=e=>{brush=Math.max(...land)+1;land[under(e)]=brush;settle();brush=land[under(e)];$('map').setPointerCapture(e.pointerId)};
+$('map').onpointermove=e=>{if(brush<0)return;const i=under(e);if(land[i]!==brush){land[i]=brush;const k=i;settle();brush=land[k]}};
+$('map').onpointerup=$('map').onpointercancel=()=>brush=-1;
+$('fresh').onclick=fresh;
+$('save').onclick=()=>$('map').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='four-colors.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+$('share').onclick=async()=>{const b=$('share');try{await navigator.clipboard.writeText('https://antoniovandijck.github.io/four-color-theorem/');b.textContent='Link copied'}catch{b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy link',1800)};
+
+// The shapes.
+let shapes=[],chosen=0,size=0,cols=0;
+function disc(x,s,cx,cy,r,thin){
+  const at=i=>i<s.n?[cx+s.p[2*i]/999*r,cy-s.p[2*i+1]/999*r]:null,rim=i=>-(Math.PI/2+2*Math.PI*i/s.r);
+  const fill=(k,a)=>{x.globalAlpha=a;x.fillStyle=COLORS[s.c[k]];x.fill();x.globalAlpha=1;x.stroke()};
+  x.strokeStyle='#12162b';x.lineWidth=thin;x.lineJoin='round';
+  s.g.forEach((g,i)=>{x.beginPath();g.forEach(v=>x.lineTo(...at(v)));x.arc(cx,cy,r,rim(i+1),rim(i),false);x.closePath();fill(s.f.length+i,.5)});
+  s.f.forEach((f,i)=>{x.beginPath();f.forEach(v=>x.lineTo(...at(v)));x.closePath();fill(i,1)})}
+function grid(){
+  const w=$('grid').clientWidth;cols=Math.max(9,Math.round(w/(w>600?31:38)));size=w/cols;
+  const x=fit($('grid'),Math.ceil(shapes.length/cols)*size);
+  shapes.forEach((s,i)=>disc(x,s,(i%cols+.5)*size,(Math.floor(i/cols)+.5)*size,size*.45,.8));
+  x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc((chosen%cols+.5)*size,(Math.floor(chosen/cols)+.5)*size,size*.48,0,7);x.stroke();show()}
+function show(){
+  const s=shapes[chosen],w=$('big').clientWidth,x=fit($('big'),w);disc(x,s,w/2,w/2,w*.485,2.5);
+  $('about').textContent=`Shape ${chosen+1}: ${s.f.length} countries, with a ring of ${s.r} more around them (paler).`}
+const pick=i=>{if(!shapes.length||i<0||i>=shapes.length||i===chosen)return;chosen=i;grid()};
+$('grid').onpointermove=$('grid').onpointerdown=e=>{const r=$('grid').getBoundingClientRect();pick(Math.floor((e.clientY-r.top)/size)*cols+Math.min(cols-1,Math.floor((e.clientX-r.left)/size)))};
+$('grid').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key];if(d){e.preventDefault();pick(chosen+d)}};
+fetch('configs.json').then(r=>r.json()).then(d=>{shapes=d;grid()}).catch(()=>$('about').textContent='The shapes could not be loaded.');
+const size_map=()=>{const w=$('map').clientWidth;if(w===W)return;W=w;H=Math.round(Math.max(320,Math.min(560,innerHeight*.62)));fit($('map'),H);fresh();if(shapes.length)grid()};
+const ro=new ResizeObserver(size_map);ro.observe($('map'));size_map();
+const mo=new MutationObserver(paint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}</script></body></html>

@@ -1,0 +1,128 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Eqᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-symm, Iff-trans
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use Membership
+from ml.Base.Prop use El, Ω
+from ml.Init.Classical use or_iff_not_imp_left
+from ml.Init.Core use Std-Refl
+from ml.Init.PropLemmas use forall₄_congr
+from ml.Init.SimpLemmas use or_iff_right_of_imp
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership
+from ml.Mathlib.Order.Defs.Unbundled use of_eq
+from std.Logic use ◌↔◌, ◌∨₁◌
+
+abbrev pub Set-Pairwiseᵖ {ℓu_1} : {α : Type ℓu_1} (s : Set {ℓu_1} α) (r : α → α → Ω) → Ω
+Set-Pairwiseᵖ {α} s r = Allᵖ {ℓu_1} α (λ x. Allᵖ {0} (El ((Set-inst_membership {ℓu_1} {α = α}).mem
+  s x)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El ((Set-inst_membership {ℓu_1} {α = α}).mem s y)) (λ _. Allᵖ {0}
+  (El (◌≢ᵖ◌ {ℓu_1} {A = α} x y)) (λ _. r x y)))))
+
+pub record Set-Pairwise {ℓu_1} {α : Type ℓu_1} (s : Set {ℓu_1} α) (r : α → α → Ω) : Type 0 where
+  pub out : El (Set-Pairwiseᵖ {ℓu_1} {α = α} s r)
+
+abbrev pub Set-pairwise_iff_of_refl {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (cα : Coded {ℓu_1} α) → (r : α → α → Ω) → (s : s2) → (i1 : Std-Refl {ℓu_1} {α = α} r) →
+    ◌↔◌ {0, ℓu_1} (Set-Pairwise {ℓu_1} {α = α} s r) ((a : α) → s4 s a → (b : α) → s4 s b →
+    El (r a b))
+Set-pairwise_iff_of_refl = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ cα. λ r. λ s. λ i1.
+  let s5 : s2 → α → Ω = s3.mem in
+  let s6 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  let s7 : ◌↔◌ {ℓu_1, ℓu_1} ((a : α) → El (s5 s a) → (b : α) → El (s5 s b) → El (Allᵖ {0}
+  (El (s6 a b)) (λ _. r a b))) ((a : α) → El (s5 s a) → (b : α) → El (s5 s b) → El (r a b)) = forall₄_congr {ℓu_1, 0, ℓu_1, 0}
+  α (λ a. El (s5 s a)) (λ _ _. α) (λ _ _ a. El (s5 s a)) (λ a _ b _. Allᵖ {0} (El (s6 a b)) (λ _. r a b))
+  (λ a _ b _. r a b) (λ b _ a _.
+  let s8 : Ω = Eqᵖ {ℓu_1} α b a in
+  let s9 = El (Notᵖ s8) in
+  let s10 : Ω = Allᵖ {0} s9 (λ _. r b a) in
+  let s11 : Ω = Orᵖ s8 (r b a) in
+  let s12 = El s8 in
+  let s13 = El (r b a) in
+  let s14 : ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} s12 s13) s13 = or_iff_right_of_imp s8 (r b a) (λ x. of_eq {ℓu_1}
+  α r i1 b a (≡ᵖ_elim {ℓu_1} α cα b a x)) in
+  Iff-trans {a = s10} {b = s11} {c = r b a} (Iff-symm {a = s11} {b = s10} (λ x. ∀ᵖ_intro {0} s9 (λ _. r b
+  a) (λ a1. (or_iff_not_imp_left s8 (r b a)).0 (∨ᵖ_elim {0, 0} s8 (r b a) s12 s13 (λ x1. x1) (λ x1. x1) x)
+  (¬ᵖ_elim s8 a1)), λ x. ∨ᵖ_intro {0, 0} s8 (r b a) s12 s13 (λ x1. x1) (λ x1. x1) ((or_iff_not_imp_left
+  s8 (r b a)).1 (λ a1. ∀ᵖ_elim {0} s9 (λ _. r b a) x (¬ᵖ_intro s8 a1))))) (λ x. s14.0 (∨ᵖ_elim {0, 0}
+  s8 (r b a) s12 s13 (λ x1. x1) (λ x1. x1) x), λ x. ∨ᵖ_intro {0, 0} s8 (r b a) s12 s13 (λ x1. x1) (λ x1. x1)
+  (s14.1 x))) in
+  (λ x a a1 b a2. s7.0 (λ a3 b1 c d. ∀ᵖ_elim {0} (El (s5 s c)) (λ _. Allᵖ {0} (El (s6 a3 c)) (λ _. r a3
+  c)) (∀ᵖ_elim {ℓu_1} α (λ c1. Allᵖ {0} (El (s5 s c1)) (λ _. Allᵖ {0} (El (s6 a3 c1)) (λ _. r a3 c1)))
+  (∀ᵖ_elim {0} (El (s5 s a3)) (λ _. Allᵖ {ℓu_1} α (λ c1. Allᵖ {0} (El (s5 s c1)) (λ _. Allᵖ {0}
+  (El (s6 a3 c1)) (λ _. r a3 c1)))) (∀ᵖ_elim {ℓu_1} α (λ a4. Allᵖ {0} (El (s5 s a4)) (λ _. Allᵖ {ℓu_1}
+  α (λ b2. Allᵖ {0} (El (s5 s b2)) (λ _. Allᵖ {0} (El (s6 a4 b2)) (λ _. r a4 b2))))) x.out a3) b1) c) d)
+  a a1.out b a2.out, λ x. record { out = ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s5 s a)) (λ _. Allᵖ {ℓu_1}
+  α (λ b. Allᵖ {0} (El (s5 s b)) (λ _. Allᵖ {0} (El (s6 a b)) (λ _. r a b))))) (λ a. ∀ᵖ_intro {0} (El
+  (s5 s a)) (λ _. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (s5 s a1)) (λ _. Allᵖ {0} (El (s6 a a1)) (λ _. r
+  a a1)))) (λ b. ∀ᵖ_intro {ℓu_1} α (λ a1. Allᵖ {0} (El (s5 s a1)) (λ _. Allᵖ {0} (El (s6 a a1)) (λ _. r
+  a a1))) (λ c. ∀ᵖ_intro {0} (El (s5 s c)) (λ _. Allᵖ {0} (El (s6 a c)) (λ _. r a c)) (s7.1 (λ a1 b1 b2 a2. x
+  a1 (record { out = b1 }) b2 (record { out = a2 })) a b c)))) })
+
+abbrev pub Set-Pairwise-forall₂ {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (r : α → α → Ω)
+    (s : Set {ℓu_1} α) (i1 : Std-Refl {ℓu_1} {α = α} r) (a : Set-Pairwise {ℓu_1} {α = α} s r) (a' : α)
+    (a'' : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+    {α = α}⦄ s a') (b : α) (a''' : Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1}
+    {α = α}⦄ s b) → El (r a' b)
+Set-Pairwise-forall₂ α cα r s i1 a a' a'' b a''' = (Set-pairwise_iff_of_refl {ℓu_1} α cα r s i1).0 a a'
+  a'' b a'''
+
+abbrev pub Set-Pairwise-imp_on {ℓu_1} : (α : Type ℓu_1) → (r : α → α → Ω) → (p : α → α → Ω) →
+    (s : Set {ℓu_1} α) → (h : Set-Pairwise {ℓu_1} {α = α} s r) → (hrp : Set-Pairwise {ℓu_1} {α = α}
+    s (λ a b. Allᵖ {0} (El (r a b)) (λ _. p a b))) → Set-Pairwise {ℓu_1} {α = α} s p
+Set-Pairwise-imp_on = λ α. λ r. λ p. λ s. λ h. λ hrp.
+  let s2 : Set {ℓu_1} α → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  let s3 = ◌≢ᵖ◌ {ℓu_1} {A = α} in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (s2 s b)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0}
+  (El (s2 s y)) (λ _. Allᵖ {0} (El (s3 b y)) (λ _. p b y))))) (λ x.
+  let s4 = El (s2 s x) in
+  ∀ᵖ_intro {0} s4 (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0} (El (s3 x y))
+  (λ _. p x y)))) (λ ha. ∀ᵖ_intro {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0} (El (s3 x
+  y)) (λ _. p x y))) (λ x1.
+  let s5 = El (s2 s x1) in
+  let s6 = El (s3 x x1) in
+  let s7 : Ω = Allᵖ {0} (El (r x x1)) (λ _. p x x1) in
+  ∀ᵖ_intro {0} s5 (λ _. Allᵖ {0} s6 (λ _. p x x1)) (λ hb. ∀ᵖ_intro {0} s6 (λ _. p x x1) (λ hab. ∀ᵖ_elim {0}
+  (El (r x x1)) (λ _. p x x1) (∀ᵖ_elim {0} s6 (λ _. s7) (∀ᵖ_elim {0} s5 (λ _. Allᵖ {0} s6 (λ _. s7))
+  (∀ᵖ_elim {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0} (El (s3 x y)) (λ _. Allᵖ {0} (El
+  (r x y)) (λ _. p x y)))) (∀ᵖ_elim {0} s4 (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0}
+  (El (s3 x y)) (λ _. Allᵖ {0} (El (r x y)) (λ _. p x y))))) (∀ᵖ_elim {ℓu_1} α (λ b. Allᵖ {0} (El
+  (s2 s b)) (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0} (El (s3 b y)) (λ _. Allᵖ {0}
+  (El (r b y)) (λ _. p b y)))))) hrp.out x) ha) x1) hb) hab) (∀ᵖ_elim {0} s6 (λ _. r x x1) (∀ᵖ_elim {0}
+  s5 (λ _. Allᵖ {0} s6 (λ _. r x x1)) (∀ᵖ_elim {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0}
+  (El (s3 x y)) (λ _. r x y))) (∀ᵖ_elim {0} s4 (λ _. Allᵖ {ℓu_1} α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0}
+  (El (s3 x y)) (λ _. r x y)))) (∀ᵖ_elim {ℓu_1} α (λ b. Allᵖ {0} (El (s2 s b)) (λ _. Allᵖ {ℓu_1}
+  α (λ y. Allᵖ {0} (El (s2 s y)) (λ _. Allᵖ {0} (El (s3 b y)) (λ _. r b y))))) h.out x) ha) x1) hb) hab)))))) }
+
+abbrev pub Pairwiseᵖ {ℓu_1} : {α : Type ℓu_1} (r : α → α → Ω) → Ω
+Pairwiseᵖ {α} r = Allᵖ {ℓu_1} α (λ i. Allᵖ {ℓu_1} α (λ j. Allᵖ {0} (El (◌≢ᵖ◌ {ℓu_1} {A = α}
+  i j)) (λ _. r i j)))
+
+pub record Pairwise {ℓu_1} {α : Type ℓu_1} (r : α → α → Ω) : Type 0 where
+  pub out : El (Pairwiseᵖ {ℓu_1} {α = α} r)
+
+abbrev pub Set-pairwise_of_forall {ℓu_1} : (α : Type ℓu_1) → (s : Set {ℓu_1} α) → (r : α → α →
+    Ω) → (h : (a : α) → (b : α) → El (r a b)) → Set-Pairwise {ℓu_1} {α = α} s r
+Set-pairwise_of_forall = λ α. λ s. λ r. λ h.
+  let s2 : Set {ℓu_1} α → α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s2 s a)) (λ _. Allᵖ {ℓu_1} α (λ b. Allᵖ {0}
+  (El (s2 s b)) (λ _. Allᵖ {0} (El (◌≢ᵖ◌ {ℓu_1} {A = α} a b)) (λ _. r a b))))) (λ b. ∀ᵖ_intro {0}
+  (El (s2 s b)) (λ _. Allᵖ {ℓu_1} α (λ b1. Allᵖ {0} (El (s2 s b1)) (λ _. Allᵖ {0} (El (◌≢ᵖ◌ {ℓu_1}
+  {A = α} b b1)) (λ _. r b b1)))) (λ _. ∀ᵖ_intro {ℓu_1} α (λ b1. Allᵖ {0} (El (s2 s b1)) (λ _. Allᵖ {0}
+  (El (◌≢ᵖ◌ {ℓu_1} {A = α} b b1)) (λ _. r b b1))) (λ b1.
+  let s3 = El (◌≢ᵖ◌ {ℓu_1} {A = α} b b1) in
+  ∀ᵖ_intro {0} (El (s2 s b1)) (λ _. Allᵖ {0} s3 (λ _. r b b1)) (λ _. ∀ᵖ_intro {0} s3 (λ _. r b b1)
+  (λ _. h b b1))))) }
+
+abbrev pub Set-Pairwise-imp {ℓu_1} : (α : Type ℓu_1) → (r : α → α → Ω) → (p : α → α → Ω) →
+    (s : Set {ℓu_1} α) → (h : Set-Pairwise {ℓu_1} {α = α} s r) → (hpq : (a : α) → (b : α) → El
+    (r a b) → El (p a b)) → Set-Pairwise {ℓu_1} {α = α} s p
+Set-Pairwise-imp = λ α. λ r. λ p. λ s. λ h. λ hpq. Set-Pairwise-imp_on {ℓu_1} α r p s h (Set-pairwise_of_forall {ℓu_1}
+  α s (λ a b. Allᵖ {0} (El (r a b)) (λ _. p a b)) (λ a b. ∀ᵖ_intro {0} (El (r a b)) (λ _. p a b) (hpq
+  a b)))

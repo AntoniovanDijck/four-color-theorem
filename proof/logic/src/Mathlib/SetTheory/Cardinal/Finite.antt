@@ -1,0 +1,364 @@
+from ml.Base.Data use Prod, Prod-coded, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Iffᵖ, Notᵖ, Orᵖ, Trueᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_true
+from ml.Base.Logic use Nonemptyᵖ
+from ml.Base.Nat use Nat-add, Nat-mul
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Subsingleton, Sum, Sum-coded, gt_iff_lt-simp_1
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Function use Injective
+from ml.Init.Prelude use Subtype, Subtype-coded, inst_le_nat, inst_lt_nat
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Algebra.Group.Hom.Defs use map-add
+from ml.Mathlib.Algebra.Order.Hom.Ring use OrderRingHom, OrderRingHom-inst_fun_like, OrderRingHom-inst_ring_hom_class
+from ml.Mathlib.Algebra.Ring.Defs use NonAssocSemiring, Semiring-to_non_assoc_semiring
+from ml.Mathlib.Basic.Finite.Defs use Finite, Finite-dec, Finite-enc, Finiteᵖ, Infinite, Infinite-dec, Infinite-enc, Infiniteᵖ
+from ml.Mathlib.Basic.IsEmpty.Basic use not_is_empty_iff-simp_1
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty, IsEmpty-dec, IsEmpty-enc, IsEmptyᵖ
+from ml.Mathlib.Data.ENat.Basic use inst_add_e_nat, inst_add_e_nat-aux_1, inst_preorder_e_nat, inst_zero_e_nat-aux_1
+from ml.Mathlib.Data.ENat.Defs use ENat, ENat-coded, ENat-inst_nat_cast, inst_top_e_nat-aux_1
+from ml.Mathlib.Data.ENat.Monoid use inst_comm_semiring_e_nat
+from ml.Mathlib.Data.Fintype.Card use Fintype-card
+from ml.Mathlib.Data.Fintype.Defs use Fintype
+from ml.Mathlib.Data.Fintype.EquivFin use Fintype-of_finite
+from ml.Mathlib.Data.Fintype.Sum use Fintype-card-sum, inst_fintype_sum
+from ml.Mathlib.Data.Nat.Cast.Basic use map-nat_cast
+from ml.Mathlib.Data.Set.Defs use Set, Set-image, Set-inst_membership, Set-univ
+from ml.Mathlib.Data.Set.Operations use Set-InjOn
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-of_bijective, Equiv-symm
+from ml.Mathlib.Logic.Equiv.Set use Equiv-Set-image_of_inj_on, Equiv-Set-univ
+from ml.Mathlib.Logic.Function.Defs use Bijective
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.SetTheory.Cardinal.Basic use Cardinal-aleph0-le_mk, Cardinal-aleph0-le_mk_iff, Cardinal-lift_mk_le-lift_mk_of_injective, Cardinal-mk_lt-aleph0-simp_1, Cardinal-mk_lt-aleph0_iff
+from ml.Mathlib.SetTheory.Cardinal.Defs use Cardinal, Cardinal-aleph0, Cardinal-coded, Cardinal-inst_add, Cardinal-inst_zero, Cardinal-lift, Cardinal-mk, Cardinal-mk_eq-zero, Cardinal-mk_eq-zero_iff, Cardinal-mk_prod, Cardinal-mk_sum
+from ml.Mathlib.SetTheory.Cardinal.ENat use Cardinal-to_e_nat, Cardinal-to_e_nat-eq-top, Cardinal-to_e_nat-eq-zero-simp_1, Cardinal-to_e_nat-lift, Cardinal-to_e_nat_congr
+from ml.Mathlib.SetTheory.Cardinal.Order use Cardinal-CommSemiring, Cardinal-inst_le, Cardinal-lift-lt-aleph0-simp_1, Cardinal-mk_fintype, Cardinal-partial_order
+from ml.Mathlib.SetTheory.Cardinal.ToNat use Cardinal-mk_to_nat-eq-card, Cardinal-to_nat, Cardinal-to_nat-eq-one_iff_unique, Cardinal-to_nat-eq-zero-simp_1, Cardinal-to_nat-le-to_nat, Cardinal-to_nat-lift, Cardinal-to_nat-mul, Cardinal-to_nat_congr, Cardinal-to_nat_pos-simp_1, Cardinal-zero-to_nat
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub ENat-card {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ → ENat
+ENat-card α ⦃cα⦄ = (Cardinal-to_e_nat {ℓu_3}).to_ring_hom.to_monoid_hom.to_one_hom.to_fun (Cardinal-mk {ℓu_3}
+  α ⦃ca = cα⦄)
+
+abbrev pub ENat-card_congr {ℓu_3 ℓu_4} : (α : Type ℓu_3) (cα : Coded {ℓu_3} α) (β : Type ℓu_4) (cβ : Coded {ℓu_4}
+    β) (f : Equiv {ℓu_3, ℓu_4} α β) → ◌≡◌ {0} {A = ENat} (ENat-card {ℓu_3} α ⦃cα = cα⦄)
+    (ENat-card {ℓu_4} β ⦃cα = cβ⦄)
+ENat-card_congr α cα β cβ f = Cardinal-to_e_nat_congr {ℓu_3, ℓu_4} α cα β cβ f
+
+abbrev pub ENat-card-eq-top_of_infinite-simp_1_3 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 : Ω = (Cardinal-inst_le {ℓu}).le (Cardinal-aleph0 {ℓu}) (Cardinal-mk {ℓu} α ⦃ca = cα⦄) in
+    (i1 : Infinite {ℓu} α) → ◌≡◌ {0} {A = Ω} s1 Trueᵖ
+ENat-card-eq-top_of_infinite-simp_1_3 = λ α. λ cα.
+  let s1 : Ω = (Cardinal-inst_le {ℓu}).le (Cardinal-aleph0 {ℓu}) (Cardinal-mk {ℓu} α ⦃ca = cα⦄) in
+  λ i1. eq_true {p = s1} (Cardinal-aleph0-le_mk {ℓu} α cα i1).out
+
+abbrev pub Nat-card {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ → ℕ
+Nat-card α ⦃cα⦄ = (Cardinal-to_nat {ℓu_3}).to_zero_hom.to_fun (Cardinal-mk {ℓu_3} α ⦃ca = cα⦄)
+
+abbrev pub Nat-card-le-card_of_injective {ℓu ℓv} :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) → (cβ : Coded {ℓv} β) → (i1 : Finite {ℓv}
+    β) → (f : α → β) → (hf : Injective {ℓu, ℓv} {α = α} {β = β} f) → s1 (Nat-card {ℓu} α ⦃cα = cα⦄)
+    (Nat-card {ℓv} β ⦃cα = cβ⦄)
+Nat-card-le-card_of_injective =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ α. λ cα. λ β. λ cβ. λ i1. λ f. λ hf.
+  let s2 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+  let s3 : Cardinal {ℓv} = Cardinal-mk {ℓv} β ⦃ca = cβ⦄ in
+  let s4 : Cardinal {ℓu ⊔ ℓv} = Cardinal-lift {ℓu, ℓv} s3 in
+  coe 0 1 (i. s1 (Cardinal-to_nat-lift {ℓv, ℓu} s2 i) (Cardinal-to_nat-lift {ℓu, ℓv} s3 i)) (Cardinal-to_nat-le-to_nat {ℓu ⊔ ℓv}
+  (Cardinal-lift {ℓv, ℓu} s2) s4 (Cardinal-lift_mk_le-lift_mk_of_injective {ℓu, ℓv} α cα β cβ f hf)
+  (record { out = coe 1 0 (i. El (gt_iff_lt-simp_1 {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-partial_order {ℓu ⊔ ℓv}).to_preorder.to_lt
+  (Cardinal-aleph0 {ℓu ⊔ ℓv}) s4 i)) (coe 1 0 (i. El (Cardinal-lift-lt-aleph0-simp_1 {ℓv, ℓu} s3 i)) (coe 1 0 (i. El
+  (Cardinal-mk_lt-aleph0-simp_1 {ℓv} β cβ i1 i)) ⊤ᵖ_intro)) }))
+
+abbrev pub Nat-card-eq-one_iff_unique {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) → ◌↔◌ {0, ℓu_1}
+    (◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} α ⦃cα = cα⦄) 1) ((Subsingleton {ℓu_1} α) × El (Nonemptyᵖ {ℓu_1}
+    α))
+Nat-card-eq-one_iff_unique α cα = Cardinal-to_nat-eq-one_iff_unique {ℓu_1} α cα
+
+abbrev pub Nat-card_pos_iff-simp_1_3 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 : Ω = (Cardinal-partial_order {ℓu}).to_preorder.to_lt.lt (Cardinal-mk {ℓu} α ⦃ca = cα⦄) (Cardinal-aleph0 {ℓu}) in
+    ◌≡◌ {0} {A = Ω} s1 (Finiteᵖ {ℓu} α)
+Nat-card_pos_iff-simp_1_3 = λ α. λ cα.
+  let s1 : Ω = (Cardinal-partial_order {ℓu}).to_preorder.to_lt.lt (Cardinal-mk {ℓu} α ⦃ca = cα⦄) (Cardinal-aleph0 {ℓu}) in
+  propext {a = s1} {b = Finiteᵖ {ℓu} α} (λ x. Finite-enc {ℓu} α ((Cardinal-mk_lt-aleph0_iff {ℓu} α cα).0
+  (record { out = x })), λ x. ((Cardinal-mk_lt-aleph0_iff {ℓu} α cα).1 (Finite-dec {ℓu} α x)).out)
+
+abbrev pub Nat-card-eq-fintype-card {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Fintype {ℓu_1}
+    α ⦃cα = cα⦄) → ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} α ⦃cα = cα⦄) (Fintype-card {ℓu_1}
+    α ⦃cα = cα⦄ ⦃i1 = i1⦄)
+Nat-card-eq-fintype-card α cα i1 = Cardinal-mk_to_nat-eq-card {ℓu_1} α cα i1
+
+abbrev pub Nat-card-sum {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = Sum {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) →
+    let s2 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    (i1 : Finite {ℓu_1} α) → (i2 : Finite {ℓu_2} β) → ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1 ⊔ ℓu_2}
+    s1 ⦃cα = s2⦄) (Nat-add (Nat-card {ℓu_1} α ⦃cα = cα⦄) (Nat-card {ℓu_2} β ⦃cα = cβ⦄))
+Nat-card-sum = λ α. λ cα. λ β.
+  let s1 = Sum {ℓu_1, ℓu_2} α β in
+  λ cβ.
+  let s2 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Sum-coded {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  λ i1. λ i2.
+  let s3 : Fintype {ℓu_1} α ⦃cα = cα⦄ = Fintype-of_finite {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s4 : Fintype {ℓu_2} β ⦃cα = cβ⦄ = Fintype-of_finite {ℓu_2} β ⦃cα = cβ⦄ ⦃i1 = i2⦄ in
+  let s5 : ℕ = Nat-add (Fintype-card {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = s3⦄) (Fintype-card {ℓu_2} β ⦃cα = cβ⦄
+  ⦃i1 = s4⦄) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-card-eq-fintype-card {ℓu_1 ⊔ ℓu_2} s1 s2 (inst_fintype_sum {ℓu_1, ℓu_2}
+  α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ ⦃i1 = s3⦄ ⦃i2 = s4⦄) i) (Nat-add (Nat-card-eq-fintype-card {ℓu_1}
+  α cα s3 i) (Nat-card-eq-fintype-card {ℓu_2} β cβ s4 i))) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Fintype-card-sum {ℓu_1, ℓu_2}
+  α cα β cβ s3 s4 i) s5) (λ _. s5))
+
+abbrev pub ENat-card-eq-top_of_infinite-simp_1_2 {ℓu} : (c : Cardinal {ℓu}) →
+    let s1 : ENat = (Cardinal-to_e_nat {ℓu}).to_ring_hom.to_monoid_hom.to_one_hom.to_fun c in
+    let s2 : Ω = Eqᵖ {0} ENat s1 inst_top_e_nat-aux_1 in
+    let s3 : Ω = (Cardinal-inst_le {ℓu}).le (Cardinal-aleph0 {ℓu}) c in
+    ◌≡◌ {0} {A = Ω} s2 s3
+ENat-card-eq-top_of_infinite-simp_1_2 = λ c.
+  let s1 : ENat = (Cardinal-to_e_nat {ℓu}).to_ring_hom.to_monoid_hom.to_one_hom.to_fun c in
+  let s2 : Ω = Eqᵖ {0} ENat s1 inst_top_e_nat-aux_1 in
+  let s3 : Ω = (Cardinal-inst_le {ℓu}).le (Cardinal-aleph0 {ℓu}) c in
+  propext {a = s2} {b = s3} (λ x. ((Cardinal-to_e_nat-eq-top {ℓu} c).0 (≡ᵖ_elim {0} ENat ENat-coded s1 inst_top_e_nat-aux_1
+  x)).out, λ x. ≡ᵖ_intro {0} ENat s1 inst_top_e_nat-aux_1 ((Cardinal-to_e_nat-eq-top {ℓu} c).1 (record {
+  out = x })))
+
+abbrev pub ENat-card-eq-top_of_infinite {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 : ENat = ENat-card {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : Infinite {ℓu_1} α) → ◌≡◌ {0} {A = ENat} s1 inst_top_e_nat-aux_1
+ENat-card-eq-top_of_infinite = λ α. λ cα.
+  let s1 : ENat = ENat-card {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. ≡ᵖ_elim {0} ENat ENat-coded s1 inst_top_e_nat-aux_1 (coe 1 0 (i. El (ENat-card-eq-top_of_infinite-simp_1_2 {ℓu_1}
+  (Cardinal-mk {ℓu_1} α ⦃ca = cα⦄) i)) (coe 1 0 (i. El (ENat-card-eq-top_of_infinite-simp_1_3 {ℓu_1} α
+  cα i1 i)) ⊤ᵖ_intro))
+
+abbrev pub Nat-card_congr {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2) (cβ : Coded {ℓu_2}
+    β) (f : Equiv {ℓu_1, ℓu_2} α β) → ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} α ⦃cα = cα⦄) (Nat-card {ℓu_2}
+    β ⦃cα = cβ⦄)
+Nat-card_congr α cα β cβ f = Cardinal-to_nat_congr {ℓu_1, ℓu_2} α cα β cβ f
+
+abbrev pub Nat-card-eq_of_bijective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (hf : Bijective {ℓu_1, ℓu_2} {α = α} {β = β} f) →
+    ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} α ⦃cα = cα⦄) (Nat-card {ℓu_2} β ⦃cα = cβ⦄)
+Nat-card-eq_of_bijective = λ α. λ cα. λ β. λ cβ. λ f. λ hf. Nat-card_congr {ℓu_1, ℓu_2} α cα β
+  cβ (Equiv-of_bijective {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ f hf)
+
+abbrev pub ENat-card-image_of_InjOn {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    (cβ : Coded {ℓu_4} β) → (f : α → β) → (s : Set {ℓu_3} α) →
+    let s2 : β → Ω = (Set-inst_membership {ℓu_4} {α = β}).mem (Set-image {ℓu_3, ℓu_4} {α = α} {β = β}
+    f s) in
+    let s3 = Subtype {ℓu_4} {α = β} s2 in
+    let s4 : Coded {ℓu_4} s3 = Subtype-coded {ℓu_4} {α = β} ⦃cα = cβ⦄ {p = s2} in
+    let s5 : α → Ω = (Set-inst_membership {ℓu_3} {α = α}).mem s in
+    let s6 = Subtype {ℓu_3} {α = α} s5 in
+    let s7 : Coded {ℓu_3} s6 = Subtype-coded {ℓu_3} {α = α} ⦃cα = cα⦄ {p = s5} in
+    (h : Set-InjOn {ℓu_3, ℓu_4} {α = α} {β = β} f s) → ◌≡◌ {0} {A = ENat} (ENat-card {ℓu_4} s3
+    ⦃cα = s4⦄) (ENat-card {ℓu_3} s6 ⦃cα = s7⦄)
+ENat-card-image_of_InjOn = λ α. λ cα. λ β. λ cβ. λ f. λ s.
+  let s2 : β → Ω = (Set-inst_membership {ℓu_4} {α = β}).mem (Set-image {ℓu_3, ℓu_4} {α = α} {β = β}
+  f s) in
+  let s3 = Subtype {ℓu_4} {α = β} s2 in
+  let s4 : Coded {ℓu_4} s3 = Subtype-coded {ℓu_4} {α = β} ⦃cα = cβ⦄ {p = s2} in
+  let s5 : α → Ω = (Set-inst_membership {ℓu_3} {α = α}).mem s in
+  let s6 = Subtype {ℓu_3} {α = α} s5 in
+  let s7 : Coded {ℓu_3} s6 = Subtype-coded {ℓu_3} {α = α} ⦃cα = cα⦄ {p = s5} in
+  λ h. ENat-card_congr {ℓu_4, ℓu_3} s3 s4 s6 s7 (Equiv-symm {ℓu_3, ℓu_4} {α = s6} {β = s3} (Equiv-Set-image_of_inj_on {ℓu_3, ℓu_4}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ f s h))
+
+abbrev pub Nat-card-eq-zero-simp_1_2 {ℓu} :
+    let s1 : Cardinal {ℓu} = (Cardinal-inst_zero {ℓu}).zero in
+    (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s2 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+    let s3 : Ω = Eqᵖ {ℓu + 1} (Cardinal {ℓu}) s2 s1 in
+    ◌≡◌ {0} {A = Ω} s3 (IsEmptyᵖ {ℓu} α)
+Nat-card-eq-zero-simp_1_2 =
+  let s1 : Cardinal {ℓu} = (Cardinal-inst_zero {ℓu}).zero in
+  λ α. λ cα.
+  let s2 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+  let s3 : Ω = Eqᵖ {ℓu + 1} (Cardinal {ℓu}) s2 s1 in
+  propext {a = s3} {b = IsEmptyᵖ {ℓu} α} (λ x. IsEmpty-enc {ℓu} α ((Cardinal-mk_eq-zero_iff {ℓu} α cα).0
+  (≡ᵖ_elim {ℓu + 1} (Cardinal {ℓu}) (Cardinal-coded {ℓu}) s2 s1 x)), λ x. ≡ᵖ_intro {ℓu + 1} (Cardinal {ℓu})
+  s2 s1 ((Cardinal-mk_eq-zero_iff {ℓu} α cα).1 (IsEmpty-dec {ℓu} α x)))
+
+abbrev pub ENat-card-eq-zero_iff_empty {ℓu_3} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) →
+    let s1 : ENat = ENat-card {ℓu_3} α ⦃cα = cα⦄ in
+    ◌↔◌ {0, ℓu_3} (◌≡◌ {0} {A = ENat} s1 inst_zero_e_nat-aux_1) (IsEmpty {ℓu_3} α)
+ENat-card-eq-zero_iff_empty = λ α. λ cα.
+  let s1 : ENat = ENat-card {ℓu_3} α ⦃cα = cα⦄ in
+  let s2 : Cardinal {ℓu_3} = (Cardinal-inst_zero {ℓu_3}).zero in
+  let s3 : Ω = IsEmptyᵖ {ℓu_3} α in
+  let s4 : Ω = Eqᵖ {0} ENat s1 inst_zero_e_nat-aux_1 in
+  let s5 : Cardinal {ℓu_3} = Cardinal-mk {ℓu_3} α ⦃ca = cα⦄ in
+  let s6 : Ω = Eqᵖ {ℓu_3 + 1} (Cardinal {ℓu_3}) s5 s2 in
+  let s7 = coe 0 1 (i. El (Iffᵖ s4 (propext {a = s6} {b = s3} (λ x. IsEmpty-enc {ℓu_3} α ((Cardinal-mk_eq-zero_iff {ℓu_3}
+  α cα).0 (≡ᵖ_elim {ℓu_3 + 1} (Cardinal {ℓu_3}) (Cardinal-coded {ℓu_3}) s5 s2 x)), λ x. ≡ᵖ_intro {ℓu_3 + 1}
+  (Cardinal {ℓu_3}) s5 s2 ((Cardinal-mk_eq-zero_iff {ℓu_3} α cα).1 (IsEmpty-dec {ℓu_3} α x))) i))) (coe 1 0 (i. El
+  (Iffᵖ (Cardinal-to_e_nat-eq-zero-simp_1 {ℓu_3} s5 i) s6)) (coe 1 0 (i. El (iff_self s6 i)) ⊤ᵖ_intro)) in
+  (λ x. IsEmpty-dec {ℓu_3} α (↔ᵖ_mp s4 s3 s7 (≡ᵖ_intro {0} ENat s1 inst_zero_e_nat-aux_1 x)), λ x. ≡ᵖ_elim {0}
+  ENat ENat-coded s1 inst_zero_e_nat-aux_1 (↔ᵖ_mpr s4 s3 s7 (IsEmpty-enc {ℓu_3} α x)))
+
+abbrev pub Nat-card_pos_iff-simp_1_2 {ℓu} :
+    let s1 : Cardinal {ℓu} = (Cardinal-inst_zero {ℓu}).zero in
+    (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s2 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+    let s3 : Ω = Eqᵖ {ℓu + 1} (Cardinal {ℓu}) s2 s1 in
+    ◌≡◌ {0} {A = Ω} s3 (IsEmptyᵖ {ℓu} α)
+Nat-card_pos_iff-simp_1_2 =
+  let s1 : Cardinal {ℓu} = (Cardinal-inst_zero {ℓu}).zero in
+  λ α. λ cα.
+  let s2 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+  let s3 : Ω = Eqᵖ {ℓu + 1} (Cardinal {ℓu}) s2 s1 in
+  propext {a = s3} {b = IsEmptyᵖ {ℓu} α} (λ x. IsEmpty-enc {ℓu} α ((Cardinal-mk_eq-zero_iff {ℓu} α cα).0
+  (≡ᵖ_elim {ℓu + 1} (Cardinal {ℓu}) (Cardinal-coded {ℓu}) s2 s1 x)), λ x. ≡ᵖ_intro {ℓu + 1} (Cardinal {ℓu})
+  s2 s1 ((Cardinal-mk_eq-zero_iff {ℓu} α cα).1 (IsEmpty-dec {ℓu} α x)))
+
+abbrev pub Nat-card_pos_iff {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : Ω = Nonemptyᵖ {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 : ℕ = Nat-card {ℓu_1} α ⦃cα = cα⦄ in
+    ◌↔◌ {0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 s2) ((El s1) × Finite {ℓu_1} α)
+Nat-card_pos_iff = λ α.
+  let s1 : Ω = Nonemptyᵖ {ℓu_1} α in
+  λ cα.
+  let s2 : ℕ = Nat-card {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Ω = Finiteᵖ {ℓu_1} α in
+  let s4 : Ω = Andᵖ s1 s3 in
+  let s5 : Ω = (inst_lt_nat).lt 0 s2 in
+  let s6 : Cardinal {ℓu_1} = Cardinal-mk {ℓu_1} α ⦃ca = cα⦄ in
+  let s7 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} ((inst_lt_nat).lt 0 ((Cardinal-to_nat {ℓu_1}).to_zero_hom.to_fun
+  s6)) (Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} (Notᵖ (Eqᵖ {ℓu_1 + 1} (Cardinal {ℓu_1}) s6 (Cardinal-inst_zero {ℓu_1}).zero))
+  (not_is_empty_iff-simp_1 {ℓu_1} α i2)) (λ i2. Notᵖ (Nat-card_pos_iff-simp_1_2 {ℓu_1} α cα i2))) i1)
+  (Nat-card_pos_iff-simp_1_3 {ℓu_1} α cα i1))) (Cardinal-to_nat_pos-simp_1 {ℓu_1} s6)) i) s4)) (coe 1 0 (i. El
+  (iff_self s4 i)) ⊤ᵖ_intro) in
+  (λ x.
+  let s8 = ↔ᵖ_mp s5 s4 s7 x.out in
+  (∧ᵖ_left s1 s3 s8, Finite-dec {ℓu_1} α (∧ᵖ_right s1 s3 s8)), λ x. record { out = ↔ᵖ_mpr s5 s4
+  s7 (∧ᵖ_intro s1 s3 x.0 (Finite-enc {ℓu_1} α x.1)) })
+
+abbrev pub Nat-card-prod {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    let s1 = Prod {ℓu_3, ℓu_4} α β in
+    (cβ : Coded {ℓu_4} β) →
+    let s2 : Coded {ℓu_3 ⊔ ℓu_4} s1 = Prod-coded {ℓu_3, ℓu_4} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+    ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_3 ⊔ ℓu_4} s1 ⦃cα = s2⦄) (Nat-mul (Nat-card {ℓu_3} α ⦃cα = cα⦄)
+    (Nat-card {ℓu_4} β ⦃cα = cβ⦄))
+Nat-card-prod = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu_3, ℓu_4} α β in
+  λ cβ.
+  let s2 : Coded {ℓu_3 ⊔ ℓu_4} s1 = Prod-coded {ℓu_3, ℓu_4} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  let s3 : Cardinal {ℓu_3 ⊔ ℓu_4} → ℕ = (Cardinal-to_nat {ℓu_3 ⊔ ℓu_4}).to_zero_hom.to_fun in
+  let s4 : Cardinal {ℓu_3} = Cardinal-mk {ℓu_3} α ⦃ca = cα⦄ in
+  let s5 : ℕ = s3 (Cardinal-mk {ℓu_3 ⊔ ℓu_4} s1 ⦃ca = s2⦄) in
+  let s6 : Cardinal {ℓu_4} = Cardinal-mk {ℓu_4} β ⦃ca = cβ⦄ in
+  let s7 : ℕ = Nat-mul ((Cardinal-to_nat {ℓu_3}).to_zero_hom.to_fun s4) ((Cardinal-to_nat {ℓu_4}).to_zero_hom.to_fun
+  s6) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} s5 (Nat-mul (Cardinal-to_nat-lift {ℓu_4, ℓu_3}
+  s4 i1) (Cardinal-to_nat-lift {ℓu_3, ℓu_4} s6 i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} s5 (Cardinal-to_nat-mul {ℓu_3 ⊔ ℓu_4}
+  (Cardinal-lift {ℓu_4, ℓu_3} s4) (Cardinal-lift {ℓu_3, ℓu_4} s6) i1)) (λ i1. s3 (Cardinal-mk_prod {ℓu_3, ℓu_4}
+  α cα β cβ i1)))) i) s7) (λ _. s7)
+
+abbrev pub ENat-card-eq-coe-fintype-card {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Fintype {ℓu_1}
+    α ⦃cα = cα⦄) →
+    let s1 : ℕ = Fintype-card {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    let s2 : ENat = Nat-cast {0} {R = ENat} ⦃i1 = ENat-inst_nat_cast⦄ s1 in
+    ◌≡◌ {0} {A = ENat} (ENat-card {ℓu_1} α ⦃cα = cα⦄) s2
+ENat-card-eq-coe-fintype-card = λ α. λ cα. λ i1.
+  let s1 : ℕ = Fintype-card {ℓu_1} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s2 : ENat = Nat-cast {0} {R = ENat} ⦃i1 = ENat-inst_nat_cast⦄ s1 in
+  let s3 : Cardinal {ℓu_1} → ENat = (Cardinal-to_e_nat {ℓu_1}).to_ring_hom.to_monoid_hom.to_one_hom.to_fun in
+  let s4 : NonAssocSemiring {ℓu_1 + 1} (Cardinal {ℓu_1}) = Semiring-to_non_assoc_semiring {ℓu_1 + 1} {α = Cardinal {ℓu_1}}
+  ⦃self = (Cardinal-CommSemiring {ℓu_1}).to_semiring⦄ in
+  let s5 : Preorder {ℓu_1 + 1} (Cardinal {ℓu_1}) = (Cardinal-partial_order {ℓu_1}).to_preorder in
+  let s6 : NonAssocSemiring {0} ENat = Semiring-to_non_assoc_semiring {0} {α = ENat} ⦃self = (inst_comm_semiring_e_nat).to_semiring⦄ in
+  coe 1 0 (i. ◌≡◌ {0} {A = ENat} ((coe 0 1 (i2. ◌≡◌ {0} {A = ENat} (s3 (Cardinal-mk {ℓu_1} α ⦃ca = cα⦄))
+  (map-nat_cast {ℓu_1 + 1, 0, ℓu_1 + 1} (Cardinal {ℓu_1}) (Cardinal-coded {ℓu_1}) ENat ENat-coded (OrderRingHom {ℓu_1 + 1, 0}
+  (Cardinal {ℓu_1}) ENat ⦃i1 = s4⦄ ⦃i2 = s5⦄ ⦃i3 = s6⦄ ⦃i4 = inst_preorder_e_nat⦄) s4 s6 (OrderRingHom-inst_fun_like {ℓu_1 + 1, 0}
+  {α = Cardinal {ℓu_1}} ⦃cα = Cardinal-coded {ℓu_1}⦄ {β = ENat} ⦃cβ = ENat-coded⦄ ⦃i1 = s4⦄
+  ⦃i2 = s5⦄ ⦃i3 = s6⦄ ⦃i4 = inst_preorder_e_nat⦄) (OrderRingHom-inst_ring_hom_class {ℓu_1 + 1, 0}
+  (Cardinal {ℓu_1}) (Cardinal-coded {ℓu_1}) ENat ENat-coded s4 s5 s6 inst_preorder_e_nat) (Cardinal-to_e_nat {ℓu_1})
+  s1 i2)) (λ i2. s3 (Cardinal-mk_fintype {ℓu_1} α cα i1 i2))) i) s2) (λ _. s2)
+
+abbrev pub Nat-card_of_is_empty {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : IsEmpty {ℓu_1}
+    α) → ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} α ⦃cα = cα⦄) 0
+Nat-card_of_is_empty = λ α. λ cα. λ i1.
+  let s1 : Cardinal {ℓu_1} → ℕ = (Cardinal-to_nat {ℓu_1}).to_zero_hom.to_fun in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 0 1 (i2. ◌≡◌ {0} {A = ℕ} (s1 (Cardinal-mk {ℓu_1} α ⦃ca = cα⦄))
+  (Cardinal-zero-to_nat {ℓu_1} i2)) (λ i2. s1 (Cardinal-mk_eq-zero {ℓu_1} α cα i1 i2))) i) 0) (λ _. 0)
+
+abbrev pub Nat-card-eq-zero-simp_1_3 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 : Ω = (Cardinal-inst_le {ℓu}).le (Cardinal-aleph0 {ℓu}) (Cardinal-mk {ℓu} α ⦃ca = cα⦄) in
+    ◌≡◌ {0} {A = Ω} s1 (Infiniteᵖ {ℓu} α)
+Nat-card-eq-zero-simp_1_3 = λ α. λ cα.
+  let s1 : Ω = (Cardinal-inst_le {ℓu}).le (Cardinal-aleph0 {ℓu}) (Cardinal-mk {ℓu} α ⦃ca = cα⦄) in
+  propext {a = s1} {b = Infiniteᵖ {ℓu} α} (λ x. Infinite-enc {ℓu} α ((Cardinal-aleph0-le_mk_iff {ℓu}
+  α cα).0 (record { out = x })), λ x. ((Cardinal-aleph0-le_mk_iff {ℓu} α cα).1 (Infinite-dec {ℓu} α x)).out)
+
+abbrev pub Nat-card-eq-zero {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = IsEmpty {ℓu_1} α in
+    let s2 = Infinite {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : ℕ = Nat-card {ℓu_1} α ⦃cα = cα⦄ in
+    ◌↔◌ {0, ℓu_1} (◌≡◌ {0} {A = ℕ} s3 0) (◌∨₁◌ {ℓu_1, 0} s1 s2)
+Nat-card-eq-zero = λ α.
+  let s1 = IsEmpty {ℓu_1} α in
+  let s2 = Infinite {ℓu_1} α in
+  λ cα.
+  let s3 : ℕ = Nat-card {ℓu_1} α ⦃cα = cα⦄ in
+  let s4 : Ω = IsEmptyᵖ {ℓu_1} α in
+  let s5 : Ω = Infiniteᵖ {ℓu_1} α in
+  let s6 : Ω = Orᵖ s4 s5 in
+  let s7 : Ω = Eqᵖ {0} ℕ s3 0 in
+  let s8 : Cardinal {ℓu_1} = Cardinal-mk {ℓu_1} α ⦃ca = cα⦄ in
+  let s9 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} ℕ ((Cardinal-to_nat {ℓu_1}).to_zero_hom.to_fun
+  s8) 0) (Orᵖ (Nat-card-eq-zero-simp_1_2 {ℓu_1} α cα i1) (Nat-card-eq-zero-simp_1_3 {ℓu_1} α cα i1)))
+  (Cardinal-to_nat-eq-zero-simp_1 {ℓu_1} s8)) i) s6)) (coe 1 0 (i. El (iff_self s6 i)) ⊤ᵖ_intro) in
+  (λ x. ∨ᵖ_elim {ℓu_1, 0} s4 s5 s1 s2 (IsEmpty-dec {ℓu_1} α) (Infinite-dec {ℓu_1} α) (↔ᵖ_mp s7
+  s6 s9 (≡ᵖ_intro {0} ℕ s3 0 x)), λ x. ≡ᵖ_elim {0} ℕ ℕ_coded s3 0 (↔ᵖ_mpr s7 s6 s9 (∨ᵖ_intro {ℓu_1, 0}
+  s4 s5 s1 s2 (IsEmpty-enc {ℓu_1} α) (Infinite-enc {ℓu_1} α) x)))
+
+abbrev pub Nat-card-univ {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem (Set-univ {ℓu_1} {α = α}) in
+    let s2 = Subtype {ℓu_1} {α = α} s1 in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Coded {ℓu_1} s2 = Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s1} in
+    ◌≡◌ {0} {A = ℕ} (Nat-card {ℓu_1} s2 ⦃cα = s3⦄) (Nat-card {ℓu_1} α ⦃cα = cα⦄)
+Nat-card-univ = λ α.
+  let s1 : α → Ω = (Set-inst_membership {ℓu_1} {α = α}).mem (Set-univ {ℓu_1} {α = α}) in
+  let s2 = Subtype {ℓu_1} {α = α} s1 in
+  λ cα.
+  let s3 : Coded {ℓu_1} s2 = Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {p = s1} in
+  Nat-card_congr {ℓu_1, ℓu_1} s2 s3 α cα (Equiv-Set-univ {ℓu_1} α)
+
+abbrev pub ENat-card-sum {ℓu_3 ℓu_4} : (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (β : Type ℓu_4) →
+    let s1 = Sum {ℓu_3, ℓu_4} α β in
+    (cβ : Coded {ℓu_4} β) →
+    let s2 : Coded {ℓu_3 ⊔ ℓu_4} s1 = Sum-coded {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    ◌≡◌ {0} {A = ENat} (ENat-card {ℓu_3 ⊔ ℓu_4} s1 ⦃cα = s2⦄) (inst_add_e_nat-aux_1 (ENat-card {ℓu_3}
+    α ⦃cα = cα⦄) (ENat-card {ℓu_4} β ⦃cα = cβ⦄))
+ENat-card-sum = λ α. λ cα. λ β.
+  let s1 = Sum {ℓu_3, ℓu_4} α β in
+  λ cβ.
+  let s2 : Coded {ℓu_3 ⊔ ℓu_4} s1 = Sum-coded {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s3 : Cardinal {ℓu_3 ⊔ ℓu_4} → ENat = (Cardinal-to_e_nat {ℓu_3 ⊔ ℓu_4}).to_ring_hom.to_monoid_hom.to_one_hom.to_fun in
+  let s4 : NonAssocSemiring {(ℓu_3 + 1) ⊔ (ℓu_4 + 1)} (Cardinal {ℓu_3 ⊔ ℓu_4}) = Semiring-to_non_assoc_semiring {(ℓu_3 + 1) ⊔ (ℓu_4 + 1)}
+  {α = Cardinal {ℓu_3 ⊔ ℓu_4}} ⦃self = (Cardinal-CommSemiring {ℓu_3 ⊔ ℓu_4}).to_semiring⦄ in
+  let s5 : Preorder {(ℓu_3 + 1) ⊔ (ℓu_4 + 1)} (Cardinal {ℓu_3 ⊔ ℓu_4}) = (Cardinal-partial_order {ℓu_3 ⊔ ℓu_4}).to_preorder in
+  let s6 : NonAssocSemiring {0} ENat = Semiring-to_non_assoc_semiring {0} {α = ENat} ⦃self = (inst_comm_semiring_e_nat).to_semiring⦄ in
+  let s7 : Cardinal {ℓu_3} = Cardinal-mk {ℓu_3} α ⦃ca = cα⦄ in
+  let s8 : ENat = s3 (Cardinal-mk {ℓu_3 ⊔ ℓu_4} s1 ⦃ca = s2⦄) in
+  let s9 : Cardinal {ℓu_4} = Cardinal-mk {ℓu_4} β ⦃ca = cβ⦄ in
+  let s10 : ENat = inst_add_e_nat-aux_1 ((Cardinal-to_e_nat {ℓu_3}).to_ring_hom.to_monoid_hom.to_one_hom.to_fun
+  s7) ((Cardinal-to_e_nat {ℓu_4}).to_ring_hom.to_monoid_hom.to_one_hom.to_fun s9) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ENat} ((coe 0 1 (i1. ◌≡◌ {0} {A = ENat} s8 (inst_add_e_nat-aux_1 (Cardinal-to_e_nat-lift {ℓu_3, ℓu_4}
+  s7 i1) (Cardinal-to_e_nat-lift {ℓu_4, ℓu_3} s9 i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = ENat} s8 (map-add {(ℓu_3 + 1) ⊔ (ℓu_4 + 1), 0, (ℓu_3 + 1) ⊔ (ℓu_4 + 1)}
+  (Cardinal {ℓu_3 ⊔ ℓu_4}) ENat ENat-coded (OrderRingHom {(ℓu_3 + 1) ⊔ (ℓu_4 + 1), 0} (Cardinal {ℓu_3 ⊔ ℓu_4})
+  ENat ⦃i1 = s4⦄ ⦃i2 = s5⦄ ⦃i3 = s6⦄ ⦃i4 = inst_preorder_e_nat⦄) (Cardinal-inst_add {ℓu_3 ⊔ ℓu_4})
+  inst_add_e_nat (OrderRingHom-inst_fun_like {(ℓu_3 + 1) ⊔ (ℓu_4 + 1), 0} {α = Cardinal {ℓu_3 ⊔ ℓu_4}}
+  ⦃cα = Cardinal-coded {ℓu_3 ⊔ ℓu_4}⦄ {β = ENat} ⦃cβ = ENat-coded⦄ ⦃i1 = s4⦄ ⦃i2 = s5⦄
+  ⦃i3 = s6⦄ ⦃i4 = inst_preorder_e_nat⦄) (OrderRingHom-inst_ring_hom_class {(ℓu_3 + 1) ⊔ (ℓu_4 + 1), 0}
+  (Cardinal {ℓu_3 ⊔ ℓu_4}) (Cardinal-coded {ℓu_3 ⊔ ℓu_4}) ENat ENat-coded s4 s5 s6 inst_preorder_e_nat).to_add_monoid_hom_class.to_add_hom_class
+  (Cardinal-to_e_nat {ℓu_3 ⊔ ℓu_4}) (Cardinal-lift {ℓu_4, ℓu_3} s7) (Cardinal-lift {ℓu_3, ℓu_4} s9)
+  i1)) (λ i1. s3 (Cardinal-mk_sum {ℓu_3, ℓu_4} α cα β cβ i1)))) i) s10) (λ _. s10)

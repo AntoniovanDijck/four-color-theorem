@@ -1,0 +1,147 @@
+//! Ranges of arities, from 5 to 9, where 9 stands for 9 and more.
+
+use std::marker::Model;
+
+#[derive(Clone, Copy)]
+pub struct Range {
+    pub low: u8,
+    pub high: u8,
+}
+
+impl Model for Range {
+    ghost Value = { specs.range.Range };
+    ghost Range = { λ low high. record { low = low; high = high } };
+}
+
+/// How the maps that fit one thing relate to those that fit another.
+#[derive(Clone, Copy)]
+pub enum Relation {
+    Disjoint,
+    Straddle,
+    Subset,
+}
+
+impl Model for Relation {
+    ghost Value = { specs.range.Relation };
+    ghost Disjoint = { specs.range.Disjoint };
+    ghost Straddle = { specs.range.Straddle };
+    ghost Subset = { specs.range.Subset };
+}
+
+pub fn any() -> Range
+    ensures { result ≡ specs.range.any }
+{
+    Range { low: 5, high: 9 }
+}
+
+impl Relation {
+    pub fn not_subset(self) -> Relation
+        ensures { result ≡ specs.range.not_subset self }
+    {
+        match self {
+            Relation::Disjoint => Relation::Disjoint,
+            Relation::Straddle => Relation::Straddle,
+            Relation::Subset => Relation::Straddle,
+        }
+    }
+
+    pub fn meet(self, other: Relation) -> Relation
+        ensures { result ≡ specs.range.both self other }
+    {
+        match self {
+            Relation::Disjoint => Relation::Disjoint,
+            Relation::Subset => other,
+            Relation::Straddle => other.not_subset(),
+        }
+    }
+
+    pub fn is_subset(self) -> bool
+        ensures { result ≡ specs.range.is_subset self }
+    {
+        match self {
+            Relation::Subset => true,
+            _ => false,
+        }
+    }
+
+    pub fn is_disjoint(self) -> bool
+        ensures { result ≡ specs.range.is_disjoint self }
+    {
+        match self {
+            Relation::Disjoint => true,
+            _ => false,
+        }
+    }
+}
+
+impl Range {
+    pub fn exactly(n: u8) -> Range
+        ensures { result ≡ specs.range.exactly n }
+    {
+        Range { low: n, high: n }
+    }
+
+    pub fn compare(self, other: Range) -> Relation
+        ensures { result ≡ specs.range.compare self other }
+    {
+        if self.high < other.low || other.high < self.low {
+            Relation::Disjoint
+        } else if other.low <= self.low && self.high <= other.high {
+            Relation::Subset
+        } else {
+            Relation::Straddle
+        }
+    }
+
+    pub fn meet(self, other: Range) -> Range
+        ensures { result ≡ specs.range.meet self other }
+    {
+        let low = if self.low < other.low { other.low } else { self.low };
+        let high = if self.high < other.high { self.high } else { other.high };
+        if low <= high { Range { low, high } } else { any() }
+    }
+
+    /// Whether `k` splits it in two.
+    pub fn splits_at(self, k: u8) -> bool
+        ensures { result ≡ specs.range.splits_at self k }
+    {
+        self.low <= k && k < self.high
+    }
+
+    /// Its half up to `k`, or the other one.
+    pub fn half(self, k: u8, low: bool) -> Range
+        ensures { result ≡ specs.range.half self k low }
+    {
+        if k < 5 || 8 < k {
+            any().meet(self)
+        } else if low {
+            Range { low: 5, high: k }.meet(self)
+        } else {
+            Range { low: k + 1, high: 9 }.meet(self)
+        }
+    }
+
+    /// The range without its highest arity, if it has several and an end.
+    pub fn lower(self) -> Option<Range>
+        ensures { result ≡ specs.range.lower self }
+    {
+        if self.high < 9 && self.low < self.high {
+            Some(Range { low: self.low, high: self.high - 1 })
+        } else {
+            None
+        }
+    }
+
+    /// Its highest arity.
+    pub fn top(self) -> u8
+        ensures { result ≡ self.high }
+    {
+        self.high
+    }
+
+    pub fn is_five(self) -> bool
+        ensures { result ≡ specs.range.is_five self }
+    {
+        self.low == 5 && self.high == 5
+    }
+}

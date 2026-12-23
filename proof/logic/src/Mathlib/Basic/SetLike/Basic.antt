@@ -1,0 +1,101 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Notᵖ, ↔ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use LE, Membership, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Function use Injective
+from ml.Mathlib.Data.Set.Basic use Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-ext, Set-inst_membership
+from ml.Mathlib.Order.Basic use PartialOrder-lift
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record SetLike {ℓu_1 ℓu_2} (A : Type ℓu_1) (B : Type ℓu_2) : Type (ℓu_1 ⊔ ℓu_2) where
+  pub coe' : A → Set {ℓu_2} B
+  pub coe_injective : Injective {ℓu_1, ℓu_2} {α = A} {β = Set {ℓu_2} B} coe'
+
+abbrev pub SetLike-inst_membership {ℓu_1 ℓu_2} : {A : Type ℓu_1} {B : Type ℓu_2} ⦃i : SetLike {ℓu_1, ℓu_2}
+    A B⦄ → Membership {ℓu_2, ℓu_1} B A
+SetLike-inst_membership {A} {B} ⦃i⦄ = record { mem = λ p. (Set-inst_membership {ℓu_2} {α = B}).mem (i.coe'
+  p) }
+
+abbrev pub SetLike-mem-coe {ℓu_1 ℓu_2} : (A : Type ℓu_1) → (B : Type ℓu_2) → (i : SetLike {ℓu_1, ℓu_2}
+    A B) → (p : A) → (x : B) → ◌↔◌ {0, 0} (Membership-mem {ℓu_2, ℓu_2} {α = B} {γ = Set {ℓu_2}
+    B} ⦃i = Set-inst_membership {ℓu_2} {α = B}⦄ (i.coe' p) x) (Membership-mem {ℓu_2, ℓu_1} {α = B} {γ = A}
+    ⦃i = SetLike-inst_membership {ℓu_1, ℓu_2} {A = A} {B = B} ⦃i = i⦄⦄ p x)
+SetLike-mem-coe = λ A. λ B. λ i. λ p. λ x.
+  let s1 : Ω = (Set-inst_membership {ℓu_2} {α = B}).mem (i.coe' p) x in
+  (λ x1. record { out = (Iff-rfl {a = s1}).0 x1.out }, λ x1. record { out = (Iff-rfl {a = s1}).1 x1.out })
+
+abbrev pub SetLike-mem-coe-simp_1 {ℓu_1 ℓu_2} : (A : Type ℓu_1) → (B : Type ℓu_2) → (i : SetLike {ℓu_1, ℓu_2}
+    A B) → (p : A) → (x : B) →
+    let s1 : Ω = (Set-inst_membership {ℓu_2} {α = B}).mem (i.coe' p) x in
+    let s2 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_2} {A = A} {B = B} ⦃i = i⦄).mem p x in
+    ◌≡◌ {0} {A = Ω} s1 s2
+SetLike-mem-coe-simp_1 = λ A. λ B. λ i. λ p. λ x.
+  let s1 : Ω = (Set-inst_membership {ℓu_2} {α = B}).mem (i.coe' p) x in
+  let s2 : Ω = (SetLike-inst_membership {ℓu_1, ℓu_2} {A = A} {B = B} ⦃i = i⦄).mem p x in
+  propext {a = s1} {b = s2} (λ x1. ((SetLike-mem-coe {ℓu_1, ℓu_2} A B i p x).0 (record { out = x1 })).out,
+  λ x1. ((SetLike-mem-coe {ℓu_1, ℓu_2} A B i p x).1 (record { out = x1 })).out)
+
+abbrev pub LE-of_membership {ℓu_1 ℓu_2} : (A : Type ℓu_1) {B : Type ℓu_2} ⦃i1 : Membership {ℓu_2, ℓu_1}
+    B A⦄ → LE {ℓu_1} A
+LE-of_membership A {B} ⦃i1⦄ = record { le = λ H' K. Allᵖ {ℓu_2} B (λ x. Allᵖ {0} (El (i1.mem H' x))
+  (λ _. i1.mem K x)) }
+
+abbrev pub Preorder-of_membership-proof_2 {ℓu_1 ℓu_2} : (A : Type ℓu_1) → (B : Type ℓu_2) → (i1 : Membership {ℓu_2, ℓu_1}
+    B A) →
+    let s1 = ◌≤◌ {ℓu_1} {α = A} ⦃i = LE-of_membership {ℓu_1, ℓu_2} A {B = B} ⦃i1 = i1⦄⦄ in
+    let s2 = Membership-mem {ℓu_2, ℓu_1} {α = B} {γ = A} ⦃i = i1⦄ in
+    (x : A) → (x1 : A) → (x2 : A) → (h₁ : s1 x x1) → s1 x1 x2 → (x3 : B) → s2 x x3 → s2 x2 x3
+Preorder-of_membership-proof_2 = λ A. λ B. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = A} ⦃i = LE-of_membership {ℓu_1, ℓu_2} A {B = B} ⦃i1 = i1⦄⦄ in
+  let s2 = Membership-mem {ℓu_2, ℓu_1} {α = B} {γ = A} ⦃i = i1⦄ in
+  λ x. λ x1. λ x2. λ h₁. λ h₂ x3 h₃. record { out = ∀ᵖ_elim {0} (El (i1.mem x1 x3)) (λ _. i1.mem
+  x2 x3) (∀ᵖ_elim {ℓu_2} B (λ x4. Allᵖ {0} (El (i1.mem x1 x4)) (λ _. i1.mem x2 x4)) h₂.out x3) (∀ᵖ_elim {0}
+  (El (i1.mem x x3)) (λ _. i1.mem x1 x3) (∀ᵖ_elim {ℓu_2} B (λ x4. Allᵖ {0} (El (i1.mem x x4)) (λ _. i1.mem
+  x1 x4)) h₁.out x3) h₃.out) }
+
+abbrev pub Preorder-of_membership {ℓu_1 ℓu_2} : (A : Type ℓu_1) {B : Type ℓu_2} ⦃i1 : Membership {ℓu_2, ℓu_1}
+    B A⦄ → Preorder {ℓu_1} A
+Preorder-of_membership A {B} ⦃i1⦄ =
+  let s1 : LE {ℓu_1} A = LE-of_membership {ℓu_1, ℓu_2} A {B = B} ⦃i1 = i1⦄ in
+  let s2 : A → A → Ω = s1.le in
+  record { to_le = s1; to_lt = record { lt = λ a b. Andᵖ (s1.le a b) (Notᵖ (s1.le b a)) }; le_refl = λ a. record {
+  out = ∀ᵖ_intro {ℓu_2} B (λ x. Allᵖ {0} (El (i1.mem a x)) (λ _. i1.mem a x)) (λ x. ∀ᵖ_intro {0}
+  (El (i1.mem a x)) (λ _. i1.mem a x) (λ h. h)) }; le_trans = λ a b c a1 a2. record { out = ∀ᵖ_intro {ℓu_2}
+  B (λ x. Allᵖ {0} (El (i1.mem a x)) (λ _. i1.mem c x)) (λ x. ∀ᵖ_intro {0} (El (i1.mem a x)) (λ _. i1.mem
+  c x) (λ h₃. (Preorder-of_membership-proof_2 {ℓu_1, ℓu_2} A B i1 a b c a1 a2 x (record { out = h₃ })).out)) };
+  lt_iff_le_not_ge = λ a b.
+  let s3 : Ω = Andᵖ (s2 a b) (Notᵖ (s2 b a)) in
+  ↔ᵖ_intro s3 s3 (Iff-rfl {a = s3}).0 (Iff-rfl {a = s3}).1 }
+
+abbrev pub PartialOrder-of_set_like {ℓu_1 ℓu_2} : (A : Type ℓu_1) {B : Type ℓu_2} ⦃cB : Coded {ℓu_2}
+    B⦄ ⦃i1 : SetLike {ℓu_1, ℓu_2} A B⦄ → PartialOrder {ℓu_1} A
+PartialOrder-of_set_like A {B} ⦃cB⦄ ⦃i1⦄ = record { to_preorder = Preorder-of_membership {ℓu_1, ℓu_2}
+  A {B = B} ⦃i1 = SetLike-inst_membership {ℓu_1, ℓu_2} {A = A} {B = B} ⦃i = i1⦄⦄; le_antisymm = (PartialOrder-lift {ℓu_1, ℓu_2}
+  {α = A} {β = Set {ℓu_2} B} ⦃cβ = Set-coded {ℓu_2} {α = B} ⦃cα = cB⦄⦄ ⦃i1 = (Set-inst_distrib_lattice {ℓu_2}
+  {α = B}).to_lattice.to_semilattice_sup.to_partial_order⦄ i1.coe' i1.coe_injective).le_antisymm }
+
+abbrev pub SetLike-ext {ℓu_1 ℓu_2} : (A : Type ℓu_1) → (cA : Coded {ℓu_1} A) → (B : Type ℓu_2) →
+    (i : SetLike {ℓu_1, ℓu_2} A B) →
+    let s1 = Membership-mem {ℓu_2, ℓu_1} {α = B} {γ = A} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_2} {A = A}
+    {B = B} ⦃i = i⦄⦄ in
+    (p : A) → (q : A) → (h : (x : B) → ◌↔◌ {0, 0} (s1 p x) (s1 q x)) → ◌≡◌ {ℓu_1} {A = A}
+    p q
+SetLike-ext = λ A. λ cA. λ B. λ i.
+  let s1 = Membership-mem {ℓu_2, ℓu_1} {α = B} {γ = A} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_2} {A = A}
+  {B = B} ⦃i = i⦄⦄ in
+  λ p. λ q. λ h.
+  let s2 = Set {ℓu_2} B in
+  let s3 : s2 = i.coe' p in
+  ≡ᵖ_elim {ℓu_1} A cA p q (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_2} s2 s3 (i.coe' q))) (λ _. Eqᵖ {ℓu_1} A
+  p q) (∀ᵖ_elim {ℓu_1} A (λ q1. Allᵖ {0} (El (Eqᵖ {ℓu_2} s2 s3 (i.coe' q1))) (λ _. Eqᵖ {ℓu_1}
+  A p q1)) (∀ᵖ_elim {ℓu_1} A (λ p1. Allᵖ {ℓu_1} A (λ q1. Allᵖ {0} (El (Eqᵖ {ℓu_2} s2 (i.coe' p1)
+  (i.coe' q1))) (λ _. Eqᵖ {ℓu_1} A p1 q1))) i.coe_injective.out p) q) (≡ᵖ_intro {ℓu_2} s2 s3 (i.coe'
+  q) (Set-ext {ℓu_2} B s3 (i.coe' q) (λ x. (λ x1. record { out = ((h x).0 (record { out = x1.out })).out },
+  λ x1. record { out = ((h x).1 (record { out = x1.out })).out })))))

@@ -1,0 +1,271 @@
+from ml.Base.Data use suc, zero, ℕ
+from ml.Base.Explicit use El-coded', Eqᵖ, Π_coded', ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add, Nat-mul
+from ml.Base.Prop use El
+from ml.Init.Data.Function use Injective, Injective-comp, LeftInverse, RightInverse, injective_id
+from ml.Init.Data.Nat.Basic use Nat-add-succ, Nat-rec_aux
+from ml.Init.Prelude use Function-comp, Nat-Below, Nat-brec_on, Nat-cases_on, Nat-rec_on, PProd, PUnit-unit, id
+from ml.Mathlib.Logic.Function.Basic use LeftInverse-comp
+from ml.Mathlib.Logic.Function.Conjugate use Function-Commute, Function-Commute-refl, Function-Commute-symm, Semiconj, Semiconj-comp-eq, Semiconj-comp_right, Semiconj-eq, Semiconj-id_right
+from std.Path use ◌≡◌
+
+abbrev pub Nat-iterate {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (op : α → α) (a : ℕ) (a' : α) →
+    α
+Nat-iterate {α} ⦃cα⦄ op a a' = (elim a as (λ t. PProd {ℓu, ℓu} (α → α) (Nat-Below {ℓu} {motive = λ _. α →
+  α} ⦃cmotive = λ _. Π_coded' {ℓu, ℓu} α (λ _. α) cα (λ _. cα)⦄ t)) [ zero ↦ record { fst = λ a1. a1;
+  snd = PUnit-unit {ℓu} } | suc (t → n_ih) ↦ record { fst = λ x. n_ih.fst (op x); snd = n_ih } ]).fst a'
+
+abbrev pub Semiconj-iterate_right {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Semiconj {ℓu, ℓv} {α = α} {β = β} in
+    (cβ : Coded {ℓv} β) → (f : α → β) → (ga : α → α) → (gb : β → β) → (h : s1 f ga gb) →
+    (n : ℕ) → s1 f (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ ga n) (Nat-iterate {ℓv} {α = β} ⦃cα = cβ⦄
+    gb n)
+Semiconj-iterate_right = λ α. λ cα. λ β.
+  let s1 = Semiconj {ℓu, ℓv} {α = α} {β = β} in
+  λ cβ. λ f. λ ga. λ gb. λ h. λ n. Nat-rec_on {0} {motive = λ x. s1 f (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄
+  ga x) (Nat-iterate {ℓv} {α = β} ⦃cα = cβ⦄ gb x)} n (Semiconj-id_right {ℓu, ℓv} α β f) (λ n1 ihn. Semiconj-comp_right {ℓu, ℓv}
+  α β cβ f (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ ga n1) ga (Nat-iterate {ℓv} {α = β} ⦃cα = cβ⦄
+  gb n1) gb ihn h)
+
+abbrev pub iterate-succ_apply {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (n : ℕ) (x : α) →
+    ◌≡◌ {ℓu} {A = α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f (suc n) x) (Nat-iterate {ℓu} {α = α}
+    ⦃cα = cα⦄ f n (f x))
+iterate-succ_apply α cα f n x = λ _. Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f (suc n) x
+
+abbrev pub iterate-succ {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (n : ℕ) → ◌≡◌ {ℓu}
+    {A = α → α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f (suc n)) (Function-comp {ℓu, ℓu, ℓu} {α = α}
+    {β = α} {δ = α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n) f)
+iterate-succ α cα f n = λ _. Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f (suc n)
+
+abbrev pub Commute-iterate_right {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (f : α → α) → (g : α →
+    α) → (h : Function-Commute {ℓu} {α = α} f g) → (n : ℕ) → Function-Commute {ℓu} {α = α} f (Nat-iterate {ℓu}
+    {α = α} ⦃cα = cα⦄ g n)
+Commute-iterate_right = λ α. λ cα. λ f. λ g. λ h. λ n. record { out = (Semiconj-iterate_right {ℓu, ℓu}
+  α cα α cα f g g (record { out = h.out }) n).out }
+
+abbrev pub Commute-self_iterate {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (n : ℕ) →
+    Function-Commute {ℓu} {α = α} f (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n)
+Commute-self_iterate α cα f n = Commute-iterate_right {ℓu} α cα f f (Function-Commute-refl {ℓu} α f) n
+
+abbrev pub iterate-succ' {ℓu} : (α : Type ℓu) →
+    let s1 = α → α in
+    (cα : Coded {ℓu} α) → (f : s1) → (n : ℕ) →
+    let s2 : s1 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n in
+    let s3 : s1 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} f s2 in
+    ◌≡◌ {ℓu} {A = s1} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f (suc n)) s3
+iterate-succ' = λ α.
+  let s1 = α → α in
+  λ cα. λ f. λ n.
+  let s2 : s1 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n in
+  let s3 : s1 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} f s2 in
+  let s4 : s1 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} s2 f in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = s1} (iterate-succ {ℓu} α cα f n i) s3) (coe 1 0 (i. ◌≡◌ {ℓu} {A = s1}
+  s4 (Semiconj-comp-eq {ℓu, ℓu} α cα α cα f s2 s2 (record { out = (Commute-self_iterate {ℓu} α cα f
+  n).out }) i)) (λ _. s4))
+
+abbrev pub iterate-add-f {ℓu} : (α : Type ℓu) →
+    let s1 = α → α in
+    let s2 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} in
+    (cα : Coded {ℓu} α) →
+    let s3 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : s1) → (m : ℕ) →
+    let s4 : s1 = s3 f m in
+    (x : ℕ) → (f' : Nat-Below {0} {motive = λ x1. El (Eqᵖ {ℓu} s1 (s3 f (Nat-add m x1)) (s2 s4 (s3 f x1)))}
+    ⦃cmotive = λ x1. El-coded' (Eqᵖ {ℓu} s1 (s3 f (Nat-add m x1)) (s2 s4 (s3 f x1)))⦄ x) → ◌≡◌ {ℓu}
+    {A = s1} (s3 f (Nat-add m x)) (s2 s4 (s3 f x))
+iterate-add-f = λ α.
+  let s1 = α → α in
+  let s2 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} in
+  λ cα.
+  let s3 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ m.
+  let s4 : s1 = s3 f m in
+  λ x. λ f'. Nat-cases_on {ℓu} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu} s1 (s3 f (Nat-add
+  m x2)) (s2 s4 (s3 f x2)))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu} s1 (s3 f (Nat-add m x2)) (s2 s4 (s3 f x2)))⦄
+  x1 → ◌≡◌ {ℓu} {A = s1} (s3 f (Nat-add m x1)) (s2 s4 (s3 f x1))} x (λ _ _. s3 f (Nat-add m 0)) (λ x1 x2.
+  let s5 : s1 = s2 s4 (s3 f (suc x1)) in
+  let s6 : s1 = s3 f (Nat-add m x1) in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = s1} (s3 f (Nat-add-succ m x1 i)) s5) (coe 1 0 (i. ◌≡◌ {ℓu} {A = s1}
+  (iterate-succ {ℓu} α cα f (Nat-add m x1) i) s5) (coe 1 0 (i. ◌≡◌ {ℓu} {A = s1} (s2 s6 f) (s2 s4 (iterate-succ {ℓu}
+  α cα f x1 i))) (λ i. s2 (≡ᵖ_elim {ℓu} s1 (Π_coded' {ℓu, ℓu} α (λ _. α) cα (λ _. cα)) s6 (s2
+  s4 (s3 f x1)) x2.fst i) f)))) f'
+
+abbrev pub iterate-add {ℓu} : (α : Type ℓu) →
+    let s1 = α → α in
+    let s2 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} in
+    (cα : Coded {ℓu} α) →
+    let s3 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : s1) → (m : ℕ) →
+    let s4 = s3 f m in
+    (n : ℕ) →
+    let s5 : s1 = s3 f (Nat-add m n) in
+    let s6 : s1 = s2 s4 (s3 f n) in
+    ◌≡◌ {ℓu} {A = s1} s5 s6
+iterate-add = λ α.
+  let s1 = α → α in
+  let s2 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} in
+  λ cα.
+  let s3 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ m.
+  let s4 = s3 f m in
+  λ n.
+  let s5 : s1 = s3 f (Nat-add m n) in
+  let s6 : s1 = s2 s4 (s3 f n) in
+  ≡ᵖ_elim {ℓu} s1 (Π_coded' {ℓu, ℓu} α (λ _. α) cα (λ _. cα)) s5 s6 (Nat-brec_on {0} {motive = λ n1. El
+  (Eqᵖ {ℓu} s1 (s3 f (Nat-add m n1)) (s2 s4 (s3 f n1)))} ⦃cmotive = λ n1. El-coded' (Eqᵖ {ℓu} s1 (s3
+  f (Nat-add m n1)) (s2 s4 (s3 f n1)))⦄ n (λ n1 x. ≡ᵖ_intro {ℓu} s1 (s3 f (Nat-add m n1)) (s2 s4 (s3 f
+  n1)) (iterate-add-f {ℓu} α cα f m n1 x)))
+
+abbrev pub iterate-one {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) → ◌≡◌ {ℓu} {A = α →
+    α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f 1) f
+iterate-one α cα f = λ _ x. Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f 1 x
+
+abbrev pub iterate-mul-f {ℓu} : (α : Type ℓu) →
+    let s1 = α → α in
+    (cα : Coded {ℓu} α) →
+    let s2 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : s1) → (m : ℕ) →
+    let s3 : s1 = s2 f m in
+    (x : ℕ) → (f' : Nat-Below {0} {motive = λ x1. El (Eqᵖ {ℓu} s1 (s2 f (Nat-mul m x1)) (s2 s3 x1))} ⦃cmotive = λ x1. El-coded'
+    (Eqᵖ {ℓu} s1 (s2 f (Nat-mul m x1)) (s2 s3 x1))⦄ x) → ◌≡◌ {ℓu} {A = s1} (s2 f (Nat-mul m x))
+    (s2 s3 x)
+iterate-mul-f = λ α.
+  let s1 = α → α in
+  λ cα.
+  let s2 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ m.
+  let s3 : s1 = s2 f m in
+  λ x. λ f'.
+  let s4 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} in
+  Nat-cases_on {ℓu} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu} s1 (s2 f (Nat-mul m x2))
+  (s2 s3 x2))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu} s1 (s2 f (Nat-mul m x2)) (s2 s3 x2))⦄ x1 → ◌≡◌ {ℓu}
+  {A = s1} (s2 f (Nat-mul m x1)) (s2 s3 x1)} x (λ _ _. id {ℓu} {α = α}) (λ x1 x2.
+  let s5 : ℕ = Nat-mul m x1 in
+  let s6 : s1 = s2 s3 x1 in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = s1} ((coe 0 1 (i1. ◌≡◌ {ℓu} {A = s1} (s2 f (Nat-add s5 m)) (s4 (≡ᵖ_elim {ℓu}
+  s1 (Π_coded' {ℓu, ℓu} α (λ _. α) cα (λ _. cα)) (s2 f s5) s6 x2.fst i1) s3)) (iterate-add {ℓu} α
+  cα f s5 m)) i) ((coe 0 1 (i1. ◌≡◌ {ℓu} {A = s1} (s2 s3 (Nat-add x1 1)) (s4 s6 (iterate-one {ℓu} α
+  cα s3 i1))) (iterate-add {ℓu} α cα s3 x1 1)) i)) (λ _. s4 s6 s3)) f'
+
+abbrev pub Commute-iterate_left {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (f : α → α) → (g : α →
+    α) → (h : Function-Commute {ℓu} {α = α} f g) → (n : ℕ) →
+    let s1 : α → α = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n in
+    Function-Commute {ℓu} {α = α} s1 g
+Commute-iterate_left = λ α. λ cα. λ f. λ g. λ h. λ n.
+  let s1 : α → α = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n in
+  Function-Commute-symm {ℓu} α cα g s1 (Commute-iterate_right {ℓu} α cα g f (Function-Commute-symm {ℓu}
+  α cα f g h) n)
+
+abbrev pub Commute-iterate_self {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (n : ℕ) →
+    Function-Commute {ℓu} {α = α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n) f
+Commute-iterate_self α cα f n = Commute-iterate_left {ℓu} α cα f f (Function-Commute-refl {ℓu} α f) n
+
+abbrev pub iterate_fixed {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (h : ◌≡◌ {ℓu} {A = α} (f x) x) → (n : ℕ) → ◌≡◌ {ℓu}
+    {A = α} (s1 f n x) x
+iterate_fixed = λ α. λ cα.
+  let s1 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ h. λ n. Nat-rec_on {ℓu} {motive = λ x1. ◌≡◌ {ℓu} {A = α} (s1 f x1 x) x} n (λ _. s1
+  f zero x) (λ n1 ihn. coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (iterate-succ_apply {ℓu} α cα f n1 x i) x) (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = α} (s1 f n1 (h i)) x) ihn))
+
+abbrev pub iterate-succ_apply' {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (n : ℕ) (x : α) →
+    ◌≡◌ {ℓu} {A = α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f (suc n) x) (f (Nat-iterate {ℓu}
+    {α = α} ⦃cα = cα⦄ f n x))
+iterate-succ_apply' α cα f n x = λ i. iterate-succ' {ℓu} α cα f n i x
+
+abbrev pub Commute-comp-iterate {ℓu} : (α : Type ℓu) →
+    let s1 = α → α in
+    let s2 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} in
+    (cα : Coded {ℓu} α) →
+    let s3 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : s1) → (g : s1) →
+    let s4 : s1 = s2 f g in
+    (h : Function-Commute {ℓu} {α = α} f g) → (n : ℕ) → ◌≡◌ {ℓu} {A = s1} (s3 s4 n) (s2 (s3 f
+    n) (s3 g n))
+Commute-comp-iterate = λ α.
+  let s1 = α → α in
+  let s2 = Function-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {δ = α} in
+  λ cα.
+  let s3 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ g.
+  let s4 : s1 = s2 f g in
+  λ h. λ n. Nat-rec_aux {ℓu} {motive = λ n1. ◌≡◌ {ℓu} {A = s1} (s3 s4 n1) (s2 (s3 f n1) (s3 g n1))}
+  (λ _. s3 s4 0) (λ n1 ihn i x.
+  let s5 : s1 = s3 g n1 in
+  (coe 1 0 (i1. ◌≡◌ {ℓu} {A = α} (s2 (ihn i1) s4 x) (s3 f n1 (Semiconj-eq {ℓu, ℓu} α α cα f s5 s5
+  (record { out = (Commute-iterate_right {ℓu} α cα f g h n1).out }) (g x) i1))) (λ _. s3 f n1 (s3 g n1 (f (g
+  x))))) i) n
+
+abbrev pub iterate-zero {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) → ◌≡◌ {ℓu} {A = α →
+    α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f 0) (id {ℓu} {α = α})
+iterate-zero α cα f = λ _. Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f 0
+
+abbrev pub iterate-add_apply {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (m n : ℕ) (x : α) →
+    ◌≡◌ {ℓu} {A = α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f (Nat-add m n) x) (Nat-iterate {ℓu}
+    {α = α} ⦃cα = cα⦄ f m (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n x))
+iterate-add_apply α cα f m n x = λ i. iterate-add {ℓu} α cα f m n i x
+
+abbrev pub Injective-iterate {ℓu} : (α : Type ℓu) →
+    let s1 = Injective {ℓu, ℓu} {α = α} {β = α} in
+    (cα : Coded {ℓu} α) → (f : α → α) → (Hinj : s1 f) → (n : ℕ) → s1 (Nat-iterate {ℓu} {α = α}
+    ⦃cα = cα⦄ f n)
+Injective-iterate = λ α.
+  let s1 = Injective {ℓu, ℓu} {α = α} {β = α} in
+  λ cα. λ f. λ Hinj. λ n. Nat-rec_on {0} {motive = λ x. s1 (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f
+  x)} n (injective_id {ℓu} α) (λ n1 ihn. Injective-comp {ℓu, ℓu, ℓu} α α α (Nat-iterate {ℓu} {α = α}
+  ⦃cα = cα⦄ f n1) f ihn Hinj)
+
+abbrev pub LeftInverse-iterate {ℓu} : (α : Type ℓu) →
+    let s1 = LeftInverse {ℓu, ℓu} {α = α} {β = α} in
+    (cα : Coded {ℓu} α) →
+    let s2 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (g : α → α) → (hg : s1 g f) → (n : ℕ) → s1 (s2 g n) (s2 f n)
+LeftInverse-iterate = λ α.
+  let s1 = LeftInverse {ℓu, ℓu} {α = α} {β = α} in
+  λ cα.
+  let s2 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ g. λ hg. λ n. Nat-rec_on {0} {motive = λ x. s1 (s2 g x) (s2 f x)} n (record { out = ∀ᵖ_intro {ℓu}
+  α (λ x. Eqᵖ {ℓu} α (s2 g zero (s2 f zero x)) x) (λ x.
+  let s3 : α = s2 g zero (s2 f zero x) in
+  ≡ᵖ_intro {ℓu} α s3 x (λ _. s3)) }) (λ n1 ihn.
+  let s3 : α → α = s2 g n1 in
+  coe 1 0 (i. s1 (iterate-succ' {ℓu} α cα g n1 i) (s2 f (suc n1))) (coe 1 0 (i. s1 (Function-comp {ℓu, ℓu, ℓu}
+  {α = α} {β = α} {δ = α} g s3) (iterate-succ {ℓu} α cα f n1 i)) (LeftInverse-comp {ℓu, ℓu, ℓu}
+  α α cα α cα s3 (s2 f n1) g f ihn hg)))
+
+abbrev pub iterate-zero_apply {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (x : α) → ◌≡◌ {ℓu}
+    {A = α} (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f 0 x) x
+iterate-zero_apply α cα f x = λ _. Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f 0 x
+
+abbrev pub iterate-mul {ℓu} : (α : Type ℓu) →
+    let s1 = α → α in
+    (cα : Coded {ℓu} α) →
+    let s2 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+    (f : s1) → (m : ℕ) →
+    let s3 = s2 f m in
+    (n : ℕ) →
+    let s4 : s1 = s2 f (Nat-mul m n) in
+    let s5 : s1 = s2 s3 n in
+    ◌≡◌ {ℓu} {A = s1} s4 s5
+iterate-mul = λ α.
+  let s1 = α → α in
+  λ cα.
+  let s2 = Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ f. λ m.
+  let s3 = s2 f m in
+  λ n.
+  let s4 : s1 = s2 f (Nat-mul m n) in
+  let s5 : s1 = s2 s3 n in
+  ≡ᵖ_elim {ℓu} s1 (Π_coded' {ℓu, ℓu} α (λ _. α) cα (λ _. cα)) s4 s5 (Nat-brec_on {0} {motive = λ n1. El
+  (Eqᵖ {ℓu} s1 (s2 f (Nat-mul m n1)) (s2 s3 n1))} ⦃cmotive = λ n1. El-coded' (Eqᵖ {ℓu} s1 (s2 f (Nat-mul
+  m n1)) (s2 s3 n1))⦄ n (λ n1 x. ≡ᵖ_intro {ℓu} s1 (s2 f (Nat-mul m n1)) (s2 s3 n1) (iterate-mul-f {ℓu}
+  α cα f m n1 x)))
+
+abbrev pub RightInverse-iterate {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f g : α → α) (hg : RightInverse {ℓu, ℓu}
+    {α = α} {β = α} g f) (n : ℕ) → RightInverse {ℓu, ℓu} {α = α} {β = α} (Nat-iterate {ℓu} {α = α}
+    ⦃cα = cα⦄ g n) (Nat-iterate {ℓu} {α = α} ⦃cα = cα⦄ f n)
+RightInverse-iterate α cα f g hg n = record { out = (LeftInverse-iterate {ℓu} α cα g f (record { out = hg.out })
+  n).out }

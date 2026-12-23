@@ -1,0 +1,420 @@
+//! What is assumed of the faces around one face, a sector at a time.
+
+use crate::range::{Range, Relation, any};
+use std::marker::Model;
+
+ghost { from Rattle.rules.specs.Range use both };
+
+/// The arities of one neighbor, of the face behind it, and of the faces around a small neighbor.
+#[derive(Clone, Copy)]
+pub enum Sector {
+    Plain(Range, Range),
+    Six(Range, Range),
+    Seven(Range, Range, Range),
+    Eight(Range, Range, Range, Range),
+}
+
+impl Model for Sector {
+    ghost Value = { specs.part.Sector };
+    ghost Plain = { specs.part.Plain };
+    ghost Six = { specs.part.Six };
+    ghost Seven = { specs.part.Seven };
+    ghost Eight = { specs.part.Eight };
+}
+
+/// One of a sector's ranges.
+#[derive(Clone, Copy)]
+pub enum Place {
+    Spoke,
+    Hat,
+    Fan1,
+    Fan2,
+    Fan3,
+}
+
+impl Model for Place {
+    ghost Value = { specs.part.Place };
+    ghost Spoke = { specs.part.Spoke };
+    ghost Hat = { specs.part.Hat };
+    ghost Fan1 = { specs.part.Fan1 };
+    ghost Fan2 = { specs.part.Fan2 };
+    ghost Fan3 = { specs.part.Fan3 };
+}
+
+/// The sectors around a face, in order.
+pub type Part = Vec<Sector>;
+
+impl Sector {
+    pub fn spoke(self) -> Range
+        ensures { result ≡ specs.part.spoke self }
+    {
+        match self {
+            Sector::Plain(spoke, _) => spoke,
+            Sector::Six(_, _) => Range::exactly(6),
+            Sector::Seven(_, _, _) => Range::exactly(7),
+            Sector::Eight(_, _, _, _) => Range::exactly(8),
+        }
+    }
+
+    pub fn hat(self) -> Range
+        ensures { result ≡ specs.part.hat self }
+    {
+        match self {
+            Sector::Plain(_, hat) => hat,
+            Sector::Six(hat, _) => hat,
+            Sector::Seven(hat, _, _) => hat,
+            Sector::Eight(hat, _, _, _) => hat,
+        }
+    }
+
+    fn fan1(self) -> Range
+        ensures { result ≡ specs.part.fan1 self }
+    {
+        match self {
+            Sector::Plain(_, _) => any(),
+            Sector::Six(_, a) => a,
+            Sector::Seven(_, a, _) => a,
+            Sector::Eight(_, a, _, _) => a,
+        }
+    }
+
+    fn fan2(self) -> Range
+        ensures { result ≡ specs.part.fan2 self }
+    {
+        match self {
+            Sector::Seven(_, _, b) => b,
+            Sector::Eight(_, _, b, _) => b,
+            _ => any(),
+        }
+    }
+
+    fn fan3(self) -> Range
+        ensures { result ≡ specs.part.fan3 self }
+    {
+        match self {
+            Sector::Eight(_, _, _, c) => c,
+            _ => any(),
+        }
+    }
+
+    pub fn get(self, place: Place) -> Range
+        ensures { result ≡ specs.part.at self place }
+    {
+        match place {
+            Place::Spoke => self.spoke(),
+            Place::Hat => self.hat(),
+            Place::Fan1 => self.fan1(),
+            Place::Fan2 => self.fan2(),
+            Place::Fan3 => self.fan3(),
+        }
+    }
+
+    /// The sector with another range at `place`, if it has one there.
+    pub fn with(self, place: Place, range: Range) -> Sector
+        ensures { result ≡ specs.part.«with» self place range }
+    {
+        match self {
+            Sector::Plain(s, h) => match place {
+                Place::Spoke => Sector::Plain(range, h),
+                Place::Hat => Sector::Plain(s, range),
+                _ => self,
+            },
+            Sector::Six(h, a) => match place {
+                Place::Hat => Sector::Six(range, a),
+                Place::Fan1 => Sector::Six(h, range),
+                _ => self,
+            },
+            Sector::Seven(h, a, b) => match place {
+                Place::Hat => Sector::Seven(range, a, b),
+                Place::Fan1 => Sector::Seven(h, range, b),
+                Place::Fan2 => Sector::Seven(h, a, range),
+                _ => self,
+            },
+            Sector::Eight(h, a, b, c) => match place {
+                Place::Hat => Sector::Eight(range, a, b, c),
+                Place::Fan1 => Sector::Eight(h, range, b, c),
+                Place::Fan2 => Sector::Eight(h, a, range, c),
+                Place::Fan3 => Sector::Eight(h, a, b, range),
+                _ => self,
+            },
+        }
+    }
+
+    /// Gives a plain sector with a small neighbor its fans, if `place` is one of them.
+    fn opened(self, place: Place) -> Sector
+        ensures { result ≡ specs.part.opened self place }
+    {
+        match self {
+            Sector::Plain(s, h) => {
+                if s.low != s.high || s.low < least(place) { self } else { fans(s, h) }
+            }
+            _ => self,
+        }
+    }
+
+    fn has(self, place: Place) -> bool
+        ensures { result ≡ specs.part.has self place }
+    {
+        match self {
+            Sector::Plain(_, _) => match place {
+                Place::Spoke => true,
+                Place::Hat => true,
+                _ => false,
+            },
+            Sector::Six(_, _) => match place {
+                Place::Hat => true,
+                Place::Fan1 => true,
+                _ => false,
+            },
+            Sector::Seven(_, _, _) => match place {
+                Place::Hat => true,
+                Place::Fan1 => true,
+                Place::Fan2 => true,
+                _ => false,
+            },
+            Sector::Eight(_, _, _, _) => match place {
+                Place::Spoke => false,
+                _ => true,
+            },
+        }
+    }
+
+    fn mirrored(self, hat: Range) -> Sector
+        ensures { result ≡ specs.part.mirrored_sector self hat }
+    {
+        match self {
+            Sector::Plain(s, _) => Sector::Plain(s, hat),
+            Sector::Six(_, a) => Sector::Six(hat, a),
+            Sector::Seven(_, a, b) => Sector::Seven(hat, b, a),
+            Sector::Eight(_, a, b, c) => Sector::Eight(hat, c, b, a),
+        }
+    }
+
+    fn compare(self, other: Sector) -> Relation
+        ensures { result ≡ specs.part.compare_sector self other }
+    {
+        match self {
+            Sector::Plain(s, h) => match other {
+                Sector::Plain(t, g) => s.compare(t).meet(h.compare(g)),
+                Sector::Six(g, _) => s.compare(Range::exactly(6)).not_subset().meet(h.compare(g)),
+                Sector::Seven(g, _, _) => s.compare(Range::exactly(7)).not_subset().meet(h.compare(g)),
+                Sector::Eight(g, _, _, _) => s.compare(Range::exactly(8)).not_subset().meet(h.compare(g)),
+            },
+            Sector::Six(h, a) => match other {
+                Sector::Plain(t, g) => Range::exactly(6).compare(t).meet(h.compare(g)),
+                Sector::Six(g, d) => h.compare(g).meet(a.compare(d)),
+                _ => Relation::Disjoint,
+            },
+            Sector::Seven(h, a, b) => match other {
+                Sector::Plain(t, g) => Range::exactly(7).compare(t).meet(h.compare(g)),
+                Sector::Seven(g, d, e) => h.compare(g).meet(a.compare(d)).meet(b.compare(e)),
+                _ => Relation::Disjoint,
+            },
+            Sector::Eight(h, a, b, c) => match other {
+                Sector::Plain(t, g) => Range::exactly(8).compare(t).meet(h.compare(g)),
+                Sector::Eight(g, d, e, f) => h.compare(g).meet(a.compare(d)).meet(b.compare(e)).meet(c.compare(f)),
+                _ => Relation::Disjoint,
+            },
+        }
+    }
+
+    /// Both at once. There is none for neighbors of different sizes.
+    fn meet(self, other: Sector) -> Option<Sector>
+        ensures { result ≡ specs.part.meet_sector self other }
+    {
+        match self {
+            Sector::Plain(s, h) => match other {
+                Sector::Plain(t, g) => Some(Sector::Plain(s.meet(t), h.meet(g))),
+                Sector::Six(g, d) => Some(Sector::Six(h.meet(g), d)),
+                Sector::Seven(g, d, e) => Some(Sector::Seven(h.meet(g), d, e)),
+                Sector::Eight(g, d, e, f) => Some(Sector::Eight(h.meet(g), d, e, f)),
+            },
+            Sector::Six(h, a) => match other {
+                Sector::Plain(_, g) => Some(Sector::Six(h.meet(g), a)),
+                Sector::Six(g, d) => Some(Sector::Six(h.meet(g), a.meet(d))),
+                _ => None,
+            },
+            Sector::Seven(h, a, b) => match other {
+                Sector::Plain(_, g) => Some(Sector::Seven(h.meet(g), a, b)),
+                Sector::Seven(g, d, e) => Some(Sector::Seven(h.meet(g), a.meet(d), b.meet(e))),
+                _ => None,
+            },
+            Sector::Eight(h, a, b, c) => match other {
+                Sector::Plain(_, g) => Some(Sector::Eight(h.meet(g), a, b, c)),
+                Sector::Eight(g, d, e, f) => Some(Sector::Eight(h.meet(g), a.meet(d), b.meet(e), c.meet(f))),
+                _ => None,
+            },
+        }
+    }
+}
+
+fn least(place: Place) -> u8
+    ensures { result ≡ specs.part.least place }
+{
+    match place {
+        Place::Spoke => 9,
+        Place::Hat => 9,
+        Place::Fan1 => 6,
+        Place::Fan2 => 7,
+        Place::Fan3 => 8,
+    }
+}
+
+fn fans(s: Range, h: Range) -> Sector
+    ensures { result ≡ specs.part.fans s h }
+{
+    if s.low == 6 {
+        Sector::Six(h, any())
+    } else if s.low == 7 {
+        Sector::Seven(h, any(), any())
+    } else if s.low == 8 {
+        Sector::Eight(h, any(), any(), any())
+    } else {
+        Sector::Plain(s, h)
+    }
+}
+
+/// Panics if there are not that many sectors.
+pub fn sector_at(part: &[Sector], i: usize) -> Sector
+    ensures { result ≡ specs.part.sector_at part.now i }
+{
+    assert!(i < part.len());
+    part[i]
+}
+
+/// Assumes nothing of `size` neighbors.
+pub fn free(size: usize) -> Part
+    ensures { result ≡ specs.part.free size }
+{
+    if size == 0 {
+        return Vec::new();
+    }
+    let rest = free(size - 1);
+    then(Sector::Plain(any(), any()), &rest)
+}
+
+pub fn then(sector: Sector, part: &[Sector]) -> Part
+    ensures { result ≡ sector ∷ part.now }
+{
+    let mut new = Vec::new();
+    new.push(sector);
+    new.extend_from_slice(part);
+    new
+}
+
+pub fn copy(part: &[Sector]) -> Part
+    ensures { result ≡ part.now }
+{
+    let mut new = Vec::new();
+    new.extend_from_slice(part);
+    new
+}
+
+/// Panics if `by` is more than the part's size.
+pub fn rotated(part: &[Sector], by: usize) -> Part
+    ensures { result ≡ specs.part.rotated by part.now }
+{
+    assert!(by <= part.len());
+    let mut new = Vec::new();
+    new.extend_from_slice(&part[by..]);
+    new.extend_from_slice(&part[..by]);
+    new
+}
+
+fn first_hat(hat: Range, part: &[Sector]) -> Range
+    ensures { result ≡ specs.part.first_hat hat part.now }
+{
+    match part.split_first() {
+        None => hat,
+        Some((first, _)) => first.hat(),
+    }
+}
+
+fn mirror_from(hat: Range, done: &[Sector], part: &[Sector]) -> Part
+    ensures { result ≡ specs.part.mirror_from hat done.now part.now }
+{
+    match part.split_first() {
+        None => copy(done),
+        Some((first, rest)) => mirror_from(hat, &then(first.mirrored(first_hat(hat, rest)), done), rest),
+    }
+}
+
+pub fn mirrored(part: &[Sector]) -> Part
+    ensures { result ≡ specs.part.mirrored part.now }
+{
+    mirror_from(first_hat(any(), part), &[], part)
+}
+
+pub fn compare(part: &[Sector], other: &[Sector]) -> Relation
+    ensures { result ≡ specs.part.compare part.now other.now }
+{
+    match other.split_first() {
+        None => Relation::Subset,
+        Some((second, others)) => match part.split_first() {
+            None => Relation::Straddle,
+            Some((first, rest)) => {
+                let relation = first.compare(*second);
+                if relation.is_disjoint() { Relation::Disjoint } else { relation.meet(compare(rest, others)) }
+            }
+        },
+    }
+}
+
+fn add_meet(new: &mut Vec<Sector>, part: &[Sector], other: &[Sector])
+    ensures { new.new ≡ new.old ++ specs.part.meet part.now other.now }
+{
+    match part.split_first() {
+        None => {}
+        Some((first, rest)) => match other.split_first() {
+            None => new.extend_from_slice(part),
+            Some((second, others)) => match first.meet(*second) {
+                None => new.extend_from_slice(part),
+                Some(sector) => {
+                    new.push(sector);
+                    add_meet(new, rest, others);
+                }
+            },
+        },
+    }
+}
+
+pub fn meet(part: &[Sector], other: &[Sector]) -> Part
+    ensures { result ≡ specs.part.meet part.now other.now }
+{
+    let mut new = Vec::new();
+    add_meet(&mut new, part, other);
+    new
+}
+
+/// Whether `k` splits the range at `place` of sector `j`.
+pub fn is_split(part: &[Sector], place: Place, j: usize, k: u8) -> bool
+    ensures { result ≡ specs.part.is_split part.now place j k }
+{
+    match part.split_first() {
+        None => false,
+        Some((first, rest)) => {
+            if j > 0 {
+                return is_split(rest, place, j - 1, k);
+            }
+            let sector = first.opened(place);
+            sector.has(place) && sector.get(place).splits_at(k)
+        }
+    }
+}
+
+/// One half of a split.
+pub fn split(part: &[Sector], place: Place, j: usize, k: u8, low: bool) -> Part
+    ensures { result ≡ specs.part.split part.now place j k low }
+{
+    match part.split_first() {
+        None => Vec::new(),
+        Some((first, rest)) => {
+            if j > 0 {
+                return then(*first, &split(rest, place, j - 1, k, low));
+            }
+            let sector = first.opened(place);
+            let new = if sector.has(place) { sector.with(place, sector.get(place).half(k, low)) } else { *first };
+            then(new, rest)
+        }
+    }
+}

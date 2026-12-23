@@ -1,0 +1,48 @@
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_intro
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Prop use El
+from ml.Batteries.Classes.RatCast use Rat-cast, inst_rat_cast_rat
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-cast
+from ml.Init.Data.Rat.Basic use Rat, Rat-coded, Rat-div, Rat-inst_div, Rat-inst_int_cast, Rat-inst_inv, Rat-inst_nat_cast, Rat-mul
+from ml.Mathlib.Algebra.Field.Defs use DivisionRing, Field, Field-to_division_ring
+from ml.Mathlib.Algebra.Ring.Defs use Ring, Ring-to_add_group_with_one
+from ml.Mathlib.Algebra.Ring.Rat use Rat-CommGroupWithZero, Rat-CommRing, Rat-num-div-den
+from ml.Mathlib.Data.Int.Cast.Basic use Int-cast-nat_cast
+from ml.Mathlib.Data.NNRat.Defs use NNRat-den-coe, NNRat-num-coe
+from ml.Mathlib.Data.Rat.Init use NNRat-cast, NNRat-num, Rat-inst_nn_rat_cast
+
+abbrev pub Rat-inst_field : Field {0} Rat
+Rat-inst_field =
+  let s1 = NNRat-cast {0} {K = Rat} ⦃i1 = Rat-inst_nn_rat_cast⦄ in
+  let s2 : Ring {0} Rat = (Rat-CommRing).to_ring in
+  let s3 = Nat-cast {0} {R = Rat} ⦃i1 = s2.to_semiring.to_nat_cast⦄ in
+  let s4 = Int-cast {0} {R = Rat} ⦃i1 = Rat-inst_int_cast⦄ in
+  let s5 = Nat-cast {0} {R = Rat} ⦃i1 = Rat-inst_nat_cast⦄ in
+  let s6 = Rat-cast {0} {K = Rat} ⦃i1 = inst_rat_cast_rat⦄ in
+  record { to_comm_ring = Rat-CommRing; to_inv = Rat-inst_inv; to_div = Rat-inst_div; to_z_pow = (Rat-CommGroupWithZero).to_z_pow;
+  div_eq_mul_inv = (Rat-CommGroupWithZero).div_eq_mul_inv; zpow_zero' = (Rat-CommGroupWithZero).zpow_zero'; zpow_succ' = (Rat-CommGroupWithZero).zpow_succ';
+  zpow_neg' = (Rat-CommGroupWithZero).zpow_neg'; to_nontrivial = (Rat-CommGroupWithZero).to_nontrivial; to_nn_rat_cast = Rat-inst_nn_rat_cast;
+  to_rat_cast = inst_rat_cast_rat; mul_inv_cancel = (Rat-CommGroupWithZero).mul_inv_cancel; inv_zero = (Rat-CommGroupWithZero).inv_zero;
+  nnrat_cast_def = λ q.
+  let s7 : Rat = s1 q in
+  let s8 : ℕ = s7.den in
+  let s9 : Rat = s3 s8 in
+  let s10 : Rat = Rat-div (s4 s7.num) (s5 s8) in
+  coe 0 1 (i. El (Eqᵖ {0} Rat s7 (Rat-div (s3 (NNRat-num q)) (s3 (NNRat-den-coe q i))))) (coe 0 1 (i. El (Eqᵖ {0}
+  Rat s7 (Rat-div (Int-cast-nat_cast {0} Rat Rat-coded (Ring-to_add_group_with_one {0} {R = Rat} ⦃self = s2⦄)
+  (NNRat-num q) i) s9))) (coe 0 1 (i. El (Eqᵖ {0} Rat s7 (Rat-div (Int-cast {0} {R = Rat} ⦃i1 = s2.to_int_cast⦄
+  (NNRat-num-coe q i)) s9))) (≡ᵖ_intro {0} Rat s7 s10 (Eq-symm {0} {α = Rat} {a = s10} {b = s7} (Rat-num-div-den
+  s7))))); nnqsmul = λ x. Rat-mul (s1 x); nnqsmul_def = λ x x1.
+  let s7 : Rat = Rat-mul (s1 x) x1 in
+  ≡ᵖ_intro {0} Rat s7 s7 (λ _. s7); rat_cast_def = λ x.
+  let s7 : Rat = s6 x in
+  let s8 : Rat = Rat-div (s4 s7.num) (s5 s7.den) in
+  ≡ᵖ_intro {0} Rat s7 s8 (Eq-symm {0} {α = Rat} {a = s8} {b = s7} (Rat-num-div-den s7)); qsmul = λ a. Rat-mul
+  (s6 a); qsmul_def = λ x x1.
+  let s7 : Rat = Rat-mul (s6 x) x1 in
+  ≡ᵖ_intro {0} Rat s7 s7 (λ _. s7) }
+
+abbrev pub Rat-inst_division_ring : DivisionRing {0} Rat
+Rat-inst_division_ring = Field-to_division_ring {0} {K = Rat} ⦃self = Rat-inst_field⦄

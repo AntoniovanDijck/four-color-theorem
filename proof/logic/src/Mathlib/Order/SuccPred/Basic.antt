@@ -1,0 +1,257 @@
+from ml.Base.Cases use by_cases, void
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, Iffᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∃ᵖ_elim, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Notation use LE, LT, ◌<◌, ◌≤◌
+from ml.Base.Primitives use funext, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Classical use prop_decidable
+from ml.Init.Core use dite-eq_left, dite-eq_right, not_not_intro
+from ml.Init.Prelude use Decidable, dite'
+from ml.Init.SimpLemmas use Eq-mpr_prop, dite_congr, not_false_eq_true, true_iff
+from ml.Init.WF use WellFounded
+from ml.Mathlib.Basic.Logic.Basic use Iff-not, not_imp_not
+from ml.Mathlib.Data.Set.Defs use Set, Set-Nonemptyᵖ, Set-inst_membership
+from ml.Mathlib.Order.Basic use Eq-le, LE-Le-lt_of_not_ge, LT-Lt-le, LT-Lt-trans_le, lt_self_iff_false-simp_1
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, not_le-simp_1, not_lt-simp_1
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder, le_of_lt, le_rfl, lt_irrefl, lt_of_lt_of_le
+from ml.Mathlib.Order.Interval.Set.Defs use Set-ioi, Set-mem-ioi
+from ml.Mathlib.Order.Max use IsMax, IsMaxᵖ, NoMaxOrder, not_IsMax, not_IsMax_iff, not_IsMax_of_lt
+from ml.Mathlib.Order.RelClasses use WellFounded-lt, WellFoundedLT
+from ml.Mathlib.Order.WellFounded use WellFounded-min, WellFounded-prop_min, WellFoundedLT-min-le
+from ml.Mathlib.Tactic.Contrapose use contrapose_iff₁
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub SuccOrder-of_core-proof_2 {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 = IsMax {ℓu_1} {α = α} ⦃i1 = s2⦄ in
+    let s4 : α → α → Ω = s1.to_lt.lt in
+    (succ : α → α) → (hn : (a1 : α) → (s3 a1 → ⊥) → (a2 : α) → El (Iffᵖ (s4 a1 a2) (s2.le (succ
+    a1) a2))) → (a : α) → (h : s3 a → ⊥) → ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ (succ a) a → ⊥
+SuccOrder-of_core-proof_2 = λ α. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 = IsMax {ℓu_1} {α = α} ⦃i1 = s2⦄ in
+  let s4 : α → α → Ω = s1.to_lt.lt in
+  λ succ. λ hn. λ a. λ h.
+  let s5 : Ω = s2.le (succ a) a in
+  let s6 : Ω = Notᵖ s5 in
+  let s7 : Ω = s4 a (succ a) in
+  let s8 : ◌≡◌ {0} {A = Ω} s6 s7 = not_le-simp_1 {ℓu_1} α i1 (succ a) a in
+  let s9 : Ω = s4 a a in
+  let s10 : Ω = Notᵖ s9 in
+  let s11 : ◌↔◌ {0, 0} (El s9 → ⊥) (El s5 → ⊥) = Iff-not s9 s5 (↔ᵖ_mp s9 s5 (hn a h a), ↔ᵖ_mpr
+  s9 s5 (hn a h a)) in
+  λ x. ¬ᵖ_elim s5 (coe 1 0 (i. El (s8 i)) (coe 0 1 (i. El (true_iff s7 i)) (coe 0 1 (i. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s10 (not_false_eq_true i2)) (λ i2. Notᵖ (lt_self_iff_false-simp_1 {ℓu_1} α s1 a i2))) i) (s8 i)))
+  (↔ᵖ_intro s10 s6 (λ x1. ¬ᵖ_intro s5 (s11.0 (¬ᵖ_elim s9 x1))) (λ x1. ¬ᵖ_intro s9 (s11.1 (¬ᵖ_elim
+  s5 x1))))))) x.out
+
+pub record SuccOrder {ℓu_3} (α : Type ℓu_3) ⦃i1 : Preorder {ℓu_3} α⦄ : Type ℓu_3 where
+  pub succ : α → α
+  pub le_succ : (a : α) → ◌≤◌ {ℓu_3} {α = α} ⦃i = i1.to_le⦄ a (succ a)
+  pub max_of_succ_le : (a : α) → ◌≤◌ {ℓu_3} {α = α} ⦃i = i1.to_le⦄ (succ a) a → IsMax {ℓu_3}
+      {α = α} ⦃i1 = i1.to_le⦄ a
+  pub succ_le_of_lt : (a : α) → (b : α) → ◌<◌ {ℓu_3} {α = α} ⦃i = i1.to_lt⦄ a b → ◌≤◌ {ℓu_3}
+      {α = α} ⦃i = i1.to_le⦄ (succ a) b
+
+abbrev pub Order-succ {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Preorder {ℓu_1} α⦄ ⦃i2 : SuccOrder {ℓu_1} α
+    ⦃i1 = i1⦄⦄ (a : α) → α
+Order-succ {α} ⦃i1⦄ ⦃i2⦄ a = i2.succ a
+
+abbrev pub le-succ {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (i2 : SuccOrder {ℓu_1} α ⦃i1 = i1⦄)
+    (a : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ a (Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄
+    ⦃i2 = i2⦄ a)
+le-succ α i1 i2 a = i2.le_succ a
+
+abbrev pub max_of_succ-le {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (i2 : SuccOrder {ℓu_1} α
+    ⦃i1 = i1⦄) (a : α) (a' : ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ (Order-succ {ℓu_1} {α = α}
+    ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) a) → IsMax {ℓu_1} {α = α} ⦃i1 = i1.to_le⦄ a
+max_of_succ-le α i1 i2 a a' = i2.max_of_succ_le a a'
+
+abbrev pub lt-succ_iff_not_IsMax {ℓu_1} : (α : Type ℓu_1) → (i1 : Preorder {ℓu_1} α) → (i2 : SuccOrder {ℓu_1}
+    α ⦃i1 = i1⦄) → (a : α) →
+    let s1 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a in
+    ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ a s1) (IsMax {ℓu_1} {α = α} ⦃i1 = i1.to_le⦄
+    a → ⊥)
+lt-succ_iff_not_IsMax = λ α. λ i1. λ i2. λ a.
+  let s1 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a in
+  (not_IsMax_of_lt {ℓu_1} α i1 a s1, λ ha. LE-Le-lt_of_not_ge {ℓu_1} α i1 a s1 (le-succ {ℓu_1} α i1 i2
+  a) (λ h. ha (max_of_succ-le {ℓu_1} α i1 i2 a h)))
+
+abbrev pub lt-succ_of_not_IsMax {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (i2 : SuccOrder {ℓu_1}
+    α ⦃i1 = i1⦄) (a : α) (a' : IsMax {ℓu_1} {α = α} ⦃i1 = i1.to_le⦄ a → ⊥) → ◌<◌ {ℓu_1}
+    {α = α} ⦃i = i1.to_lt⦄ a (Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a)
+lt-succ_of_not_IsMax α i1 i2 a a' = (lt-succ_iff_not_IsMax {ℓu_1} α i1 i2 a).1 a'
+
+abbrev pub succ-le_of_lt {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (i2 : SuccOrder {ℓu_1} α ⦃i1 = i1⦄)
+    (a b : α) (a' : ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ a b) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄
+    (Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) b
+succ-le_of_lt α i1 i2 a b a' = i2.succ_le_of_lt a b a'
+
+abbrev pub succ-le_iff_of_not_IsMax {ℓu_1} : (α : Type ℓu_1) → (i1 : Preorder {ℓu_1} α) → (i2 : SuccOrder {ℓu_1}
+    α ⦃i1 = i1⦄) → (a : α) →
+    let s1 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a in
+    (b : α) → (ha : IsMax {ℓu_1} {α = α} ⦃i1 = i1.to_le⦄ a → ⊥) → ◌↔◌ {0, 0} (◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i1.to_le⦄ s1 b) (◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ a b)
+succ-le_iff_of_not_IsMax = λ α. λ i1. λ i2. λ a.
+  let s1 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a in
+  λ b. λ ha. (LT-Lt-trans_le {ℓu_1} α i1 a s1 b (lt-succ_of_not_IsMax {ℓu_1} α i1 i2 a ha), succ-le_of_lt {ℓu_1}
+  α i1 i2 a b)
+
+abbrev pub SuccOrder-of_linear_well_founded_lt-proof_1 {ℓu_1} : (α : Type ℓu_1) (i1 : LinearOrder {ℓu_1}
+    α) (i2 : WellFoundedLT {ℓu_1} α ⦃i1 = i1.to_partial_order.to_preorder.to_lt⦄) → WellFounded {ℓu_1}
+    {α = α} i1.to_partial_order.to_preorder.to_lt.lt
+SuccOrder-of_linear_well_founded_lt-proof_1 α i1 i2 = WellFounded-lt {ℓu_1} α i1.to_partial_order.to_preorder.to_lt
+  i2
+
+abbrev pub SuccOrder-of_linear_well_founded_lt-simp_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : Preorder {ℓu_1}
+    α) → (b : α) → (x : α) →
+    let s1 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem (Set-ioi {ℓu_1} {α = α} ⦃i1 = i1⦄ b) x in
+    ◌≡◌ {0} {A = Ω} s1 (i1.to_lt.lt b x)
+SuccOrder-of_linear_well_founded_lt-simp_1 = λ α. λ i1. λ b. λ x.
+  let s1 : Ω = (Set-inst_membership {ℓu_1} {α = α}).mem (Set-ioi {ℓu_1} {α = α} ⦃i1 = i1⦄ b) x in
+  propext {a = s1} {b = i1.to_lt.lt b x} (λ x1. ((Set-mem-ioi {ℓu_1} α i1 b x).0 (record { out = x1 })).out,
+  λ x1. ((Set-mem-ioi {ℓu_1} α i1 b x).1 (record { out = x1 })).out)
+
+abbrev pub lt-succ_iff_of_not_IsMax {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 : LT {ℓu_1} α = s1.to_lt in
+    let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+    (i2 : SuccOrder {ℓu_1} α ⦃i1 = s1⦄) → (a : α) →
+    let s6 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i2⦄ a in
+    (b : α) → (ha : IsMax {ℓu_1} {α = α} ⦃i1 = s2⦄ a → ⊥) → ◌↔◌ {0, 0} (s4 b s6) (s5 b a)
+lt-succ_iff_of_not_IsMax = λ α. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 : LT {ℓu_1} α = s1.to_lt in
+  let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+  λ i2. λ a.
+  let s6 : α = Order-succ {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i2⦄ a in
+  λ b. λ ha.
+  let s7 : Ω = s3.lt b s6 in
+  let s8 : Ω = s2.le b a in
+  let s9 : Ω = Notᵖ s7 in
+  let s10 : Ω = Notᵖ s8 in
+  let s11 : ◌↔◌ {0, 0} (s5 s6 b) (s4 a b) = succ-le_iff_of_not_IsMax {ℓu_1} α s1 i2 a b ha in
+  let s12 = coe 1 0 (i. El (Iffᵖ (not_lt-simp_1 {ℓu_1} α i1 b s6 i) (not_le-simp_1 {ℓu_1} α i1 b a i)))
+  (↔ᵖ_intro (s2.le s6 b) (s3.lt a b) (λ x. (s11.0 (record { out = x })).out) (λ x. (s11.1 (record { out = x })).out)) in
+  let s13 : ◌↔◌ {0, 0} (El s7) (El s8) = contrapose_iff₁ s7 s8 (λ x. ¬ᵖ_elim s8 (↔ᵖ_mp s9 s10 s12
+  (¬ᵖ_intro s7 x)), λ x. ¬ᵖ_elim s7 (↔ᵖ_mpr s9 s10 s12 (¬ᵖ_intro s8 x))) in
+  (λ x. record { out = s13.0 x.out }, λ x. record { out = s13.1 x.out })
+
+abbrev pub SuccOrder-of_core {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : LinearOrder {ℓu_1}
+    α⦄ (succ : α → α) (hn : (a : α) → (IsMax {ℓu_1} {α = α} ⦃i1 = i1.to_partial_order.to_preorder.to_le⦄
+    a → ⊥) → (b : α) → El (Iffᵖ (i1.to_partial_order.to_preorder.to_lt.lt a b) (i1.to_partial_order.to_preorder.to_le.le
+    (succ a) b))) (hm : (a : α) → IsMax {ℓu_1} {α = α} ⦃i1 = i1.to_partial_order.to_preorder.to_le⦄ a →
+    El (Eqᵖ {ℓu_1} α (succ a) a)) → SuccOrder {ℓu_1} α ⦃i1 = i1.to_partial_order.to_preorder⦄
+SuccOrder-of_core {α} ⦃cα⦄ ⦃i1⦄ succ hn hm =
+  let s1 = i1.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 = IsMax {ℓu_1} {α = α} ⦃i1 = s2⦄ in
+  let s4 : LT {ℓu_1} α = s1.to_lt in
+  let s5 : α → α → Ω = s4.lt in
+  record { succ = succ; le_succ = λ a.
+  let s6 : Ω = s5 a a in
+  let s7 : Ω = Notᵖ s6 in
+  let s8 : Ω = s2.le (succ a) a in
+  by_cases {0, 0} (s3 a) (λ x _ _. x) (◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ a (succ a)) (λ h. Eq-le {ℓu_1}
+  α s1 a (succ a) (Eq-symm {ℓu_1} {α = α} {a = succ a} {b = a} (≡ᵖ_elim {ℓu_1} α cα (succ a) a (hm
+  a h)))) (λ h.
+  let s9 : ◌↔◌ {0, 0} (El s6 → ⊥) (El s8 → ⊥) = Iff-not s6 s8 (↔ᵖ_mp s6 s8 (hn a h a), ↔ᵖ_mpr
+  s6 s8 (hn a h a)) in
+  le_of_lt {ℓu_1} α s1 a (succ a) (record { out = coe 0 1 (i. El (true_iff (s5 a (succ a)) i)) (coe 0 1 (i. El
+  (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s7 (not_false_eq_true i2)) (λ i2. Notᵖ (lt_self_iff_false-simp_1 {ℓu_1}
+  α s1 a i2))) i) (not_le-simp_1 {ℓu_1} α i1 (succ a) a i))) (↔ᵖ_intro s7 (Notᵖ s8) (λ x. ¬ᵖ_intro
+  s8 (s9.0 (¬ᵖ_elim s6 x))) (λ x. ¬ᵖ_intro s6 (s9.1 (¬ᵖ_elim s8 x))))) })); max_of_succ_le = λ b a. record {
+  out = (not_imp_not (IsMaxᵖ {ℓu_1} {α = α} ⦃i1 = s2⦄ b) (s2.le (succ b) b)).0 (λ h x. SuccOrder-of_core-proof_2 {ℓu_1}
+  α i1 succ hn b (λ x1. h x1.out) (record { out = x })) a.out }; succ_le_of_lt = λ a b. by_cases {0, 0} (s3 a)
+  (λ x _ _. x) (◌<◌ {ℓu_1} {α = α} ⦃i = s4⦄ a b → ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ (succ
+  a) b) (λ h hab. coe 1 0 (i. ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ (≡ᵖ_elim {ℓu_1} α cα (succ a) a
+  (hm a h) i) b) (LT-Lt-le {ℓu_1} α s1 a b hab)) (λ h hab. record { out = ↔ᵖ_mp (s5 a b) (s2.le (succ a)
+  b) (hn a h b) hab.out }) }
+
+abbrev pub SuccOrder-of_linear_well_founded_lt {ℓu_1} : (α : Type ℓu_1) ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : LinearOrder {ℓu_1}
+    α⦄ ⦃i2 : WellFoundedLT {ℓu_1} α ⦃i1 = i1.to_partial_order.to_preorder.to_lt⦄⦄ → SuccOrder {ℓu_1}
+    α ⦃i1 = i1.to_partial_order.to_preorder⦄
+SuccOrder-of_linear_well_founded_lt α ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Set-Nonemptyᵖ {ℓu_1} {α = α} in
+  let s2 = Set {ℓu_1} α in
+  let s3 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s4 = Set-ioi {ℓu_1} {α = α} ⦃i1 = s3⦄ in
+  let s5 = s3.to_lt in
+  let s6 : LE {ℓu_1} α = s3.to_le in
+  let s7 = α → Ω in
+  let s8 : α → s7 = s5.lt in
+  let s9 : α → s7 = s6.le in
+  let s10 : WellFounded {ℓu_1} {α = α} s8 = WellFounded-lt {ℓu_1} α s5 i2 in
+  let s11 = (Set-inst_membership {ℓu_1} {α = α}).mem in
+  let s12 = IsMaxᵖ {ℓu_1} {α = α} ⦃i1 = s6⦄ in
+  let s13 = ◌<◌ {ℓu_1} {α = α} ⦃i = s5⦄ in
+  SuccOrder-of_core {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (λ a.
+  let s14 : s2 = s4 a in
+  let s15 : Ω = s1 s14 in
+  dite' {ℓu_1} {α = α} s15 ⦃h = prop_decidable s15⦄ (λ h. WellFounded-min {ℓu_1} {α = α} ⦃cα = cα⦄
+  {r = s5.lt} (SuccOrder-of_linear_well_founded_lt-proof_1 {ℓu_1} α i1 i2) s14 (record { out = h })) (λ _. a))
+  (λ a ha x.
+  let s14 : s2 = s4 a in
+  let s15 : s7 = s11 s14 in
+  let s16 : Ω = Existsᵖ {ℓu_1} α s15 in
+  let s17 : s7 = s8 a in
+  let s18 : Ω = Existsᵖ {ℓu_1} α s17 in
+  let s19 : Decidable s18 = prop_decidable s18 in
+  let s20 : ◌≡◌ {0} {A = Ω} s16 s18 = λ i. Existsᵖ {ℓu_1} α (funext {ℓu_1, 0} {α = α} {β = λ _. Ω}
+  {f = s15} {g = s17} (let a1 : (x1 : α) → ◌≡◌ {0} {A = Ω} (s11 s14 x1) (s8 a x1) = λ x1. SuccOrder-of_linear_well_founded_lt-simp_1 {ℓu_1}
+  α s3 a x1 in a1) i) in
+  let s21 : Ω = s12 a in
+  let s22 : El s18 = coe 0 1 (i. El (propext {a = Notᵖ s21} {b = s18} (λ x1. ∃ᵖ_intro {ℓu_1, 0} α s17
+  (λ x2. s13 a x2) (λ _ x2. x2.out) ((not_IsMax_iff {ℓu_1} α s3 a).0 (λ x2. ¬ᵖ_elim s21 x1 x2.out)), λ h. ¬ᵖ_intro
+  s21 (λ x1. (not_IsMax_iff {ℓu_1} α s3 a).1 (∃ᵖ_elim {ℓu_1, 0} α s17 (λ x2. s13 a x2) (λ x2 x3. record {
+  out = x3 }) h) (record { out = x1 }))) i)) (¬ᵖ_intro s21 (λ x1. ha (record { out = x1 }))) in
+  let s23 : α = WellFounded-min {ℓu_1} {α = α} ⦃cα = cα⦄ {r = s8} s10 s14 (record { out = Eq-mpr_prop
+  s16 s18 s20 s22 }) in
+  let s24 : Ω = s8 a x in
+  coe 1 0 (i. El (Iffᵖ s24 (s9 (dite_congr {ℓu_1} s16 s18 α cα (prop_decidable (s1 s14)) s19 (λ h. WellFounded-min {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {r = s8} s10 s14 (record { out = h })) (λ h. WellFounded-min {ℓu_1} {α = α} ⦃cα = cα⦄
+  {r = s8} s10 s14 (record { out = Eq-mpr_prop s16 s18 s20 h })) (λ _. a) (λ _. a) s20 (λ h _. WellFounded-min {ℓu_1}
+  {α = α} ⦃cα = cα⦄ {r = s8} s10 s14 (record { out = Eq-mpr_prop s16 s18 s20 h })) (λ _ _. a) i) x))) (coe 1 0 (i. El
+  (Iffᵖ s24 (s9 (dite-eq_left {ℓu_1} s18 s19 s22 α cα (λ h. WellFounded-min {ℓu_1} {α = α} ⦃cα = cα⦄
+  {r = s8} s10 s14 (record { out = Eq-mpr_prop s16 s18 s20 h })) (λ _. a) i) x))) (↔ᵖ_intro s24 (s9 s23 x)
+  (λ x1. (WellFoundedLT-min-le {ℓu_1} α cα i1 i2 x s14 (record { out = x1 })).out) (λ hbc. (lt_of_lt_of_le {ℓu_1}
+  α s3 a s23 x (record { out = WellFounded-prop_min {ℓu_1} α cα s8 s10 s17 (∃ᵖ_elim {ℓu_1, 0} α s17
+  (λ x1. El (s8 a x1)) (λ _ x1. x1) s22) }) (record { out = hbc })).out)))) (λ x ha.
+  let s14 : α → Ω = s8 x in
+  let s15 : Ω = Existsᵖ {ℓu_1} α s14 in
+  let s16 : s2 = s4 x in
+  let s17 : Decidable s15 = prop_decidable (s1 s16) in
+  let s18 : El s15 → α = λ h. WellFounded-min {ℓu_1} {α = α} ⦃cα = cα⦄ {r = s8} s10 s16 (record {
+  out = h }) in
+  ≡ᵖ_intro {ℓu_1} α (dite' {ℓu_1} {α = α} s15 ⦃h = s17⦄ s18 (λ _. x)) x (dite-eq_right {ℓu_1}
+  s15 s17 (λ x1. not_not_intro (s12 x) ha.out (λ x2. (not_IsMax_iff {ℓu_1} α s3 x).1 (∃ᵖ_elim {ℓu_1, 0}
+  α s14 (λ b. s13 x b) (λ b x3. record { out = x3 }) x1) (record { out = x2 }))) α cα s18 (λ _. x)))
+
+abbrev pub succ-le_iff {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (i2 : SuccOrder {ℓu_1} α ⦃i1 = i1⦄)
+    (a b : α) (i3 : NoMaxOrder {ℓu_1} α ⦃i1 = i1.to_lt⦄) → ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α}
+    ⦃i = i1.to_le⦄ (Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) b) (◌<◌ {ℓu_1} {α = α}
+    ⦃i = i1.to_lt⦄ a b)
+succ-le_iff α i1 i2 a b i3 = succ-le_iff_of_not_IsMax {ℓu_1} α i1 i2 a b (not_IsMax {ℓu_1} α i1 i3 a)
+
+abbrev pub SuccOrder-of_succ_le_iff {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Preorder {ℓu_1} α⦄ (succ : α →
+    α) (hsucc_le_iff : (a : α) → (b : α) → El (Iffᵖ (i1.to_le.le (succ a) b) (i1.to_lt.lt a b))) → SuccOrder {ℓu_1}
+    α ⦃i1 = i1⦄
+SuccOrder-of_succ_le_iff {α} ⦃i1⦄ succ hsucc_le_iff = record { succ = succ; le_succ = λ b. LT-Lt-le {ℓu_1}
+  α i1 b (succ b) (record { out = ↔ᵖ_mp (i1.to_le.le (succ b) (succ b)) (i1.to_lt.lt b (succ b)) (hsucc_le_iff
+  b (succ b)) (le_rfl {ℓu_1} α i1 (succ b)).out }); max_of_succ_le = λ b ha. void {0} (IsMax {ℓu_1} {α = α}
+  ⦃i1 = i1.to_le⦄ b) (lt_irrefl {ℓu_1} α i1 b (record { out = ↔ᵖ_mp (i1.to_le.le (succ b) b) (i1.to_lt.lt
+  b b) (hsucc_le_iff b b) ha.out })); succ_le_of_lt = λ b b1 a. record { out = ↔ᵖ_mpr (i1.to_le.le (succ b)
+  b1) (i1.to_lt.lt b b1) (hsucc_le_iff b b1) a.out } }
+
+abbrev pub lt-succ {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (i2 : SuccOrder {ℓu_1} α ⦃i1 = i1⦄)
+    (i3 : NoMaxOrder {ℓu_1} α ⦃i1 = i1.to_lt⦄) (a : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄
+    a (Order-succ {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a)
+lt-succ α i1 i2 i3 a = lt-succ_of_not_IsMax {ℓu_1} α i1 i2 a (not_IsMax {ℓu_1} α i1 i3 a)

@@ -1,0 +1,644 @@
+from ml.Base.Data use Prod, Prod-coded, suc, ℕ
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_self, of_eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, Neg, Sub, Zero
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use inst_nat_cast_int
+from ml.Init.Ext use Prod-ext, Prod-ext_iff
+from ml.Init.SimpLemmas use implies_true
+from ml.Mathlib.Algebra.Group.Defs use AddCommGroup, AddCommGroup-to_add_comm_monoid, AddGroup, neg-add_cancel
+from ml.Mathlib.Algebra.Group.DivInvMonoid use InvolutiveNeg, SubNegMonoid, SubtractionMonoid, SubtractionMonoid-to_involutive_neg, ZSMul, ZSMul-to_s_mul, neg-add_rev, neg-eq_of_add-eq-zero_right, neg-neg, sub-eq-add-neg
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, AddZeroClass, NSMul, NSMul-to_s_mul, add-zero, zero-add
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup-to_add_comm_magma, AddSemigroup, IsLeftCancelAdd, IsLeftCancelAdd-mk, IsRightCancelAdd, IsRightCancelAdd-mk, add_assoc, add_comm, add_left_cancel, add_right_cancel
+from ml.Mathlib.Algebra.Notation.Prod use Prod-inst_add, Prod-inst_neg, Prod-inst_sub, Prod-inst_zero, Prod-mk_add_mk
+from std.Path use ◌≡◌
+
+abbrev pub Prod-inst_add_semigroup-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddSemigroup {ℓu_1} M) → (i2 : AddSemigroup {ℓu_2} N) →
+    let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+    (x : s1) → (x' : s1) → (x'' : s1) →
+    let s3 : s1 = s2 (s2 x x') x'' in
+    let s4 : s1 = s2 x (s2 x' x'') in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 s4
+Prod-inst_add_semigroup-proof_1 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2.
+  let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+  λ x. λ x'. λ x''.
+  let s3 : s1 = s2 (s2 x x') x'' in
+  let s4 : s1 = s2 x (s2 x' x'') in
+  Prod-ext {ℓu_1, ℓu_2} M cM N cN s3 s4 (add_assoc {ℓu_1} M cM i1 x.0 x'.0 x''.0) (add_assoc {ℓu_2} N cN
+  i2 x.1 x'.1 x''.1)
+
+abbrev pub Prod-inst_add_semigroup {ℓu_3 ℓu_4} : {M : Type ℓu_3} ⦃cM : Coded {ℓu_3} M⦄ {N : Type ℓu_4}
+    ⦃cN : Coded {ℓu_4} N⦄ ⦃i1 : AddSemigroup {ℓu_3} M⦄ ⦃i2 : AddSemigroup {ℓu_4} N⦄ → AddSemigroup {ℓu_3 ⊔ ℓu_4}
+    (Prod {ℓu_3, ℓu_4} M N)
+Prod-inst_add_semigroup {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_3, ℓu_4} M N in
+  let s2 : Add {ℓu_3 ⊔ ℓu_4} s1 = Prod-inst_add {ℓu_3, ℓu_4} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄ in
+  let s3 : s1 → s1 → s1 = s2.add in
+  record { to_add = s2; add_assoc = λ a b c. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4} s1 (s3 (s3 a b) c) (s3 a (s3 b c))
+  (Prod-inst_add_semigroup-proof_1 {ℓu_3, ℓu_4} M cM N cN i1 i2 a b c) }
+
+abbrev pub Prod-inst_add_monoid-proof_3 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddMonoid {ℓu_1} M) → (i2 : AddMonoid {ℓu_2} N) →
+    let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+    (a : s1) → (b : s1) → (c : s1) →
+    let s3 : s1 = s2 (s2 a b) c in
+    let s4 : s1 = s2 a (s2 b c) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 s4
+Prod-inst_add_monoid-proof_3 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2.
+  let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+  λ a. λ b. λ c.
+  let s3 : s1 = s2 (s2 a b) c in
+  let s4 : s1 = s2 a (s2 b c) in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Prod-coded {ℓu_1, ℓu_2} M ⦃cα = cM⦄ N ⦃cβ = cN⦄) s3 s4 ((Prod-inst_add_semigroup {ℓu_1, ℓu_2}
+  {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = AddMonoid-to_add_semigroup {ℓu_1} {M = M} ⦃self = i1⦄⦄
+  ⦃i2 = AddMonoid-to_add_semigroup {ℓu_2} {M = N} ⦃self = i2⦄⦄).add_assoc a b c)
+
+abbrev pub Prod-inst_add_zero_class-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) →
+    (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddZeroClass {ℓu_1} M) → (i2 : AddZeroClass {ℓu_2} N) → (x : s1) →
+    let s2 : s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add
+    (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero x in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s2 x
+Prod-inst_add_zero_class-proof_1 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2. λ x.
+  let s2 : s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add (Prod-inst_zero {ℓu_1, ℓu_2}
+  {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero x in
+  Prod-ext {ℓu_1, ℓu_2} M cM N cN s2 x (zero-add {ℓu_1} M cM i1 x.0) (zero-add {ℓu_2} N cN i2 x.1)
+
+abbrev pub Prod-inst_add_zero_class-proof_2 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) →
+    (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddZeroClass {ℓu_1} M) → (i2 : AddZeroClass {ℓu_2} N) → (x : s1) →
+    let s2 : s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add
+    x (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s2 x
+Prod-inst_add_zero_class-proof_2 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2. λ x.
+  let s2 : s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add x
+  (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+  Prod-ext {ℓu_1, ℓu_2} M cM N cN s2 x (add-zero {ℓu_1} M cM i1 x.0) (add-zero {ℓu_2} N cN i2 x.1)
+
+abbrev pub Prod-inst_add_zero_class {ℓu_3 ℓu_4} : {M : Type ℓu_3} ⦃cM : Coded {ℓu_3} M⦄ {N : Type ℓu_4}
+    ⦃cN : Coded {ℓu_4} N⦄ ⦃i1 : AddZeroClass {ℓu_3} M⦄ ⦃i2 : AddZeroClass {ℓu_4} N⦄ → AddZeroClass {ℓu_3 ⊔ ℓu_4}
+    (Prod {ℓu_3, ℓu_4} M N)
+Prod-inst_add_zero_class {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_3, ℓu_4} M N in
+  let s2 : Zero {ℓu_3 ⊔ ℓu_4} s1 = Prod-inst_zero {ℓu_3, ℓu_4} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+  let s3 : Add {ℓu_3 ⊔ ℓu_4} s1 = Prod-inst_add {ℓu_3, ℓu_4} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄ in
+  let s4 : s1 → s1 → s1 = s3.add in
+  let s5 : s1 = s2.zero in
+  record { to_zero = s2; to_add = s3; zero_add = λ a. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4} s1 (s4 s5 a) a (Prod-inst_add_zero_class-proof_1 {ℓu_3, ℓu_4}
+  M cM N cN i1 i2 a); add_zero = λ a. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4} s1 (s4 a s5) a (Prod-inst_add_zero_class-proof_2 {ℓu_3, ℓu_4}
+  M cM N cN i1 i2 a) }
+
+abbrev pub Prod-inst_add_monoid-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddMonoid {ℓu_1} M) → (i2 : AddMonoid {ℓu_2} N) →
+    let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+    let s3 : s1 = (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+    (a : s1) →
+    let s4 : s1 = s2 s3 a in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s4 a
+Prod-inst_add_monoid-proof_1 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2.
+  let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+  let s3 : s1 = (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+  λ a.
+  let s4 : s1 = s2 s3 a in
+  let s5 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Prod-coded {ℓu_1, ℓu_2} M ⦃cα = cM⦄ N ⦃cβ = cN⦄ in
+  let s6 : Ω = Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ a1. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s2 s3 a1) a1) in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 s5 s4 a (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (λ a1. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (s2 s3 a1) a1) (of_eq_true {p = s6} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s6 (implies_true {ℓu_1 ⊔ ℓu_2}
+  s1 i)) (λ i. Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ a1. (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (s2 s3 a1) a1) (eq_self {ℓu_1 ⊔ ℓu_2} {α = s1} a1 i3)) (λ i3. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (zero-add {ℓu_1 ⊔ ℓu_2}
+  s1 s5 (Prod-inst_add_zero_class {ℓu_1, ℓu_2} {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = AddMonoid-to_add_zero_class {ℓu_1}
+  {M = M} ⦃self = i1⦄⦄ ⦃i2 = AddMonoid-to_add_zero_class {ℓu_2} {M = N} ⦃self = i2⦄⦄) a1 i3) a1))
+  i)))) a)
+
+abbrev pub Prod-inst_add_monoid-proof_2 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddMonoid {ℓu_1} M) → (i2 : AddMonoid {ℓu_2} N) →
+    let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+    let s3 : s1 = (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+    (a : s1) →
+    let s4 : s1 = s2 a s3 in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s4 a
+Prod-inst_add_monoid-proof_2 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2.
+  let s2 : s1 → s1 → s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add in
+  let s3 : s1 = (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+  λ a.
+  let s4 : s1 = s2 a s3 in
+  let s5 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Prod-coded {ℓu_1, ℓu_2} M ⦃cα = cM⦄ N ⦃cβ = cN⦄ in
+  let s6 : Ω = Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ a1. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s2 a1 s3) a1) in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 s5 s4 a (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (λ a1. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (s2 a1 s3) a1) (of_eq_true {p = s6} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s6 (implies_true {ℓu_1 ⊔ ℓu_2}
+  s1 i)) (λ i. Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ a1. (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (s2 a1 s3) a1) (eq_self {ℓu_1 ⊔ ℓu_2} {α = s1} a1 i3)) (λ i3. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (add-zero {ℓu_1 ⊔ ℓu_2}
+  s1 s5 (Prod-inst_add_zero_class {ℓu_1, ℓu_2} {M = M} ⦃cM = cM⦄ {N = N} ⦃cN = cN⦄ ⦃i1 = AddMonoid-to_add_zero_class {ℓu_1}
+  {M = M} ⦃self = i1⦄⦄ ⦃i2 = AddMonoid-to_add_zero_class {ℓu_2} {M = N} ⦃self = i2⦄⦄) a1 i3) a1))
+  i)))) a)
+
+abbrev pub Prod-inst_add_monoid-proof_4 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddMonoid {ℓu_1} M) → (i2 : AddMonoid {ℓu_2} N) →
+    let s2 : s1 = (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+    (x : s1) →
+    let s3 : s1 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ z a. record { 0 = i1.to_ns_mul.nsmul
+    z a.0; 1 = i2.to_ns_mul.nsmul z a.1 } }⦄).smul 0 x in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 s2
+Prod-inst_add_monoid-proof_4 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2.
+  let s2 : s1 = (Prod-inst_zero {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄).zero in
+  λ x.
+  let s3 : s1 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ z a. record { 0 = i1.to_ns_mul.nsmul
+  z a.0; 1 = i2.to_ns_mul.nsmul z a.1 } }⦄).smul 0 x in
+  Prod-ext {ℓu_1, ℓu_2} M cM N cN s3 s2 (≡ᵖ_elim {ℓu_1} M cM (i1.to_ns_mul.nsmul 0 x.0) i1.to_zero.zero
+  (i1.nsmul_zero x.0)) (≡ᵖ_elim {ℓu_2} N cN (i2.to_ns_mul.nsmul 0 x.1) i2.to_zero.zero (i2.nsmul_zero x.1))
+
+abbrev pub Prod-inst_add_monoid-proof_5 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : AddMonoid {ℓu_1} M) →
+    let s2 : ℕ → M → M = i1.to_ns_mul.nsmul in
+    (i2 : AddMonoid {ℓu_2} N) →
+    let s3 : ℕ → N → N = i2.to_ns_mul.nsmul in
+    let s4 : ℕ → s1 → s1 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ x1 x'1. record {
+    0 = s2 x1 x'1.0; 1 = s3 x1 x'1.1 } }⦄).smul in
+    (x : ℕ) →
+    let s5 : ℕ = Nat-add x 1 in
+    (x' : s1) →
+    let s6 : s1 = s4 s5 x' in
+    let s7 : s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add
+    (s4 x x') x' in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s6 s7
+Prod-inst_add_monoid-proof_5 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1.
+  let s2 : ℕ → M → M = i1.to_ns_mul.nsmul in
+  λ i2.
+  let s3 : ℕ → N → N = i2.to_ns_mul.nsmul in
+  let s4 : ℕ → s1 → s1 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ x1 x'1. record {
+  0 = s2 x1 x'1.0; 1 = s3 x1 x'1.1 } }⦄).smul in
+  λ x.
+  let s5 : ℕ = Nat-add x 1 in
+  λ x'.
+  let s6 : s1 = s4 s5 x' in
+  let s7 : s1 = (Prod-inst_add {ℓu_1, ℓu_2} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄).add (s4
+  x x') x' in
+  Prod-ext {ℓu_1, ℓu_2} M cM N cN s6 s7 (≡ᵖ_elim {ℓu_1} M cM (s2 s5 x'.0) (i1.to_add.add (s2 x x'.0) x'.0)
+  (i1.nsmul_succ x x'.0)) (≡ᵖ_elim {ℓu_2} N cN (s3 s5 x'.1) (i2.to_add.add (s3 x x'.1) x'.1) (i2.nsmul_succ
+  x x'.1))
+
+abbrev pub Prod-inst_add_monoid {ℓu_3 ℓu_4} : {M : Type ℓu_3} ⦃cM : Coded {ℓu_3} M⦄ {N : Type ℓu_4}
+    ⦃cN : Coded {ℓu_4} N⦄ ⦃i1 : AddMonoid {ℓu_3} M⦄ ⦃i2 : AddMonoid {ℓu_4} N⦄ → AddMonoid {ℓu_3 ⊔ ℓu_4}
+    (Prod {ℓu_3, ℓu_4} M N)
+Prod-inst_add_monoid {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_3, ℓu_4} M N in
+  let s2 : Zero {ℓu_3 ⊔ ℓu_4} s1 = Prod-inst_zero {ℓu_3, ℓu_4} {M = M} {N = N} ⦃i1 = i1.to_zero⦄ ⦃i2 = i2.to_zero⦄ in
+  let s3 : Add {ℓu_3 ⊔ ℓu_4} s1 = Prod-inst_add {ℓu_3, ℓu_4} {M = M} {N = N} ⦃i1 = i1.to_add⦄ ⦃i2 = i2.to_add⦄ in
+  let s4 = s1 → s1 in
+  let s5 : s1 → s4 = s3.add in
+  let s6 : s1 = s2.zero in
+  let s7 : NSMul {ℓu_3 ⊔ ℓu_4} s1 = record { nsmul = λ z b. record { 0 = i1.to_ns_mul.nsmul z b.0; 1 = i2.to_ns_mul.nsmul
+  z b.1 } } in
+  let s8 : ℕ → s4 = (NSMul-to_s_mul {ℓu_3 ⊔ ℓu_4} {M = s1} ⦃i1 = s7⦄).smul in
+  record { to_zero = s2; to_add = s3; add_assoc = λ a b c. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4} s1 (s5 (s5 a b) c)
+  (s5 a (s5 b c)) (Prod-inst_add_monoid-proof_3 {ℓu_3, ℓu_4} M cM N cN i1 i2 a b c); zero_add = λ a. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s1 (s5 s6 a) a (Prod-inst_add_monoid-proof_1 {ℓu_3, ℓu_4} M cM N cN i1 i2 a); add_zero = λ a. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s1 (s5 a s6) a (Prod-inst_add_monoid-proof_2 {ℓu_3, ℓu_4} M cM N cN i1 i2 a); to_ns_mul = s7; nsmul_zero = λ a. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s1 (s8 0 a) s6 (Prod-inst_add_monoid-proof_4 {ℓu_3, ℓu_4} M cM N cN i1 i2 a); nsmul_succ = λ z b. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4}
+  s1 (s8 (Nat-add z 1) b) (s5 (s8 z b) b) (Prod-inst_add_monoid-proof_5 {ℓu_3, ℓu_4} M cM N cN i1 i2 z b) }
+
+abbrev pub Prod-sub_neg_monoid-proof_1 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : SubNegMonoid {ℓu_1} G) → (i2 : SubNegMonoid {ℓu_2} H') → (x : s1) →
+    (x' : s1) →
+    let s2 : s1 = (Prod-inst_sub {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_sub⦄ ⦃i2 = i2.to_sub⦄).sub
+    x x' in
+    let s3 : s1 = (Prod-inst_add_monoid {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'} ⦃cN = cH'⦄ ⦃i1 = i1.to_add_monoid⦄
+    ⦃i2 = i2.to_add_monoid⦄).to_add.add x ((Prod-inst_neg {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_neg⦄
+    ⦃i2 = i2.to_neg⦄).neg x') in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s2 s3
+Prod-sub_neg_monoid-proof_1 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2. λ x. λ x'.
+  let s2 : s1 = (Prod-inst_sub {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_sub⦄ ⦃i2 = i2.to_sub⦄).sub
+  x x' in
+  let s3 : s1 = (Prod-inst_add_monoid {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'} ⦃cN = cH'⦄ ⦃i1 = i1.to_add_monoid⦄
+  ⦃i2 = i2.to_add_monoid⦄).to_add.add x ((Prod-inst_neg {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_neg⦄
+  ⦃i2 = i2.to_neg⦄).neg x') in
+  Prod-ext {ℓu_1, ℓu_2} G cG H' cH' s2 s3 (sub-eq-add-neg {ℓu_1} G cG i1 x.0 x'.0) (sub-eq-add-neg {ℓu_2}
+  H' cH' i2 x.1 x'.1)
+
+abbrev pub Prod-sub_neg_monoid-proof_2 {ℓu_1 ℓu_2} :
+    let s1 = ℤ.of_nat 0 in
+    (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (H' : Type ℓu_2) →
+    let s2 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : SubNegMonoid {ℓu_1} G) → (i2 : SubNegMonoid {ℓu_2} H') →
+    let s3 : s2 = (Prod-inst_add_monoid {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'} ⦃cN = cH'⦄ ⦃i1 = i1.to_add_monoid⦄
+    ⦃i2 = i2.to_add_monoid⦄).to_zero.zero in
+    (x : s2) →
+    let s4 : s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s2} ⦃i1 = record { zsmul = λ z a. record { 0 = i1.to_zs_mul.zsmul
+    z a.0; 1 = i2.to_zs_mul.zsmul z a.1 } }⦄).smul s1 x in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s4 s3
+Prod-sub_neg_monoid-proof_2 =
+  let s1 = ℤ.of_nat 0 in
+  λ G. λ cG. λ H'.
+  let s2 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s3 : s2 = (Prod-inst_add_monoid {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'} ⦃cN = cH'⦄ ⦃i1 = i1.to_add_monoid⦄
+  ⦃i2 = i2.to_add_monoid⦄).to_zero.zero in
+  λ x.
+  let s4 : s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s2} ⦃i1 = record { zsmul = λ z a. record { 0 = i1.to_zs_mul.zsmul
+  z a.0; 1 = i2.to_zs_mul.zsmul z a.1 } }⦄).smul s1 x in
+  Prod-ext {ℓu_1, ℓu_2} G cG H' cH' s4 s3 (≡ᵖ_elim {ℓu_1} G cG (i1.to_zs_mul.zsmul s1 x.0) i1.to_add_monoid.to_zero.zero
+  (i1.zsmul_zero' x.0)) (≡ᵖ_elim {ℓu_2} H' cH' (i2.to_zs_mul.zsmul s1 x.1) i2.to_add_monoid.to_zero.zero (i2.zsmul_zero'
+  x.1))
+
+abbrev pub Prod-sub_neg_monoid-proof_3 {ℓu_1 ℓu_2} :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (H' : Type ℓu_2) →
+    let s2 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : SubNegMonoid {ℓu_1} G) →
+    let s3 : ℤ → G → G = i1.to_zs_mul.zsmul in
+    (i2 : SubNegMonoid {ℓu_2} H') →
+    let s4 : ℤ → H' → H' = i2.to_zs_mul.zsmul in
+    let s5 : ℤ → s2 → s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s2} ⦃i1 = record { zsmul = λ z x'1. record {
+    0 = s3 z x'1.0; 1 = s4 z x'1.1 } }⦄).smul in
+    (x : ℕ) →
+    let s6 : ℤ = s1 (suc x) in
+    let s7 : ℤ = s1 x in
+    (x' : s2) →
+    let s8 : s2 = s5 s6 x' in
+    let s9 : s2 = (Prod-inst_add_monoid {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'} ⦃cN = cH'⦄ ⦃i1 = i1.to_add_monoid⦄
+    ⦃i2 = i2.to_add_monoid⦄).to_add.add (s5 s7 x') x' in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s8 s9
+Prod-sub_neg_monoid-proof_3 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ G. λ cG. λ H'.
+  let s2 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1.
+  let s3 : ℤ → G → G = i1.to_zs_mul.zsmul in
+  λ i2.
+  let s4 : ℤ → H' → H' = i2.to_zs_mul.zsmul in
+  let s5 : ℤ → s2 → s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s2} ⦃i1 = record { zsmul = λ z x'1. record {
+  0 = s3 z x'1.0; 1 = s4 z x'1.1 } }⦄).smul in
+  λ x.
+  let s6 : ℤ = s1 (suc x) in
+  let s7 : ℤ = s1 x in
+  λ x'.
+  let s8 : s2 = s5 s6 x' in
+  let s9 : s2 = (Prod-inst_add_monoid {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'} ⦃cN = cH'⦄ ⦃i1 = i1.to_add_monoid⦄
+  ⦃i2 = i2.to_add_monoid⦄).to_add.add (s5 s7 x') x' in
+  Prod-ext {ℓu_1, ℓu_2} G cG H' cH' s8 s9 (≡ᵖ_elim {ℓu_1} G cG (s3 s6 x'.0) (i1.to_add_monoid.to_add.add
+  (s3 s7 x'.0) x'.0) (i1.zsmul_succ' x x'.0)) (≡ᵖ_elim {ℓu_2} H' cH' (s4 s6 x'.1) (i2.to_add_monoid.to_add.add
+  (s4 s7 x'.1) x'.1) (i2.zsmul_succ' x x'.1))
+
+abbrev pub Prod-sub_neg_monoid-proof_4 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : SubNegMonoid {ℓu_1} G) →
+    let s2 : ℤ → G → G = i1.to_zs_mul.zsmul in
+    (i2 : SubNegMonoid {ℓu_2} H') →
+    let s3 : ℤ → H' → H' = i2.to_zs_mul.zsmul in
+    let s4 : ℤ → s1 → s1 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { zsmul = λ z x'1. record {
+    0 = s2 z x'1.0; 1 = s3 z x'1.1 } }⦄).smul in
+    (x : ℕ) →
+    let s5 = ℤ.neg_succ x in
+    let s6 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc x) in
+    (x' : s1) →
+    let s7 : s1 = s4 s5 x' in
+    let s8 : s1 = (Prod-inst_neg {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_neg⦄ ⦃i2 = i2.to_neg⦄).neg
+    (s4 s6 x') in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s7 s8
+Prod-sub_neg_monoid-proof_4 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1.
+  let s2 : ℤ → G → G = i1.to_zs_mul.zsmul in
+  λ i2.
+  let s3 : ℤ → H' → H' = i2.to_zs_mul.zsmul in
+  let s4 : ℤ → s1 → s1 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { zsmul = λ z x'1. record {
+  0 = s2 z x'1.0; 1 = s3 z x'1.1 } }⦄).smul in
+  λ x.
+  let s5 = ℤ.neg_succ x in
+  let s6 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc x) in
+  λ x'.
+  let s7 : s1 = s4 s5 x' in
+  let s8 : s1 = (Prod-inst_neg {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_neg⦄ ⦃i2 = i2.to_neg⦄).neg
+  (s4 s6 x') in
+  Prod-ext {ℓu_1, ℓu_2} G cG H' cH' s7 s8 (≡ᵖ_elim {ℓu_1} G cG (s2 s5 x'.0) (i1.to_neg.neg (s2 s6 x'.0))
+  (i1.zsmul_neg' x x'.0)) (≡ᵖ_elim {ℓu_2} H' cH' (s3 s5 x'.1) (i2.to_neg.neg (s3 s6 x'.1)) (i2.zsmul_neg'
+  x x'.1))
+
+abbrev pub Prod-sub_neg_monoid {ℓu_1 ℓu_2} : {G : Type ℓu_1} ⦃cG : Coded {ℓu_1} G⦄ {H' : Type ℓu_2}
+    ⦃cH' : Coded {ℓu_2} H'⦄ ⦃i1 : SubNegMonoid {ℓu_1} G⦄ ⦃i2 : SubNegMonoid {ℓu_2} H'⦄ → SubNegMonoid {ℓu_1 ⊔ ℓu_2}
+    (Prod {ℓu_1, ℓu_2} G H')
+Prod-sub_neg_monoid {G} ⦃cG⦄ {H'} ⦃cH'⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  let s2 : AddMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_add_monoid {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'}
+  ⦃cN = cH'⦄ ⦃i1 = i1.to_add_monoid⦄ ⦃i2 = i2.to_add_monoid⦄ in
+  let s3 : Neg {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_neg {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_neg⦄ ⦃i2 = i2.to_neg⦄ in
+  let s4 : Sub {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_sub {ℓu_1, ℓu_2} {G = G} {H' = H'} ⦃i1 = i1.to_sub⦄ ⦃i2 = i2.to_sub⦄ in
+  let s5 : ZSMul {ℓu_1 ⊔ ℓu_2} s1 = record { zsmul = λ z a. record { 0 = i1.to_zs_mul.zsmul z a.0; 1 = i2.to_zs_mul.zsmul
+  z a.1 } } in
+  let s6 = s1 → s1 in
+  let s7 : s1 → s6 = s2.to_add.add in
+  let s8 : s6 = s3.neg in
+  let s9 : ℤ → s6 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = s5⦄).smul in
+  let s10 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  record { to_add_monoid = s2; to_neg = s3; to_sub = s4; to_zs_mul = s5; sub_eq_add_neg = λ a a1. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s1 (s4.sub a a1) (s7 a (s8 a1)) (Prod-sub_neg_monoid-proof_1 {ℓu_1, ℓu_2} G cG H' cH' i1 i2 a a1); zsmul_zero' = λ a. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s1 (s9 (ℤ.of_nat 0) a) s2.to_zero.zero (Prod-sub_neg_monoid-proof_2 {ℓu_1, ℓu_2} G cG H' cH' i1 i2 a); zsmul_succ' = λ n a. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s1 (s9 (s10 (suc n)) a) (s7 (s9 (s10 n) a) a) (Prod-sub_neg_monoid-proof_3 {ℓu_1, ℓu_2} G cG H' cH' i1 i2
+  n a); zsmul_neg' = λ n a. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (s9 (ℤ.neg_succ n) a) (s8 (s9 (s10 (suc n)) a))
+  (Prod-sub_neg_monoid-proof_4 {ℓu_1, ℓu_2} G cG H' cH' i1 i2 n a) }
+
+abbrev pub Prod-inst_add_group-proof_1 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : AddGroup {ℓu_1} G) → (i2 : AddGroup {ℓu_2} H') →
+    let s2 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+    ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+    let s3 : AddMonoid {ℓu_1 ⊔ ℓu_2} s1 = s2.to_add_monoid in
+    let s4 : s1 = s3.to_zero.zero in
+    (x : s1) →
+    let s5 : s1 = s3.to_add.add (s2.to_neg.neg x) x in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s5 s4
+Prod-inst_add_group-proof_1 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s2 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+  ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+  let s3 : AddMonoid {ℓu_1 ⊔ ℓu_2} s1 = s2.to_add_monoid in
+  let s4 : s1 = s3.to_zero.zero in
+  λ x.
+  let s5 : s1 = s3.to_add.add (s2.to_neg.neg x) x in
+  Prod-ext {ℓu_1, ℓu_2} G cG H' cH' s5 s4 (neg-add_cancel {ℓu_1} G cG i1 x.0) (neg-add_cancel {ℓu_2} H'
+  cH' i2 x.1)
+
+abbrev pub Prod-inst_add_group {ℓu_1 ℓu_2} : {G : Type ℓu_1} ⦃cG : Coded {ℓu_1} G⦄ {H' : Type ℓu_2}
+    ⦃cH' : Coded {ℓu_2} H'⦄ ⦃i1 : AddGroup {ℓu_1} G⦄ ⦃i2 : AddGroup {ℓu_2} H'⦄ → AddGroup {ℓu_1 ⊔ ℓu_2}
+    (Prod {ℓu_1, ℓu_2} G H')
+Prod-inst_add_group {G} ⦃cG⦄ {H'} ⦃cH'⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  let s2 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+  ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+  let s3 : AddMonoid {ℓu_1 ⊔ ℓu_2} s1 = s2.to_add_monoid in
+  record { to_sub_neg_monoid = s2; neg_add_cancel = λ a. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (s3.to_add.add (s2.to_neg.neg
+  a) a) s3.to_zero.zero (Prod-inst_add_group-proof_1 {ℓu_1, ℓu_2} G cG H' cH' i1 i2 a) }
+
+abbrev pub Prod-SubtractionCommMonoid-match_1 {ℓu_1 ℓu_2} : (G : Type ℓu_1) (H' : Type ℓu_2) (motive : Prod {ℓu_1, ℓu_2}
+    G H' → Ω) (x : Prod {ℓu_1, ℓu_2} G H') (h_1 : (fst : G) → (snd : H') → El (motive (record { 0 = fst;
+    1 = snd }))) → El (motive x)
+Prod-SubtractionCommMonoid-match_1 G H' motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Prod-inst_add_comm_group-proof_1 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) →
+    (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : AddCommGroup {ℓu_1} G) → (i2 : AddCommGroup {ℓu_2} H') →
+    let s2 : s1 → s1 → s1 = (Prod-inst_add_group {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'} ⦃cH' = cH'⦄
+    ⦃i1 = i1.to_add_group⦄ ⦃i2 = i2.to_add_group⦄).to_sub_neg_monoid.to_add_monoid.to_add.add in
+    (g₁ : G) → (h₁ : H') → (fst : G) → (snd : H') →
+    let s3 : s1 = s2 (record { 0 = fst; 1 = snd }) (record { 0 = g₁; 1 = h₁ }) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (s2 (record { 0 = g₁; 1 = h₁ }) (record { 0 = fst; 1 = snd })) s3
+Prod-inst_add_comm_group-proof_1 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s2 : s1 → s1 → s1 = (Prod-inst_add_group {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'} ⦃cH' = cH'⦄
+  ⦃i1 = i1.to_add_group⦄ ⦃i2 = i2.to_add_group⦄).to_sub_neg_monoid.to_add_monoid.to_add.add in
+  λ g₁. λ h₁. λ fst. λ snd.
+  let s3 : s1 = s2 (record { 0 = fst; 1 = snd }) (record { 0 = g₁; 1 = h₁ }) in
+  let s4 : Add {ℓu_1} G = i1.to_add_group.to_sub_neg_monoid.to_add_monoid.to_add in
+  let s5 : G → G → G = s4.add in
+  let s6 : Add {ℓu_2} H' = i2.to_add_group.to_sub_neg_monoid.to_add_monoid.to_add in
+  let s7 : H' → H' → H' = s6.add in
+  let s8 : G = s5 fst g₁ in
+  let s9 : H' = s7 h₁ snd in
+  coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (Prod-mk_add_mk {ℓu_1, ℓu_2} G H' s4 s6 g₁ fst h₁ snd
+  i) s3) (coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (record { 0 = s5 g₁ fst; 1 = s9 }) (Prod-mk_add_mk {ℓu_1, ℓu_2}
+  G H' s4 s6 fst g₁ snd h₁ i)) (coe 1 0 (i. ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (record { 0 = add_comm {ℓu_1}
+  G cG (AddCommSemigroup-to_add_comm_magma {ℓu_1} {G = G} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_1}
+  {M = G} ⦃self = AddCommGroup-to_add_comm_monoid {ℓu_1} {G = G} ⦃self = i1⦄⦄⦄) g₁ fst i; 1 = s9 })
+  (record { 0 = s8; 1 = s7 snd h₁ })) (λ i. record { 0 = s8; 1 = add_comm {ℓu_2} H' cH' (AddCommSemigroup-to_add_comm_magma {ℓu_2}
+  {G = H'} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_2} {M = H'} ⦃self = AddCommGroup-to_add_comm_monoid {ℓu_2}
+  {G = H'} ⦃self = i2⦄⦄⦄) h₁ snd i })))
+
+abbrev pub Prod-inst_add_comm_group-proof_2 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) →
+    (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : AddCommGroup {ℓu_1} G) → (i2 : AddCommGroup {ℓu_2} H') →
+    let s2 : s1 → s1 → s1 = (Prod-inst_add_group {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'} ⦃cH' = cH'⦄
+    ⦃i1 = i1.to_add_group⦄ ⦃i2 = i2.to_add_group⦄).to_sub_neg_monoid.to_add_monoid.to_add.add in
+    (x : s1) → (x' : s1) →
+    let s3 : s1 = s2 x x' in
+    let s4 : s1 = s2 x' x in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 s4
+Prod-inst_add_comm_group-proof_2 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s2 : s1 → s1 → s1 = (Prod-inst_add_group {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'} ⦃cH' = cH'⦄
+  ⦃i1 = i1.to_add_group⦄ ⦃i2 = i2.to_add_group⦄).to_sub_neg_monoid.to_add_monoid.to_add.add in
+  λ x. λ x'.
+  let s3 : s1 = s2 x x' in
+  let s4 : s1 = s2 x' x in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Prod-coded {ℓu_1, ℓu_2} G ⦃cα = cG⦄ H' ⦃cβ = cH'⦄) s3 s4 (Prod-SubtractionCommMonoid-match_1 {ℓu_1, ℓu_2}
+  G H' (λ x1. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s2 x1 x') (s2 x' x1)) x (λ g₁ h₁. Prod-SubtractionCommMonoid-match_1 {ℓu_1, ℓu_2}
+  G H' (λ x1. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s2 (record { 0 = g₁; 1 = h₁ }) x1) (s2 x1 (record { 0 = g₁; 1 = h₁ })))
+  x' (λ fst snd. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (s2 (record { 0 = g₁; 1 = h₁ }) (record { 0 = fst; 1 = snd }))
+  (s2 (record { 0 = fst; 1 = snd }) (record { 0 = g₁; 1 = h₁ })) (Prod-inst_add_comm_group-proof_1 {ℓu_1, ℓu_2}
+  G cG H' cH' i1 i2 g₁ h₁ fst snd))))
+
+abbrev pub Prod-inst_add_comm_group {ℓu_1 ℓu_2} : {G : Type ℓu_1} ⦃cG : Coded {ℓu_1} G⦄ {H' : Type ℓu_2}
+    ⦃cH' : Coded {ℓu_2} H'⦄ ⦃i1 : AddCommGroup {ℓu_1} G⦄ ⦃i2 : AddCommGroup {ℓu_2} H'⦄ → AddCommGroup {ℓu_1 ⊔ ℓu_2}
+    (Prod {ℓu_1, ℓu_2} G H')
+Prod-inst_add_comm_group {G} ⦃cG⦄ {H'} ⦃cH'⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  let s2 : AddGroup {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_add_group {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+  ⦃cH' = cH'⦄ ⦃i1 = i1.to_add_group⦄ ⦃i2 = i2.to_add_group⦄ in
+  let s3 : s1 → s1 → s1 = s2.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  record { to_add_group = s2; add_comm = λ a b. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (s3 a b) (s3 b a) (Prod-inst_add_comm_group-proof_2 {ℓu_1, ℓu_2}
+  G cG H' cH' i1 i2 a b) }
+
+abbrev pub Prod-inst_subtraction_monoid-proof_3 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) →
+    (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : SubtractionMonoid {ℓu_1} G) → (i2 : SubtractionMonoid {ℓu_2} H') →
+    let s2 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+    ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+    let s3 : AddMonoid {ℓu_1 ⊔ ℓu_2} s1 = s2.to_add_monoid in
+    (x : s1) →
+    let s4 : s1 = s2.to_neg.neg x in
+    (x' : s1) → (h : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (s3.to_add.add x x') s3.to_zero.zero) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = s1} s4 x'
+Prod-inst_subtraction_monoid-proof_3 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s2 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+  ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+  let s3 : AddMonoid {ℓu_1 ⊔ ℓu_2} s1 = s2.to_add_monoid in
+  λ x.
+  let s4 : s1 = s2.to_neg.neg x in
+  λ x'. λ h. Prod-ext {ℓu_1, ℓu_2} G cG H' cH' s4 x' (neg-eq_of_add-eq-zero_right {ℓu_1} G cG i1 x.0 x'.0
+  (λ i. (h i).0)) (neg-eq_of_add-eq-zero_right {ℓu_2} H' cH' i2 x.1 x'.1 (λ i. (h i).1))
+
+abbrev pub Prod-inst_subtraction_monoid-proof_2 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) →
+    (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    let s2 = s1 → s1 in
+    (cH' : Coded {ℓu_2} H') → (i1 : SubtractionMonoid {ℓu_1} G) → (i2 : SubtractionMonoid {ℓu_2} H') →
+    let s3 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+    ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+    let s4 : s2 = s3.to_neg.neg in
+    let s5 : s1 → s2 = s3.to_add_monoid.to_add.add in
+    (x : s1) → (x' : s1) →
+    let s6 : s1 = s4 (s5 x x') in
+    let s7 : s1 = s5 (s4 x') (s4 x) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s6 s7
+Prod-inst_subtraction_monoid-proof_2 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  let s2 = s1 → s1 in
+  λ cH'. λ i1. λ i2.
+  let s3 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+  ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+  let s4 : s2 = s3.to_neg.neg in
+  let s5 : s1 → s2 = s3.to_add_monoid.to_add.add in
+  λ x. λ x'.
+  let s6 : s1 = s4 (s5 x x') in
+  let s7 : s1 = s5 (s4 x') (s4 x) in
+  Prod-ext {ℓu_1, ℓu_2} G cG H' cH' s6 s7 (neg-add_rev {ℓu_1} G cG i1 x.0 x'.0) (neg-add_rev {ℓu_2} H' cH'
+  i2 x.1 x'.1)
+
+abbrev pub Prod-inst_involutive_neg-proof_1 {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) →
+    (N : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} M N in
+    (cN : Coded {ℓu_2} N) → (i1 : InvolutiveNeg {ℓu_1} M) → (i2 : InvolutiveNeg {ℓu_2} N) →
+    let s2 : s1 → s1 = (Prod-inst_neg {ℓu_1, ℓu_2} {G = M} {H' = N} ⦃i1 = i1.to_neg⦄ ⦃i2 = i2.to_neg⦄).neg in
+    (x : s1) →
+    let s3 : s1 = s2 (s2 x) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 x
+Prod-inst_involutive_neg-proof_1 = λ M. λ cM. λ N.
+  let s1 = Prod {ℓu_1, ℓu_2} M N in
+  λ cN. λ i1. λ i2.
+  let s2 : s1 → s1 = (Prod-inst_neg {ℓu_1, ℓu_2} {G = M} {H' = N} ⦃i1 = i1.to_neg⦄ ⦃i2 = i2.to_neg⦄).neg in
+  λ x.
+  let s3 : s1 = s2 (s2 x) in
+  Prod-ext {ℓu_1, ℓu_2} M cM N cN s3 x (neg-neg {ℓu_1} M cM i1 x.0) (neg-neg {ℓu_2} N cN i2 x.1)
+
+abbrev pub Prod-inst_involutive_neg {ℓu_3 ℓu_4} : {M : Type ℓu_3} ⦃cM : Coded {ℓu_3} M⦄ {N : Type ℓu_4}
+    ⦃cN : Coded {ℓu_4} N⦄ ⦃i1 : InvolutiveNeg {ℓu_3} M⦄ ⦃i2 : InvolutiveNeg {ℓu_4} N⦄ → InvolutiveNeg {ℓu_3 ⊔ ℓu_4}
+    (Prod {ℓu_3, ℓu_4} M N)
+Prod-inst_involutive_neg {M} ⦃cM⦄ {N} ⦃cN⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_3, ℓu_4} M N in
+  let s2 : Neg {ℓu_3 ⊔ ℓu_4} s1 = Prod-inst_neg {ℓu_3, ℓu_4} {G = M} {H' = N} ⦃i1 = i1.to_neg⦄ ⦃i2 = i2.to_neg⦄ in
+  let s3 : s1 → s1 = s2.neg in
+  record { to_neg = s2; neg_neg = λ x. ≡ᵖ_intro {ℓu_3 ⊔ ℓu_4} s1 (s3 (s3 x)) x (Prod-inst_involutive_neg-proof_1 {ℓu_3, ℓu_4}
+  M cM N cN i1 i2 x) }
+
+abbrev pub Prod-inst_subtraction_monoid-proof_1 {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) →
+    (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : SubtractionMonoid {ℓu_1} G) → (i2 : SubtractionMonoid {ℓu_2} H') →
+    let s2 : s1 → s1 = (Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'} ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄
+    ⦃i2 = i2.to_sub_neg_monoid⦄).to_neg.neg in
+    (x : s1) →
+    let s3 : s1 = s2 (s2 x) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 x
+Prod-inst_subtraction_monoid-proof_1 = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s2 : s1 → s1 = (Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'} ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄
+  ⦃i2 = i2.to_sub_neg_monoid⦄).to_neg.neg in
+  λ x.
+  let s3 : s1 = s2 (s2 x) in
+  let s4 : Coded {ℓu_1 ⊔ ℓu_2} s1 = Prod-coded {ℓu_1, ℓu_2} G ⦃cα = cG⦄ H' ⦃cβ = cH'⦄ in
+  let s5 : Ω = Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ x1. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s2 (s2 x1)) x1) in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 s4 s3 x (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (λ x1. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (s2 (s2 x1)) x1) (of_eq_true {p = s5} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s5 (implies_true {ℓu_1 ⊔ ℓu_2}
+  s1 i)) (λ i. Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ x1. (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 (s2 (s2 x1)) x1) (eq_self {ℓu_1 ⊔ ℓu_2} {α = s1} x1 i3)) (λ i3. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (neg-neg {ℓu_1 ⊔ ℓu_2}
+  s1 s4 (Prod-inst_involutive_neg {ℓu_1, ℓu_2} {M = G} ⦃cM = cG⦄ {N = H'} ⦃cN = cH'⦄ ⦃i1 = SubtractionMonoid-to_involutive_neg {ℓu_1}
+  {G = G} ⦃self = i1⦄⦄ ⦃i2 = SubtractionMonoid-to_involutive_neg {ℓu_2} {G = H'} ⦃self = i2⦄⦄) x1
+  i3) x1)) i)))) x)
+
+abbrev pub Prod-inst_subtraction_monoid {ℓu_1 ℓu_2} : {G : Type ℓu_1} ⦃cG : Coded {ℓu_1} G⦄ {H' : Type ℓu_2}
+    ⦃cH' : Coded {ℓu_2} H'⦄ ⦃i1 : SubtractionMonoid {ℓu_1} G⦄ ⦃i2 : SubtractionMonoid {ℓu_2} H'⦄ →
+    SubtractionMonoid {ℓu_1 ⊔ ℓu_2} (Prod {ℓu_1, ℓu_2} G H')
+Prod-inst_subtraction_monoid {G} ⦃cG⦄ {H'} ⦃cH'⦄ ⦃i1⦄ ⦃i2⦄ =
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  let s2 : SubNegMonoid {ℓu_1 ⊔ ℓu_2} s1 = Prod-sub_neg_monoid {ℓu_1, ℓu_2} {G = G} ⦃cG = cG⦄ {H' = H'}
+  ⦃cH' = cH'⦄ ⦃i1 = i1.to_sub_neg_monoid⦄ ⦃i2 = i2.to_sub_neg_monoid⦄ in
+  let s3 = s1 → s1 in
+  let s4 : s3 = s2.to_neg.neg in
+  let s5 : s1 → s3 = s2.to_add_monoid.to_add.add in
+  record { to_sub_neg_monoid = s2; neg_neg = λ x. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (s4 (s4 x)) x (Prod-inst_subtraction_monoid-proof_1 {ℓu_1, ℓu_2}
+  G cG H' cH' i1 i2 x); neg_add_rev = λ x b. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (s4 (s5 x b)) (s5 (s4 b) (s4 x))
+  (Prod-inst_subtraction_monoid-proof_2 {ℓu_1, ℓu_2} G cG H' cH' i1 i2 x b); neg_eq_of_add = λ x b a. ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s1 (s4 x) b (Prod-inst_subtraction_monoid-proof_3 {ℓu_1, ℓu_2} G cG H' cH' i1 i2 x b a) }
+
+abbrev pub Prod-inst_is_right_cancel_add {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : Add {ℓu_1} G) → (i2 : Add {ℓu_2} H') →
+    let s2 : Add {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_add {ℓu_1, ℓu_2} {M = G} {N = H'} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : IsRightCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (i4 : IsRightCancelAdd {ℓu_2} H' ⦃i1 = i2⦄) → IsRightCancelAdd {ℓu_1 ⊔ ℓu_2}
+    s1 ⦃i1 = s2⦄
+Prod-inst_is_right_cancel_add = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s2 : Add {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_add {ℓu_1, ℓu_2} {M = G} {N = H'} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3. λ i4.
+  let s3 : s1 → s1 → s1 = s2.add in
+  IsRightCancelAdd-mk {ℓu_1 ⊔ ℓu_2} {G = s1} ⦃i1 = s2⦄ (λ x. record { out = ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s1 (λ x1. Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s3 x1 x) (s3 x2
+  x))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 x1 x2))) (λ x1.
+  let s4 : s1 = s3 x1 x in
+  ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s4 (s3 x2 x))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 x1 x2)) (λ x2.
+  let s5 : s1 = s3 x2 x in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s4 s5)) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 x1 x2) (λ h.
+  let s6 : (◌≡◌ {ℓu_1} {A = G} (i1.add x1.0 x.0) (i1.add x2.0 x.0)) × ◌≡◌ {ℓu_2} {A = H'} (i2.add
+  x1.1 x.1) (i2.add x2.1 x.1) = (Prod-ext_iff {ℓu_1, ℓu_2} G cG H' cH' s4 s5).0 (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s1 (Prod-coded {ℓu_1, ℓu_2} G ⦃cα = cG⦄ H' ⦃cβ = cH'⦄) s4 s5 h) in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 x1 x2 (Prod-ext {ℓu_1, ℓu_2} G cG H' cH' x1 x2 (add_right_cancel {ℓu_1}
+  G cG i1 i3 x1.0 x.0 x2.0 s6.0) (add_right_cancel {ℓu_2} H' cH' i2 i4 x1.1 x.1 x2.1 s6.1))))) })
+
+abbrev pub Prod-inst_is_left_cancel_add {ℓu_1 ℓu_2} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (H' : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} G H' in
+    (cH' : Coded {ℓu_2} H') → (i1 : Add {ℓu_1} G) → (i2 : Add {ℓu_2} H') →
+    let s2 : Add {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_add {ℓu_1, ℓu_2} {M = G} {N = H'} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : IsLeftCancelAdd {ℓu_1} G ⦃i1 = i1⦄) → (i4 : IsLeftCancelAdd {ℓu_2} H' ⦃i1 = i2⦄) → IsLeftCancelAdd {ℓu_1 ⊔ ℓu_2}
+    s1 ⦃i1 = s2⦄
+Prod-inst_is_left_cancel_add = λ G. λ cG. λ H'.
+  let s1 = Prod {ℓu_1, ℓu_2} G H' in
+  λ cH'. λ i1. λ i2.
+  let s2 : Add {ℓu_1 ⊔ ℓu_2} s1 = Prod-inst_add {ℓu_1, ℓu_2} {M = G} {N = H'} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3. λ i4.
+  let s3 : s1 → s1 → s1 = s2.add in
+  IsLeftCancelAdd-mk {ℓu_1 ⊔ ℓu_2} {G = s1} ⦃i1 = s2⦄ (λ x. record { out = ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2}
+  s1 (λ x1. Allᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 (s3 x x1) (s3 x
+  x2))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 x1 x2))) (λ x1.
+  let s4 : s1 = s3 x x1 in
+  ∀ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 (λ x2. Allᵖ {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s4 (s3 x x2))) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2}
+  s1 x1 x2)) (λ x2.
+  let s5 : s1 = s3 x x2 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 s4 s5)) (λ _. Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 x1 x2) (λ h.
+  let s6 : (◌≡◌ {ℓu_1} {A = G} (i1.add x.0 x1.0) (i1.add x.0 x2.0)) × ◌≡◌ {ℓu_2} {A = H'} (i2.add
+  x.1 x1.1) (i2.add x.1 x2.1) = (Prod-ext_iff {ℓu_1, ℓu_2} G cG H' cH' s4 s5).0 (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s1 (Prod-coded {ℓu_1, ℓu_2} G ⦃cα = cG⦄ H' ⦃cβ = cH'⦄) s4 s5 h) in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 x1 x2 (Prod-ext {ℓu_1, ℓu_2} G cG H' cH' x1 x2 (add_left_cancel {ℓu_1}
+  G cG i1 i3 x.0 x1.0 x2.0 s6.0) (add_left_cancel {ℓu_2} H' cH' i2 i4 x.1 x1.1 x2.1 s6.1))))) })

@@ -1,0 +1,86 @@
+from ml.Base.Explicit use Andᵖ, Prf-elim, Prf-intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right
+from ml.Base.Notation use Add, Mul
+from ml.Base.Primitives use And-intro
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Init.Data.Function use Injectiveᵖ
+from std.Logic use ◌↔◌
+
+abbrev pub IsLeftRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) → Ω
+IsLeftRegularᵖ {R} ⦃i1⦄ c = Injectiveᵖ {ℓu_1, ℓu_1} {α = R} {β = R} (i1.mul c)
+
+pub record IsLeftRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub out : El (IsLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+
+abbrev pub IsRightRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) → Ω
+IsRightRegularᵖ {R} ⦃i1⦄ c = Injectiveᵖ {ℓu_1, ℓu_1} {α = R} {β = R} (λ x. i1.mul x c)
+
+pub record IsRightRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub out : El (IsRightRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+
+pub record IsRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub left : IsLeftRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c
+  pub right : IsRightRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c
+
+unfoldable pub IsRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) → Ω
+IsRegularᵖ {R} ⦃i1⦄ c = ⟪◌⟫ {0} (IsRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+
+pub IsRegular-enc {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) → IsRegular {ℓu_1} {R = R}
+    ⦃i1 = i1⦄ c → El (IsRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+unfolding IsRegularᵖ
+IsRegular-enc {R} ⦃i1⦄ c = Prf-intro {0} (IsRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+
+pub IsRegular-dec {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ (c : R) → El (IsRegularᵖ {ℓu_1} {R = R}
+    ⦃i1 = i1⦄ c) → IsRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c
+unfolding IsRegularᵖ
+IsRegular-dec {R} ⦃i1⦄ c = Prf-elim {0} (IsRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) (λ h _ _. h)
+
+abbrev pub IsRegular-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ {c : R} (left : IsLeftRegular {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c) (right : IsRightRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) → IsRegular {ℓu_1} {R = R}
+    ⦃i1 = i1⦄ c
+IsRegular-mk {R} ⦃i1⦄ {c} left right = record { left = left; right = right }
+
+abbrev pub IsRegular_iff-match_1_1 {ℓu_1} : (R : Type ℓu_1) (i1 : Mul {ℓu_1} R) (c : R) (motive : El (IsRegularᵖ {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c) → Ω) (x : IsRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) (h_1 : (left : IsLeftRegular {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c) → (right : IsRightRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) → El (motive (IsRegular-enc {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c (IsRegular-mk {ℓu_1} {R = R} ⦃i1 = i1⦄ {c = c} left right)))) → El (motive (IsRegular-enc {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c x))
+IsRegular_iff-match_1_1 R i1 c motive x h_1 = h_1 x.left x.right
+
+abbrev pub IsRegular_iff-match_1_3 {ℓu_1} : (R : Type ℓu_1) (i1 : Mul {ℓu_1} R) (c : R) (motive : El (Andᵖ
+    (IsLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c) (IsRightRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)) →
+    Ω) (x : (IsLeftRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) × IsRightRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+    (h_1 : (h1 : IsLeftRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) → (h2 : IsRightRegular {ℓu_1} {R = R} ⦃i1 = i1⦄
+    c) → El (motive (∧ᵖ_intro (IsLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c) (IsRightRegularᵖ {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c) (And-intro {a = IsLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c} {b = IsRightRegularᵖ {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c} h1.out h2.out).0 (And-intro {a = IsLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c}
+    {b = IsRightRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c} h1.out h2.out).1))) → El (motive (∧ᵖ_intro (IsLeftRegularᵖ {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c) (IsRightRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c) x.0.out x.1.out))
+IsRegular_iff-match_1_3 R i1 c motive x h_1 = h_1 x.0 x.1
+
+abbrev pub IsRegular_iff {ℓu_1} : (R : Type ℓu_1) → (i1 : Mul {ℓu_1} R) → (c : R) → ◌↔◌ {0, 0}
+    (IsRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) ((IsLeftRegular {ℓu_1} {R = R} ⦃i1 = i1⦄ c) × IsRightRegular {ℓu_1}
+    {R = R} ⦃i1 = i1⦄ c)
+IsRegular_iff = λ R. λ i1. λ c.
+  let s1 : Ω = IsLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c in
+  let s2 : Ω = IsRightRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c in
+  let s3 : Ω = Andᵖ s1 s2 in
+  (λ x.
+  let s4 : El s3 = IsRegular_iff-match_1_1 {ℓu_1} R i1 c (λ _. s3) x (λ left right.
+  let s5 = And-intro {a = s1} {b = s2} left.out right.out in
+  ∧ᵖ_intro s1 s2 s5.0 s5.1) in
+  (record { out = ∧ᵖ_left s1 s2 s4 }, record { out = ∧ᵖ_right s1 s2 s4 }), λ x. IsRegular-dec {ℓu_1}
+  {R = R} ⦃i1 = i1⦄ c (IsRegular_iff-match_1_3 {ℓu_1} R i1 c (λ _. IsRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄
+  c) x (λ left right. IsRegular-enc {ℓu_1} {R = R} ⦃i1 = i1⦄ c (IsRegular-mk {ℓu_1} {R = R} ⦃i1 = i1⦄
+  {c = c} left right))))
+
+abbrev pub IsAddLeftRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) → Ω
+IsAddLeftRegularᵖ {R} ⦃i1⦄ c = Injectiveᵖ {ℓu_1, ℓu_1} {α = R} {β = R} (i1.add c)
+
+pub record IsAddLeftRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub out : El (IsAddLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+
+abbrev pub IsAddRightRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) → Ω
+IsAddRightRegularᵖ {R} ⦃i1⦄ c = Injectiveᵖ {ℓu_1, ℓu_1} {α = R} {β = R} (λ x. i1.add x c)
+
+pub record IsAddRightRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub out : El (IsAddRightRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)

@@ -1,0 +1,422 @@
+from ml.Base.Cases use by_contra, ex_rec, ex_recᵖ, or_rec, path-prop
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use Ω-coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-trans, eq_false, eq_true, of_eq_true
+from ml.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from ml.Base.Notation use LE, Membership, SDiff, ◌≤◌
+from ml.Base.Primitives use And-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Grind.Lemmas use and_eq_of_eq_false_left, and_eq_of_eq_true_left, and_eq_of_eq_true_right, eq_false_of_imp_eq_true, eq_false_of_not_eq_true, eq_false_of_or_eq_false_right, eq_true_of_and_eq_true_right, eq_true_of_imp_eq_false, eq_true_of_not_eq_false, not_eq_of_eq_false, of_eq-eq_true, of_forall_eq_false, or_eq_of_eq_false_right
+from ml.Init.Grind.Norm use Lean-Grind-not_not, forall_imp_eq_or, iff_eq, not_eq_prop
+from ml.Init.Prelude use DecidableEq
+from ml.Init.SimpLemmas use or_false
+from ml.Mathlib.Basic.Logic.Basic use Iff-not
+from ml.Mathlib.Basic.SetLike.Basic use SetLike-inst_membership
+from ml.Mathlib.Data.Finset.Defs use Finset, Finset-coded, Finset-ext, Finset-inst_partial_order, Finset-inst_set_like, Finset-subset_iff
+from ml.Mathlib.Data.Finset.Empty use Finset-Nonempty, Finset-Nonemptyᵖ, Finset-empty, Finset-inst_order_bot, Finset-nonempty_iff_ne-empty
+from ml.Mathlib.Data.Finset.Lattice.Basic use Finset-inf-eq-inter, Finset-inst_distrib_lattice, Finset-inst_inter, Finset-inst_lattice, Finset-inst_union, Finset-mem-inter, Finset-mem-union, Finset-sup-eq-union
+from ml.Mathlib.Data.Multiset.AddSub use Multiset-mem-sub_of_nodup, Multiset-sub, Multiset-sub-le_self
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-inst_membership, Multiset-nodup_of_le
+from ml.Mathlib.Order.BooleanAlgebra.Basic use GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra
+from ml.Mathlib.Order.BooleanAlgebra.Defs use GeneralizedBooleanAlgebra
+from ml.Mathlib.Order.BoundedOrder.Basic use bot_unique
+from ml.Mathlib.Order.Defs.Lattice use Lattice-to_semilattice_inf, SemilatticeInf-to_min
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder
+from ml.Mathlib.Order.Heyting.Basic use sdiff-eq-bot_iff
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Finset-inst_s_diff {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ → SDiff {ℓu_1} (Finset {ℓu_1} α ⦃cα = cα⦄)
+Finset-inst_s_diff {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 = Multiset-sub {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  record { sdiff = λ s₁ s₂. record { val = s1 s₁.val s₂.val; nodup = Multiset-nodup_of_le {ℓu_1} α cα
+  (s1 s₁.val s₂.val) s₁.val (Multiset-sub-le_self {ℓu_1} α cα i1 s₁.val s₂.val) s₁.nodup } }
+
+abbrev pub Finset-mem-sdiff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1}
+    {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) → (a : α) → ◌↔◌ {0, 0} (s3 ((Finset-inst_s_diff {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s t) a) ((s3 s a) × (s3 t a → ⊥))
+Finset-mem-sdiff = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2}
+  {B = α} ⦃i = Finset-inst_set_like {ℓu_1} {α = α} ⦃cα = cα⦄⦄⦄ in
+  λ i1. λ s. λ t. λ a.
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = Multiset {ℓu_1} α} ⦃i = Multiset-inst_membership {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s5 : ◌↔◌ {0, 0} (s4 (Multiset-sub {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s.val t.val) a) ((s4
+  s.val a) × (s4 t.val a → ⊥)) = Multiset-mem-sub_of_nodup {ℓu_1} α cα i1 a s.val t.val s.nodup in
+  (λ x.
+  let s6 = s5.0 (record { out = x.out }) in
+  (record { out = s6.0.out }, λ x1. s6.1 (record { out = x1.out })), λ x. record { out = (s5.1 (record { out = x.0.out },
+  λ x1. x.1 (record { out = x1.out }))).out })
+
+abbrev pub Finset-inst_generalized_boolean_algebra-proof_4 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (a_1 : s1) → (b_1 : s1) →
+    let s2 : s1 = (Finset-inst_inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).inter a_1 b_1 in
+    let s3 : s1 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff a_1 b_1 in
+    let s4 : s1 = (Finset-inst_union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).union s2 s3 in
+    El (Eqᵖ {ℓu_1} s1 s4 a_1)
+Finset-inst_generalized_boolean_algebra-proof_4 = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ a_1. λ b_1.
+  let s2 : s1 = (Finset-inst_inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).inter a_1 b_1 in
+  let s3 : s1 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff a_1 b_1 in
+  let s4 : s1 = (Finset-inst_union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).union s2 s3 in
+  let s5 = λ (a : Ω) (b : Ω). Eq-symm {0} {α = Ω} {a = a} {b = b} in
+  let s6 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s7 : s1 → α → Ω = s6.mem in
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s6⦄ in
+  let s9 : α → Ω = λ a. Eqᵖ {0} Ω (s7 s4 a) (Notᵖ (s7 a_1 a)) in
+  let s10 : α → Ω = λ a. Eqᵖ {0} Ω (s7 s4 a) (s7 a_1 a) in
+  let s11 : ◌≡◌ {ℓu_1} {A = s1} s4 s4 = Finset-sup-eq-union {ℓu_1} α cα i1 s2 s3 in
+  let s12 : ◌≡◌ {ℓu_1} {A = s1} ((SemilatticeInf-to_min {ℓu_1} {α = s1} ⦃i1 = Lattice-to_semilattice_inf {ℓu_1}
+  {α = s1} ⦃self = Finset-inst_lattice {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄⦄).min a_1 b_1) s2 = Finset-inf-eq-inter {ℓu_1}
+  α cα i1 a_1 b_1 in
+  ≡ᵖ_intro {ℓu_1} s1 s4 a_1 (by_contra {ℓu_1} (◌≡◌ {ℓu_1} {A = s1} s4 a_1) (path-prop {ℓu_1} s1
+  (Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s4 a_1) (λ h. ex_recᵖ {ℓu_1, 0} α s9 ⊥ (λ x _ _. x)
+  (coe 0 1 (i. El (or_false (Existsᵖ {ℓu_1} α s9) i)) (coe 0 1 (i. El (Orᵖ (Existsᵖ {ℓu_1} α (λ a. not_eq_prop
+  (s7 s4 a) (s7 a_1 a) i)) Falseᵖ)) (coe 0 1 (i. El (forall_imp_eq_or {ℓu_1} α s10 Falseᵖ i)) (∀ᵖ_intro {0}
+  (El (Allᵖ {ℓu_1} α s10)) (λ _. Falseᵖ) (λ x. ⊥ᵖ_intro (h (Finset-ext {ℓu_1} α cα s4 a_1 (λ a.
+  let s13 : Ω = s7 s4 a in
+  let s14 : Ω = s7 a_1 a in
+  let s15 = coe 1 0 (i. El (iff_eq s13 s14 i)) (∀ᵖ_elim {ℓu_1} α s10 x a) in
+  (λ x1. record { out = ↔ᵖ_mp s13 s14 s15 x1.out }, λ x1. record { out = ↔ᵖ_mpr s13 s14 s15 x1.out })))))))))
+  (λ w h_1.
+  let s13 : Ω = s7 s4 w in
+  let s14 = El s13 in
+  let s15 : Ω = s7 a_1 w in
+  let s16 : Ω = Notᵖ s15 in
+  let s17 = El s16 in
+  let s18 = eq_false_of_not_eq_true s15 in
+  let s19 = eq_true {p = s13} in
+  let s20 : Ω = s7 b_1 w in
+  let s21 : Ω = Andᵖ s15 s20 in
+  let s22 : Ω = s7 s2 w in
+  let s23 : Ω = s7 s3 w in
+  let s24 : Ω = Orᵖ s22 s23 in
+  let s25 = s8 s2 w in
+  let s26 = s8 s3 w in
+  let s27 : ◌↔◌ {0, 0} (s8 s4 w) (◌∨₁◌ {0, 0} s25 s26) = Finset-mem-union {ℓu_1} α cα i1 s2 s3
+  w in
+  let s28 = coe 0 1 (i. El (iff_eq s13 s24 i)) (↔ᵖ_intro s13 s24 (λ x. ∨ᵖ_intro {0, 0} s22 s23 s25 s26
+  (λ x1. x1.out) (λ x1. x1.out) (s27.0 (record { out = x }))) (λ x. (s27.1 (∨ᵖ_elim {0, 0} s22 s23 s25 s26
+  (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) x)).out)) in
+  let s29 : Ω = Notᵖ s20 in
+  let s30 : Ω = Andᵖ s15 s29 in
+  let s31 = s8 a_1 w in
+  let s32 = s8 b_1 w in
+  let s33 : ◌↔◌ {0, 0} s26 (s31 × (s32 → ⊥)) = Finset-mem-sdiff {ℓu_1} α cα i1 a_1 b_1 w in
+  let s34 = coe 0 1 (i. El (iff_eq s23 s30 i)) (↔ᵖ_intro s23 s30 (λ x.
+  let s35 = s33.0 (record { out = x }) in
+  ∧ᵖ_intro s15 s29 s35.0.out (¬ᵖ_intro s20 (λ x1. s35.1 (record { out = x1 })))) (λ x. (s33.1 (record {
+  out = ∧ᵖ_left s15 s29 x }, λ x1. ¬ᵖ_elim s20 (∧ᵖ_right s15 s29 x) x1.out)).out)) in
+  let s35 : ◌↔◌ {0, 0} s25 (s31 × s32) = Finset-mem-inter {ℓu_1} α cα i1 w a_1 b_1 in
+  let s36 = coe 0 1 (i. El (iff_eq s22 s21 i)) (↔ᵖ_intro s22 s21 (λ x.
+  let s37 = s35.0 (record { out = x }) in
+  ∧ᵖ_intro s15 s20 s37.0.out s37.1.out) (λ x. (s35.1 (record { out = ∧ᵖ_left s15 s20 x }, record { out = ∧ᵖ_right
+  s15 s20 x })).out)) in
+  let s37 : Ω = Notᵖ s13 in
+  let s38 = eq_false_of_or_eq_false_right s22 s23 in
+  let s39 = eq_false {p = s13} in
+  let s40 : ◌≡◌ {0} {A = Ω} s16 s13 = s5 s13 s16 (≡ᵖ_elim {0} Ω Ω-coded s13 s16 h_1) in
+  or_rec {0, 0, 0} (s14 × s17) ((s14 → ⊥) × (s17 → ⊥)) ⊥ (λ x _ _. x) (of_eq-eq_true s13 s16 (eq_true
+  {p = Eqᵖ {0} Ω s13 s16} h_1)) (λ h_2.
+  let s41 = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s16 (s19 h_2.0 i)) s40 in
+  let s42 = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s23 (and_eq_of_eq_false_left s15 s29 (s18 s41) i)) (≡ᵖ_elim {0}
+  Ω Ω-coded s23 s30 s34) in
+  ⊥ᵖ_elim (coe 0 1 (i. El (s18 s41 i)) (coe 0 1 (i. El (and_eq_of_eq_true_right s15 s20 (eq_true_of_and_eq_true_right
+  s15 s20 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s21 (s19 h_2.0 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s21 (s7
+  (s11 i2) w)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s21 (≡ᵖ_elim {0} Ω Ω-coded s13 s24 s28 i2)) (coe 1 0 (i2. ◌≡◌ {0}
+  {A = Ω} s21 (or_eq_of_eq_false_right s22 s23 s42 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s21 (s7 (s12 i2) w))
+  (s5 s22 s21 (≡ᵖ_elim {0} Ω Ω-coded s22 s21 s36)))))))) i)) (coe 0 1 (i. El (≡ᵖ_elim {0} Ω Ω-coded
+  s22 s21 s36 i)) (coe 0 1 (i. El (s7 (s12 i) w)) (coe 0 1 (i. El (or_eq_of_eq_false_right s22 s23 s42 i)) (coe 0 1 (i. El
+  (≡ᵖ_elim {0} Ω Ω-coded s13 s24 s28 i)) (coe 0 1 (i. El (s7 (s11 i) w)) h_2.0)))))))) (λ x.
+  let s41 : El s37 = (And-intro {a = s37} {b = s15} (¬ᵖ_intro s13 x.0) (coe 0 1 (i. El (Lean-Grind-not_not s15
+  i)) (¬ᵖ_intro s16 x.1))).0 in
+  let s42 = ¬ᵖ_elim s13 s41 in
+  let s43 = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s24 (s39 s42 i)) (coe 1 0 (i. ◌≡◌ {0} {A = Ω} s24 (s7 (s11
+  i) w)) (s5 s13 s24 (≡ᵖ_elim {0} Ω Ω-coded s13 s24 s28))) in
+  let s44 : ◌≡◌ {0} {A = Ω} s15 Trueᵖ = eq_true_of_not_eq_false s15 (coe 0 1 (i. ◌≡◌ {0} {A = Ω}
+  s16 (s39 s42 i)) s40) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} s14 (λ _. Falseᵖ) s41 (coe 1 0 (i. El (s7 (s11 i) w)) (coe 1 0 (i. El (≡ᵖ_elim {0}
+  Ω Ω-coded s13 s24 s28 i)) (coe 1 0 (i. El (or_eq_of_eq_false_right s22 s23 (s38 s43) i)) (coe 1 0 (i. El (s7
+  (s12 i) w)) (coe 1 0 (i. El (≡ᵖ_elim {0} Ω Ω-coded s22 s21 s36 i)) (coe 1 0 (i. El (and_eq_of_eq_true_left
+  s15 s20 s44 i)) (coe 1 0 (i. El (eq_true_of_not_eq_false s20 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s29 (s38 s43
+  i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s29 (≡ᵖ_elim {0} Ω Ω-coded s23 s30 s34 i2)) (s5 s30 s29 (and_eq_of_eq_true_left
+  s15 s29 s44)))) i)) ⊤ᵖ_intro))))))))))))
+
+abbrev pub Finset-inst_generalized_boolean_algebra-proof_6 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s2 : s1 = Finset-empty {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s3 : s1 → s1 → s1 = (Finset-inst_inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).inter in
+    (a_1 : s1) → (b_1 : s1) →
+    let s4 : s1 = s3 a_1 b_1 in
+    let s5 : s1 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff a_1 b_1 in
+    let s6 : s1 = s3 s4 s5 in
+    let s7 : Ω = Eqᵖ {ℓu_1} s1 s6 s2 in
+    El s7
+Finset-inst_generalized_boolean_algebra-proof_6 = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s2 : s1 = Finset-empty {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ i1.
+  let s3 : s1 → s1 → s1 = (Finset-inst_inter {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).inter in
+  λ a_1. λ b_1.
+  let s4 : s1 = s3 a_1 b_1 in
+  let s5 : s1 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff a_1 b_1 in
+  let s6 : s1 = s3 s4 s5 in
+  let s7 : Ω = Eqᵖ {ℓu_1} s1 s6 s2 in
+  let s8 = λ (a : Ω) (b : Ω). Eq-symm {0} {α = Ω} {a = a} {b = b} in
+  let s9 : Coded {ℓu_1} s1 = Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s10 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s11 : s1 → α → Ω = s10.mem in
+  let s12 : PartialOrder {ℓu_1} s1 = Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s13 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s10⦄ in
+  let s14 : α → Ω = λ x. Allᵖ {0} (El (s11 s6 x)) (λ _. s11 s2 x) in
+  let s15 : Ω = Allᵖ {ℓu_1} α s14 in
+  let s16 : Ω = s12.to_preorder.to_le.le s6 s2 in
+  let s17 = El s16 in
+  let s18 : ◌≡◌ {ℓu_1} {A = s1} s6 s6 = Finset-inf-eq-inter {ℓu_1} α cα i1 s4 s5 in
+  ≡ᵖ_intro {ℓu_1} s1 s6 s2 (by_contra {ℓu_1} (◌≡◌ {ℓu_1} {A = s1} s6 s2) (path-prop {ℓu_1} s1
+  s9 s6 s2) (λ h. ex_rec {ℓu_1, 0, 0} α (λ x. El (Allᵖ {0} (El (s11 s6 x)) (λ _. s11 s2 x)) → ⊥) ⊥
+  (λ x _ _. x) (of_forall_eq_false {ℓu_1} α s14 (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s15 (eq_false_of_imp_eq_true
+  s16 s7 (eq_true {p = Allᵖ {0} s17 (λ _. s7)} (∀ᵖ_intro {0} s17 (λ _. s7) (λ h1. ≡ᵖ_intro {ℓu_1}
+  s1 s6 s2 (bot_unique {ℓu_1} s1 s9 s12 (Finset-inst_order_bot {ℓu_1} {α = α} ⦃cα = cα⦄) s6 (record {
+  out = h1 }))))) (eq_false {p = s7} (λ x. h (≡ᵖ_elim {ℓu_1} s1 s9 s6 s2 x))) i)) (s8 s16 s15 (≡ᵖ_elim {0}
+  Ω Ω-coded s16 s15 (coe 0 1 (i. El (iff_eq s16 s15 i)) (↔ᵖ_intro s16 s15 (λ h1. ∀ᵖ_intro {ℓu_1} α
+  s14 (λ x. ∀ᵖ_intro {0} (El (s11 s6 x)) (λ _. s11 s2 x) (λ a. ((Finset-subset_iff {ℓu_1} α cα s6 s2).0
+  (record { out = h1 }) x (record { out = a })).out))) (λ x. ((Finset-subset_iff {ℓu_1} α cα s6 s2).1 (λ x1 a. record {
+  out = ∀ᵖ_elim {0} (El (s11 s6 x1)) (λ _. s11 s2 x1) (∀ᵖ_elim {ℓu_1} α s14 x x1) a.out })).out)))))))
+  (λ x h_2.
+  let s19 : Ω = s11 b_1 x in
+  let s20 : Ω = Notᵖ s19 in
+  let s21 : Ω = s11 a_1 x in
+  let s22 : Ω = Andᵖ s21 s20 in
+  let s23 : Ω = s11 s4 x in
+  let s24 : Ω = s11 s5 x in
+  let s25 = eq_true_of_and_eq_true_right s23 s24 in
+  let s26 : Ω = Andᵖ s23 s24 in
+  let s27 : Ω = s11 s6 x in
+  let s28 : Ω = s11 s2 x in
+  let s29 = eq_true_of_imp_eq_false s27 s28 in
+  let s30 = s13 s4 x in
+  let s31 = s13 s5 x in
+  let s32 : ◌↔◌ {0, 0} (s13 s6 x) (s30 × s31) = Finset-mem-inter {ℓu_1} α cα i1 x s4 s5 in
+  let s33 = coe 0 1 (i. El (iff_eq s27 s26 i)) (↔ᵖ_intro s27 s26 (λ a.
+  let s34 = s32.0 (record { out = a }) in
+  ∧ᵖ_intro s23 s24 s34.0.out s34.1.out) (λ x1. (s32.1 (record { out = ∧ᵖ_left s23 s24 x1 }, record { out = ∧ᵖ_right
+  s23 s24 x1 })).out)) in
+  let s34 = s13 a_1 x in
+  let s35 = s13 b_1 x in
+  let s36 : ◌↔◌ {0, 0} s31 (s34 × (s35 → ⊥)) = Finset-mem-sdiff {ℓu_1} α cα i1 a_1 b_1 x in
+  let s37 = coe 0 1 (i. El (iff_eq s24 s22 i)) (↔ᵖ_intro s24 s22 (λ x1.
+  let s38 = s36.0 (record { out = x1 }) in
+  ∧ᵖ_intro s21 s20 s38.0.out (¬ᵖ_intro s19 (λ x2. s38.1 (record { out = x2 })))) (λ x1. (s36.1 (record {
+  out = ∧ᵖ_left s21 s20 x1 }, λ x2. ¬ᵖ_elim s19 (∧ᵖ_right s21 s20 x1) x2.out)).out)) in
+  let s38 : Ω = Andᵖ s21 s19 in
+  let s39 : ◌↔◌ {0, 0} s30 (s34 × s35) = Finset-mem-inter {ℓu_1} α cα i1 x a_1 b_1 in
+  let s40 = eq_false {p = Allᵖ {0} (El s27) (λ _. s28)} h_2 in
+  let s41 = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s26 (s29 s40 i)) (coe 1 0 (i. ◌≡◌ {0} {A = Ω} s26 (s11 (s18
+  i) x)) (s8 s27 s26 (≡ᵖ_elim {0} Ω Ω-coded s27 s26 s33))) in
+  let s42 : ◌≡◌ {0} {A = Ω} s20 Trueᵖ = eq_true_of_and_eq_true_right s21 s20 (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s22 (s25 s41 i)) (s8 s24 s22 (≡ᵖ_elim {0} Ω Ω-coded s24 s22 s37))) in
+  ⊥ᵖ_elim (coe 0 1 (i. El (eq_false_of_not_eq_true s19 s42 i)) (coe 0 1 (i. El (and_eq_of_eq_true_left s21 s19
+  (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s21 (s25 s41 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s21 (≡ᵖ_elim {0}
+  Ω Ω-coded s24 s22 s37 i2)) (s8 s22 s21 (and_eq_of_eq_true_right s21 s20 s42)))) i)) (coe 0 1 (i. El (≡ᵖ_elim {0}
+  Ω Ω-coded s23 s38 (coe 0 1 (i2. El (iff_eq s23 s38 i2)) (↔ᵖ_intro s23 s38 (λ x1.
+  let s43 = s39.0 (record { out = x1 }) in
+  ∧ᵖ_intro s21 s19 s43.0.out s43.1.out) (λ x1. (s39.1 (record { out = ∧ᵖ_left s21 s19 x1 }, record { out = ∧ᵖ_right
+  s21 s19 x1 })).out))) i)) (coe 0 1 (i. El (s11 (Finset-inf-eq-inter {ℓu_1} α cα i1 a_1 b_1 i) x)) (coe 0 1 (i. El
+  (and_eq_of_eq_true_right s23 s24 (s25 s41) i)) (coe 0 1 (i. El (≡ᵖ_elim {0} Ω Ω-coded s27 s26 s33 i)) (coe 0 1 (i. El
+  (s11 (s18 i) x)) (coe 1 0 (i. El (s29 s40 i)) ⊤ᵖ_intro)))))))))))
+
+abbrev pub Finset-inst_generalized_boolean_algebra {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ → GeneralizedBooleanAlgebra {ℓu_1} (Finset {ℓu_1} α ⦃cα = cα⦄)
+Finset-inst_generalized_boolean_algebra {α} ⦃cα⦄ ⦃i1⦄ = record { to_distrib_lattice = Finset-inst_distrib_lattice {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄; to_s_diff = Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄;
+  to_bot = (Finset-inst_order_bot {ℓu_1} {α = α} ⦃cα = cα⦄).to_bot; sup_inf_sdiff = Finset-inst_generalized_boolean_algebra-proof_4 {ℓu_1}
+  α cα i1; inf_inf_sdiff = Finset-inst_generalized_boolean_algebra-proof_6 {ℓu_1} α cα i1 }
+
+abbrev pub Finset-sdiff-eq-empty_iff_subset {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) → ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2}
+    ((Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s t) (Finset-empty {ℓu_1} {α = α}
+    ⦃cα = cα⦄)) (◌≤◌ {ℓu_1} {α = s2} ⦃i = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le⦄
+    s t)
+Finset-sdiff-eq-empty_iff_subset = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  λ i1. λ s. λ t.
+  let s3 : Coded {ℓu_1} s2 = Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  sdiff-eq-bot_iff {ℓu_1} s2 s3 (GeneralizedBooleanAlgebra-to_generalized_coheyting_algebra {ℓu_1} {α = s2}
+  ⦃cα = s3⦄ ⦃i1 = Finset-inst_generalized_boolean_algebra {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄)
+  t s
+
+abbrev pub Finset-mem-sdiff-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    let s4 : s2 → α → Ω = s3.mem in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s5 : s2 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s t in
+    (a : α) →
+    let s6 : Ω = s4 s5 a in
+    let s7 : Ω = s4 s a in
+    let s8 : Ω = s4 t a in
+    let s9 : Ω = Notᵖ s8 in
+    let s10 : Ω = Andᵖ s7 s9 in
+    ◌≡◌ {0} {A = Ω} s6 s10
+Finset-mem-sdiff-simp_1 = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s2} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s4 : s2 → α → Ω = s3.mem in
+  λ i1. λ s. λ t.
+  let s5 : s2 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s t in
+  λ a.
+  let s6 : Ω = s4 s5 a in
+  let s7 : Ω = s4 s a in
+  let s8 : Ω = s4 t a in
+  let s9 : Ω = Notᵖ s8 in
+  let s10 : Ω = Andᵖ s7 s9 in
+  let s11 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  let s12 : ◌↔◌ {0, 0} (s11 s5 a) ((s11 s a) × (s11 t a → ⊥)) = Finset-mem-sdiff {ℓu_1} α cα i1 s
+  t a in
+  propext {a = s6} {b = s10} (λ x.
+  let s13 = s12.0 (record { out = x }) in
+  ∧ᵖ_intro s7 s9 s13.0.out (¬ᵖ_intro s8 (λ x1. s13.1 (record { out = x1 }))), λ x. (s12.1 (record { out = ∧ᵖ_left
+  s7 s9 x }, λ x1. ¬ᵖ_elim s8 (∧ᵖ_right s7 s9 x) x1.out)).out)
+
+abbrev pub Finset-sdiff_nonempty {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s3 : LE {ℓu_1} s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    (i1 : DecidableEq {ℓu_1} α) → (s : s2) → (t : s2) →
+    let s4 : s2 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s t in
+    let s5 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ s t in
+    ◌↔◌ {0, 0} (Finset-Nonempty {ℓu_1} {α = α} ⦃cα = cα⦄ s4) (s5 → ⊥)
+Finset-sdiff_nonempty = λ α. λ cα.
+  let s2 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s3 : LE {ℓu_1} s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  λ i1. λ s. λ t.
+  let s4 : s2 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s t in
+  let s5 = ◌≤◌ {ℓu_1} {α = s2} ⦃i = s3⦄ s t in
+  let s6 : s2 = Finset-empty {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 : Coded {ℓu_1} s2 = Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s8 : Ω = s3.le s t in
+  let s9 : Ω = Finset-Nonemptyᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ s4 in
+  let s10 : Ω = Notᵖ s8 in
+  let s11 : Ω = Eqᵖ {ℓu_1} s2 s4 s6 in
+  let s12 : ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2} s4 s6) s5 = Finset-sdiff-eq-empty_iff_subset {ℓu_1}
+  α cα i1 s t in
+  let s13 : ◌↔◌ {0, 0} (El s11 → ⊥) (El s8 → ⊥) = Iff-not s11 s8 (λ x. (s12.0 (≡ᵖ_elim {ℓu_1}
+  s2 s7 s4 s6 x)).out, λ x. ≡ᵖ_intro {ℓu_1} s2 s4 s6 (s12.1 (record { out = x }))) in
+  let s14 : ◌↔◌ {0, 0} (El s9) (El s10) = Iff-trans {a = s9} {b = ◌≢ᵖ◌ {ℓu_1} {A = s2} s4 s6} {c = s10}
+  (λ x. ¬ᵖ_intro s11 (λ x1. (Finset-nonempty_iff_ne-empty {ℓu_1} α cα s4).0 (record { out = x }) (≡ᵖ_elim {ℓu_1}
+  s2 s7 s4 s6 x1)), λ x. ((Finset-nonempty_iff_ne-empty {ℓu_1} α cα s4).1 (λ x1. ¬ᵖ_elim s11 x (≡ᵖ_intro {ℓu_1}
+  s2 s4 s6 x1))).out) (λ x. ¬ᵖ_intro s8 (s13.0 (¬ᵖ_elim s11 x)), λ x. ¬ᵖ_intro s11 (s13.1 (¬ᵖ_elim
+  s8 x))) in
+  (λ x x1. ¬ᵖ_elim s8 (s14.0 x.out) x1.out, λ x. record { out = s14.1 (¬ᵖ_intro s8 (λ x1. x (record { out = x1 }))) })
+
+abbrev pub Finset-sdiff-union_of_subset {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+    let s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s3 = (Finset-inst_union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).union in
+    (s₁ : s1) → (s₂ : s1) →
+    let s4 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s₂ s₁ in
+    let s5 : s1 = s3 s4 s₁ in
+    (h : ◌≤◌ {ℓu_1} {α = s1} ⦃i = s2⦄ s₁ s₂) → ◌≡◌ {ℓu_1} {A = s1} s5 s₂
+Finset-sdiff-union_of_subset = λ α. λ cα.
+  let s1 = Finset {ℓu_1} α ⦃cα = cα⦄ in
+  let s2 = (Finset-inst_partial_order {ℓu_1} {α = α} ⦃cα = cα⦄).to_preorder.to_le in
+  λ i1.
+  let s3 = (Finset-inst_union {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).union in
+  λ s₁. λ s₂.
+  let s4 = (Finset-inst_s_diff {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄).sdiff s₂ s₁ in
+  let s5 : s1 = s3 s4 s₁ in
+  λ h.
+  let s6 = λ (a : Ω). eq_true {p = a} in
+  let s7 = λ (a : Ω) (b : Ω). Eq-symm {0} {α = Ω} {a = a} {b = b} in
+  let s8 = Finset-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s9 : Membership {ℓu_1, ℓu_1} α s1 = SetLike-inst_membership {ℓu_1, ℓu_1} {A = s1} {B = α} ⦃i = Finset-inst_set_like {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  let s10 : s1 → α → Ω = s9.mem in
+  let s11 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s1} ⦃i = s9⦄ in
+  let s12 : s1 = s3 s4 s₁ in
+  let s13 : α → Ω = λ a. Eqᵖ {0} Ω (s10 s12 a) (Notᵖ (s10 s₂ a)) in
+  let s14 : α → Ω = λ a. Eqᵖ {0} Ω (s10 s12 a) (s10 s₂ a) in
+  let s15 : Ω = Allᵖ {ℓu_1} α (λ a. Allᵖ {0} (El (s10 s₁ a)) (λ _. s10 s₂ a)) in
+  let s16 : Ω = s2.le s₁ s₂ in
+  ≡ᵖ_elim {ℓu_1} s1 s8 s5 s₂ (≡ᵖ_intro {ℓu_1} s1 s12 s₂ (by_contra {ℓu_1} (◌≡◌ {ℓu_1}
+  {A = s1} s12 s₂) (path-prop {ℓu_1} s1 s8 s12 s₂) (λ h_1. ex_recᵖ {ℓu_1, 0} α s13 ⊥ (λ x _ _. x)
+  (coe 0 1 (i. El (or_false (Existsᵖ {ℓu_1} α s13) i)) (coe 0 1 (i. El (Orᵖ (Existsᵖ {ℓu_1} α (λ a. not_eq_prop
+  (s10 s12 a) (s10 s₂ a) i)) Falseᵖ)) (coe 0 1 (i. El (forall_imp_eq_or {ℓu_1} α s14 Falseᵖ i)) (∀ᵖ_intro {0}
+  (El (Allᵖ {ℓu_1} α s14)) (λ _. Falseᵖ) (λ x. ⊥ᵖ_intro (h_1 (Finset-ext {ℓu_1} α cα s12 s₂ (λ a.
+  let s17 : Ω = s10 s12 a in
+  let s18 : Ω = s10 s₂ a in
+  let s19 = coe 1 0 (i. El (iff_eq s17 s18 i)) (∀ᵖ_elim {ℓu_1} α s14 x a) in
+  (λ x1. record { out = ↔ᵖ_mp s17 s18 s19 x1.out }, λ x1. record { out = ↔ᵖ_mpr s17 s18 s19 x1.out })))))))))
+  (λ w h_2.
+  let s17 : Ω = s10 s12 w in
+  let s18 = El s17 in
+  let s19 : Ω = s10 s₂ w in
+  let s20 : Ω = Notᵖ s19 in
+  let s21 = El s20 in
+  let s22 = eq_false_of_not_eq_true s19 in
+  let s23 : Ω = s10 s₁ w in
+  let s24 : Ω = Notᵖ s23 in
+  let s25 : Ω = Andᵖ s19 s24 in
+  let s26 : Ω = s10 s4 w in
+  let s27 : Ω = Orᵖ s26 s23 in
+  let s28 = s11 s4 w in
+  let s29 = s11 s₁ w in
+  let s30 : ◌↔◌ {0, 0} (s11 s12 w) (◌∨₁◌ {0, 0} s28 s29) = Finset-mem-union {ℓu_1} α cα i1 s4
+  s₁ w in
+  let s31 = coe 0 1 (i. El (iff_eq s17 s27 i)) (↔ᵖ_intro s17 s27 (λ x. ∨ᵖ_intro {0, 0} s26 s23 s28 s29
+  (λ x1. x1.out) (λ x1. x1.out) (s30.0 (record { out = x }))) (λ x. (s30.1 (∨ᵖ_elim {0, 0} s26 s23 s28 s29
+  (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) x)).out)) in
+  let s32 : ◌↔◌ {0, 0} s28 ((s11 s₂ w) × (s29 → ⊥)) = Finset-mem-sdiff {ℓu_1} α cα i1 s₂ s₁
+  w in
+  let s33 = coe 0 1 (i. El (iff_eq s26 s25 i)) (↔ᵖ_intro s26 s25 (λ x.
+  let s34 = s32.0 (record { out = x }) in
+  ∧ᵖ_intro s19 s24 s34.0.out (¬ᵖ_intro s23 (λ x1. s34.1 (record { out = x1 })))) (λ x. (s32.1 (record {
+  out = ∧ᵖ_left s19 s24 x }, λ x1. ¬ᵖ_elim s23 (∧ᵖ_right s19 s24 x) x1.out)).out)) in
+  let s34 : Ω = Notᵖ s17 in
+  let s35 = eq_false {p = s17} in
+  or_rec {0, 0, 0} (s18 × s21) ((s18 → ⊥) × (s21 → ⊥)) ⊥ (λ x _ _. x) (of_eq-eq_true s17 s20 (s6 (Eqᵖ {0}
+  Ω s17 s20) h_2)) (λ h_3.
+  let s36 = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s20 (s6 s17 h_3.0 i)) (s7 s17 s20 (≡ᵖ_elim {0} Ω Ω-coded s17
+  s20 h_2)) in
+  let s37 = eq_false_of_imp_eq_true s23 s19 (s6 (Allᵖ {0} (El s23) (λ _. s19)) (∀ᵖ_elim {ℓu_1} α (λ a. Allᵖ {0}
+  (El (s10 s₁ a)) (λ _. s10 s₂ a)) (of_eq_true {p = s15} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s15 (s6 s16 h.out
+  i)) (s7 s16 s15 (≡ᵖ_elim {0} Ω Ω-coded s16 s15 (coe 0 1 (i. El (iff_eq s16 s15 i)) (↔ᵖ_intro s16 s15
+  (λ x. ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} (El (s10 s₁ a)) (λ _. s10 s₂ a)) (λ x1. ∀ᵖ_intro {0}
+  (El (s10 s₁ x1)) (λ _. s10 s₂ x1) (λ a. ((Finset-subset_iff {ℓu_1} α cα s₁ s₂).0 (record { out = x })
+  x1 (record { out = a })).out))) (λ x. ((Finset-subset_iff {ℓu_1} α cα s₁ s₂).1 (λ x1 a. record { out = ∀ᵖ_elim {0}
+  (El (s10 s₁ x1)) (λ _. s10 s₂ x1) (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {0} (El (s10 s₁ a1)) (λ _. s10
+  s₂ a1)) x x1) a.out })).out))))))) w)) (s22 s36) in
+  ⊥ᵖ_elim (coe 0 1 (i. El (s22 s36 i)) (coe 0 1 (i. El (and_eq_of_eq_true_right s19 s24 (eq_true_of_and_eq_true_right
+  s19 s24 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s25 (s6 s17 h_3.0 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s25 (≡ᵖ_elim {0}
+  Ω Ω-coded s17 s27 s31 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s25 (or_eq_of_eq_false_right s26 s23 s37 i2))
+  (s7 s26 s25 (≡ᵖ_elim {0} Ω Ω-coded s26 s25 s33)))))) i)) (coe 0 1 (i. El (≡ᵖ_elim {0} Ω Ω-coded s26
+  s25 s33 i)) (coe 0 1 (i. El (or_eq_of_eq_false_right s26 s23 s37 i)) (coe 0 1 (i. El (≡ᵖ_elim {0} Ω Ω-coded
+  s17 s27 s31 i)) h_3.0)))))) (λ x.
+  let s36 : El s34 = (And-intro {a = s34} {b = s19} (¬ᵖ_intro s17 x.0) (coe 0 1 (i. El (Lean-Grind-not_not s19
+  i)) (¬ᵖ_intro s20 x.1))).0 in
+  let s37 = ¬ᵖ_elim s17 s36 in
+  let s38 : ◌≡◌ {0} {A = Ω} s23 Falseᵖ = eq_false_of_or_eq_false_right s26 s23 (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s27 (s35 s37 i)) (s7 s17 s27 (≡ᵖ_elim {0} Ω Ω-coded s17 s27 s31))) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} s18 (λ _. Falseᵖ) s36 (coe 1 0 (i. El (≡ᵖ_elim {0} Ω Ω-coded s17 s20 h_2
+  i)) (coe 1 0 (i. El (not_eq_of_eq_false s19 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s19 (s35 s37 i2)) (coe 1 0 (i2. ◌≡◌ {0}
+  {A = Ω} s19 (≡ᵖ_elim {0} Ω Ω-coded s17 s27 s31 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s19 (or_eq_of_eq_false_right
+  s26 s23 s38 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = Ω} s19 (≡ᵖ_elim {0} Ω Ω-coded s26 s25 s33 i2)) (s7 s25
+  s19 (and_eq_of_eq_true_right s19 s24 (not_eq_of_eq_false s23 s38))))))) i)) ⊤ᵖ_intro))))))))

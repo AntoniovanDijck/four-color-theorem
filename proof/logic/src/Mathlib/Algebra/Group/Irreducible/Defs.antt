@@ -1,0 +1,114 @@
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Notᵖ, Orᵖ, Prf-elim, Prf-intro, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Init.SimpLemmas use false_and, not_true_eq_false
+from ml.Mathlib.Algebra.Group.Monoid use Monoid
+from ml.Mathlib.Algebra.Group.Units.Defs use IsUnit, IsUnit-one-simp_2, IsUnitᵖ
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record Irreducible {ℓu_1} {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄ (p : M) : Type ℓu_1 where
+  pub not_is_unit : IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ p → ⊥
+  pub is_unit_or_is_unit : (a : M) → (b : M) → ◌≡◌ {ℓu_1} {A = M} p (i1.to_mul.mul a b) → El (Orᵖ
+      (IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ a) (IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ b))
+
+unfoldable pub Irreducibleᵖ {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄ (p : M) → Ω
+Irreducibleᵖ {M} ⦃i1⦄ p = ⟪◌⟫ {ℓu_1} (Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ p)
+
+pub Irreducible-enc {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄ (p : M) → Irreducible {ℓu_1} {M = M}
+    ⦃i1 = i1⦄ p → El (Irreducibleᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ p)
+unfolding Irreducibleᵖ
+Irreducible-enc {M} ⦃i1⦄ p = Prf-intro {ℓu_1} (Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ p)
+
+pub Irreducible-dec {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄ (p : M) → El (Irreducibleᵖ {ℓu_1}
+    {M = M} ⦃i1 = i1⦄ p) → Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ p
+unfolding Irreducibleᵖ
+Irreducible-dec {M} ⦃i1⦄ p = Prf-elim {ℓu_1} (Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ p) (λ h _ _. h)
+
+abbrev pub Irreducible-mk {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Monoid {ℓu_1} M⦄ {p : M} (not_isUnit : IsUnit {ℓu_1}
+    {M = M} ⦃i1 = i1⦄ p → ⊥) (isUnit_or_isUnit : (a : M) → (b : M) → ◌≡◌ {ℓu_1} {A = M} p (i1.to_mul.mul
+    a b) → El (Orᵖ (IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ a) (IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ b))) →
+    Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ p
+Irreducible-mk {M} ⦃i1⦄ {p} not_isUnit isUnit_or_isUnit = record { not_is_unit = not_isUnit; is_unit_or_is_unit = isUnit_or_isUnit }
+
+abbrev pub irreducible_iff {ℓu_1} : (M : Type ℓu_1) → (i1 : Monoid {ℓu_1} M) →
+    let s1 = IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+    (p : M) → ◌↔◌ {ℓu_1, ℓu_1} (Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ p) ((s1 p → ⊥) × ((a : M) →
+    (b : M) → ◌≡◌ {ℓu_1} {A = M} p (i1.to_mul.mul a b) → ◌∨₁◌ {0, 0} (s1 a) (s1 b)))
+irreducible_iff = λ M. λ i1.
+  let s1 = IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+  λ p.
+  let s2 = IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+  (λ hp. (hp.not_is_unit, λ b b1 a. ∨ᵖ_elim {0, 0} (s2 b) (s2 b1) (s1 b) (s1 b1) (λ x. record { out = x })
+  (λ x. record { out = x }) (hp.is_unit_or_is_unit b b1 a)), λ hp. Irreducible-mk {ℓu_1} {M = M} ⦃i1 = i1⦄
+  {p = p} hp.0 (λ b b1 a. ∨ᵖ_intro {0, 0} (s2 b) (s2 b1) (s1 b) (s1 b1) (λ x. x.out) (λ x. x.out) (hp.1 b
+  b1 a)))
+
+abbrev pub not_irreducible_one-simp_1_1 {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1}
+    M) →
+    let s1 = IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+    let s2 : M → M → M = i1.to_mul.mul in
+    (p : M) →
+    let s3 : Ω = Irreducibleᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ p in
+    let s4 : Ω = s1 p in
+    let s5 : Ω = Notᵖ s4 in
+    let s6 : Ω = Allᵖ {ℓu_1} M (λ a. Allᵖ {ℓu_1} M (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_1} M p (s2 a b)))
+    (λ _. Orᵖ (s1 a) (s1 b)))) in
+    let s7 : Ω = Andᵖ s5 s6 in
+    ◌≡◌ {0} {A = Ω} s3 s7
+not_irreducible_one-simp_1_1 = λ M. λ cM. λ i1.
+  let s1 = IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+  let s2 : M → M → M = i1.to_mul.mul in
+  λ p.
+  let s3 : Ω = Irreducibleᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ p in
+  let s4 : Ω = s1 p in
+  let s5 : Ω = Notᵖ s4 in
+  let s6 : Ω = Allᵖ {ℓu_1} M (λ a. Allᵖ {ℓu_1} M (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_1} M p (s2 a b)))
+  (λ _. Orᵖ (s1 a) (s1 b)))) in
+  let s7 : Ω = Andᵖ s5 s6 in
+  let s8 = IsUnit {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+  propext {a = s3} {b = s7} (λ x.
+  let s9 = (irreducible_iff {ℓu_1} M i1 p).0 (Irreducible-dec {ℓu_1} {M = M} ⦃i1 = i1⦄ p x) in
+  ∧ᵖ_intro s5 s6 (¬ᵖ_intro s4 (λ x1. s9.0 (record { out = x1 }))) (∀ᵖ_intro {ℓu_1} M (λ a. Allᵖ {ℓu_1}
+  M (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_1} M p (s2 a b))) (λ _. Orᵖ (s1 a) (s1 b)))) (λ b.
+  let s10 : Ω = s1 b in
+  ∀ᵖ_intro {ℓu_1} M (λ b1. Allᵖ {0} (El (Eqᵖ {ℓu_1} M p (s2 b b1))) (λ _. Orᵖ s10 (s1 b1))) (λ b1.
+  let s11 : M = s2 b b1 in
+  let s12 : Ω = s1 b1 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} M p s11)) (λ _. Orᵖ s10 s12) (λ a. ∨ᵖ_intro {0, 0} s10 s12 (s8 b)
+  (s8 b1) (λ x1. x1.out) (λ x1. x1.out) (s9.1 b b1 (≡ᵖ_elim {ℓu_1} M cM p s11 a)))))), λ x. Irreducible-enc {ℓu_1}
+  {M = M} ⦃i1 = i1⦄ p ((irreducible_iff {ℓu_1} M i1 p).1 (λ x1. ¬ᵖ_elim s4 (∧ᵖ_left s5 s6 x) x1.out,
+  λ a b a1.
+  let s9 : Ω = s1 a in
+  let s10 : Ω = s1 b in
+  let s11 : M = s2 a b in
+  ∨ᵖ_elim {0, 0} s9 s10 (s8 a) (s8 b) (λ x1. record { out = x1 }) (λ x1. record { out = x1 }) (∀ᵖ_elim {0}
+  (El (Eqᵖ {ℓu_1} M p s11)) (λ _. Orᵖ s9 s10) (∀ᵖ_elim {ℓu_1} M (λ b1. Allᵖ {0} (El (Eqᵖ {ℓu_1}
+  M p (s2 a b1))) (λ _. Orᵖ s9 (s1 b1))) (∀ᵖ_elim {ℓu_1} M (λ a2. Allᵖ {ℓu_1} M (λ b1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} M p (s2 a2 b1))) (λ _. Orᵖ (s1 a2) (s1 b1)))) (∧ᵖ_right s5 s6 x) a) b) (≡ᵖ_intro {ℓu_1}
+  M p s11 a1)))))
+
+abbrev pub not_irreducible_one {ℓu_1} : (M : Type ℓu_1) → (cM : Coded {ℓu_1} M) → (i1 : Monoid {ℓu_1}
+    M) →
+    let s1 : M = i1.to_one.one in
+    Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ s1 → ⊥
+not_irreducible_one = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_one.one in
+  let s2 = IsUnitᵖ {ℓu_1} {M = M} ⦃i1 = i1⦄ in
+  let s3 : Ω = Allᵖ {ℓu_1} M (λ a. Allᵖ {ℓu_1} M (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_1} M s1 (i1.to_mul.mul
+  a b))) (λ _. Orᵖ (s2 a) (s2 b)))) in
+  let s4 : Ω = s2 s1 in
+  let s5 : Ω = Notᵖ s4 in
+  λ x.
+  let s6 : El (Andᵖ s5 s3) = coe 0 1 (i. El (not_irreducible_one-simp_1_1 {ℓu_1} M cM i1 s1 i)) (Irreducible-enc {ℓu_1}
+  {M = M} ⦃i1 = i1⦄ s1 x) in
+  ⊥ᵖ_elim (coe 0 1 (i. El (false_and s3 i)) (∧ᵖ_intro Falseᵖ s3 (coe 0 1 (i. El (not_true_eq_false i))
+  (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x1. ∀ᵖ_elim {0} (El s4) (λ _. Falseᵖ) (∧ᵖ_left
+  s5 s3 s6) (coe 1 0 (i. El (IsUnit-one-simp_2 {ℓu_1} M cM i1 i)) x1)))) (∧ᵖ_right s5 s3 s6)))
+
+abbrev pub Irreducible-ne-one {ℓu_1} : (M : Type ℓu_1) (cM : Coded {ℓu_1} M) (i1 : Monoid {ℓu_1} M) (p : M)
+    (hp : Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ p) → ◌≡◌ {ℓu_1} {A = M} p i1.to_one.one → ⊥
+Irreducible-ne-one M cM i1 p hp = λ a. (coe 1 0 (i. Irreducible {ℓu_1} {M = M} ⦃i1 = i1⦄ (a i) → ⊥) (not_irreducible_one {ℓu_1}
+  M cM i1)) hp

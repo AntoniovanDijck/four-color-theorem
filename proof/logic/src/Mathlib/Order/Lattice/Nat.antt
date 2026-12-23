@@ -1,0 +1,137 @@
+from ml.Base.Cases use or-prop, or_rec, path-prop
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Orᵖ, Trueᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∃ᵖ_elim, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_false, eq_self
+from ml.Base.Notation use Membership, ◌≤◌
+from ml.Base.Primitives use funext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use prop_decidable
+from ml.Init.Core use dite-eq_left
+from ml.Init.Prelude use dite', inst_inhabited_nat, inst_le_nat, inst_nonempty_of_inhabited
+from ml.Init.PropLemmas use exists_const-simp_1
+from ml.Init.SimpLemmas use dite-eq_right_of_eq_false, iff_self, or_false, or_true
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_linear_order
+from ml.Mathlib.Data.Nat.Find use Nat-find, Nat-find-eq-zero-simp_1, Nat-find-min', Nat-find_spec
+from ml.Mathlib.Data.Set.Basic use Set-Nonempty-ne-empty, Set-eq-empty_or_nonempty, Set-mem-empty_iff_false-simp_1
+from ml.Mathlib.Data.Set.Defs use Set, Set-Nonempty, Set-coded, Set-inst_empty_collection, Set-inst_membership
+from ml.Mathlib.Order.Bounds.Defs use InfSet
+from ml.Mathlib.Order.Defs.Lattice use Lattice
+from ml.Mathlib.Order.Lattice.Root use LinearOrder-to_lattice
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-inst_inf_set : InfSet {0} ℕ
+Nat-inst_inf_set =
+  let s1 = (Set-inst_membership {0} {α = ℕ}).mem in
+  record { s_inf = λ s.
+  let s3 : Ω = Existsᵖ {0} ℕ (λ n. s1 s n) in
+  dite' {0} {α = ℕ} s3 ⦃h = prop_decidable s3⦄ (Nat-find {p = s1 s} ⦃i1 = λ n. prop_decidable (s1 s n)⦄)
+  (λ _. 0) }
+
+abbrev pub Nat-s_inf_def :
+    let s2 = (Set-inst_membership {0} {α = ℕ}).mem in
+    (s : Set {0} ℕ) →
+    let s3 : ℕ → Ω = s2 s in
+    (h : Set-Nonempty {0} {α = ℕ} s) → ◌≡◌ {0} {A = ℕ} ((Nat-inst_inf_set).s_inf s) (Nat-find {p = s3}
+    ⦃i1 = λ a. prop_decidable (s2 s a)⦄ h.out)
+Nat-s_inf_def =
+  let s2 = (Set-inst_membership {0} {α = ℕ}).mem in
+  λ s.
+  let s3 : ℕ → Ω = s2 s in
+  λ h.
+  let s4 : Ω = Existsᵖ {0} ℕ s3 in
+  dite-eq_left {0} s4 (prop_decidable s4) h.out ℕ ℕ_coded (Nat-find {p = s3} ⦃i1 = λ a. prop_decidable (s2
+  s a)⦄) (λ _. 0)
+
+abbrev pub Nat-s_inf-mem :
+    let s2 : Membership {0, 0} ℕ (Set {0} ℕ) = Set-inst_membership {0} {α = ℕ} in
+    let s3 = Membership-mem {0, 0} {α = ℕ} {γ = Set {0} ℕ} ⦃i = s2⦄ in
+    (s : Set {0} ℕ) → (h : Set-Nonempty {0} {α = ℕ} s) → s3 s ((Nat-inst_inf_set).s_inf s)
+Nat-s_inf-mem =
+  let s2 : Membership {0, 0} ℕ (Set {0} ℕ) = Set-inst_membership {0} {α = ℕ} in
+  let s3 = Membership-mem {0, 0} {α = ℕ} {γ = Set {0} ℕ} ⦃i = s2⦄ in
+  λ s. λ h.
+  let s4 = s2.mem in
+  let s5 : ℕ → Ω = s4 s in
+  coe 1 0 (i. s3 s (Nat-s_inf_def s h i)) (record { out = Nat-find_spec s5 (λ a. prop_decidable (s4 s a)) (∃ᵖ_elim {0, 0}
+  ℕ s5 (λ a. El (s4 s a)) (λ _ x. x) h.out) })
+
+abbrev pub Nat-s_inf-eq-zero :
+    let s2 = Set {0} ℕ in
+    let s3 : s2 → ℕ = (Nat-inst_inf_set).s_inf in
+    let s4 : Membership {0, 0} ℕ s2 = Set-inst_membership {0} {α = ℕ} in
+    let s5 = Membership-mem {0, 0} {α = ℕ} {γ = s2} ⦃i = s4⦄ in
+    let s6 : s2 = (Set-inst_empty_collection {0} {α = ℕ}).empty_collection in
+    (s : s2) →
+    let s7 : ℕ = s3 s in
+    let s8 = s5 s 0 in
+    let s9 = ◌≡◌ {0} {A = s2} s s6 in
+    let s10 = ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s7 0) (◌∨₁◌ {0, 0} s8 s9) in
+    s10
+Nat-s_inf-eq-zero =
+  let s2 = Set {0} ℕ in
+  let s3 : s2 → ℕ = (Nat-inst_inf_set).s_inf in
+  let s4 : Membership {0, 0} ℕ s2 = Set-inst_membership {0} {α = ℕ} in
+  let s5 = Membership-mem {0, 0} {α = ℕ} {γ = s2} ⦃i = s4⦄ in
+  let s6 : s2 = (Set-inst_empty_collection {0} {α = ℕ}).empty_collection in
+  λ s.
+  let s7 : ℕ = s3 s in
+  let s8 = s5 s 0 in
+  let s9 = ◌≡◌ {0} {A = s2} s s6 in
+  let s10 = ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s7 0) (◌∨₁◌ {0, 0} s8 s9) in
+  let s11 : Ω = s4.mem s6 0 in
+  let s12 : Ω = Eqᵖ {0} s2 s6 s6 in
+  let s13 = s5 s6 0 in
+  let s14 = ◌≡◌ {0} {A = s2} s6 s6 in
+  let s15 : Coded {0} s2 = Set-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  let s16 : ℕ = s3 s6 in
+  let s17 : Ω = Eqᵖ {0} ℕ s16 0 in
+  let s18 : Ω = Orᵖ s11 s12 in
+  let s19 : ℕ → Ω = s4.mem s6 in
+  let s20 : Ω = Existsᵖ {0} ℕ s19 in
+  let s21 : (n : ℕ) → ◌≡◌ {0} {A = Ω} (s4.mem s6 n) Falseᵖ = Set-mem-empty_iff_false-simp_1 {0} ℕ in
+  let s22 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s17 (eq_self {0} {α = ℕ} 0 i1)) (λ i1. Eqᵖ {0}
+  ℕ (dite-eq_right_of_eq_false {0} ℕ ℕ_coded s20 (prop_decidable s20) (Nat-find {p = s19} ⦃i1 = λ n. prop_decidable
+  (s4.mem s6 n)⦄) (λ _. 0) (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s20 (exists_const-simp_1 {0} Falseᵖ ℕ (inst_nonempty_of_inhabited {0}
+  ℕ inst_inhabited_nat) i2)) (λ i2. Existsᵖ {0} ℕ (funext {0, 0} {α = ℕ} {β = λ _. Ω} {f = s19} {g = λ _. Falseᵖ}
+  s21 i2))) i1) 0)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s18 (or_true Falseᵖ i1)) (λ i1. Orᵖ (s21 0 i1)
+  (eq_self {0} {α = s2} s6 i1))) i))) (coe 1 0 (i. El (iff_self Trueᵖ i)) ⊤ᵖ_intro) in
+  let s23 : Ω = s4.mem s 0 in
+  let s24 : Ω = Eqᵖ {0} s2 s s6 in
+  let s25 : Ω = Eqᵖ {0} ℕ s7 0 in
+  let s26 : Ω = Orᵖ s23 s24 in
+  let s27 : ℕ → Ω = s4.mem s in
+  or_rec {0, 0, 0} s9 (Set-Nonempty {0} {α = ℕ} s) s10 (λ u v i. (λ x. or-prop {0, 0} s8 s9 (u.0 x) (v.0 x)
+  i, λ x. path-prop {0} ℕ ℕ_coded s7 0 (u.1 x) (v.1 x) i)) (Set-eq-empty_or_nonempty {0} ℕ ℕ_coded s) (λ h. coe 1 0 (i. ◌↔◌ {0, 0}
+  (◌≡◌ {0} {A = ℕ} (s3 (h i)) 0) (◌∨₁◌ {0, 0} (s5 (h i) 0) (◌≡◌ {0} {A = s2} (h i) s6))) (λ x. ∨ᵖ_elim {0, 0}
+  s11 s12 s13 s14 (λ x1. record { out = x1 }) (≡ᵖ_elim {0} s2 s15 s6 s6) (↔ᵖ_mp s17 s18 s22 (≡ᵖ_intro {0}
+  ℕ s16 0 x)), λ x. ≡ᵖ_elim {0} ℕ ℕ_coded s16 0 (↔ᵖ_mpr s17 s18 s22 (∨ᵖ_intro {0, 0} s11 s12
+  s13 s14 (λ x1. x1.out) (≡ᵖ_intro {0} s2 s6 s6) x)))) (λ h.
+  let s28 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s25 (Nat-find-eq-zero-simp_1 s27 (λ x. prop_decidable
+  (s4.mem s x)) (∃ᵖ_elim {0, 0} ℕ s27 (λ x. El (s4.mem s x)) (λ _ x. x) h.out) i1)) (λ i1. Eqᵖ {0} ℕ
+  (Nat-s_inf_def s h i1) 0)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s26 (or_false s23 i1)) (λ i1. Orᵖ s23 (eq_false
+  {p = s24} (λ x. Set-Nonempty-ne-empty {0} ℕ ℕ_coded s h (≡ᵖ_elim {0} s2 s15 s s6 x)) i1))) i))) (coe 1 0 (i. El
+  (iff_self s23 i)) ⊤ᵖ_intro) in
+  (λ x. ∨ᵖ_elim {0, 0} s23 s24 s8 s9 (λ x1. record { out = x1 }) (≡ᵖ_elim {0} s2 s15 s s6) (↔ᵖ_mp
+  s25 s26 s28 (≡ᵖ_intro {0} ℕ s7 0 x)), λ x. ≡ᵖ_elim {0} ℕ ℕ_coded s7 0 (↔ᵖ_mpr s25 s26 s28 (∨ᵖ_intro {0, 0}
+  s23 s24 s8 s9 (λ x1. x1.out) (≡ᵖ_intro {0} s2 s s6) x))))
+
+abbrev pub Nat-inst_lattice : Lattice {0} ℕ
+Nat-inst_lattice = LinearOrder-to_lattice {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-inst_linear_order⦄
+
+abbrev pub Nat-s_inf-le :
+    let s2 : Membership {0, 0} ℕ (Set {0} ℕ) = Set-inst_membership {0} {α = ℕ} in
+    let s3 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (s : Set {0} ℕ) → (m : ℕ) → (hm : Membership-mem {0, 0} {α = ℕ} {γ = Set {0} ℕ} ⦃i = s2⦄ s
+    m) → s3 ((Nat-inst_inf_set).s_inf s) m
+Nat-s_inf-le =
+  let s2 : Membership {0, 0} ℕ (Set {0} ℕ) = Set-inst_membership {0} {α = ℕ} in
+  let s3 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ s. λ m. λ hm.
+  let s4 = s2.mem in
+  let s5 : ℕ → Ω = s4 s in
+  coe 1 0 (i. s3 (Nat-s_inf_def s (record { out = ∃ᵖ_of {0} ℕ s5 m hm.out }) i) m) (Nat-find-min' s5 (λ m1. prop_decidable
+  (s4 s m1)) (∣◌∣₁ (m, hm.out)) m hm.out)

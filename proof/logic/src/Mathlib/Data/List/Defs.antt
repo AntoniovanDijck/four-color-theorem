@@ -1,0 +1,20 @@
+from ml.Base.Data use suc, zero, ℕ
+from ml.Base.Explicit use Eqᵖ, Π_coded'
+from ml.Base.Iter use Coded
+from ml.Base.Logic use ◌≢ᵖ◌
+from ml.Batteries.Data.List.Basic use List-pw_filter
+from ml.Init.Prelude use DecidableEq, List, List-coded, List-cons-con, List-nil-con, Nat-Below, PProd, PUnit-unit, inst_decidable_not
+
+abbrev pub List-dedup {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1} α⦄
+    (a : List {ℓu_1} α) → List {ℓu_1} α
+List-dedup {α} ⦃cα⦄ ⦃i1⦄ a = List-pw_filter {ℓu_1} {α = α} ⦃cα = cα⦄ (◌≢ᵖ◌ {ℓu_1}
+  {A = α}) ⦃i1 = λ a1 b. inst_decidable_not {p = Eqᵖ {ℓu_1} α a1 b} ⦃dp = i1 a1 b⦄⦄ a
+
+abbrev pub List-iterate {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (f : α → α) (a : α) (n : ℕ) →
+    List {ℓu_1} α
+List-iterate {α} ⦃cα⦄ f a n =
+  let s1 = α → List {ℓu_1} α in
+  (elim n as (λ t. PProd {ℓu_1, ℓu_1} s1 (Nat-Below {ℓu_1} {motive = λ _. s1} ⦃cmotive = λ _. Π_coded' {ℓu_1, ℓu_1}
+  α (λ _. List {ℓu_1} α) cα (λ _. List-coded {ℓu_1} {α = α} ⦃cα = cα⦄)⦄ t)) [ zero ↦ record {
+  fst = λ _. List-nil-con; snd = PUnit-unit {ℓu_1} } | suc (t → n_ih) ↦ record { fst = λ a1. List-cons-con
+  a1 (n_ih.fst (f a1)); snd = n_ih } ]).fst a

@@ -1,0 +1,31 @@
+-- The closure under Kempe chains.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, [], cond, ℕ, ◌||◌
+from Rattle.trees.specs.Tree use Ctree, empty, is_empty, union_rotated
+from Rattle.trees.specs.Gram use Gtree, no_grams, empty as none
+from Rattle.trees.specs.Restrict use add_colorings, add_grams, restrict, restrict_grams
+from Rattle.trees.specs.Start use chromograms, colorings
+
+-- The colorings not yet reached, the chromograms just removed, and those that remain.
+abbrev pub State : Type 0
+State = Ctree × Gtree × Gtree
+
+abbrev pub close : Ctree → Ctree → Gtree → State
+close left reached remain =
+  (left, (restrict_grams remain (add_colorings [] reached)).0, (restrict_grams remain (add_colorings [] reached)).1)
+
+abbrev pub close_pair : Ctree × Ctree → Gtree → State
+close_pair p remain = close p.0 (union_rotated p.1 p.1) remain
+
+abbrev pub cycle : ℕ → State → State
+cycle h s =
+  cond (is_empty s.0 || no_grams s.1) s
+    (cond (no_grams s.2) (empty, none, none) (close_pair (restrict h s.0 (add_grams [] s.1)) s.2))
+
+abbrev pub cycles : ℕ → ℕ → State → State
+cycles _ zero s = s
+cycles h (suc n) s = cycles h n (cycle h s)
+
+-- The colorings of a ring of `h + 2` edges that `n` rounds don't reach from `reached`.
+abbrev pub unreached : ℕ → ℕ → Ctree → Ctree
+unreached h n reached = (cycles h n (close (colorings (suc h)) reached (chromograms (suc h)))).0

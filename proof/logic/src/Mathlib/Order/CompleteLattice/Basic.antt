@@ -1,0 +1,894 @@
+from ml.Base.Cases use eq-along, ex_rec, ex_recᵖ, or_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use Ω-coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Orᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-trans, eq_of_heq
+from ml.Base.Logic use Allᵖ, HEqᵖ, Nonemptyᵖ
+from ml.Base.Notation use LE, Membership, ◌≤◌
+from ml.Base.Primitives use And-intro, Eq-rec⁰, Exists-intro, HEq-refl, Nonempty-intro, Or-inl, Or-inr, funext, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Core use comp_def
+from ml.Init.Data.Function use Surjective
+from ml.Init.Prelude use Function-comp, Subtype, Subtype-mk
+from ml.Mathlib.Data.Set.Defs use Set, Set-image, Set-insert, Set-inst_membership
+from ml.Mathlib.Data.Set.Image use Set-forall_mem-range, Set-image-comp, Set-image-eq-range, Subtype-range-coe, Surjective-range-comp
+from ml.Mathlib.Data.Set.Operations use Set-range
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-surjective
+from ml.Mathlib.Order.Basic use LE-Le-trans, LE-Le-trans'
+from ml.Mathlib.Order.Bounds.Basic use IsLUB-insert, IsLUB-s_sup-eq, i_inf-const, le-IsGLB_iff
+from ml.Mathlib.Order.Bounds.Defs use InfSet, IsGLB, SupSet, lower_bounds
+from ml.Mathlib.Order.CompleteLattice.Defs use CompleteLattice, CompleteLattice-to_complete_semilattice_inf, CompleteLattice-to_complete_semilattice_sup, CompleteSemilatticeInf, CompleteSemilatticeInf-to_order_inf_set, CompleteSemilatticeSup, CompleteSemilatticeSup-to_order_sup_set, IsGLB-s_inf, IsLUB-s_sup, le-s_inf, le-s_sup, s_inf-le, s_sup-le
+from ml.Mathlib.Order.Defs.Lattice use Lattice, Lattice-to_semilattice_inf, SemilatticeInf, SemilatticeSup, inf-le-inf, inf-le_left, inf-le_of_left_le, inf-le_of_right_le, inf-le_right, le-inf
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, ge_antisymm, le_antisymm, le_rfl
+from ml.Mathlib.Order.RelClasses use ge_refl, inst_refl_ge
+from ml.Mathlib.Order.SetNotation use i_inf, i_inf-eq_1, i_sup, i_sup-eq_1
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub le-i_inf-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_2) →
+    (f : ι → α) →
+    let s1 : Set {ℓu_1} α = Set-range {ℓu_1, ℓu_2} {α = α} {ι = ι} f in
+    (x : α) → (motive : El ((Set-inst_membership {ℓu_1} {α = α}).mem s1 x) → Ω) → (x' : Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1} {α = α}⦄ s1 x) → (h_1 : (i : ι) →
+    (Eq : ◌≡◌ {ℓu_1} {A = α} (f i) x) → El (motive (∃ᵖ_intro {ℓu_2, 0} ι (λ y. Eqᵖ {ℓu_1}
+    α (f y) x) (λ y. El (Eqᵖ {ℓu_1} α (f y) x)) (λ _ x1. x1) (Exists-intro {ℓu_2} {α = ι} {p = λ y. Eqᵖ {ℓu_1}
+    α (f y) x} i (≡ᵖ_intro {ℓu_1} α (f i) x Eq))))) → El (motive x'.out)
+le-i_inf-match_1_1 = λ α. λ cα. λ ι. λ f.
+  let s1 : Set {ℓu_1} α = Set-range {ℓu_1, ℓu_2} {α = α} {ι = ι} f in
+  λ x. λ motive. λ x'. λ h_1. ex_recᵖ {ℓu_2, 0} ι (λ y. Eqᵖ {ℓu_1} α (f y) x) (El (motive x'.out))
+  (λ x1 _ _. x1) x'.out (λ w h. h_1 w (≡ᵖ_elim {ℓu_1} α cα (f w) x h))
+
+abbrev pub le-i_inf {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : LE {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+    (f : ι → α) → (a : α) → (h : (i : ι) → s2 a (f i)) → s2 a (i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι}
+    ⦃i1 = i1.to_inf_set⦄ f)
+le-i_inf = λ α. λ cα. λ ι. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+  λ f. λ a. λ h. le-s_inf {ℓu_1} α (CompleteLattice-to_complete_semilattice_inf {ℓu_1} {α = α} ⦃self = i1⦄)
+  (Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f) a (λ x x1. record { out = le-i_inf-match_1_1 {ℓu_1, ℓu_4}
+  α cα ι f x (λ _. s1.le a x) x1 (λ i. Eq-rec⁰ {ℓu_1} {α = α} {a = f i} {motive = λ x2 _. s1.le a x2}
+  (h i).out {b = x}) })
+
+abbrev pub i_inf-subtype-match_1_1 {ℓu_1} : (ι : Type ℓu_1) (p : ι → Ω) (motive : Subtype {ℓu_1} {α = ι}
+    p → Ω) (x : Subtype {ℓu_1} {α = ι} p) (h_1 : (i : ι) → (h : El (p i)) → El (motive (record { val = i;
+    property = h }))) → El (motive x)
+i_inf-subtype-match_1_1 ι p motive x h_1 = h_1 x.val x.property
+
+abbrev pub i_inf-le {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (i1 : CompleteLattice {ℓu_1}
+    α) → (f : ι → α) → (i : ι) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    (i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f) (f i)
+i_inf-le = λ α. λ ι. λ i1. λ f. λ i. s_inf-le {ℓu_1} α (CompleteLattice-to_complete_semilattice_inf {ℓu_1}
+  {α = α} ⦃self = i1⦄) (Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f) (f i) (record { out = ∃ᵖ_of {ℓu_4}
+  ι (λ y. Eqᵖ {ℓu_1} α (f y) (f i)) i (≡ᵖ_intro {ℓu_1} α (f i) (f i) (λ _. f i)) })
+
+abbrev pub i_inf-le_of_le {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (i1 : CompleteLattice {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1.to_le⦄ in
+    (f : ι → α) →
+    let s3 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f in
+    (a : α) → (i : ι) → (h : s2 (f i) a) → s2 s3 a
+i_inf-le_of_le = λ α. λ ι. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1.to_le⦄ in
+  λ f.
+  let s3 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f in
+  λ a. λ i. λ h. LE-Le-trans' {ℓu_1} α s1 a (f i) s3 h (i_inf-le {ℓu_1, ℓu_4} α ι i1 f i)
+
+abbrev pub i_inf₂_le {ℓu_1 ℓu_4 ℓu_6} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (κ : ι → Type ℓu_6) →
+    (i1 : CompleteLattice {ℓu_1} α) → (f : (a : ι) → κ a → α) →
+    let s1 : ι → α = λ i2. i_inf {ℓu_1, ℓu_6} {α = α} {ι = κ i2} ⦃i1 = i1.to_inf_set⦄ (f i2) in
+    (i : ι) → (j : κ i) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    (i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ s1) (f i j)
+i_inf₂_le = λ α. λ ι. λ κ. λ i1. λ f.
+  let s1 : ι → α = λ i2. i_inf {ℓu_1, ℓu_6} {α = α} {ι = κ i2} ⦃i1 = i1.to_inf_set⦄ (f i2) in
+  λ i. λ j. i_inf-le_of_le {ℓu_1, ℓu_4} α ι i1 s1 (f i j) i (i_inf-le {ℓu_1, ℓu_6} α (κ i) i1 (f i)
+  j)
+
+abbrev pub le_i_inf₂ {ℓu_1 ℓu_4 ℓu_6} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (κ : ι → Type ℓu_6) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+    (a : α) → (f : (a1 : ι) → κ a1 → α) →
+    let s2 : ι → α = λ i. i_inf {ℓu_1, ℓu_6} {α = α} {ι = κ i} ⦃i1 = i1.to_inf_set⦄ (f i) in
+    (h : (i : ι) → (j : κ i) → s1 a (f i j)) → s1 a (i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄
+    s2)
+le_i_inf₂ = λ α. λ cα. λ ι. λ κ. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+  λ a. λ f.
+  let s2 : ι → α = λ i. i_inf {ℓu_1, ℓu_6} {α = α} {ι = κ i} ⦃i1 = i1.to_inf_set⦄ (f i) in
+  λ h. le-i_inf {ℓu_1, ℓu_4} α cα ι i1 s2 a (λ i. le-i_inf {ℓu_1, ℓu_6} α cα (κ i) i1 (f i) a (h
+  i))
+
+abbrev pub i_inf-subtype {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+    (p : ι → Ω) →
+    let s2 = Subtype {ℓu_4} {α = ι} p in
+    (f : s2 → α) →
+    let s3 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = s2} ⦃i1 = s1⦄ f in
+    let s4 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El
+    (p i)} ⦃i1 = s1⦄ (λ h. f (record { val = i; property = h }))) in
+    ◌≡◌ {ℓu_1} {A = α} s3 s4
+i_inf-subtype = λ α. λ cα. λ ι. λ i1.
+  let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+  λ p.
+  let s2 = Subtype {ℓu_4} {α = ι} p in
+  λ f.
+  let s3 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = s2} ⦃i1 = s1⦄ f in
+  let s4 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El
+  (p i)} ⦃i1 = s1⦄ (λ h. f (record { val = i; property = h }))) in
+  let s5 : PartialOrder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order in
+  ge_antisymm {ℓu_1} α cα s5 s3 s4 (le-i_inf {ℓu_1, ℓu_4} α cα s2 i1 f s4 (λ x. record { out = i_inf-subtype-match_1_1 {ℓu_4}
+  ι p (λ x1. s5.to_preorder.to_le.le s4 (f x1)) x (λ i h. (i_inf₂_le {ℓu_1, ℓu_4, 0} α ι (λ y. El (p
+  y)) i1 (λ i2 h1. f (record { val = i2; property = h1 })) i h).out) })) (le_i_inf₂ {ℓu_1, ℓu_4, 0} α cα
+  ι (λ y. El (p y)) i1 s3 (λ i h. f (record { val = i; property = h })) (λ i h. i_inf-le {ℓu_1, ℓu_4} α
+  s2 i1 f (record { val = i; property = h })))
+
+abbrev pub i_inf_mono' {ℓu_1 ℓu_4 ℓu_5} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (ι' : Type ℓu_5) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+    (f : ι → α) → (g : ι' → α) →
+    let s2 : α = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1.to_inf_set⦄ g in
+    (h : (i : ι) → ∥◌∥₁ {ℓu_5} ((i' : ι') × s1 (g i') (f i))) → s1 s2 (i_inf {ℓu_1, ℓu_4} {α = α}
+    {ι = ι} ⦃i1 = i1.to_inf_set⦄ f)
+i_inf_mono' = λ α. λ cα. λ ι. λ ι'. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+  λ f. λ g.
+  let s2 : α = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1.to_inf_set⦄ g in
+  λ h. le-i_inf {ℓu_1, ℓu_4} α cα ι i1 f s2 (λ i. ex_rec {ℓu_5, 0, 0} ι' (λ x. s1 (g x) (f i)) (s1
+  s2 (f i)) (λ x _ _. x) (h i) (i_inf-le_of_le {ℓu_1, ℓu_5} α ι' i1 g (f i)))
+
+abbrev pub i_inf_mono {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+    let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+    (f : ι → α) → (g : ι → α) →
+    let s3 : α = s2 g in
+    (h : (i : ι) → s1 (g i) (f i)) → s1 s3 (s2 f)
+i_inf_mono = λ α. λ cα. λ ι. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+  let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+  λ f. λ g.
+  let s3 : α = s2 g in
+  λ h. le-i_inf {ℓu_1, ℓu_4} α cα ι i1 f s3 (λ i. i_inf-le_of_le {ℓu_1, ℓu_4} α ι i1 g (f i) i (h
+  i))
+
+abbrev pub i_inf-inf-eq {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+    let s2 : Lattice {ℓu_1} α = i1.to_lattice in
+    let s3 : α → α → α = s2.inf in
+    (f : ι → α) →
+    let s4 : α = s1 f in
+    (g : ι → α) →
+    let s5 : α = s1 (λ x. s3 (f x) (g x)) in
+    let s6 : α = s1 g in
+    let s7 : α = s3 s4 s6 in
+    ◌≡◌ {ℓu_1} {A = α} s5 s7
+i_inf-inf-eq = λ α. λ cα. λ ι. λ i1.
+  let s1 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+  let s2 : Lattice {ℓu_1} α = i1.to_lattice in
+  let s3 : α → α → α = s2.inf in
+  λ f.
+  let s4 : α = s1 f in
+  λ g.
+  let s5 : α = s1 (λ x. s3 (f x) (g x)) in
+  let s6 : α = s1 g in
+  let s7 : α = s3 s4 s6 in
+  let s8 : SemilatticeInf {ℓu_1} α = Lattice-to_semilattice_inf {ℓu_1} {α = α} ⦃self = s2⦄ in
+  ge_antisymm {ℓu_1} α cα s2.to_semilattice_sup.to_partial_order s5 s7 (le-i_inf {ℓu_1, ℓu_4} α cα ι
+  i1 (λ x. s3 (f x) (g x)) s7 (λ x. inf-le-inf {ℓu_1} α s8 (f x) s4 (g x) s6 (i_inf-le {ℓu_1, ℓu_4} α
+  ι i1 f x) (i_inf-le {ℓu_1, ℓu_4} α ι i1 g x))) (le-inf {ℓu_1} α s8 s5 s4 s6 (i_inf_mono {ℓu_1, ℓu_4}
+  α cα ι i1 f (λ x. s3 (f x) (g x)) (λ x. inf-le_left {ℓu_1} α s8 (f x) (g x))) (i_inf_mono {ℓu_1, ℓu_4}
+  α cα ι i1 g (λ x. s3 (f x) (g x)) (λ x. inf-le_right {ℓu_1} α s8 (f x) (g x))))
+
+abbrev pub i_inf_exists-match_1_1 {ℓu_1} : (ι : Type ℓu_1) → (p : ι → Ω) → (motive : El (Existsᵖ {ℓu_1}
+    ι p) → Ω) → (x : ∥◌∥₁ {ℓu_1} ((x1 : ι) × El (p x1))) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι p (λ x1. El (p x1)) (λ _ x1. x1) x)) in
+    (h_1 : (i : ι) → (h : El (p i)) → El (motive (∃ᵖ_intro {ℓu_1, 0} ι p (λ x1. El (p x1)) (λ _ x1. x1)
+    (Exists-intro {ℓu_1} {α = ι} {p = p} i h)))) → s1
+i_inf_exists-match_1_1 = λ ι. λ p. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι p (λ x1. El (p x1)) (λ _ x1. x1) x)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ x1. El (p x1)) s1 (λ x1 _ _. x1) x h_1
+
+abbrev pub i_inf_exists {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+    (p : ι → Ω) →
+    let s2 = El (Existsᵖ {ℓu_4} ι p) in
+    let s3 = Exists-intro {ℓu_4} {α = ι} {p = p} in
+    (f : s2 → α) →
+    let s4 : α = i_inf {ℓu_1, 0} {α = α} {ι = s2} ⦃i1 = s1⦄ f in
+    let s5 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El
+    (p i)} ⦃i1 = s1⦄ (λ h. f (∃ᵖ_intro {ℓu_4, 0} ι p (λ x. El (p x)) (λ _ x. x) (s3 i h)))) in
+    ◌≡◌ {ℓu_1} {A = α} s4 s5
+i_inf_exists = λ α. λ cα. λ ι. λ i1.
+  let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+  λ p.
+  let s2 = El (Existsᵖ {ℓu_4} ι p) in
+  let s3 = Exists-intro {ℓu_4} {α = ι} {p = p} in
+  λ f.
+  let s4 : α = i_inf {ℓu_1, 0} {α = α} {ι = s2} ⦃i1 = s1⦄ f in
+  let s5 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El
+  (p i)} ⦃i1 = s1⦄ (λ h. f (∃ᵖ_intro {ℓu_4, 0} ι p (λ x. El (p x)) (λ _ x. x) (s3 i h)))) in
+  let s6 : PartialOrder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order in
+  ge_antisymm {ℓu_1} α cα s6 s4 s5 (le-i_inf {ℓu_1, 0} α cα s2 i1 f s5 (λ x. record { out = i_inf_exists-match_1_1 {ℓu_4}
+  ι p (λ x1. s6.to_preorder.to_le.le s5 (f x1)) (∃ᵖ_elim {ℓu_4, 0} ι p (λ x1. El (p x1)) (λ _ x1. x1)
+  x) (λ i h. (i_inf₂_le {ℓu_1, ℓu_4, 0} α ι (λ x1. El (p x1)) i1 (λ _ _. f (∃ᵖ_intro {ℓu_4, 0}
+  ι p (λ x1. El (p x1)) (λ _ x1. x1) (s3 i h))) i h).out) })) (le_i_inf₂ {ℓu_1, ℓu_4, 0} α cα ι (λ x. El
+  (p x)) i1 s4 (λ i h. f (∃ᵖ_intro {ℓu_4, 0} ι p (λ x. El (p x)) (λ _ x. x) (s3 i h))) (λ i h. i_inf-le {ℓu_1, 0}
+  α s2 i1 f (∃ᵖ_intro {ℓu_4, 0} ι p (λ x. El (p x)) (λ _ x. x) (s3 i h))))
+
+abbrev pub i_sup_congr {ℓu_1 ℓu_4} : (α : Type ℓu_1) (ι : Type ℓu_4) (i1 : SupSet {ℓu_1} α) (f g : ι →
+    α) (h : (i : ι) → ◌≡◌ {ℓu_1} {A = α} (f i) (g i)) → ◌≡◌ {ℓu_1} {A = α} (i_sup {ℓu_1, ℓu_4}
+    {α = α} {ι = ι} ⦃i1 = i1⦄ f) (i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1⦄ g)
+i_sup_congr α ι i1 f g h = λ i. i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1⦄ (funext {ℓu_4, ℓu_1}
+  {α = ι} {β = λ _. α} {f = f} {g = g} h i)
+
+abbrev pub i_inf_and-match_1_1 : (p q : Ω) (motive : El (Andᵖ p q) → Ω) (x : (El p) × El q) (h_1 : (i : El
+    p) → (h : El q) → El (motive (∧ᵖ_intro p q (And-intro {a = p} {b = q} i h).0 (And-intro {a = p} {b = q}
+    i h).1))) → El (motive (∧ᵖ_intro p q x.0 x.1))
+i_inf_and-match_1_1 p q motive x h_1 = h_1 x.0 x.1
+
+abbrev pub le-i_sup {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (i1 : CompleteLattice {ℓu_1}
+    α) → (f : ι → α) → (i : ι) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    (f i) (i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_sup_set⦄ f)
+le-i_sup = λ α. λ ι. λ i1. λ f. λ i. le-s_sup {ℓu_1} α (CompleteLattice-to_complete_semilattice_sup {ℓu_1}
+  {α = α} ⦃self = i1⦄) (Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f) (f i) (record { out = ∃ᵖ_of {ℓu_4}
+  ι (λ y. Eqᵖ {ℓu_1} α (f y) (f i)) i (≡ᵖ_intro {ℓu_1} α (f i) (f i) (λ _. f i)) })
+
+abbrev pub le-i_sup_of_le {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (i1 : CompleteLattice {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1.to_le⦄ in
+    (f : ι → α) →
+    let s3 : α = i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_sup_set⦄ f in
+    (a : α) → (i : ι) → (h : s2 a (f i)) → s2 a s3
+le-i_sup_of_le = λ α. λ ι. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1.to_le⦄ in
+  λ f.
+  let s3 : α = i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_sup_set⦄ f in
+  λ a. λ i. λ h. LE-Le-trans {ℓu_1} α s1 a (f i) s3 h (le-i_sup {ℓu_1, ℓu_4} α ι i1 f i)
+
+abbrev pub le_i_sup₂ {ℓu_1 ℓu_4 ℓu_6} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (κ : ι → Type ℓu_6) →
+    (i1 : CompleteLattice {ℓu_1} α) → (f : (a : ι) → κ a → α) →
+    let s1 : ι → α = λ i2. i_sup {ℓu_1, ℓu_6} {α = α} {ι = κ i2} ⦃i1 = i1.to_sup_set⦄ (f i2) in
+    (i : ι) → (j : κ i) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    (f i j) (i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_sup_set⦄ s1)
+le_i_sup₂ = λ α. λ ι. λ κ. λ i1. λ f.
+  let s1 : ι → α = λ i2. i_sup {ℓu_1, ℓu_6} {α = α} {ι = κ i2} ⦃i1 = i1.to_sup_set⦄ (f i2) in
+  λ i. λ j. le-i_sup_of_le {ℓu_1, ℓu_4} α ι i1 s1 (f i j) i (le-i_sup {ℓu_1, ℓu_6} α (κ i) i1 (f i)
+  j)
+
+abbrev pub i_sup-le-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_2) →
+    (f : ι → α) →
+    let s1 : Set {ℓu_1} α = Set-range {ℓu_1, ℓu_2} {α = α} {ι = ι} f in
+    (x : α) → (motive : El ((Set-inst_membership {ℓu_1} {α = α}).mem s1 x) → Ω) → (x' : Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = Set {ℓu_1} α} ⦃i = Set-inst_membership {ℓu_1} {α = α}⦄ s1 x) → (h_1 : (i : ι) →
+    (Eq : ◌≡◌ {ℓu_1} {A = α} (f i) x) → El (motive (∃ᵖ_intro {ℓu_2, 0} ι (λ y. Eqᵖ {ℓu_1}
+    α (f y) x) (λ y. El (Eqᵖ {ℓu_1} α (f y) x)) (λ _ x1. x1) (Exists-intro {ℓu_2} {α = ι} {p = λ y. Eqᵖ {ℓu_1}
+    α (f y) x} i (≡ᵖ_intro {ℓu_1} α (f i) x Eq))))) → El (motive x'.out)
+i_sup-le-match_1_1 = λ α. λ cα. λ ι. λ f.
+  let s1 : Set {ℓu_1} α = Set-range {ℓu_1, ℓu_2} {α = α} {ι = ι} f in
+  λ x. λ motive. λ x'. λ h_1. ex_recᵖ {ℓu_2, 0} ι (λ y. Eqᵖ {ℓu_1} α (f y) x) (El (motive x'.out))
+  (λ x1 _ _. x1) x'.out (λ w h. h_1 w (≡ᵖ_elim {ℓu_1} α cα (f w) x h))
+
+abbrev pub i_inf-const_mono {ℓu_1 ℓu_4 ℓu_5} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (ι' : Type ℓu_5) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+    (a : α) →
+    let s2 : α = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1.to_inf_set⦄ (λ _. a) in
+    (h : ι → ι') → s1 s2 (i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ (λ _. a))
+i_inf-const_mono = λ α. λ cα. λ ι. λ ι'. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+  λ a.
+  let s2 : α = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1.to_inf_set⦄ (λ _. a) in
+  λ h. le-i_inf {ℓu_1, ℓu_4} α cα ι i1 (λ _. a) s2 (Function-comp {ℓu_4, ℓu_5, 0} {α = ι} {β = ι'}
+  {δ = s1 s2 a} (i_inf-le {ℓu_1, ℓu_5} α ι' i1 (λ _. a)) h)
+
+abbrev pub bi_inf_mono {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+    let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ in
+    (f : ι → α) → (p : ι → Ω) →
+    let s3 : ι → α = λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (p i)} ⦃i1 = s1⦄ (λ _. f i) in
+    (q : ι → Ω) →
+    let s4 : ι → α = λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (q i)} ⦃i1 = s1⦄ (λ _. f i) in
+    (hpq : (i : ι) → El (p i) → El (q i)) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+    (s2 s4) (s2 s3)
+bi_inf_mono = λ α. λ cα. λ ι. λ i1.
+  let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+  let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ in
+  λ f. λ p.
+  let s3 : ι → α = λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (p i)} ⦃i1 = s1⦄ (λ _. f i) in
+  λ q.
+  let s4 : ι → α = λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (q i)} ⦃i1 = s1⦄ (λ _. f i) in
+  λ hpq. i_inf_mono {ℓu_1, ℓu_4} α cα ι i1 s3 s4 (λ i. i_inf-const_mono {ℓu_1, 0, 0} α cα (El (p i))
+  (El (q i)) i1 (f i) (hpq i))
+
+abbrev pub i_sup-le {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : LE {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+    (f : ι → α) → (a : α) → (h : (i : ι) → s2 (f i) a) → s2 (i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι}
+    ⦃i1 = i1.to_sup_set⦄ f) a
+i_sup-le = λ α. λ cα. λ ι. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+  λ f. λ a. λ h. s_sup-le {ℓu_1} α (CompleteLattice-to_complete_semilattice_sup {ℓu_1} {α = α} ⦃self = i1⦄)
+  (Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f) a (λ x x1. record { out = i_sup-le-match_1_1 {ℓu_1, ℓu_4}
+  α cα ι f x (λ _. s1.le x a) x1 (λ i. Eq-rec⁰ {ℓu_1} {α = α} {a = f i} {motive = λ x2 _. s1.le x2 a}
+  (h i).out {b = x}) })
+
+abbrev pub i_sup-subtype-match_1_1 {ℓu_1} : (ι : Type ℓu_1) (p : ι → Ω) (motive : Subtype {ℓu_1} {α = ι}
+    p → Ω) (x : Subtype {ℓu_1} {α = ι} p) (h_1 : (i : ι) → (h : El (p i)) → El (motive (record { val = i;
+    property = h }))) → El (motive x)
+i_sup-subtype-match_1_1 ι p motive x h_1 = h_1 x.val x.property
+
+abbrev pub i_sup₂_le {ℓu_1 ℓu_4 ℓu_6} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (κ : ι → Type ℓu_6) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+    (a : α) → (f : (a1 : ι) → κ a1 → α) →
+    let s2 : ι → α = λ i. i_sup {ℓu_1, ℓu_6} {α = α} {ι = κ i} ⦃i1 = i1.to_sup_set⦄ (f i) in
+    (h : (i : ι) → (j : κ i) → s1 (f i j) a) → s1 (i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_sup_set⦄
+    s2) a
+i_sup₂_le = λ α. λ cα. λ ι. λ κ. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ in
+  λ a. λ f.
+  let s2 : ι → α = λ i. i_sup {ℓu_1, ℓu_6} {α = α} {ι = κ i} ⦃i1 = i1.to_sup_set⦄ (f i) in
+  λ h. i_sup-le {ℓu_1, ℓu_4} α cα ι i1 s2 a (λ i. i_sup-le {ℓu_1, ℓu_6} α cα (κ i) i1 (f i) a (h
+  i))
+
+abbrev pub i_sup-subtype {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : SupSet {ℓu_1} α = i1.to_sup_set in
+    (p : ι → Ω) →
+    let s2 = Subtype {ℓu_4} {α = ι} p in
+    (f : s2 → α) →
+    let s3 : α = i_sup {ℓu_1, ℓu_4} {α = α} {ι = s2} ⦃i1 = s1⦄ f in
+    let s4 : α = i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ (λ i. i_sup {ℓu_1, 0} {α = α} {ι = El
+    (p i)} ⦃i1 = s1⦄ (λ h. f (record { val = i; property = h }))) in
+    ◌≡◌ {ℓu_1} {A = α} s3 s4
+i_sup-subtype = λ α. λ cα. λ ι. λ i1.
+  let s1 : SupSet {ℓu_1} α = i1.to_sup_set in
+  λ p.
+  let s2 = Subtype {ℓu_4} {α = ι} p in
+  λ f.
+  let s3 : α = i_sup {ℓu_1, ℓu_4} {α = α} {ι = s2} ⦃i1 = s1⦄ f in
+  let s4 : α = i_sup {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ (λ i. i_sup {ℓu_1, 0} {α = α} {ι = El
+  (p i)} ⦃i1 = s1⦄ (λ h. f (record { val = i; property = h }))) in
+  let s5 : PartialOrder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order in
+  le_antisymm {ℓu_1} α cα s5 s3 s4 (i_sup-le {ℓu_1, ℓu_4} α cα s2 i1 f s4 (λ x. record { out = i_sup-subtype-match_1_1 {ℓu_4}
+  ι p (λ x1. s5.to_preorder.to_le.le (f x1) s4) x (λ i h. (le_i_sup₂ {ℓu_1, ℓu_4, 0} α ι (λ y. El (p
+  y)) i1 (λ i2 h1. f (record { val = i2; property = h1 })) i h).out) })) (i_sup₂_le {ℓu_1, ℓu_4, 0} α cα
+  ι (λ y. El (p y)) i1 s3 (λ i h. f (record { val = i; property = h })) (λ i h. le-i_sup {ℓu_1, ℓu_4} α
+  s2 i1 f (record { val = i; property = h })))
+
+abbrev pub i_sup-subtype'' {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2) (i1 : CompleteLattice {ℓu_1}
+    α) (s : Set {ℓu_2} β) (f : β → α) → ◌≡◌ {ℓu_1} {A = α} (i_sup {ℓu_1, ℓu_2} {α = α}
+    {ι = Subtype {ℓu_2} {α = β} ((Set-inst_membership {ℓu_2} {α = β}).mem s)} ⦃i1 = i1.to_sup_set⦄
+    (λ i. f i.val)) (i_sup {ℓu_1, ℓu_2} {α = α} {ι = β} ⦃i1 = i1.to_sup_set⦄ (λ t. i_sup {ℓu_1, 0}
+    {α = α} {ι = El ((Set-inst_membership {ℓu_2} {α = β}).mem s t)} ⦃i1 = i1.to_sup_set⦄ (λ _. f t)))
+i_sup-subtype'' α cα β i1 s f = i_sup-subtype {ℓu_1, ℓu_2} α cα β i1 ((Set-inst_membership {ℓu_2} {α = β}).mem
+  s) (λ i. f i.val)
+
+abbrev pub s_sup-image' {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (i1 : SupSet {ℓu_1} α) →
+    (s : Set {ℓu_2} β) →
+    let s2 = Subtype {ℓu_2} {α = β} ((Set-inst_membership {ℓu_2} {α = β}).mem s) in
+    (f : β → α) →
+    let s3 : α = i1.s_sup (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+    ◌≡◌ {ℓu_1} {A = α} s3 (i_sup {ℓu_1, ℓu_2} {α = α} {ι = s2} ⦃i1 = i1⦄ (λ i. f i.val))
+s_sup-image' = λ α. λ β. λ i1. λ s.
+  let s2 = Subtype {ℓu_2} {α = β} ((Set-inst_membership {ℓu_2} {α = β}).mem s) in
+  λ f.
+  let s3 : α = i1.s_sup (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s3 (i_sup-eq_1 {ℓu_1, ℓu_2} α s2 i1 (λ i2. f i2.val) i)) (λ i. i1.s_sup
+  (Set-image-eq-range {ℓu_2, ℓu_1} β α f s i))
+
+abbrev pub s_sup-image {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s2 : SupSet {ℓu_1} α = i1.to_sup_set in
+    (s : Set {ℓu_2} β) → (f : β → α) →
+    let s3 : α = s2.s_sup (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+    ◌≡◌ {ℓu_1} {A = α} s3 (i_sup {ℓu_1, ℓu_2} {α = α} {ι = β} ⦃i1 = s2⦄ (λ t. i_sup {ℓu_1, 0}
+    {α = α} {ι = El ((Set-inst_membership {ℓu_2} {α = β}).mem s t)} ⦃i1 = s2⦄ (λ _. f t)))
+s_sup-image = λ α. λ cα. λ β. λ i1.
+  let s2 : SupSet {ℓu_1} α = i1.to_sup_set in
+  λ s. λ f.
+  let s3 : α = s2.s_sup (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s3 (i_sup-subtype'' {ℓu_1, ℓu_2} α cα β i1 s f i)) (s_sup-image' {ℓu_1, ℓu_2}
+  α β s2 s f)
+
+abbrev pub i_sup-image {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (γ : Type ℓu_3) → (cγ : Coded {ℓu_3} γ) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : SupSet {ℓu_1} α = i1.to_sup_set in
+    (f : β → γ) → (g : γ → α) → (t : Set {ℓu_2} β) →
+    let s2 : Set {ℓu_3} γ = Set-image {ℓu_2, ℓu_3} {α = β} {β = γ} f t in
+    let s3 : α = i_sup {ℓu_1, ℓu_2} {α = α} {ι = β} ⦃i1 = s1⦄ (λ b. i_sup {ℓu_1, 0} {α = α} {ι = El
+    ((Set-inst_membership {ℓu_2} {α = β}).mem t b)} ⦃i1 = s1⦄ (λ _. g (f b))) in
+    ◌≡◌ {ℓu_1} {A = α} (i_sup {ℓu_1, ℓu_3} {α = α} {ι = γ} ⦃i1 = s1⦄ (λ c. i_sup {ℓu_1, 0}
+    {α = α} {ι = El ((Set-inst_membership {ℓu_3} {α = γ}).mem s2 c)} ⦃i1 = s1⦄ (λ _. g c))) s3
+i_sup-image = λ α. λ cα. λ β. λ γ. λ cγ. λ i1.
+  let s1 : SupSet {ℓu_1} α = i1.to_sup_set in
+  λ f. λ g. λ t.
+  let s2 : Set {ℓu_3} γ = Set-image {ℓu_2, ℓu_3} {α = β} {β = γ} f t in
+  let s3 : α = i_sup {ℓu_1, ℓu_2} {α = α} {ι = β} ⦃i1 = s1⦄ (λ b. i_sup {ℓu_1, 0} {α = α} {ι = El
+  ((Set-inst_membership {ℓu_2} {α = β}).mem t b)} ⦃i1 = s1⦄ (λ _. g (f b))) in
+  let s4 : Set {ℓu_1} α → α = s1.s_sup in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (s_sup-image {ℓu_1, ℓu_3} α cα γ i1 s2 g i) s3) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s4 (Set-image {ℓu_3, ℓu_1} {α = γ} {β = α} g s2)) (s_sup-image {ℓu_1, ℓu_2} α cα β i1
+  t (λ b. g (f b)) i)) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (s4 (Set-image-comp {ℓu_2, ℓu_3, ℓu_1} β
+  γ cγ α cα g f t i)) (s4 (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} (λ b. g (f b)) t))) (λ i. s4 (Set-image {ℓu_2, ℓu_1}
+  {α = β} {β = α} (comp_def {ℓu_2, ℓu_3, ℓu_1} β γ α g f i) t))))
+
+abbrev pub Surjective-i_inf-comp {ℓu_1 ℓu_4 ℓu_5} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (ι' : Type ℓu_5) →
+    (cι' : Coded {ℓu_5} ι') → (i1 : InfSet {ℓu_1} α) → (f : ι → ι') → (hf : Surjective {ℓu_4, ℓu_5}
+    {α = ι} {β = ι'} f) → (g : ι' → α) → ◌≡◌ {ℓu_1} {A = α} (i_inf {ℓu_1, ℓu_4} {α = α}
+    {ι = ι} ⦃i1 = i1⦄ (λ x. g (f x))) (i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1⦄ g)
+Surjective-i_inf-comp = λ α. λ ι. λ ι'. λ cι'. λ i1. λ f. λ hf. λ g. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (i_inf-eq_1 {ℓu_1, ℓu_4} α ι i1 (λ x. g (f x)) i) (i_inf-eq_1 {ℓu_1, ℓu_5} α ι' i1 g i))
+  (λ i. i1.s_inf (Surjective-range-comp {ℓu_1, ℓu_4, ℓu_5} α ι ι' cι' f hf g i))
+
+abbrev pub Surjective-i_inf_congr {ℓu_1 ℓu_4 ℓu_5} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (ι : Type ℓu_4) → (ι' : Type ℓu_5) → (cι' : Coded {ℓu_5} ι') → (i1 : InfSet {ℓu_1} α) →
+    let s1 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1⦄ in
+    (f : ι → α) →
+    let s2 : α = s1 f in
+    (g : ι' → α) →
+    let s3 : α = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1⦄ g in
+    (h : ι → ι') → (h1 : Surjective {ℓu_4, ℓu_5} {α = ι} {β = ι'} h) → (h2 : (x : ι) → ◌≡◌ {ℓu_1}
+    {A = α} (g (h x)) (f x)) → ◌≡◌ {ℓu_1} {A = α} s2 s3
+Surjective-i_inf_congr = λ α. λ cα. λ ι. λ ι'. λ cι'. λ i1.
+  let s1 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1⦄ in
+  λ f.
+  let s2 : α = s1 f in
+  λ g.
+  let s3 : α = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1⦄ g in
+  λ h. λ h1. λ h2.
+  let s4 : Ω = Eqᵖ {ℓu_1} α s2 s3 in
+  let s5 : α = s1 (λ x. g (h x)) in
+  ≡ᵖ_elim {ℓu_1} α cα s2 s3 (coe 1 0 (i. El (eq_of_heq {0} {α = Ω} ⦃cα = Ω-coded⦄ {a = s4} {a' = Eqᵖ {ℓu_1}
+  α s5 s3} (let e'_2 : ◌≡◌ {ℓu_1} {A = α} s2 s5 = eq_of_heq {ℓu_1} {α = α} ⦃cα = cα⦄ {a = s2}
+  {a' = s5} (let e'_4 : ◌≡◌ {ℓu_1 ⊔ ℓu_4} {A = ι → α} f (λ x. g (h x)) = λ i2 x. Eq-symm {ℓu_1}
+  {α = α} {a = g (h x)} {b = f x} (h2 x) i2 in coe 0 1 (i2. El (HEqᵖ {ℓu_1} {α = α} ⦃c = cα⦄ s2 {β = α}
+  ⦃d = cα⦄ (s1 (e'_4 i2)))) (HEq-refl {ℓu_1} {α = α} ⦃cα = cα⦄ s2)) in coe 0 1 (i2. El (HEqᵖ {0}
+  {α = Ω} ⦃c = Ω-coded⦄ s4 {β = Ω} ⦃d = Ω-coded⦄ (Eqᵖ {ℓu_1} α (e'_2 i2) s3))) (HEq-refl {0}
+  {α = Ω} ⦃cα = Ω-coded⦄ s4)) i)) (≡ᵖ_intro {ℓu_1} α s5 s3 (Surjective-i_inf-comp {ℓu_1, ℓu_4, ℓu_5}
+  α ι ι' cι' i1 h h1 g)))
+
+abbrev pub le-i_inf-comp {ℓu_1 ℓu_4 ℓu_5} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (ι' : Type ℓu_5) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    (f : ι' → α) → (g : ι → ι') → ◌≤◌ {ℓu_1} {α = α} ⦃i = s1.to_le⦄ (i_inf {ℓu_1, ℓu_5}
+    {α = α} {ι = ι'} ⦃i1 = i1.to_inf_set⦄ f) (i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄
+    (λ x. f (g x)))
+le-i_inf-comp = λ α. λ cα. λ ι. λ ι'. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  λ f. λ g. i_inf_mono' {ℓu_1, ℓu_4, ℓu_5} α cα ι ι' i1 (λ x. f (g x)) f (λ x. ∣◌∣₁ (g x,
+  le_rfl {ℓu_1} α s1 (f (g x))))
+
+abbrev pub i_inf_or-match_1_1 : (p q : Ω) (motive : El (Orᵖ p q) → Ω) (i : ◌∨₁◌ {0, 0} (El p) (El
+    q)) (h_1 : (h : El p) → El (motive (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) (Or-inl {a = p}
+    {b = q} h)))) (h_2 : (h : El q) → El (motive (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) (Or-inr
+    {a = p} {b = q} h)))) → El (motive (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) i))
+i_inf_or-match_1_1 p q motive i h_1 h_2 = or_rec {0, 0, 0} (El p) (El q) (El (motive (∨ᵖ_intro {0, 0} p q (El
+  p) (El q) (λ x. x) (λ x. x) i))) (λ x _ _. x) i h_1 h_2
+
+abbrev pub i_inf_and {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CompleteLattice {ℓu_1}
+    α) →
+    let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+    (p : Ω) → (q : Ω) →
+    let s3 = El (Andᵖ p q) in
+    let s4 = (El p) × El q in
+    let s5 = And-intro {a = p} {b = q} in
+    (s : s3 → α) →
+    let s6 : α = i_inf {ℓu_1, 0} {α = α} {ι = s3} ⦃i1 = s2⦄ s in
+    let s7 : α = i_inf {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = s2⦄ (λ h₁. i_inf {ℓu_1, 0} {α = α} {ι = El
+    q} ⦃i1 = s2⦄ (λ h₂.
+    let s8 : s4 = s5 h₁ h₂ in
+    s (∧ᵖ_intro p q s8.0 s8.1))) in
+    ◌≡◌ {ℓu_1} {A = α} s6 s7
+i_inf_and = λ α. λ cα. λ i1.
+  let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+  λ p. λ q.
+  let s3 = El (Andᵖ p q) in
+  let s4 = (El p) × El q in
+  let s5 = And-intro {a = p} {b = q} in
+  λ s.
+  let s6 : α = i_inf {ℓu_1, 0} {α = α} {ι = s3} ⦃i1 = s2⦄ s in
+  let s7 : α = i_inf {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = s2⦄ (λ h₁. i_inf {ℓu_1, 0} {α = α} {ι = El
+  q} ⦃i1 = s2⦄ (λ h₂.
+  let s8 : s4 = s5 h₁ h₂ in
+  s (∧ᵖ_intro p q s8.0 s8.1))) in
+  let s8 : PartialOrder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order in
+  ge_antisymm {ℓu_1} α cα s8 s6 s7 (le-i_inf {ℓu_1, 0} α cα s3 i1 s s7 (λ x. record { out = i_inf_and-match_1_1
+  p q (λ x1. s8.to_preorder.to_le.le s7 (s x1)) (∧ᵖ_left p q x, ∧ᵖ_right p q x) (λ h₁ h₂.
+  let s9 : s4 = s5 h₁ h₂ in
+  (i_inf₂_le {ℓu_1, 0, 0} α (El p) (λ _. El q) i1 (λ _ _. s (∧ᵖ_intro p q s9.0 s9.1)) h₁ h₂).out) }))
+  (le_i_inf₂ {ℓu_1, 0, 0} α cα (El p) (λ _. El q) i1 s6 (λ h₁ h₂.
+  let s9 : s4 = s5 h₁ h₂ in
+  s (∧ᵖ_intro p q s9.0 s9.1)) (λ h₁ h₂.
+  let s9 : s4 = s5 h₁ h₂ in
+  i_inf-le {ℓu_1, 0} α s3 i1 s (∧ᵖ_intro p q s9.0 s9.1)))
+
+abbrev pub i_inf-i_inf-eq_left {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (cι : Coded {ℓu_4} ι) → (i1 : CompleteLattice {ℓu_1} α) → (b : ι) →
+    let s1 : El (Eqᵖ {ℓu_4} ι b b) = ≡ᵖ_intro {ℓu_4} ι b b (λ _. b) in
+    (f : (x : ι) → El (Eqᵖ {ℓu_4} ι x b) → α) →
+    let s2 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ (λ x. i_inf {ℓu_1, 0} {α = α}
+    {ι = El (Eqᵖ {ℓu_4} ι x b)} ⦃i1 = i1.to_inf_set⦄ (f x)) in
+    let s3 : α = f b s1 in
+    ◌≡◌ {ℓu_1} {A = α} s2 s3
+i_inf-i_inf-eq_left = λ α. λ cα. λ ι. λ cι. λ i1. λ b.
+  let s1 : El (Eqᵖ {ℓu_4} ι b b) = ≡ᵖ_intro {ℓu_4} ι b b (λ _. b) in
+  λ f.
+  let s2 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ (λ x. i_inf {ℓu_1, 0} {α = α}
+  {ι = El (Eqᵖ {ℓu_4} ι x b)} ⦃i1 = i1.to_inf_set⦄ (f x)) in
+  let s3 : α = f b s1 in
+  let s4 : PartialOrder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order in
+  let s5 : Preorder {ℓu_1} α = s4.to_preorder in
+  let s6 : LE {ℓu_1} α = s5.to_le in
+  ge_antisymm {ℓu_1} α cα s4 s2 s3 (le_i_inf₂ {ℓu_1, ℓu_4, 0} α cα ι (λ x. El (Eqᵖ {ℓu_4} ι x
+  b)) i1 s3 f (λ x h.
+  let s7 = ◌≡◌ {ℓu_4} {A = ι} x b in
+  let s8 : s7 = ≡ᵖ_elim {ℓu_4} ι cι x b h in
+  coe 1 0 (i. ◌≤◌ {ℓu_1} {α = α} ⦃i = s6⦄ s3 ((coe 0 1 (i2.
+  let s9 = ≡ᵖ_elim {ℓu_4} ι cι x b h i2 in
+  (a : s7) →
+  let s10 : El (Eqᵖ {ℓu_4} ι x b) = ≡ᵖ_intro {ℓu_4} ι x b a in
+  ◌≡◌ {ℓu_1} {A = α} (f x s10) (f s9 (coe 0 1 (i3. El (Eqᵖ {ℓu_4} ι (≡ᵖ_elim {ℓu_4} ι cι x
+  s9 (eq-along {ℓu_4} ι x b s8 i2) i3) b)) s10))) (λ a _. f x (≡ᵖ_intro {ℓu_4} ι x b a))) s8 i)) (ge_refl {ℓu_1}
+  α s6 (inst_refl_ge {ℓu_1} α s5) (f b (coe 0 1 (i. El (Eqᵖ {ℓu_4} ι (≡ᵖ_elim {ℓu_4} ι cι x b h
+  i) b)) h))))) (i_inf₂_le {ℓu_1, ℓu_4, 0} α ι (λ x. El (Eqᵖ {ℓu_4} ι x b)) i1 f b s1)
+
+abbrev pub s_inf-range {ℓu_1 ℓu_4} : (α : Type ℓu_1) (ι : Type ℓu_4) (i1 : InfSet {ℓu_1} α) (f : ι →
+    α) → ◌≡◌ {ℓu_1} {A = α} (i1.s_inf (Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f)) (i_inf {ℓu_1, ℓu_4}
+    {α = α} {ι = ι} ⦃i1 = i1⦄ f)
+s_inf-range α ι i1 f = λ _. i1.s_inf (Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f)
+
+abbrev pub i_inf-inf {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : α → α → α = i1.to_lattice.inf in
+    let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+    (i2 : El (Nonemptyᵖ {ℓu_4} ι)) → (f : ι → α) →
+    let s3 : α = s2 f in
+    (a : α) →
+    let s4 : α = s1 s3 a in
+    ◌≡◌ {ℓu_1} {A = α} s4 (s2 (λ x. s1 (f x) a))
+i_inf-inf = λ α. λ cα. λ ι. λ i1.
+  let s1 : α → α → α = i1.to_lattice.inf in
+  let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+  λ i2. λ f.
+  let s3 : α = s2 f in
+  λ a.
+  let s4 : α = s1 s3 a in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s4 (i_inf-inf-eq {ℓu_1, ℓu_4} α cα ι i1 f (λ _. a) i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} s4 (s1 s3 (i_inf-const {ℓu_1, ℓu_4} α cα ι i1.to_lattice.to_semilattice_sup.to_partial_order a
+  (CompleteSemilatticeInf-to_order_inf_set {ℓu_1} {α = α} ⦃i1 = CompleteLattice-to_complete_semilattice_inf {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄) i2 i))) (λ _. s4))
+
+abbrev pub IsGLB-i_inf {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (ι : Type ℓu_4) → (i1 : CompleteLattice {ℓu_1}
+    α) → (f : ι → α) →
+    let s1 : Set {ℓu_1} α = Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f in
+    IsGLB {ℓu_1} {α = α} ⦃i1 = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄ s1 (i_inf {ℓu_1, ℓu_4}
+    {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f)
+IsGLB-i_inf = λ α. λ ι. λ i1. λ f.
+  let s1 : Set {ℓu_1} α = Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f in
+  IsGLB-s_inf {ℓu_1} α (CompleteLattice-to_complete_semilattice_inf {ℓu_1} {α = α} ⦃self = i1⦄) s1
+
+abbrev pub le-i_inf_iff {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+    (f : ι → α) →
+    let s4 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f in
+    (a : α) →
+    let s5 = s3 a s4 in
+    ◌↔◌ {0, ℓu_4} s5 ((i : ι) → s3 a (f i))
+le-i_inf_iff = λ α. λ cα. λ ι. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ in
+  λ f.
+  let s4 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f in
+  λ a.
+  let s5 = s3 a s4 in
+  let s6 = Set {ℓu_1} α in
+  let s7 : Membership {ℓu_1, ℓu_1} α s6 = Set-inst_membership {ℓu_1} {α = α} in
+  let s8 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s6} ⦃i = s7⦄ in
+  let s9 = s2.le in
+  let s10 : s6 = Set-range {ℓu_1, ℓu_4} {α = α} {ι = ι} f in
+  let s11 : s6 = lower_bounds {ℓu_1} {α = α} ⦃i1 = s2⦄ s10 in
+  let s12 : Ω = s9 a s4 in
+  let s13 : Ω = Allᵖ {ℓu_4} ι (λ i. s9 a (f i)) in
+  let s14 : ◌↔◌ {0, 0} s5 (s8 s11 a) = le-IsGLB_iff {ℓu_1} α s1 s10 s4 a (IsGLB-i_inf {ℓu_1, ℓu_4}
+  α ι i1 f) in
+  let s15 : ◌↔◌ {ℓu_1, ℓu_4} ((b : α) → s8 s10 b → El (s9 a b)) ((i : ι) → El (s9 a (f i))) = Set-forall_mem-range {ℓu_1, ℓu_4}
+  α cα ι f (s9 a) in
+  let s16 : ◌↔◌ {0, 0} (El s12) (El s13) = Iff-trans {a = s12} {b = s7.mem s11 a} {c = s13} (λ x. (s14.0
+  (record { out = x })).out, λ x. (s14.1 (record { out = x })).out) (λ x. ∀ᵖ_intro {ℓu_4} ι (λ i. s9 a
+  (f i)) (s15.0 (λ b a1. ∀ᵖ_elim {0} (El (s7.mem s10 b)) (λ _. s9 a b) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s7.mem s10 b1)) (λ _. s9 a b1)) x b) a1.out)), λ x. ∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (s7.mem
+  s10 b)) (λ _. s9 a b)) (λ b. ∀ᵖ_intro {0} (El (s7.mem s10 b)) (λ _. s9 a b) (λ a1. s15.1 (∀ᵖ_elim {ℓu_4}
+  ι (λ i. s9 a (f i)) x) b (record { out = a1 })))) in
+  (λ x i. record { out = ∀ᵖ_elim {ℓu_4} ι (λ i2. s9 a (f i2)) (s16.0 x.out) i }, λ x. record { out = s16.1
+  (∀ᵖ_intro {ℓu_4} ι (λ i. s9 a (f i)) (λ i. (x i).out)) })
+
+abbrev pub le-i_inf_iff-simp_1 {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : LE {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+    (f : ι → α) →
+    let s2 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f in
+    (a : α) →
+    let s3 : Ω = s1.le a s2 in
+    let s4 : Ω = Allᵖ {ℓu_4} ι (λ i. s1.le a (f i)) in
+    ◌≡◌ {0} {A = Ω} s3 s4
+le-i_inf_iff-simp_1 = λ α. λ cα. λ ι. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le in
+  λ f.
+  let s2 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ f in
+  λ a.
+  let s3 : Ω = s1.le a s2 in
+  let s4 : Ω = Allᵖ {ℓu_4} ι (λ i. s1.le a (f i)) in
+  let s5 : ◌↔◌ {0, ℓu_4} (◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ a s2) ((i : ι) → ◌≤◌ {ℓu_1}
+  {α = α} ⦃i = s1⦄ a (f i)) = le-i_inf_iff {ℓu_1, ℓu_4} α cα ι i1 f a in
+  propext {a = s3} {b = s4} (λ x. ∀ᵖ_intro {ℓu_4} ι (λ i. s1.le a (f i)) (λ i. (s5.0 (record { out = x })
+  i).out), λ x. (s5.1 (λ i. record { out = ∀ᵖ_elim {ℓu_4} ι (λ i2. s1.le a (f i2)) x i })).out)
+
+abbrev pub i_inf_comm {ℓu_1 ℓu_4 ℓu_5} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (ι' : Type ℓu_5) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+    let s2 = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1.to_inf_set⦄ in
+    (f : ι → ι' → α) →
+    let s3 : ι → α = λ i. s2 (f i) in
+    let s4 : α = s1 s3 in
+    let s5 : ι' → α = λ j. s1 (λ i. f i j) in
+    let s6 : α = s2 s5 in
+    ◌≡◌ {ℓu_1} {A = α} s4 s6
+i_inf_comm = λ α. λ cα. λ ι. λ ι'. λ i1.
+  let s1 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = i1.to_inf_set⦄ in
+  let s2 = i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1.to_inf_set⦄ in
+  λ f.
+  let s3 : ι → α = λ i. s2 (f i) in
+  let s4 : α = s1 s3 in
+  let s5 : ι' → α = λ j. s1 (λ i. f i j) in
+  let s6 : α = s2 s5 in
+  ge_antisymm {ℓu_1} α cα i1.to_lattice.to_semilattice_sup.to_partial_order s4 s6 (le-i_inf {ℓu_1, ℓu_4}
+  α cα ι i1 s3 s6 (λ i. i_inf_mono {ℓu_1, ℓu_5} α cα ι' i1 (f i) s5 (λ j. i_inf-le {ℓu_1, ℓu_4}
+  α ι i1 (λ i2. f i2 j) i))) (le-i_inf {ℓu_1, ℓu_5} α cα ι' i1 s5 s4 (λ j. i_inf_mono {ℓu_1, ℓu_4}
+  α cα ι i1 (λ i. f i j) s3 (λ i. i_inf-le {ℓu_1, ℓu_5} α ι' i1 (f i) j)))
+
+abbrev pub i_inf-subtype'' {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2) (i1 : CompleteLattice {ℓu_1}
+    α) (s : Set {ℓu_2} β) (f : β → α) → ◌≡◌ {ℓu_1} {A = α} (i_inf {ℓu_1, ℓu_2} {α = α}
+    {ι = Subtype {ℓu_2} {α = β} ((Set-inst_membership {ℓu_2} {α = β}).mem s)} ⦃i1 = i1.to_inf_set⦄
+    (λ i. f i.val)) (i_inf {ℓu_1, ℓu_2} {α = α} {ι = β} ⦃i1 = i1.to_inf_set⦄ (λ t. i_inf {ℓu_1, 0}
+    {α = α} {ι = El ((Set-inst_membership {ℓu_2} {α = β}).mem s t)} ⦃i1 = i1.to_inf_set⦄ (λ _. f t)))
+i_inf-subtype'' α cα β i1 s f = i_inf-subtype {ℓu_1, ℓu_2} α cα β i1 ((Set-inst_membership {ℓu_2} {α = β}).mem
+  s) (λ i. f i.val)
+
+abbrev pub s_inf-image' {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) → (i1 : InfSet {ℓu_1} α) →
+    (s : Set {ℓu_2} β) →
+    let s2 = Subtype {ℓu_2} {α = β} ((Set-inst_membership {ℓu_2} {α = β}).mem s) in
+    (f : β → α) →
+    let s3 : α = i1.s_inf (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+    ◌≡◌ {ℓu_1} {A = α} s3 (i_inf {ℓu_1, ℓu_2} {α = α} {ι = s2} ⦃i1 = i1⦄ (λ i. f i.val))
+s_inf-image' = λ α. λ β. λ i1. λ s.
+  let s2 = Subtype {ℓu_2} {α = β} ((Set-inst_membership {ℓu_2} {α = β}).mem s) in
+  λ f.
+  let s3 : α = i1.s_inf (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s3 (i_inf-eq_1 {ℓu_1, ℓu_2} α s2 i1 (λ i2. f i2.val) i)) (λ i. i1.s_inf
+  (Set-image-eq-range {ℓu_2, ℓu_1} β α f s i))
+
+abbrev pub s_inf-image {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+    (s : Set {ℓu_2} β) → (f : β → α) →
+    let s3 : α = s2.s_inf (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+    ◌≡◌ {ℓu_1} {A = α} s3 (i_inf {ℓu_1, ℓu_2} {α = α} {ι = β} ⦃i1 = s2⦄ (λ t. i_inf {ℓu_1, 0}
+    {α = α} {ι = El ((Set-inst_membership {ℓu_2} {α = β}).mem s t)} ⦃i1 = s2⦄ (λ _. f t)))
+s_inf-image = λ α. λ cα. λ β. λ i1.
+  let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+  λ s. λ f.
+  let s3 : α = s2.s_inf (Set-image {ℓu_2, ℓu_1} {α = β} {β = α} f s) in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s3 (i_inf-subtype'' {ℓu_1, ℓu_2} α cα β i1 s f i)) (s_inf-image' {ℓu_1, ℓu_2}
+  α β s2 s f)
+
+abbrev pub s_inf-eq-i_inf {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Set {ℓu_1} α in
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+    let s4 = s3.mem in
+    (cα : Coded {ℓu_1} α) → (i1 : CompleteLattice {ℓu_1} α) →
+    let s5 : InfSet {ℓu_1} α = i1.to_inf_set in
+    (s : s2) →
+    let s6 : α = s5.s_inf s in
+    let s7 : α = i_inf {ℓu_1, ℓu_1} {α = α} {ι = α} ⦃i1 = s5⦄ (λ a. i_inf {ℓu_1, 0} {α = α} {ι = El
+    (s4 s a)} ⦃i1 = s5⦄ (λ _. a)) in
+    ◌≡◌ {ℓu_1} {A = α} s6 s7
+s_inf-eq-i_inf = λ α.
+  let s2 = Set {ℓu_1} α in
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Set-inst_membership {ℓu_1} {α = α} in
+  let s4 = s3.mem in
+  λ cα. λ i1.
+  let s5 : InfSet {ℓu_1} α = i1.to_inf_set in
+  λ s.
+  let s6 : α = s5.s_inf s in
+  let s7 : α = i_inf {ℓu_1, ℓu_1} {α = α} {ι = α} ⦃i1 = s5⦄ (λ a. i_inf {ℓu_1, 0} {α = α} {ι = El
+  (s4 s a)} ⦃i1 = s5⦄ (λ _. a)) in
+  let s8 : CompleteSemilatticeInf {ℓu_1} α = CompleteLattice-to_complete_semilattice_inf {ℓu_1} {α = α} ⦃self = i1⦄ in
+  ge_antisymm {ℓu_1} α cα i1.to_lattice.to_semilattice_sup.to_partial_order s6 s7 (le-s_inf {ℓu_1} α s8 s
+  s7 (λ b a. i_inf₂_le {ℓu_1, ℓu_1, 0} α α (λ a1. El (s4 s a1)) i1 (λ a1 _. a1) b a.out)) (le_i_inf₂ {ℓu_1, ℓu_1, 0}
+  α cα α (λ a. El (s4 s a)) i1 s6 (λ a _. a) (λ b j. (let a : (a1 : α) → Membership-mem {ℓu_1, ℓu_1}
+  {α = α} {γ = s2} ⦃i = s3⦄ s a1 → ◌≤◌ {ℓu_1} {α = α} ⦃i = s8.to_partial_order.to_preorder.to_le⦄
+  (s8.to_inf_set.s_inf s) a1 = λ a1. s_inf-le {ℓu_1} α s8 s a1 in a) b (record { out = j })))
+
+abbrev pub s_inf-eq-i_inf' {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : InfSet {ℓu_1}
+    α) → (s : Set {ℓu_1} α) →
+    let s2 : α = i1.s_inf s in
+    let s3 = Subtype {ℓu_1} {α = α} ((Set-inst_membership {ℓu_1} {α = α}).mem s) in
+    ◌≡◌ {ℓu_1} {A = α} s2 (i_inf {ℓu_1, ℓu_1} {α = α} {ι = s3} ⦃i1 = i1⦄ (λ a. a.val))
+s_inf-eq-i_inf' = λ α. λ cα. λ i1. λ s.
+  let s2 : α = i1.s_inf s in
+  let s3 = Subtype {ℓu_1} {α = α} ((Set-inst_membership {ℓu_1} {α = α}).mem s) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s2 (i_inf-eq_1 {ℓu_1, ℓu_1} α s3 i1 (λ a. a.val) i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} s2 (i1.s_inf (Subtype-range-coe {ℓu_1} α cα s i))) (λ _. s2))
+
+abbrev pub i_sup_congr_prop {ℓu_1} : (α : Type ℓu_1) → (i1 : SupSet {ℓu_1} α) → (p : Ω) →
+    let s1 = i_sup {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = i1⦄ in
+    (q : Ω) → (f₁ : El p → α) →
+    let s2 : α = s1 f₁ in
+    (f₂ : El q → α) → (pq : ◌↔◌ {0, 0} (El p) (El q)) → (f : (x : El q) → ◌≡◌ {ℓu_1} {A = α}
+    (f₁ (pq.1 x)) (f₂ x)) → ◌≡◌ {ℓu_1} {A = α} s2 (i_sup {ℓu_1, 0} {α = α} {ι = El q} ⦃i1 = i1⦄
+    f₂)
+i_sup_congr_prop = λ α. λ i1. λ p.
+  let s1 = i_sup {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = i1⦄ in
+  λ q. λ f₁.
+  let s2 : α = s1 f₁ in
+  λ f₂. λ pq. λ f. (coe 0 1 (i.
+  let s3 = El (propext {a = p} {b = q} pq i) in
+  (f₂1 : s3 → α) → (pq1 : ◌↔◌ {0, 0} (El p) s3) → ((x : s3) → ◌≡◌ {ℓu_1} {A = α} (f₁
+  (pq1.1 x)) (f₂1 x)) → ◌≡◌ {ℓu_1} {A = α} s2 (i_sup {ℓu_1, 0} {α = α} {ι = s3} ⦃i1 = i1⦄
+  f₂1)) (λ f₂1 _ f1 i. s1 (funext {0, ℓu_1} {α = El p} {β = λ _. α} {f = f₁} {g = f₂1} f1 i))) f₂
+  pq f
+
+abbrev pub i_inf-subtype' {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+    let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ in
+    (p : ι → Ω) → (f : (i : ι) → El (p i) → α) →
+    let s3 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = Subtype {ℓu_4} {α = ι} p} ⦃i1 = s1⦄ (λ x. f x.val
+    x.property) in
+    ◌≡◌ {ℓu_1} {A = α} (s2 (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (p i)} ⦃i1 = s1⦄ (f i))) s3
+i_inf-subtype' = λ α. λ cα. λ ι. λ i1.
+  let s1 : InfSet {ℓu_1} α = i1.to_inf_set in
+  let s2 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s1⦄ in
+  λ p. λ f.
+  let s3 : α = i_inf {ℓu_1, ℓu_4} {α = α} {ι = Subtype {ℓu_4} {α = ι} p} ⦃i1 = s1⦄ (λ x. f x.val
+  x.property) in
+  Eq-symm {ℓu_1} {α = α} {a = s3} {b = s2 (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (p i)} ⦃i1 = s1⦄ (λ h. f
+  i (Subtype-mk {ℓu_4} {α = ι} {p = p} i h).property))} (i_inf-subtype {ℓu_1, ℓu_4} α cα ι i1 p (λ x. f
+  x.val x.property))
+
+abbrev pub bi_inf_inf-match_1_1 {ℓu_1} : (ι : Type ℓu_1) → (p : ι → Ω) → (motive : El (Existsᵖ {ℓu_1}
+    ι (λ a. p a)) → Ω) → (h : ∥◌∥₁ {ℓu_1} ((a : ι) × El (p a))) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ a. p a) (λ a. El (p a)) (λ _ x. x) h)) in
+    (h_1 : (i : ι) → (hi : El (p i)) → El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ a. p a) (λ a. El (p a))
+    (λ _ x. x) (Exists-intro {ℓu_1} {α = ι} {p = λ a. p a} i hi)))) → s1
+bi_inf_inf-match_1_1 = λ ι. λ p. λ motive. λ h.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} ι (λ a. p a) (λ a. El (p a)) (λ _ x. x) h)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} ι (λ a. El (p a)) s1 (λ x _ _. x) h h_1
+
+abbrev pub s_sup-insert {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CompleteLattice {ℓu_1}
+    α) →
+    let s2 : SemilatticeSup {ℓu_1} α = i1.to_lattice.to_semilattice_sup in
+    (a : α) → (s : Set {ℓu_1} α) →
+    let s3 : Set {ℓu_1} α = Set-insert {ℓu_1} {α = α} a s in
+    let s4 : α = i1.to_sup_set.s_sup s in
+    let s5 : α = s2.sup a s4 in
+    ◌≡◌ {ℓu_1} {A = α} (i1.to_sup_set.s_sup s3) s5
+s_sup-insert = λ α. λ cα. λ i1.
+  let s2 : SemilatticeSup {ℓu_1} α = i1.to_lattice.to_semilattice_sup in
+  λ a. λ s.
+  let s3 : Set {ℓu_1} α = Set-insert {ℓu_1} {α = α} a s in
+  let s4 : α = i1.to_sup_set.s_sup s in
+  let s5 : α = s2.sup a s4 in
+  let s6 : CompleteSemilatticeSup {ℓu_1} α = CompleteLattice-to_complete_semilattice_sup {ℓu_1} {α = α} ⦃self = i1⦄ in
+  IsLUB-s_sup-eq {ℓu_1} α cα s2.to_partial_order (CompleteSemilatticeSup-to_order_sup_set {ℓu_1} {α = α}
+  ⦃i1 = s6⦄) s3 s5 (IsLUB-insert {ℓu_1} α cα s2 a s4 s (IsLUB-s_sup {ℓu_1} α s6 s))
+
+abbrev pub bi_inf_inf {ℓu_1 ℓu_4} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (i1 : CompleteLattice {ℓu_1} α) →
+    let s1 : α → α → α = i1.to_lattice.inf in
+    let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+    let s3 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s2⦄ in
+    (p : ι → Ω) → (f : (i : ι) → El (p i) → α) → (a : α) →
+    let s4 : α = s3 (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (p i)} ⦃i1 = s2⦄ (λ h1. s1 (f i h1) a)) in
+    (h : ∥◌∥₁ {ℓu_4} ((i : ι) × El (p i))) → ◌≡◌ {ℓu_1} {A = α} (s1 (s3 (λ i. i_inf {ℓu_1, 0}
+    {α = α} {ι = El (p i)} ⦃i1 = s2⦄ (f i))) a) s4
+bi_inf_inf = λ α. λ cα. λ ι. λ i1.
+  let s1 : α → α → α = i1.to_lattice.inf in
+  let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+  let s3 = i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι} ⦃i1 = s2⦄ in
+  λ p. λ f. λ a.
+  let s4 : α = s3 (λ i. i_inf {ℓu_1, 0} {α = α} {ι = El (p i)} ⦃i1 = s2⦄ (λ h1. s1 (f i h1) a)) in
+  λ h.
+  let s5 = Subtype {ℓu_4} {α = ι} p in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s1 (i_inf-subtype' {ℓu_1, ℓu_4} α cα ι i1 p f i) a) s4) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s1 (i_inf {ℓu_1, ℓu_4} {α = α} {ι = s5} ⦃i1 = s2⦄ (λ x. f x.val x.property)) a) (i_inf-subtype' {ℓu_1, ℓu_4}
+  α cα ι i1 p (λ i2 h1. s1 (f i2 h1) a) i)) (i_inf-inf {ℓu_1, ℓu_4} α cα s5 i1 (bi_inf_inf-match_1_1 {ℓu_4}
+  ι p (λ _. Nonemptyᵖ {ℓu_4} s5) h (λ i a1. Nonempty-intro {ℓu_4} {α = s5} (record { val = i; property = a1 })))
+  (λ x. f x.val x.property) a))
+
+abbrev pub Equiv-i_inf_congr {ℓu_1 ℓu_4 ℓu_5} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ι : Type ℓu_4) →
+    (cι : Coded {ℓu_4} ι) → (ι' : Type ℓu_5) → (cι' : Coded {ℓu_5} ι') → (i1 : InfSet {ℓu_1}
+    α) → (f : ι → α) → (g : ι' → α) → (e : Equiv {ℓu_4, ℓu_5} ι ι') → (h : (x : ι) → ◌≡◌ {ℓu_1}
+    {A = α} (g (e.to_fun x)) (f x)) → ◌≡◌ {ℓu_1} {A = α} (i_inf {ℓu_1, ℓu_4} {α = α} {ι = ι}
+    ⦃i1 = i1⦄ f) (i_inf {ℓu_1, ℓu_5} {α = α} {ι = ι'} ⦃i1 = i1⦄ g)
+Equiv-i_inf_congr = λ α. λ cα. λ ι. λ cι. λ ι'. λ cι'. λ i1. λ f. λ g. λ e. λ h. Surjective-i_inf_congr {ℓu_1, ℓu_4, ℓu_5}
+  α cα ι ι' cι' i1 f g e.to_fun (Equiv-surjective {ℓu_4, ℓu_5} ι cι ι' cι' e) h
+
+abbrev pub i_inf_or {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CompleteLattice {ℓu_1}
+    α) →
+    let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+    let s3 : Lattice {ℓu_1} α = i1.to_lattice in
+    (p : Ω) → (q : Ω) →
+    let s4 = El (Orᵖ p q) in
+    (s : s4 → α) →
+    let s5 : α = i_inf {ℓu_1, 0} {α = α} {ι = s4} ⦃i1 = s2⦄ s in
+    let s6 : El p → α = λ i. s (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) (Or-inl {a = p} {b = q}
+    i)) in
+    let s7 : α = i_inf {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = s2⦄ s6 in
+    let s8 : El q → α = λ j. s (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) (Or-inr {a = p} {b = q}
+    j)) in
+    let s9 : α = i_inf {ℓu_1, 0} {α = α} {ι = El q} ⦃i1 = s2⦄ s8 in
+    let s10 : α = s3.inf s7 s9 in
+    ◌≡◌ {ℓu_1} {A = α} s5 s10
+i_inf_or = λ α. λ cα. λ i1.
+  let s2 : InfSet {ℓu_1} α = i1.to_inf_set in
+  let s3 : Lattice {ℓu_1} α = i1.to_lattice in
+  λ p. λ q.
+  let s4 = El (Orᵖ p q) in
+  λ s.
+  let s5 : α = i_inf {ℓu_1, 0} {α = α} {ι = s4} ⦃i1 = s2⦄ s in
+  let s6 : El p → α = λ i. s (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) (Or-inl {a = p} {b = q}
+  i)) in
+  let s7 : α = i_inf {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = s2⦄ s6 in
+  let s8 : El q → α = λ j. s (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) (Or-inr {a = p} {b = q}
+  j)) in
+  let s9 : α = i_inf {ℓu_1, 0} {α = α} {ι = El q} ⦃i1 = s2⦄ s8 in
+  let s10 : α = s3.inf s7 s9 in
+  let s11 : PartialOrder {ℓu_1} α = s3.to_semilattice_sup.to_partial_order in
+  let s12 : SemilatticeInf {ℓu_1} α = Lattice-to_semilattice_inf {ℓu_1} {α = α} ⦃self = s3⦄ in
+  ge_antisymm {ℓu_1} α cα s11 s5 s10 (le-i_inf {ℓu_1, 0} α cα s4 i1 s s10 (λ i. record { out = i_inf_or-match_1_1
+  p q (λ i2. s11.to_preorder.to_le.le s10 (s i2)) (∨ᵖ_elim {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) i)
+  (λ i2. (inf-le_of_left_le {ℓu_1} α s12 s7 s9 (s (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x)
+  (Or-inl {a = p} {b = q} i2))) (i_inf-le {ℓu_1, 0} α (El p) i1 s6 i2)).out) (λ j. (inf-le_of_right_le {ℓu_1}
+  α s12 s7 s9 (s (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x. x) (λ x. x) (Or-inr {a = p} {b = q} j))) (i_inf-le {ℓu_1, 0}
+  α (El q) i1 s8 j)).out) })) (le-inf {ℓu_1} α s12 s5 s7 s9 (le-i_inf-comp {ℓu_1, 0, 0} α cα (El p) s4 i1
+  s (λ x. ∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x1. x1) (λ x1. x1) (Or-inl {a = p} {b = q} x))) (le-i_inf-comp {ℓu_1, 0, 0}
+  α cα (El q) s4 i1 s (λ x. ∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x1. x1) (λ x1. x1) (Or-inr {a = p} {b = q}
+  x))))
+
+abbrev pub i_inf_congr_prop {ℓu_1} : (α : Type ℓu_1) → (i1 : InfSet {ℓu_1} α) → (p : Ω) →
+    let s1 = i_inf {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = i1⦄ in
+    (q : Ω) → (f₁ : El p → α) →
+    let s2 : α = s1 f₁ in
+    (f₂ : El q → α) → (pq : ◌↔◌ {0, 0} (El p) (El q)) → (f : (x : El q) → ◌≡◌ {ℓu_1} {A = α}
+    (f₁ (pq.1 x)) (f₂ x)) → ◌≡◌ {ℓu_1} {A = α} s2 (i_inf {ℓu_1, 0} {α = α} {ι = El q} ⦃i1 = i1⦄
+    f₂)
+i_inf_congr_prop = λ α. λ i1. λ p.
+  let s1 = i_inf {ℓu_1, 0} {α = α} {ι = El p} ⦃i1 = i1⦄ in
+  λ q. λ f₁.
+  let s2 : α = s1 f₁ in
+  λ f₂. λ pq. λ f. (coe 0 1 (i.
+  let s3 = El (propext {a = p} {b = q} pq i) in
+  (f₂1 : s3 → α) → (pq1 : ◌↔◌ {0, 0} (El p) s3) → ((x : s3) → ◌≡◌ {ℓu_1} {A = α} (f₁
+  (pq1.1 x)) (f₂1 x)) → ◌≡◌ {ℓu_1} {A = α} s2 (i_inf {ℓu_1, 0} {α = α} {ι = s3} ⦃i1 = i1⦄
+  f₂1)) (λ f₂1 _ f1 i. s1 (funext {0, ℓu_1} {α = El p} {β = λ _. α} {f = f₁} {g = f₂1} f1 i))) f₂
+  pq f

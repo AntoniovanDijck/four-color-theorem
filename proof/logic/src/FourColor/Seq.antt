@@ -1,0 +1,190 @@
+from ml.Base.Cases use void
+from ml.Base.Data use suc, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Trueᵖ, Π_coded', ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use eq_self
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use ◌<◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use List-cons-inj_eq
+from ml.Init.Data.List.Basic use List-get_last?, List-get_last_d, List-get_last_d-cons
+from ml.Init.Data.List.BasicAux use List-get_d
+from ml.Init.Data.List.Lemmas use List-get_d-cons-succ, List-get_last_d-eq-get_last?
+from ml.Init.Data.List.Scan.Basic use List-scanl
+from ml.Init.Data.List.Scan.Lemmas use List-scanl-cons
+from ml.Init.Data.Nat.Basic use Nat-not_lt-zero-simp_1
+from ml.Init.Data.Nat.Lemmas use Nat-add-lt-add_iff_right-simp_1, Nat-add_left_cancel_iff-simp_1
+from ml.Init.Prelude use List, List-Below, List-append, List-coded, List-cons-con, List-length, List-nil-con, List-rec, Nat-cases_on, Option-get_d, PProd, PUnit-unit, inst_lt_nat
+from ml.Init.SimpLemmas use true_and
+from std.Path use ◌≡◌
+
+abbrev pub pairmap {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2}
+    β⦄ (f : α → α → β) (a : α) (a' : List {ℓu_1} α) → List {ℓu_2} β
+pairmap {α} ⦃cα⦄ {β} ⦃cβ⦄ f a a' =
+  let s1 = α → List {ℓu_2} β in
+  (elim a' as (λ t. PProd {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} s1 (List-Below {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α}
+  {motive = λ _. s1} ⦃cmotive = λ _. Π_coded' {ℓu_1, ℓu_2} α (λ _. List {ℓu_2} β) cα (λ _. List-coded {ℓu_2}
+  {α = β} ⦃cα = cβ⦄)⦄ t)) [ List-nil-con ↦ record { fst = λ _. List-nil-con; snd = PUnit-unit {ℓu_1 ⊔ ℓu_2} }
+  | List-cons-con head (tail → tail_ih) ↦ record { fst = λ x. List-cons-con (f x head) (tail_ih.fst head);
+  snd = tail_ih } ]).fst a
+
+abbrev pub scanl {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2} (g : α →
+    β → α) (a : α) (a' : List {ℓu_2} β) → List {ℓu_1} α
+scanl {α} ⦃cα⦄ {β} g a a' =
+  let s1 = α → List {ℓu_1} α in
+  (elim a' as (λ t. PProd {ℓu_1, ℓu_1 ⊔ ℓu_2} s1 (List-Below {ℓu_1, ℓu_2} {α = β} {motive = λ _. s1}
+  ⦃cmotive = λ _. Π_coded' {ℓu_1, ℓu_1} α (λ _. List {ℓu_1} α) cα (λ _. List-coded {ℓu_1} {α = α}
+  ⦃cα = cα⦄)⦄ t)) [ List-nil-con ↦ record { fst = λ _. List-nil-con; snd = PUnit-unit {ℓu_1 ⊔ ℓu_2} }
+  | List-cons-con head (tail → tail_ih) ↦ record { fst = λ x. List-cons-con (g x head) (tail_ih.fst (g x head));
+  snd = tail_ih } ]).fst a
+
+abbrev pub length-pairmap {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = List-length {ℓu_2} {α = β} in
+    (cβ : Coded {ℓu_2} β) →
+    let s2 = pairmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    (f : α → α → β) → (x : α) → (l : List {ℓu_1} α) → ◌≡◌ {0} {A = ℕ} (s1 (s2 f x l)) (List-length {ℓu_1}
+    {α = α} l)
+length-pairmap = λ α. λ cα. λ β.
+  let s1 = List-length {ℓu_2} {α = β} in
+  λ cβ.
+  let s2 = pairmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  λ f. λ x. λ l. List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ l1. (x1 : α) → ◌≡◌ {0} {A = ℕ} (s1
+  (s2 f x1 l1)) (List-length {ℓu_1} {α = α} l1)} (λ x1 _. s1 (s2 f x1 List-nil-con)) (λ x1 l1 ih _.
+  let s3 : ℕ = List-length {ℓu_1} {α = α} l1 in
+  let s4 : ℕ = Nat-add s3 1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-add (ih x1 i) 1) s4) (≡ᵖ_elim {0} ℕ ℕ_coded s4 s4 (coe 1 0 (i. El
+  (Nat-add_left_cancel_iff-simp_1 1 1 s3 i)) (≡ᵖ_intro {0} ℕ 1 1 (λ _. 1))))) l x
+
+abbrev pub pairmap_k {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s2 = scanl {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} in
+    (cβ : Coded {ℓu_2} β) →
+    let s3 = pairmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    (f : α → α → β) → (g : α → β → α) → (h : (x1 : α) → (x2 : α) → ◌≡◌ {ℓu_1} {A = α}
+    (g x1 (f x1 x2)) x2) → (x : α) → (l : s1) → ◌≡◌ {ℓu_1} {A = s1} (s2 g x (s3 f x l)) l
+pairmap_k = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα. λ β.
+  let s2 = scanl {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} in
+  λ cβ.
+  let s3 = pairmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  λ f. λ g. λ h. λ x. λ l. List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ l1. (x1 : α) → ◌≡◌ {ℓu_1}
+  {A = s1} (s2 g x1 (s3 f x1 l1)) l1} (λ x1 _. s2 g x1 (s3 f x1 List-nil-con)) (λ x1 l1 ih x2.
+  let s4 : List {ℓu_2} β = s3 f x1 l1 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (List-cons-con (h x2 x1 i) ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = s1}
+  (s2 g (g x2 (f x2 x1)) s4) (ih x1 i1)) (λ i1. s2 g (h x2 x1 i1) s4)) i)) (List-cons-con x1 l1)) (λ _. List-cons-con
+  x1 l1)) l x
+
+abbrev pub list_scanl-eq {ℓu_1 ℓu_2} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) → (g : α → β → α) → (x : α) → (l : List {ℓu_2}
+    β) → ◌≡◌ {ℓu_1} {A = s1} (List-scanl {ℓu_1, ℓu_2} {β = α} ⦃cβ = cα⦄ {α = β} g x l)
+    (List-cons-con x (scanl {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} g x l))
+list_scanl-eq = λ α.
+  let s1 = List {ℓu_1} α in
+  λ cα. λ β. λ g. λ x. λ l. List-rec {ℓu_1, ℓu_2} {α = β} {motive = λ l1. (x1 : α) → ◌≡◌ {ℓu_1}
+  {A = s1} (List-scanl {ℓu_1, ℓu_2} {β = α} ⦃cβ = cα⦄ {α = β} g x1 l1) (List-cons-con x1 (scanl {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} g x1 l1))} (λ x1 _. List-scanl {ℓu_1, ℓu_2} {β = α} ⦃cβ = cα⦄
+  {α = β} g x1 List-nil-con) (λ y l1 ih x1. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (List-scanl-cons {ℓu_1, ℓu_2}
+  α cα β x1 y l1 g i) (List-cons-con x1 (scanl {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} g x1 (List-cons-con
+  y l1)))) (λ i. List-cons-con x1 (ih (g x1 y) i))) l x
+
+abbrev pub get_d-pairmap-match_1_1 {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) → (y : α) → (l : List {ℓu_1} α) →
+    let s2 : ℕ = List-length {ℓu_1} {α = α} (List-cons-con y l) in
+    (motive : (i1 : ℕ) → El ((inst_lt_nat).lt i1 s2) → Ω) → (i : ℕ) → (hi : s1 i s2) → (h_1 : (hi1 : s1
+    0 s2) → El (motive 0 hi1.out)) → (h_2 : (i1 : ℕ) → (hi1 : s1 (Nat-add i1 1) s2) → El (motive (suc
+    i1) hi1.out)) → El (motive i hi.out)
+get_d-pairmap-match_1_1 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ y. λ l.
+  let s2 : ℕ = List-length {ℓu_1} {α = α} (List-cons-con y l) in
+  λ motive. λ i. λ hi. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ i1. (hi1 : s1 i1 s2) → El (motive i1 hi1.out)}
+  i h_1 h_2 hi
+
+abbrev pub pairmap-cons {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2) (cβ : Coded {ℓu_2}
+    β) (f : α → α → β) (x y : α) (l : List {ℓu_1} α) → ◌≡◌ {ℓu_2} {A = List {ℓu_2} β} (pairmap {ℓu_1, ℓu_2}
+    {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ f x (List-cons-con y l)) (List-cons-con (f x y) (pairmap {ℓu_1, ℓu_2}
+    {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ f y l))
+pairmap-cons α cα β cβ f x y l = λ _. pairmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄
+  f x (List-cons-con y l)
+
+abbrev pub pairmap-append-singleton {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s1 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s2 = List-get_last_d {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓu_2) →
+    let s3 = List {ℓu_2} β in
+    (cβ : Coded {ℓu_2} β) →
+    let s4 = pairmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    let s5 = List-append {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+    (f : α → α → β) → (x : α) → (y : α) → (l : List {ℓu_1} α) → ◌≡◌ {ℓu_2} {A = s3}
+    (s4 f x (s1 l (List-cons-con y List-nil-con))) (s5 (s4 f x l) (List-cons-con (f (s2 l x) y) List-nil-con))
+pairmap-append-singleton = λ α. λ cα.
+  let s1 = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s2 = List-get_last_d {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ β.
+  let s3 = List {ℓu_2} β in
+  λ cβ.
+  let s4 = pairmap {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s5 = List-append {ℓu_2} {α = β} ⦃cα = cβ⦄ in
+  λ f. λ x. λ y. λ l. List-rec {ℓu_1 ⊔ ℓu_2, ℓu_1} {α = α} {motive = λ l1. (x1 : α) → ◌≡◌ {ℓu_2}
+  {A = s3} (s4 f x1 (s1 l1 (List-cons-con y List-nil-con))) (s5 (s4 f x1 l1) (List-cons-con (f (s2 l1 x1) y) List-nil-con))}
+  (λ x1 _. s4 f x1 (s1 List-nil-con (List-cons-con y List-nil-con))) (λ x1 l1 ih x2.
+  let s6 : s3 = s4 f x1 (s1 l1 (List-cons-con y List-nil-con)) in
+  let s7 : s3 = s4 f x1 l1 in
+  let s8 : s3 = List-cons-con (f (Option-get_d {ℓu_1} {α = α} (List-get_last? {ℓu_1} {α = α} ⦃cα = cα⦄
+  l1) x1) y) List-nil-con in
+  let s9 : s3 = s5 s7 s8 in
+  let s10 : Ω = Eqᵖ {ℓu_2} s3 s6 s9 in
+  let s11 : El (Andᵖ Trueᵖ s10) = coe 1 0 (i. El (true_and s10 i)) (coe 0 1 (i. El (Eqᵖ {ℓu_2} s3 s6 (s5
+  s7 (List-cons-con (f (List-get_last_d-eq-get_last? {ℓu_1} α cα x1 l1 i) y) List-nil-con)))) (≡ᵖ_intro {ℓu_2}
+  s3 s6 (s5 s7 (List-cons-con (f (s2 l1 x1) y) List-nil-con)) (ih x1))) in
+  let s12 : s3 = List-cons-con (f x2 x1) s6 in
+  let s13 : s3 = List-cons-con (f x2 x1) s7 in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s3} (s4 f x2 (s1 (List-cons-con x1 l1) (List-cons-con y List-nil-con))) (s5
+  (s4 f x2 (List-cons-con x1 l1)) (List-cons-con (f (List-get_last_d-cons {ℓu_1} α cα x2 x1 l1 i) y) List-nil-con)))
+  (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = s3} s12 (s5 s13 (List-cons-con (f (List-get_last_d-eq-get_last? {ℓu_1}
+  α cα x1 l1 i) y) List-nil-con))) (≡ᵖ_elim {ℓu_2} s3 (List-coded {ℓu_2} {α = β} ⦃cα = cβ⦄) s12
+  (s5 s13 s8) (coe 1 0 (i. El (List-cons-inj_eq {ℓu_2} β cβ (f x2 x1) s6 (f x2 x1) s9 i)) (∧ᵖ_intro (Eqᵖ {ℓu_2}
+  β (f x2 x1) (f x2 x1)) s10 (coe 1 0 (i. El (eq_self {ℓu_2} {α = β} (f x2 x1) i)) (∧ᵖ_left Trueᵖ s10
+  s11)) (∧ᵖ_right Trueᵖ s10 s11)))))) l x
+
+abbrev pub get_d-pairmap {ℓu_3 ℓu_4} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_3) →
+    let s2 = List-length {ℓu_3} {α = α} in
+    (cα : Coded {ℓu_3} α) →
+    let s3 = List-get_d {ℓu_3} {α = α} ⦃cα = cα⦄ in
+    (β : Type ℓu_4) → (cβ : Coded {ℓu_4} β) →
+    let s4 = List-get_d {ℓu_4} {α = β} ⦃cα = cβ⦄ in
+    let s5 = pairmap {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    (f : α → α → β) → (x : α) → (l : List {ℓu_3} α) → (d : α) → (db : β) → (i : ℕ) →
+    (a : s1 i (s2 l)) → ◌≡◌ {ℓu_4} {A = β} (s4 (s5 f x l) i db) (f (s3 (List-cons-con x l) i d) (s3 l
+    i d))
+get_d-pairmap =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α.
+  let s2 = List-length {ℓu_3} {α = α} in
+  λ cα.
+  let s3 = List-get_d {ℓu_3} {α = α} ⦃cα = cα⦄ in
+  λ β. λ cβ.
+  let s4 = List-get_d {ℓu_4} {α = β} ⦃cα = cβ⦄ in
+  let s5 = pairmap {ℓu_3, ℓu_4} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  λ f. λ x. λ l. λ d. λ db. λ i. λ a. List-rec {ℓu_3 ⊔ ℓu_4, ℓu_3} {α = α} {motive = λ l1. (x1 : α) →
+  (i1 : ℕ) → s1 i1 (s2 l1) → ◌≡◌ {ℓu_4} {A = β} (s4 (s5 f x1 l1) i1 db) (f (s3 (List-cons-con x1
+  l1) i1 d) (s3 l1 i1 d))} (λ x1 i1 hi. void {ℓu_4} (◌≡◌ {ℓu_4} {A = β} (s4 (s5 f x1 List-nil-con) i1
+  db) (f (s3 (List-cons-con x1 List-nil-con) i1 d) (s3 List-nil-con i1 d))) (⊥ᵖ_elim (coe 0 1 (i2. El (Nat-not_lt-zero-simp_1
+  i1 i2)) hi.out))) (λ x1 l1 ih x2 i1 hi.
+  let s6 : List {ℓu_4} β = s5 f x1 l1 in
+  let s7 : List {ℓu_4} β = s5 f x2 (List-cons-con x1 l1) in
+  let s8 : β = s4 s7 0 db in
+  ≡ᵖ_elim {ℓu_4} β cβ (s4 s7 i1 db) (f (s3 (List-cons-con x2 (List-cons-con x1 l1)) i1 d) (s3 (List-cons-con
+  x1 l1) i1 d)) (get_d-pairmap-match_1_1 {ℓu_3} α x1 l1 (λ i2 _. Eqᵖ {ℓu_4} β (s4 s7 i2 db) (f (s3 (List-cons-con
+  x2 (List-cons-con x1 l1)) i2 d) (s3 (List-cons-con x1 l1) i2 d))) i1 hi (λ _. ≡ᵖ_intro {ℓu_4} β s8 (f
+  (s3 (List-cons-con x2 (List-cons-con x1 l1)) 0 d) (s3 (List-cons-con x1 l1) 0 d)) (λ _. s8)) (λ i2 hi1. coe 1 0 (i3. El
+  (Eqᵖ {ℓu_4} β (List-get_d-cons-succ {ℓu_4} β cβ (f x2 x1) s6 i2 db i3) (f (List-get_d-cons-succ {ℓu_3}
+  α cα x2 (List-cons-con x1 l1) i2 d i3) (List-get_d-cons-succ {ℓu_3} α cα x1 l1 i2 d i3)))) (≡ᵖ_intro {ℓu_4}
+  β (s4 s6 i2 db) (f (s3 (List-cons-con x1 l1) i2 d) (s3 l1 i2 d)) (ih x1 i2 (record { out = coe 0 1 (i3. El (Nat-add-lt-add_iff_right-simp_1
+  1 i2 (s2 l1) i3)) hi1.out })))))) l x i a

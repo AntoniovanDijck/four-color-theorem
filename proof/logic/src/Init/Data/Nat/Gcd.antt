@@ -1,0 +1,456 @@
+from ml.Base.Cases use or_rec, void
+from ml.Base.Data use suc, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Orᵖ, ¬ᵖ_elim, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Lemmas use Eq-mpr⁰, Eq-symm
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add, Nat-div, Nat-mul
+from ml.Base.Notation use ◌<◌, ◌>ᵖ◌, ◌>◌, ◌∣◌, ◌≤◌
+from ml.Base.Primitives use Or-inl, Or-inr
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use InvImage, InvImageᵖ, PSigma, PSigma-cases_on, PSigma-rec, mt
+from ml.Init.Data.Nat.Basic use Nat-cases_aux_on, Nat-eq-zero_or_pos, Nat-eq_of_mul-eq-mul_right, Nat-mul_comm, Nat-ne_of_lt, Nat-one-mul, Nat-zero-lt_of_ne-zero
+from ml.Init.Data.Nat.Div.Basic use Nat-div-zero, Nat-inst_dvd, Nat-le-div_iff_mul-le, Nat-mod-one, Nat-mod-zero, Nat-mod_self, Nat-mul-mod-mul_left
+from ml.Init.Data.Nat.Dvd use Nat-div-mul_cancel, Nat-dvd-mod_iff, Nat-dvd-mul_left, Nat-dvd-zero, Nat-dvd_antisymm, Nat-dvd_refl, Nat-dvd_trans, Nat-le_of_dvd, Nat-pos_of_dvd_of_pos
+from ml.Init.Prelude use Nat-cases_on, Nat-mod, Nat-mod-lt, Nat-succ_pos, PUnit, Unit-unit, dite', inst_decidable_eq_nat, inst_le_nat, inst_lt_nat, ite
+from ml.Init.WF use Nat-strong_rec_on, WellFounded-Nat-fix, WellFounded-Nat-fix-eq
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-gcd-unary-proof_1 : (m n : ℕ) (h : ◌≡◌ {0} {A = ℕ} m 0 → ⊥) → InvImage {0, 0} {α = PSigma {0, 0}
+    {α = ℕ} (λ _. ℕ)} {β = ℕ} (inst_lt_nat).lt (λ x. PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ}
+    {motive = λ _. ℕ} x (λ m1 _. m1)) (record { fst = Nat-mod n m; snd = m }) (record { fst = m; snd = n })
+Nat-gcd-unary-proof_1 m n h = record { out = (Nat-mod-lt n m (Nat-zero-lt_of_ne-zero m h)).out }
+
+abbrev pub Nat-gcd-unary : (a : PSigma {0, 0} {α = ℕ} (λ _. ℕ)) → ℕ
+Nat-gcd-unary a = WellFounded-Nat-fix {0, 0} {α = PSigma {0, 0} {α = ℕ} (λ _. ℕ)} {motive = λ _. ℕ} (λ a1. a1.fst)
+  (λ a1 a2.
+  let s1 : Ω = Eqᵖ {0} ℕ a1.fst 0 in
+  dite' {0} {α = ℕ} s1 ⦃h = inst_decidable_eq_nat a1.fst 0⦄ (λ _. a1.snd) (λ h. a2 (record { fst = Nat-mod
+  a1.snd a1.fst; snd = a1.fst }) (Nat-gcd-unary-proof_1 a1.fst a1.snd (λ x. ¬ᵖ_elim s1 h (≡ᵖ_intro {0} ℕ
+  a1.fst 0 x))).out)) a
+
+unfoldable pub Nat-gcd : (m n : ℕ) → ℕ
+Nat-gcd m n = Nat-gcd-unary (record { fst = m; snd = n })
+
+abbrev pub Nat-gcd-div-match_1_1 : (k : ℕ) →
+    let s1 : Ω = Eqᵖ {0} ℕ k 0 in
+    let s2 : Ω = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ k 0 in
+    let s3 = ◌≡◌ {0} {A = ℕ} k 0 in
+    let s4 = ◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ k 0 in
+    let s5 = El s1 in
+    let s6 = El s2 in
+    (motive : El (Orᵖ s1 s2) → Ω) → (x : ◌∨₁◌ {0, 0} s3 s4) →
+    let s7 = El (motive (∨ᵖ_intro {0, 0} s1 s2 s3 s4 (λ x1. ≡ᵖ_intro {0} ℕ k 0 x1) (λ x1. x1.out) x)) in
+    (h_1 : (H0 : s3) → El (motive (∨ᵖ_intro {0, 0} s1 s2 s5 s6 (λ x1. x1) (λ x1. x1) (Or-inl {a = s1} {b = s2}
+    (≡ᵖ_intro {0} ℕ k 0 H0))))) → (h_2 : (H3 : s4) → El (motive (∨ᵖ_intro {0, 0} s1 s2 s5 s6 (λ x1. x1)
+    (λ x1. x1) (Or-inr {a = s1} {b = s2} H3.out)))) → s7
+Nat-gcd-div-match_1_1 = λ k.
+  let s1 : Ω = Eqᵖ {0} ℕ k 0 in
+  let s2 : Ω = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ k 0 in
+  let s3 = ◌≡◌ {0} {A = ℕ} k 0 in
+  let s4 = ◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ k 0 in
+  let s5 = El s1 in
+  let s6 = El s2 in
+  λ motive. λ x.
+  let s7 = El (motive (∨ᵖ_intro {0, 0} s1 s2 s3 s4 (λ x1. ≡ᵖ_intro {0} ℕ k 0 x1) (λ x1. x1.out) x)) in
+  λ h_1. λ h_2. or_rec {0, 0, 0} s3 s4 s7 (λ x1 _ _. x1) x h_1 h_2
+
+abbrev pub PSigma-cases_on-arg_pusher {ℓu_1 ℓu ℓv ℓu_dc80ce ℓv_71be34} : (α : Type ℓu) → (β : α →
+    Type ℓv) →
+    let s1 = PSigma {ℓu, ℓv} {α = α} β in
+    (motive : s1 → Type ℓu_1) → (α' : Type ℓu_dc80ce) → (β' : α' → Type ℓv_71be34) → (f : (x : α') →
+    β' x) → (rel : s1 → α' → Ω) → (t : s1) → (mk : (fst : α) → (snd : β fst) → ((y : α') →
+    El (rel (record { fst = fst; snd = snd }) y) → β' y) → motive (record { fst = fst; snd = snd })) → ◌≡◌ {ℓu_1}
+    {A = motive t} (PSigma-cases_on {ℓu_dc80ce ⊔ ℓu_1 ⊔ ℓv_71be34, ℓu, ℓv} {α = α} {β = β} {motive = λ t1. ((y : α') →
+    El (rel t1 y) → β' y) → motive t1} t mk (λ y _. f y)) (PSigma-cases_on {ℓu_1, ℓu, ℓv} {α = α}
+    {β = β} {motive = motive} t (λ fst snd. mk fst snd (λ y _. f y)))
+PSigma-cases_on-arg_pusher = λ α. λ β.
+  let s1 = PSigma {ℓu, ℓv} {α = α} β in
+  λ motive. λ α'. λ β'. λ f. λ rel. λ t. λ mk. λ _. PSigma-cases_on {ℓu_dc80ce ⊔ ℓu_1 ⊔ ℓv_71be34, ℓu, ℓv}
+  {α = α} {β = β} {motive = λ t1. ((y : α') → El (rel t1 y) → β' y) → motive t1} (record { fst = t.fst;
+  snd = t.snd }) mk (λ y _. f y)
+
+abbrev pub Nat-gcd-unary-eq_def :
+    let s1 = PSigma {0, 0} {α = ℕ} (λ _. ℕ) in
+    (a : s1) → ◌≡◌ {0} {A = ℕ} (Nat-gcd-unary a) (PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ}
+    {motive = λ _. ℕ} a (λ x n. ite {0} {α = ℕ} (Eqᵖ {0} ℕ x 0) ⦃h = inst_decidable_eq_nat x 0⦄ n
+    (Nat-gcd-unary (record { fst = Nat-mod n x; snd = x }))))
+Nat-gcd-unary-eq_def =
+  let s1 = PSigma {0, 0} {α = ℕ} (λ _. ℕ) in
+  λ a.
+  let s2 : s1 → ℕ = λ a1. PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ _. ℕ} a1 (λ x _. x) in
+  let s3 : (x : ℕ) → (n : ℕ) → ((y : s1) → El (InvImageᵖ {0, 0} {α = s1} {β = ℕ} (inst_lt_nat).lt
+  s2 y (record { fst = x; snd = n })) → ℕ) → ℕ = λ x n a1. dite' {0} {α = ℕ} (Eqᵖ {0} ℕ x 0) ⦃h = inst_decidable_eq_nat
+  x 0⦄ (λ _. n) (λ h. a1 (record { fst = Nat-mod n x; snd = x }) (Nat-gcd-unary-proof_1 x n (λ x1. ¬ᵖ_elim
+  (Eqᵖ {0} ℕ x 0) h (≡ᵖ_intro {0} ℕ x 0 x1))).out) in
+  let s4 : (a1 : s1) → ((y : s1) → El (InvImageᵖ {0, 0} {α = s1} {β = ℕ} (inst_lt_nat).lt s2 y a1) →
+  ℕ) → ℕ = λ a1. PSigma-cases_on {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ a2. ((y : s1) → El
+  (InvImageᵖ {0, 0} {α = s1} {β = ℕ} (inst_lt_nat).lt s2 y a2) → ℕ) → ℕ} a1 s3 in
+  let s5 : ℕ = PSigma-rec {0, 0, 0} {α = ℕ} {β = λ _. ℕ} {motive = λ _. ℕ} (λ x n. dite' {0} {α = ℕ}
+  (Eqᵖ {0} ℕ x 0) ⦃h = inst_decidable_eq_nat x 0⦄ (λ _. n) (λ _. Nat-gcd-unary (record { fst = Nat-mod
+  n x; snd = x }))) a in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (WellFounded-Nat-fix {0, 0} {α = s1} {motive = λ _. ℕ} s2 s4 a) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℕ} (PSigma-cases_on-arg_pusher {0, 0, 0, 0, 0} ℕ (λ _. ℕ) (λ _. ℕ) s1 (λ _. ℕ) Nat-gcd-unary
+  (λ a1 y. InvImageᵖ {0, 0} {α = s1} {β = ℕ} (inst_lt_nat).lt s2 y a1) a s3 i1) s5) (λ _. s5)) i)) (WellFounded-Nat-fix-eq {0, 0}
+  s1 (λ _. ℕ) s2 s4 a)
+
+pub Nat-gcd-eq_def : (m n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-gcd m n) (ite {0} {α = ℕ} (Eqᵖ {0} ℕ m
+    0) ⦃h = inst_decidable_eq_nat m 0⦄ n (Nat-gcd (Nat-mod n m) m))
+unfolding Nat-gcd
+Nat-gcd-eq_def m n = Nat-gcd-unary-eq_def (record { fst = m; snd = n })
+
+abbrev pub Nat-gcd-eq_1 : (m n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-gcd m n) (ite {0} {α = ℕ} (Eqᵖ {0} ℕ
+    m 0) ⦃h = inst_decidable_eq_nat m 0⦄ n (Nat-gcd (Nat-mod n m) m))
+Nat-gcd-eq_1 m n = Nat-gcd-eq_def m n
+
+abbrev pub Nat-gcd-zero_left : (y : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-gcd 0 y) y
+Nat-gcd-zero_left y = Nat-gcd-eq_1 0 y
+
+abbrev pub Nat-gcd-succ : (x y : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-gcd (suc x) y) (Nat-gcd (Nat-mod y (suc x))
+    (suc x))
+Nat-gcd-succ x y = Nat-gcd-eq_1 (suc x) y
+
+abbrev pub Nat-gcd-zero_right : (n : ℕ) →
+    let s1 = ◌≡◌ {0} {A = ℕ} (Nat-gcd n 0) n in
+    s1
+Nat-gcd-zero_right = λ n.
+  let s1 = ◌≡◌ {0} {A = ℕ} (Nat-gcd n 0) n in
+  Nat-cases_aux_on {0} {motive = λ a. ◌≡◌ {0} {A = ℕ} n a → s1} n (λ h. coe 1 0 (i. ◌≡◌ {0} {A = ℕ}
+  (Nat-gcd (h i) 0) (h i)) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd-zero_left 0 i) 0) (λ _. 0))) (λ a h. coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (Nat-gcd (h i) 0) (h i)) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd-succ a 0 i) (Nat-add a 1)) (Nat-gcd-zero_left
+  (suc a)))) (λ _. n)
+
+abbrev pub Nat-gcd_self : (n : ℕ) →
+    let s1 = ◌≡◌ {0} {A = ℕ} (Nat-gcd n n) n in
+    s1
+Nat-gcd_self = λ n.
+  let s1 = ◌≡◌ {0} {A = ℕ} (Nat-gcd n n) n in
+  Nat-cases_aux_on {0} {motive = λ a. ◌≡◌ {0} {A = ℕ} n a → s1} n (λ h. coe 1 0 (i. ◌≡◌ {0} {A = ℕ}
+  (Nat-gcd (h i) (h i)) (h i)) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd-zero_right 0 i) 0) (λ _. 0))) (λ a h.
+  let s2 : ℕ = Nat-add a 1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd (h i) (h i)) (h i)) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℕ} (Nat-gcd-succ a s2 i1) s2) (coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (Nat-gcd (Nat-mod s2 (suc a)) s2) (Nat-gcd-zero_left
+  s2 i1)) (λ i1. Nat-gcd (Nat-mod_self s2 i1) s2))) i) s2) (λ _. s2))) (λ _. n)
+
+abbrev pub Nat-gcd-induction-match_1_1 :
+    let s1 = ℕ → ℕ → Ω in
+    let s2 : s1 = (inst_lt_nat).lt in
+    let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (P : s1) → (motive : (x1 : ℕ) → El (Allᵖ {0} ℕ (λ x2. Allᵖ {0} (El (s2 x2 x1)) (λ _. Allᵖ {0}
+    ℕ (λ n. P x2 n)))) → Ω) → (x : ℕ) → (x' : (n : ℕ) → s3 n x → (n1 : ℕ) → El (P n n1)) →
+    (h_1 : (x1 : (x2 : ℕ) → s3 x2 0 → (x3 : ℕ) → El (P x2 x3)) → El (motive 0 (∀ᵖ_intro {0} ℕ
+    (λ x2. Allᵖ {0} (El (s2 x2 0)) (λ _. Allᵖ {0} ℕ (λ x3. P x2 x3))) (λ n. ∀ᵖ_intro {0} (El (s2 n
+    0)) (λ _. Allᵖ {0} ℕ (λ n1. P n n1)) (λ a. ∀ᵖ_intro {0} ℕ (λ n1. P n n1) (x1 n (record { out = a }))))))) →
+    (h_2 : (x1 : ℕ) →
+    let s4 : ℕ = Nat-add x1 1 in
+    (IH : (n : ℕ) → s3 n s4 → (n1 : ℕ) → El (P n n1)) → El (motive (suc x1) (∀ᵖ_intro {0} ℕ (λ n. Allᵖ {0}
+    (El (s2 n s4)) (λ _. Allᵖ {0} ℕ (λ n1. P n n1))) (λ n. ∀ᵖ_intro {0} (El (s2 n s4)) (λ _. Allᵖ {0}
+    ℕ (λ n1. P n n1)) (λ a. ∀ᵖ_intro {0} ℕ (λ n1. P n n1) (IH n (record { out = a }))))))) → El (motive
+    x (∀ᵖ_intro {0} ℕ (λ n. Allᵖ {0} (El (s2 n x)) (λ _. Allᵖ {0} ℕ (λ n1. P n n1))) (λ n. ∀ᵖ_intro {0}
+    (El (s2 n x)) (λ _. Allᵖ {0} ℕ (λ n1. P n n1)) (λ a. ∀ᵖ_intro {0} ℕ (λ n1. P n n1) (x' n (record {
+    out = a }))))))
+Nat-gcd-induction-match_1_1 =
+  let s1 = ℕ → ℕ → Ω in
+  let s2 : s1 = (inst_lt_nat).lt in
+  let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ P. λ motive. λ x. λ x'. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ x1. (x'1 : (n : ℕ) → s3 n x1 →
+  (n1 : ℕ) → El (P n n1)) → El (motive x1 (∀ᵖ_intro {0} ℕ (λ n. Allᵖ {0} (El (s2 n x1)) (λ _. Allᵖ {0}
+  ℕ (λ n1. P n n1))) (λ n. ∀ᵖ_intro {0} (El (s2 n x1)) (λ _. Allᵖ {0} ℕ (λ n1. P n n1)) (λ a. ∀ᵖ_intro {0}
+  ℕ (λ n1. P n n1) (x'1 n (record { out = a }))))))} x h_1 h_2 x'
+
+abbrev pub Nat-gcd-induction : (P : ℕ → ℕ → Ω) → (m : ℕ) → (n : ℕ) → (H0 : (m1 : ℕ) → El
+    (P 0 m1)) → (H1 : (m1 : ℕ) → (n1 : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 m1 → El (P
+    (Nat-mod n1 m1) m1) → El (P m1 n1)) → El (P m n)
+Nat-gcd-induction = λ P. λ m. λ n. λ H0. λ H1. Nat-strong_rec_on {0} {motive = λ m1. (n1 : ℕ) → El (P
+  m1 n1)} m (λ x x1. ∀ᵖ_elim {0} ℕ (P x) (Nat-gcd-induction-match_1_1 P (λ m1 _. Allᵖ {0} ℕ (P m1))
+  x (λ m1 a. x1 m1 a.out) (λ _. ∀ᵖ_intro {0} ℕ (P 0) H0) (λ x2 IH.
+  let s1 : ℕ = Nat-add x2 1 in
+  ∀ᵖ_intro {0} ℕ (P (suc x2)) (λ m1. H1 s1 m1 (Nat-succ_pos x2) (IH (Nat-mod m1 s1) (Nat-mod-lt m1 s1 (Nat-succ_pos
+  x2)) s1))))) n
+
+abbrev pub Nat-gcd_rec-match_1_1 : (motive : ℕ → Ω) (m : ℕ) (h_1 : PUnit {0} → El (motive 0)) (h_2 : (m1 : ℕ) →
+    El (motive (suc m1))) → El (motive m)
+Nat-gcd_rec-match_1_1 motive m h_1 h_2 = Nat-cases_on {0} {motive = λ m1. El (motive m1)} m (h_1 Unit-unit) h_2
+
+abbrev pub Nat-gcd_rec : (m : ℕ) → (n : ℕ) →
+    let s1 : ℕ = Nat-gcd (Nat-mod n m) m in
+    ◌≡◌ {0} {A = ℕ} (Nat-gcd m n) s1
+Nat-gcd_rec = λ m. λ n.
+  let s1 : ℕ = Nat-gcd (Nat-mod n m) m in
+  let s2 : ℕ = Nat-mod n 0 in
+  ≡ᵖ_elim {0} ℕ ℕ_coded (Nat-gcd m n) s1 (Nat-gcd_rec-match_1_1 (λ m1. Eqᵖ {0} ℕ (Nat-gcd m1 n) (Nat-gcd
+  (Nat-mod n m1) m1)) m (λ _. coe 1 0 (i. El (Eqᵖ {0} ℕ (Nat-gcd-eq_1 0 n i) (Nat-gcd s2 0))) (coe 1 0 (i.
+  let s3 = Nat-gcd-zero_right s2 i in
+  El (Eqᵖ {0} ℕ (ite {0} {α = ℕ} (Eqᵖ {0} ℕ 0 0) ⦃h = inst_decidable_eq_nat 0 0⦄ n s3) s3)) (≡ᵖ_intro {0}
+  ℕ n s2 (Eq-symm {0} {α = ℕ} {a = s2} {b = n} (Nat-mod-zero n))))) (λ m1.
+  let s3 : ℕ = Nat-gcd (Nat-mod n (Nat-add m1 1)) (Nat-add m1 1) in
+  coe 1 0 (i. El (Eqᵖ {0} ℕ (Nat-gcd-succ m1 n i) s3)) (≡ᵖ_intro {0} ℕ (Nat-gcd (Nat-mod n (suc m1)) (suc
+  m1)) s3 (λ _. s3))))
+
+abbrev pub Nat-dvd-gcd :
+    let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+    (k : ℕ) → (m : ℕ) → (n : ℕ) → (a : s1 k m) → (a' : s1 k n) → s1 k (Nat-gcd m n)
+Nat-dvd-gcd =
+  let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  λ k. λ m. λ n. λ a. λ a'.
+  let s2 : ℕ → ℕ → Ω = (Nat-inst_dvd).dvd in
+  let s3 = El (s2 k n) in
+  let s4 : Ω = s2 k (Nat-gcd m n) in
+  record { out = ∀ᵖ_elim {0} s3 (λ _. s4) (∀ᵖ_elim {0} (El (s2 k m)) (λ _. Allᵖ {0} s3 (λ _. s4)) (Nat-gcd-induction
+  (λ m1 n1. Allᵖ {0} (El (s2 k m1)) (λ _. Allᵖ {0} (El (s2 k n1)) (λ _. s2 k (Nat-gcd m1 n1)))) m n (λ m1.
+  let s5 : Ω = s2 k m1 in
+  let s6 = El s5 in
+  let s7 : Ω = s2 k (Nat-gcd 0 m1) in
+  ∀ᵖ_intro {0} (El (s2 k 0)) (λ _. Allᵖ {0} s6 (λ _. s7)) (λ _. ∀ᵖ_intro {0} s6 (λ _. s7) (Eq-mpr⁰
+  {α = s7} {β = s5} (λ i. s2 k (Nat-gcd-zero_left m1 i))))) (λ m1 n1 _ IH.
+  let s5 = El (s2 k m1) in
+  let s6 = El (s2 k n1) in
+  let s7 : Ω = s2 k (Nat-gcd m1 n1) in
+  let s8 : Ω = s2 k (Nat-gcd (Nat-mod n1 m1) m1) in
+  ∀ᵖ_intro {0} s5 (λ _. Allᵖ {0} s6 (λ _. s7)) (λ km. ∀ᵖ_intro {0} s6 (λ _. s7) (λ kn. coe 1 0 (i. El
+  (s2 k (Nat-gcd_rec m1 n1 i))) (∀ᵖ_elim {0} s5 (λ _. s8) (∀ᵖ_elim {0} (El (s2 k (Nat-mod n1 m1))) (λ _. Allᵖ {0}
+  s5 (λ _. s8)) IH ((Nat-dvd-mod_iff k n1 m1 (record { out = km })).1 (record { out = kn })).out) km))))) a.out)
+  a'.out }
+
+abbrev pub Nat-gcd-mul_left : (m : ℕ) → (n : ℕ) → (k : ℕ) →
+    let s1 : ℕ = Nat-gcd (Nat-mul m n) (Nat-mul m k) in
+    let s2 : ℕ = Nat-mul m (Nat-gcd n k) in
+    ◌≡◌ {0} {A = ℕ} s1 s2
+Nat-gcd-mul_left = λ m. λ n. λ k.
+  let s1 : ℕ = Nat-gcd (Nat-mul m n) (Nat-mul m k) in
+  let s2 : ℕ = Nat-mul m (Nat-gcd n k) in
+  ≡ᵖ_elim {0} ℕ ℕ_coded s1 s2 (Nat-gcd-induction (λ n1 k1. Eqᵖ {0} ℕ (Nat-gcd (Nat-mul m n1) (Nat-mul
+  m k1)) (Nat-mul m (Nat-gcd n1 k1))) n k (λ n1.
+  let s3 : ℕ = Nat-mul m n1 in
+  coe 1 0 (i. El (Eqᵖ {0} ℕ (Nat-gcd-zero_left s3 i) (Nat-mul m (Nat-gcd-zero_left n1 i)))) (≡ᵖ_intro {0}
+  ℕ s3 s3 (λ _. s3))) (λ n1 k1 _ IH.
+  let s3 : ℕ = Nat-mul m n1 in
+  let s4 : ℕ = Nat-mul m (Nat-gcd (Nat-mod k1 n1) n1) in
+  coe 1 0 (i. El (Eqᵖ {0} ℕ (Nat-gcd s3 (Nat-mul m k1)) (Nat-mul m (Nat-gcd_rec n1 k1 i)))) (coe 1 0 (i. El
+  (Eqᵖ {0} ℕ (Nat-gcd_rec s3 (Nat-mul m k1) i) s4)) (coe 1 0 (i. El (Eqᵖ {0} ℕ (Nat-gcd (Nat-mul-mod-mul_left
+  m k1 n1 i) s3) s4)) IH))))
+
+abbrev pub Nat-gcd-mul_right : (m : ℕ) → (n : ℕ) → (k : ℕ) →
+    let s1 : ℕ = Nat-mul (Nat-gcd m k) n in
+    ◌≡◌ {0} {A = ℕ} (Nat-gcd (Nat-mul m n) (Nat-mul k n)) s1
+Nat-gcd-mul_right = λ m. λ n. λ k.
+  let s1 : ℕ = Nat-mul (Nat-gcd m k) n in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd (Nat-mul_comm m n i) (Nat-mul k n)) s1) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (Nat-gcd (Nat-mul n m) (Nat-mul_comm k n i)) s1) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd (Nat-mul
+  n m) (Nat-mul n k)) (Nat-mul_comm (Nat-gcd m k) n i)) (Nat-gcd-mul_left n m k)))
+
+abbrev pub Nat-gcd-div :
+    let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+    (m : ℕ) → (n : ℕ) →
+    let s2 : ℕ = Nat-gcd m n in
+    (k : ℕ) →
+    let s3 : ℕ = Nat-div m k in
+    let s4 : ℕ = Nat-div n k in
+    let s5 : ℕ = Nat-gcd s3 s4 in
+    let s6 : ℕ = Nat-div s2 k in
+    (H1 : s1 k m) → (H2 : s1 k n) → ◌≡◌ {0} {A = ℕ} s5 s6
+Nat-gcd-div =
+  let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  λ m. λ n.
+  let s2 : ℕ = Nat-gcd m n in
+  λ k.
+  let s3 : ℕ = Nat-div m k in
+  let s4 : ℕ = Nat-div n k in
+  let s5 : ℕ = Nat-gcd s3 s4 in
+  let s6 : ℕ = Nat-div s2 k in
+  λ H1. λ H2.
+  let s7 = λ (m1 : ℕ) (n1 : ℕ). Nat-div-mul_cancel m1 n1 in
+  ≡ᵖ_elim {0} ℕ ℕ_coded s5 s6 (Nat-gcd-div-match_1_1 k (λ _. Eqᵖ {0} ℕ s5 s6) (Nat-eq-zero_or_pos k)
+  (λ H0. coe 1 0 (i. El (Eqᵖ {0} ℕ ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} s5 (Nat-gcd_self 0 i1)) (λ i1. Nat-gcd
+  ((coe 0 1 (i2. ◌≡◌ {0} {A = ℕ} s3 (Nat-div-zero m i2)) (λ i2. Nat-div m (H0 i2))) i1) ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = ℕ} s4 (Nat-div-zero n i2)) (λ i2. Nat-div n (H0 i2))) i1))) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ}
+  s6 (Nat-div-zero s2 i1)) (λ i1. Nat-div s2 (H0 i1))) i))) (≡ᵖ_intro {0} ℕ 0 0 (λ _. 0))) (λ H3. ≡ᵖ_intro {0}
+  ℕ s5 s6 (Nat-eq_of_mul-eq-mul_right s5 k s6 (record { out = H3.out }) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-mul
+  s5 k) (s7 k s2 (Nat-dvd-gcd k m n H1 H2) i)) (coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd-mul_right s3 k s4 i)
+  s2) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd (s7 k m H1 i) (Nat-mul s4 k)) s2) (λ i. Nat-gcd m (s7 k n H2
+  i))))))))
+
+abbrev pub Nat-gcd-dvd :
+    let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+    (m : ℕ) → (n : ℕ) →
+    let s2 : ℕ = Nat-gcd m n in
+    (s1 s2 m) × s1 s2 n
+Nat-gcd-dvd =
+  let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  λ m. λ n.
+  let s2 : ℕ = Nat-gcd m n in
+  let s3 : ℕ → ℕ → Ω = (Nat-inst_dvd).dvd in
+  let s4 : Ω = s3 s2 m in
+  let s5 : Ω = s3 s2 n in
+  let s6 : El (Andᵖ s4 s5) = Nat-gcd-induction (λ m1 n1. Andᵖ (s3 (Nat-gcd m1 n1) m1) (s3 (Nat-gcd m1 n1) n1))
+  m n (λ m1. coe 1 0 (i.
+  let s7 = Nat-gcd-zero_left m1 i in
+  El (Andᵖ (s3 s7 0) (s3 s7 m1))) (∧ᵖ_intro (s3 m1 0) (s3 m1 m1) (Nat-dvd-zero m1).out (Nat-dvd_refl m1).out))
+  (λ m1 n1 _ IH.
+  let s7 : ℕ = Nat-gcd m1 n1 in
+  let s8 = s1 s7 m1 in
+  let s9 : ℕ = Nat-mod n1 m1 in
+  let s10 : ℕ = Nat-gcd s9 m1 in
+  let s11 : Ω = s3 s10 s9 in
+  let s12 : Ω = s3 s10 m1 in
+  let s13 : (s1 s7 s9) × s8 = coe 1 0 (i.
+  let s14 = Nat-gcd_rec m1 n1 i in
+  (s1 s14 s9) × s1 s14 m1) (record { out = ∧ᵖ_left s11 s12 IH }, record { out = ∧ᵖ_right s11 s12 IH }) in
+  let s14 : s8 = s13.1 in
+  ∧ᵖ_intro (s3 s7 m1) (s3 s7 n1) s14.out ((Nat-dvd-mod_iff s7 n1 m1 s14).0 s13.0).out) in
+  (record { out = ∧ᵖ_left s4 s5 s6 }, record { out = ∧ᵖ_right s4 s5 s6 })
+
+abbrev pub Nat-gcd-dvd_right : (m n : ℕ) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ (Nat-gcd m n) n
+Nat-gcd-dvd_right m n = (Nat-gcd-dvd m n).1
+
+abbrev pub Nat-gcd-dvd_left : (m n : ℕ) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ (Nat-gcd m n) m
+Nat-gcd-dvd_left m n = (Nat-gcd-dvd m n).0
+
+pub Nat-gcd-one_left : (n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-gcd 1 n) 1
+unfolding Nat-gcd
+Nat-gcd-one_left n = coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd-succ 0 n i) 1) (λ i. Nat-gcd (Nat-mod-one n i)
+  (suc 0))
+
+abbrev pub Nat-eq-zero_of_gcd-eq-zero_left-match_1_1 : (m : ℕ) →
+    let s1 : Ω = Eqᵖ {0} ℕ m 0 in
+    let s2 : Ω = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m 0 in
+    let s3 = ◌≡◌ {0} {A = ℕ} m 0 in
+    let s4 = ◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m 0 in
+    let s5 = El s1 in
+    let s6 = El s2 in
+    (motive : El (Orᵖ s1 s2) → Ω) → (x : ◌∨₁◌ {0, 0} s3 s4) →
+    let s7 = El (motive (∨ᵖ_intro {0, 0} s1 s2 s3 s4 (λ x1. ≡ᵖ_intro {0} ℕ m 0 x1) (λ x1. x1.out) x)) in
+    (h_1 : (H0 : s3) → El (motive (∨ᵖ_intro {0, 0} s1 s2 s5 s6 (λ x1. x1) (λ x1. x1) (Or-inl {a = s1} {b = s2}
+    (≡ᵖ_intro {0} ℕ m 0 H0))))) → (h_2 : (H3 : s4) → El (motive (∨ᵖ_intro {0, 0} s1 s2 s5 s6 (λ x1. x1)
+    (λ x1. x1) (Or-inr {a = s1} {b = s2} H3.out)))) → s7
+Nat-eq-zero_of_gcd-eq-zero_left-match_1_1 = λ m.
+  let s1 : Ω = Eqᵖ {0} ℕ m 0 in
+  let s2 : Ω = ◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m 0 in
+  let s3 = ◌≡◌ {0} {A = ℕ} m 0 in
+  let s4 = ◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m 0 in
+  let s5 = El s1 in
+  let s6 = El s2 in
+  λ motive. λ x.
+  let s7 = El (motive (∨ᵖ_intro {0, 0} s1 s2 s3 s4 (λ x1. ≡ᵖ_intro {0} ℕ m 0 x1) (λ x1. x1.out) x)) in
+  λ h_1. λ h_2. or_rec {0, 0, 0} s3 s4 s7 (λ x1 _ _. x1) x h_1 h_2
+
+abbrev pub Nat-gcd_pos_of_pos_left : (m n : ℕ) (mpos : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 m) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ 0 (Nat-gcd m n)
+Nat-gcd_pos_of_pos_left m n mpos = Nat-pos_of_dvd_of_pos (Nat-gcd m n) m (Nat-gcd-dvd_left m n) mpos
+
+abbrev pub Nat-gcd-le_left : (m n : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 m) → ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-gcd m n) m
+Nat-gcd-le_left m n h = Nat-le_of_dvd (Nat-gcd m n) m h (Nat-gcd-dvd_left m n)
+
+abbrev pub Nat-div-gcd_pos_of_pos_left :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (a : ℕ) → (b : ℕ) →
+    let s2 : ℕ = Nat-gcd a b in
+    (h : s1 0 a) → s1 0 (Nat-div a s2)
+Nat-div-gcd_pos_of_pos_left =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ a. λ b.
+  let s2 : ℕ = Nat-gcd a b in
+  λ h. record { out = ((Nat-le-div_iff_mul-le s2 (suc 0) a (Nat-gcd_pos_of_pos_left a b h)).1 (coe 1 0 (i. ◌≤◌ {0}
+  {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-one-mul s2 i) a) (Nat-gcd-le_left a b h))).out }
+
+abbrev pub Nat-eq-zero_of_gcd-eq-zero_left : (m : ℕ) → (n : ℕ) →
+    let s1 : ℕ = Nat-gcd m n in
+    (H' : ◌≡◌ {0} {A = ℕ} s1 0) → ◌≡◌ {0} {A = ℕ} m 0
+Nat-eq-zero_of_gcd-eq-zero_left = λ m. λ n.
+  let s1 : ℕ = Nat-gcd m n in
+  λ H'. ≡ᵖ_elim {0} ℕ ℕ_coded m 0 (Nat-eq-zero_of_gcd-eq-zero_left-match_1_1 m (λ _. Eqᵖ {0} ℕ m 0)
+  (Nat-eq-zero_or_pos m) (≡ᵖ_intro {0} ℕ m 0) (λ H1. void {0} (El (Eqᵖ {0} ℕ m 0)) (Nat-ne_of_lt 0 s1
+  (Nat-gcd_pos_of_pos_left m n (record { out = H1.out })) (Eq-symm {0} {α = ℕ} {a = s1} {b = 0} H'))))
+
+abbrev pub Nat-gcd_comm : (m : ℕ) → (n : ℕ) →
+    let s1 : ℕ = Nat-gcd m n in
+    let s2 : ℕ = Nat-gcd n m in
+    ◌≡◌ {0} {A = ℕ} s1 s2
+Nat-gcd_comm = λ m. λ n.
+  let s1 : ℕ = Nat-gcd m n in
+  let s2 : ℕ = Nat-gcd n m in
+  Nat-dvd_antisymm s1 s2 (Nat-dvd-gcd s1 n m (Nat-gcd-dvd_right m n) (Nat-gcd-dvd_left m n)) (Nat-dvd-gcd s2 m n
+  (Nat-gcd-dvd_right n m) (Nat-gcd-dvd_left n m))
+
+abbrev pub Nat-gcd-one_right : (n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-gcd n 1) 1
+Nat-gcd-one_right n = coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Nat-gcd n 1) (Nat-gcd-one_left n i)) (Nat-gcd_comm n
+  1)
+
+abbrev pub Nat-gcd-ne-zero_left : (m : ℕ) → (n : ℕ) →
+    let s1 : ℕ = Nat-gcd m n in
+    (a : ◌≡◌ {0} {A = ℕ} m 0 → ⊥) → ◌≡◌ {0} {A = ℕ} s1 0 → ⊥
+Nat-gcd-ne-zero_left = λ m. λ n.
+  let s1 : ℕ = Nat-gcd m n in
+  λ a. λ x. mt (Eqᵖ {0} ℕ s1 0) (Eqᵖ {0} ℕ m 0) (λ a1. ≡ᵖ_intro {0} ℕ m 0 (Nat-eq-zero_of_gcd-eq-zero_left
+  m n (≡ᵖ_elim {0} ℕ ℕ_coded s1 0 a1))) (λ x1. a (≡ᵖ_elim {0} ℕ ℕ_coded m 0 x1)) (≡ᵖ_intro {0}
+  ℕ s1 0 x)
+
+abbrev pub Nat-eq-zero_of_gcd-eq-zero_right : (m n : ℕ) (H' : ◌≡◌ {0} {A = ℕ} (Nat-gcd m n) 0) → ◌≡◌ {0}
+    {A = ℕ} n 0
+Nat-eq-zero_of_gcd-eq-zero_right m n H' = Nat-eq-zero_of_gcd-eq-zero_left n m (coe 0 1 (i. ◌≡◌ {0} {A = ℕ}
+  (Nat-gcd_comm m n i) 0) H')
+
+abbrev pub Nat-gcd-ne-zero_right : (n : ℕ) → (m : ℕ) →
+    let s1 : ℕ = Nat-gcd m n in
+    (a : ◌≡◌ {0} {A = ℕ} n 0 → ⊥) → ◌≡◌ {0} {A = ℕ} s1 0 → ⊥
+Nat-gcd-ne-zero_right = λ n. λ m.
+  let s1 : ℕ = Nat-gcd m n in
+  λ a. λ x. mt (Eqᵖ {0} ℕ s1 0) (Eqᵖ {0} ℕ n 0) (λ a1. ≡ᵖ_intro {0} ℕ n 0 (Nat-eq-zero_of_gcd-eq-zero_right
+  m n (≡ᵖ_elim {0} ℕ ℕ_coded s1 0 a1))) (λ x1. a (≡ᵖ_elim {0} ℕ ℕ_coded n 0 x1)) (≡ᵖ_intro {0}
+  ℕ s1 0 x)
+
+abbrev pub Nat-gcd-dvd-gcd_of_dvd_left :
+    let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+    (m : ℕ) → (k : ℕ) → (n : ℕ) →
+    let s2 : ℕ = Nat-gcd m n in
+    (H' : s1 m k) → s1 s2 (Nat-gcd k n)
+Nat-gcd-dvd-gcd_of_dvd_left =
+  let s1 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  λ m. λ k. λ n.
+  let s2 : ℕ = Nat-gcd m n in
+  λ H'. Nat-dvd-gcd s2 k n (Nat-dvd_trans s2 m k (Nat-gcd-dvd_left m n) H') (Nat-gcd-dvd_right m n)
+
+abbrev pub Nat-gcd_pos_of_pos_right : (m n : ℕ) (npos : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n) →
+    ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 (Nat-gcd m n)
+Nat-gcd_pos_of_pos_right m n npos = Nat-pos_of_dvd_of_pos (Nat-gcd m n) n (Nat-gcd-dvd_right m n) npos
+
+abbrev pub Nat-gcd-dvd-gcd-mul_left_left : (m n k : ℕ) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ (Nat-gcd
+    m n) (Nat-gcd (Nat-mul k m) n)
+Nat-gcd-dvd-gcd-mul_left_left m n k = Nat-gcd-dvd-gcd_of_dvd_left m (Nat-mul k m) n (Nat-dvd-mul_left m k)
+
+abbrev pub Nat-gcd_assoc : (m : ℕ) → (n : ℕ) →
+    let s1 : ℕ = Nat-gcd m n in
+    (k : ℕ) →
+    let s2 : ℕ = Nat-gcd s1 k in
+    let s3 : ℕ = Nat-gcd n k in
+    let s4 : ℕ = Nat-gcd m s3 in
+    ◌≡◌ {0} {A = ℕ} s2 s4
+Nat-gcd_assoc = λ m. λ n.
+  let s1 : ℕ = Nat-gcd m n in
+  λ k.
+  let s2 : ℕ = Nat-gcd s1 k in
+  let s3 : ℕ = Nat-gcd n k in
+  let s4 : ℕ = Nat-gcd m s3 in
+  let s5 = λ (m1 : ℕ) (n1 : ℕ) (k1 : ℕ). Nat-dvd-gcd m1 n1 k1 in
+  let s6 = λ (m1 : ℕ) (n1 : ℕ) (k1 : ℕ). Nat-dvd_trans m1 n1 k1 in
+  Nat-dvd_antisymm s2 s4 (s5 s2 m s3 (s6 s2 s1 m (Nat-gcd-dvd_left s1 k) (Nat-gcd-dvd_left m n)) (s5 s2 n k (s6
+  s2 s1 n (Nat-gcd-dvd_left s1 k) (Nat-gcd-dvd_right m n)) (Nat-gcd-dvd_right s1 k))) (s5 s4 s1 k (s5 s4 m n (Nat-gcd-dvd_left
+  m s3) (s6 s4 s3 n (Nat-gcd-dvd_right m s3) (Nat-gcd-dvd_left n k))) (s6 s4 s3 k (Nat-gcd-dvd_right m s3) (Nat-gcd-dvd_right
+  n k)))
+
+abbrev pub Nat-gcd-le_right : (n m : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n) → ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-gcd m n) n
+Nat-gcd-le_right n m h = Nat-le_of_dvd (Nat-gcd m n) n h (Nat-gcd-dvd_right m n)
+
+abbrev pub Nat-div-gcd_pos_of_pos_right :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (b : ℕ) → (a : ℕ) →
+    let s2 : ℕ = Nat-gcd a b in
+    (h : s1 0 b) → s1 0 (Nat-div b s2)
+Nat-div-gcd_pos_of_pos_right =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ b. λ a.
+  let s2 : ℕ = Nat-gcd a b in
+  λ h. record { out = ((Nat-le-div_iff_mul-le s2 (suc 0) b (Nat-gcd_pos_of_pos_right a b h)).1 (coe 1 0 (i. ◌≤◌ {0}
+  {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-one-mul s2 i) b) (Nat-gcd-le_right b a h))).out }

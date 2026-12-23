@@ -1,0 +1,65 @@
+//! The closure under Kempe chains.
+
+use crate::ctree;
+use crate::ctree::Ctree;
+use crate::gtree;
+use crate::gtree::Gtree;
+use crate::restrict::{all_colorings, all_grams, restrict, restrict_grams};
+use crate::start;
+use std::marker::Model;
+
+/// What a closure has left: the colorings not yet reached, the chromograms just removed and those that remain.
+#[derive(Drop)]
+pub struct State {
+    pub left: Ctree,
+    pub removed: Gtree,
+    pub remain: Gtree,
+}
+
+impl Model for State {
+    ghost Value = { specs.kempe.State };
+    ghost State = { λ left removed remain. (left, removed, remain) };
+}
+
+#[partial]
+fn close(left: Ctree, reached: &Ctree, remain: &Gtree) -> State
+    ensures { result ≡ specs.kempe.close left reached.now remain.now }
+{
+    let parts = restrict_grams(remain, &all_colorings(reached));
+    State { left, removed: parts.0, remain: parts.1 }
+}
+
+fn is_done(state: &State) -> bool
+    ensures { result ≡ (specs.is_empty state.now.0 || specs.gram.no_grams state.now.1) }
+{
+    ctree::is_empty(&state.left) || gtree::is_empty(&state.removed)
+}
+
+#[partial]
+fn cycle(height: usize, state: State) -> State
+    ensures { result ≡ specs.kempe.cycle height state }
+{
+    if is_done(&state) {
+        return state;
+    }
+    if gtree::is_empty(&state.remain) {
+        return State { left: Ctree::Empty, removed: Gtree::Empty, remain: Gtree::Empty };
+    }
+    let parts = restrict(height, &state.left, &all_grams(&state.removed));
+    close(parts.0, &ctree::union_rotated(&parts.1, &parts.1), &state.remain)
+}
+
+/// The colorings of a ring that `cycles` rounds don't reach from `reached`.
+#[partial]
+pub fn unreached(height: usize, cycles: usize, reached: &Ctree) -> Ctree
+    ensures { result ≡ specs.kempe.unreached height cycles reached.now }
+{
+    assert!(height < 1000);
+    let mut state = close(start::colorings(height + 1), reached, &start::chromograms(height + 1));
+    let mut left = cycles;
+    while left > 0 && !is_done(&state) {
+        state = cycle(height, state);
+        left -= 1;
+    }
+    state.left
+}

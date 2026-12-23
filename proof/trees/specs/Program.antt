@@ -1,0 +1,110 @@
+-- Construction programs of configurations, and the ring colorings that extend to the maps that they build.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], cond, drop, false, length, ltb, take, true, ℕ, ◌%◌, ◌+◌, ◌++◌, ◌-◌, ◌∷◌
+from std.List use reverse
+from Rattle.trees.specs.Color use C0, C1, C2, C3, Color, add, next, previous, same, swap
+from Rattle.trees.specs.Tree use Ctree, cons, cons_rotated, empty, simple_leaf, union
+
+pub data Step : Type 0 where
+  R : ℕ → Step
+  Back : Step
+  Y : Step
+  H : Step
+  U : Step
+  K : Step
+  A : Step
+
+abbrev pub rotate {ℓ} : {T : Type ℓ} → ℕ → List T → List T
+rotate n l = drop (n % length l) l ++ take (n % length l) l
+
+abbrev pub ring_size : List Step → ℕ
+ring_size [] = 2
+ring_size (R _ ∷ r) = ring_size r
+ring_size (Back ∷ r) = ring_size r
+ring_size (Y ∷ r) = ring_size r + 1
+ring_size (H ∷ r) = ring_size r
+ring_size (U ∷ r) = ring_size r + 2
+ring_size (K ∷ r) = ring_size r - 2 + 1
+ring_size (A ∷ r) = cond (ltb 2 (ring_size r)) (ring_size r - 2) (ring_size r)
+
+abbrev pub kernel_step : Step → ℕ
+kernel_step H = 1
+kernel_step _ = 0
+
+abbrev pub kernel_size : List Step → ℕ
+kernel_size [] = 0
+kernel_size (s ∷ r) = kernel_size r + kernel_step s
+
+abbrev pub rotate_to : Color → Color → Color
+rotate_to C0 c = c
+rotate_to C1 c = c
+rotate_to C2 c = previous c
+rotate_to C3 c = next c
+
+abbrev pub single : Color → Ctree → Ctree
+single C0 _ = empty
+single C1 t = cons t empty empty
+single C2 t = cons empty t empty
+single C3 t = cons empty empty t
+
+abbrev pub path : Color → Bool → List Color → Ctree
+path _ _ [] = simple_leaf
+path by swapped (c ∷ r) = single (cond swapped (swap (rotate_to by c)) (rotate_to by c)) (path by swapped r)
+
+abbrev pub even_step : Color → Color → List Color → Ctree → Ctree
+even_step _ C0 _ _ = empty
+even_step _ C1 _ t = single C1 t
+even_step by C2 r _ = single C2 (path by false r)
+even_step by C3 r _ = single C2 (path by true r)
+
+abbrev pub even_path : Color → List Color → Ctree
+even_path _ [] = simple_leaf
+even_path by (c ∷ r) = even_step by (rotate_to by c) r (even_path by r)
+
+abbrev pub branch : List Color → Ctree
+branch [] = empty
+branch (_ ∷ []) = empty
+branch (_ ∷ c ∷ r) = cond (same c C0) empty (even_path c r)
+
+abbrev pub after_a : Color → Color → List Color → List Color
+after_a a b [] = a ∷ b ∷ []
+after_a _ _ (c ∷ r) = c ∷ r
+
+abbrev pub extend_step : Step → (List Color → Ctree) → List Color → Ctree
+extend_step (R n) f l = f (rotate n l)
+extend_step Back f l = cond (ltb (length l) 2) empty (f (rotate (length l - 1) l))
+extend_step U f l = union (f (C1 ∷ C1 ∷ l)) (union (f (C2 ∷ C2 ∷ l)) (f (C3 ∷ C3 ∷ l)))
+extend_step Y f [] = empty
+extend_step Y f (a ∷ l) = union (f (next a ∷ previous a ∷ l)) (f (previous a ∷ next a ∷ l))
+extend_step K f [] = empty
+extend_step K f (_ ∷ []) = empty
+extend_step K f (a ∷ b ∷ l) = cond (same a b) empty (f (add a b ∷ l))
+extend_step H f [] = empty
+extend_step H f (_ ∷ []) = empty
+extend_step H f (a ∷ b ∷ l) =
+  cond (same a b) (union (f (next a ∷ next a ∷ l)) (f (previous a ∷ previous a ∷ l))) (f (b ∷ a ∷ l))
+extend_step A f [] = empty
+extend_step A f (_ ∷ []) = empty
+extend_step A f (a ∷ b ∷ l) = cond (same a b) (f (after_a a b l)) empty
+
+-- The steps go from the last to the first.
+abbrev pub extend : List Step → List Color → Ctree
+extend [] l = branch l
+extend (s ∷ r) l = extend_step s (extend r) l
+
+abbrev pub pair : Color → Color → List Color
+pair a b = a ∷ a ∷ b ∷ b ∷ []
+
+abbrev pub first_colorings : List Step → Ctree
+first_colorings [] = extend [] (C1 ∷ C1 ∷ [])
+first_colorings (R _ ∷ r) = first_colorings r
+first_colorings (Y ∷ r) = extend r (C1 ∷ C2 ∷ C3 ∷ [])
+first_colorings (U ∷ r) = union (extend r (pair C1 C2)) (extend r (pair C1 C1))
+first_colorings (Back ∷ r) = extend (Back ∷ r) (C1 ∷ C1 ∷ [])
+first_colorings (H ∷ r) = extend (H ∷ r) (C1 ∷ C1 ∷ [])
+first_colorings (K ∷ r) = extend (K ∷ r) (C1 ∷ C1 ∷ [])
+first_colorings (A ∷ r) = extend (A ∷ r) (C1 ∷ C1 ∷ [])
+
+-- The ring colorings that extend to a coloring of the whole map.
+abbrev pub colorings : List Step → Ctree
+colorings program = cons_rotated (first_colorings (reverse program))

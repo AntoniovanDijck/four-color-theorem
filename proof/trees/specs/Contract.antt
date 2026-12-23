@@ -1,0 +1,206 @@
+-- Contracting a configuration, and the test that it is reducible.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, take, true, ℕ, ◌%◌, ◌&&◌, ◌+◌, ◌++◌, ◌-◌, ◌∷◌, ◌||◌
+from std.List use reverse
+from native.List use replicate
+from Rattle.trees.specs.Tree use Ctree, cons_rotated, disjoint, empty
+from Rattle.trees.specs.Program use A, Back, H, K, R, Step, U, Y, colorings, kernel_size, ring_size, rotate
+from Rattle.trees.specs.Kempe use unreached
+
+pub record Config : Type 0 where
+  pub symmetric : Bool
+  pub contract : List ℕ
+  pub program : List Step
+
+-- Which faces are chosen, on the ring and inside it.
+abbrev pub Mask : Type 0
+Mask = List Bool × List Bool
+
+abbrev pub rotate_back : ℕ → List Bool → List Bool
+rotate_back n l = rotate (length l - n % length l) l
+
+abbrev pub count : Bool → List Bool → ℕ
+count _ [] = 0
+count b (c ∷ r) = count b r + cond (cond b c (not c)) 1 0
+
+abbrev pub all_true : List Bool → Bool
+all_true [] = true
+all_true (b ∷ r) = b && all_true r
+
+abbrev pub mask_size : List Step → ℕ
+mask_size [] = 0
+mask_size (R _ ∷ r) = mask_size r
+mask_size (Y ∷ []) = 0
+mask_size (Y ∷ s ∷ r) = mask_size (s ∷ r) + 1
+mask_size (H ∷ r) = mask_size r + 3
+mask_size (Back ∷ _) = 0
+mask_size (U ∷ _) = 0
+mask_size (K ∷ _) = 0
+mask_size (A ∷ _) = 0
+
+abbrev pub contains : List ℕ → ℕ → Bool
+contains [] _ = false
+contains (m ∷ r) n = eqb m n || contains r n
+
+abbrev pub mask_from : List ℕ → ℕ → ℕ → List Bool
+mask_from _ _ zero = []
+mask_from edges i (suc n) = contains edges i ∷ mask_from edges (suc i) n
+
+abbrev pub contract_mask : Config → List Bool
+contract_mask c = mask_from c.contract 0 (mask_size c.program)
+
+abbrev pub not_sparse : Bool → Bool → Bool → Bool
+not_sparse a b c = cond a (b || c) (b && c)
+
+abbrev pub Steps : Type 0
+Steps = Option (List Step)
+
+abbrev pub add_steps : List Step → Steps → Steps
+add_steps _ None = None
+add_steps [] (Some r) = Some r
+add_steps (s ∷ _) (Some r) = Some (s ∷ r)
+
+-- What a program is that was built from its last step to its first.
+abbrev pub backwards : Steps → Steps
+backwards None = None
+backwards (Some r) = Some (reverse r)
+
+abbrev pub last_y : List Bool → Steps
+last_y (a ∷ b ∷ c ∷ _) = cond (not_sparse a b c) None (Some (cond (a || b || c) [] [ Y ]))
+last_y _ = None
+
+abbrev pub y_steps : Bool → Bool → Bool → List Step
+y_steps a b c = cond (a || b) [] [ cond c U Y ]
+
+abbrev pub h_steps : Bool → Bool → Bool → Bool → Bool → List Step
+h_steps b1 b2 b3 b4 b5 =
+  cond b3 []
+    (cond b1 (cond b2 [ A ] (cond b5 [] [ K ]))
+      (cond b2 (cond b4 [] [ K ])
+        (cond b4 [ cond b5 U Y ] [ cond b5 Y H ])))
+
+abbrev pub contracted : List Step → List Bool → List Bool → Steps
+contracted [] _ _ = None
+contracted (R n ∷ r) ring inner =
+  add_steps [ R (count false (take (n % length ring) (rotate_back n ring))) ] (contracted r (rotate_back n ring) inner)
+contracted (Y ∷ []) ring _ = last_y ring
+contracted (Y ∷ s ∷ r) (a ∷ b ∷ ring) (c ∷ inner) =
+  cond (not_sparse a b c) None (add_steps (y_steps a b c) (contracted (s ∷ r) (c ∷ ring) inner))
+contracted (Y ∷ s ∷ r) _ _ = None
+contracted (H ∷ r) (b1 ∷ b2 ∷ ring) (b3 ∷ b4 ∷ b5 ∷ inner) =
+  cond (not_sparse b3 b1 b4 || not_sparse b3 b2 b5 || (b1 && b2 && all_true ring)) None
+    (add_steps (h_steps b1 b2 b3 b4 b5) (contracted r (b4 ∷ b5 ∷ ring) inner))
+contracted (H ∷ r) _ _ = None
+contracted (Back ∷ _) _ _ = None
+contracted (U ∷ _) _ _ = None
+contracted (K ∷ _) _ _ = None
+contracted (A ∷ _) _ _ = None
+
+abbrev pub no_mask : Mask
+no_mask = ([], [])
+
+abbrev pub band_y : Bool → Mask → Mask
+band_y b (a0 ∷ a1 ∷ ring, inner) = ((b || a0) ∷ false ∷ (b || a1) ∷ ring, inner)
+band_y b _ = no_mask
+
+abbrev pub band_h : Bool → Bool → Bool → Mask → Mask
+band_h b1 b0 b2 (a0 ∷ a1 ∷ a2 ∷ ring, inner) = ((b0 || a0) ∷ b1 ∷ (b2 || a2) ∷ ring, (b0 || b1 || b2 || a1) ∷ inner)
+band_h _ _ _ _ = no_mask
+
+-- The faces beside the contracted edges.
+abbrev pub band : List Step → List Bool → Mask
+band [] _ = no_mask
+band (R n ∷ r) mask = (rotate n (band r mask).0, (band r mask).1)
+band (Y ∷ []) _ = (false ∷ false ∷ false ∷ [], [])
+band (Y ∷ s ∷ r) [] = no_mask
+band (Y ∷ s ∷ r) (b ∷ mask) = band_y b (band (s ∷ r) mask)
+band (H ∷ r) (b1 ∷ b0 ∷ b2 ∷ mask) = band_h b1 b0 b2 (band r mask)
+band (H ∷ r) _ = no_mask
+band (Back ∷ _) _ = no_mask
+band (U ∷ _) _ = no_mask
+band (K ∷ _) _ = no_mask
+band (A ∷ _) _ = no_mask
+
+abbrev pub or_first : Bool → List Bool → List Bool
+or_first _ [] = []
+or_first b (a ∷ r) = (a || b) ∷ r
+
+abbrev pub first_or : Bool → List Bool → Bool
+first_or b [] = b
+first_or _ (a ∷ _) = a
+
+abbrev pub near_end : Mask → Mask
+near_end (b0 ∷ b1 ∷ [], _) = (b1 ∷ b0 ∷ [], [])
+near_end m = m
+
+abbrev pub near_y : Mask → Bool → Bool → Bool → Mask → Mask
+near_y _ b0 b1 b2 (a0 ∷ a2 ∷ ring, inner) = ((a0 || b1) ∷ (b0 || b2) ∷ (a2 || b1) ∷ ring, inner)
+near_y m _ _ _ _ = m
+
+abbrev pub near_h : Mask → Bool → Bool → Bool → List Bool → Mask → Mask
+near_h _ b0 b1 b rest (a0 ∷ a1 ∷ ring, inner) =
+  ((a0 || b1) ∷ (b0 || b || first_or b0 rest) ∷ or_first b1 ring, (a1 || b1) ∷ inner)
+near_h m _ _ _ _ _ = m
+
+-- The faces next to those of the mask.
+abbrev pub near : List Step → Mask → Mask
+near [] m = near_end m
+near (R n ∷ r) m = (rotate n (near r (rotate_back n m.0, m.1)).0, (near r (rotate_back n m.0, m.1)).1)
+near (Y ∷ r) (b0 ∷ b1 ∷ b2 ∷ ring, inner) = near_y (b0 ∷ b1 ∷ b2 ∷ ring, inner) b0 b1 b2 (near r (b0 ∷ b2 ∷ ring, inner))
+near (Y ∷ r) m = m
+near (H ∷ r) (b0 ∷ b1 ∷ ring, b ∷ inner) = near_h (b0 ∷ b1 ∷ ring, b ∷ inner) b0 b1 b ring (near r (b0 ∷ b ∷ ring, inner))
+near (H ∷ r) m = m
+near (Back ∷ _) m = m
+near (U ∷ _) m = m
+near (K ∷ _) m = m
+near (A ∷ _) m = m
+
+abbrev pub one_from : ℕ → ℕ → ℕ → List Bool
+one_from _ _ zero = []
+one_from face i (suc n) = eqb i face ∷ one_from face (suc i) n
+
+-- The mask of one face inside the ring.
+abbrev pub one_face : List Step → ℕ → Mask
+one_face program face = (replicate (ring_size program) false, one_from face 0 (kernel_size program))
+
+abbrev pub chosen : List Bool → List Bool → List Bool
+chosen [] _ = []
+chosen (_ ∷ _) [] = []
+chosen (b ∷ mask) (x ∷ l) = cond b (x ∷ chosen mask l) (chosen mask l)
+
+abbrev pub is_triad : List Bool → Bool
+is_triad l = not (all_true l) && leb 3 (count true l)
+
+abbrev pub has_triad : Mask → List Step → ℕ → Bool
+has_triad _ _ zero = false
+has_triad m program (suc i) =
+  is_triad (chosen m.0 (near program (one_face program i)).0 ++ chosen m.1 (near program (one_face program i)).1)
+    || has_triad m program i
+
+abbrev pub is_valid : List Bool → List Step → Bool
+is_valid mask program =
+  cond (eqb (count true mask) 4) (has_triad (band program mask) program (kernel_size program))
+    (ltb 0 (count true mask) && leb (count true mask) 3)
+
+abbrev pub kept : Bool → Steps → Option Ctree
+kept _ None = None
+kept false (Some _) = None
+kept true (Some steps) = Some (colorings steps)
+
+-- The ring colorings that extend to the contracted configuration, if the contract is valid.
+abbrev pub contract_colorings : Config → Option Ctree
+contract_colorings c =
+  kept (is_valid (contract_mask c) c.program)
+    (contracted c.program (replicate (ring_size c.program) false) (contract_mask c))
+
+abbrev pub left_of : ℕ → ℕ → Ctree → Ctree
+left_of n (suc (suc h)) t = unreached h n t
+left_of _ (suc zero) _ = empty
+left_of _ zero _ = empty
+
+abbrev pub avoids : Option Ctree → Ctree → Bool
+avoids None _ = false
+avoids (Some t) left = disjoint t left
+
+abbrev pub is_reducible : ℕ → Config → Bool
+is_reducible n c = avoids (contract_colorings c) (left_of n (ring_size c.program) (colorings c.program))

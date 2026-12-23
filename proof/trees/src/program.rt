@@ -1,0 +1,240 @@
+//! Construction programs of configurations, and the ring colorings that extend to the maps that they build.
+
+use crate::color::Color;
+use crate::ctree;
+use crate::ctree::Ctree;
+use std::marker::Model;
+
+/// One step of a construction: a rotation of the ring, or a new piece at its start.
+#[derive(Clone, Copy)]
+pub enum Step {
+    R(usize),
+    Back,
+    Y,
+    H,
+    U,
+    K,
+    A,
+}
+
+impl Model for Step {
+    ghost Value = { specs.program.Step };
+    ghost R = { specs.program.R };
+    ghost Back = { specs.program.Back };
+    ghost Y = { specs.program.Y };
+    ghost H = { specs.program.H };
+    ghost U = { specs.program.U };
+    ghost K = { specs.program.K };
+    ghost A = { specs.program.A };
+}
+
+/// The number of edges in the ring. Panics if there are too many.
+#[partial]
+pub fn ring_size(program: &[Step]) -> usize
+    ensures { result ≡ specs.program.ring_size program.now }
+{
+    match program.split_first() {
+        None => 2,
+        Some((step, rest)) => {
+            let n = ring_size(rest);
+            assert!(n < 1000);
+            match *step {
+                Step::R(_) => n,
+                Step::Back => n,
+                Step::H => n,
+                Step::Y => n + 1,
+                Step::U => n + 2,
+                Step::K => if n < 2 { 1 } else { n - 1 },
+                Step::A => if n > 2 { n - 2 } else { n },
+            }
+        }
+    }
+}
+
+/// The number of faces inside the ring. Panics if there are too many.
+#[partial]
+pub fn kernel_size(program: &[Step]) -> usize
+    ensures { result ≡ specs.program.kernel_size program.now }
+{
+    match program.split_first() {
+        None => 0,
+        Some((step, rest)) => {
+            let n = kernel_size(rest);
+            assert!(n < 1000);
+            match *step {
+                Step::H => n + 1,
+                _ => n,
+            }
+        }
+    }
+}
+
+/// Brings `by` to the front.
+fn rotate_to(by: Color, color: Color) -> Color
+    ensures { result ≡ specs.program.rotate_to by color }
+{
+    match by {
+        Color::C0 => color,
+        Color::C1 => color,
+        Color::C2 => color.previous(),
+        Color::C3 => color.next(),
+    }
+}
+
+fn single(color: Color, t: Ctree) -> Ctree
+    ensures { result ≡ specs.program.single color t }
+{
+    match color {
+        Color::C0 => Ctree::Empty,
+        Color::C1 => ctree::cons(t, Ctree::Empty, Ctree::Empty),
+        Color::C2 => ctree::cons(Ctree::Empty, t, Ctree::Empty),
+        Color::C3 => ctree::cons(Ctree::Empty, Ctree::Empty, t),
+    }
+}
+
+/// The tree of one coloring, with its colors rotated and maybe swapped.
+fn path(by: Color, swapped: bool, trace: &[Color]) -> Ctree
+    ensures { result ≡ specs.program.path by swapped trace.now }
+{
+    match trace.split_first() {
+        None => ctree::simple_leaf(),
+        Some((first, rest)) => {
+            let color = rotate_to(by, *first);
+            single(if swapped { color.swap() } else { color }, path(by, swapped, rest))
+        }
+    }
+}
+
+fn even_path(by: Color, trace: &[Color]) -> Ctree
+    ensures { result ≡ specs.program.even_path by trace.now }
+{
+    match trace.split_first() {
+        None => ctree::simple_leaf(),
+        Some((first, rest)) => match rotate_to(by, *first) {
+            Color::C0 => Ctree::Empty,
+            Color::C1 => single(Color::C1, even_path(by, rest)),
+            Color::C2 => single(Color::C2, path(by, false, rest)),
+            Color::C3 => single(Color::C2, path(by, true, rest)),
+        },
+    }
+}
+
+fn branch(trace: &[Color]) -> Ctree
+    ensures { result ≡ specs.program.branch trace.now }
+{
+    if trace.len() < 2 || trace[1].same(Color::C0) {
+        return Ctree::Empty;
+    }
+    even_path(trace[1], &trace[2..])
+}
+
+fn one_then(a: Color, trace: &[Color]) -> Vec<Color>
+    ensures { result ≡ a ∷ trace.now }
+{
+    let mut list = Vec::new();
+    list.push(a);
+    list.extend_from_slice(trace);
+    list
+}
+
+fn two_then(a: Color, b: Color, trace: &[Color]) -> Vec<Color>
+    ensures { result ≡ a ∷ b ∷ trace.now }
+{
+    let mut list = Vec::new();
+    list.push(a);
+    list.push(b);
+    list.extend_from_slice(trace);
+    list
+}
+
+fn rotated(trace: &[Color], by: usize) -> Vec<Color>
+    ensures { result ≡ specs.program.rotate by trace.now }
+{
+    let mut list = Vec::new();
+    if trace.len() > 0 {
+        let start = by % trace.len();
+        list.extend_from_slice(&trace[start..]);
+        list.extend_from_slice(&trace[..start]);
+    }
+    list
+}
+
+/// The ring colorings that extend `trace` over these steps, which go from the last to the first.
+fn extend(steps: &[Step], trace: &[Color]) -> Ctree
+    ensures { result ≡ specs.program.extend steps.now trace.now }
+{
+    match steps.split_first() {
+        None => branch(trace),
+        Some((step, rest)) => match *step {
+            Step::R(by) => extend(rest, &rotated(trace, by)),
+            Step::Back => {
+                if trace.len() < 2 { Ctree::Empty } else { extend(rest, &rotated(trace, trace.len() - 1)) }
+            }
+            Step::U => {
+                let one = extend(rest, &two_then(Color::C1, Color::C1, trace));
+                let two = extend(rest, &two_then(Color::C2, Color::C2, trace));
+                let three = extend(rest, &two_then(Color::C3, Color::C3, trace));
+                ctree::union(&one, &ctree::union(&two, &three))
+            }
+            Step::Y => {
+                if trace.len() < 1 {
+                    return Ctree::Empty;
+                }
+                let a = trace[0].next();
+                let b = trace[0].previous();
+                let left = extend(rest, &two_then(a, b, &trace[1..]));
+                ctree::union(&left, &extend(rest, &two_then(b, a, &trace[1..])))
+            }
+            Step::K => {
+                if trace.len() < 2 || trace[0].same(trace[1]) {
+                    return Ctree::Empty;
+                }
+                extend(rest, &one_then(trace[0].add(trace[1]), &trace[2..]))
+            }
+            Step::H => {
+                if trace.len() < 2 {
+                    return Ctree::Empty;
+                }
+                if trace[0].same(trace[1]) {
+                    let a = trace[0].next();
+                    let b = trace[0].previous();
+                    let left = extend(rest, &two_then(a, a, &trace[2..]));
+                    ctree::union(&left, &extend(rest, &two_then(b, b, &trace[2..])))
+                } else {
+                    extend(rest, &two_then(trace[1], trace[0], &trace[2..]))
+                }
+            }
+            Step::A => {
+                if trace.len() < 2 || !trace[0].same(trace[1]) {
+                    return Ctree::Empty;
+                }
+                if trace.len() == 2 { extend(rest, trace) } else { extend(rest, &trace[2..]) }
+            }
+        },
+    }
+}
+
+fn first_colorings(steps: &[Step]) -> Ctree
+    ensures { result ≡ specs.program.first_colorings steps.now }
+{
+    match steps.split_first() {
+        None => extend(steps, &two_then(Color::C1, Color::C1, &[])),
+        Some((step, rest)) => match *step {
+            Step::R(_) => first_colorings(rest),
+            Step::Y => extend(rest, &two_then(Color::C1, Color::C2, &one_then(Color::C3, &[]))),
+            Step::U => {
+                let one = extend(rest, &two_then(Color::C1, Color::C1, &two_then(Color::C2, Color::C2, &[])));
+                let two = extend(rest, &two_then(Color::C1, Color::C1, &two_then(Color::C1, Color::C1, &[])));
+                ctree::union(&one, &two)
+            }
+            _ => extend(steps, &two_then(Color::C1, Color::C1, &[])),
+        },
+    }
+}
+
+/// The ring colorings that extend to a coloring of the whole map. The steps go from the last to the first.
+pub fn colorings(steps: &[Step]) -> Ctree
+    ensures { result ≡ specs.cons_rotated (specs.program.first_colorings steps.now) }
+{
+    ctree::cons_rotated(first_colorings(steps))
+}

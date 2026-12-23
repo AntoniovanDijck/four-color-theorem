@@ -1,0 +1,180 @@
+from ml.Base.Cases use ex_recᵖ
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Prod
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use And-intro, Exists-intro, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Mathlib.Data.Set.Basic use Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership, Set-of_pred
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder
+from ml.Mathlib.Order.Monotone.Defs use Monotone
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub SetRel-id {ℓu_1} : {α : Type ℓu_1} → Set {ℓu_1} (Prod {ℓu_1, ℓu_1} α α)
+SetRel-id {α} = Set-of_pred {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α} (λ x. Eqᵖ {ℓu_1} α x.0 x.1)
+
+abbrev pub SetRel-mem-id {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Prod {ℓu_1, ℓu_1} α α in
+    let s2 = Set {ℓu_1} s1 in
+    let s3 : s2 = SetRel-id {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (a₁ : α) → (a₂ : α) → ◌↔◌ {0, ℓu_1} (Membership-mem {ℓu_1, ℓu_1}
+    {α = s1} {γ = s2} ⦃i = Set-inst_membership {ℓu_1} {α = s1}⦄ s3 (record { 0 = a₁; 1 = a₂ })) (◌≡◌ {ℓu_1}
+    {A = α} a₁ a₂)
+SetRel-mem-id = λ α.
+  let s1 = Prod {ℓu_1, ℓu_1} α α in
+  let s2 = Set {ℓu_1} s1 in
+  let s3 : s2 = SetRel-id {ℓu_1} {α = α} in
+  λ cα. λ a₁. λ a₂.
+  let s4 : Ω = (Set-inst_membership {ℓu_1} {α = s1}).mem s3 (record { 0 = a₁; 1 = a₂ }) in
+  (λ x. ≡ᵖ_elim {ℓu_1} α cα a₁ a₂ ((Iff-rfl {a = s4}).0 x.out), λ x. record { out = (Iff-rfl {a = s4}).1
+  (≡ᵖ_intro {ℓu_1} α a₁ a₂ x) })
+
+abbrev pub SetRel-comp {ℓu_1 ℓu_2 ℓu_3} : {α : Type ℓu_1} {β : Type ℓu_2} {γ : Type ℓu_3} (R : Set {ℓu_1 ⊔ ℓu_2}
+    (Prod {ℓu_1, ℓu_2} α β)) (S : Set {ℓu_2 ⊔ ℓu_3} (Prod {ℓu_2, ℓu_3} β γ)) → Set {ℓu_1 ⊔ ℓu_3}
+    (Prod {ℓu_1, ℓu_3} α γ)
+SetRel-comp {α} {β} {γ} R S = Set-of_pred {ℓu_1 ⊔ ℓu_3} {α = Prod {ℓu_1, ℓu_3} α γ} (λ x. Existsᵖ {ℓu_2}
+  β (λ b. Andᵖ ((Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = Prod {ℓu_1, ℓu_2} α β}).mem R (record {
+  0 = x.0; 1 = b })) ((Set-inst_membership {ℓu_2 ⊔ ℓu_3} {α = Prod {ℓu_2, ℓu_3} β γ}).mem S (record {
+  0 = b; 1 = x.1 }))))
+
+abbrev pub Monotone-rel_comp-match_1_3 {ℓu_1 ℓu_2 ℓu_3 ℓu_4} : (α : Type ℓu_1) (β : Type ℓu_3) (γ : Type ℓu_2)
+    (ι : Type ℓu_4) (f : ι → Set {ℓu_1 ⊔ ℓu_3} (Prod {ℓu_1, ℓu_3} α β)) (g : ι → Set {ℓu_2 ⊔ ℓu_3}
+    (Prod {ℓu_3, ℓu_2} β γ)) (a : ι) (motive : (x : Prod {ℓu_1, ℓu_2} α γ) → El ((Set-inst_membership {ℓu_1 ⊔ ℓu_2}
+    {α = Prod {ℓu_1, ℓu_2} α γ}).mem (SetRel-comp {ℓu_1, ℓu_3, ℓu_2} {α = α} {β = β} {γ = γ}
+    (f a) (g a)) x) → Ω) (x : Prod {ℓu_1, ℓu_2} α γ) (x' : Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+    {α = Prod {ℓu_1, ℓu_2} α γ} {γ = Set {ℓu_1 ⊔ ℓu_2} (Prod {ℓu_1, ℓu_2} α γ)} ⦃i = Set-inst_membership {ℓu_1 ⊔ ℓu_2}
+    {α = Prod {ℓu_1, ℓu_2} α γ}⦄ (SetRel-comp {ℓu_1, ℓu_3, ℓu_2} {α = α} {β = β} {γ = γ} (f
+    a) (g a)) x) (h_1 : (x1 : α) → (x2 : γ) → (x3 : Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+    {α = Prod {ℓu_1, ℓu_2} α γ} {γ = Set {ℓu_1 ⊔ ℓu_2} (Prod {ℓu_1, ℓu_2} α γ)} ⦃i = Set-inst_membership {ℓu_1 ⊔ ℓu_2}
+    {α = Prod {ℓu_1, ℓu_2} α γ}⦄ (SetRel-comp {ℓu_1, ℓu_3, ℓu_2} {α = α} {β = β} {γ = γ} (f
+    a) (g a)) (record { 0 = x1; 1 = x2 })) → El (motive (record { 0 = x1; 1 = x2 }) x3.out)) → El (motive x
+    x'.out)
+Monotone-rel_comp-match_1_3 α β γ ι f g a motive x x' h_1 = h_1 x.0 x.1 x'
+
+abbrev pub Monotone-rel_comp-match_1_1 {ℓu_1 ℓu_2 ℓu_3 ℓu_4} : (α : Type ℓu_1) → (β : Type ℓu_3) →
+    let s1 = Prod {ℓu_1, ℓu_3} α β in
+    let s2 = Set {ℓu_1 ⊔ ℓu_3} s1 in
+    let s3 : Membership {ℓu_1 ⊔ ℓu_3, ℓu_1 ⊔ ℓu_3} s1 s2 = Set-inst_membership {ℓu_1 ⊔ ℓu_3} {α = s1} in
+    let s4 : s2 → s1 → Ω = s3.mem in
+    (γ : Type ℓu_2) →
+    let s5 = Prod {ℓu_3, ℓu_2} β γ in
+    let s6 = Set {ℓu_2 ⊔ ℓu_3} s5 in
+    let s7 = Prod {ℓu_1, ℓu_2} α γ in
+    let s8 = Set {ℓu_1 ⊔ ℓu_2} s7 in
+    let s9 : Membership {ℓu_2 ⊔ ℓu_3, ℓu_2 ⊔ ℓu_3} s5 s6 = Set-inst_membership {ℓu_2 ⊔ ℓu_3} {α = s5} in
+    let s10 : s6 → s5 → Ω = s9.mem in
+    (ι : Type ℓu_4) → (f : ι → s2) → (g : ι → s6) → (a : ι) →
+    let s11 : s8 = SetRel-comp {ℓu_1, ℓu_3, ℓu_2} {α = α} {β = β} {γ = γ} (f a) (g a) in
+    (a' : α) → (a'' : γ) →
+    let s12 : β → Ω = λ b. Andᵖ (s4 (f a) (record { 0 = a'; 1 = b })) (s10 (g a) (record { 0 = b; 1 = a'' })) in
+    (motive : El ((Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s7}).mem s11 (record { 0 = a'; 1 = a'' })) →
+    Ω) → (x : Membership-mem {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} {α = s7} {γ = s8} ⦃i = Set-inst_membership {ℓu_1 ⊔ ℓu_2}
+    {α = s7}⦄ s11 (record { 0 = a'; 1 = a'' })) → (h_1 : (b : β) →
+    let s13 : Ω = s4 (f a) (record { 0 = a'; 1 = b }) in
+    let s14 : Ω = s10 (g a) (record { 0 = b; 1 = a'' }) in
+    (hab : Membership-mem {ℓu_1 ⊔ ℓu_3, ℓu_1 ⊔ ℓu_3} {α = s1} {γ = s2} ⦃i = s3⦄ (f a) (record {
+    0 = a'; 1 = b })) → (hbc : Membership-mem {ℓu_2 ⊔ ℓu_3, ℓu_2 ⊔ ℓu_3} {α = s5} {γ = s6} ⦃i = s9⦄
+    (g a) (record { 0 = b; 1 = a'' })) →
+    let s15 : (El s13) × El s14 = And-intro {a = s13} {b = s14} hab.out hbc.out in
+    El (motive (∃ᵖ_intro {ℓu_3, 0} β s12 (λ b1. El (Andᵖ (s4 (f a) (record { 0 = a'; 1 = b1 })) (s10 (g
+    a) (record { 0 = b1; 1 = a'' })))) (λ _ x1. x1) (Exists-intro {ℓu_3} {α = β} {p = s12} b (∧ᵖ_intro
+    s13 s14 s15.0 s15.1))))) → El (motive x.out)
+Monotone-rel_comp-match_1_1 = λ α. λ β.
+  let s1 = Prod {ℓu_1, ℓu_3} α β in
+  let s2 = Set {ℓu_1 ⊔ ℓu_3} s1 in
+  let s3 : Membership {ℓu_1 ⊔ ℓu_3, ℓu_1 ⊔ ℓu_3} s1 s2 = Set-inst_membership {ℓu_1 ⊔ ℓu_3} {α = s1} in
+  let s4 : s2 → s1 → Ω = s3.mem in
+  λ γ.
+  let s5 = Prod {ℓu_3, ℓu_2} β γ in
+  let s6 = Set {ℓu_2 ⊔ ℓu_3} s5 in
+  let s7 = Prod {ℓu_1, ℓu_2} α γ in
+  let s8 = Set {ℓu_1 ⊔ ℓu_2} s7 in
+  let s9 : Membership {ℓu_2 ⊔ ℓu_3, ℓu_2 ⊔ ℓu_3} s5 s6 = Set-inst_membership {ℓu_2 ⊔ ℓu_3} {α = s5} in
+  let s10 : s6 → s5 → Ω = s9.mem in
+  λ ι. λ f. λ g. λ a.
+  let s11 : s8 = SetRel-comp {ℓu_1, ℓu_3, ℓu_2} {α = α} {β = β} {γ = γ} (f a) (g a) in
+  λ a'. λ a''.
+  let s12 : β → Ω = λ b. Andᵖ (s4 (f a) (record { 0 = a'; 1 = b })) (s10 (g a) (record { 0 = b; 1 = a'' })) in
+  λ motive. λ x. λ h_1. ex_recᵖ {ℓu_3, 0} β s12 (El (motive x.out)) (λ x1 _ _. x1) x.out (λ w h.
+  let s13 : Ω = s4 (f a) (record { 0 = a'; 1 = w }) in
+  let s14 : Ω = s10 (g a) (record { 0 = w; 1 = a'' }) in
+  h_1 w (record { out = ∧ᵖ_left s13 s14 h }) (record { out = ∧ᵖ_right s13 s14 h }))
+
+abbrev pub Monotone-rel_comp {ℓu_1 ℓu_2 ℓu_3 ℓu_6} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    let s2 = Set {ℓu_1 ⊔ ℓu_2} s1 in
+    let s3 : Preorder {ℓu_1 ⊔ ℓu_2} s2 = (Set-inst_distrib_lattice {ℓu_1 ⊔ ℓu_2} {α = s1}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    (γ : Type ℓu_3) →
+    let s4 = Prod {ℓu_2, ℓu_3} β γ in
+    let s5 = Set {ℓu_2 ⊔ ℓu_3} s4 in
+    let s6 : Preorder {ℓu_2 ⊔ ℓu_3} s5 = (Set-inst_distrib_lattice {ℓu_2 ⊔ ℓu_3} {α = s4}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    let s7 = Prod {ℓu_1, ℓu_3} α γ in
+    let s8 = Set {ℓu_1 ⊔ ℓu_3} s7 in
+    let s9 : Preorder {ℓu_1 ⊔ ℓu_3} s8 = (Set-inst_distrib_lattice {ℓu_1 ⊔ ℓu_3} {α = s7}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+    (ι : Type ℓu_6) → (i1 : Preorder {ℓu_6} ι) → (f : ι → s2) → (g : ι → s5) → (hf : Monotone {ℓu_6, ℓu_1 ⊔ ℓu_2}
+    {α = ι} {β = s2} ⦃i1 = i1⦄ ⦃i2 = s3⦄ f) → (hg : Monotone {ℓu_6, ℓu_2 ⊔ ℓu_3} {α = ι}
+    {β = s5} ⦃i1 = i1⦄ ⦃i2 = s6⦄ g) → Monotone {ℓu_6, ℓu_1 ⊔ ℓu_3} {α = ι} {β = s8} ⦃i1 = i1⦄
+    ⦃i2 = s9⦄ (λ x. SetRel-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {γ = γ} (f x) (g x))
+Monotone-rel_comp = λ α. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  let s2 = Set {ℓu_1 ⊔ ℓu_2} s1 in
+  let s3 : Preorder {ℓu_1 ⊔ ℓu_2} s2 = (Set-inst_distrib_lattice {ℓu_1 ⊔ ℓu_2} {α = s1}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  λ γ.
+  let s4 = Prod {ℓu_2, ℓu_3} β γ in
+  let s5 = Set {ℓu_2 ⊔ ℓu_3} s4 in
+  let s6 : Preorder {ℓu_2 ⊔ ℓu_3} s5 = (Set-inst_distrib_lattice {ℓu_2 ⊔ ℓu_3} {α = s4}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s7 = Prod {ℓu_1, ℓu_3} α γ in
+  let s8 = Set {ℓu_1 ⊔ ℓu_3} s7 in
+  let s9 : Preorder {ℓu_1 ⊔ ℓu_3} s8 = (Set-inst_distrib_lattice {ℓu_1 ⊔ ℓu_3} {α = s7}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  λ ι. λ i1. λ f. λ g. λ hf. λ hg.
+  let s10 : s2 → s1 → Ω = (Set-inst_membership {ℓu_1 ⊔ ℓu_2} {α = s1}).mem in
+  let s11 : s2 → s2 → Ω = s3.to_le.le in
+  let s12 : s8 → s8 → Ω = s9.to_le.le in
+  let s13 : s8 → s7 → Ω = (Set-inst_membership {ℓu_1 ⊔ ℓu_3} {α = s7}).mem in
+  let s14 : s5 → s4 → Ω = (Set-inst_membership {ℓu_2 ⊔ ℓu_3} {α = s4}).mem in
+  let s15 : s5 → s5 → Ω = s6.to_le.le in
+  let s16 : ι → ι → Ω = i1.to_le.le in
+  record { out = ∀ᵖ_intro {ℓu_6} ι (λ x. Allᵖ {ℓu_6} ι (λ b. Allᵖ {0} (El (s16 x b)) (λ _. s12
+  (SetRel-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {γ = γ} (f x) (g x)) (SetRel-comp {ℓu_1, ℓu_2, ℓu_3}
+  {α = α} {β = β} {γ = γ} (f b) (g b))))) (λ x.
+  let s17 : s8 = SetRel-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {γ = γ} (f x) (g x) in
+  ∀ᵖ_intro {ℓu_6} ι (λ x1. Allᵖ {0} (El (s16 x x1)) (λ _. s12 s17 (SetRel-comp {ℓu_1, ℓu_2, ℓu_3}
+  {α = α} {β = β} {γ = γ} (f x1) (g x1)))) (λ x1.
+  let s18 = El (s16 x x1) in
+  let s19 : s8 = SetRel-comp {ℓu_1, ℓu_2, ℓu_3} {α = α} {β = β} {γ = γ} (f x1) (g x1) in
+  ∀ᵖ_intro {0} s18 (λ _. s12 s17 s19) (λ hij. ∀ᵖ_intro {ℓu_1 ⊔ ℓu_3} s7 (λ x2. Allᵖ {0} (El (s13
+  s17 x2)) (λ _. s13 s19 x2)) (λ x2. ∀ᵖ_intro {0} (El (s13 s17 x2)) (λ _. s13 s19 x2) (λ x3. Monotone-rel_comp-match_1_3 {ℓu_1, ℓu_3, ℓu_2, ℓu_6}
+  α β γ ι f g x (λ x4 _. s13 s19 x4) x2 (record { out = x3 }) (λ x4 x5 x6. Monotone-rel_comp-match_1_1 {ℓu_1, ℓu_3, ℓu_2, ℓu_6}
+  α β γ ι f g x x4 x5 (λ _. s13 s19 (record { 0 = x4; 1 = x5 })) x6 (λ b hab hbc.
+  let s20 : Ω = s10 (f x1) (record { 0 = x4; 1 = b }) in
+  let s21 : Ω = s14 (g x1) (record { 0 = b; 1 = x5 }) in
+  ∃ᵖ_of {ℓu_2} β (λ b1. Andᵖ (s10 (f x1) (record { 0 = x4; 1 = b1 })) (s14 (g x1) (record { 0 = b1; 1 = x5 })))
+  b (∧ᵖ_intro s20 s21 (∀ᵖ_elim {0} (El (s10 (f x) (record { 0 = x4; 1 = b }))) (λ _. s20) (∀ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s1 (λ a. Allᵖ {0} (El (s10 (f x) a)) (λ _. s10 (f x1) a)) (∀ᵖ_elim {0} s18 (λ _. s11 (f x) (f x1)) (∀ᵖ_elim {ℓu_6}
+  ι (λ x7. Allᵖ {0} (El (s16 x x7)) (λ _. s11 (f x) (f x7))) (∀ᵖ_elim {ℓu_6} ι (λ a. Allᵖ {ℓu_6}
+  ι (λ x7. Allᵖ {0} (El (s16 a x7)) (λ _. s11 (f a) (f x7)))) hf.out x) x1) hij) (record { 0 = x4; 1 = b }))
+  hab.out) (∀ᵖ_elim {0} (El (s14 (g x) (record { 0 = b; 1 = x5 }))) (λ _. s21) (∀ᵖ_elim {ℓu_2 ⊔ ℓu_3}
+  s4 (λ a. Allᵖ {0} (El (s14 (g x) a)) (λ _. s14 (g x1) a)) (∀ᵖ_elim {0} s18 (λ _. s15 (g x) (g x1)) (∀ᵖ_elim {ℓu_6}
+  ι (λ x7. Allᵖ {0} (El (s16 x x7)) (λ _. s15 (g x) (g x7))) (∀ᵖ_elim {ℓu_6} ι (λ x7. Allᵖ {ℓu_6}
+  ι (λ b1. Allᵖ {0} (El (s16 x7 b1)) (λ _. s15 (g x7) (g b1)))) hg.out x) x1) hij) (record { 0 = b; 1 = x5 }))
+  hbc.out))))))))) }
+
+abbrev pub SetRel-mem-id-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a₁ : α) →
+    (a₂ : α) →
+    let s1 : Ω = (Set-inst_membership {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α}).mem (SetRel-id {ℓu_1} {α = α})
+    (record { 0 = a₁; 1 = a₂ }) in
+    let s2 : Ω = Eqᵖ {ℓu_1} α a₁ a₂ in
+    ◌≡◌ {0} {A = Ω} s1 s2
+SetRel-mem-id-simp_1 = λ α. λ cα. λ a₁. λ a₂.
+  let s1 : Ω = (Set-inst_membership {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α}).mem (SetRel-id {ℓu_1} {α = α})
+  (record { 0 = a₁; 1 = a₂ }) in
+  let s2 : Ω = Eqᵖ {ℓu_1} α a₁ a₂ in
+  propext {a = s1} {b = s2} (λ x. ≡ᵖ_intro {ℓu_1} α a₁ a₂ ((SetRel-mem-id {ℓu_1} α cα a₁ a₂).0
+  (record { out = x })), λ x. ((SetRel-mem-id {ℓu_1} α cα a₁ a₂).1 (≡ᵖ_elim {ℓu_1} α cα a₁ a₂
+  x)).out)

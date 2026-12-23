@@ -1,0 +1,40 @@
+from ml.Base.Data use ℕ
+from ml.Base.Nat use Nat-add, Nat-div, Nat-shift_left
+from ml.Base.Notation use ◌<◌
+from ml.Base.Prop use Ω
+from ml.Init.Core use InvImage
+from ml.Init.Data.Nat.Log2 use Nat-log2
+from ml.Init.Prelude use Nat-dec_le, Nat-dec_lt, dite', inst_le_nat, inst_lt_nat, ite
+from ml.Init.WF use WellFounded-Nat-fix, WellFounded-Nat-fix-eq, wf_param
+from std.Path use ◌≡◌
+
+abbrev pub Nat-sqrt-iter-proof_1 : (n guess : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-div (Nat-add
+    guess (Nat-div n guess)) 2) guess) → InvImage {0, 0} {α = ℕ} {β = ℕ} (inst_lt_nat).lt (λ n1. n1) (Nat-div
+    (Nat-add guess (Nat-div n guess)) 2) guess
+Nat-sqrt-iter-proof_1 n guess h = record { out = h.out }
+
+unfoldable pub Nat-sqrt-iter : (n guess : ℕ) → ℕ
+Nat-sqrt-iter n guess = WellFounded-Nat-fix {0, 0} {α = ℕ} {motive = λ _. ℕ} (λ n1. n1) (λ guess1 a.
+  let s1 : ℕ = Nat-div (Nat-add guess1 (Nat-div n guess1)) 2 in
+  dite' {0} {α = ℕ} ((inst_lt_nat).lt s1 guess1) ⦃h = Nat-dec_lt s1 guess1⦄ (λ h. a s1 (Nat-sqrt-iter-proof_1
+  n guess1 (record { out = h })).out) (λ _. guess1)) guess
+
+pub Nat-sqrt-iter-eq_def : (n guess : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-sqrt-iter n guess) (dite' {0} {α = ℕ}
+    ((inst_lt_nat).lt (Nat-div (Nat-add guess (Nat-div n guess)) 2) guess) ⦃h = Nat-dec_lt (Nat-div (Nat-add guess
+    (Nat-div n guess)) 2) guess⦄ (λ _. Nat-sqrt-iter n (Nat-div (Nat-add guess (Nat-div n guess)) 2)) (λ _. guess))
+unfolding Nat-sqrt-iter
+Nat-sqrt-iter-eq_def n guess =
+  let s1 = wf_param {0} {α = ℕ} in
+  let s2 = s1 guess in
+  let s3 = s1 n in
+  let s4 = Nat-div (s1 (Nat-add s2 (Nat-div s3 guess))) 2 in
+  coe 1 0 (_. ◌≡◌ {0} {A = ℕ} (Nat-sqrt-iter n guess) (dite' {0} {α = ℕ} (wf_param {0} {α = Ω} ((inst_lt_nat).lt
+  s4 guess)) ⦃h = Nat-dec_lt s4 s2⦄ (λ _. Nat-sqrt-iter s3 s4) (λ _. s2))) (WellFounded-Nat-fix-eq {0, 0}
+  ℕ (λ _. ℕ) (λ n1. n1) (λ guess1 a.
+  let s5 : ℕ = Nat-div (Nat-add guess1 (Nat-div n guess1)) 2 in
+  dite' {0} {α = ℕ} ((inst_lt_nat).lt s5 guess1) ⦃h = Nat-dec_lt s5 guess1⦄ (λ h. a s5 (Nat-sqrt-iter-proof_1
+  n guess1 (record { out = h })).out) (λ _. guess1)) guess)
+
+abbrev pub Nat-sqrt : (n : ℕ) → ℕ
+Nat-sqrt n = ite {0} {α = ℕ} ((inst_le_nat).le n 1) ⦃h = Nat-dec_le n 1⦄ n (Nat-sqrt-iter n (Nat-shift_left
+  1 (Nat-add (Nat-div (Nat-log2 n) 2) 1)))

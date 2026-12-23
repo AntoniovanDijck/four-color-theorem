@@ -1,0 +1,880 @@
+from ml.Base.Cases use by_contra, ex_recᵖ, path-prop
+from ml.Base.Data use Bool, Bool-coded, Prod, Prod-coded, false, suc, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, Iff-symm, lt_of_lt_of_eq
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, LE, ◌<◌, ◌≤◌
+from ml.Base.Paths use El-cast, P-funext, P-sym
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Classical use choose, choose_spec, indefinite_description, prop_decidable
+from ml.Init.Core use inst_b_eq_prod, inst_decidable_eq_prod-match_3
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-cast, Int-inst_le_int, Int-inst_lt_int, Int-neg, Int-to_nat, inst_nat_cast_int
+from ml.Init.Data.Int.Lemmas use Int-to_nat_of_nonpos
+from ml.Init.Data.Int.LemmasAux use Int-to_nat-le
+from ml.Init.Data.Int.Order use Int-le-to_nat
+from ml.Init.Data.Nat.Basic use Nat-rec_aux, Nat-succ-eq-add-one
+from ml.Init.Data.Nat.Internal.Linear use Nat-Expr, Nat-Expr-add-con, Nat-Expr-eq_of_to_norm_poly-eq, Nat-Expr-num-con, Nat-Expr-to_norm_poly, Nat-Expr-to_norm_poly-nat, Nat-Expr-to_norm_poly-nat_eq, Nat-Expr-to_poly, Nat-Expr-to_poly-nat, Nat-Expr-to_poly-nat_eq, Nat-Expr-var-con, Nat-ExprCnstr, Nat-ExprCnstr-eq_false_of_is_unsat, Nat-ExprCnstr-to_norm_poly, Nat-ExprCnstr-to_norm_poly-nat, Nat-ExprCnstr-to_norm_poly-nat_eq, Nat-PolyCnstr, Nat-PolyCnstr-is_unsat, Nat-PolyCnstr-is_unsat-nat, Nat-PolyCnstr-is_unsat-nat_eq
+from ml.Init.Data.RArray use RArray-branch-con, RArray-leaf-con
+from ml.Init.Grind.Ring.Basic use Lean-Grind-Semiring, Semiring-nat_cast-add, Semiring-nat_cast-eq-of_nat
+from ml.Init.Prelude use BEq, BEq-mk, Bool-and, Decidable, List-beq, Nat-le-succ, Nat-zero-le, Subtype, closed-108d386c1fc5, closed-1b866a419d70, inst_decidable_eq_nat, inst_decidable_eq_nat-nat, inst_decidable_eq_nat-nat_eq, inst_le_nat
+from ml.Mathlib.Algebra.CharZero.Defs use CharZero, CharZero-mk
+from ml.Mathlib.Algebra.Group.Defs use AddGroup
+from ml.Mathlib.Algebra.Group.Int.Defs use Int-inst_add_comm_monoid, Int-inst_add_group
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid
+from ml.Mathlib.Algebra.GroupWithZero.NeZero use NeZero-one
+from ml.Mathlib.Algebra.Order.Group.Int use Int-inst_is_ordered_add_monoid
+from ml.Mathlib.Algebra.Order.Group.OrderIso use neg-le
+from ml.Mathlib.Algebra.Order.Group.Unbundled.Basic use neg-le-neg_iff
+from ml.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid, IsOrderedAddMonoid-to_add_left_mono, IsOrderedAddMonoid-to_add_right_mono
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use Int-inst_add_left_mono
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono, AddRightMono
+from ml.Mathlib.Algebra.Order.Ring.Cast use Int-cast-le
+from ml.Mathlib.Algebra.Order.Ring.Defs use IsOrderedRing
+from ml.Mathlib.Algebra.Ring.Defs use NonAssocRing-to_add_comm_group_with_one, NonAssocSemiring-to_add_comm_monoid_with_one, Ring, Ring-to_add_group_with_one, Ring-to_non_assoc_ring, Semiring, Semiring-to_non_assoc_semiring, inst_mul_zero_one_class_of_semiring
+from ml.Mathlib.Algebra.Ring.GrindInstances use Semiring-to_grind_semiring
+from ml.Mathlib.Basic.Nontrivial.Defs use Nontrivial
+from ml.Mathlib.Data.Int.Cast.Basic use Int-cast-nat_cast, Int-cast-neg, Int-cast-zero
+from ml.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne, AddGroupWithOne-to_add_group
+from ml.Mathlib.Data.Int.Order.Basic use Int-inst_linear_order, Int-inst_preorder
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_linear_order, Nat-inst_preorder
+from ml.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-zero
+from ml.Mathlib.Order.Basic use Eq-le, LE-Le-lt_of_ne, LE-Le-trans, LE-Le-trans', LT-Lt-le, le_trans', lt_iff_lt_of_le_iff_le
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_refl
+from ml.Mathlib.Order.GaloisConnection.Defs use GaloisConnection
+from ml.Mathlib.Order.Int.LeastGreatest use Int-greatest_of_bdd
+from ml.Mathlib.Order.Monotone.Basic use StrictMono-injective, StrictMono_nat_of_lt-succ
+from ml.Mathlib.Order.Monotone.Defs use Monotone, StrictMono
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub FloorRing-of_floor-proof_1 {ℓu_1} :
+    let s1 = ℤ → ℤ → Ω in
+    let s2 : s1 = (Int-inst_le_int).le in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s3 : AddCommMonoid {ℓu_1} α = i1.to_semiring.to_add_comm_monoid in
+    let s4 : ℤ → α = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    let s5 : α → α = i1.to_neg.neg in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s6 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    let s7 : LE {ℓu_1} α = s6.to_le in
+    let s8 : α → α → Ω = s7.le in
+    (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = s3⦄ ⦃i2 = s6⦄) → (floor : α → ℤ) → (gc_coe_floor : GaloisConnection {0, ℓu_1}
+    {α = ℤ} {β = α} ⦃i1 = Int-inst_preorder⦄ ⦃i2 = s6⦄ s4 floor) → (a : α) → (z : ℤ) → El
+    (Iffᵖ (s2 (Int-neg (floor (s5 a))) z) (s8 a (s4 z)))
+FloorRing-of_floor-proof_1 =
+  let s1 = ℤ → ℤ → Ω in
+  let s2 : s1 = (Int-inst_le_int).le in
+  λ α. λ cα. λ i1.
+  let s3 : AddCommMonoid {ℓu_1} α = i1.to_semiring.to_add_comm_monoid in
+  let s4 : ℤ → α = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s5 : α → α = i1.to_neg.neg in
+  λ i2.
+  let s6 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s7 : LE {ℓu_1} α = s6.to_le in
+  let s8 : α → α → Ω = s7.le in
+  λ i3. λ floor. λ gc_coe_floor.
+  let s9 = λ (a : Ω) (b : Ω). propext {a = a} {b = b} in
+  let s10 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s11 : s1 = (Int-inst_preorder).to_le.le in
+  let s12 : AddGroupWithOne {ℓu_1} α = Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄ in
+  λ a z.
+  let s13 : α = s5 a in
+  let s14 : ℤ = floor s13 in
+  let s15 : ℤ = Int-neg s14 in
+  let s16 : Ω = s2 (Int-neg z) s14 in
+  let s17 : ◌↔◌ {0, 0} (s10 s15 z) (s10 (Int-neg z) s14) = neg-le {0} ℤ ℤ_coded Int-inst_add_group Int-inst_le_int
+  Int-inst_add_left_mono (IsOrderedAddMonoid-to_add_right_mono {0} ℤ Int-inst_add_comm_monoid Int-inst_preorder
+  Int-inst_is_ordered_add_monoid) s14 z in
+  let s18 : α = s4 z in
+  let s19 : Ω = s8 a s18 in
+  let s20 : α = s4 (Int-neg z) in
+  let s21 : Ω = s8 s20 s13 in
+  let s22 : El (Iffᵖ s21 (s11 (Int-neg z) s14)) = ∀ᵖ_elim {ℓu_1} α (λ b. Iffᵖ (s8 s20 b) (s11 (Int-neg
+  z) (floor b))) (∀ᵖ_elim {0} ℤ (λ a1. Allᵖ {ℓu_1} α (λ a2. Iffᵖ (s8 (s4 a1) a2) (s11 a1 (floor a2))))
+  gc_coe_floor.out (Int-neg z)) s13 in
+  let s23 : α = s5 s18 in
+  let s24 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = s7⦄ s23 s13) (◌≤◌ {ℓu_1} {α = α} ⦃i = s7⦄
+  a s18) = neg-le-neg_iff {ℓu_1} α cα (AddGroupWithOne-to_add_group {ℓu_1} {R = α} ⦃self = s12⦄) s7 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1}
+  α s3 s6 i3) s18 a (IsOrderedAddMonoid-to_add_right_mono {ℓu_1} α s3 s6 i3) in
+  coe 1 0 (i. El (Iffᵖ (s9 (s2 s15 z) s16 (λ x. (s17.0 (record { out = x })).out, λ x. (s17.1 (record { out = x })).out)
+  i) s19)) (coe 0 1 (i. El (Iffᵖ (s9 s21 s16 (↔ᵖ_mp s21 s16 s22, ↔ᵖ_mpr s21 s16 s22) i) s19)) (coe 1 0 (i. El
+  (Iffᵖ (s8 (Int-cast-neg {ℓu_1} α cα s12 z i) s13) s19)) (coe 1 0 (i. El (Iffᵖ (s9 (s8 s23 s13) s19 (λ x. (s24.0
+  (record { out = x })).out, λ x. (s24.1 (record { out = x })).out) i) s19)) (↔ᵖ_intro s19 s19 (Iff-rfl {a = s19}).0
+  (Iff-rfl {a = s19}).1))))
+
+pub record FloorSemiring {ℓu_3} (α : Type ℓu_3) ⦃i1 : Semiring {ℓu_3} α⦄ ⦃i2 : PartialOrder {ℓu_3}
+    α⦄ : Type ℓu_3 where
+  pub floor : α → ℕ
+  pub ceil : α → ℕ
+  pub floor_of_neg : (a : α) → ◌<◌ {ℓu_3} {α = α} ⦃i = i2.to_preorder.to_lt⦄ a i1.to_add_comm_monoid.to_add_monoid.to_zero.zero →
+      El (Eqᵖ {0} ℕ (floor a) 0)
+  pub gc_floor : (a : α) → (n : ℕ) → ◌≤◌ {ℓu_3} {α = α} ⦃i = i2.to_preorder.to_le⦄ i1.to_add_comm_monoid.to_add_monoid.to_zero.zero
+      a → El (Iffᵖ ((inst_le_nat).le n (floor a)) (i2.to_preorder.to_le.le (Nat-cast {ℓu_3} {R = α} ⦃i1 = i1.to_nat_cast⦄
+      n) a))
+  pub gc_ceil : GaloisConnection {ℓu_3, 0} {α = α} {β = ℕ} ⦃i1 = i2.to_preorder⦄ ⦃i2 = Nat-inst_preorder⦄
+      ceil (Nat-cast {ℓu_3} {R = α} ⦃i1 = i1.to_nat_cast⦄)
+
+pub record FloorRing {ℓu_3} (α : Type ℓu_3) ⦃i1 : Ring {ℓu_3} α⦄ ⦃i2 : LinearOrder {ℓu_3} α⦄ : Type ℓu_3 where
+  pub floor : α → ℤ
+  pub ceil : α → ℤ
+  pub gc_coe_floor : GaloisConnection {0, ℓu_3} {α = ℤ} {β = α} ⦃i1 = Int-inst_preorder⦄ ⦃i2 = i2.to_partial_order.to_preorder⦄
+      (Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄) floor
+  pub gc_ceil_coe : GaloisConnection {ℓu_3, 0} {α = α} {β = ℤ} ⦃i1 = i2.to_partial_order.to_preorder⦄
+      ⦃i2 = Int-inst_preorder⦄ ceil (Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄)
+
+abbrev pub Int-ceil {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Ring {ℓu_1} α⦄ ⦃i2 : LinearOrder {ℓu_1} α⦄
+    ⦃i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄⦄ (a : α) → ℤ
+Int-ceil {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ a = i3.ceil a
+
+abbrev pub Int-gc_ceil-coe {ℓu_1} : (α : Type ℓu_1) (i1 : Ring {ℓu_1} α) (i2 : LinearOrder {ℓu_1} α)
+    (i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → GaloisConnection {ℓu_1, 0} {α = α} {β = ℤ}
+    ⦃i1 = i2.to_partial_order.to_preorder⦄ ⦃i2 = Int-inst_preorder⦄ (Int-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄
+    ⦃i2 = i2⦄ ⦃i3 = i3⦄) (Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄)
+Int-gc_ceil-coe α i1 i2 i3 = i3.gc_ceil_coe
+
+abbrev pub Int-ceil-le {ℓu_1} : (α : Type ℓu_1) → (i1 : Ring {ℓu_1} α) →
+    let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s2 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+    (i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    let s3 = Int-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+    (z : ℤ) →
+    let s4 : α = s1 z in
+    (a : α) →
+    let s5 : ℤ = s3 a in
+    ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s5 z) (◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄
+    a s4)
+Int-ceil-le = λ α. λ i1.
+  let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s2 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+  λ i3.
+  let s3 = Int-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+  λ z.
+  let s4 : α = s1 z in
+  λ a.
+  let s5 : ℤ = s3 a in
+  let s6 : ℤ → ℤ → Ω = (Int-inst_preorder).to_le.le in
+  let s7 : α → α → Ω = s2.le in
+  let s8 : Ω = (Int-inst_le_int).le s5 z in
+  let s9 : Ω = s7 a s4 in
+  let s10 : El (Iffᵖ (s6 s5 z) s9) = ∀ᵖ_elim {0} ℤ (λ b. Iffᵖ (s6 s5 b) (s7 a (s1 b))) (∀ᵖ_elim {ℓu_1}
+  α (λ a1. Allᵖ {0} ℤ (λ b. Iffᵖ (s6 (s3 a1) b) (s7 a1 (s1 b)))) (Int-gc_ceil-coe {ℓu_1} α i1 i2 i3).out
+  a) z in
+  (λ x. record { out = ↔ᵖ_mp s8 s9 s10 x.out }, λ x. record { out = ↔ᵖ_mpr s8 s9 s10 x.out })
+
+abbrev pub FloorSemiring-nat_cast-StrictMono-proof_1_2 {ℓu_1} : (α : Type ℓu_1) → (i1 : Semiring {ℓu_1}
+    α) → (i2 : PartialOrder {ℓu_1} α) → (i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    (n : ℕ) →
+    let s1 : ℕ = i3.floor (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ n) in
+    (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-add n (Nat-add s1 1)) s1) → El Falseᵖ
+FloorSemiring-nat_cast-StrictMono-proof_1_2 = λ α. λ i1. λ i2. λ i3. λ n.
+  let s1 : ℕ = i3.floor (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ n) in
+  λ h.
+  let s2 : Nat-ExprCnstr = record { eq = false; lhs = Nat-Expr-add-con (Nat-Expr-var-con 0) (Nat-Expr-add-con (Nat-Expr-var-con
+  1) (Nat-Expr-num-con 1)); rhs = Nat-Expr-var-con 1 } in
+  let s3 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly s2 in
+  let s4 : Bool = Nat-PolyCnstr-is_unsat s3 in
+  let s5 : Ω = Eqᵖ {0} Bool true true in
+  let s6 : Ω = Eqᵖ {0} Bool s4 true in
+  let s7 : Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly-nat s2 in
+  let s8 : Bool = Nat-PolyCnstr-is_unsat-nat s7 in
+  coe 0 1 (i. El (Nat-ExprCnstr-eq_false_of_is_unsat (RArray-branch-con 1 (RArray-leaf-con n) (RArray-leaf-con (i3.floor
+  (i1.to_nat_cast.nat_cast n)))) s2 (≡ᵖ_elim {0} Bool Bool-coded s4 true (El-cast s5 s6 (let a : ◌≡◌ {0}
+  {A = Ω} s5 s6 = λ i4.
+  let x : Bool = P-sym {0} Bool s4 s8 (let a1 : ◌≡◌ {0} {A = Bool} s4 s8 = λ i5.
+  let x1 : Nat-PolyCnstr → Bool = Nat-PolyCnstr-is_unsat-nat_eq i5 in
+  let x2 : Nat-PolyCnstr = (let a2 : ◌≡◌ {0} {A = Nat-PolyCnstr} s3 s7 = λ i6.
+  let x3 : Nat-ExprCnstr → Nat-PolyCnstr = Nat-ExprCnstr-to_norm_poly-nat_eq i6 in x3 s2 in a2) i5 in x1 x2 in a1)
+  i4 in Eqᵖ {0} Bool x true in a) (≡ᵖ_intro {0} Bool true true (let a : ◌≡◌ {0} {A = Bool} true true = λ _. true in a))))
+  i)) h.out
+
+abbrev pub FloorSemiring-nat_cast_mono {ℓu_1} : (α : Type ℓu_1) → (i1 : Semiring {ℓu_1} α) →
+    let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → Monotone {0, ℓu_1} {α = ℕ} {β = α} ⦃i1 = Nat-inst_preorder⦄
+    ⦃i2 = s2⦄ s1
+FloorSemiring-nat_cast_mono = λ α. λ i1.
+  let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ i3.
+  let s3 : ℕ → ℕ → Ω = (Nat-inst_preorder).to_le.le in
+  let s4 : α → α → Ω = s2.to_le.le in
+  record { out = ∀ᵖ_intro {0} ℕ (λ a. Allᵖ {0} ℕ (λ x. Allᵖ {0} (El (s3 a x)) (λ _. s4 (s1 a) (s1
+  x)))) (λ x.
+  let s5 : α = s1 x in
+  let s6 : ℕ = i3.ceil s5 in
+  let s7 = ∀ᵖ_elim {ℓu_1} α (λ a. Allᵖ {0} ℕ (λ x1. Iffᵖ (s3 (i3.ceil a) x1) (s4 a (s1 x1)))) i3.gc_ceil.out
+  s5 in
+  ∀ᵖ_intro {0} ℕ (λ x1. Allᵖ {0} (El (s3 x x1)) (λ _. s4 s5 (s1 x1))) (λ x1.
+  let s8 : Ω = s4 s5 (s1 x1) in
+  ∀ᵖ_intro {0} (El (s3 x x1)) (λ _. s8) (λ h. ↔ᵖ_mp (s3 s6 x1) s8 (∀ᵖ_elim {0} ℕ (λ x2. Iffᵖ
+  (s3 s6 x2) (s4 s5 (s1 x2))) s7 x1) (LE-Le-trans' {0} ℕ Nat-inst_preorder x1 x s6 (record { out = h }) (record {
+  out = ↔ᵖ_mpr (s3 s6 x) (s4 s5 s5) (∀ᵖ_elim {0} ℕ (λ x2. Iffᵖ (s3 s6 x2) (s4 s5 (s1 x2))) s7 x) (le_refl {ℓu_1}
+  α s2 s5).out })).out))) }
+
+abbrev pub Int-floor {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Ring {ℓu_1} α⦄ ⦃i2 : LinearOrder {ℓu_1} α⦄
+    ⦃i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄⦄ (a : α) → ℤ
+Int-floor {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ a = i3.floor a
+
+abbrev pub Int-gc_coe-floor {ℓu_1} : (α : Type ℓu_1) (i1 : Ring {ℓu_1} α) (i2 : LinearOrder {ℓu_1} α)
+    (i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → GaloisConnection {0, ℓu_1} {α = ℤ} {β = α}
+    ⦃i1 = Int-inst_preorder⦄ ⦃i2 = i2.to_partial_order.to_preorder⦄ (Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄)
+    (Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄)
+Int-gc_coe-floor α i1 i2 i3 = i3.gc_coe_floor
+
+abbrev pub FloorSemiring-nat_cast-StrictMono-proof_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (i1 : Semiring {ℓu_1} α) →
+    let s1 = i1.to_nat_cast in
+    let s2 = Nat-cast {ℓu_1} {R = α} ⦃i1 = s1⦄ in
+    let s3 = Nat-cast {ℓu_1} {R = α} ⦃i1 = s1⦄ in
+    let s4 : ℕ → α = s1.nat_cast in
+    (n : ℕ) → (hn : El (Eqᵖ {ℓu_1} α (s2 n) (s2 (suc n)))) → (k : ℕ) → ◌≡◌ {ℓu_1} {A = α}
+    (s3 (Nat-add n k)) (s3 n) → El (Eqᵖ {ℓu_1} α (s4 (Nat-add n (Nat-add k 1))) (s4 n))
+FloorSemiring-nat_cast-StrictMono-proof_1_1 = λ α. λ cα. λ i1.
+  let s1 = i1.to_nat_cast in
+  let s2 = Nat-cast {ℓu_1} {R = α} ⦃i1 = s1⦄ in
+  let s3 = Nat-cast {ℓu_1} {R = α} ⦃i1 = s1⦄ in
+  let s4 : ℕ → α = s1.nat_cast in
+  λ n. λ hn.
+  let s5 : Nat-Expr = Nat-Expr-add-con (Nat-Expr-var-con 0) (Nat-Expr-add-con (Nat-Expr-var-con 1) (Nat-Expr-num-con
+  1)) in
+  let s6 : Nat-Expr = Nat-Expr-add-con (Nat-Expr-add-con (Nat-Expr-var-con 0) (Nat-Expr-var-con 1)) (Nat-Expr-num-con
+  1) in
+  let s7 = Prod {0, 0} ℕ ℕ in
+  let s8 : Coded {0} s7 = Prod-coded {0, 0} ℕ ⦃cα = ℕ_coded⦄ ℕ ⦃cβ = ℕ_coded⦄ in
+  let s9 = BEq {0} s7 in
+  let s10 : s9 = inst_b_eq_prod {0, 0} {α = ℕ} {β = ℕ} ⦃i1 = closed-1b866a419d70⦄ ⦃i2 = closed-1b866a419d70⦄ in
+  let s11 : closed-108d386c1fc5 = Nat-Expr-to_norm_poly s5 in
+  let s12 : closed-108d386c1fc5 = Nat-Expr-to_poly s6 in
+  let s13 : Bool = List-beq {0} {α = s7} ⦃cα = s8⦄ ⦃i1 = s10⦄ s11 s12 in
+  let s14 : Ω = Eqᵖ {0} Bool true true in
+  let s15 : Ω = Eqᵖ {0} Bool s13 true in
+  let s16 = s7 → Bool in
+  let s17 = s7 → s16 in
+  let s18 = inst_decidable_eq_prod-match_3 {0, 0, 0} {α = ℕ} {β = ℕ} in
+  let s19 = ℕ → Bool in
+  let s20 = ℕ → s19 in
+  let s21 : s17 = λ x x1. s18 (λ _. Bool) x (λ n1 k. s18 (λ _. Bool) x1 (λ k1 b₂. Bool-and (inst_decidable_eq_nat-nat
+  n1 k1).decide (inst_decidable_eq_nat-nat k b₂).decide)) in
+  let s22 : closed-108d386c1fc5 = Nat-Expr-to_norm_poly-nat s5 in
+  let s23 : closed-108d386c1fc5 = Nat-Expr-to_poly-nat s6 in
+  let s24 : Bool = List-beq {0} {α = s7} ⦃cα = s8⦄ ⦃i1 = record { beq = s21 }⦄ s22 s23 in
+  let s25 : s9 = BEq-mk {0} {α = s7} s21 in
+  let s26 : s17 = λ x x1. s18 (λ _. Bool) x (λ n1 k. s18 (λ _. Bool) x1 (λ k1 b₂. Bool-and (inst_decidable_eq_nat
+  n1 k1).decide (inst_decidable_eq_nat k b₂).decide)) in
+  let s27 = (a : ℕ) → (a1 : ℕ) → Decidable (Eqᵖ {0} ℕ a a1) in
+  let s28 = Nat-Expr → closed-108d386c1fc5 in
+  let s29 : ℕ → α = s1.nat_cast in
+  let s30 : α → α → α = i1.to_add_comm_monoid.to_add_monoid.to_add.add in
+  let s31 : α = i1.to_monoid.to_one.one in
+  let s32 : Lean-Grind-Semiring {ℓu_1} α = Semiring-to_grind_semiring {ℓu_1} α ⦃cα = cα⦄ ⦃s = i1⦄ in
+  let s33 = Semiring-nat_cast-eq-of_nat {ℓu_1} α cα s32 in
+  let s34 : α = s29 n in
+  let s35 : α = s29 (suc n) in
+  λ k k_ih.
+  let s36 : α = s29 (Nat-add n (Nat-add k 1)) in
+  let s37 : α = s30 (s30 s34 (s29 k)) s31 in
+  ≡ᵖ_intro {ℓu_1} α s36 s34 (by_contra {ℓu_1} (◌≡◌ {ℓu_1} {A = α} s36 s34) (path-prop {ℓu_1}
+  α cα s36 s34) (λ x. (let a : ◌≡◌ {ℓu_1} {A = α} s37 s34 → ⊥ = λ x1. x (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s36 (s30 (Semiring-nat_cast-add {ℓu_1} α cα s32 n k i2)
+  (s33 1 i2))) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s36 (Semiring-nat_cast-add {ℓu_1} α cα s32 (Nat-add
+  n k) 1 i2)) (λ i2. s29 (Nat-Expr-eq_of_to_norm_poly-eq (RArray-branch-con 1 (RArray-leaf-con n) (RArray-leaf-con
+  k)) s5 s6 (≡ᵖ_elim {0} Bool Bool-coded s13 true (El-cast s14 s15 (let a1 : ◌≡◌ {0} {A = Ω} s14 s15 = λ i3.
+  let x2 : Bool = P-sym {0} Bool s13 s24 (let a2 : ◌≡◌ {0} {A = Bool} s13 s24 = λ i4.
+  let x3 : s9 = P-sym {0} s9 s25 s10 (P-sym {0} s9 s10 s25 (let a3 : ◌≡◌ {0} {A = s9} (BEq-mk {0} {α = s7}
+  s26) s25 = λ i5.
+  let x4 : s17 = P-funext {0, 0} s7 (λ _. s16) s26 s21 (λ x5. P-funext {0, 0} s7 (λ _. Bool) (λ x6. s18 (λ _. Bool)
+  x5 (λ n1 k1. s18 (λ _. Bool) x6 (λ k2 b₂. Bool-and (inst_decidable_eq_nat n1 k2).decide (inst_decidable_eq_nat
+  k1 b₂).decide))) (λ x6. s18 (λ _. Bool) x5 (λ n1 k1. s18 (λ _. Bool) x6 (λ k2 b₂. Bool-and (inst_decidable_eq_nat-nat
+  n1 k2).decide (inst_decidable_eq_nat-nat k1 b₂).decide))) (λ x6.
+  let s38 : s20 = λ n1 k1. s18 (λ _. Bool) x6 (λ k2 b₂. Bool-and (inst_decidable_eq_nat n1 k2).decide (inst_decidable_eq_nat
+  k1 b₂).decide) in
+  let s39 : s20 = λ n1 k1. s18 (λ _. Bool) x6 (λ k2 b₂. Bool-and (inst_decidable_eq_nat-nat n1 k2).decide (inst_decidable_eq_nat-nat
+  k1 b₂).decide) in
+  let a4 : ◌≡◌ {0} {A = Bool} (s18 (λ _. Bool) x5 s38) (s18 (λ _. Bool) x5 s39) = λ i6.
+  let x7 : s20 = P-funext {0, 0} ℕ (λ _. s19) s38 s39 (λ n1. P-funext {0, 0} ℕ (λ _. Bool) (λ k1. s18 (λ _. Bool)
+  x6 (λ k2 b₂. Bool-and (inst_decidable_eq_nat n1 k2).decide (inst_decidable_eq_nat k1 b₂).decide)) (λ k1. s18
+  (λ _. Bool) x6 (λ k2 b₂. Bool-and (inst_decidable_eq_nat-nat n1 k2).decide (inst_decidable_eq_nat-nat k1 b₂).decide))
+  (λ k1.
+  let s40 : s20 = λ k2 b₂. Bool-and (inst_decidable_eq_nat n1 k2).decide (inst_decidable_eq_nat k1 b₂).decide in
+  let s41 : s20 = λ k2 b₂. Bool-and (inst_decidable_eq_nat-nat n1 k2).decide (inst_decidable_eq_nat-nat k1 b₂).decide in
+  let a5 : ◌≡◌ {0} {A = Bool} (s18 (λ _. Bool) x6 s40) (s18 (λ _. Bool) x6 s41) = λ i7.
+  let x8 : s20 = P-funext {0, 0} ℕ (λ _. s19) s40 s41 (λ k2.
+  let s42 = Decidable (Eqᵖ {0} ℕ n1 k2) in
+  let s43 : s42 = inst_decidable_eq_nat n1 k2 in
+  let s44 : Bool = s43.decide in
+  let s45 : s42 = inst_decidable_eq_nat-nat n1 k2 in
+  let s46 : Bool = s45.decide in
+  P-funext {0, 0} ℕ (λ _. Bool) (λ b₂. Bool-and s44 (inst_decidable_eq_nat k1 b₂).decide) (λ b₂. Bool-and
+  s46 (inst_decidable_eq_nat-nat k1 b₂).decide) (λ b₂.
+  let s47 = Decidable (Eqᵖ {0} ℕ k1 b₂) in
+  let s48 : s47 = inst_decidable_eq_nat k1 b₂ in
+  let s49 : Bool = s48.decide in
+  let s50 : s47 = inst_decidable_eq_nat-nat k1 b₂ in
+  let s51 : Bool = s50.decide in
+  let a6 : ◌≡◌ {0} {A = Bool} (Bool-and s44 s49) (Bool-and s46 s51) = λ i8.
+  let x9 : Bool = (let a7 : ◌≡◌ {0} {A = Bool} s44 s46 = λ i9.
+  let x10 : s42 = (let a8 : ◌≡◌ {0} {A = s42} s43 s45 = λ i10.
+  let x11 : s27 = inst_decidable_eq_nat-nat_eq i10 in x11 n1 k2 in a8) i9 in x10.decide in a7) i8 in
+  let x10 : Bool = (let a7 : ◌≡◌ {0} {A = Bool} s49 s51 = λ i9.
+  let x11 : s47 = (let a8 : ◌≡◌ {0} {A = s47} s48 s50 = λ i10.
+  let x12 : s27 = inst_decidable_eq_nat-nat_eq i10 in x12 k1 b₂ in a8) i9 in x11.decide in a7) i8 in Bool-and
+  x9 x10 in a6)) i7 in s18 (λ _. Bool) x6 x8 in a5)) i6 in s18 (λ _. Bool) x5 x7 in a4)) i5 in BEq-mk {0} {α = s7}
+  x4 in a3)) i4 in
+  let x4 : closed-108d386c1fc5 = (let a3 : ◌≡◌ {0} {A = closed-108d386c1fc5} s11 s22 = λ i5.
+  let x5 : s28 = Nat-Expr-to_norm_poly-nat_eq i5 in x5 s5 in a3) i4 in
+  let x5 : closed-108d386c1fc5 = (let a3 : ◌≡◌ {0} {A = closed-108d386c1fc5} s12 s23 = λ i5.
+  let x6 : s28 = Nat-Expr-to_poly-nat_eq i5 in x6 s6 in a3) i4 in List-beq {0} {α = s7} ⦃cα = s8⦄ ⦃i1 = x3⦄
+  x4 x5 in a2) i3 in Eqᵖ {0} Bool x2 true in a1) (≡ᵖ_intro {0} Bool true true (let a1 : ◌≡◌ {0} {A = Bool}
+  true true = λ _. true in a1)))) i2)))) i) s34) x1) in a) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s37 ((coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} s34 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s35 (s30 s34 (s33 1 i3))) (coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s35 (Semiring-nat_cast-add {ℓu_1} α cα s32 n 1 i3)) (λ i3. s29 (Nat-succ-eq-add-one n i3)))) i2))
+  (≡ᵖ_elim {ℓu_1} α cα s34 s35 hn)) i)) (λ i. s30 ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (Semiring-nat_cast-add {ℓu_1}
+  α cα s32 n k i2) s34) k_ih) i) s31))))
+
+abbrev pub FloorSemiring-nat_cast_nonneg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1}
+    α) →
+    let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_preorder.to_le⦄ in
+    (i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (n : ℕ) →
+    let s3 : α = s1 n in
+    s2 i1.to_add_comm_monoid.to_add_monoid.to_zero.zero s3
+FloorSemiring-nat_cast_nonneg = λ α. λ cα. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_preorder.to_le⦄ in
+  λ i3. λ n.
+  let s3 : α = s1 n in
+  let s4 : ℕ → ℕ → Ω = (Nat-inst_preorder).to_le.le in
+  let s5 : α = s1 0 in
+  let s6 : α → α → Ω = i2.to_preorder.to_le.le in
+  coe 0 1 (i. s2 (Nat-cast-zero {ℓu_1} α cα (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α}
+  ⦃self = Semiring-to_non_assoc_semiring {ℓu_1} {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one i) s3)
+  (record { out = ∀ᵖ_elim {0} (El (s4 0 n)) (λ _. s6 s5 s3) (∀ᵖ_elim {0} ℕ (λ a. Allᵖ {0} (El (s4
+  0 a)) (λ _. s6 s5 (s1 a))) (∀ᵖ_elim {0} ℕ (λ a. Allᵖ {0} ℕ (λ n1. Allᵖ {0} (El (s4 a n1)) (λ _. s6
+  (s1 a) (s1 n1)))) (FloorSemiring-nat_cast_mono {ℓu_1} α i1 i2 i3).out 0) n) (Nat-zero-le n).out })
+
+abbrev pub FloorSemiring-nat_cast-StrictMono {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1}
+    α) →
+    let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → StrictMono {0, ℓu_1} {α = ℕ} {β = α}
+    ⦃i1 = Nat-inst_preorder⦄ ⦃i2 = s2⦄ s1
+FloorSemiring-nat_cast-StrictMono = λ α. λ cα. λ i1.
+  let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ i3.
+  let s3 : ℕ → ℕ → Ω = (Nat-inst_preorder).to_le.le in
+  let s4 : α → α → Ω = s2.to_le.le in
+  StrictMono_nat_of_lt-succ {ℓu_1} α s2 s1 (λ n.
+  let s5 : α = s1 n in
+  let s6 : α = s1 (suc n) in
+  let s7 : ℕ = i3.floor s5 in
+  let s8 : ℕ = Nat-add s7 1 in
+  let s9 : ℕ = Nat-add n s8 in
+  let s10 : α = s1 s9 in
+  LE-Le-lt_of_ne {ℓu_1} α cα i2 s5 s6 (record { out = ∀ᵖ_elim {0} (El (s3 n (suc n))) (λ _. s4 s5 s6) (∀ᵖ_elim {0}
+  ℕ (λ b. Allᵖ {0} (El (s3 n b)) (λ _. s4 s5 (s1 b))) (∀ᵖ_elim {0} ℕ (λ a. Allᵖ {0} ℕ (λ n1. Allᵖ {0}
+  (El (s3 a n1)) (λ _. s4 (s1 a) (s1 n1)))) (FloorSemiring-nat_cast_mono {ℓu_1} α i1 i2 i3).out n) (suc n))
+  (Nat-le-succ n).out }) (λ hn. ⊥ᵖ_elim (FloorSemiring-nat_cast-StrictMono-proof_1_2 {ℓu_1} α i1 i2 i3 n
+  (record { out = ↔ᵖ_mpr ((inst_le_nat).le s9 s7) (s4 s10 s5) (i3.gc_floor s5 s9 (FloorSemiring-nat_cast_nonneg {ℓu_1}
+  α cα i1 i2 i3 n)) (Eq-le {ℓu_1} α s2 s10 s5 ((let a : (b : ℕ) → ◌≡◌ {ℓu_1} {A = α} (s1 (Nat-add
+  n b)) s5 = λ k. Nat-rec_aux {ℓu_1} {motive = λ b. ◌≡◌ {ℓu_1} {A = α} (s1 (Nat-add n b)) s5} (λ _. s1
+  (Nat-add n 0)) (λ k1 a1. ≡ᵖ_elim {ℓu_1} α cα (s1 (Nat-add n (Nat-add k1 1))) s5 (FloorSemiring-nat_cast-StrictMono-proof_1_1 {ℓu_1}
+  α cα i1 n (≡ᵖ_intro {ℓu_1} α s5 s6 hn) k1 a1)) k in a) s8)).out }))))
+
+abbrev pub FloorRing-of_bounded-simp_1 {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : AddGroup {ℓu}
+    α) →
+    let s1 : Add {ℓu} α = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+    let s2 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+    (i2 : LE {ℓu} α) → (i3 : AddLeftMono {ℓu} α ⦃i1 = s1⦄ ⦃i2 = i2⦄) → (i4 : AddRightMono {ℓu}
+    α ⦃i1 = s1⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s3 : α = s2 a in
+    (b : α) →
+    let s4 : Ω = i2.le s3 b in
+    let s5 : α = s2 b in
+    let s6 : Ω = i2.le s5 a in
+    ◌≡◌ {0} {A = Ω} s4 s6
+FloorRing-of_bounded-simp_1 = λ α. λ cα. λ i1.
+  let s1 : Add {ℓu} α = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+  let s2 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+  λ i2. λ i3. λ i4. λ a.
+  let s3 : α = s2 a in
+  λ b.
+  let s4 : Ω = i2.le s3 b in
+  let s5 : α = s2 b in
+  let s6 : Ω = i2.le s5 a in
+  let s7 : ◌↔◌ {0, 0} (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ s3 b) (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄
+  s5 a) = neg-le {ℓu} α cα i1 i2 i3 i4 a b in
+  propext {a = s4} {b = s6} (λ x. (s7.0 (record { out = x })).out, λ x. (s7.1 (record { out = x })).out)
+
+abbrev pub Int-le-floor {ℓu_1} : (α : Type ℓu_1) → (i1 : Ring {ℓu_1} α) →
+    let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s2 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+    (i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    let s3 = Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+    (z : ℤ) →
+    let s4 : α = s1 z in
+    (a : α) →
+    let s5 : ℤ = s3 a in
+    ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ z s5) (◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄
+    s4 a)
+Int-le-floor = λ α. λ i1.
+  let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s2 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+  λ i3.
+  let s3 = Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+  λ z.
+  let s4 : α = s1 z in
+  λ a.
+  let s5 : ℤ = s3 a in
+  let s6 = (Int-inst_preorder).to_le.le in
+  let s7 = s2.le in
+  let s8 : Ω = (Int-inst_le_int).le z s5 in
+  let s9 : Ω = s7 s4 a in
+  let s10 : El (Iffᵖ s9 (s6 z s5)) = ∀ᵖ_elim {ℓu_1} α (λ a1. Iffᵖ (s7 s4 a1) (s6 z (s3 a1))) (∀ᵖ_elim {0}
+  ℤ (λ z1. Allᵖ {ℓu_1} α (λ a1. Iffᵖ (s7 (s1 z1) a1) (s6 z1 (s3 a1)))) (Int-gc_coe-floor {ℓu_1} α
+  i1 i2 i3).out z) a in
+  let s11 : ◌↔◌ {0, 0} (El s8) (El s9) = Iff-symm {a = s9} {b = s8} (↔ᵖ_mp s9 s8 s10, ↔ᵖ_mpr s9 s8
+  s10) in
+  (λ x. record { out = s11.0 x.out }, λ x. record { out = s11.1 x.out })
+
+abbrev pub Int-floor-lt {ℓu_1} : (α : Type ℓu_1) → (i1 : Ring {ℓu_1} α) → (i2 : LinearOrder {ℓu_1}
+    α) → (i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (z : ℤ) →
+    let s1 : α = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ z in
+    (a : α) →
+    let s2 : ℤ = Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ a in
+    ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ s2 z) (◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_partial_order.to_preorder.to_lt⦄
+    a s1)
+Int-floor-lt = λ α. λ i1. λ i2. λ i3. λ z.
+  let s1 : α = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ z in
+  λ a.
+  let s2 : ℤ = Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ a in
+  lt_iff_lt_of_le_iff_le {0, ℓu_1} ℤ α Int-inst_linear_order i2 z s2 s1 a (Int-le-floor {ℓu_1} α i1 i2 i3
+  z a)
+
+abbrev pub FloorSemiring-inst_char_zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1}
+    α) →
+    let s1 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+    (i2 : PartialOrder {ℓu_1} α) → (i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → CharZero {ℓu_1}
+    α ⦃i1 = s1⦄
+FloorSemiring-inst_char_zero = λ α. λ cα. λ i1.
+  let s1 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+  λ i2. λ i3. CharZero-mk {ℓu_1} {R = α} ⦃i1 = s1⦄ (StrictMono-injective {0, ℓu_1} ℕ ℕ_coded α cα
+  Nat-inst_linear_order i2.to_preorder (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄) (FloorSemiring-nat_cast-StrictMono {ℓu_1}
+  α cα i1 i2 i3))
+
+abbrev pub floor_aux-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1}
+    α) →
+    let s1 : Semiring {ℓu_1} α = i1.to_semiring in
+    let s2 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s3 : Preorder {ℓu_1} α = i2.to_preorder in
+    let s4 : LE {ℓu_1} α = s3.to_le in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+    (i3 : IsOrderedRing {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2⦄) → (i4 : Nontrivial {ℓu_1} α) → (x : α) →
+    let s6 : ℤ → Ω = λ n. s4.le x (s2 n) in
+    (above : El (Existsᵖ {0} ℤ s6)) →
+    let s7 : Subtype {0} {α = ℤ} s6 = indefinite_description {0} {α = ℤ} ⦃cα = ℤ_coded⦄ s6 above in
+    let s8 : ℤ = s7.val in
+    (m : ℤ) →
+    let s9 : α = s2 m in
+    let s10 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ m s8 in
+    (hm : s5 s9 x) → s10
+floor_aux-proof_1 = λ α. λ cα. λ i1.
+  let s1 : Semiring {ℓu_1} α = i1.to_semiring in
+  let s2 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s3 : Preorder {ℓu_1} α = i2.to_preorder in
+  let s4 : LE {ℓu_1} α = s3.to_le in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+  λ i3. λ i4. λ x.
+  let s6 : ℤ → Ω = λ n. s4.le x (s2 n) in
+  λ above.
+  let s7 : Subtype {0} {α = ℤ} s6 = indefinite_description {0} {α = ℤ} ⦃cα = ℤ_coded⦄ s6 above in
+  let s8 : ℤ = s7.val in
+  λ m.
+  let s9 : α = s2 m in
+  let s10 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ m s8 in
+  λ hm.
+  let s11 : α = s2 s8 in
+  let s12 : ◌↔◌ {0, 0} (s5 s9 s11) s10 = Int-cast-le {ℓu_1} α cα (NonAssocRing-to_add_comm_group_with_one {ℓu_1}
+  {α = α} ⦃self = Ring-to_non_assoc_ring {ℓu_1} {α = α} ⦃i1 = i1⦄⦄) i2 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1}
+  α s1.to_add_comm_monoid s3 i3.to_is_ordered_add_monoid) i3.to_zero_le_one_class (NeZero-one {ℓu_1} α cα (inst_mul_zero_one_class_of_semiring {ℓu_1}
+  {α = α} ⦃i1 = s1⦄) i4) m s8 in
+  record { out = coe 0 1 (i. El (propext {a = s4.le s9 s11} {b = (Int-inst_le_int).le m s8} (λ x1. (s12.0 (record {
+  out = x1 })).out, λ x1. (s12.1 (record { out = x1 })).out) i)) (LE-Le-trans {ℓu_1} α s3 s9 x s11 hm (record {
+  out = s7.property })).out }
+
+abbrev pub floor_aux {ℓu_3} : {α : Type ℓu_3} ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Ring {ℓu_3} α⦄ ⦃i2 : PartialOrder {ℓu_3}
+    α⦄ ⦃i3 : IsOrderedRing {ℓu_3} α ⦃i1 = i1.to_semiring⦄ ⦃i2 = i2⦄⦄ ⦃i4 : Nontrivial {ℓu_3}
+    α⦄ {x : α} (below : El (Existsᵖ {0} ℤ (λ n. i2.to_preorder.to_le.le (Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄
+    n) x))) (above : El (Existsᵖ {0} ℤ (λ n. i2.to_preorder.to_le.le x (Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄
+    n)))) → Subtype {0} {α = ℤ} (λ n. Andᵖ (i2.to_preorder.to_le.le (Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄
+    n) x) (Allᵖ {0} ℤ (λ m. Allᵖ {0} (El (i2.to_preorder.to_le.le (Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄
+    m) x)) (λ _. (Int-inst_le_int).le m n))))
+floor_aux {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ {x} below above =
+  let s1 : LE {ℓu_3} α = i2.to_preorder.to_le in
+  let s2 = Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  Int-greatest_of_bdd {P = λ n. s1.le (s2 n) x} ⦃i1 = λ n. prop_decidable (s1.le (s2 n) x)⦄ (indefinite_description {0}
+  {α = ℤ} ⦃cα = ℤ_coded⦄ (λ n. s1.le x (s2 n)) above).val (λ z a. floor_aux-proof_1 {ℓu_3} α cα
+  i1 i2 i3 i4 x above z (record { out = a })) below
+
+abbrev pub exists_floor' {ℓu_3} :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (α : Type ℓu_3) → (cα : Coded {ℓu_3} α) → (i1 : Ring {ℓu_3} α) →
+    let s2 : Semiring {ℓu_3} α = i1.to_semiring in
+    let s3 = Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : PartialOrder {ℓu_3} α) →
+    let s4 : Preorder {ℓu_3} α = i2.to_preorder in
+    let s5 = ◌≤◌ {ℓu_3} {α = α} ⦃i = s4.to_le⦄ in
+    (i3 : IsOrderedRing {ℓu_3} α ⦃i1 = s2⦄ ⦃i2 = i2⦄) → (i4 : Nontrivial {ℓu_3} α) → (x : α) →
+    (below : ∥◌∥₁ {0} ((n : ℤ) × s5 (s3 n) x)) → (above : ∥◌∥₁ {0} ((n : ℤ) × s5 x (s3 n))) →
+    ∥◌∥₁ {0} ((n : ℤ) × ((z : ℤ) → ◌↔◌ {0, 0} (s1 z n) (s5 (s3 z) x)))
+exists_floor' =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ α. λ cα. λ i1.
+  let s2 : Semiring {ℓu_3} α = i1.to_semiring in
+  let s3 = Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s4 : Preorder {ℓu_3} α = i2.to_preorder in
+  let s5 = ◌≤◌ {ℓu_3} {α = α} ⦃i = s4.to_le⦄ in
+  λ i3. λ i4. λ x. λ below. λ above.
+  let s6 : α → α → Ω = s4.to_le.le in
+  let s7 : Subtype {0} {α = ℤ} (λ n. Andᵖ (s6 (s3 n) x) (Allᵖ {0} ℤ (λ z. Allᵖ {0} (El (s6 (s3 z) x))
+  (λ _. (Int-inst_le_int).le z n)))) = floor_aux {ℓu_3} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄
+  ⦃i3 = i3⦄ ⦃i4 = i4⦄ {x = x} (∃ᵖ_intro {0, 0} ℤ (λ n. s6 (s3 n) x) (λ n. s5 (s3 n) x) (λ _ x1. x1.out)
+  below) (∃ᵖ_intro {0, 0} ℤ (λ n. s6 x (s3 n)) (λ n. s5 x (s3 n)) (λ _ x1. x1.out) above) in
+  let s8 : ℤ = s7.val in
+  let s9 : α = s3 s8 in
+  let s10 : Ω = s6 s9 x in
+  let s11 : Ω = Allᵖ {0} ℤ (λ z. Allᵖ {0} (El (s6 (s3 z) x)) (λ _. (Int-inst_le_int).le z s8)) in
+  ∣◌∣₁ (s8, λ z.
+  let s12 : α = s3 z in
+  let s13 : Ω = (Int-inst_le_int).le z s8 in
+  let s14 : Ω = s6 s12 x in
+  let s15 : Ω = s6 s12 s9 in
+  let s16 : ◌↔◌ {0, 0} (s5 s12 s9) (s1 z s8) = Int-cast-le {ℓu_3} α cα (NonAssocRing-to_add_comm_group_with_one {ℓu_3}
+  {α = α} ⦃self = Ring-to_non_assoc_ring {ℓu_3} {α = α} ⦃i1 = i1⦄⦄) i2 (IsOrderedAddMonoid-to_add_left_mono {ℓu_3}
+  α s2.to_add_comm_monoid s4 i3.to_is_ordered_add_monoid) i3.to_zero_le_one_class (NeZero-one {ℓu_3} α cα (inst_mul_zero_one_class_of_semiring {ℓu_3}
+  {α = α} ⦃i1 = s2⦄) i4) z s8 in
+  (λ a. record { out = ∀ᵖ_elim {0} (El s13) (λ _. s14) (coe 0 1 (i. El (Allᵖ {0} (El (propext {a = s15}
+  {b = s13} (λ x1. (s16.0 (record { out = x1 })).out, λ x1. (s16.1 (record { out = x1 })).out) i)) (λ _. s14)))
+  (∀ᵖ_intro {0} (El s15) (λ _. s14) (λ a1. (le_trans' {ℓu_3} α s4 x s9 s12 (record { out = ∧ᵖ_left
+  s10 s11 s7.property }) (record { out = a1 })).out))) a.out }, λ a. record { out = ∀ᵖ_elim {0} (El s14) (λ _. s13)
+  (∀ᵖ_elim {0} ℤ (λ z1. Allᵖ {0} (El (s6 (s3 z1) x)) (λ _. (Int-inst_le_int).le z1 s8)) (∧ᵖ_right
+  s10 s11 s7.property) z) a.out }))
+
+abbrev pub FloorRing-of_bounded-proof_4 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1}
+    α) →
+    let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s2 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+    let s3 : LE {ℓu_1} α = s2.to_preorder.to_le in
+    let s4 : α → α → Ω = s3.le in
+    (i3 : IsOrderedRing {ℓu_1} α ⦃i1 = i1.to_semiring⦄ ⦃i2 = s2⦄) → (i4 : Nontrivial {ℓu_1} α) →
+    (below : (x1 : α) → El (Existsᵖ {0} ℤ (λ n. s4 (s1 n) x1))) → (above : (x1 : α) → El (Existsᵖ {0}
+    ℤ (λ n. s4 x1 (s1 n)))) → (x : α) →
+    let s5 : ℤ → Ω = λ fl. Allᵖ {0} ℤ (λ z. Iffᵖ ((Int-inst_le_int).le z fl) (s4 (s1 z) x)) in
+    El (Existsᵖ {0} ℤ s5)
+FloorRing-of_bounded-proof_4 = λ α. λ cα. λ i1.
+  let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s2 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+  let s3 : LE {ℓu_1} α = s2.to_preorder.to_le in
+  let s4 : α → α → Ω = s3.le in
+  λ i3. λ i4. λ below. λ above. λ x.
+  let s5 : ℤ → Ω = λ fl. Allᵖ {0} ℤ (λ z. Iffᵖ ((Int-inst_le_int).le z fl) (s4 (s1 z) x)) in
+  let s6 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+  ∃ᵖ_intro {0, 0} ℤ s5 (λ fl. (z : ℤ) → ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+  z fl) (s6 (s1 z) x)) (λ fl x1. ∀ᵖ_intro {0} ℤ (λ z. Iffᵖ ((Int-inst_le_int).le z fl) (s4 (s1 z) x))
+  (λ z. ↔ᵖ_intro ((Int-inst_le_int).le z fl) (s4 (s1 z) x) (λ x2. ((x1 z).0 (record { out = x2 })).out) (λ x2. ((x1
+  z).1 (record { out = x2 })).out))) (exists_floor' {ℓu_1} α cα i1 s2 i3 i4 x (∃ᵖ_elim {0, 0} ℤ (λ fl. s4
+  (s1 fl) x) (λ fl. s6 (s1 fl) x) (λ fl x1. record { out = x1 }) (below x)) (∃ᵖ_elim {0, 0} ℤ (λ fl. s4
+  x (s1 fl)) (λ fl. s6 x (s1 fl)) (λ fl x1. record { out = x1 }) (above x)))
+
+abbrev pub FloorRing-of_bounded-proof_5 {ℓu_1} :
+    let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s2 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s3 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+    let s4 : LE {ℓu_1} α = s3.to_preorder.to_le in
+    let s5 : α → α → Ω = s4.le in
+    (i3 : IsOrderedRing {ℓu_1} α ⦃i1 = i1.to_semiring⦄ ⦃i2 = s3⦄) → (i4 : Nontrivial {ℓu_1} α) →
+    (below : (x1 : α) → El (Existsᵖ {0} ℤ (λ n1. s5 (s2 n1) x1))) → (above : (x1 : α) → El (Existsᵖ {0}
+    ℤ (λ n1. s5 x1 (s2 n1)))) → (n : ℤ) → (x : α) →
+    let s6 : Ω = s5 (s2 n) x in
+    let s7 : ℤ → Ω = λ x1. Allᵖ {0} ℤ (λ z. Iffᵖ (s1 z x1) (s5 (s2 z) x)) in
+    El (Iffᵖ s6 (s1 n (choose {0} {α = ℤ} ⦃cα = ℤ_coded⦄ {p = s7} (FloorRing-of_bounded-proof_4 {ℓu_1}
+    α cα i1 i2 i3 i4 below above x))))
+FloorRing-of_bounded-proof_5 =
+  let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  λ α. λ cα. λ i1.
+  let s2 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s3 : PartialOrder {ℓu_1} α = i2.to_partial_order in
+  let s4 : LE {ℓu_1} α = s3.to_preorder.to_le in
+  let s5 : α → α → Ω = s4.le in
+  λ i3. λ i4. λ below. λ above. λ n. λ x.
+  let s6 : Ω = s5 (s2 n) x in
+  let s7 : ℤ → Ω = λ x1. Allᵖ {0} ℤ (λ z. Iffᵖ (s1 z x1) (s5 (s2 z) x)) in
+  let s8 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s4⦄ in
+  let s9 : El (Existsᵖ {0} ℤ s7) = ∃ᵖ_intro {0, 0} ℤ s7 (λ x1. (z : ℤ) → ◌↔◌ {0, 0} (◌≤◌ {0}
+  {α = ℤ} ⦃i = Int-inst_le_int⦄ z x1) (s8 (s2 z) x)) (λ x1 x2. ∀ᵖ_intro {0} ℤ (λ z. Iffᵖ (s1 z
+  x1) (s5 (s2 z) x)) (λ z. ↔ᵖ_intro (s1 z x1) (s5 (s2 z) x) (λ x3. ((x2 z).0 (record { out = x3 })).out) (λ x3. ((x2
+  z).1 (record { out = x3 })).out))) (exists_floor' {ℓu_1} α cα i1 s3 i3 i4 x (∃ᵖ_elim {0, 0} ℤ (λ x1. s5
+  (s2 x1) x) (λ x1. s8 (s2 x1) x) (λ x1 x2. record { out = x2 }) (below x)) (∃ᵖ_elim {0, 0} ℤ (λ x1. s5
+  x (s2 x1)) (λ x1. s8 x (s2 x1)) (λ x1 x2. record { out = x2 }) (above x))) in
+  let s10 : ℤ = choose {0} {α = ℤ} ⦃cα = ℤ_coded⦄ {p = s7} s9 in
+  let s11 : Ω = s1 n s10 in
+  let s12 : El (Iffᵖ s11 s6) = ∀ᵖ_elim {0} ℤ (λ x1. Iffᵖ (s1 x1 s10) (s5 (s2 x1) x)) (choose_spec {0}
+  ℤ ℤ_coded s7 (∃ᵖ_elim {0, 0} ℤ s7 (λ x1. El (Allᵖ {0} ℤ (λ z. Iffᵖ (s1 z x1) (s5 (s2 z) x))))
+  (λ _ x1. x1) s9)) n in
+  let s13 : ◌↔◌ {0, 0} (El s6) (El s11) = Iff-symm {a = s11} {b = s6} (↔ᵖ_mp s11 s6 s12, ↔ᵖ_mpr s11
+  s6 s12) in
+  ↔ᵖ_intro s6 s11 s13.0 s13.1
+
+abbrev pub FloorRing-of_bounded-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1}
+    α) →
+    let s1 : Semiring {ℓu_1} α = i1.to_semiring in
+    let s2 = Nat-cast {ℓu_1} {R = α} ⦃i1 = s1.to_nat_cast⦄ in
+    let s3 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+    let s5 : LE {ℓu_1} α = s4.to_le in
+    let s6 : α → α → Ω = s5.le in
+    (i3 : IsOrderedRing {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = i2.to_partial_order⦄) → (bounded : (x : α) → El
+    (Existsᵖ {0} ℕ (λ n. s6 x (s2 n)))) → (x : α) → El (Existsᵖ {0} ℤ (λ n. s6 (s3 n) x))
+FloorRing-of_bounded-proof_1 = λ α. λ cα. λ i1.
+  let s1 : Semiring {ℓu_1} α = i1.to_semiring in
+  let s2 = Nat-cast {ℓu_1} {R = α} ⦃i1 = s1.to_nat_cast⦄ in
+  let s3 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_partial_order.to_preorder in
+  let s5 : LE {ℓu_1} α = s4.to_le in
+  let s6 : α → α → Ω = s5.le in
+  λ i3. λ bounded.
+  let s7 : α → α = i1.to_neg.neg in
+  let s8 : AddGroupWithOne {ℓu_1} α = Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄ in
+  let s9 : AddCommMonoid {ℓu_1} α = s1.to_add_comm_monoid in
+  λ x.
+  let s10 : ℤ → Ω = λ n. s6 (s3 n) x in
+  ex_recᵖ {0, 0} ℕ (λ n. s6 (s7 x) (s2 n)) (El (Existsᵖ {0} ℤ s10)) (λ x1 _ _. x1) (bounded (s7 x)) (λ n hn.
+  let s11 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s12 : ℤ = Int-neg s11 in
+  ∃ᵖ_of {0} ℤ s10 s12 (coe 1 0 (i. El (s6 ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = α} (s3 s12) (s7 (Int-cast-nat_cast {ℓu_1}
+  α cα s8 n i4))) (Int-cast-neg {ℓu_1} α cα s8 s11)) i) x)) (coe 1 0 (i. El (FloorRing-of_bounded-simp_1 {ℓu_1}
+  α cα (AddGroupWithOne-to_add_group {ℓu_1} {R = α} ⦃self = s8⦄) s5 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1}
+  α s9 s4 i3.to_is_ordered_add_monoid) (IsOrderedAddMonoid-to_add_right_mono {ℓu_1} α s9 s4 i3.to_is_ordered_add_monoid)
+  (s2 n) x i)) hn)))
+
+abbrev pub FloorRing-to_floor_semiring-proof_2 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1}
+    α) → (i2 : LinearOrder {ℓu_1} α) →
+    let s1 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+    let s2 : α → α → Ω = s1.le in
+    (i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s3 : ℤ = Int-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ a in
+    let s4 : ℕ = Int-to_nat s3 in
+    (n : ℕ) →
+    let s5 : Ω = s2 a (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ n) in
+    El (Iffᵖ ((Nat-inst_preorder).to_le.le s4 n) s5)
+FloorRing-to_floor_semiring-proof_2 = λ α. λ cα. λ i1. λ i2.
+  let s1 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+  let s2 : α → α → Ω = s1.le in
+  λ i3. λ a.
+  let s3 : ℤ = Int-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ a in
+  let s4 : ℕ = Int-to_nat s3 in
+  λ n.
+  let s5 : Ω = s2 a (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ n) in
+  let s6 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s7 : Ω = (Int-inst_le_int).le s3 s6 in
+  let s8 : α = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ s6 in
+  let s9 : ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s3 s6) (◌≤◌ {ℓu_1} {α = α}
+  ⦃i = s1⦄ a s8) = Int-ceil-le {ℓu_1} α i1 i2 i3 s6 a in
+  coe 1 0 (i. El (Iffᵖ (propext {a = (inst_le_nat).le s4 n} {b = s7} (λ x. ((Int-to_nat-le s3 n).0 (record {
+  out = x })).out, λ x. ((Int-to_nat-le s3 n).1 (record { out = x })).out) i) s5)) (coe 1 0 (i. El (Iffᵖ (propext
+  {a = s7} {b = s2 a s8} (λ x. (s9.0 (record { out = x })).out, λ x. (s9.1 (record { out = x })).out) i) s5))
+  (coe 1 0 (i. El (Iffᵖ (s2 a (Int-cast-nat_cast {ℓu_1} α cα (Ring-to_add_group_with_one {ℓu_1} {R = α}
+  ⦃self = i1⦄) n i)) s5)) (↔ᵖ_intro s5 s5 (Iff-rfl {a = s5}).0 (Iff-rfl {a = s5}).1)))
+
+abbrev pub FloorRing-of_bounded-proof_2 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1}
+    α) →
+    let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ in
+    let s2 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s3 : α → α → Ω = i2.to_partial_order.to_preorder.to_le.le in
+    (bounded : (x : α) → El (Existsᵖ {0} ℕ (λ n. s3 x (s1 n)))) → (x : α) → El (Existsᵖ {0} ℤ (λ n. s3
+    x (s2 n)))
+FloorRing-of_bounded-proof_2 = λ α. λ cα. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ in
+  let s2 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  λ i2.
+  let s3 : α → α → Ω = i2.to_partial_order.to_preorder.to_le.le in
+  λ bounded. λ x.
+  let s4 : ℤ → Ω = λ n. s3 x (s2 n) in
+  ex_recᵖ {0, 0} ℕ (λ n. s3 x (s1 n)) (El (Existsᵖ {0} ℤ s4)) (λ x1 _ _. x1) (bounded x) (λ n hn. ∃ᵖ_of {0}
+  ℤ s4 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) (coe 1 0 (i. El (s3 x (Int-cast-nat_cast {ℓu_1}
+  α cα (Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄) n i))) hn))
+
+abbrev pub FloorRing-of_floor {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Ring {ℓu_3}
+    α⦄ ⦃i2 : LinearOrder {ℓu_3} α⦄ ⦃i3 : IsOrderedAddMonoid {ℓu_3} α ⦃i1 = i1.to_semiring.to_add_comm_monoid⦄
+    ⦃i2 = i2.to_partial_order.to_preorder⦄⦄ (floor : α → ℤ) (gc_coe_floor : GaloisConnection {0, ℓu_3}
+    {α = ℤ} {β = α} ⦃i1 = Int-inst_preorder⦄ ⦃i2 = i2.to_partial_order.to_preorder⦄ (Int-cast {ℓu_3}
+    {R = α} ⦃i1 = i1.to_int_cast⦄) floor) → FloorRing {ℓu_3} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+FloorRing-of_floor α ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ floor gc_coe_floor =
+  let s1 : α → α = i1.to_neg.neg in
+  let s2 : ℤ → α = Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s3 : α → α → Ω = i2.to_partial_order.to_preorder.to_le.le in
+  record { floor = floor; ceil = λ a. Int-neg (floor (s1 a)); gc_coe_floor = gc_coe_floor; gc_ceil_coe = record {
+  out = ∀ᵖ_intro {ℓu_3} α (λ a. Allᵖ {0} ℤ (λ z. Iffᵖ ((Int-inst_le_int).le (Int-neg (floor (s1 a)))
+  z) (s3 a (s2 z)))) (λ a. ∀ᵖ_intro {0} ℤ (λ z. Iffᵖ ((Int-inst_le_int).le (Int-neg (floor (s1 a))) z)
+  (s3 a (s2 z))) (FloorRing-of_floor-proof_1 {ℓu_3} α cα i1 i2 i3 floor gc_coe_floor a)) } }
+
+abbrev pub FloorRing-of_bounded {ℓu_3} : (α : Type ℓu_3) ⦃cα : Coded {ℓu_3} α⦄ ⦃i1 : Ring {ℓu_3}
+    α⦄ ⦃i2 : LinearOrder {ℓu_3} α⦄ ⦃i3 : IsOrderedRing {ℓu_3} α ⦃i1 = i1.to_semiring⦄ ⦃i2 = i2.to_partial_order⦄⦄
+    ⦃i4 : Nontrivial {ℓu_3} α⦄ (bounded : (x : α) → El (Existsᵖ {0} ℕ (λ n. i2.to_partial_order.to_preorder.to_le.le
+    x (Nat-cast {ℓu_3} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ n)))) → FloorRing {ℓu_3} α ⦃i1 = i1⦄
+    ⦃i2 = i2⦄
+FloorRing-of_bounded α ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ bounded =
+  let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s2 : α → α → Ω = i2.to_partial_order.to_preorder.to_le.le in
+  let s3 : ℤ → α = Int-cast {ℓu_3} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s4 : (x : α) → El (Existsᵖ {0} ℤ (λ n. s2 (s3 n) x)) = FloorRing-of_bounded-proof_1 {ℓu_3} α cα
+  i1 i2 i3 bounded in
+  let s5 : (x : α) → El (Existsᵖ {0} ℤ (λ n. s2 x (s3 n))) = FloorRing-of_bounded-proof_2 {ℓu_3} α cα
+  i1 i2 bounded in
+  FloorRing-of_floor {ℓu_3} α ⦃cα = cα⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3.to_is_ordered_add_monoid⦄
+  (λ x. choose {0} {α = ℤ} ⦃cα = ℤ_coded⦄ {p = λ x1. Allᵖ {0} ℤ (λ z. Iffᵖ (s1 z x1) (s2 (s3
+  z) x))} (FloorRing-of_bounded-proof_4 {ℓu_3} α cα i1 i2 i3 i4 s4 s5 x)) (record { out = ∀ᵖ_intro {0} ℤ
+  (λ n. Allᵖ {ℓu_3} α (λ x. Iffᵖ (s2 (s3 n) x) (s1 n (choose {0} {α = ℤ} ⦃cα = ℤ_coded⦄ {p = λ z. Allᵖ {0}
+  ℤ (λ z1. Iffᵖ (s1 z1 z) (s2 (s3 z1) x))} (FloorRing-of_bounded-proof_4 {ℓu_3} α cα i1 i2 i3 i4 s4 s5
+  x))))) (λ n. ∀ᵖ_intro {ℓu_3} α (λ x. Iffᵖ (s2 (s3 n) x) (s1 n (choose {0} {α = ℤ} ⦃cα = ℤ_coded⦄
+  {p = λ z. Allᵖ {0} ℤ (λ z1. Iffᵖ (s1 z1 z) (s2 (s3 z1) x))} (FloorRing-of_bounded-proof_4 {ℓu_3} α
+  cα i1 i2 i3 i4 s4 s5 x)))) (FloorRing-of_bounded-proof_5 {ℓu_3} α cα i1 i2 i3 i4 s4 s5 n)) })
+
+abbrev pub Int-floor_nonneg {ℓu_1} :
+    let s1 = ℤ.of_nat 0 in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s2 : α = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+    (i2 : LinearOrder {ℓu_1} α) →
+    let s3 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+    let s4 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+    (i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) →
+    let s5 : ℤ = Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ a in
+    let s6 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s1 s5 in
+    ◌↔◌ {0, 0} s6 (s4 s2 a)
+Int-floor_nonneg =
+  let s1 = ℤ.of_nat 0 in
+  λ α. λ cα. λ i1.
+  let s2 : α = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  λ i2.
+  let s3 : LE {ℓu_1} α = i2.to_partial_order.to_preorder.to_le in
+  let s4 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄ in
+  λ i3. λ a.
+  let s5 : ℤ = Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ a in
+  let s6 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s1 s5 in
+  let s7 : α = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ s1 in
+  let s8 : α → α → Ω = s3.le in
+  let s9 : Ω = (Int-inst_le_int).le s1 s5 in
+  let s10 : Ω = s8 s2 a in
+  let s11 : ◌↔◌ {0, 0} s6 (s4 s7 a) = Int-le-floor {ℓu_1} α i1 i2 i3 s1 a in
+  let s12 = coe 1 0 (i. El (Iffᵖ (propext {a = s9} {b = s8 s7 a} (λ x. (s11.0 (record { out = x })).out, λ x. (s11.1
+  (record { out = x })).out) i) s10)) (coe 1 0 (i. El (Iffᵖ (s8 (Int-cast-zero {ℓu_1} α cα (Ring-to_add_group_with_one {ℓu_1}
+  {R = α} ⦃self = i1⦄) i) a) s10)) (↔ᵖ_intro s10 s10 (Iff-rfl {a = s10}).0 (Iff-rfl {a = s10}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s9 s10 s12 x.out }, λ x. record { out = ↔ᵖ_mpr s9 s10 s12 x.out })
+
+abbrev pub Nat-ceil {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Semiring {ℓu_1} α⦄ ⦃i2 : PartialOrder {ℓu_1}
+    α⦄ ⦃i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄⦄ (a : α) → ℕ
+Nat-ceil {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ a = i3.ceil a
+
+abbrev pub Nat-gc_ceil-coe {ℓu_1} : (α : Type ℓu_1) (i1 : Semiring {ℓu_1} α) (i2 : PartialOrder {ℓu_1}
+    α) (i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → GaloisConnection {ℓu_1, 0} {α = α}
+    {β = ℕ} ⦃i1 = i2.to_preorder⦄ ⦃i2 = Nat-inst_preorder⦄ (Nat-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄
+    ⦃i2 = i2⦄ ⦃i3 = i3⦄) (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄)
+Nat-gc_ceil-coe α i1 i2 i3 = i3.gc_ceil
+
+abbrev pub FloorRing-to_floor_semiring {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Ring {ℓu_1}
+    α⦄ ⦃i2 : LinearOrder {ℓu_1} α⦄ ⦃i3 : FloorRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄⦄ → FloorSemiring {ℓu_1}
+    α ⦃i1 = i1.to_semiring⦄ ⦃i2 = i2.to_partial_order⦄
+FloorRing-to_floor_semiring {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ =
+  let s1 = Int-floor {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+  let s2 = Int-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+  let s3 = i2.to_partial_order.to_preorder in
+  let s4 : α = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  let s5 = ℤ.of_nat 0 in
+  let s6 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s7 : α = s6 s5 in
+  let s8 = Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄ in
+  let s9 : LE {ℓu_1} α = s3.to_le in
+  let s10 : α → α → Ω = s9.le in
+  let s11 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ in
+  let s12 = (Nat-inst_preorder).to_le.le in
+  let s13 = i2.to_partial_order.to_preorder.to_le.le in
+  record { floor = λ a. Int-to_nat (s1 a); ceil = λ a. Int-to_nat (s2 a); floor_of_neg = λ x ha.
+  let s14 : ℤ = s1 x in
+  ≡ᵖ_intro {0} ℕ (Int-to_nat s14) 0 (Int-to_nat_of_nonpos s14 (LT-Lt-le {0} ℤ Int-inst_preorder s14 s5 ((Int-floor-lt {ℓu_1}
+  α i1 i2 i3 s5 x).1 (lt_of_lt_of_eq {ℓu_1} {α = α} {a = x} {b = s4} {c = s7} ⦃i = s3.to_lt⦄ ha (Eq-symm {ℓu_1}
+  {α = α} {a = s7} {b = s4} (Int-cast-zero {ℓu_1} α cα s8)))))); gc_floor = λ a n ha.
+  let s14 : ℤ = s1 a in
+  let s15 : ℕ = Int-to_nat s14 in
+  let s16 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s17 : Ω = (Int-inst_le_int).le s16 s14 in
+  let s18 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s16 s14 in
+  let s19 : Ω = s10 (s11 n) a in
+  let s20 : α = s6 s16 in
+  let s21 : ◌↔◌ {0, 0} s18 (◌≤◌ {ℓu_1} {α = α} ⦃i = s9⦄ s20 a) = Int-le-floor {ℓu_1} α i1
+  i2 i3 s16 a in
+  let s22 : ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n s15) s18 = Int-le-to_nat n s14 ((Int-floor_nonneg {ℓu_1}
+  α cα i1 i2 i3 a).1 ha) in
+  coe 1 0 (i. El (Iffᵖ (propext {a = (inst_le_nat).le n s15} {b = s17} (λ x. (s22.0 (record { out = x })).out,
+  λ x. (s22.1 (record { out = x })).out) i) s19)) (coe 1 0 (i. El (Iffᵖ (propext {a = s17} {b = s10 s20 a} (λ x. (s21.0
+  (record { out = x })).out, λ x. (s21.1 (record { out = x })).out) i) s19)) (coe 1 0 (i. El (Iffᵖ (s10 (Int-cast-nat_cast {ℓu_1}
+  α cα s8 n i) a) s19)) (↔ᵖ_intro s19 s19 (Iff-rfl {a = s19}).0 (Iff-rfl {a = s19}).1))); gc_ceil = record {
+  out = ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {0} ℕ (λ n. Iffᵖ (s12 (Int-to_nat (s2 a)) n) (s13 a (s11 n))))
+  (λ a. ∀ᵖ_intro {0} ℕ (λ n. Iffᵖ (s12 (Int-to_nat (s2 a)) n) (s13 a (s11 n))) (FloorRing-to_floor_semiring-proof_2 {ℓu_1}
+  α cα i1 i2 i3 a)) } }
+
+abbrev pub Nat-ceil-le {ℓu_1} : (α : Type ℓu_1) → (i1 : Semiring {ℓu_1} α) →
+    let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) → (i3 : FloorSemiring {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    let s2 = Nat-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+    (a : α) →
+    let s3 : ℕ = s2 a in
+    (n : ℕ) →
+    let s4 : α = s1 n in
+    ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ s3 n) (◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_preorder.to_le⦄
+    a s4)
+Nat-ceil-le = λ α. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2. λ i3.
+  let s2 = Nat-ceil {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ in
+  λ a.
+  let s3 : ℕ = s2 a in
+  λ n.
+  let s4 : α = s1 n in
+  let s5 = (Nat-inst_preorder).to_le.le in
+  let s6 = i2.to_preorder.to_le.le in
+  let s7 : Ω = (inst_le_nat).le s3 n in
+  let s8 : Ω = s6 a s4 in
+  let s9 : El (Iffᵖ (s5 s3 n) s8) = ∀ᵖ_elim {0} ℕ (λ n1. Iffᵖ (s5 s3 n1) (s6 a (s1 n1))) (∀ᵖ_elim {ℓu_1}
+  α (λ a1. Allᵖ {0} ℕ (λ n1. Iffᵖ (s5 (s2 a1) n1) (s6 a1 (s1 n1)))) (Nat-gc_ceil-coe {ℓu_1} α i1 i2
+  i3).out a) n in
+  (λ x. record { out = ↔ᵖ_mp s7 s8 s9 x.out }, λ x. record { out = ↔ᵖ_mpr s7 s8 s9 x.out })

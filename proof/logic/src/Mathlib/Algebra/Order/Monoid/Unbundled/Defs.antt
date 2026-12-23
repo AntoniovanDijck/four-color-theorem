@@ -1,0 +1,687 @@
+from ml.Base.Cases use or_rec
+from ml.Base.Explicit use Eqᵖ, Prf-elim, Prf-intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Add, LE, LT, Mul, ◌<◌, ◌≤◌
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Init.Core use Commutative, flip
+from ml.Init.Prelude use Function-comp
+from ml.Init.SimpLemmas use iff_self
+from ml.Mathlib.Algebra.Group.Defs use AddGroup, add-neg_cancel_right, neg-add_cancel_left
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommMagma-to_is_commutative, AddCommSemigroup, AddCommSemigroup-to_add_comm_magma, IsLeftCancelAdd, IsRightCancelAdd, add-ne-add_left, add-ne-add_right, add_left_cancel, add_right_cancel
+from ml.Mathlib.Logic.Function.Defs use Function-swap
+from ml.Mathlib.Order.Basic use Eq-ge, Eq-le, LE-Le-antisymm, LE-Le-eq_or_lt, LE-Le-lt_of_ne, LE-Le-lt_or_eq, LT-Lt-le, LT-Lt-ne
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder, not_le, not_lt
+from ml.Mathlib.Order.Defs.PartialOrder use LE-Le-not_gt, LT-Lt-not_ge, PartialOrder, Preorder, le_rfl, lt_irrefl
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Contravariantᵖ {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N →
+    N → Ω) → Ω
+Contravariantᵖ M N μ r = Allᵖ {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ n₂. Allᵖ {0}
+  (El (r (μ m n₁) (μ m n₂))) (λ _. r n₁ n₂))))
+
+pub record Contravariant {ℓu_1 ℓu_2} (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) : Type 0 where
+  pub out : El (Contravariantᵖ {ℓu_1, ℓu_2} M N μ r)
+
+abbrev pub contravariant_le_iff_contravariant_lt_and_eq {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) →
+    (cN : Coded {ℓu_2} N) → (μ : M → N → N) → (i1 : PartialOrder {ℓu_2} N) →
+    let s1 : Preorder {ℓu_2} N = i1.to_preorder in
+    let s2 : N → N → Ω = s1.to_le.le in
+    let s3 : N → N → Ω = s1.to_lt.lt in
+    ◌↔◌ {0, 0} (Contravariant {ℓu_1, ℓu_2} M N μ s2) ((Contravariant {ℓu_1, ℓu_2} M N μ s3) × Contravariant {ℓu_1, ℓu_2}
+    M N μ (λ a a1. Eqᵖ {ℓu_2} N a a1))
+contravariant_le_iff_contravariant_lt_and_eq = λ M. λ N. λ cN. λ μ. λ i1.
+  let s1 : Preorder {ℓu_2} N = i1.to_preorder in
+  let s2 : N → N → Ω = s1.to_le.le in
+  let s3 : N → N → Ω = s1.to_lt.lt in
+  let s4 = ◌<◌ {ℓu_2} {α = N} ⦃i = s1.to_lt⦄ in
+  (λ h. (record { out = ∀ᵖ_intro {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ b. Allᵖ {0}
+  (El (s3 (μ m n₁) (μ m b))) (λ _. s3 n₁ b)))) (λ a. ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0}
+  (El (s3 (μ a b) (μ a c))) (λ _. s3 b c))) (λ b. ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (s3 (μ a b)
+  (μ a c))) (λ _. s3 b c)) (λ c. ∀ᵖ_intro {0} (El (s3 (μ a b) (μ a c))) (λ _. s3 b c) (λ bc. (LE-Le-lt_of_ne {ℓu_2}
+  N cN i1 b c (record { out = ∀ᵖ_elim {0} (El (s2 (μ a b) (μ a c))) (λ _. s2 b c) (∀ᵖ_elim {ℓu_2} N
+  (λ c1. Allᵖ {0} (El (s2 (μ a b) (μ a c1))) (λ _. s2 b c1)) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (s2 (μ a b1) (μ a c1))) (λ _. s2 b1 c1))) (∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2}
+  N (λ n₁. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (s2 (μ m n₁) (μ m b1))) (λ _. s2 n₁ b1)))) h.out a)
+  b) c) (LT-Lt-le {ℓu_2} N s1 (μ a b) (μ a c) (record { out = bc })).out }) (λ a1. (coe 0 1 (i. s4 (μ a b)
+  (μ a (a1 i)) → ⊥) (lt_irrefl {ℓu_2} N s1 (μ a b))) (record { out = bc }))).out)))) }, record { out = ∀ᵖ_intro {ℓu_1}
+  M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ n₁1. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (μ m n₁)
+  (μ m n₁1))) (λ _. Eqᵖ {ℓu_2} N n₁ n₁1)))) (λ a.
+  let s5 = ∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ b. Allᵖ {0} (El (s2
+  (μ m n₁) (μ m b))) (λ _. s2 n₁ b)))) h.out a in
+  ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (μ a b) (μ a c))) (λ _. Eqᵖ {ℓu_2}
+  N b c))) (λ b. ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (μ a b) (μ a c))) (λ _. Eqᵖ {ℓu_2}
+  N b c)) (λ c. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_2} N (μ a b) (μ a c))) (λ _. Eqᵖ {ℓu_2} N b c) (λ bc.
+  let s6 : ◌≡◌ {ℓu_2} {A = N} (μ a b) (μ a c) = ≡ᵖ_elim {ℓu_2} N cN (μ a b) (μ a c) bc in
+  ≡ᵖ_intro {ℓu_2} N b c (LE-Le-antisymm {ℓu_2} N cN i1 b c (record { out = ∀ᵖ_elim {0} (El (s2 (μ a
+  b) (μ a c))) (λ _. s2 b c) (∀ᵖ_elim {ℓu_2} N (λ c1. Allᵖ {0} (El (s2 (μ a b) (μ a c1))) (λ _. s2
+  b c1)) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2} N (λ c1. Allᵖ {0} (El (s2 (μ a b1) (μ a c1))) (λ _. s2
+  b1 c1))) s5 b) c) (Eq-le {ℓu_2} N s1 (μ a b) (μ a c) s6).out }) (record { out = ∀ᵖ_elim {0} (El (s2 (μ
+  a c) (μ a b))) (λ _. s2 c b) (∀ᵖ_elim {ℓu_2} N (λ n₂. Allᵖ {0} (El (s2 (μ a c) (μ a n₂))) (λ _. s2
+  c n₂)) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2} N (λ c1. Allᵖ {0} (El (s2 (μ a b1) (μ a c1))) (λ _. s2
+  b1 c1))) s5 c) b) (Eq-ge {ℓu_2} N s1 (μ a b) (μ a c) s6).out })))))) }), λ h. record { out = ∀ᵖ_intro {ℓu_1}
+  M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ b. Allᵖ {0} (El (s2 (μ m n₁) (μ m b))) (λ _. s2
+  n₁ b)))) (λ a. ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0} (El (s2 (μ a b) (μ a c)))
+  (λ _. s2 b c))) (λ b. ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (s2 (μ a b) (μ a c))) (λ _. s2 b c))
+  (λ c.
+  let s5 : Ω = s2 b c in
+  ∀ᵖ_intro {0} (El (s2 (μ a b) (μ a c))) (λ _. s5) (λ a1. or_rec {0, ℓu_2, 0} (s4 (μ a b) (μ a c)) (◌≡◌ {ℓu_2}
+  {A = N} (μ a b) (μ a c)) (El s5) (λ x _ _. x) (LE-Le-lt_or_eq {ℓu_2} N cN i1 (μ a b) (μ a c) (record {
+  out = a1 })) (λ bc. (LT-Lt-le {ℓu_2} N s1 b c (record { out = ∀ᵖ_elim {0} (El (s3 (μ a b) (μ a c))) (λ _. s3
+  b c) (∀ᵖ_elim {ℓu_2} N (λ c1. Allᵖ {0} (El (s3 (μ a b) (μ a c1))) (λ _. s3 b c1)) (∀ᵖ_elim {ℓu_2}
+  N (λ b1. Allᵖ {ℓu_2} N (λ c1. Allᵖ {0} (El (s3 (μ a b1) (μ a c1))) (λ _. s3 b1 c1))) (∀ᵖ_elim {ℓu_1}
+  M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (s3 (μ m n₁) (μ m b1))) (λ _. s3
+  n₁ b1)))) h.0.out a) b) c) bc.out })).out) (λ bc. (Eq-le {ℓu_2} N s1 b c (≡ᵖ_elim {ℓu_2} N cN b c (∀ᵖ_elim {0}
+  (El (Eqᵖ {ℓu_2} N (μ a b) (μ a c))) (λ _. Eqᵖ {ℓu_2} N b c) (∀ᵖ_elim {ℓu_2} N (λ c1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_2} N (μ a b) (μ a c1))) (λ _. Eqᵖ {ℓu_2} N b c1)) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (μ a b1) (μ a c1))) (λ _. Eqᵖ {ℓu_2} N b1 c1))) (∀ᵖ_elim {ℓu_1}
+  M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ n₁1. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (μ m n₁)
+  (μ m n₁1))) (λ _. Eqᵖ {ℓu_2} N n₁ n₁1)))) h.1.out a) b) c) (≡ᵖ_intro {ℓu_2} N (μ a b) (μ a
+  c) bc)))).out))))) })
+
+abbrev pub contravariant_lt_of_contravariant_le {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (μ : M → N → N) → (i1 : PartialOrder {ℓu_2} N) →
+    let s1 = Contravariant {ℓu_1, ℓu_2} M N μ i1.to_preorder.to_le.le in
+    let s2 = Contravariant {ℓu_1, ℓu_2} M N μ i1.to_preorder.to_lt.lt in
+    (a : s1) → s2
+contravariant_lt_of_contravariant_le = λ M. λ N. λ cN. λ μ. λ i1.
+  let s1 = Contravariant {ℓu_1, ℓu_2} M N μ i1.to_preorder.to_le.le in
+  let s2 = Contravariant {ℓu_1, ℓu_2} M N μ i1.to_preorder.to_lt.lt in
+  λ a.
+  let s3 = s2 × Contravariant {ℓu_1, ℓu_2} M N μ (Eqᵖ {ℓu_2} N) in
+  Function-comp {0, 0, 0} {α = s1} {β = s3} {δ = s2} (let a1 : s3 → s2 = λ a2. a2.0 in a1) (contravariant_le_iff_contravariant_lt_and_eq {ℓu_1, ℓu_2}
+  M N cN μ i1).0 a
+
+pub record ContravariantClass {ℓu_1 ℓu_2} (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N →
+    N → Ω) : Type 0 where
+  pub elim' : Contravariant {ℓu_1, ℓu_2} M N μ r
+
+unfoldable pub ContravariantClassᵖ {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N)
+    (r : N → N → Ω) → Ω
+ContravariantClassᵖ M N μ r = ⟪◌⟫ {0} (ContravariantClass {ℓu_1, ℓu_2} M N μ r)
+
+pub ContravariantClass-enc {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N →
+    N → Ω) → ContravariantClass {ℓu_1, ℓu_2} M N μ r → El (ContravariantClassᵖ {ℓu_1, ℓu_2} M
+    N μ r)
+unfolding ContravariantClassᵖ
+ContravariantClass-enc M N μ r = Prf-intro {0} (ContravariantClass {ℓu_1, ℓu_2} M N μ r)
+
+pub ContravariantClass-dec {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N →
+    N → Ω) → El (ContravariantClassᵖ {ℓu_1, ℓu_2} M N μ r) → ContravariantClass {ℓu_1, ℓu_2} M
+    N μ r
+unfolding ContravariantClassᵖ
+ContravariantClass-dec M N μ r = Prf-elim {0} (ContravariantClass {ℓu_1, ℓu_2} M N μ r) (λ h _ _. h)
+
+abbrev pub ContravariantClass-mk {ℓu_1 ℓu_2} : {M : Type ℓu_1} {N : Type ℓu_2} {μ : M → N → N} {r : N →
+    N → Ω} (elim' : Contravariant {ℓu_1, ℓu_2} M N μ r) → ContravariantClass {ℓu_1, ℓu_2} M N μ r
+ContravariantClass-mk {M} {N} {μ} {r} elim' = record { elim' = elim' }
+
+abbrev pub AddLeftReflectLTᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ →
+    Ω
+AddLeftReflectLTᵖ M ⦃i1⦄ ⦃i2⦄ = ContravariantClassᵖ {ℓu_1, ℓu_1} M M i1.add i2.lt
+
+pub record AddLeftReflectLT {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ : Type 0 where
+  pub out : El (AddLeftReflectLTᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+pub record AddLeftReflectLE {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ : Type ℓu_1 where
+  pub le_of_add_le_add_left : (a : M) → (b₁ : M) → (b₂ : M) → ◌≤◌ {ℓu_1} {α = M} ⦃i = i2⦄
+      (i1.add a b₁) (i1.add a b₂) → ◌≤◌ {ℓu_1} {α = M} ⦃i = i2⦄ b₁ b₂
+
+abbrev pub AddLeftReflectLE-mk {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ (le_of_add_le_add_left : (a : M) →
+    (b₁ : M) → (b₂ : M) → ◌≤◌ {ℓu_1} {α = M} ⦃i = i2⦄ (i1.add a b₁) (i1.add a b₂) → ◌≤◌ {ℓu_1}
+    {α = M} ⦃i = i2⦄ b₁ b₂) → AddLeftReflectLE {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄
+AddLeftReflectLE-mk {M} ⦃i1⦄ ⦃i2⦄ le_of_add_le_add_left = record { le_of_add_le_add_left = le_of_add_le_add_left }
+
+abbrev pub IsLeftCancelAdd-AddLeftReflectLE_of_AddLeftReflectLT {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (i1 : Add {ℓu_2} N) → (i2 : IsLeftCancelAdd {ℓu_2} N ⦃i1 = i1⦄) → (i3 : PartialOrder {ℓu_2}
+    N) →
+    let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+    let s2 : LE {ℓu_2} N = s1.to_le in
+    (i4 : AddLeftReflectLT {ℓu_2} N ⦃i1 = i1⦄ ⦃i2 = s1.to_lt⦄) → AddLeftReflectLE {ℓu_2} N ⦃i1 = i1⦄
+    ⦃i2 = s2⦄
+IsLeftCancelAdd-AddLeftReflectLE_of_AddLeftReflectLT = λ N. λ cN. λ i1. λ i2. λ i3.
+  let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+  let s2 : LE {ℓu_2} N = s1.to_le in
+  λ i4.
+  let s3 : N → N → Ω = s2.le in
+  AddLeftReflectLE-mk {ℓu_2} {M = N} ⦃i1 = i1⦄ ⦃i2 = s2⦄ (λ a b₁ b₂ a1. record { out = ∀ᵖ_elim {0}
+  (El (s3 (i1.add a b₁) (i1.add a b₂))) (λ _. s3 b₁ b₂) (∀ᵖ_elim {ℓu_2} N (λ b₂1. Allᵖ {0} (El
+  (s3 (i1.add a b₁) (i1.add a b₂1))) (λ _. s3 b₁ b₂1)) (∀ᵖ_elim {ℓu_2} N (λ b₁1. Allᵖ {ℓu_2}
+  N (λ b₂1. Allᵖ {0} (El (s3 (i1.add a b₁1) (i1.add a b₂1))) (λ _. s3 b₁1 b₂1))) (∀ᵖ_elim {ℓu_2}
+  N (λ c. Allᵖ {ℓu_2} N (λ c1. Allᵖ {ℓu_2} N (λ a2. Allᵖ {0} (El (s3 (i1.add c c1) (i1.add c a2)))
+  (λ _. s3 c1 a2)))) ((contravariant_le_iff_contravariant_lt_and_eq {ℓu_2, ℓu_2} N N cN i1.add i3).1 ((ContravariantClass-dec {ℓu_2, ℓu_2}
+  N N i1.add s1.to_lt.lt i4.out).elim', record { out = ∀ᵖ_intro {ℓu_2} N (λ a2. Allᵖ {ℓu_2} N (λ b. Allᵖ {ℓu_2}
+  N (λ c. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (i1.add a2 b) (i1.add a2 c))) (λ _. Eqᵖ {ℓu_2} N b c)))) (λ a2. ∀ᵖ_intro {ℓu_2}
+  N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (i1.add a2 b) (i1.add a2 c))) (λ _. Eqᵖ {ℓu_2}
+  N b c))) (λ b.
+  let s4 : N = i1.add a2 b in
+  ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (Eqᵖ {ℓu_2} N s4 (i1.add a2 c))) (λ _. Eqᵖ {ℓu_2} N b c))
+  (λ c. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_2} N s4 (i1.add a2 c))) (λ _. Eqᵖ {ℓu_2} N b c) (λ a3. ≡ᵖ_intro {ℓu_2}
+  N b c ((let a4 : (a5 : N) → (b1 : N) → (c1 : N) → ◌≡◌ {ℓu_2} {A = N} (i1.add a5 b1) (i1.add a5 c1) →
+  ◌≡◌ {ℓu_2} {A = N} b1 c1 = λ b1 c1 c2. add_left_cancel {ℓu_2} N cN i1 i2 b1 c1 c2 in a4) a2 b c (≡ᵖ_elim {ℓu_2}
+  N cN s4 (i1.add a2 c) a3)))))) })).out a) b₁) b₂) a1.out })
+
+abbrev pub Covariantᵖ {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) → Ω
+Covariantᵖ M N μ r = Allᵖ {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ n₂. Allᵖ {0}
+  (El (r n₁ n₂)) (λ _. r (μ m n₁) (μ m n₂)))))
+
+pub record Covariant {ℓu_1 ℓu_2} (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N → Ω) : Type 0 where
+  pub out : El (Covariantᵖ {ℓu_1, ℓu_2} M N μ r)
+
+pub record CovariantClass {ℓu_1 ℓu_2} (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) : Type 0 where
+  pub elim' : Covariant {ℓu_1, ℓu_2} M N μ r
+
+unfoldable pub CovariantClassᵖ {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N →
+    N → Ω) → Ω
+CovariantClassᵖ M N μ r = ⟪◌⟫ {0} (CovariantClass {ℓu_1, ℓu_2} M N μ r)
+
+pub CovariantClass-enc {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) → CovariantClass {ℓu_1, ℓu_2} M N μ r → El (CovariantClassᵖ {ℓu_1, ℓu_2} M N μ r)
+unfolding CovariantClassᵖ
+CovariantClass-enc M N μ r = Prf-intro {0} (CovariantClass {ℓu_1, ℓu_2} M N μ r)
+
+pub CovariantClass-dec {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) → El (CovariantClassᵖ {ℓu_1, ℓu_2} M N μ r) → CovariantClass {ℓu_1, ℓu_2} M N μ r
+unfolding CovariantClassᵖ
+CovariantClass-dec M N μ r = Prf-elim {0} (CovariantClass {ℓu_1, ℓu_2} M N μ r) (λ h _ _. h)
+
+abbrev pub CovariantClass-mk {ℓu_1 ℓu_2} : {M : Type ℓu_1} {N : Type ℓu_2} {μ : M → N → N} {r : N →
+    N → Ω} (elim' : Covariant {ℓu_1, ℓu_2} M N μ r) → CovariantClass {ℓu_1, ℓu_2} M N μ r
+CovariantClass-mk {M} {N} {μ} {r} elim' = record { elim' = elim' }
+
+abbrev pub covariant_flip_iff {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (r : N → N → Ω) →
+    (mu : N → N → N) →
+    let s1 = Covariant {ℓu_2, ℓu_2} N N mu r in
+    (h : Commutative {ℓu_2} {α = N} mu) → ◌↔◌ {0, 0} (Covariant {ℓu_2, ℓu_2} N N (flip {ℓu_2, ℓu_2, ℓu_2}
+    {α = N} {β = N} {φ = N} mu) r) s1
+covariant_flip_iff = λ N. λ cN. λ r. λ mu.
+  let s1 = Covariant {ℓu_2, ℓu_2} N N mu r in
+  λ h.
+  let s2 : Ω = Covariantᵖ {ℓu_2, ℓu_2} N N mu r in
+  let s3 = coe 1 0 (i. El (iff_self s2 i)) ⊤ᵖ_intro in
+  coe 1 0 (i. ◌↔◌ {0, 0} (Covariant {ℓu_2, ℓu_2} N N (λ b a. ≡ᵖ_elim {ℓu_2} N cN (mu a b) (mu b
+  a) (h.comm a b) i) r) s1) (λ x. record { out = ↔ᵖ_mp s2 s2 s3 x.out }, λ x. record { out = ↔ᵖ_mpr s2
+  s2 s3 x.out })
+
+abbrev pub covariant_swap-add_of_covariant_add {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (r : N →
+    N → Ω) → (i1 : AddCommSemigroup {ℓu_2} N) →
+    let s1 : N → N → N = i1.to_add_semigroup.to_add.add in
+    let s2 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 in
+    (i2 : CovariantClass {ℓu_2, ℓu_2} N N s1 r) → CovariantClass {ℓu_2, ℓu_2} N N s2 r
+covariant_swap-add_of_covariant_add = λ N. λ cN. λ r. λ i1.
+  let s1 : N → N → N = i1.to_add_semigroup.to_add.add in
+  let s2 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 in
+  λ i2. CovariantClass-mk {ℓu_2, ℓu_2} {M = N} {N = N} {μ = s2} {r = r} ((covariant_flip_iff {ℓu_2} N cN
+  r s1 (AddCommMagma-to_is_commutative {ℓu_2} N cN (AddCommSemigroup-to_add_comm_magma {ℓu_2} {G = N} ⦃self = i1⦄)).is_comm).1
+  i2.elim')
+
+abbrev pub MulLeftMonoᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Mul {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ → Ω
+MulLeftMonoᵖ M ⦃i1⦄ ⦃i2⦄ = CovariantClassᵖ {ℓu_1, ℓu_1} M M i1.mul i2.le
+
+pub record MulLeftMono {ℓu_1} (M : Type ℓu_1) ⦃i1 : Mul {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ : Type 0 where
+  pub out : El (MulLeftMonoᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+abbrev pub AddRightStrictMonoᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ →
+    Ω
+AddRightStrictMonoᵖ M ⦃i1⦄ ⦃i2⦄ = CovariantClassᵖ {ℓu_1, ℓu_1} M M (Function-swap {ℓu_1, ℓu_1, ℓu_1}
+  {α = M} {β = M} {φ = λ _ _. M} i1.add) i2.lt
+
+pub record AddRightStrictMono {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ : Type 0 where
+  pub out : El (AddRightStrictMonoᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+abbrev pub AddRightReflectLTᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ →
+    Ω
+AddRightReflectLTᵖ M ⦃i1⦄ ⦃i2⦄ = ContravariantClassᵖ {ℓu_1, ℓu_1} M M (Function-swap {ℓu_1, ℓu_1, ℓu_1}
+  {α = M} {β = M} {φ = λ _ _. M} i1.add) i2.lt
+
+pub record AddRightReflectLT {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ : Type 0 where
+  pub out : El (AddRightReflectLTᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+pub record AddRightReflectLE {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ : Type ℓu_1 where
+  pub le_of_add_le_add_right : (b : M) → (a₁ : M) → (a₂ : M) → ◌≤◌ {ℓu_1} {α = M} ⦃i = i2⦄
+      (i1.add a₁ b) (i1.add a₂ b) → ◌≤◌ {ℓu_1} {α = M} ⦃i = i2⦄ a₁ a₂
+
+abbrev pub AddRightReflectLE-mk {ℓu_1} : {M : Type ℓu_1} ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄
+    (le_of_add_le_add_right : (b : M) → (a₁ : M) → (a₂ : M) → ◌≤◌ {ℓu_1} {α = M} ⦃i = i2⦄
+    (i1.add a₁ b) (i1.add a₂ b) → ◌≤◌ {ℓu_1} {α = M} ⦃i = i2⦄ a₁ a₂) → AddRightReflectLE {ℓu_1}
+    M ⦃i1 = i1⦄ ⦃i2 = i2⦄
+AddRightReflectLE-mk {M} ⦃i1⦄ ⦃i2⦄ le_of_add_le_add_right = record { le_of_add_le_add_right = le_of_add_le_add_right }
+
+abbrev pub rel_iff_cov' {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (μ : M → N → N) → (r : N →
+    N → Ω) → (hcov : Covariant {ℓu_1, ℓu_2} M N μ r) → (hcontra : Contravariant {ℓu_1, ℓu_2} M N
+    μ r) → (m : M) → (a : N) → (b : N) →
+    let s1 : Ω = r (μ m a) (μ m b) in
+    let s2 = El s1 in
+    ◌↔◌ {0, 0} s2 (El (r a b))
+rel_iff_cov' = λ M. λ N. λ μ. λ r. λ hcov. λ hcontra. λ m. λ a. λ b.
+  let s1 : Ω = r (μ m a) (μ m b) in
+  let s2 = El s1 in
+  (∀ᵖ_elim {0} s2 (λ _. r a b) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {0} (El (r (μ m a) (μ m b1))) (λ _. r
+  a b1)) (∀ᵖ_elim {ℓu_2} N (λ a1. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (r (μ m a1) (μ m b1))) (λ _. r
+  a1 b1))) (∀ᵖ_elim {ℓu_1} M (λ m1. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ n₂. Allᵖ {0} (El
+  (r (μ m1 n₁) (μ m1 n₂))) (λ _. r n₁ n₂)))) hcontra.out m) a) b), ∀ᵖ_elim {0} (El (r a b)) (λ _. s1)
+  (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {0} (El (r a b1)) (λ _. r (μ m a) (μ m b1))) (∀ᵖ_elim {ℓu_2} N
+  (λ a1. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (r a1 b1)) (λ _. r (μ m a1) (μ m b1)))) (∀ᵖ_elim {ℓu_1}
+  M (λ m1. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ n₂. Allᵖ {0} (El (r n₁ n₂)) (λ _. r (μ m1
+  n₁) (μ m1 n₂))))) hcov.out m) a) b))
+
+abbrev pub rel_iff_cov {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) (i1 : CovariantClass {ℓu_1, ℓu_2} M N μ r) (i2 : ContravariantClass {ℓu_1, ℓu_2} M N μ r) (m : M)
+    (a b : N) → ◌↔◌ {0, 0} (El (r (μ m a) (μ m b))) (El (r a b))
+rel_iff_cov M N μ r i1 i2 m a b = rel_iff_cov' {ℓu_1, ℓu_2} M N μ r i1.elim' i2.elim' m a b
+
+abbrev pub AddRightMonoᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ → Ω
+AddRightMonoᵖ M ⦃i1⦄ ⦃i2⦄ = CovariantClassᵖ {ℓu_1, ℓu_1} M M (Function-swap {ℓu_1, ℓu_1, ℓu_1}
+  {α = M} {β = M} {φ = λ _ _. M} i1.add) i2.le
+
+pub record AddRightMono {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ : Type 0 where
+  pub out : El (AddRightMonoᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+abbrev pub AddGroup-covariant_swap_iff_contravariant_swap {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (r : N → N → Ω) → (i1 : AddGroup {ℓu_2} N) →
+    let s1 : N → N → N = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+    let s2 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 in
+    ◌↔◌ {0, 0} (Covariant {ℓu_2, ℓu_2} N N s2 r) (Contravariant {ℓu_2, ℓu_2} N N s2 r)
+AddGroup-covariant_swap_iff_contravariant_swap = λ N. λ cN. λ r. λ i1.
+  let s1 : N → N → N = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  let s2 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 in
+  let s3 = i1.to_sub_neg_monoid.to_neg.neg in
+  (λ h. record { out = ∀ᵖ_intro {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a. Allᵖ {ℓu_2} N (λ b. Allᵖ {0}
+  (El (r (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 m a) (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 m b))) (λ _. r a b)))) (λ a.
+  let s4 : N = s3 a in
+  ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0} (El (r (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 a b) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  s1 a c))) (λ _. r b c))) (λ b.
+  let s5 : N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 a b in
+  let s6 : N = s1 b a in
+  let s7 : N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 s4 s6 in
+  ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (r s5 (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N}
+  {φ = λ _ _. N} s1 a c))) (λ _. r b c)) (λ c.
+  let s8 : N = s1 c a in
+  ∀ᵖ_intro {0} (El (r s5 (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 a c)))
+  (λ _. r b c) (λ bc. coe 0 1 (i. El (r (add-neg_cancel_right {ℓu_2} N cN i1 b a i) c)) (coe 0 1 (i. El (r (s1
+  s6 s4) (add-neg_cancel_right {ℓu_2} N cN i1 c a i))) (∀ᵖ_elim {0} (El (r s6 s8)) (λ _. r s7 (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 s4 s8)) (∀ᵖ_elim {ℓu_2} N (λ c1. Allᵖ {0} (El (r s6 c1)) (λ _. r
+  s7 (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 s4 c1))) (∀ᵖ_elim {ℓu_2}
+  N (λ b1. Allᵖ {ℓu_2} N (λ c1. Allᵖ {0} (El (r b1 c1)) (λ _. r (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 s4 b1) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  s1 s4 c1)))) (∀ᵖ_elim {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a1. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El
+  (r a1 b1)) (λ _. r (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 m a1) (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 m b1))))) h.out s4) s6) s8) bc)))))) }, λ h. record { out = ∀ᵖ_intro {ℓu_2}
+  N (λ m. Allᵖ {ℓu_2} N (λ a. Allᵖ {ℓu_2} N (λ b. Allᵖ {0} (El (r a b)) (λ _. r (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 m a) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  s1 m b))))) (λ a.
+  let s4 : N = s3 a in
+  ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0} (El (r b c)) (λ _. r (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 a b) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  s1 a c)))) (λ b.
+  let s5 : N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 a b in
+  let s6 : N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 s4 s5 in
+  ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (r b c)) (λ _. r s5 (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N}
+  {β = N} {φ = λ _ _. N} s1 a c))) (λ c.
+  let s7 : N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 a c in
+  let s8 : Ω = r s5 s7 in
+  ∀ᵖ_intro {0} (El (r b c)) (λ _. s8) (λ a1. ∀ᵖ_elim {0} (El (r s6 (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 s4 s7))) (λ _. s8) (∀ᵖ_elim {ℓu_2} N (λ c1. Allᵖ {0} (El (r s6
+  (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 s4 c1))) (λ _. r s5 c1)) (∀ᵖ_elim {ℓu_2}
+  N (λ b1. Allᵖ {ℓu_2} N (λ c1. Allᵖ {0} (El (r (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N}
+  {φ = λ _ _. N} s1 s4 b1) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 s4 c1)))
+  (λ _. r b1 c1))) (∀ᵖ_elim {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a2. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0}
+  (El (r (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s1 m a2) (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} s1 m b1))) (λ _. r a2 b1)))) h.out s4) s5) s7) (coe 1 0 (i. El (r (s1 (s1
+  b a) s4) (add-neg_cancel_right {ℓu_2} N cN i1 c a i))) (coe 1 0 (i. El (r (add-neg_cancel_right {ℓu_2} N cN
+  i1 b a i) c)) a1)))))) })
+
+abbrev pub AddGroup-AddRightReflectLE_of_AddRightMono {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) →
+    (i1 : AddGroup {ℓu_2} N) →
+    let s1 : Add {ℓu_2} N = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+    (i2 : LE {ℓu_2} N) → (i3 : AddRightMono {ℓu_2} N ⦃i1 = s1⦄ ⦃i2 = i2⦄) → AddRightReflectLE {ℓu_2}
+    N ⦃i1 = s1⦄ ⦃i2 = i2⦄
+AddGroup-AddRightReflectLE_of_AddRightMono = λ N. λ cN. λ i1.
+  let s1 : Add {ℓu_2} N = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+  λ i2. λ i3.
+  let s2 : N → N → N = s1.add in
+  AddRightReflectLE-mk {ℓu_2} {M = N} ⦃i1 = s1⦄ ⦃i2 = i2⦄ (λ a₁ a₁1 a₂ a.
+  let s3 = s2 a₁1 a₁ in
+  record { out = ∀ᵖ_elim {0} (El (i2.le s3 (s2 a₂ a₁))) (λ _. i2.le a₁1 a₂) (∀ᵖ_elim {ℓu_2} N
+  (λ a₂1. Allᵖ {0} (El (i2.le s3 (s2 a₂1 a₁))) (λ _. i2.le a₁1 a₂1)) (∀ᵖ_elim {ℓu_2} N (λ a₂1. Allᵖ {ℓu_2}
+  N (λ a₂2. Allᵖ {0} (El (i2.le (s2 a₂1 a₁) (s2 a₂2 a₁))) (λ _. i2.le a₂1 a₂2))) (∀ᵖ_elim {ℓu_2}
+  N (λ b. Allᵖ {ℓu_2} N (λ a₁2. Allᵖ {ℓu_2} N (λ a₂1. Allᵖ {0} (El (i2.le (s2 a₁2 b) (s2 a₂1
+  b))) (λ _. i2.le a₁2 a₂1)))) ((AddGroup-covariant_swap_iff_contravariant_swap {ℓu_2} N cN i2.le i1).0 (CovariantClass-dec {ℓu_2, ℓu_2}
+  N N (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} s2) i2.le i3.out).elim').out a₁)
+  a₁1) a₂) a.out })
+
+abbrev pub AddGroup-covconv_swap {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (r : N → N → Ω) →
+    (i1 : AddGroup {ℓu_2} N) →
+    let s1 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+    (i2 : CovariantClass {ℓu_2, ℓu_2} N N s1 r) → ContravariantClass {ℓu_2, ℓu_2} N N s1 r
+AddGroup-covconv_swap = λ N. λ cN. λ r. λ i1.
+  let s1 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  λ i2. ContravariantClass-mk {ℓu_2, ℓu_2} {M = N} {N = N} {μ = s1} {r = r} ((AddGroup-covariant_swap_iff_contravariant_swap {ℓu_2}
+  N cN r i1).0 i2.elim')
+
+abbrev pub covariant_lt_iff_contravariant_le {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (μ : M →
+    N → N) → (i1 : LinearOrder {ℓu_2} N) →
+    let s1 : Preorder {ℓu_2} N = i1.to_partial_order.to_preorder in
+    let s2 : N → N → Ω = s1.to_lt.lt in
+    let s3 : N → N → Ω = s1.to_le.le in
+    ◌↔◌ {0, 0} (Covariant {ℓu_1, ℓu_2} M N μ s2) (Contravariant {ℓu_1, ℓu_2} M N μ s3)
+covariant_lt_iff_contravariant_le = λ M. λ N. λ μ. λ i1.
+  let s1 : Preorder {ℓu_2} N = i1.to_partial_order.to_preorder in
+  let s2 : N → N → Ω = s1.to_lt.lt in
+  let s3 : N → N → Ω = s1.to_le.le in
+  (λ h. record { out = ∀ᵖ_intro {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ x. Allᵖ {0}
+  (El (s3 (μ m n₁) (μ m x))) (λ _. s3 n₁ x)))) (λ x. ∀ᵖ_intro {ℓu_2} N (λ x1. Allᵖ {ℓu_2} N (λ x2. Allᵖ {0}
+  (El (s3 (μ x x1) (μ x x2))) (λ _. s3 x1 x2))) (λ x1. ∀ᵖ_intro {ℓu_2} N (λ x2. Allᵖ {0} (El (s3 (μ
+  x x1) (μ x x2))) (λ _. s3 x1 x2)) (λ x2. ∀ᵖ_intro {0} (El (s3 (μ x x1) (μ x x2))) (λ _. s3 x1 x2) (λ bc. ((not_lt {ℓu_2}
+  N i1 x2 x1).0 (λ k. LE-Le-not_gt {ℓu_2} N s1 (μ x x1) (μ x x2) (record { out = bc }) (record { out = ∀ᵖ_elim {0}
+  (El (s2 x2 x1)) (λ _. s2 (μ x x2) (μ x x1)) (∀ᵖ_elim {ℓu_2} N (λ n₂. Allᵖ {0} (El (s2 x2 n₂))
+  (λ _. s2 (μ x x2) (μ x n₂))) (∀ᵖ_elim {ℓu_2} N (λ x3. Allᵖ {ℓu_2} N (λ x4. Allᵖ {0} (El (s2
+  x3 x4)) (λ _. s2 (μ x x3) (μ x x4)))) (∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2}
+  N (λ x3. Allᵖ {0} (El (s2 n₁ x3)) (λ _. s2 (μ m n₁) (μ m x3))))) h.out x) x2) x1) k.out }))).out)))) },
+  λ h. record { out = ∀ᵖ_intro {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ x. Allᵖ {0}
+  (El (s2 n₁ x)) (λ _. s2 (μ m n₁) (μ m x))))) (λ x. ∀ᵖ_intro {ℓu_2} N (λ x1. Allᵖ {ℓu_2} N (λ x2. Allᵖ {0}
+  (El (s2 x1 x2)) (λ _. s2 (μ x x1) (μ x x2)))) (λ x1. ∀ᵖ_intro {ℓu_2} N (λ x2. Allᵖ {0} (El (s2 x1
+  x2)) (λ _. s2 (μ x x1) (μ x x2))) (λ x2. ∀ᵖ_intro {0} (El (s2 x1 x2)) (λ _. s2 (μ x x1) (μ x x2)) (λ a. ((not_le {ℓu_2}
+  N i1 (μ x x2) (μ x x1)).0 (λ k. LT-Lt-not_ge {ℓu_2} N s1 x1 x2 (record { out = a }) (record { out = ∀ᵖ_elim {0}
+  (El (s3 (μ x x2) (μ x x1))) (λ _. s3 x2 x1) (∀ᵖ_elim {ℓu_2} N (λ n₂. Allᵖ {0} (El (s3 (μ x x2)
+  (μ x n₂))) (λ _. s3 x2 n₂)) (∀ᵖ_elim {ℓu_2} N (λ x3. Allᵖ {ℓu_2} N (λ x4. Allᵖ {0} (El (s3
+  (μ x x3) (μ x x4))) (λ _. s3 x3 x4))) (∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2}
+  N (λ x3. Allᵖ {0} (El (s3 (μ m n₁) (μ m x3))) (λ _. s3 n₁ x3)))) h.out x) x2) x1) k.out }))).out)))) })
+
+abbrev pub AddGroup-covariant_iff_contravariant {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (r : N →
+    N → Ω) → (i1 : AddGroup {ℓu_2} N) →
+    let s1 : N → N → N = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+    ◌↔◌ {0, 0} (Covariant {ℓu_2, ℓu_2} N N s1 r) (Contravariant {ℓu_2, ℓu_2} N N s1 r)
+AddGroup-covariant_iff_contravariant = λ N. λ cN. λ r. λ i1.
+  let s1 : N → N → N = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  let s2 = i1.to_sub_neg_monoid.to_neg.neg in
+  (λ h. record { out = ∀ᵖ_intro {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a. Allᵖ {ℓu_2} N (λ b. Allᵖ {0}
+  (El (r (s1 m a) (s1 m b))) (λ _. r a b)))) (λ a.
+  let s3 : N = s2 a in
+  ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0} (El (r (s1 a b) (s1 a c))) (λ _. r b c)))
+  (λ b.
+  let s4 : N = s1 a b in
+  let s5 : N = s1 s3 s4 in
+  ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (r s4 (s1 a c))) (λ _. r b c)) (λ c.
+  let s6 : N = s1 a c in
+  let s7 = El (r s4 s6) in
+  ∀ᵖ_intro {0} s7 (λ _. r b c) (λ bc. coe 0 1 (i. El (r (neg-add_cancel_left {ℓu_2} N cN i1 a b i) c)) (coe 0 1 (i. El
+  (r s5 (neg-add_cancel_left {ℓu_2} N cN i1 a c i))) (∀ᵖ_elim {0} s7 (λ _. r s5 (s1 s3 s6)) (∀ᵖ_elim {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (r s4 c1)) (λ _. r s5 (s1 s3 c1))) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2} N
+  (λ c1. Allᵖ {0} (El (r b1 c1)) (λ _. r (s1 s3 b1) (s1 s3 c1)))) (∀ᵖ_elim {ℓu_2} N (λ m. Allᵖ {ℓu_2}
+  N (λ a1. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (r a1 b1)) (λ _. r (s1 m a1) (s1 m b1))))) h.out s3) s4) s6)
+  bc)))))) }, λ h. record { out = ∀ᵖ_intro {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a. Allᵖ {ℓu_2} N (λ b. Allᵖ {0}
+  (El (r a b)) (λ _. r (s1 m a) (s1 m b))))) (λ a.
+  let s3 : N = s2 a in
+  ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0} (El (r b c)) (λ _. r (s1 a b) (s1 a c))))
+  (λ b.
+  let s4 : N = s1 a b in
+  let s5 : N = s1 s3 s4 in
+  ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (r b c)) (λ _. r s4 (s1 a c))) (λ c.
+  let s6 : N = s1 a c in
+  let s7 : Ω = r s4 s6 in
+  ∀ᵖ_intro {0} (El (r b c)) (λ _. s7) (λ a1. ∀ᵖ_elim {0} (El (r s5 (s1 s3 s6))) (λ _. s7) (∀ᵖ_elim {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (r s5 (s1 s3 c1))) (λ _. r s4 c1)) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2} N
+  (λ c1. Allᵖ {0} (El (r (s1 s3 b1) (s1 s3 c1))) (λ _. r b1 c1))) (∀ᵖ_elim {ℓu_2} N (λ m. Allᵖ {ℓu_2}
+  N (λ a2. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (r (s1 m a2) (s1 m b1))) (λ _. r a2 b1)))) h.out s3) s4) s6)
+  (coe 1 0 (i. El (r s5 (neg-add_cancel_left {ℓu_2} N cN i1 a c i))) (coe 1 0 (i. El (r (neg-add_cancel_left {ℓu_2}
+  N cN i1 a b i) c)) a1)))))) })
+
+abbrev pub AddGroup-covconv {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (r : N → N → Ω) →
+    (i1 : AddGroup {ℓu_2} N) →
+    let s1 : N → N → N = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+    (i2 : CovariantClass {ℓu_2, ℓu_2} N N s1 r) → ContravariantClass {ℓu_2, ℓu_2} N N s1 r
+AddGroup-covconv = λ N. λ cN. λ r. λ i1.
+  let s1 : N → N → N = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  λ i2. ContravariantClass-mk {ℓu_2, ℓu_2} {M = N} {N = N} {μ = s1} {r = r} ((AddGroup-covariant_iff_contravariant {ℓu_2}
+  N cN r i1).0 i2.elim')
+
+abbrev pub covariant_le_iff_contravariant_lt {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (μ : M →
+    N → N) → (i1 : LinearOrder {ℓu_2} N) →
+    let s1 : Preorder {ℓu_2} N = i1.to_partial_order.to_preorder in
+    let s2 : N → N → Ω = s1.to_le.le in
+    let s3 : N → N → Ω = s1.to_lt.lt in
+    ◌↔◌ {0, 0} (Covariant {ℓu_1, ℓu_2} M N μ s2) (Contravariant {ℓu_1, ℓu_2} M N μ s3)
+covariant_le_iff_contravariant_lt = λ M. λ N. λ μ. λ i1.
+  let s1 : Preorder {ℓu_2} N = i1.to_partial_order.to_preorder in
+  let s2 : N → N → Ω = s1.to_le.le in
+  let s3 : N → N → Ω = s1.to_lt.lt in
+  (λ h. record { out = ∀ᵖ_intro {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ x. Allᵖ {0}
+  (El (s3 (μ m n₁) (μ m x))) (λ _. s3 n₁ x)))) (λ x. ∀ᵖ_intro {ℓu_2} N (λ x1. Allᵖ {ℓu_2} N (λ x2. Allᵖ {0}
+  (El (s3 (μ x x1) (μ x x2))) (λ _. s3 x1 x2))) (λ x1. ∀ᵖ_intro {ℓu_2} N (λ x2. Allᵖ {0} (El (s3 (μ
+  x x1) (μ x x2))) (λ _. s3 x1 x2)) (λ x2. ∀ᵖ_intro {0} (El (s3 (μ x x1) (μ x x2))) (λ _. s3 x1 x2) (λ bc. ((not_le {ℓu_2}
+  N i1 x2 x1).0 (λ k. LT-Lt-not_ge {ℓu_2} N s1 (μ x x1) (μ x x2) (record { out = bc }) (record { out = ∀ᵖ_elim {0}
+  (El (s2 x2 x1)) (λ _. s2 (μ x x2) (μ x x1)) (∀ᵖ_elim {ℓu_2} N (λ n₂. Allᵖ {0} (El (s2 x2 n₂))
+  (λ _. s2 (μ x x2) (μ x n₂))) (∀ᵖ_elim {ℓu_2} N (λ x3. Allᵖ {ℓu_2} N (λ x4. Allᵖ {0} (El (s2
+  x3 x4)) (λ _. s2 (μ x x3) (μ x x4)))) (∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2}
+  N (λ x3. Allᵖ {0} (El (s2 n₁ x3)) (λ _. s2 (μ m n₁) (μ m x3))))) h.out x) x2) x1) k.out }))).out)))) },
+  λ h. record { out = ∀ᵖ_intro {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ x. Allᵖ {0}
+  (El (s2 n₁ x)) (λ _. s2 (μ m n₁) (μ m x))))) (λ x. ∀ᵖ_intro {ℓu_2} N (λ x1. Allᵖ {ℓu_2} N (λ x2. Allᵖ {0}
+  (El (s2 x1 x2)) (λ _. s2 (μ x x1) (μ x x2)))) (λ x1. ∀ᵖ_intro {ℓu_2} N (λ x2. Allᵖ {0} (El (s2 x1
+  x2)) (λ _. s2 (μ x x1) (μ x x2))) (λ x2. ∀ᵖ_intro {0} (El (s2 x1 x2)) (λ _. s2 (μ x x1) (μ x x2)) (λ a. ((not_lt {ℓu_2}
+  N i1 (μ x x2) (μ x x1)).0 (λ k. LE-Le-not_gt {ℓu_2} N s1 x1 x2 (record { out = a }) (record { out = ∀ᵖ_elim {0}
+  (El (s3 (μ x x2) (μ x x1))) (λ _. s3 x2 x1) (∀ᵖ_elim {ℓu_2} N (λ n₂. Allᵖ {0} (El (s3 (μ x x2)
+  (μ x n₂))) (λ _. s3 x2 n₂)) (∀ᵖ_elim {ℓu_2} N (λ x3. Allᵖ {ℓu_2} N (λ x4. Allᵖ {0} (El (s3
+  (μ x x3) (μ x x4))) (λ _. s3 x3 x4))) (∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2}
+  N (λ x3. Allᵖ {0} (El (s3 (μ m n₁) (μ m x3))) (λ _. s3 n₁ x3)))) h.out x) x2) x1) k.out }))).out)))) })
+
+abbrev pub covariant_le_of_covariant_lt {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (μ : M → N → N) → (i1 : PartialOrder {ℓu_2} N) →
+    let s1 : Preorder {ℓu_2} N = i1.to_preorder in
+    let s2 : N → N → Ω = s1.to_lt.lt in
+    let s3 : N → N → Ω = s1.to_le.le in
+    (a : Covariant {ℓu_1, ℓu_2} M N μ s2) → Covariant {ℓu_1, ℓu_2} M N μ s3
+covariant_le_of_covariant_lt = λ M. λ N. λ cN. λ μ. λ i1.
+  let s1 : Preorder {ℓu_2} N = i1.to_preorder in
+  let s2 : N → N → Ω = s1.to_lt.lt in
+  let s3 : N → N → Ω = s1.to_le.le in
+  λ a. record { out = ∀ᵖ_intro {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ b. Allᵖ {0}
+  (El (s3 n₁ b)) (λ _. s3 (μ m n₁) (μ m b))))) (λ a1. ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0}
+  (El (s3 b c)) (λ _. s3 (μ a1 b) (μ a1 c)))) (λ b. ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (s3 b c))
+  (λ _. s3 (μ a1 b) (μ a1 c))) (λ c.
+  let s4 : Ω = s3 (μ a1 b) (μ a1 c) in
+  ∀ᵖ_intro {0} (El (s3 b c)) (λ _. s4) (λ bc. or_rec {ℓu_2, 0, 0} (◌≡◌ {ℓu_2} {A = N} b c) (◌<◌ {ℓu_2}
+  {α = N} ⦃i = s1.to_lt⦄ b c) (El s4) (λ x _ _. x) (LE-Le-eq_or_lt {ℓu_2} N cN i1 b c (record { out = bc }))
+  (λ h. coe 0 1 (i. El (s3 (μ a1 b) (μ a1 (h i)))) (le_rfl {ℓu_2} N s1 (μ a1 b)).out) (λ bc1. (LT-Lt-le {ℓu_2}
+  N s1 (μ a1 b) (μ a1 c) (record { out = ∀ᵖ_elim {0} (El (s2 b c)) (λ _. s2 (μ a1 b) (μ a1 c)) (∀ᵖ_elim {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (s2 b c1)) (λ _. s2 (μ a1 b) (μ a1 c1))) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (s2 b1 c1)) (λ _. s2 (μ a1 b1) (μ a1 c1)))) (∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2}
+  N (λ n₁. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (s2 n₁ b1)) (λ _. s2 (μ m n₁) (μ m b1))))) a.out a1)
+  b) c) bc1.out })).out))))) }
+
+abbrev pub IsRightCancelAdd-AddRightReflectLE_of_AddRightReflectLT {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (i1 : Add {ℓu_2} N) → (i2 : IsRightCancelAdd {ℓu_2} N ⦃i1 = i1⦄) → (i3 : PartialOrder {ℓu_2}
+    N) →
+    let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+    let s2 : LE {ℓu_2} N = s1.to_le in
+    (i4 : AddRightReflectLT {ℓu_2} N ⦃i1 = i1⦄ ⦃i2 = s1.to_lt⦄) → AddRightReflectLE {ℓu_2} N ⦃i1 = i1⦄
+    ⦃i2 = s2⦄
+IsRightCancelAdd-AddRightReflectLE_of_AddRightReflectLT = λ N. λ cN. λ i1. λ i2. λ i3.
+  let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+  let s2 : LE {ℓu_2} N = s1.to_le in
+  λ i4.
+  let s3 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add in
+  let s4 : N → N → Ω = s2.le in
+  AddRightReflectLE-mk {ℓu_2} {M = N} ⦃i1 = i1⦄ ⦃i2 = s2⦄ (λ b a₁ a₂ a. record { out = ∀ᵖ_elim {0}
+  (El (s4 (i1.add a₁ b) (i1.add a₂ b))) (λ _. s4 a₁ a₂) (∀ᵖ_elim {ℓu_2} N (λ a₂1. Allᵖ {0} (El
+  (s4 (i1.add a₁ b) (i1.add a₂1 b))) (λ _. s4 a₁ a₂1)) (∀ᵖ_elim {ℓu_2} N (λ a₁1. Allᵖ {ℓu_2}
+  N (λ a₂1. Allᵖ {0} (El (s4 (i1.add a₁1 b) (i1.add a₂1 b))) (λ _. s4 a₁1 a₂1))) (∀ᵖ_elim {ℓu_2}
+  N (λ n₁. Allᵖ {ℓu_2} N (λ c. Allᵖ {ℓu_2} N (λ a₂1. Allᵖ {0} (El (s4 (i1.add c n₁) (i1.add a₂1
+  n₁))) (λ _. s4 c a₂1)))) ((contravariant_le_iff_contravariant_lt_and_eq {ℓu_2, ℓu_2} N N cN s3 i3).1
+  ((ContravariantClass-dec {ℓu_2, ℓu_2} N N s3 s1.to_lt.lt i4.out).elim', record { out = ∀ᵖ_intro {ℓu_2}
+  N (λ x. Allᵖ {ℓu_2} N (λ x1. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} i1.add x x1) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  i1.add x n₁))) (λ _. Eqᵖ {ℓu_2} N x1 n₁)))) (λ x. ∀ᵖ_intro {ℓu_2} N (λ n₁. Allᵖ {ℓu_2}
+  N (λ c. Allᵖ {0} (El (Eqᵖ {ℓu_2} N (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  i1.add x n₁) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add x c))) (λ _. Eqᵖ {ℓu_2}
+  N n₁ c))) (λ n₁.
+  let s5 : N = i1.add n₁ x in
+  ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (Eqᵖ {ℓu_2} N s5 (i1.add c x))) (λ _. Eqᵖ {ℓu_2} N n₁
+  c)) (λ c. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_2} N s5 (i1.add c x))) (λ _. Eqᵖ {ℓu_2} N n₁ c) (λ a1. ≡ᵖ_intro {ℓu_2}
+  N n₁ c ((let a2 : (c1 : N) → ◌≡◌ {ℓu_2} {A = N} s5 (i1.add c1 x) → ◌≡◌ {ℓu_2} {A = N} n₁
+  c1 = λ c1. add_right_cancel {ℓu_2} N cN i1 i2 n₁ x c1 in a2) c (≡ᵖ_elim {ℓu_2} N cN s5 (i1.add c x)
+  a1)))))) })).out b) a₁) a₂) a.out })
+
+abbrev pub AddLeftMonoᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ → Ω
+AddLeftMonoᵖ M ⦃i1⦄ ⦃i2⦄ = CovariantClassᵖ {ℓu_1, ℓu_1} M M i1.add i2.le
+
+pub record AddLeftMono {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ : Type 0 where
+  pub out : El (AddLeftMonoᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+abbrev pub AddGroup-AddLeftReflectLE_of_AddLeftMono {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) →
+    (i1 : AddGroup {ℓu_2} N) →
+    let s1 : Add {ℓu_2} N = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+    (i2 : LE {ℓu_2} N) → (i3 : AddLeftMono {ℓu_2} N ⦃i1 = s1⦄ ⦃i2 = i2⦄) → AddLeftReflectLE {ℓu_2}
+    N ⦃i1 = s1⦄ ⦃i2 = i2⦄
+AddGroup-AddLeftReflectLE_of_AddLeftMono = λ N. λ cN. λ i1.
+  let s1 : Add {ℓu_2} N = i1.to_sub_neg_monoid.to_add_monoid.to_add in
+  λ i2. λ i3.
+  let s2 : N → N → N = s1.add in
+  AddLeftReflectLE-mk {ℓu_2} {M = N} ⦃i1 = s1⦄ ⦃i2 = i2⦄ (λ b₁ b₁1 b₂ a.
+  let s3 = s2 b₁ b₁1 in
+  record { out = ∀ᵖ_elim {0} (El (i2.le s3 (s2 b₁ b₂))) (λ _. i2.le b₁1 b₂) (∀ᵖ_elim {ℓu_2} N
+  (λ b₂1. Allᵖ {0} (El (i2.le s3 (s2 b₁ b₂1))) (λ _. i2.le b₁1 b₂1)) (∀ᵖ_elim {ℓu_2} N (λ b₂1. Allᵖ {ℓu_2}
+  N (λ b₂2. Allᵖ {0} (El (i2.le (s2 b₁ b₂1) (s2 b₁ b₂2))) (λ _. i2.le b₂1 b₂2))) (∀ᵖ_elim {ℓu_2}
+  N (λ a1. Allᵖ {ℓu_2} N (λ b₁2. Allᵖ {ℓu_2} N (λ b₂1. Allᵖ {0} (El (i2.le (s2 a1 b₁2) (s2 a1
+  b₂1))) (λ _. i2.le b₁2 b₂1)))) ((AddGroup-covariant_iff_contravariant {ℓu_2} N cN i2.le i1).0 (CovariantClass-dec {ℓu_2, ℓu_2}
+  N N s2 i2.le i3.out).elim').out b₁) b₁1) b₂) a.out })
+
+abbrev pub contravariant_flip_iff {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (r : N → N →
+    Ω) → (mu : N → N → N) →
+    let s1 = Contravariant {ℓu_2, ℓu_2} N N mu r in
+    (h : Commutative {ℓu_2} {α = N} mu) → ◌↔◌ {0, 0} (Contravariant {ℓu_2, ℓu_2} N N (flip {ℓu_2, ℓu_2, ℓu_2}
+    {α = N} {β = N} {φ = N} mu) r) s1
+contravariant_flip_iff = λ N. λ cN. λ r. λ mu.
+  let s1 = Contravariant {ℓu_2, ℓu_2} N N mu r in
+  λ h.
+  let s2 : Ω = Contravariantᵖ {ℓu_2, ℓu_2} N N mu r in
+  let s3 = coe 1 0 (i. El (iff_self s2 i)) ⊤ᵖ_intro in
+  coe 1 0 (i. ◌↔◌ {0, 0} (Contravariant {ℓu_2, ℓu_2} N N (λ b a. ≡ᵖ_elim {ℓu_2} N cN (mu a b) (mu
+  b a) (h.comm a b) i) r) s1) (λ x. record { out = ↔ᵖ_mp s2 s2 s3 x.out }, λ x. record { out = ↔ᵖ_mpr
+  s2 s2 s3 x.out })
+
+abbrev pub AddRightReflectLE_of_AddLeftReflectLE {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2} N) → (i1 : AddCommSemigroup {ℓu_2}
+    N) →
+    let s1 : Add {ℓu_2} N = i1.to_add_semigroup.to_add in
+    (i2 : LE {ℓu_2} N) → (i3 : AddLeftReflectLE {ℓu_2} N ⦃i1 = s1⦄ ⦃i2 = i2⦄) → AddRightReflectLE {ℓu_2}
+    N ⦃i1 = s1⦄ ⦃i2 = i2⦄
+AddRightReflectLE_of_AddLeftReflectLE = λ N. λ cN. λ i1.
+  let s1 : Add {ℓu_2} N = i1.to_add_semigroup.to_add in
+  λ i2. λ i3.
+  let s2 : N → N → N = s1.add in
+  AddRightReflectLE-mk {ℓu_2} {M = N} ⦃i1 = s1⦄ ⦃i2 = i2⦄ (λ b a₁ a₂ a.
+  let s3 : N = s2 a₁ b in
+  record { out = ∀ᵖ_elim {0} (El (i2.le s3 (s2 a₂ b))) (λ _. i2.le a₁ a₂) (∀ᵖ_elim {ℓu_2} N (λ a₂1. Allᵖ {0}
+  (El (i2.le s3 (s2 a₂1 b))) (λ _. i2.le a₁ a₂1)) (∀ᵖ_elim {ℓu_2} N (λ a₁1. Allᵖ {ℓu_2} N (λ a₂1. Allᵖ {0}
+  (El (i2.le (s2 a₁1 b) (s2 a₂1 b))) (λ _. i2.le a₁1 a₂1))) (∀ᵖ_elim {ℓu_2} N (λ a1. Allᵖ {ℓu_2}
+  N (λ b₁. Allᵖ {ℓu_2} N (λ b₂. Allᵖ {0} (El (i2.le (s2 b₁ a1) (s2 b₂ a1))) (λ _. i2.le b₁ b₂))))
+  ((contravariant_flip_iff {ℓu_2} N cN i2.le s2 (AddCommMagma-to_is_commutative {ℓu_2} N cN (AddCommSemigroup-to_add_comm_magma {ℓu_2}
+  {G = N} ⦃self = i1⦄)).is_comm).1 (record { out = ∀ᵖ_intro {ℓu_2} N (λ a1. Allᵖ {ℓu_2} N (λ b₁. Allᵖ {ℓu_2}
+  N (λ b₂. Allᵖ {0} (El (i2.le (s2 a1 b₁) (s2 a1 b₂))) (λ _. i2.le b₁ b₂)))) (λ b₁. ∀ᵖ_intro {ℓu_2}
+  N (λ b₂. Allᵖ {ℓu_2} N (λ b₂1. Allᵖ {0} (El (i2.le (s2 b₁ b₂) (s2 b₁ b₂1))) (λ _. i2.le b₂
+  b₂1))) (λ b₂.
+  let s4 : N = s2 b₁ b₂ in
+  ∀ᵖ_intro {ℓu_2} N (λ b₂1. Allᵖ {0} (El (i2.le s4 (s2 b₁ b₂1))) (λ _. i2.le b₂ b₂1)) (λ b₂1. ∀ᵖ_intro {0}
+  (El (i2.le s4 (s2 b₁ b₂1))) (λ _. i2.le b₂ b₂1) (λ a1. (i3.le_of_add_le_add_left b₁ b₂ b₂1 (record {
+  out = a1 })).out)))) })).out b) a₁) a₂) a.out })
+
+abbrev pub AddLeftStrictMonoᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ →
+    Ω
+AddLeftStrictMonoᵖ M ⦃i1⦄ ⦃i2⦄ = CovariantClassᵖ {ℓu_1, ℓu_1} M M i1.add i2.lt
+
+pub record AddLeftStrictMono {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LT {ℓu_1} M⦄ : Type 0 where
+  pub out : El (AddLeftStrictMonoᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+abbrev pub MulRightMonoᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Mul {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ → Ω
+MulRightMonoᵖ M ⦃i1⦄ ⦃i2⦄ = CovariantClassᵖ {ℓu_1, ℓu_1} M M (Function-swap {ℓu_1, ℓu_1, ℓu_1}
+  {α = M} {β = M} {φ = λ _ _. M} i1.mul) i2.le
+
+pub record MulRightMono {ℓu_1} (M : Type ℓu_1) ⦃i1 : Mul {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ : Type 0 where
+  pub out : El (MulRightMonoᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+abbrev pub IsRightCancelAdd-AddRightStrictMono_of_AddRightMono {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (i1 : Add {ℓu_2} N) → (i2 : IsRightCancelAdd {ℓu_2} N ⦃i1 = i1⦄) → (i3 : PartialOrder {ℓu_2}
+    N) →
+    let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+    (i4 : AddRightMono {ℓu_2} N ⦃i1 = i1⦄ ⦃i2 = s1.to_le⦄) → AddRightStrictMono {ℓu_2} N ⦃i1 = i1⦄
+    ⦃i2 = s1.to_lt⦄
+IsRightCancelAdd-AddRightStrictMono_of_AddRightMono = λ N. λ cN. λ i1. λ i2. λ i3.
+  let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+  λ i4.
+  let s2 : N → N → N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add in
+  let s3 : N → N → Ω = s1.to_lt.lt in
+  let s4 : N → N → Ω = s1.to_le.le in
+  record { out = CovariantClass-enc {ℓu_2, ℓu_2} N N s2 s3 (CovariantClass-mk {ℓu_2, ℓu_2} {M = N} {N = N}
+  {μ = s2} {r = s3} (record { out = ∀ᵖ_intro {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a. Allᵖ {ℓu_2} N (λ x. Allᵖ {0}
+  (El (s3 a x)) (λ _. s3 (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add m a)
+  (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add m x))))) (λ a. ∀ᵖ_intro {ℓu_2}
+  N (λ x. Allᵖ {ℓu_2} N (λ x1. Allᵖ {0} (El (s3 x x1)) (λ _. s3 (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} i1.add a x) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  i1.add a x1)))) (λ x.
+  let s5 : N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add a x in
+  ∀ᵖ_intro {ℓu_2} N (λ x1. Allᵖ {0} (El (s3 x x1)) (λ _. s3 s5 (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} i1.add a x1))) (λ x1.
+  let s6 : N = Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add a x1 in
+  ∀ᵖ_intro {0} (El (s3 x x1)) (λ _. s3 s5 s6) (λ bc. (LE-Le-lt_of_ne {ℓu_2} N cN i3 s5 s6 (record { out = ∀ᵖ_elim {0}
+  (El (s4 x x1)) (λ _. s4 s5 s6) (∀ᵖ_elim {ℓu_2} N (λ x2. Allᵖ {0} (El (s4 x x2)) (λ _. s4 s5 (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} i1.add a x2))) (∀ᵖ_elim {ℓu_2} N (λ x2. Allᵖ {ℓu_2} N (λ x3. Allᵖ {0}
+  (El (s4 x2 x3)) (λ _. s4 (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add a
+  x2) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N} i1.add a x3)))) (∀ᵖ_elim {ℓu_2}
+  N (λ m. Allᵖ {ℓu_2} N (λ a1. Allᵖ {ℓu_2} N (λ x2. Allᵖ {0} (El (s4 a1 x2)) (λ _. s4 (Function-swap {ℓu_2, ℓu_2, ℓu_2}
+  {α = N} {β = N} {φ = λ _ _. N} i1.add m a1) (Function-swap {ℓu_2, ℓu_2, ℓu_2} {α = N} {β = N} {φ = λ _ _. N}
+  i1.add m x2))))) (CovariantClass-dec {ℓu_2, ℓu_2} N N s2 s4 i4.out).elim'.out a) x) x1) (LT-Lt-le {ℓu_2}
+  N s1 x x1 (record { out = bc })).out }) ((add-ne-add_left {ℓu_2} N cN i1 i2 a x x1).1 (LT-Lt-ne {ℓu_2} N s1
+  x x1 (record { out = bc })))).out)))) })) }
+
+abbrev pub CovariantClass-le_of_lt {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (μ : M → N → N) → (i1 : PartialOrder {ℓu_2} N) →
+    let s1 : N → N → Ω = i1.to_preorder.to_le.le in
+    (i2 : CovariantClass {ℓu_1, ℓu_2} M N μ i1.to_preorder.to_lt.lt) → CovariantClass {ℓu_1, ℓu_2} M
+    N μ s1
+CovariantClass-le_of_lt = λ M. λ N. λ cN. λ μ. λ i1.
+  let s1 : N → N → Ω = i1.to_preorder.to_le.le in
+  λ i2. CovariantClass-mk {ℓu_1, ℓu_2} {M = M} {N = N} {μ = μ} {r = s1} (covariant_le_of_covariant_lt {ℓu_1, ℓu_2}
+  M N cN μ i1 i2.elim')
+
+abbrev pub IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono {ℓu_2} : (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (i1 : Add {ℓu_2} N) → (i2 : IsLeftCancelAdd {ℓu_2} N ⦃i1 = i1⦄) → (i3 : PartialOrder {ℓu_2}
+    N) →
+    let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+    (i4 : AddLeftMono {ℓu_2} N ⦃i1 = i1⦄ ⦃i2 = s1.to_le⦄) → AddLeftStrictMono {ℓu_2} N ⦃i1 = i1⦄
+    ⦃i2 = s1.to_lt⦄
+IsLeftCancelAdd-AddLeftStrictMono_of_AddLeftMono = λ N. λ cN. λ i1. λ i2. λ i3.
+  let s1 : Preorder {ℓu_2} N = i3.to_preorder in
+  λ i4.
+  let s2 : N → N → Ω = s1.to_lt.lt in
+  let s3 : N → N → Ω = s1.to_le.le in
+  record { out = CovariantClass-enc {ℓu_2, ℓu_2} N N i1.add s2 (CovariantClass-mk {ℓu_2, ℓu_2} {M = N} {N = N}
+  {μ = i1.add} {r = s2} (record { out = ∀ᵖ_intro {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a. Allᵖ {ℓu_2}
+  N (λ x. Allᵖ {0} (El (s2 a x)) (λ _. s2 (i1.add m a) (i1.add m x))))) (λ a. ∀ᵖ_intro {ℓu_2} N (λ x. Allᵖ {ℓu_2}
+  N (λ x1. Allᵖ {0} (El (s2 x x1)) (λ _. s2 (i1.add a x) (i1.add a x1)))) (λ x.
+  let s4 : N = i1.add a x in
+  ∀ᵖ_intro {ℓu_2} N (λ x1. Allᵖ {0} (El (s2 x x1)) (λ _. s2 s4 (i1.add a x1))) (λ x1.
+  let s5 : N = i1.add a x1 in
+  ∀ᵖ_intro {0} (El (s2 x x1)) (λ _. s2 s4 s5) (λ bc. (LE-Le-lt_of_ne {ℓu_2} N cN i3 s4 s5 (record { out = ∀ᵖ_elim {0}
+  (El (s3 x x1)) (λ _. s3 s4 s5) (∀ᵖ_elim {ℓu_2} N (λ x2. Allᵖ {0} (El (s3 x x2)) (λ _. s3 s4 (i1.add
+  a x2))) (∀ᵖ_elim {ℓu_2} N (λ x2. Allᵖ {ℓu_2} N (λ x3. Allᵖ {0} (El (s3 x2 x3)) (λ _. s3 (i1.add
+  a x2) (i1.add a x3)))) (∀ᵖ_elim {ℓu_2} N (λ m. Allᵖ {ℓu_2} N (λ a1. Allᵖ {ℓu_2} N (λ x2. Allᵖ {0}
+  (El (s3 a1 x2)) (λ _. s3 (i1.add m a1) (i1.add m x2))))) (CovariantClass-dec {ℓu_2, ℓu_2} N N i1.add s3 i4.out).elim'.out
+  a) x) x1) (LT-Lt-le {ℓu_2} N s1 x x1 (record { out = bc })).out }) ((add-ne-add_right {ℓu_2} N cN i1 i2 a
+  x x1).1 (LT-Lt-ne {ℓu_2} N s1 x x1 (record { out = bc })))).out)))) })) }
+
+abbrev pub contravariant_lt_of_covariant_le {ℓu_2} : (N : Type ℓu_2) → (mu : N → N → N) → (i1 : LinearOrder {ℓu_2}
+    N) →
+    let s1 : Preorder {ℓu_2} N = i1.to_partial_order.to_preorder in
+    let s2 : N → N → Ω = s1.to_lt.lt in
+    (i2 : CovariantClass {ℓu_2, ℓu_2} N N mu s1.to_le.le) → ContravariantClass {ℓu_2, ℓu_2} N N mu s2
+contravariant_lt_of_covariant_le = λ N. λ mu. λ i1.
+  let s1 : Preorder {ℓu_2} N = i1.to_partial_order.to_preorder in
+  let s2 : N → N → Ω = s1.to_lt.lt in
+  λ i2. ContravariantClass-mk {ℓu_2, ℓu_2} {M = N} {N = N} {μ = mu} {r = s2} ((covariant_le_iff_contravariant_lt {ℓu_2, ℓu_2}
+  N N mu i1).0 i2.elim')

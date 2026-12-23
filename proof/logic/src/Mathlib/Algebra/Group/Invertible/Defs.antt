@@ -1,0 +1,167 @@
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Inductive use ind_field, same_field, same_refl
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Notation use Mul, One
+from ml.Base.Prop use El
+from ml.Mathlib.Algebra.Group.Monoid use Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, left_inv-eq_right_inv, mul-one, one-mul
+from ml.Mathlib.Algebra.Group.Semigroup use Semigroup, mul_assoc
+from std.Path use ◌≡◌
+
+pub record Invertible {ℓu} {α : Type ℓu} ⦃i1 : Mul {ℓu} α⦄ ⦃i2 : One {ℓu} α⦄ (a : α) : Type ℓu where
+  pub inv_of : α
+  pub inv_of_mul_self : El (Eqᵖ {ℓu} α (i1.mul inv_of a) i2.one)
+  pub mul_inv_of_self : El (Eqᵖ {ℓu} α (i1.mul a inv_of) i2.one)
+
+abbrev pub Invertible-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Mul {ℓu} α⦄ ⦃i2 : One {ℓu}
+    α⦄ {a : α} → Coded {ℓu} (Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a)
+Invertible-coded {α} ⦃cα⦄ ⦃i1⦄ ⦃i2⦄ {a} =
+  let s1 = Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a in
+  record { code = λ s. ind_field {ℓu, ℓu} α cα s.inv_of; inj = λ s t p. J {ℓu, ℓu} α s.inv_of (λ w _. (h : El
+  (Eqᵖ {ℓu} α (i1.mul w a) i2.one)) → (h1 : El (Eqᵖ {ℓu} α (i1.mul a w) i2.one)) → Id {ℓu} s1 s
+  (record { inv_of = w; inv_of_mul_self = h; mul_inv_of_self = h1 })) (λ _ _. same_refl {ℓu} s1 s) t.inv_of (same_field {ℓu, ℓu}
+  α cα s.inv_of t.inv_of p) t.inv_of_mul_self t.mul_inv_of_self }
+
+abbrev pub Invertible-rec {ℓu_1 ℓu} : {α : Type ℓu} ⦃i1 : Mul {ℓu} α⦄ ⦃i2 : One {ℓu} α⦄ {a : α}
+    {motive : Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a → Type ℓu_1} (mk : (invOf : α) →
+    (invOf_mul_self : El (Eqᵖ {ℓu} α (i1.mul invOf a) i2.one)) → (mul_invOf_self : El (Eqᵖ {ℓu} α (i1.mul
+    a invOf) i2.one)) → motive (record { inv_of = invOf; inv_of_mul_self = invOf_mul_self; mul_inv_of_self = mul_invOf_self }))
+    (t : Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) → motive t
+Invertible-rec {α} ⦃i1⦄ ⦃i2⦄ {a} {motive} mk t = mk t.inv_of t.inv_of_mul_self t.mul_inv_of_self
+
+abbrev pub inv_of-mul_self' {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Mul {ℓu} α) (i2 : One {ℓu}
+    α) (a : α) (x : Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) → ◌≡◌ {ℓu} {A = α} (i1.mul
+    x.inv_of a) i2.one
+inv_of-mul_self' α cα i1 i2 a x = ≡ᵖ_elim {ℓu} α cα (i1.mul x.inv_of a) i2.one x.inv_of_mul_self
+
+abbrev pub inv_of-mul_self {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Mul {ℓu} α) (i2 : One {ℓu}
+    α) (a : α) (i3 : Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) → ◌≡◌ {ℓu} {A = α}
+    (i1.mul i3.inv_of a) i2.one
+inv_of-mul_self α cα i1 i2 a i3 = inv_of-mul_self' {ℓu} α cα i1 i2 a i3
+
+abbrev pub inv_of-eq_right_inv {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu} α) →
+    (a : α) → (b : α) → (i2 : Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ a) →
+    (hac : ◌≡◌ {ℓu} {A = α} (i1.to_mul.mul a b) i1.to_one.one) → ◌≡◌ {ℓu} {A = α} i2.inv_of
+    b
+inv_of-eq_right_inv = λ α. λ cα. λ i1. λ a. λ b. λ i2. λ hac. left_inv-eq_right_inv {ℓu} α cα i1 a
+  i2.inv_of b (inv_of-mul_self {ℓu} α cα i1.to_mul i1.to_one a i2) hac
+
+abbrev pub mul-inv_of_self' {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Mul {ℓu} α) (i2 : One {ℓu}
+    α) (a : α) (x : Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) → ◌≡◌ {ℓu} {A = α} (i1.mul
+    a x.inv_of) i2.one
+mul-inv_of_self' α cα i1 i2 a x = ≡ᵖ_elim {ℓu} α cα (i1.mul a x.inv_of) i2.one x.mul_inv_of_self
+
+abbrev pub mul-inv_of_self {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Mul {ℓu} α) (i2 : One {ℓu}
+    α) (a : α) (i3 : Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) → ◌≡◌ {ℓu} {A = α}
+    (i1.mul a i3.inv_of) i2.one
+mul-inv_of_self α cα i1 i2 a i3 = mul-inv_of_self' {ℓu} α cα i1 i2 a i3
+
+abbrev pub invertible_unique {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu} α) →
+    let s1 = Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ in
+    (a : α) → (b : α) → (i2 : s1 a) → (i3 : s1 b) → (h : ◌≡◌ {ℓu} {A = α} a b) → ◌≡◌ {ℓu}
+    {A = α} i2.inv_of i3.inv_of
+invertible_unique = λ α. λ cα. λ i1.
+  let s1 = Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ in
+  λ a. λ b. λ i2. λ i3. λ h. inv_of-eq_right_inv {ℓu} α cα i1 a i3.inv_of i2 (coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = α} (i1.to_mul.mul (h i) i3.inv_of) i1.to_one.one) (mul-inv_of_self {ℓu} α cα i1.to_mul i1.to_one b i3))
+
+abbrev pub Invertible-congr {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (i1 : Monoid {ℓu} α) (a b : α)
+    (i2 : Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ a) (i3 : Invertible {ℓu} {α = α}
+    ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ b) (h : ◌≡◌ {ℓu} {A = α} a b) → ◌≡◌ {ℓu} {A = α}
+    i2.inv_of i3.inv_of
+Invertible-congr α cα i1 a b i2 i3 h = invertible_unique {ℓu} α cα i1 a b i2 i3 h
+
+abbrev pub invertible_mul-simp_1 {ℓu_1} : (G : Type ℓu_1) → (cG : Coded {ℓu_1} G) → (i1 : Semigroup {ℓu_1}
+    G) →
+    let s1 : G → G → G = i1.to_mul.mul in
+    (a : G) → (b : G) → (c : G) →
+    let s2 : G = s1 a (s1 b c) in
+    let s3 : G = s1 (s1 a b) c in
+    ◌≡◌ {ℓu_1} {A = G} s2 s3
+invertible_mul-simp_1 = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_mul.mul in
+  λ a. λ b. λ c.
+  let s2 : G = s1 a (s1 b c) in
+  let s3 : G = s1 (s1 a b) c in
+  Eq-symm {ℓu_1} {α = G} {a = s3} {b = s2} (mul_assoc {ℓu_1} G cG i1 a b c)
+
+abbrev pub inv_of-mul_cancel_left' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_mul.mul in
+    (a : α) → (b : α) → (x : Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ a) →
+    ◌≡◌ {ℓu} {A = α} (s1 x.inv_of (s1 a b)) b
+inv_of-mul_cancel_left' = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_mul.mul in
+  λ a. λ b. λ x. coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (mul_assoc {ℓu} α cα (Monoid-to_semigroup {ℓu} {M = α}
+  ⦃self = i1⦄) x.inv_of a b i) b) (coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (s1 (inv_of-mul_self {ℓu} α cα
+  i1.to_mul i1.to_one a x i) b) b) (one-mul {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄)
+  b))
+
+abbrev pub inv_of-one' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu} α) →
+    let s1 : α = i1.to_one.one in
+    (x : Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ s1) → ◌≡◌ {ℓu} {A = α}
+    x.inv_of s1
+inv_of-one' = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_one.one in
+  λ x. inv_of-eq_right_inv {ℓu} α cα i1 s1 s1 x (mul-one {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α}
+  ⦃self = i1⦄) s1)
+
+abbrev pub mul-inv_of_cancel_right' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_mul.mul in
+    (a : α) → (b : α) → (x : Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ b) →
+    ◌≡◌ {ℓu} {A = α} (s1 (s1 a b) x.inv_of) a
+mul-inv_of_cancel_right' = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_mul.mul in
+  λ a. λ b. λ x. coe 1 0 (i. ◌≡◌ {ℓu} {A = α} ((coe 1 0 (i2. ◌≡◌ {ℓu} {A = α} (mul_assoc {ℓu}
+  α cα (Monoid-to_semigroup {ℓu} {M = α} ⦃self = i1⦄) a b x.inv_of i2) a) (coe 0 1 (i2. ◌≡◌ {ℓu}
+  {A = α} (s1 a (s1 b x.inv_of)) (mul-one {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄)
+  a i2)) (λ i2. s1 a (mul-inv_of_self' {ℓu} α cα i1.to_mul i1.to_one b x i2)))) i) a) (λ _. a)
+
+abbrev pub invertible_one {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ →
+    Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ i1.to_one.one
+invertible_one {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : α = i1.to_one.one in
+  let s2 : α = i1.to_mul.mul s1 s1 in
+  let s3 = mul-one {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄) s1 in
+  record { inv_of = i1.to_one.one; inv_of_mul_self = ≡ᵖ_intro {ℓu} α s2 s1 s3; mul_inv_of_self = ≡ᵖ_intro {ℓu}
+  α s2 s1 s3 }
+
+abbrev pub inv_of-mul_cancel_right' {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : Monoid {ℓu}
+    α) →
+    let s1 : α → α → α = i1.to_mul.mul in
+    (a : α) → (b : α) → (x : Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ b) →
+    ◌≡◌ {ℓu} {A = α} (s1 (s1 a x.inv_of) b) a
+inv_of-mul_cancel_right' = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_mul.mul in
+  λ a. λ b. λ x. coe 1 0 (i. ◌≡◌ {ℓu} {A = α} ((coe 1 0 (i2. ◌≡◌ {ℓu} {A = α} (mul_assoc {ℓu}
+  α cα (Monoid-to_semigroup {ℓu} {M = α} ⦃self = i1⦄) a x.inv_of b i2) a) (coe 0 1 (i2. ◌≡◌ {ℓu}
+  {A = α} (s1 a (s1 x.inv_of b)) (mul-one {ℓu} α cα (Monoid-to_mul_one_class {ℓu} {M = α} ⦃self = i1⦄)
+  a i2)) (λ i2. s1 a (inv_of-mul_self' {ℓu} α cα i1.to_mul i1.to_one b x i2)))) i) a) (λ _. a)
+
+abbrev pub Invertible-cases_on {ℓu_1 ℓu} : {α : Type ℓu} ⦃i1 : Mul {ℓu} α⦄ ⦃i2 : One {ℓu} α⦄
+    {a : α} {motive : Invertible {ℓu} {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a → Type ℓu_1} (t : Invertible {ℓu}
+    {α = α} ⦃i1 = i1⦄ ⦃i2 = i2⦄ a) (mk : (invOf : α) → (invOf_mul_self : El (Eqᵖ {ℓu} α (i1.mul
+    invOf a) i2.one)) → (mul_invOf_self : El (Eqᵖ {ℓu} α (i1.mul a invOf) i2.one)) → motive (record { inv_of = invOf;
+    inv_of_mul_self = invOf_mul_self; mul_inv_of_self = mul_invOf_self })) → motive t
+Invertible-cases_on {α} ⦃i1⦄ ⦃i2⦄ {a} {motive} t mk = Invertible-rec {ℓu_1, ℓu} {α = α} ⦃i1 = i1⦄
+  ⦃i2 = i2⦄ {a = a} {motive = motive} (λ invOf invOf_mul_self mul_invOf_self. mk invOf invOf_mul_self mul_invOf_self)
+  t
+
+abbrev pub invertible_mul {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃i1 : Monoid {ℓu} α⦄ (a b : α)
+    ⦃i2 : Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ a⦄ ⦃i3 : Invertible {ℓu}
+    {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_one⦄ b⦄ → Invertible {ℓu} {α = α} ⦃i1 = i1.to_mul⦄
+    ⦃i2 = i1.to_one⦄ (i1.to_mul.mul a b)
+invertible_mul {α} ⦃cα⦄ ⦃i1⦄ a b ⦃i2⦄ ⦃i3⦄ =
+  let s1 : α → α → α = i1.to_mul.mul in
+  let s2 = invertible_mul-simp_1 {ℓu} α cα (Monoid-to_semigroup {ℓu} {M = α} ⦃self = i1⦄) in
+  let s3 : α = s1 i3.inv_of i2.inv_of in
+  let s4 : α = i1.to_one.one in
+  let s5 : α = s1 a b in
+  record { inv_of = s1 i3.inv_of i2.inv_of; inv_of_mul_self = coe 1 0 (i. El (Eqᵖ {ℓu} α ((coe 1 0 (i4. ◌≡◌ {ℓu}
+  {A = α} (s2 s3 a b i4) s4) (coe 0 1 (i4. ◌≡◌ {ℓu} {A = α} (s1 (s1 s3 a) b) (inv_of-mul_self' {ℓu}
+  α cα i1.to_mul i1.to_one b i3 i4)) (λ i4. s1 (inv_of-mul_cancel_right' {ℓu} α cα i1 i3.inv_of a i2 i4)
+  b))) i) s4)) (≡ᵖ_intro {ℓu} α s4 s4 (λ _. s4)); mul_inv_of_self = coe 1 0 (i. El (Eqᵖ {ℓu} α ((coe 1 0 (i4. ◌≡◌ {ℓu}
+  {A = α} (s2 s5 i3.inv_of i2.inv_of i4) s4) (coe 0 1 (i4. ◌≡◌ {ℓu} {A = α} (s1 (s1 s5 i3.inv_of) i2.inv_of)
+  (mul-inv_of_self' {ℓu} α cα i1.to_mul i1.to_one a i2 i4)) (λ i4. s1 (mul-inv_of_cancel_right' {ℓu} α cα
+  i1 a b i3 i4) i2.inv_of))) i) s4)) (≡ᵖ_intro {ℓu} α s4 s4 (λ _. s4)) }

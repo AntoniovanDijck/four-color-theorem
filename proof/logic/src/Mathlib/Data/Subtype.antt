@@ -1,0 +1,55 @@
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Subtype-ext, Subtype-mk-inj_eq
+from ml.Init.Data.Function use Injective
+from ml.Init.Prelude use Subtype, Subtype-coded, Subtype-mk
+from ml.Init.SimpLemmas use iff_self
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Subtype-prop {ℓu_1} : (α : Type ℓu_1) (p : α → Ω) (x : Subtype {ℓu_1} {α = α} p) → El
+    (p x.val)
+Subtype-prop α p x = x.property
+
+abbrev pub Subtype-coe_injective {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (p : α → Ω) →
+    let s1 = Subtype {ℓu_1} {α = α} p in
+    Injective {ℓu_1, ℓu_1} {α = s1} {β = α} (λ a. a.val)
+Subtype-coe_injective = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu_1} {α = α} p in
+  record { out = ∀ᵖ_intro {ℓu_1} s1 (λ a. Allᵖ {ℓu_1} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1} α a.val
+  x.val)) (λ _. Eqᵖ {ℓu_1} s1 a x))) (λ a. ∀ᵖ_intro {ℓu_1} s1 (λ x. Allᵖ {0} (El (Eqᵖ {ℓu_1}
+  α a.val x.val)) (λ _. Eqᵖ {ℓu_1} s1 a x)) (λ x. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} α a.val x.val)) (λ _. Eqᵖ {ℓu_1}
+  s1 a x) (λ a1. ≡ᵖ_intro {ℓu_1} s1 a x (Subtype-ext {ℓu_1} α cα p a x (≡ᵖ_elim {ℓu_1} α cα a.val
+  x.val a1))))) }
+
+abbrev pub Subtype-val_injective {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (p : α → Ω) → Injective {ℓu_1, ℓu_1}
+    {α = Subtype {ℓu_1} {α = α} p} {β = α} (λ a. a.val)
+Subtype-val_injective α cα p = Subtype-coe_injective {ℓu_1} α cα p
+
+abbrev pub Subtype-coe_mk {ℓu_1} : (α : Type ℓu_1) (p : α → Ω) (a : α) (h : El (p a)) → ◌≡◌ {ℓu_1}
+    {A = α} (Subtype-mk {ℓu_1} {α = α} {p = p} a h).val a
+Subtype-coe_mk α p a h = λ _. a
+
+abbrev pub Subtype-mk_eq_mk {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (p : α → Ω) →
+    let s1 = Subtype {ℓu_1} {α = α} p in
+    (a : α) → (h : El (p a)) → (a' : α) → (h' : El (p a')) → ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1}
+    {A = s1} (record { val = a; property = h }) (record { val = a'; property = h' })) (◌≡◌ {ℓu_1} {A = α}
+    a a')
+Subtype-mk_eq_mk = λ α. λ cα. λ p.
+  let s1 = Subtype {ℓu_1} {α = α} p in
+  λ a. λ h. λ a'. λ h'.
+  let s2 : Ω = Eqᵖ {ℓu_1} α a a' in
+  let s3 : Ω = Eqᵖ {ℓu_1} s1 (record { val = a; property = h }) (record { val = a'; property = h' }) in
+  let s4 = coe 1 0 (i. El (Iffᵖ (Subtype-mk-inj_eq {ℓu_1} α cα p a h a' h' i) s2)) (coe 1 0 (i. El (iff_self
+  s2 i)) ⊤ᵖ_intro) in
+  (λ x. ≡ᵖ_elim {ℓu_1} α cα a a' (↔ᵖ_mp s3 s2 s4 (≡ᵖ_intro {ℓu_1} s1 (record { val = a; property = h })
+  (record { val = a'; property = h' }) x)), λ x. ≡ᵖ_elim {ℓu_1} s1 (Subtype-coded {ℓu_1} {α = α} ⦃cα = cα⦄
+  {p = p}) (record { val = a; property = h }) (record { val = a'; property = h' }) (↔ᵖ_mpr s3 s2 s4 (≡ᵖ_intro {ℓu_1}
+  α a a' x)))
+
+abbrev pub Subtype-coe_eta {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (p : α → Ω) (a : Subtype {ℓu_1}
+    {α = α} p) (h : El (p a.val)) → ◌≡◌ {ℓu_1} {A = Subtype {ℓu_1} {α = α} p} (record { val = a.val;
+    property = h }) a
+Subtype-coe_eta α cα p a h = Subtype-ext {ℓu_1} α cα p (record { val = a.val; property = h }) a (λ _. a.val)

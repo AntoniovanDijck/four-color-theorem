@@ -1,0 +1,58 @@
+-- The functions of specs/Range.antt, as those of the translated proof.
+from Prim.Native.Nat use suc
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, None, Some, cond, eqb, leb, ltb, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌||◌
+from std.Path use sym, ◌∙◌
+from Rattle.rules.specs.Range use Disjoint, Straddle, Subset, Range, Relation
+from Rattle.bridge.specs.Base use to_option, add-is, sub-is, ble-is, beq-is, choose, cond-out, or-is, and-is
+from Rattle.bridge.specs.Maps use coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+from Rattle.bridge.specs.RuleMaps use mk_range, to_range, to_relation, coded_sector, coded_edge
+use Rattle.rules.specs.Range as our
+use ml.FourColor.Twin.Parts as wParts
+use ml.Init.Prelude as prelude
+
+pub between-to : (x0 : ℕ) (x1 : ℕ) → to_range (our.between x0 x1) ≡ mk_range x0 x1
+between-to low high = refl
+
+pub any-to : to_range our.any ≡ wParts.FourColor-Twin-any
+any-to = between-to 5 9
+
+pub exactly-to : (x0 : ℕ) → to_range (our.exactly x0) ≡ wParts.exactly x0
+exactly-to n = between-to n n
+
+pub not_subset-to : (x0 : Relation) → to_relation (our.not_subset x0) ≡ wParts.not_subset (to_relation x0)
+not_subset-to Disjoint = refl
+not_subset-to Straddle = refl
+not_subset-to Subset = refl
+
+pub both-to : (x0 : Relation) (x1 : Relation) → to_relation (our.both x0 x1) ≡ wParts.FourColor-Twin-both (to_relation x0) (to_relation x1)
+both-to Disjoint u1 = refl
+both-to Subset r = refl
+both-to Straddle r = not_subset-to r
+
+pub is_subset-to : (x0 : Relation) → (our.is_subset x0) ≡ wParts.is_subset (to_relation x0)
+is_subset-to Disjoint = refl
+is_subset-to Straddle = refl
+is_subset-to Subset = refl
+
+-- no twin: is_disjoint
+pub compare-to : (x0 : Range) (x1 : Range) → to_relation (our.compare x0 x1) ≡ wParts.compare_range (to_range x0) (to_range x1)
+compare-to a b = cond-out to_relation (ltb a.high b.low || ltb b.high a.low) Disjoint (cond (leb b.low a.low && leb a.high b.high) Subset Straddle) ∙ (λ i17. choose ((or-is (ltb a.high b.low) (ltb b.high a.low) ∙ (λ i18. prelude.Bool-or ((sym (ble-is (suc a.high) b.low)) i18) ((sym (ble-is (suc b.high) a.low)) i18))) i17) (to_relation Disjoint) ((cond-out to_relation (leb b.low a.low && leb a.high b.high) Subset Straddle ∙ (λ i26. choose ((and-is (leb b.low a.low) (leb a.high b.high) ∙ (λ i27. prelude.Bool-and ((sym (ble-is b.low a.low)) i27) ((sym (ble-is a.high b.high)) i27))) i26) (to_relation Subset) (to_relation Straddle))) i17))
+
+pub valid-to : (x0 : ℕ) (x1 : ℕ) → to_range (our.valid x0 x1) ≡ wParts.valid x0 x1
+valid-to low high = cond-out to_range (leb low high) (our.between low high) our.any ∙ (λ i36. choose ((sym (ble-is low high)) i36) ((between-to low high) i36) (any-to i36))
+
+pub meet-to : (x0 : Range) (x1 : Range) → to_range (our.meet x0 x1) ≡ wParts.meet_range (to_range x0) (to_range x1)
+meet-to a b = valid-to (cond (ltb a.low b.low) b.low a.low) (cond (ltb a.high b.high) a.high b.high) ∙ (λ i44. wParts.valid ((cond-out (λ x. x) (ltb a.low b.low) b.low a.low ∙ (λ i45. choose ((sym (ble-is (suc a.low) b.low)) i45) b.low a.low)) i44) ((cond-out (λ x. x) (ltb a.high b.high) a.high b.high ∙ (λ i51. choose ((sym (ble-is (suc a.high) b.high)) i51) a.high b.high)) i44))
+
+pub splits_at-to : (x0 : Range) (x1 : ℕ) → (our.splits_at x0 x1) ≡ wParts.splits_at (to_range x0) x1
+splits_at-to r k = and-is (leb r.low k) (ltb k r.high) ∙ (λ i57. prelude.Bool-and ((sym (ble-is r.low k)) i57) ((sym (ble-is (suc k) r.high)) i57))
+
+pub half-to : (x0 : Range) (x1 : ℕ) (x2 : Bool) → to_range (our.half x0 x1 x2) ≡ wParts.FourColor-Twin-half (to_range x0) x1 x2
+half-to r k low = cond-out to_range (ltb k 5 || ltb 8 k) (our.meet our.any r) (cond low (our.meet (our.between 5 k) r) (our.meet (our.between (k + 1) 9) r)) ∙ (λ i64. choose ((or-is (ltb k 5) (ltb 8 k) ∙ (λ i65. prelude.Bool-or ((sym (ble-is (suc k) 5)) i65) ((sym (ble-is (suc 8) k)) i65))) i64) ((meet-to our.any r ∙ (λ i72. wParts.meet_range (any-to i72) (to_range r))) i64) ((cond-out to_range low (our.meet (our.between 5 k) r) (our.meet (our.between (k + 1) 9) r) ∙ (λ i75. choose low ((meet-to (our.between 5 k) r ∙ (λ i77. wParts.meet_range ((between-to 5 k) i77) (to_range r))) i75) ((meet-to (our.between (k + 1) 9) r ∙ (λ i82. wParts.meet_range ((between-to (k + 1) 9 ∙ (λ i83. mk_range ((sym (add-is k 1)) i83) 9)) i82) (to_range r))) i75))) i64))
+
+pub lower-to : (x0 : Range) → (to_option to_range) (our.lower x0) ≡ wParts.lower (to_range x0)
+lower-to r = cond-out (to_option to_range) (ltb r.high 9 && ltb r.low r.high) (Some (our.between r.low (r.high - 1))) None ∙ (λ i89. choose ((and-is (ltb r.high 9) (ltb r.low r.high) ∙ (λ i90. prelude.Bool-and ((sym (ble-is (suc r.high) 9)) i90) ((sym (ble-is (suc r.low) r.high)) i90))) i89) (prelude.Option-some-con ((between-to r.low (r.high - 1) ∙ (λ i98. mk_range r.low ((sym (sub-is r.high 1)) i98))) i89)) (to_option to_range None))
+
+pub is_five-to : (x0 : Range) → (our.is_five x0) ≡ wParts.is_five (to_range x0)
+is_five-to r = and-is (eqb r.low 5) (eqb r.high 5) ∙ (λ i104. prelude.Bool-and ((sym (beq-is r.low 5)) i104) ((sym (beq-is r.high 5)) i104))
+

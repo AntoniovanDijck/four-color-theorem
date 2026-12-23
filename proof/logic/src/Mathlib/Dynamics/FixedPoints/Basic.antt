@@ -1,0 +1,93 @@
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Nat use Nat-add
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Function use LeftInverse
+from ml.Init.Data.Int.Basic use Int-cases_on
+from ml.Init.Prelude use Function-comp, inst_trans_eq-⁰ˢˢ
+from ml.Mathlib.Algebra.Group.End use Equiv-Perm-inst_pow_nat, Equiv-Perm-perm_group
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-LeftInverse_symm
+from ml.Mathlib.Logic.Function.Conjugate use Semiconj, Semiconj-eq
+from ml.Mathlib.Logic.Function.Defs use IsFixedPt, IsFixedPtᵖ
+from ml.Mathlib.Logic.Function.Iterate use Nat-iterate, iterate_fixed
+
+abbrev pub IsFixedPt-perm_zpow-match_1_1 : (motive : ℤ → Ω) (x : ℤ) (h_1 : (a : ℕ) → El (motive (ℤ.of_nat
+    a))) (h_2 : (a : ℕ) → El (motive (ℤ.neg_succ a))) → El (motive x)
+IsFixedPt-perm_zpow-match_1_1 motive x h_1 h_2 = Int-cases_on {0} {motive = λ x1. El (motive x1)} x h_1 h_2
+
+abbrev pub IsFixedPt-to_LeftInverse {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = IsFixedPt {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (f : α → α) → (g : α → α) → (x : α) → (hf : s1 f x) → (h : LeftInverse {ℓu_1, ℓu_1}
+    {α = α} {β = α} g f) → s1 g x
+IsFixedPt-to_LeftInverse = λ α.
+  let s1 = IsFixedPt {ℓu_1} {α = α} in
+  λ cα. λ f. λ g. λ x. λ hf. λ h. record { out = (inst_trans_eq-⁰ˢˢ {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄
+  {γ = α} (Eqᵖ {ℓu_1} α)).trans (g x) (g (f x)) x (≡ᵖ_intro {ℓu_1} α (g x) (g (f x)) (λ i. g (Eq-symm {ℓu_1}
+  {α = α} {a = f x} {b = x} (≡ᵖ_elim {ℓu_1} α cα (f x) x hf.out) i))) (∀ᵖ_elim {ℓu_1} α (λ x1. Eqᵖ {ℓu_1}
+  α (g (f x1)) x1) h.out x) }
+
+abbrev pub IsFixedPt-equiv_symm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (x : α) → (e : Equiv {ℓu_1, ℓu_1}
+    α α) → (h : IsFixedPt {ℓu_1} {α = α} e.to_fun x) → IsFixedPt {ℓu_1} {α = α} e.inv_fun x
+IsFixedPt-equiv_symm = λ α. λ cα. λ x. λ e. λ h. IsFixedPt-to_LeftInverse {ℓu_1} α cα e.to_fun e.inv_fun
+  x h (Equiv-LeftInverse_symm {ℓu_1, ℓu_1} α α e)
+
+abbrev pub IsFixedPt-perm_inv {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (x : α) (e : Equiv {ℓu_1, ℓu_1}
+    α α) (h : IsFixedPt {ℓu_1} {α = α} e.to_fun x) → IsFixedPt {ℓu_1} {α = α} e.inv_fun x
+IsFixedPt-perm_inv α cα x e h = IsFixedPt-equiv_symm {ℓu_1} α cα x e h
+
+abbrev pub IsFixedPt-iterate {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = IsFixedPt {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s2 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (f : α → α) → (x : α) → (hf : s1 f x) → (n : ℕ) → s1 (s2 f n) x
+IsFixedPt-iterate = λ α.
+  let s1 = IsFixedPt {ℓu_1} {α = α} in
+  λ cα.
+  let s2 = Nat-iterate {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ f. λ x. λ hf. λ n. record { out = ≡ᵖ_intro {ℓu_1} α (s2 f n x) x (iterate_fixed {ℓu_1} α cα f
+  x (≡ᵖ_elim {ℓu_1} α cα (f x) x hf.out) n) }
+
+abbrev pub IsFixedPt-perm_pow {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (x : α) (e : Equiv {ℓu_1, ℓu_1}
+    α α) (h : IsFixedPt {ℓu_1} {α = α} e.to_fun x) (n : ℕ) → IsFixedPt {ℓu_1} {α = α} (Nat-iterate {ℓu_1}
+    {α = α} ⦃cα = cα⦄ e.to_fun n) x
+IsFixedPt-perm_pow α cα x e h n = IsFixedPt-iterate {ℓu_1} α cα e.to_fun x h n
+
+abbrev pub IsFixedPt-perm_zpow {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Equiv {ℓu_1, ℓu_1} α α in
+    let s2 = IsFixedPt {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : ℤ → s1 → s1 = (Equiv-Perm-perm_group {ℓu_1} {α = α} ⦃cα = cα⦄).to_div_inv_monoid.to_z_pow.zpow in
+    (x : α) → (e : s1) → (h : s2 e.to_fun x) → (n : ℤ) → s2 (s3 n e).to_fun x
+IsFixedPt-perm_zpow = λ α.
+  let s1 = Equiv {ℓu_1, ℓu_1} α α in
+  let s2 = IsFixedPt {ℓu_1} {α = α} in
+  λ cα.
+  let s3 : ℤ → s1 → s1 = (Equiv-Perm-perm_group {ℓu_1} {α = α} ⦃cα = cα⦄).to_div_inv_monoid.to_z_pow.zpow in
+  λ x. λ e. λ h. λ n.
+  let s4 = IsFixedPt-perm_pow {ℓu_1} α cα x e in
+  record { out = IsFixedPt-perm_zpow-match_1_1 (λ x1. IsFixedPtᵖ {ℓu_1} {α = α} (s3 x1 e).to_fun x) n (λ a. (s4
+  h a).out) (λ a. (IsFixedPt-perm_inv {ℓu_1} α cα x ((Equiv-Perm-inst_pow_nat {ℓu_1} {α = α} ⦃cα = cα⦄).pow
+  e (Nat-add a 1)) (s4 h (Nat-add a 1))).out) }
+
+abbrev pub IsFixedPt-map {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (fa : α → α) → (fb : β → β) → (x : α) → (hx : IsFixedPt {ℓu_1}
+    {α = α} fa x) → (g : α → β) → (h : Semiconj {ℓu_1, ℓu_2} {α = α} {β = β} g fa fb) → IsFixedPt {ℓu_2}
+    {α = β} fb (g x)
+IsFixedPt-map = λ α. λ cα. λ β. λ cβ. λ fa. λ fb. λ x. λ hx. λ g. λ h. record { out = (inst_trans_eq-⁰ˢˢ {ℓu_2, ℓu_2}
+  {α = β} ⦃cα = cβ⦄ {γ = β} (Eqᵖ {ℓu_2} β)).trans (fb (g x)) (g (fa x)) (g x) (≡ᵖ_intro {ℓu_2}
+  β (fb (g x)) (g (fa x)) (Eq-symm {ℓu_2} {α = β} {a = g (fa x)} {b = fb (g x)} (Semiconj-eq {ℓu_1, ℓu_2}
+  α β cβ g fa fb h x))) (≡ᵖ_intro {ℓu_2} β (g (fa x)) (g x) (λ i. g (≡ᵖ_elim {ℓu_1} α cα (fa
+  x) x hx.out i))) }
+
+abbrev pub IsFixedPt-comp {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = IsFixedPt {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (f : α → α) → (g : α → α) → (x : α) → (hf : s1 f x) → (hg : s1
+    g x) → s1 (Function-comp {ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {δ = α} f g) x
+IsFixedPt-comp = λ α.
+  let s1 = IsFixedPt {ℓu_1} {α = α} in
+  λ cα. λ f. λ g. λ x. λ hf. λ hg. record { out = (inst_trans_eq-⁰ˢˢ {ℓu_1, ℓu_1} {α = α} ⦃cα = cα⦄
+  {γ = α} (Eqᵖ {ℓu_1} α)).trans (f (g x)) (f x) x (≡ᵖ_intro {ℓu_1} α (f (g x)) (f x) (λ i. f (≡ᵖ_elim {ℓu_1}
+  α cα (g x) x hg.out i))) hf.out }

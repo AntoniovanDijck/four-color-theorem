@@ -1,0 +1,79 @@
+from ml.Base.Data use Bool, false, true, ℕ, ℕ_coded
+from ml.Base.Explicit use El-coded', Eqᵖ, Falseᵖ, Trueᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Lemmas use Eq-symm, eq_self
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-add, Nat-beq, Nat-div, Nat-mul
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use decide_false, decide_true, inst_decidable_false, inst_decidable_true
+from ml.Init.Data.Bool use Bool-to_nat
+from ml.Init.Data.Nat.Basic use Nat-add_comm, Nat-mul_comm, Nat-zero-ne-one-simp_1
+from ml.Init.Data.Nat.Bitwise.Basic use Nat-test_bit
+from ml.Init.Data.Nat.Bitwise.Lemmas use Nat-test_bit-zero
+from ml.Init.Data.Nat.Div.Basic use Nat-mul-add-mod_self_left, Nat-mul-mod_right
+from ml.Init.Data.Nat.Lemmas use Nat-mod-succ
+from ml.Init.Prelude use Bool-cases_on, Nat-mod, inst_decidable_eq_nat
+from ml.Init.SimpLemmas use Decidable-decide-congr_simp
+from ml.Mathlib.Data.Nat.BinaryRec use Nat-bit, Nat-bit-div-two, Nat-bit_cases_on, Nat-bit_val
+from std.Path use ◌≡◌
+
+abbrev pub Nat-div2 : (n : ℕ) → ℕ
+Nat-div2 n = Nat-div n 2
+
+abbrev pub Nat-bodd : (n : ℕ) → Bool
+Nat-bodd n = Nat-test_bit n 0
+
+abbrev pub Nat-bodd-bit : (b : Bool) → (n : ℕ) →
+    let s1 = ◌≡◌ {0} {A = Bool} (Nat-bodd (Nat-bit b n)) b in
+    s1
+Nat-bodd-bit = λ b. λ n.
+  let s1 = ◌≡◌ {0} {A = Bool} (Nat-bodd (Nat-bit b n)) b in
+  let s2 : ℕ = Nat-mul 2 n in
+  let s3 : ℕ = Nat-mod s2 2 in
+  let s4 : Ω = Eqᵖ {0} ℕ s3 1 in
+  let s5 : ℕ = Nat-add s2 1 in
+  let s6 : ℕ = Nat-mod s5 2 in
+  let s7 : Ω = Eqᵖ {0} ℕ s6 1 in
+  Bool-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = Bool} b t → s1} b (λ h. coe 1 0 (i. ◌≡◌ {0} {A = Bool}
+  (Nat-bodd (Nat-bit (h i) n)) (h i)) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 1 0 (i1. ◌≡◌ {0} {A = Bool}
+  (Nat-test_bit-zero s2 i1) false) (coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Nat-beq s3 1) (decide_false inst_decidable_false
+  i1)) (Decidable-decide-congr_simp s4 Falseᵖ (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s4 (Nat-zero-ne-one-simp_1
+  i1)) (λ i1. Eqᵖ {0} ℕ (Nat-mul-mod_right 2 n i1) 1)) (inst_decidable_eq_nat s3 1) inst_decidable_false)))
+  i) false) (λ _. false))) (λ h. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Nat-bodd (Nat-bit (h i) n)) (h i)) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} ((coe 1 0 (i1. ◌≡◌ {0} {A = Bool} (Nat-test_bit-zero s5 i1) true) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Bool} (Nat-beq s6 1) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s7 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s7 (eq_self {0} {α = ℕ} 1 i1)) (λ i1. Eqᵖ {0} ℕ ((coe 0 1 (i2. ◌≡◌ {0} {A = ℕ} s6 (Nat-mod-succ
+  1 i2)) (Nat-mul-add-mod_self_left 2 n 1)) i1) 1)) (inst_decidable_eq_nat s6 1) inst_decidable_true))) i) true)
+  (λ _. true))) (λ _. b)
+
+abbrev pub Nat-div2_val : (n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-div2 n) (Nat-div n 2)
+Nat-div2_val n = λ _. Nat-div2 n
+
+abbrev pub Nat-div2-bit : (b : Bool) (n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-div2 (Nat-bit b n)) n
+Nat-div2-bit b n = coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-div2_val (Nat-bit b n) i) n) (Nat-bit-div-two b n)
+
+abbrev pub Nat-bodd-add-div2 : (n : ℕ) →
+    let s1 : ℕ = Nat-add (Bool-to_nat (Nat-bodd n)) (Nat-mul 2 (Nat-div2 n)) in
+    ◌≡◌ {0} {A = ℕ} s1 n
+Nat-bodd-add-div2 = λ n.
+  let s1 : ℕ = Nat-add (Bool-to_nat (Nat-bodd n)) (Nat-mul 2 (Nat-div2 n)) in
+  let s2 : Ω = Eqᵖ {0} ℕ s1 n in
+  ≡ᵖ_elim {0} ℕ ℕ_coded s1 n (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ n n)) (λ _. s2) (Nat-bit_cases_on {0}
+  {motive = λ a. El (Allᵖ {0} (El (Eqᵖ {0} ℕ n a)) (λ _. s2))} ⦃cmotive = λ a. El-coded' (Allᵖ {0}
+  (El (Eqᵖ {0} ℕ n a)) (λ _. s2))⦄ n (λ b n1.
+  let s3 : ℕ = Bool-to_nat b in
+  let s4 : ℕ = Nat-bit b n1 in
+  let s5 : ℕ = Nat-add (Nat-mul 2 n1) s3 in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ n s4)) (λ _. s2) (λ h. coe 1 0 (i.
+  let s6 = ≡ᵖ_elim {0} ℕ ℕ_coded n s4 h i in
+  El (Eqᵖ {0} ℕ (Nat-add (Bool-to_nat (Nat-bodd s6)) (Nat-mul 2 (Nat-div2 s6))) s6)) (coe 1 0 (i. El (Eqᵖ {0}
+  ℕ (Nat-add (Bool-to_nat (Nat-bodd-bit b n1 i)) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (Nat-mul 2 (Nat-div2 s4))
+  (Nat-mul_comm 2 n1 i1)) (λ i1. Nat-mul 2 (Nat-div2-bit b n1 i1))) i)) s4)) (coe 0 1 (i. El (Eqᵖ {0} ℕ ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℕ} s5 (Nat-add_comm (Nat-mul n1 2) s3 i1)) (λ i1. Nat-add (Nat-mul_comm 2 n1 i1) s3)) i) s4)) (≡ᵖ_intro {0}
+  ℕ s5 s4 (Eq-symm {0} {α = ℕ} {a = s4} {b = s5} (Nat-bit_val b n1)))))))) (≡ᵖ_intro {0} ℕ n n (λ _. n)))
+
+abbrev pub Nat-bit-bodd-div2 : (n : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-bit (Nat-bodd n) (Nat-div2 n)) n
+Nat-bit-bodd-div2 = λ n.
+  let s1 : ℕ = Nat-mul 2 (Nat-div2 n) in
+  let s2 : ℕ = Bool-to_nat (Nat-bodd n) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-bit_val (Nat-bodd n) (Nat-div2 n) i) n) (coe 0 1 (i. ◌≡◌ {0} {A = ℕ}
+  (Nat-add s1 s2) (Nat-bodd-add-div2 n i)) (Nat-add_comm s1 s2))

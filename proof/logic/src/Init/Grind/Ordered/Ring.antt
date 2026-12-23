@@ -1,0 +1,524 @@
+from ml.Base.Cases use by_contra, void
+from ml.Base.Data use Bool, Bool-coded, true, ℕ, ℕ_coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Trueᵖ, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, le_of_le_of_eq
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use LE, LT, OfNat, ◌<◌, ◌≤◌, ◌≥ᵖ◌, ◌≥◌
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use closed-29b813fe8572, ge_iff_le-simp_1, imp_false-simp_1, imp_self-simp_1
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-cases_on, Int-cast, Int-inst_le_int, Int-inst_lt_int, Int-neg, Int-of_nat-eq-nat_cast, Int-sub, closed-38a1e5978333, closed-3e09355e59e9, inst_nat_cast_int
+from ml.Init.Data.Int.Lemmas use Int-nat_cast-add, Int-neg_succ-eq
+from ml.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-lt_irrefl-simp_1, Int-nat_cast_nonneg, Int-nat_cast_nonneg-simp_1, Int-sub_nonneg_of_le, Int-zero-le-neg_iff-simp_1
+from ml.Init.Data.Nat.Basic use Nat-add-le-add_iff_right-simp_1, Nat-cases_aux_on, Nat-le-add_left-simp_1, Nat-lt_irrefl-simp_1, Nat-rec_aux, Nat-succ-ne_self-simp_1, Nat-zero-add, Nat-zero-lt-succ-simp_1
+from ml.Init.Data.Nat.Div.Basic use Nat-mod-zero
+from ml.Init.Data.Nat.Gcd use Nat-gcd
+from ml.Init.Data.Nat.Lemmas use Nat-add-eq-zero_iff-simp_1
+from ml.Init.Data.Nat.Order use Nat-inst_is_linear_order
+from ml.Init.Data.Order.Classes use IsLinearOrder-to_is_linear_preorder, LawfulOrderLT, Std-IsPreorder
+from ml.Init.Data.Order.Lemmas use Std-le_of_lt, Std-le_refl-simp_1, Std-lt_of_lt_of_le, inst_refl_le_of_is_preorder, inst_trans_le_of_is_preorder
+from ml.Init.Grind.Module.Basic use AddCommGroup-add-neg_cancel, AddCommMonoid-zero-add, Lean-Grind-AddCommGroup, Lean-Grind-AddCommMonoid
+from ml.Init.Grind.Ordered.Module use OrderedAdd, OrderedAdd-add-le_left, OrderedAdd-add-le_right, OrderedAdd-add-lt-add, OrderedAdd-add-lt_left, OrderedAdd-neg_nonneg_iff, OrderedAdd-sub_nonneg_iff
+from ml.Init.Grind.Ordered.Order use Preorder-le_of_lt, Preorder-lt_irrefl, Preorder-lt_of_le_of_lt, Preorder-lt_of_lt_of_le
+from ml.Init.Grind.Ring.Basic use IsCharP, IsCharP-mk', Lean-Grind-Ring, Lean-Grind-Ring-to_add_comm_group, Lean-Grind-Semiring, Lean-Grind-Semiring-nat_cast-succ, Lean-Grind-Semiring-nat_cast-zero, Ring-int_cast-add, Ring-int_cast-nat_cast, Ring-int_cast-one, Ring-int_cast-sub, Semiring-nat_cast-add, Semiring-nat_cast-one, Semiring-to_nat_module
+from ml.Init.Omega.Coeffs use Coeffs-of_list
+from ml.Init.Omega.Constraint use Constraint, Constraint-add_inequality_sat, Constraint-combine-sat', Constraint-is_impossible, Constraint-not_sat'_of_is_impossible, tidy-sat
+from ml.Init.Omega.Int use Int-lt_of_not_le, Int-of_nat-le_of_le
+from ml.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval_0, LinearCombo-coordinate-eval_1, LinearCombo-eval, LinearCombo-neg, LinearCombo-neg-eval, LinearCombo-sub, LinearCombo-sub-eval
+from ml.Init.Prelude use List, List-cons-con, List-nil-con, Option-none-con, Option-some-con, inst_decidable_eq_bool, inst_h_add, inst_le_nat, inst_lt_nat, of_decide-eq_true
+from ml.Init.PropLemmas use forall_const-simp_1
+from ml.Init.SimpLemmas use Nat-le-zero-eq, and_false, false_implies
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record OrderedRing {ℓu} (R : Type ℓu) ⦃i1 : Lean-Grind-Semiring {ℓu} R⦄ ⦃i2 : LE {ℓu} R⦄ ⦃i3 : LT {ℓu}
+    R⦄ ⦃i4 : Std-IsPreorder {ℓu} R ⦃i1 = i2⦄⦄ : Type ℓu where
+  pub to_ordered_add : OrderedAdd {ℓu} R ⦃i1 = inst_h_add {ℓu} {α = R} ⦃i1 = i1.to_add⦄⦄ ⦃i2 = i2⦄
+      ⦃i3 = i4⦄
+  pub zero_lt_one : ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.of_nat 0).of_nat (i1.of_nat 1).of_nat
+  pub mul_lt_mul_of_pos_left : (a : R) → (b : R) → (c : R) → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ a b →
+      ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.of_nat 0).of_nat c → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.to_mul.mul
+      c a) (i1.to_mul.mul c b)
+  pub mul_lt_mul_of_pos_right : (a : R) → (b : R) → (c : R) → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ a b →
+      ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.of_nat 0).of_nat c → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.to_mul.mul
+      a c) (i1.to_mul.mul b c)
+
+abbrev pub OrderedRing-mk {ℓu} : {R : Type ℓu} ⦃i1 : Lean-Grind-Semiring {ℓu} R⦄ ⦃i2 : LE {ℓu} R⦄
+    ⦃i3 : LT {ℓu} R⦄ ⦃i4 : Std-IsPreorder {ℓu} R ⦃i1 = i2⦄⦄ ⦃toOrderedAdd : OrderedAdd {ℓu}
+    R ⦃i1 = inst_h_add {ℓu} {α = R} ⦃i1 = i1.to_add⦄⦄ ⦃i2 = i2⦄ ⦃i3 = i4⦄⦄ (zero_lt_one : ◌<◌ {ℓu}
+    {α = R} ⦃i = i3⦄ (i1.of_nat 0).of_nat (i1.of_nat 1).of_nat) (mul_lt_mul_of_pos_left : (a : R) → (b : R) →
+    (c : R) → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ a b → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.of_nat 0).of_nat
+    c → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.to_mul.mul c a) (i1.to_mul.mul c b)) (mul_lt_mul_of_pos_right : (a : R) →
+    (b : R) → (c : R) → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ a b → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.of_nat
+    0).of_nat c → ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ (i1.to_mul.mul a c) (i1.to_mul.mul b c)) → OrderedRing {ℓu}
+    R ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i4⦄
+OrderedRing-mk {R} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ ⦃i4⦄ ⦃toOrderedAdd⦄ zero_lt_one mul_lt_mul_of_pos_left mul_lt_mul_of_pos_right = record {
+  to_ordered_add = toOrderedAdd; zero_lt_one = zero_lt_one; mul_lt_mul_of_pos_left = mul_lt_mul_of_pos_left; mul_lt_mul_of_pos_right = mul_lt_mul_of_pos_right }
+
+abbrev pub OrderedRing-pos_nat_cast_of_pos {ℓu} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Lean-Grind-Ring {ℓu} R) →
+    let s2 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+    let s3 : R = (s2.of_nat 0).of_nat in
+    let s4 = Nat-cast {ℓu} {R = R} ⦃i1 = s2.nat_cast⦄ in
+    (i2 : LE {ℓu} R) → (i3 : LT {ℓu} R) →
+    let s5 = ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ in
+    (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (i5 : Std-IsPreorder {ℓu} R ⦃i1 = i2⦄) →
+    (i6 : OrderedRing {ℓu} R ⦃i1 = s2⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄) → (a : ℕ) → (a' : s1
+    0 a) → s5 s3 (s4 a)
+OrderedRing-pos_nat_cast_of_pos =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ R. λ cR. λ i1.
+  let s2 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+  let s3 : R = (s2.of_nat 0).of_nat in
+  let s4 = Nat-cast {ℓu} {R = R} ⦃i1 = s2.nat_cast⦄ in
+  λ i2. λ i3.
+  let s5 = ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ in
+  λ i4. λ i5. λ i6. λ a. λ a'.
+  let s6 : R = (s2.of_nat 1).of_nat in
+  let s7 : ◌≡◌ {ℓu} {A = R} (s4 1) s6 = Semiring-nat_cast-one {ℓu} R cR s2 in
+  let s8 : R → R → R = s2.to_add.add in
+  let s9 : Ω = i3.lt s3 (s4 0) in
+  Nat-rec_aux {0} {motive = λ a1. s1 0 a1 → s5 s3 (s4 a1)} (λ x. record { out = ∀ᵖ_elim {0} (El Falseᵖ)
+  (λ _. s9) (coe 1 0 (i. El (false_implies s9 i)) ⊤ᵖ_intro) (coe 0 1 (i. El (Nat-lt_irrefl-simp_1 0 i)) x.out) })
+  (λ a1 a2 x.
+  let s10 : R = s4 (Nat-add a1 1) in
+  let s11 : Ω = i3.lt s3 s10 in
+  record { out = ∀ᵖ_elim {0} (El Trueᵖ) (λ _. s11) (coe 1 0 (i. El (forall_const-simp_1 {0} s11 (El Trueᵖ)
+  closed-29b813fe8572 i)) (Nat-cases_aux_on {0} {motive = λ a3. ◌≡◌ {0} {A = ℕ} a1 a3 → s5 s3 s10} a1
+  (λ h. coe 1 0 (i. s5 s3 (s4 (Nat-add (h i) 1))) (coe 1 0 (i. s5 s3 (s4 (Nat-zero-add 1 i))) (coe 1 0 (i. s5 s3
+  (s7 i)) i6.zero_lt_one))) (λ n h.
+  let s12 : R = s4 (Nat-add n 1) in
+  let s13 : Ω = i3.lt s3 s12 in
+  (coe 1 0 (i. (s1 0 (h i) → s5 s3 (s4 (h i))) → s5 s3 (s4 (Nat-add (h i) 1))) (λ ih. coe 1 0 (i. s5 s3 (Semiring-nat_cast-add {ℓu}
+  R cR s2 (Nat-add n 1) 1 i)) (coe 1 0 (i. s5 s3 (s8 s12 (s7 i))) (coe 0 1 (i. s5 (≡ᵖ_elim {ℓu} R cR (s8 s3
+  s3) s3 (s2.add_zero s3) i) (s8 s12 s6)) (OrderedAdd-add-lt-add {ℓu} R cR i2 i5 (Semiring-to_nat_module {ℓu}
+  {α = R} ⦃cα = cR⦄ ⦃I = s2⦄).to_add_comm_monoid i6.to_ordered_add i3 i4 s3 s12 s3 s6 (record { out = coe 0 1 (i. El
+  (forall_const-simp_1 {0} s13 (El Trueᵖ) closed-29b813fe8572 i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. s13) (λ x1. (ih
+  (record { out = coe 1 0 (i. El (Nat-zero-lt-succ-simp_1 n i)) x1 })).out)) }) i6.zero_lt_one))))) a2) (λ _. a1)).out)
+  (coe 0 1 (i. El (Nat-zero-lt-succ-simp_1 a1 i)) x.out) }) a a'
+
+abbrev pub OrderedRing-of_nat_nonneg {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Lean-Grind-Ring {ℓu}
+    R) →
+    let s1 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+    let s2 : (n : ℕ) → OfNat {ℓu} R n = s1.of_nat in
+    let s3 : R = (s2 0).of_nat in
+    (i2 : LE {ℓu} R) →
+    let s4 = ◌≥◌ {ℓu} {α = R} ⦃i = i2⦄ in
+    (i3 : LT {ℓu} R) → (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (i5 : Std-IsPreorder {ℓu}
+    R ⦃i1 = i2⦄) → (i6 : OrderedRing {ℓu} R ⦃i1 = s1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄) →
+    (x : ℕ) → s4 (s2 x).of_nat s3
+OrderedRing-of_nat_nonneg = λ R. λ cR. λ i1.
+  let s1 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+  let s2 : (n : ℕ) → OfNat {ℓu} R n = s1.of_nat in
+  let s3 : R = (s2 0).of_nat in
+  λ i2.
+  let s4 = ◌≥◌ {ℓu} {α = R} ⦃i = i2⦄ in
+  λ i3. λ i4. λ i5. λ i6. λ x.
+  let s5 : R = (s2 1).of_nat in
+  let s6 : Lean-Grind-AddCommMonoid {ℓu} R = (Semiring-to_nat_module {ℓu} {α = R} ⦃cα = cR⦄ ⦃I = s1⦄).to_add_comm_monoid in
+  Nat-rec_aux {0} {motive = λ x1. s4 (s2 x1).of_nat s3} (record { out = coe 1 0 (i. El (ge_iff_le-simp_1 {ℓu}
+  R i2 s3 s3 i)) (coe 1 0 (i. El (Std-le_refl-simp_1 {ℓu} R i2 (inst_refl_le_of_is_preorder {ℓu} R i2 i5) s3
+  i)) ⊤ᵖ_intro) }) (λ x1 a.
+  let s7 : R = (s2 x1).of_nat in
+  let s8 : R = s1.to_add.add s7 s5 in
+  coe 1 0 (i. s4 (≡ᵖ_elim {ℓu} R cR (s2 (Nat-add x1 1)).of_nat s8 (s1.of_nat_succ x1) i) s3) (record { out = (Preorder-le_of_lt {ℓu}
+  R i2 i3 i4 s3 s8 (Preorder-lt_of_lt_of_le {ℓu} R i2 i3 i4 i5 s3 s5 s8 i6.zero_lt_one (coe 0 1 (i. ◌≤◌ {ℓu}
+  {α = R} ⦃i = i2⦄ (AddCommMonoid-zero-add {ℓu} R cR s6 s5 i) s8) (OrderedAdd-add-le_left {ℓu} R i2 i5
+  s6 i6.to_ordered_add s3 s7 (record { out = a.out }) s5)))).out })) x
+
+pub OrderedRing-le_of_int_cast-le-int_cast-proof_1_2 : (a : ℕ) (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    (Nat-add a 1) 0) → El Falseᵖ
+unfolding Nat-gcd
+OrderedRing-le_of_int_cast-le-int_cast-proof_1_2 a h =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = ℤ.of_nat 1 in
+  let s3 : ℤ = Int-neg s2 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s7 : ℤ = s6 a in
+  let s8 : List {0} ℤ = Coeffs-of_list (List-cons-con s7 List-nil-con) in
+  let s9 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s8 in
+  let s10 = Eq-symm {0} {α = ℤ} {a = s9} {b = s7} in
+  let s11 = LinearCombo-coordinate-eval_0 s7 List-nil-con in
+  let s12 : ℤ = s6 (Nat-add a 1) in
+  let s13 : ℤ = Int-sub closed-38a1e5978333 s12 in
+  let s14 : LinearCombo = record { const = s2; coeffs = List-cons-con s2 List-nil-con } in
+  let s15 : LinearCombo = record { const = s1; coeffs = List-cons-con s2 List-nil-con } in
+  ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) (List-cons-con s2 List-nil-con) s8 (Constraint-combine-sat'
+  (record { lower_bound = Option-some-con s1; upper_bound = Option-none-con }) (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s3 }) (List-cons-con s2 List-nil-con) s8 (Constraint-add_inequality_sat s1 (List-cons-con
+  s2 List-nil-con) s8 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s7} {c = s9} ⦃i = Int-inst_le_int⦄
+  (Int-nat_cast_nonneg a) (s10 s11)).out })) (tidy-sat (record { lower_bound = Option-some-con s2; upper_bound = Option-none-con })
+  (List-cons-con s3 List-nil-con) s8 (Constraint-add_inequality_sat s3 (List-cons-con s3 List-nil-con) s8 (record {
+  out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s13} {c = LinearCombo-eval (LinearCombo-sub (record { const = s1;
+  coeffs = List-nil-con }) s14) s8} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le closed-38a1e5978333 s12 (Int-of_nat-le_of_le
+  (Nat-add a 1) 0 h)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s13 (LinearCombo-sub-eval (record { const = s1; coeffs = List-nil-con })
+  s14 s8 i)) (λ i. Int-sub closed-38a1e5978333 ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add a 1 i1)
+  (LinearCombo-eval (LinearCombo-add s15 (record { const = s2; coeffs = List-nil-con })) s8)) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add s7 closed-3e09355e59e9) (LinearCombo-add-eval s15 (record { const = s2; coeffs = List-nil-con })
+  s8 i1)) (λ i1. Int-add (s10 s11 i1) closed-3e09355e59e9))) i)))).out })))))
+
+pub OrderedRing-nonneg_int_cast_of_nonneg-proof_1_1 : (a : ℕ) (a' : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    (ℤ.of_nat 0) (ℤ.neg_succ a)) → El Falseᵖ
+unfolding Nat-gcd
+OrderedRing-nonneg_int_cast_of_nonneg-proof_1_1 a a' =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = ℤ.of_nat 1 in
+  let s3 : ℤ = Int-neg s2 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a in
+  let s7 : List {0} ℤ = Coeffs-of_list (List-cons-con s6 List-nil-con) in
+  let s8 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s7 in
+  let s9 = Eq-symm {0} {α = ℤ} {a = s8} {b = s6} in
+  let s10 = LinearCombo-coordinate-eval_0 s6 List-nil-con in
+  let s11 : LinearCombo = record { const = s2; coeffs = List-cons-con s2 List-nil-con } in
+  let s12 : ℤ = LinearCombo-eval (LinearCombo-neg s11) s7 in
+  let s13 : ℤ = Int-add s6 s2 in
+  ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) (List-cons-con s2 List-nil-con) s7 (Constraint-combine-sat'
+  (record { lower_bound = Option-some-con s1; upper_bound = Option-none-con }) (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s3 }) (List-cons-con s2 List-nil-con) s7 (Constraint-add_inequality_sat s1 (List-cons-con
+  s2 List-nil-con) s7 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s6} {c = s8} ⦃i = Int-inst_le_int⦄
+  (Int-nat_cast_nonneg a) (s9 s10)).out })) (tidy-sat (record { lower_bound = Option-some-con s2; upper_bound = Option-none-con })
+  (List-cons-con s3 List-nil-con) s7 (Constraint-add_inequality_sat s3 (List-cons-con s3 List-nil-con) s7 (record {
+  out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = ℤ.neg_succ a} {c = s12} ⦃i = Int-inst_le_int⦄ a' (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (Int-neg_succ-eq a i) s12) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-neg s13) (LinearCombo-neg-eval
+  s11 s7 i)) (λ i. Int-neg ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s13 (LinearCombo-add-eval (record { const = s1;
+  coeffs = List-cons-con s2 List-nil-con }) (record { const = s2; coeffs = List-nil-con }) s7 i1)) (λ i1. Int-add
+  (s9 s10 i1) s2)) i))))).out })))))
+
+abbrev pub OrderedRing-nonneg_int_cast_of_nonneg {ℓu} :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Lean-Grind-Ring {ℓu} R) →
+    let s3 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+    let s4 : R = (s3.of_nat 0).of_nat in
+    let s5 = Int-cast {ℓu} {R = R} ⦃i1 = i1.int_cast⦄ in
+    (i2 : LE {ℓu} R) →
+    let s6 = ◌≤◌ {ℓu} {α = R} ⦃i = i2⦄ in
+    (i3 : LT {ℓu} R) → (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (i5 : Std-IsPreorder {ℓu}
+    R ⦃i1 = i2⦄) → (i6 : OrderedRing {ℓu} R ⦃i1 = s3⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄) →
+    (a : ℤ) →
+    let s7 = s1 s2 a in
+    let s8 = s6 s4 (s5 a) in
+    (a' : s7) → s8
+OrderedRing-nonneg_int_cast_of_nonneg =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ R. λ cR. λ i1.
+  let s3 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+  let s4 : R = (s3.of_nat 0).of_nat in
+  let s5 = Int-cast {ℓu} {R = R} ⦃i1 = i1.int_cast⦄ in
+  λ i2.
+  let s6 = ◌≤◌ {ℓu} {α = R} ⦃i = i2⦄ in
+  λ i3. λ i4. λ i5. λ i6. λ a.
+  let s7 = s1 s2 a in
+  let s8 = s6 s4 (s5 a) in
+  λ a'. Int-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = ℤ} a t → s7 → s8} a (λ a1 h. coe 1 0 (i. s1
+  s2 (h i) → s6 s4 (s5 (h i))) (λ _. coe 1 0 (i. s6 s4 (s5 (Int-of_nat-eq-nat_cast a1 i))) (coe 1 0 (i. s6 s4
+  (Ring-int_cast-nat_cast {ℓu} R cR i1 a1 i)) (record { out = coe 0 1 (i. El (◌≥ᵖ◌ {ℓu} {α = R} ⦃i = i2⦄
+  (≡ᵖ_elim {ℓu} R cR (s3.of_nat a1).of_nat (Nat-cast {ℓu} {R = R} ⦃i1 = s3.nat_cast⦄ a1) (s3.of_nat_eq_nat_cast
+  a1) i) s4)) (OrderedRing-of_nat_nonneg {ℓu} R cR i1 i2 i3 i4 i5 i6 a1).out })))) (λ a1 h. coe 1 0 (i. s1 s2
+  (h i) → s6 s4 (s5 (h i))) (λ a2. by_contra {0} (s6 s4 (s5 (ℤ.neg_succ a1))) (λ x _ _. x) (λ _. ⊥ᵖ_elim
+  (OrderedRing-nonneg_int_cast_of_nonneg-proof_1_1 a1 a2)))) (λ _. a) a'
+
+abbrev pub OfNat-of_nat-eq_1 {ℓu} : (α : Type ℓu) (x : ℕ) (self : OfNat {ℓu} α x) → ◌≡◌ {ℓu}
+    {A = α} self.of_nat self.of_nat
+OfNat-of_nat-eq_1 α x self = λ _. self.of_nat
+
+abbrev pub OrderedRing-neg-one-lt-zero {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Lean-Grind-Ring {ℓu}
+    R) →
+    let s1 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+    let s2 : R = (s1.of_nat 1).of_nat in
+    let s3 : R = i1.to_neg.neg s2 in
+    let s4 : R = (s1.of_nat 0).of_nat in
+    (i2 : LE {ℓu} R) → (i3 : LT {ℓu} R) →
+    let s5 = ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ in
+    (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (i5 : Std-IsPreorder {ℓu} R ⦃i1 = i2⦄) →
+    (i6 : OrderedRing {ℓu} R ⦃i1 = s1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄) → s5 s3 s4
+OrderedRing-neg-one-lt-zero = λ R. λ cR. λ i1.
+  let s1 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+  let s2 : R = (s1.of_nat 1).of_nat in
+  let s3 : R = i1.to_neg.neg s2 in
+  let s4 : R = (s1.of_nat 0).of_nat in
+  λ i2. λ i3.
+  let s5 = ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ in
+  λ i4. λ i5. λ i6.
+  let s6 : Lean-Grind-AddCommMonoid {ℓu} R = (Semiring-to_nat_module {ℓu} {α = R} ⦃cα = cR⦄ ⦃I = s1⦄).to_add_comm_monoid in
+  coe 0 1 (i. s5 s3 (AddCommGroup-add-neg_cancel {ℓu} R cR (Lean-Grind-Ring-to_add_comm_group {ℓu} {α = R}
+  ⦃I = i1⦄) s2 i)) (coe 0 1 (i. s5 (AddCommMonoid-zero-add {ℓu} R cR s6 s3 i) (s1.to_add.add s2 s3)) (OrderedAdd-add-lt_left {ℓu}
+  R i2 i5 s6 i6.to_ordered_add i3 i4 s4 s2 i6.zero_lt_one s3))
+
+abbrev pub OrderedRing-inst_is_char_p_of_nat_nat_of_lawful_order_lt {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu}
+    R) → (i1 : Lean-Grind-Ring {ℓu} R) →
+    let s1 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+    (i2 : LE {ℓu} R) → (i3 : LT {ℓu} R) → (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) →
+    (i5 : Std-IsPreorder {ℓu} R ⦃i1 = i2⦄) → (i6 : OrderedRing {ℓu} R ⦃i1 = s1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+    ⦃i4 = i5⦄) → IsCharP {ℓu} R ⦃i1 = s1⦄ 0
+OrderedRing-inst_is_char_p_of_nat_nat_of_lawful_order_lt = λ R. λ cR. λ i1.
+  let s1 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+  λ i2. λ i3. λ i4. λ i5. λ i6.
+  let s2 : (n : ℕ) → OfNat {ℓu} R n = s1.of_nat in
+  let s3 : R = (s2 0).of_nat in
+  let s4 : R → R → R = s1.to_add.add in
+  let s5 : R = (s2 1).of_nat in
+  let s6 : R = i1.to_neg.neg s5 in
+  let s7 : R → R → R = i1.to_sub.sub in
+  let s8 : R = s7 s3 s5 in
+  IsCharP-mk' {ℓu} 0 R cR i1 (λ x. coe 1 0 (i. ◌↔◌ {ℓu, 0} (◌≡◌ {ℓu} {A = R} (s2 x).of_nat s3)
+  (◌≡◌ {0} {A = ℕ} (Nat-mod-zero x i) 0)) (λ h. Nat-cases_aux_on {0} {motive = λ a. ◌≡◌ {0} {A = ℕ}
+  x a → ◌≡◌ {0} {A = ℕ} x 0} x (λ h1. h1) (λ x1 h1.
+  let s9 : Ω = Eqᵖ {0} ℕ x1 0 in
+  let s10 : R = (s2 x1).of_nat in
+  let s11 : R = s4 s10 s3 in
+  let s12 : R = s4 s10 s5 in
+  let s13 : R = s4 s12 s6 in
+  (coe 1 0 (i. ◌≡◌ {ℓu} {A = R} (s2 (h1 i)).of_nat s3 → ◌≡◌ {0} {A = ℕ} (h1 i) 0) (λ h2.
+  let s14 : El (Andᵖ s9 Falseᵖ) = coe 1 0 (i. El (and_false s9 i)) (⊥ᵖ_intro (Preorder-lt_irrefl {ℓu}
+  R i2 i3 i4 s3 (Preorder-lt_of_le_of_lt {ℓu} R i2 i3 i4 i5 s3 s10 s3 (record { out = (OrderedRing-of_nat_nonneg {ℓu}
+  R cR i1 i2 i3 i4 i5 i6 x1).out }) (coe 1 0 (i. ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ ((coe 0 1 (i7. ◌≡◌ {ℓu}
+  {A = R} (≡ᵖ_elim {ℓu} R cR s11 s10 (s1.add_zero s10) i7) s6) (coe 0 1 (i7. ◌≡◌ {ℓu} {A = R} s11
+  (AddCommMonoid-zero-add {ℓu} R cR (Semiring-to_nat_module {ℓu} {α = R} ⦃cα = cR⦄ ⦃I = s1⦄).to_add_comm_monoid
+  s6 i7)) (coe 0 1 (i7. ◌≡◌ {ℓu} {A = R} s11 (≡ᵖ_elim {ℓu} R cR s8 (s4 s3 s6) (i1.sub_eq_add_neg s3
+  s5) i7)) (coe 0 1 (i7. ◌≡◌ {ℓu} {A = R} (s4 s10 (AddCommGroup-add-neg_cancel {ℓu} R cR (Lean-Grind-Ring-to_add_comm_group {ℓu}
+  {α = R} ⦃I = i1⦄) s5 i7)) s8) (coe 0 1 (i7. ◌≡◌ {ℓu} {A = R} (≡ᵖ_elim {ℓu} R cR s13 (s4 s10
+  (s4 s5 s6)) (s1.add_assoc s10 s5 s6) i7) s8) (coe 0 1 (i7. ◌≡◌ {ℓu} {A = R} (≡ᵖ_elim {ℓu} R cR (s7
+  s12 s5) s13 (i1.sub_eq_add_neg s12 s5) i7) s8) (λ i7. s7 ((coe 0 1 (i8. ◌≡◌ {ℓu} {A = R} (≡ᵖ_elim {ℓu}
+  R cR (s2 (Nat-add x1 1)).of_nat s12 (s1.of_nat_succ x1) i8) s3) h2) i7) s5))))))) i) s3) (OrderedRing-neg-one-lt-zero {ℓu}
+  R cR i1 i2 i3 i4 i5 i6))))) in
+  ≡ᵖ_elim {0} ℕ ℕ_coded (Nat-add x1 1) 0 (coe 1 0 (i. El (Nat-add-eq-zero_iff-simp_1 x1 1 i)) (∧ᵖ_intro
+  s9 (Eqᵖ {0} ℕ 1 0) (∧ᵖ_left s9 Falseᵖ s14) (coe 1 0 (i. El (Nat-succ-ne_self-simp_1 0 i)) (∧ᵖ_right
+  s9 Falseᵖ s14)))))) h) (λ _. x), λ h. coe 1 0 (i. ◌≡◌ {ℓu} {A = R} (OfNat-of_nat-eq_1 {ℓu} R x (s2
+  x) i) s3) (λ i. (s2 (h i)).of_nat)))
+
+pub OrderedRing-pos_int_cast_of_pos-proof_1_1 : (a : ℕ) (a' : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄
+    (ℤ.of_nat 0) (ℤ.neg_succ a)) → El Falseᵖ
+unfolding Nat-gcd
+OrderedRing-pos_int_cast_of_pos-proof_1_1 a a' =
+  let s1 = ℤ.of_nat 0 in
+  let s2 : ℤ = Int-neg (ℤ.of_nat 2) in
+  let s3 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s2 } in
+  let s4 : Bool = Constraint-is_impossible s3 in
+  let s5 = ℤ.of_nat 1 in
+  let s6 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a in
+  let s7 : List {0} ℤ = Coeffs-of_list (List-cons-con s6 List-nil-con) in
+  let s8 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s7 in
+  let s9 = Eq-symm {0} {α = ℤ} {a = s8} {b = s6} in
+  let s10 = LinearCombo-coordinate-eval_0 s6 List-nil-con in
+  let s11 : ℤ = Int-neg s5 in
+  let s12 = ℤ.neg_succ a in
+  let s13 : ℤ = Int-add s1 s5 in
+  let s14 : ℤ = Int-sub s12 s13 in
+  let s15 : LinearCombo = record { const = s11; coeffs = List-cons-con s11 List-nil-con } in
+  let s16 : LinearCombo = record { const = s5; coeffs = List-cons-con s5 List-nil-con } in
+  let s17 : ℤ = Int-add s6 s5 in
+  ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s3 (≡ᵖ_elim {0} Bool Bool-coded s4 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s4 true) (inst_decidable_eq_bool s4 true) (λ _. true))) (List-cons-con s5 List-nil-con) s7 (Constraint-combine-sat'
+  (record { lower_bound = Option-some-con s1; upper_bound = Option-none-con }) (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s2 }) (List-cons-con s5 List-nil-con) s7 (Constraint-add_inequality_sat s1 (List-cons-con
+  s5 List-nil-con) s7 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s6} {c = s8} ⦃i = Int-inst_le_int⦄
+  (Int-nat_cast_nonneg a) (s9 s10)).out })) (tidy-sat (record { lower_bound = Option-some-con (ℤ.of_nat 2); upper_bound = Option-none-con })
+  (List-cons-con s11 List-nil-con) s7 (Constraint-add_inequality_sat s2 (List-cons-con s11 List-nil-con) s7 (record {
+  out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s14} {c = LinearCombo-eval (LinearCombo-sub s15 (record { const = s5;
+  coeffs = List-nil-con })) s7} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s12 s13 (Int-add-one-le_of_lt s1
+  s12 a')) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s14 (LinearCombo-sub-eval s15 (record { const = s5; coeffs = List-nil-con })
+  s7 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-neg_succ-eq a i1) (LinearCombo-eval (LinearCombo-neg
+  s16) s7)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-neg s17) (LinearCombo-neg-eval s16 s7 i1)) (λ i1. Int-neg
+  ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s17 (LinearCombo-add-eval (record { const = s1; coeffs = List-cons-con
+  s5 List-nil-con }) (record { const = s5; coeffs = List-nil-con }) s7 i2)) (λ i2. Int-add (s9 s10 i2) s5)) i1))))
+  i) s13))).out })))))
+
+abbrev pub OrderedRing-pos_int_cast_of_pos {ℓu} :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Lean-Grind-Ring {ℓu} R) →
+    let s3 : R = (i1.to_semiring.of_nat 0).of_nat in
+    let s4 = Int-cast {ℓu} {R = R} ⦃i1 = i1.int_cast⦄ in
+    (i2 : LE {ℓu} R) → (i3 : LT {ℓu} R) →
+    let s5 = ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ in
+    (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (i5 : Std-IsPreorder {ℓu} R ⦃i1 = i2⦄) →
+    (i6 : OrderedRing {ℓu} R ⦃i1 = i1.to_semiring⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄) → (a : ℤ) →
+    let s6 = s1 s2 a in
+    let s7 = s5 s3 (s4 a) in
+    (a' : s6) → s7
+OrderedRing-pos_int_cast_of_pos =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ R. λ cR. λ i1.
+  let s3 : R = (i1.to_semiring.of_nat 0).of_nat in
+  let s4 = Int-cast {ℓu} {R = R} ⦃i1 = i1.int_cast⦄ in
+  λ i2. λ i3.
+  let s5 = ◌<◌ {ℓu} {α = R} ⦃i = i3⦄ in
+  λ i4. λ i5. λ i6. λ a.
+  let s6 = s1 s2 a in
+  let s7 = s5 s3 (s4 a) in
+  λ a'.
+  let s8 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  Int-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = ℤ} a t → s6 → s7} a (λ a1 h. coe 1 0 (i. s1 s2 (h i) →
+  s5 s3 (s4 (h i))) (λ h1. coe 1 0 (i. s5 s3 (s4 (Int-of_nat-eq-nat_cast a1 i))) (coe 1 0 (i. s5 s3 (Ring-int_cast-nat_cast {ℓu}
+  R cR i1 a1 i)) (OrderedRing-pos_nat_cast_of_pos {ℓu} R cR i1 i2 i3 i4 i5 i6 a1 (Nat-cases_aux_on {0} {motive = λ a2. ◌≡◌ {0}
+  {A = ℕ} a1 a2 → s8 0 a1} a1 (λ h2. (coe 1 0 (i. s1 s2 (ℤ.of_nat (h2 i)) → s8 0 (h2 i)) (λ h3. void {0}
+  (s8 0 0) (⊥ᵖ_elim (coe 0 1 (i. El (Int-lt_irrefl-simp_1 s2 i)) h3.out)))) h1) (λ n h2. coe 1 0 (i. s8 0 (h2
+  i)) (record { out = coe 1 0 (i. El (Nat-zero-lt-succ-simp_1 n i)) ⊤ᵖ_intro })) (λ _. a1)))))) (λ a1 h. coe 1 0 (i. s1
+  s2 (h i) → s5 s3 (s4 (h i))) (λ a2. by_contra {0} (s5 s3 (s4 (ℤ.neg_succ a1))) (λ x _ _. x) (λ _. ⊥ᵖ_elim
+  (OrderedRing-pos_int_cast_of_pos-proof_1_1 a1 a2)))) (λ _. a) a'
+
+pub OrderedRing-le_of_int_cast-le-int_cast-proof_1_1 : (a b : ℤ) (this : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    (ℤ.of_nat 0) (Int-sub b a)) → (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+OrderedRing-le_of_int_cast-le-int_cast-proof_1_1 a b this =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = ℤ.of_nat 1 in
+  let s3 : ℤ = Int-neg s2 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 : List {0} ℤ = List-cons-con s2 (List-cons-con s3 List-nil-con) in
+  let s7 : List {0} ℤ = Coeffs-of_list (List-cons-con b (List-cons-con a List-nil-con)) in
+  let s8 : List {0} ℤ = List-cons-con s3 (List-cons-con s2 List-nil-con) in
+  let s9 : ℤ = Int-add b s2 in
+  let s10 : ℤ = Int-sub a s9 in
+  let s11 : LinearCombo = record { const = s1; coeffs = List-cons-con s1 (List-cons-con s2 List-nil-con) } in
+  let s12 : LinearCombo = record { const = s2; coeffs = List-cons-con s2 List-nil-con } in
+  let s13 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 1) s7} {b = a} in
+  let s14 = LinearCombo-coordinate-eval_1 b a List-nil-con in
+  let s15 : LinearCombo = record { const = s1; coeffs = List-cons-con s2 List-nil-con } in
+  let s16 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 0) s7} {b = b} in
+  let s17 = LinearCombo-coordinate-eval_0 b (List-cons-con a List-nil-con) in
+  λ a1. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) s6 s7 (Constraint-combine-sat' (record {
+  lower_bound = Option-none-con; upper_bound = Option-some-con s3 }) (record { lower_bound = Option-some-con s1;
+  upper_bound = Option-none-con }) s6 s7 (tidy-sat (record { lower_bound = Option-some-con s2; upper_bound = Option-none-con })
+  s8 s7 (Constraint-add_inequality_sat s3 s8 s7 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s10}
+  {c = LinearCombo-eval (LinearCombo-sub s11 s12) s7} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le a s9 (Int-add-one-le_of_lt
+  b a (Int-lt_of_not_le a b a1))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s10 (LinearCombo-sub-eval s11 s12 s7 i))
+  (λ i. Int-sub (s13 s14 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s9 (LinearCombo-add-eval s15 (record { const = s2;
+  coeffs = List-nil-con }) s7 i1)) (λ i1. Int-add (s16 s17 i1) s2)) i)))).out }))) (Constraint-add_inequality_sat
+  s1 s6 s7 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = Int-sub b a} {c = LinearCombo-eval (LinearCombo-sub
+  s15 s11) s7} ⦃i = Int-inst_le_int⦄ this (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-sub b a) (LinearCombo-sub-eval
+  s15 s11 s7 i)) (λ i. Int-sub (s16 s17 i) (s13 s14 i)))).out }))))
+
+abbrev pub OrderedRing-le_of_nat_cast-le-nat_cast {ℓu} :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Lean-Grind-Ring {ℓu} R) →
+    let s2 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+    let s3 = Nat-cast {ℓu} {R = R} ⦃i1 = s2.nat_cast⦄ in
+    (i2 : LE {ℓu} R) →
+    let s4 = ◌≤◌ {ℓu} {α = R} ⦃i = i2⦄ in
+    (i3 : LT {ℓu} R) → (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (i5 : Std-IsPreorder {ℓu}
+    R ⦃i1 = i2⦄) → (i6 : OrderedRing {ℓu} R ⦃i1 = s2⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄) →
+    (a : ℕ) → (b : ℕ) → (a' : s4 (s3 a) (s3 b)) → s1 a b
+OrderedRing-le_of_nat_cast-le-nat_cast =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ R. λ cR. λ i1.
+  let s2 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+  let s3 = Nat-cast {ℓu} {R = R} ⦃i1 = s2.nat_cast⦄ in
+  λ i2.
+  let s4 = ◌≤◌ {ℓu} {α = R} ⦃i = i2⦄ in
+  λ i3. λ i4. λ i5. λ i6. λ a. λ b. λ a'.
+  let s5 : R = s3 0 in
+  let s6 : R → R → R = s2.to_add.add in
+  let s7 : R = (s2.of_nat 1).of_nat in
+  let s8 : R = (s2.of_nat 0).of_nat in
+  let s9 : ◌≡◌ {ℓu} {A = R} s5 s8 = Lean-Grind-Semiring-nat_cast-zero {ℓu} R cR s2 in
+  let s10 : R = s6 s7 s8 in
+  Nat-rec_aux {0} {motive = λ a1. (b1 : ℕ) → s4 (s3 a1) (s3 b1) → s1 a1 b1} (λ b1. Nat-cases_aux_on {0}
+  {motive = λ a1. ◌≡◌ {0} {A = ℕ} b1 a1 → s4 s5 (s3 b1) → s1 0 b1} b1 (λ h. coe 1 0 (i. s4 s5 (s3
+  (h i)) → s1 0 (h i)) (λ x. record { out = coe 1 0 (i. El (Std-le_refl-simp_1 {0} ℕ inst_le_nat (inst_refl_le_of_is_preorder {0}
+  ℕ inst_le_nat (IsLinearOrder-to_is_linear_preorder {0} ℕ inst_le_nat Nat-inst_is_linear_order).to_is_preorder)
+  0 i)) (∀ᵖ_elim {0} (El Trueᵖ) (λ _. Trueᵖ) (coe 1 0 (i. El (imp_self-simp_1 Trueᵖ i)) ⊤ᵖ_intro)
+  (coe 0 1 (i. El (Std-le_refl-simp_1 {ℓu} R i2 (inst_refl_le_of_is_preorder {ℓu} R i2 i5) s5 i)) x.out)) }))
+  (λ a1 h. coe 1 0 (i. s4 s5 (s3 (h i)) → s1 0 (h i)) (λ _. record { out = coe 1 0 (i. El (Nat-le-add_left-simp_1
+  0 (Nat-add a1 1) i)) ⊤ᵖ_intro })) (λ _. b1)) (λ a1 a2 x.
+  let s11 : ℕ = Nat-add a1 1 in
+  let s12 : R = s3 s11 in
+  let s13 : Ω = Eqᵖ {0} ℕ a1 0 in
+  let s14 : Ω = i2.le s12 s5 in
+  let s15 = El s14 in
+  let s16 : R = s3 a1 in
+  let s17 : R = s6 s16 s7 in
+  Nat-cases_aux_on {0} {motive = λ x1. ◌≡◌ {0} {A = ℕ} x x1 → s4 s12 (s3 x) → s1 s11 x} x (λ h. coe 1 0 (i. s4
+  s12 (s3 (h i)) → s1 s11 (h i)) (λ x1.
+  let s18 : El (Andᵖ s13 Falseᵖ) = coe 1 0 (i. El (and_false s13 i)) (∀ᵖ_elim {0} s15 (λ _. Falseᵖ) (coe 1 0 (i. El
+  (imp_false-simp_1 s14 i)) (∀ᵖ_intro {0} s15 (λ _. Falseᵖ) (λ x2.
+  let h1 : s4 s17 s8 = coe 0 1 (i. s4 (Lean-Grind-Semiring-nat_cast-succ {ℓu} R cR s2 a1 i) (s9 i)) (record {
+  out = x2 }) in
+  let this : s4 s16 s8 = i5.le_trans s16 s17 s8 (coe 0 1 (i. s4 (≡ᵖ_elim {ℓu} R cR (s6 s16 s8) s16 (s2.add_zero
+  s16) i) s17) (OrderedAdd-add-le_right {ℓu} R cR i2 i5 (Semiring-to_nat_module {ℓu} {α = R} ⦃cα = cR⦄
+  ⦃I = s2⦄).to_add_comm_monoid i6.to_ordered_add s8 s7 s16 (Std-le_of_lt {ℓu} R i3 i2 i4 s8 s7 i6.zero_lt_one)))
+  h1 in ⊥ᵖ_intro ((coe 1 0 (i. s4 (s6 (s3 (≡ᵖ_elim {0} ℕ ℕ_coded a1 0 (coe 0 1 (i7. El (Nat-le-zero-eq
+  a1 i7)) (a2 0 (coe 1 0 (i7. s4 s16 (s9 i7)) this)).out) i)) s7) s8 → ⊥) (λ x3. Preorder-lt_irrefl {ℓu}
+  R i2 i3 i4 s8 (Std-lt_of_lt_of_le {ℓu} R i2 i3 (inst_trans_le_of_is_preorder {ℓu} {α = R} ⦃i1 = i2⦄ ⦃i2 = i5⦄)
+  i4 s8 s7 s8 i6.zero_lt_one (coe 0 1 (i. s4 (≡ᵖ_elim {ℓu} R cR s10 s7 (s2.add_zero s7) i) s8) (coe 0 1 (i. s4
+  (≡ᵖ_elim {ℓu} R cR (s6 s8 s7) s10 (s2.add_comm s8 s7) i) s8) (coe 0 1 (i. s4 (s6 (s9 i) s7) s8) x3))))))
+  h1)))) x1.out) in
+  record { out = coe 1 0 (i. El (Nat-le-zero-eq s11 i)) (coe 1 0 (i. El (Nat-add-eq-zero_iff-simp_1 a1 1 i)) (∧ᵖ_intro
+  s13 (Eqᵖ {0} ℕ 1 0) (∧ᵖ_left s13 Falseᵖ s18) (coe 1 0 (i. El (Nat-succ-ne_self-simp_1 0 i)) (∧ᵖ_right
+  s13 Falseᵖ s18)))) })) (λ x1 h.
+  let s18 : R = s3 x1 in
+  coe 1 0 (i. s4 s12 (s3 (h i)) → s1 s11 (h i)) (λ x2. record { out = coe 1 0 (i. El (Nat-add-le-add_iff_right-simp_1
+  a1 x1 1 i)) (a2 x1 (record { out = ↔ᵖ_mpr (i2.le s16 s18) (i2.le s17 (s6 s18 s7)) (i6.to_ordered_add.add_le_left_iff
+  s16 s18 s7) (coe 0 1 (i. El (i2.le (Lean-Grind-Semiring-nat_cast-succ {ℓu} R cR s2 a1 i) (Lean-Grind-Semiring-nat_cast-succ {ℓu}
+  R cR s2 x1 i))) x2.out) })).out })) (λ _. x)) a b a'
+
+abbrev pub OrderedRing-le_of_int_cast-le-int_cast {ℓu} :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Lean-Grind-Ring {ℓu} R) →
+    let s2 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+    let s3 = Int-cast {ℓu} {R = R} ⦃i1 = i1.int_cast⦄ in
+    (i2 : LE {ℓu} R) →
+    let s4 = ◌≤◌ {ℓu} {α = R} ⦃i = i2⦄ in
+    (i3 : LT {ℓu} R) → (i4 : LawfulOrderLT {ℓu} R ⦃i1 = i3⦄ ⦃i2 = i2⦄) → (i5 : Std-IsPreorder {ℓu}
+    R ⦃i1 = i2⦄) → (i6 : OrderedRing {ℓu} R ⦃i1 = s2⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄ ⦃i4 = i5⦄) →
+    (a : ℤ) →
+    let s5 : R = s3 a in
+    (b : ℤ) →
+    let s6 : R = s3 b in
+    let s7 = s1 a b in
+    (a' : s4 s5 s6) → s7
+OrderedRing-le_of_int_cast-le-int_cast =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ R. λ cR. λ i1.
+  let s2 : Lean-Grind-Semiring {ℓu} R = i1.to_semiring in
+  let s3 = Int-cast {ℓu} {R = R} ⦃i1 = i1.int_cast⦄ in
+  λ i2.
+  let s4 = ◌≤◌ {ℓu} {α = R} ⦃i = i2⦄ in
+  λ i3. λ i4. λ i5. λ i6. λ a.
+  let s5 : R = s3 a in
+  λ b.
+  let s6 : R = s3 b in
+  let s7 = s1 a b in
+  λ a'.
+  let s8 = ℤ.of_nat 0 in
+  let s9 = ℤ.of_nat 1 in
+  let s10 : R = (s2.of_nat 0).of_nat in
+  let s11 = Nat-cast {ℓu} {R = R} ⦃i1 = s2.nat_cast⦄ in
+  let s12 : R → R → R = s2.to_add.add in
+  let s13 : Lean-Grind-AddCommGroup {ℓu} R = Lean-Grind-Ring-to_add_comm_group {ℓu} {α = R} ⦃I = i1⦄ in
+  let s14 : R = s3 s9 in
+  let s15 : ℤ = Int-sub b a in
+  by_contra {0} s7 (λ x _ _. x) (λ a1. ⊥ᵖ_elim (OrderedRing-le_of_int_cast-le-int_cast-proof_1_1 a b (Int-cases_on {0}
+  {motive = λ t. ◌≡◌ {0} {A = ℤ} s15 t → s4 s10 (s3 s15) → s1 s8 s15} s15 (λ a2 h. coe 1 0 (i. s4
+  s10 (s3 (h i)) → s1 s8 (h i)) (λ _. record { out = coe 1 0 (i. El (Int-nat_cast_nonneg-simp_1 a2 i)) ⊤ᵖ_intro }))
+  (λ a2 h.
+  let s16 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a2 in
+  let s17 : ℤ = Int-add s16 s9 in
+  let s18 : R = s11 a2 in
+  let s19 : R = s3 (Int-neg s17) in
+  let s20 : R = s3 s17 in
+  coe 1 0 (i. s4 s10 (s3 (h i)) → s1 s8 (h i)) (λ x. record { out = coe 1 0 (i. El (Int-zero-le-neg_iff-simp_1
+  s17 i)) (by_contra {0} (s1 s17 s8) (λ x1 _ _. x1) (λ _. ⊥ᵖ_elim (OrderedRing-le_of_int_cast-le-int_cast-proof_1_2
+  a2 (OrderedRing-le_of_nat_cast-le-nat_cast {ℓu} R cR i1 i2 i3 i4 i5 i6 (Nat-add a2 1) 0 (coe 1 0 (i. s4 (s11
+  (Nat-add a2 1)) (Lean-Grind-Semiring-nat_cast-zero {ℓu} R cR s2 i)) (coe 1 0 (i. s4 (Semiring-nat_cast-add {ℓu}
+  R cR s2 a2 1 i) s10) (coe 1 0 (i. s4 (s12 s18 (Semiring-nat_cast-one {ℓu} R cR s2 i)) s10) (coe 0 1 (i. s4 (s12
+  s18 (Ring-int_cast-one {ℓu} R cR i1 i)) s10) ((OrderedAdd-neg_nonneg_iff {ℓu} R cR i2 i5 s13 i6.to_ordered_add
+  (s12 s18 s14)).0 (coe 0 1 (i. s4 s10 ((coe 0 1 (i7. ◌≡◌ {ℓu} {A = R} s19 (i1.to_neg.neg ((coe 0 1 (i8. ◌≡◌ {ℓu}
+  {A = R} s20 (s12 (Ring-int_cast-nat_cast {ℓu} R cR i1 a2 i8) s14)) (Ring-int_cast-add {ℓu} R cR i1 s16 s9))
+  i7))) (≡ᵖ_elim {ℓu} R cR s19 (i1.to_neg.neg s20) (i1.int_cast_neg s17))) i)) x)))))))))).out })) (λ _. s15)
+  (coe 1 0 (i. s4 s10 (Ring-int_cast-sub {ℓu} R cR i1 b a i)) ((OrderedAdd-sub_nonneg_iff {ℓu} R cR i2 i5 s13
+  i6.to_ordered_add s6 s5).1 a'))) a1))

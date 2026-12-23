@@ -1,0 +1,73 @@
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use ↔ᵖ_intro, ≡ᵖ_intro
+from ml.Base.Nat use Nat-pred, Nat-sub
+from ml.Base.Notation use LE, LT, Zero, ◌<◌, ◌≤◌
+from ml.Init.Data.Fin.Basic use Fin-inst_of_nat, Fin-of_nat, Fin-rev
+from ml.Init.Data.Fin.Lemmas use Fin-is_lt', Fin-lt_def, Fin-zero-le
+from ml.Init.Data.Fin.MinMax use Fin-inst_max, Fin-inst_min, Fin-val_max, Fin-val_min
+from ml.Init.Data.Nat.Basic use Nat-inst_max, Nat-le-pred_of_lt
+from ml.Init.Data.NeZero use NeZero
+from ml.Init.Data.Ord.Basic use Ordering', inst_ord_fin, inst_ord_nat
+from ml.Init.Data.Zero use Zero-of_of_nat0, closed-0b6aa586508d
+from ml.Init.Prelude use Fin, Fin-coded, Fin-dec_le, Fin-dec_lt, Nat-mod, inst_decidable_eq_fin, inst_le_fin, inst_le_nat, inst_lt_fin, inst_lt_nat, inst_min_nat
+from ml.Mathlib.Algebra.Order.IsBotOne use IsBotZeroClass, IsBotZeroClass-mk
+from ml.Mathlib.Data.Fin.Basic use Fin-le_iff_val_le_val, Fin-val_injective
+from ml.Mathlib.Data.Nat.Basic use Nat-inst_linear_order
+from ml.Mathlib.Order.Basic use Injective-linear_order
+from ml.Mathlib.Order.BoundedOrder.Basic use BoundedOrder, IsBot-bot
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Fin-compare-eq-compare_val : (n : ℕ) (a b : Fin n) → ◌≡◌ {0} {A = Ordering'} ((inst_ord_fin
+    n).compare a b) ((inst_ord_nat).compare a.val b.val)
+Fin-compare-eq-compare_val n a b = λ _. (inst_ord_fin n).compare a b
+
+abbrev pub Fin-inst_linear_order : {n : ℕ} → LinearOrder {0} (Fin n)
+Fin-inst_linear_order {n} =
+  let s1 : LE {0} (Fin n) = inst_le_fin {n = n} in
+  let s2 : LT {0} (Fin n) = inst_lt_fin {n = n} in
+  Injective-linear_order {0, 0} {α = Fin n} ⦃cα = Fin-coded {n = n}⦄ {β = ℕ} ⦃cβ = ℕ_coded⦄ ⦃i1 = Nat-inst_linear_order⦄
+  ⦃i2 = s1⦄ ⦃i3 = s2⦄ ⦃i4 = Fin-inst_max {n = n}⦄ ⦃i5 = Fin-inst_min {n = n}⦄ ⦃i6 = inst_ord_fin
+  n⦄ ⦃i7 = inst_decidable_eq_fin n⦄ ⦃i8 = Fin-dec_le {n = n}⦄ ⦃i9 = Fin-dec_lt {n = n}⦄ (λ a. a.val)
+  (Fin-val_injective n) (λ x y.
+  let s3 = (let a : (a1 : Fin n) → (b : Fin n) → ◌↔◌ {0, 0} (◌≤◌ {0} {α = Fin n} ⦃i = s1⦄ a1
+  b) (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ a1.val b.val) = λ a1 b. Fin-le_iff_val_le_val n a1 b in a)
+  x y in
+  ↔ᵖ_intro (s1.le x y) ((inst_le_nat).le x.val y.val) (λ x1. (s3.0 (record { out = x1 })).out) (λ x1. (s3.1
+  (record { out = x1 })).out)) (λ x y.
+  let s3 = (let a : (a1 : Fin n) → (b : Fin n) → ◌↔◌ {0, 0} (◌<◌ {0} {α = Fin n} ⦃i = s2⦄ a1
+  b) (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a1.val b.val) = λ a1 b. Fin-lt_def n a1 b in a) x y in
+  ↔ᵖ_intro (s2.lt x y) ((inst_lt_nat).lt x.val y.val) (λ x1. (s3.0 (record { out = x1 })).out) (λ x1. (s3.1
+  (record { out = x1 })).out)) (λ a b. ≡ᵖ_intro {0} ℕ ((Fin-inst_min {n = n}).min a b).val ((inst_min_nat).min
+  a.val b.val) (Fin-val_min n a b)) (λ a b. ≡ᵖ_intro {0} ℕ ((Fin-inst_max {n = n}).max a b).val ((Nat-inst_max).max
+  a.val b.val) (Fin-val_max n a b)) (λ a b. ≡ᵖ_intro {0} Ordering' ((inst_ord_fin n).compare a b) ((inst_ord_nat).compare
+  a.val b.val) (Fin-compare-eq-compare_val n a b))
+
+abbrev pub Fin-inst_partial_order : {n : ℕ} → PartialOrder {0} (Fin n)
+Fin-inst_partial_order {n} = (Fin-inst_linear_order {n = n}).to_partial_order
+
+abbrev pub Fin-inst_bounded_order-proof_1 : (n : ℕ) (i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄
+    n) → (i : Fin n) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ i.val (Nat-pred (Nat-sub n (Nat-mod 0
+    n)))
+Fin-inst_bounded_order-proof_1 n i1 = λ i. Nat-le-pred_of_lt i.val (Nat-sub n (Nat-mod 0 n)) (Fin-is_lt' n i)
+
+abbrev pub Fin-inst_bounded_order : {n : ℕ} ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ →
+    BoundedOrder {0} (Fin n) ⦃i1 = inst_le_fin {n = n}⦄
+Fin-inst_bounded_order {n} ⦃i1⦄ =
+  let s1 : Fin n = Fin-of_nat n ⦃i1 = i1⦄ 0 in
+  record { to_order_top = record { to_top = record { top = Fin-rev {n = n} s1 }; le_top = λ i. record { out = (Fin-inst_bounded_order-proof_1
+  n i1 i).out } }; to_order_bot = record { to_bot = record { bot = s1 }; bot_le = Fin-zero-le n i1 } }
+
+abbrev pub Fin-inst_is_bot_zero_class : (n : ℕ) →
+    let s1 : LE {0} (Fin n) = inst_le_fin {n = n} in
+    (i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n) →
+    let s2 : Zero {0} (Fin n) = Zero-of_of_nat0 {0} {α = Fin n} ⦃i1 = Fin-inst_of_nat {n = n} ⦃i1 = i1⦄ {i = 0}⦄ in
+    IsBotZeroClass {0} (Fin n) ⦃i1 = s1⦄ ⦃i2 = s2⦄
+Fin-inst_is_bot_zero_class = λ n.
+  let s1 : LE {0} (Fin n) = inst_le_fin {n = n} in
+  λ i1.
+  let s2 : Zero {0} (Fin n) = Zero-of_of_nat0 {0} {α = Fin n} ⦃i1 = Fin-inst_of_nat {n = n} ⦃i1 = i1⦄ {i = 0}⦄ in
+  IsBotZeroClass-mk {0} {α = Fin n} ⦃i1 = s1⦄ ⦃i2 = s2⦄ (IsBot-bot {0} (Fin n) s1 (Fin-inst_bounded_order
+  {n = n} ⦃i1 = i1⦄).to_order_bot)

@@ -1,0 +1,67 @@
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm
+from ml.Base.Nat use Nat-add
+from ml.Base.Prop use El
+from ml.Init.Data.Nat.Basic use Nat-rec_aux
+from ml.Mathlib.Algebra.Group.Monoid use Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, MulOneClass, mul-one, one-mul, pow-succ, pow-zero
+from ml.Mathlib.Algebra.Group.Semigroup use SemiconjBy, SemiconjBy-eq, SemiconjBy-eq_1, Semigroup, mul_assoc
+
+abbrev pub SemiconjBy-one_right {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : MulOneClass {ℓu_2}
+    M) →
+    let s1 : M = i1.to_one.one in
+    (a : M) → SemiconjBy {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ a s1 s1
+SemiconjBy-one_right = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_one.one in
+  λ a. record { out = coe 1 0 (i. El (SemiconjBy-eq_1 {ℓu_2} M i1.to_mul a s1 s1 i)) (coe 1 0 (i. El (Eqᵖ {ℓu_2}
+  M (mul-one {ℓu_2} M cM i1 a i) (i1.to_mul.mul s1 a))) (coe 1 0 (i. El (Eqᵖ {ℓu_2} M a (one-mul {ℓu_2}
+  M cM i1 a i))) (≡ᵖ_intro {ℓu_2} M a a (λ _. a)))) }
+
+abbrev pub SemiconjBy-mul_right {ℓu_1} : (S : Type ℓu_1) → (cS : Coded {ℓu_1} S) → (i1 : Semigroup {ℓu_1}
+    S) →
+    let s1 = SemiconjBy {ℓu_1} {M = S} ⦃i1 = i1.to_mul⦄ in
+    let s2 : S → S → S = i1.to_mul.mul in
+    (a : S) → (x : S) → (y : S) → (x' : S) → (y' : S) →
+    let s3 : S = s2 y y' in
+    (h : s1 a x y) → (h' : s1 a x' y') → s1 a (s2 x x') s3
+SemiconjBy-mul_right = λ S. λ cS. λ i1.
+  let s1 = SemiconjBy {ℓu_1} {M = S} ⦃i1 = i1.to_mul⦄ in
+  let s2 : S → S → S = i1.to_mul.mul in
+  λ a. λ x. λ y. λ x'. λ y'.
+  let s3 : S = s2 y y' in
+  λ h. λ h'.
+  let s4 : S = s2 s3 a in
+  record { out = coe 0 1 (i. El (Eqᵖ {ℓu_1} S (mul_assoc {ℓu_1} S cS i1 a x x' i) s4)) (coe 1 0 (i. El (Eqᵖ {ℓu_1}
+  S (s2 (SemiconjBy-eq {ℓu_1} S cS i1.to_mul a x y h i) x') s4)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} S (mul_assoc {ℓu_1}
+  S cS i1 y a x' i) s4)) (coe 1 0 (i. El (Eqᵖ {ℓu_1} S (s2 y (SemiconjBy-eq {ℓu_1} S cS i1.to_mul a x' y'
+  h' i)) s4)) (coe 0 1 (i. El (Eqᵖ {ℓu_1} S (mul_assoc {ℓu_1} S cS i1 y y' a i) s4)) (≡ᵖ_intro {ℓu_1}
+  S s4 s4 (λ _. s4)))))) }
+
+abbrev pub SemiconjBy-pow_right {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2}
+    M) →
+    let s1 = SemiconjBy {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ in
+    let s2 : ℕ → M → M = i1.to_n_pow.npow in
+    (a : M) → (x : M) → (y : M) → (h : s1 a x y) → (n : ℕ) → s1 a (s2 n x) (s2 n y)
+SemiconjBy-pow_right = λ M. λ cM. λ i1.
+  let s1 = SemiconjBy {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ in
+  let s2 : ℕ → M → M = i1.to_n_pow.npow in
+  λ a. λ x. λ y. λ h. λ n. Nat-rec_aux {0} {motive = λ n1. s1 a (s2 n1 x) (s2 n1 y)} (coe 1 0 (i. s1 a (pow-zero {ℓu_2}
+  M cM i1 x i) (s2 0 y)) (coe 1 0 (i. s1 a i1.to_one.one (pow-zero {ℓu_2} M cM i1 y i)) (SemiconjBy-one_right {ℓu_2}
+  M cM (Monoid-to_mul_one_class {ℓu_2} {M = M} ⦃self = i1⦄) a))) (λ n1 ih.
+  let s3 : M = s2 n1 x in
+  coe 1 0 (i. s1 a (pow-succ {ℓu_2} M cM i1 x n1 i) (s2 (Nat-add n1 1) y)) (coe 1 0 (i. s1 a (i1.to_mul.mul s3
+  x) (pow-succ {ℓu_2} M cM i1 y n1 i)) (SemiconjBy-mul_right {ℓu_2} M cM (Monoid-to_semigroup {ℓu_2} {M = M}
+  ⦃self = i1⦄) a s3 (s2 n1 y) x y ih h))) n
+
+abbrev pub SemiconjBy-one_left {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : MulOneClass {ℓu_2}
+    M) →
+    let s1 : M = i1.to_one.one in
+    (x : M) → SemiconjBy {ℓu_2} {M = M} ⦃i1 = i1.to_mul⦄ s1 x x
+SemiconjBy-one_left = λ M. λ cM. λ i1.
+  let s1 : M = i1.to_one.one in
+  λ x.
+  let s2 : M = i1.to_mul.mul s1 x in
+  let s3 : M = i1.to_mul.mul x s1 in
+  record { out = ≡ᵖ_intro {ℓu_2} M s2 s3 (Eq-symm {ℓu_2} {α = M} {a = s3} {b = s2} (≡ᵖ_elim {ℓu_2}
+  M cM s3 s2 (SemiconjBy-one_right {ℓu_2} M cM i1 x).out)) }

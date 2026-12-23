@@ -1,0 +1,227 @@
+//! The configurations as questions on the arities around an edge, and a table to look them up by three faces.
+
+use std::marker::Model;
+use std::rc::Rc;
+
+/// Asks for the arity of a face, and then of the faces to its left and right.
+#[derive(Clone, Drop)]
+pub enum Question {
+    Ask0,
+    Ask1(u8),
+    AskL(u8, Rc<Question>),
+    AskR(u8, Rc<Question>),
+    AskLR(u8, Rc<Question>, Rc<Question>),
+    AskLL(u8, Rc<Question>),
+    AskRR(u8, Rc<Question>),
+}
+
+impl Model for Question {
+    ghost Value = { specs.quiz.Question };
+    ghost Ask0 = { specs.quiz.Ask0 };
+    ghost Ask1 = { specs.quiz.Ask1 };
+    ghost AskL = { specs.quiz.AskL };
+    ghost AskR = { specs.quiz.AskR };
+    ghost AskLR = { specs.quiz.AskLR };
+    ghost AskLL = { specs.quiz.AskLL };
+    ghost AskRR = { specs.quiz.AskRR };
+}
+
+/// The questions on the two sides of an edge.
+#[derive(Clone, Drop)]
+pub struct Quiz {
+    pub first: Question,
+    pub second: Question,
+}
+
+impl Model for Quiz {
+    ghost Value = { specs.quiz.Quiz };
+    ghost Quiz = { λ first second. specs.quiz.quiz_of first second };
+}
+
+/// A chain of entries for the same three arities.
+#[derive(Drop)]
+pub enum Entries {
+    End,
+    More(Question, Question, Question, Box<Entries>),
+}
+
+impl Model for Entries {
+    ghost Value = { specs.quiz.Entries };
+    ghost End = { specs.quiz.End };
+    ghost More = { specs.quiz.More };
+}
+
+/// The entries by their three arities less 5. Only the first may be above 8.
+#[derive(Drop)]
+pub struct Table {
+    pub entries: Vec<Entries>,
+}
+
+impl Model for Table {
+    ghost Value = { specs.quiz.Table };
+    ghost Table = { λ entries. entries };
+}
+
+/// A face's arity, and the questions to its left and right.
+#[derive(Drop)]
+struct Normal {
+    arity: u8,
+    left: Question,
+    right: Question,
+}
+
+impl Model for Normal {
+    ghost Value = { specs.quiz.Normal };
+    ghost Normal = { λ arity left right. specs.quiz.asks arity left right };
+}
+
+pub fn copy(question: &Question) -> Question
+    ensures { result ≡ question.now }
+{
+    match question {
+        Question::Ask0 => Question::Ask0,
+        Question::Ask1(a) => Question::Ask1(*a),
+        Question::AskL(a, q) => Question::AskL(*a, q.clone()),
+        Question::AskR(a, q) => Question::AskR(*a, q.clone()),
+        Question::AskLR(a, l, r) => Question::AskLR(*a, l.clone(), r.clone()),
+        Question::AskLL(a, q) => Question::AskLL(*a, q.clone()),
+        Question::AskRR(a, q) => Question::AskRR(*a, q.clone()),
+    }
+}
+
+pub fn flipped(question: &Question) -> Question
+    ensures { result ≡ specs.quiz.flipped question.now }
+{
+    match question {
+        Question::Ask0 => Question::Ask0,
+        Question::Ask1(a) => Question::Ask1(*a),
+        Question::AskL(a, q) => Question::AskR(*a, Rc::new(flipped(q))),
+        Question::AskR(a, q) => Question::AskL(*a, Rc::new(flipped(q))),
+        Question::AskLR(a, l, r) => Question::AskLR(*a, Rc::new(flipped(r)), Rc::new(flipped(l))),
+        Question::AskLL(a, q) => Question::AskRR(*a, Rc::new(flipped(q))),
+        Question::AskRR(a, q) => Question::AskLL(*a, Rc::new(flipped(q))),
+    }
+}
+
+/// Panics unless the arities are at least 5.
+pub fn place(a: u8, b: u8, c: u8) -> usize
+    ensures { result ≡ specs.quiz.place a b c }
+{
+    assert!(5 <= a && 5 <= b && 5 <= c);
+    ((a - 5) as usize * 4 + (b - 5) as usize) * 4 + (c - 5) as usize
+}
+
+fn no_entries() -> Vec<Entries>
+    ensures { result ≡ specs.quiz.no_entries }
+{
+    let mut entries = Vec::new();
+    let mut i: usize = 0;
+    while i < 112 {
+        entries.push(Entries::End);
+        i += 1;
+    }
+    entries
+}
+
+impl Table {
+    pub fn new() -> Table
+        ensures { result ≡ specs.quiz.no_entries }
+    {
+        Table { entries: no_entries() }
+    }
+
+    fn put(&mut self, a: u8, b: u8, c: u8, p: Question, q: Question, r: Question)
+        ensures { self.new ≡ specs.quiz.put a b c p q r self.old }
+    {
+        if 5 <= a && a <= 11 && 5 <= b && b <= 8 && 5 <= c && c <= 8 {
+            let i = place(a, b, c);
+            assert!(i < self.entries.len());
+            let below = std::mem::replace(&mut self.entries[i], Entries::End);
+            self.entries[i] = Entries::More(p, q, r, Box::new(below));
+        }
+    }
+
+    /// Adds an entry, and its rotations unless the first face is large.
+    fn put_rotated(&mut self, a: u8, b: u8, c: u8, p: Question, q: Question, r: Question)
+        ensures { self.new ≡ specs.quiz.put_rotated a b c p q r self.old }
+    {
+        if a > 8 {
+            self.put(a, b, c, p, q, r);
+        } else {
+            self.put(c, a, b, copy(&r), copy(&p), copy(&q));
+            self.put(b, c, a, copy(&q), copy(&r), copy(&p));
+            self.put(a, b, c, p, q, r);
+        }
+    }
+
+    fn store(&mut self, quiz: &Quiz)
+        ensures { self.new ≡ specs.quiz.store quiz.now self.old }
+    {
+        let Some(m) = right_of(&quiz.first) else { return; };
+        let Some(n) = right_of(&quiz.second) else { return; };
+        match normal(&m.right) {
+            None => match normal(&n.right) {
+                None => {}
+                Some(y) => self.put_rotated(m.arity, y.arity, n.arity, copy(&m.right), copy(&y.right), copy(&y.left)),
+            },
+            Some(x) => match normal(&n.right) {
+                None => self.put_rotated(m.arity, n.arity, x.arity, copy(&x.left), copy(&n.right), copy(&x.right)),
+                Some(y) => {
+                    if x.arity < y.arity {
+                        self.put_rotated(m.arity, n.arity, x.arity, copy(&x.left), copy(&n.right), copy(&x.right));
+                    } else {
+                        self.put_rotated(m.arity, y.arity, n.arity, copy(&m.right), copy(&y.right), copy(&y.left));
+                    }
+                }
+            },
+        }
+    }
+
+    pub fn add(&mut self, quiz: &Quiz, symmetric: bool)
+        ensures { self.new ≡ specs.quiz.add quiz.now symmetric self.old }
+    {
+        if !symmetric {
+            self.store(&flipped_quiz(quiz));
+        }
+        self.store(quiz);
+    }
+}
+
+fn normal(question: &Question) -> Option<Normal>
+    ensures { result ≡ specs.quiz.normal question.now }
+{
+    match question {
+        Question::Ask1(a) => Some(Normal { arity: *a, left: Question::Ask0, right: Question::Ask0 }),
+        Question::AskL(a, q) => Some(Normal { arity: *a, left: copy(q), right: Question::Ask0 }),
+        Question::AskR(a, q) => Some(Normal { arity: *a, left: Question::Ask0, right: copy(q) }),
+        Question::AskLR(a, l, r) => Some(Normal { arity: *a, left: copy(l), right: copy(r) }),
+        _ => None,
+    }
+}
+
+/// The parts of a question that only looks to the right.
+fn right_of(question: &Question) -> Option<Normal>
+    ensures { result ≡ specs.quiz.right_of question.now }
+{
+    match question {
+        Question::AskR(a, q) => Some(Normal { arity: *a, left: Question::Ask0, right: copy(q) }),
+        _ => None,
+    }
+}
+
+fn copy_quiz(quiz: &Quiz) -> Quiz
+    ensures { result ≡ quiz.now }
+{
+    Quiz { first: copy(&quiz.first), second: copy(&quiz.second) }
+}
+
+fn flipped_quiz(quiz: &Quiz) -> Quiz
+    ensures { result ≡ specs.quiz.flipped_quiz quiz.now }
+{
+    let Some(m) = right_of(&quiz.first) else { return copy_quiz(quiz); };
+    let Some(n) = right_of(&quiz.second) else { return copy_quiz(quiz); };
+    Quiz {
+        first: Question::AskR(m.arity, Rc::new(flipped(&n.right))),
+        second: Question::AskR(n.arity, Rc::new(flipped(&m.right))),
+    }
+}

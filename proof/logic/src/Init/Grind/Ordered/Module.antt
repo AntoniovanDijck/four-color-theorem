@@ -1,0 +1,927 @@
+from ml.Base.Cases use by_cases, void
+from ml.Base.Data use Bool, Bool-coded, suc, true, ℕ
+from ml.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, eq_false, eq_true, le_of_le_of_eq, no_confusion_of_nat
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, LE, LT, ◌<◌, ◌≤◌
+from ml.Base.Primitives use HEq-refl, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Classical use Classical-not_not-simp_1
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-NonNeg-cases_on, Int-NonNeg-mk, Int-NonNegᵖ, Int-add, Int-cases_on, Int-ctor_idx, Int-inst_le_int, Int-inst_lt_int, Int-neg, Int-sub, closed-38a1e5978333, inst_nat_cast_int
+from ml.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-lt_irrefl-simp_1, Int-nat_cast_nonneg, Int-sub_nonneg_of_le, Int-succ-of_nat_pos-simp_1, Int-zero-lt-neg_iff-simp_1
+from ml.Init.Data.Nat.Basic use Nat-eq-zero_of_not_pos, Nat-rec_aux, Nat-zero-lt-succ-simp_1
+from ml.Init.Data.Nat.Gcd use Nat-gcd
+from ml.Init.Data.Nat.Order use Nat-inst_lawful_order_lt
+from ml.Init.Data.Order.Classes use LawfulOrderLT, Std-IsPreorder
+from ml.Init.Data.Order.Lemmas use Std-le_refl-simp_1, Std-le_trans, inst_refl_le_of_is_preorder, inst_trans_le_of_is_preorder, lt_iff_le_and_not_ge
+from ml.Init.Grind.Module.Basic use AddCommGroup-neg-neg, AddCommGroup-neg-zero, AddCommGroup-sub-add_cancel, AddCommMonoid-zero-add, IntModule, IntModule-neg-zsmul, IntModule-to_nat_module, IntModule-zsmul-neg, IntModule-zsmul-zero, Lean-Grind-AddCommGroup, Lean-Grind-AddCommMonoid, NatModule, NatModule-add-nsmul, NatModule-nsmul-zero, NatModule-one-nsmul
+from ml.Init.Grind.Ordered.Order use Preorder-le_of_lt, Preorder-lt_irrefl, Preorder-lt_trans
+from ml.Init.Omega.Coeffs use Coeffs-of_list
+from ml.Init.Omega.Constraint use Constraint, Constraint-add_inequality_sat, Constraint-combine-sat', Constraint-is_impossible, Constraint-not_sat'_of_is_impossible, tidy-sat
+from ml.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval_0, LinearCombo-eval, LinearCombo-sub, LinearCombo-sub-eval
+from ml.Init.Prelude use HAdd, List, List-cons-con, List-nil-con, Nat-cases_on, Nat-zero-lt-succ, Option-none-con, Option-some-con, PUnit, Unit-unit, inst_decidable_eq_bool, inst_h_add, inst_le_nat, inst_lt_nat, of_decide-eq_true
+from ml.Init.SimpLemmas use iff_false, iff_self, iff_true, not_and-simp_1
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record OrderedAdd {ℓu} (M : Type ℓu) ⦃i1 : HAdd {ℓu, ℓu, ℓu} M M M⦄ ⦃i2 : LE {ℓu} M⦄ ⦃i3 : Std-IsPreorder {ℓu}
+    M ⦃i1 = i2⦄⦄ : Type ℓu where
+  pub add_le_left_iff : (a : M) → (b : M) → (c : M) → El (Iffᵖ (i2.le a b) (i2.le (i1.h_add a c) (i1.h_add
+      b c)))
+
+abbrev pub OrderedAdd-mk {ℓu} : {M : Type ℓu} ⦃i1 : HAdd {ℓu, ℓu, ℓu} M M M⦄ ⦃i2 : LE {ℓu} M⦄
+    ⦃i3 : Std-IsPreorder {ℓu} M ⦃i1 = i2⦄⦄ (add_le_left_iff : (a : M) → (b : M) → (c : M) → El (Iffᵖ
+    (i2.le a b) (i2.le (i1.h_add a c) (i1.h_add b c)))) → OrderedAdd {ℓu} M ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+OrderedAdd-mk {M} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ add_le_left_iff = record { add_le_left_iff = add_le_left_iff }
+
+abbrev pub OrderedAdd-neg-le_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+    let s3 : Add {ℓu} M = s2.to_add in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s3⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (a : M) →
+    let s4 : M = i3.to_neg.neg a in
+    (b : M) →
+    let s5 : M = i3.to_neg.neg b in
+    ◌↔◌ {0, 0} (s1 s4 b) (s1 s5 a)
+OrderedAdd-neg-le_iff = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+  let s3 : Add {ℓu} M = s2.to_add in
+  λ i4. λ a.
+  let s4 : M = i3.to_neg.neg a in
+  λ b.
+  let s5 : M = i3.to_neg.neg b in
+  let s6 : M → M → M = s3.add in
+  let s7 : M = s2.to_zero.zero in
+  let s8 : M = s6 s4 a in
+  let s9 : Ω = i1.le s4 b in
+  let s10 : Ω = i1.le s5 a in
+  let s11 : M = s6 b a in
+  let s12 : Ω = i1.le s8 s11 in
+  let s13 : Ω = i1.le s7 s11 in
+  let s14 : Ω = Iffᵖ s13 s10 in
+  let s15 : M = s6 s5 b in
+  let s16 : M = s6 a b in
+  let s17 : Ω = i1.le s15 s16 in
+  let s18 : Ω = i1.le s7 s16 in
+  let s19 = coe 1 0 (i. El (Iffᵖ (propext {a = s9} {b = s12} (↔ᵖ_mp s9 s12 (i4.add_le_left_iff s4 b a), ↔ᵖ_mpr
+  s9 s12 (i4.add_le_left_iff s4 b a)) i) s10)) (coe 1 0 (i. El (Iffᵖ (i1.le (≡ᵖ_elim {ℓu} M cM s8 s7 (i3.neg_add_cancel
+  a) i) s11) s10)) (coe 1 0 (i. El ((coe 0 1 (i5. ◌≡◌ {0} {A = Ω} s14 (Iffᵖ s13 ((coe 1 0 (i6. ◌≡◌ {0}
+  {A = Ω} (propext {a = s10} {b = s17} (↔ᵖ_mp s10 s17 (i4.add_le_left_iff s5 a b), ↔ᵖ_mpr s10 s17 (i4.add_le_left_iff
+  s5 a b)) i6) s18) (λ i6. i1.le (≡ᵖ_elim {ℓu} M cM s15 s7 (i3.neg_add_cancel b) i6) s16)) i5))) (λ _. s14))
+  i)) (coe 1 0 (i. El (Iffᵖ (i1.le s7 (≡ᵖ_elim {ℓu} M cM s11 s16 (s2.add_comm b a) i)) s18)) (↔ᵖ_intro
+  s18 s18 (Iff-rfl {a = s18}).0 (Iff-rfl {a = s18}).1)))) in
+  (λ x. record { out = ↔ᵖ_mp s9 s10 s19 x.out }, λ x. record { out = ↔ᵖ_mpr s9 s10 s19 x.out })
+
+abbrev pub OrderedAdd-le-neg_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s2 : M → M = i3.to_neg.neg in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄
+    ⦃i3 = i2⦄) → (a : M) →
+    let s3 : M = s2 a in
+    (b : M) →
+    let s4 : M = s2 b in
+    ◌↔◌ {0, 0} (s1 a s4) (s1 b s3)
+OrderedAdd-le-neg_iff = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : M → M = i3.to_neg.neg in
+  λ i4. λ a.
+  let s3 : M = s2 a in
+  λ b.
+  let s4 : M = s2 b in
+  let s5 : M = s2 s3 in
+  let s6 : Ω = i1.le a s4 in
+  let s7 : Ω = i1.le b s3 in
+  let s8 : Ω = i1.le s5 s4 in
+  let s9 : M = s2 s4 in
+  let s10 : ◌↔◌ {0, 0} (s1 s5 s4) (s1 s9 s3) = OrderedAdd-neg-le_iff {ℓu} M cM i1 i2 i3 i4 s3 s4 in
+  let s11 = coe 1 0 (i. El ((coe 0 1 (i5. (b1 : Ω) → ◌≡◌ {0} {A = Ω} (Iffᵖ s6 b1) (Iffᵖ ((coe 1 0 (_. ◌≡◌ {0}
+  {A = Ω} s6 s8) (λ i6. i1.le (Eq-symm {ℓu} {α = M} {a = s5} {b = a} (AddCommGroup-neg-neg {ℓu} M cM i3 a)
+  i6) s4)) i5) b1)) (λ b1 _. Iffᵖ s6 b1)) s7 i)) (coe 1 0 (i. El (Iffᵖ (propext {a = s8} {b = i1.le s9 s3}
+  (λ x. (s10.0 (record { out = x })).out, λ x. (s10.1 (record { out = x })).out) i) s7)) (coe 1 0 (i. El (Iffᵖ
+  (i1.le (AddCommGroup-neg-neg {ℓu} M cM i3 b i) s3) s7)) (↔ᵖ_intro s7 s7 (Iff-rfl {a = s7}).0 (Iff-rfl {a = s7}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s6 s7 s11 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s11 x.out })
+
+abbrev pub OrderedAdd-neg_nonneg_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s2 : M = i3.to_add_comm_monoid.to_zero.zero in
+    let s3 : M → M = i3.to_neg.neg in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄
+    ⦃i3 = i2⦄) → (a : M) →
+    let s4 = s1 s2 (s3 a) in
+    ◌↔◌ {0, 0} s4 (s1 a s2)
+OrderedAdd-neg_nonneg_iff = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : M = i3.to_add_comm_monoid.to_zero.zero in
+  let s3 : M → M = i3.to_neg.neg in
+  λ i4. λ a.
+  let s4 = s1 s2 (s3 a) in
+  let s5 : M = s3 s2 in
+  let s6 : Ω = i1.le s2 (s3 a) in
+  let s7 : Ω = i1.le a s2 in
+  let s8 : ◌↔◌ {0, 0} s4 (s1 a s5) = OrderedAdd-le-neg_iff {ℓu} M cM i1 i2 i3 i4 s2 a in
+  let s9 = coe 1 0 (i. El (Iffᵖ (propext {a = s6} {b = i1.le a s5} (λ x. (s8.0 (record { out = x })).out, λ x. (s8.1
+  (record { out = x })).out) i) s7)) (coe 1 0 (i. El (Iffᵖ (i1.le a (AddCommGroup-neg-zero {ℓu} M cM i3 i))
+  s7)) (↔ᵖ_intro s7 s7 (Iff-rfl {a = s7}).0 (Iff-rfl {a = s7}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s6 s7 s9 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s9 x.out })
+
+abbrev pub OrderedAdd-add-lt_left_iff-simp_1_1 {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu}
+    α) → (i3 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : Ω = i2.le a b in
+    let s2 : Ω = i2.le b a in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Andᵖ s1 s3 in
+    ◌≡◌ {0} {A = Ω} (i1.lt a b) s4
+OrderedAdd-add-lt_left_iff-simp_1_1 = λ α. λ i1. λ i2. λ i3. λ a. λ b.
+  let s1 : Ω = i2.le a b in
+  let s2 : Ω = i2.le b a in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Andᵖ s1 s3 in
+  let s5 : ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b) ((◌≤◌ {ℓu} {α = α} ⦃i = i2⦄
+  a b) × (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ b a → ⊥)) = lt_iff_le_and_not_ge {ℓu} α i1 i2 i3 a b in
+  propext {a = i1.lt a b} {b = s4} (λ x.
+  let s6 = s5.0 (record { out = x }) in
+  ∧ᵖ_intro s1 s3 s6.0.out (¬ᵖ_intro s2 (λ x1. s6.1 (record { out = x1 }))), λ x. (s5.1 (record { out = ∧ᵖ_left
+  s1 s3 x }, λ x1. ¬ᵖ_elim s2 (∧ᵖ_right s1 s3 x) x1.out)).out)
+
+abbrev pub OrderedAdd-zsmul_pos_iff-match_1_1 : (motive : ℤ → Ω) (k : ℤ) (h_1 : (k1 : ℕ) → El (motive
+    (ℤ.of_nat (suc k1)))) (h_2 : PUnit {0} → El (motive (ℤ.of_nat 0))) (h_3 : (k1 : ℕ) → El (motive (ℤ.neg_succ
+    k1))) → El (motive k)
+OrderedAdd-zsmul_pos_iff-match_1_1 motive k h_1 h_2 h_3 = Int-cases_on {0} {motive = λ k1. El (motive k1)} k (λ a. Nat-cases_on {0}
+  {motive = λ k1. El (motive (ℤ.of_nat k1))} a (h_2 Unit-unit) h_1) h_3
+
+abbrev pub OrderedAdd-zsmul_pos_iff-simp_1_3 {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (self : IntModule {ℓu}
+    M) → (n : ℕ) → (a : M) →
+    let s1 : M = self.nsmul.smul n a in
+    let s2 : M = self.zsmul.smul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) a in
+    ◌≡◌ {ℓu} {A = M} s1 s2
+OrderedAdd-zsmul_pos_iff-simp_1_3 = λ M. λ cM. λ self. λ n. λ a.
+  let s1 : M = self.nsmul.smul n a in
+  let s2 : M = self.zsmul.smul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) a in
+  Eq-symm {ℓu} {α = M} {a = s2} {b = s1} (≡ᵖ_elim {ℓu} M cM s2 s1 (self.zsmul_nat_cast_eq_nsmul n a))
+
+abbrev pub OrderedAdd-nsmul-lt-nsmul_iff-simp_1_1 {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : LT {ℓu}
+    α) (i3 : LawfulOrderLT {ℓu} α ⦃i1 = i2⦄ ⦃i2 = i1⦄) (a : α) → ◌≡◌ {0} {A = Ω} (i2.lt a
+    a) Falseᵖ
+OrderedAdd-nsmul-lt-nsmul_iff-simp_1_1 α i1 i2 i3 a = eq_false {p = i2.lt a a} (λ x. Preorder-lt_irrefl {ℓu}
+  α i1 i2 i3 a (record { out = x }))
+
+abbrev pub OrderedAdd-nsmul-lt-nsmul_iff-simp_1_2 : (n : ℕ) → ◌≡◌ {0} {A = Ω} ((inst_lt_nat).lt 0 (suc
+    n)) Trueᵖ
+OrderedAdd-nsmul-lt-nsmul_iff-simp_1_2 n = eq_true {p = (inst_lt_nat).lt 0 (suc n)} (Nat-zero-lt-succ n).out
+
+abbrev pub OrderedAdd-add-lt_left-simp_1_1 {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu}
+    α) → (i3 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : Ω = i2.le a b in
+    let s2 : Ω = i2.le b a in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Andᵖ s1 s3 in
+    ◌≡◌ {0} {A = Ω} (i1.lt a b) s4
+OrderedAdd-add-lt_left-simp_1_1 = λ α. λ i1. λ i2. λ i3. λ a. λ b.
+  let s1 : Ω = i2.le a b in
+  let s2 : Ω = i2.le b a in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Andᵖ s1 s3 in
+  let s5 : ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b) ((◌≤◌ {ℓu} {α = α} ⦃i = i2⦄
+  a b) × (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ b a → ⊥)) = lt_iff_le_and_not_ge {ℓu} α i1 i2 i3 a b in
+  propext {a = i1.lt a b} {b = s4} (λ x.
+  let s6 = s5.0 (record { out = x }) in
+  ∧ᵖ_intro s1 s3 s6.0.out (¬ᵖ_intro s2 (λ x1. s6.1 (record { out = x1 }))), λ x. (s5.1 (record { out = ∧ᵖ_left
+  s1 s3 x }, λ x1. ¬ᵖ_elim s2 (∧ᵖ_right s1 s3 x) x1.out)).out)
+
+abbrev pub OrderedAdd-add-le_left {ℓu} : (M : Type ℓu) (i1 : LE {ℓu} M) (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄)
+    (i3 : Lean-Grind-AddCommMonoid {ℓu} M) (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add⦄⦄
+    ⦃i2 = i1⦄ ⦃i3 = i2⦄) (a b : M) (h : ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ a b) (c : M) → ◌≤◌ {ℓu}
+    {α = M} ⦃i = i1⦄ (i3.to_add.add a c) (i3.to_add.add b c)
+OrderedAdd-add-le_left M i1 i2 i3 i4 a b h c = record { out = ↔ᵖ_mp (i1.le a b) (i1.le (i3.to_add.add a c) (i3.to_add.add
+  b c)) (i4.add_le_left_iff a b c) h.out }
+
+abbrev pub OrderedAdd-add-lt_left {ℓu} : (M : Type ℓu) → (i1 : LE {ℓu} M) → (i2 : Std-IsPreorder {ℓu}
+    M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommMonoid {ℓu} M) → (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu}
+    {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) → (i5 : LT {ℓu} M) →
+    let s1 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) → (b : M) → (h : s1 a b) → (c : M) →
+    let s2 : M = i3.to_add.add a c in
+    let s3 : M = i3.to_add.add b c in
+    s1 s2 s3
+OrderedAdd-add-lt_left = λ M. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a. λ b. λ h. λ c.
+  let s2 : M = i3.to_add.add a c in
+  let s3 : M = i3.to_add.add b c in
+  let s4 : Ω = i1.le a b in
+  let s5 : Ω = i1.le b a in
+  let s6 : Ω = Notᵖ s5 in
+  let s7 : El (Andᵖ s4 s6) = coe 0 1 (i. El (OrderedAdd-add-lt_left-simp_1_1 {ℓu} M i5 i1 i6 a b i)) h.out in
+  let s8 : Ω = i1.le s3 s2 in
+  record { out = coe 1 0 (i. El (OrderedAdd-add-lt_left-simp_1_1 {ℓu} M i5 i1 i6 s2 s3 i)) (∧ᵖ_intro (i1.le
+  s2 s3) (Notᵖ s8) (OrderedAdd-add-le_left {ℓu} M i1 i2 i3 i4 a b (record { out = ∧ᵖ_left s4 s6 s7 }) c).out
+  (∀ᵖ_intro {0} (El s8) (λ _. Falseᵖ) (λ w. ∀ᵖ_elim {0} (El s5) (λ _. Falseᵖ) (∧ᵖ_right s4 s6
+  s7) (↔ᵖ_mpr s5 s8 (i4.add_le_left_iff b a c) w)))) }
+
+abbrev pub OrderedAdd-add-lt_left_iff {ℓu} : (M : Type ℓu) → (i1 : LE {ℓu} M) → (i2 : Std-IsPreorder {ℓu}
+    M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommMonoid {ℓu} M) → (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu}
+    {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) → (i5 : LT {ℓu} M) →
+    let s1 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) → (b : M) → (c : M) →
+    let s2 : M = i3.to_add.add a c in
+    let s3 : M = i3.to_add.add b c in
+    ◌↔◌ {0, 0} (s1 a b) (s1 s2 s3)
+OrderedAdd-add-lt_left_iff = λ M. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a. λ b. λ c.
+  let s2 : M = i3.to_add.add a c in
+  let s3 : M = i3.to_add.add b c in
+  let s4 : Ω = i1.le b a in
+  let s5 : Ω = i1.le s2 s3 in
+  let s6 : Ω = i1.le s3 s2 in
+  let s7 : Ω = Notᵖ s6 in
+  (λ h. OrderedAdd-add-lt_left {ℓu} M i1 i2 i3 i4 i5 i6 a b h c, λ w.
+  let s8 : El (Andᵖ s5 s7) = coe 0 1 (i. El (OrderedAdd-add-lt_left_iff-simp_1_1 {ℓu} M i5 i1 i6 s2 s3 i)) w.out in
+  record { out = coe 1 0 (i. El (OrderedAdd-add-lt_left_iff-simp_1_1 {ℓu} M i5 i1 i6 a b i)) (∧ᵖ_intro (i1.le
+  a b) (Notᵖ s4) (↔ᵖ_mpr (i1.le a b) s5 (i4.add_le_left_iff a b c) (∧ᵖ_left s5 s7 s8)) (∀ᵖ_intro {0}
+  (El s4) (λ _. Falseᵖ) (λ h. ∀ᵖ_elim {0} (El s6) (λ _. Falseᵖ) (∧ᵖ_right s5 s7 s8) (↔ᵖ_mp s4
+  s6 (i4.add_le_left_iff b a c) h)))) })
+
+abbrev pub OrderedAdd-add-lt_right_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommMonoid {ℓu} M) →
+    let s1 : M → M → M = i3.to_add.add in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (i5 : LT {ℓu} M) →
+    let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) → (b : M) →
+    let s3 = s2 a b in
+    (c : M) →
+    let s4 : M = s1 c a in
+    let s5 : M = s1 c b in
+    ◌↔◌ {0, 0} s3 (s2 s4 s5)
+OrderedAdd-add-lt_right_iff = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : M → M → M = i3.to_add.add in
+  λ i4. λ i5.
+  let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a. λ b.
+  let s3 = s2 a b in
+  λ c.
+  let s4 : M = s1 c a in
+  let s5 : M = s1 c b in
+  let s6 : Ω = i5.lt a b in
+  let s7 : M = s1 a c in
+  let s8 : M = s1 b c in
+  let s9 : Ω = i5.lt s7 s8 in
+  let s10 : ◌↔◌ {0, 0} s3 (s2 s7 s8) = OrderedAdd-add-lt_left_iff {ℓu} M i1 i2 i3 i4 i5 i6 a b c in
+  let s11 = coe 1 0 (i. El (Iffᵖ (propext {a = s6} {b = s9} (λ x. (s10.0 (record { out = x })).out, λ x. (s10.1
+  (record { out = x })).out) i) s9)) (↔ᵖ_intro s9 s9 (Iff-rfl {a = s9}).0 (Iff-rfl {a = s9}).1) in
+  coe 1 0 (i. ◌↔◌ {0, 0} s3 (s2 (≡ᵖ_elim {ℓu} M cM s4 s7 (i3.add_comm c a) i) s5)) (coe 1 0 (i. ◌↔◌ {0, 0}
+  s3 (s2 s7 (≡ᵖ_elim {ℓu} M cM s5 s8 (i3.add_comm c b) i))) (λ x. record { out = ↔ᵖ_mp s6 s9 s11 x.out },
+  λ x. record { out = ↔ᵖ_mpr s6 s9 s11 x.out }))
+
+abbrev pub OrderedAdd-nsmul-lt-nsmul_iff {ℓu} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) → (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) →
+    (i3 : NatModule {ℓu} M) →
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+    let s3 : Add {ℓu} M = s2.to_add in
+    let s4 : ℕ → M → M = i3.nsmul.smul in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s3⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (i5 : LT {ℓu} M) →
+    let s5 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (k : ℕ) → (a : M) → (b : M) → (h : s5
+    a b) → ◌↔◌ {0, 0} (s5 (s4 k a) (s4 k b)) (s1 0 k)
+OrderedAdd-nsmul-lt-nsmul_iff =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ M. λ cM. λ i1. λ i2. λ i3.
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+  let s3 : Add {ℓu} M = s2.to_add in
+  let s4 : ℕ → M → M = i3.nsmul.smul in
+  λ i4. λ i5.
+  let s5 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ k. λ a. λ b. λ h.
+  let s6 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s7 : Ω = s6 0 0 in
+  let s8 : M = s2.to_zero.zero in
+  let s9 : M → M → M = s3.add in
+  let s10 : M = s4 0 a in
+  let s11 : M = s4 0 b in
+  let s12 : Ω = i5.lt s10 s11 in
+  let s13 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i7. ◌≡◌ {0} {A = Ω} s12 (OrderedAdd-nsmul-lt-nsmul_iff-simp_1_1 {ℓu}
+  M i1 i5 i6 s8 i7)) (λ i7. i5.lt (≡ᵖ_elim {ℓu} M cM s10 s8 (i3.zero_nsmul a) i7) (≡ᵖ_elim {ℓu} M cM
+  s11 s8 (i3.zero_nsmul b) i7))) i) (OrderedAdd-nsmul-lt-nsmul_iff-simp_1_1 {0} ℕ inst_le_nat inst_lt_nat Nat-inst_lawful_order_lt
+  0 i))) (coe 1 0 (i. El (iff_self Falseᵖ i)) ⊤ᵖ_intro) in
+  Nat-rec_aux {0} {motive = λ k1. ◌↔◌ {0, 0} (s5 (s4 k1 a) (s4 k1 b)) (s1 0 k1)} (λ x. record { out = ↔ᵖ_mp
+  s12 s7 s13 x.out }, λ x. record { out = ↔ᵖ_mpr s12 s7 s13 x.out }) (λ k1 ih.
+  let s14 : ℕ = Nat-add k1 1 in
+  let s15 : M = s4 s14 b in
+  let s16 = s1 0 s14 in
+  let s17 : M = s4 k1 a in
+  let s18 : M = s9 s17 a in
+  let s19 : M = s4 k1 b in
+  let s20 : M = s9 s19 b in
+  let s21 : Ω = i5.lt s18 s20 in
+  let s22 : Ω = s6 0 s14 in
+  let s23 : Ω = i5.lt s17 s19 in
+  let s24 : Ω = s6 0 k1 in
+  let s25 = Nat-eq-zero_of_not_pos k1 in
+  let s26 = coe 1 0 (i. El (Iffᵖ s21 (OrderedAdd-nsmul-lt-nsmul_iff-simp_1_2 k1 i))) (coe 1 0 (i. El (iff_true
+  s21 i)) (by_cases {0, 0} (s1 0 k1) (λ x _ _. x) (El s21) (λ hk. (Preorder-lt_trans {ℓu} M i1 i5 i6 i2 s18
+  (s9 s19 a) s20 ((OrderedAdd-add-lt_left_iff {ℓu} M i1 i2 s2 i4 i5 i6 s17 s19 a).0 (record { out = coe 0 1 (i. El
+  (iff_true s23 i)) (coe 0 1 (i. El (Iffᵖ s23 (eq_true {p = s24} hk.out i))) (↔ᵖ_intro s23 s24 (λ x. (ih.0
+  (record { out = x })).out) (λ x. (ih.1 (record { out = x })).out))) })) ((OrderedAdd-add-lt_right_iff {ℓu}
+  M cM i1 i2 s2 i4 i5 i6 a b s19).0 h)).out) (λ hk. coe 1 0 (i. El (i5.lt ((coe 0 1 (i7. ◌≡◌ {ℓu} {A = M}
+  s18 (AddCommMonoid-zero-add {ℓu} M cM s2 a i7)) (λ i7. s9 ((coe 0 1 (i8. ◌≡◌ {ℓu} {A = M} s17 (≡ᵖ_elim {ℓu}
+  M cM s10 s8 (i3.zero_nsmul a) i8)) (λ i8. s4 (s25 hk i8) a)) i7) a)) i) ((coe 0 1 (i7. ◌≡◌ {ℓu} {A = M}
+  s20 (AddCommMonoid-zero-add {ℓu} M cM s2 b i7)) (λ i7. s9 ((coe 0 1 (i8. ◌≡◌ {ℓu} {A = M} s19 (≡ᵖ_elim {ℓu}
+  M cM s11 s8 (i3.zero_nsmul b) i8)) (λ i8. s4 (s25 hk i8) b)) i7) b)) i))) h.out))) in
+  coe 1 0 (i. ◌↔◌ {0, 0} (s5 (NatModule-add-nsmul {ℓu} M cM i3 k1 1 a i) s15) s16) (coe 1 0 (i. ◌↔◌ {0, 0}
+  (s5 (s9 s17 (NatModule-one-nsmul {ℓu} M cM i3 a i)) s15) s16) (coe 1 0 (i. ◌↔◌ {0, 0} (s5 s18 (NatModule-add-nsmul {ℓu}
+  M cM i3 k1 1 b i)) s16) (coe 1 0 (i. ◌↔◌ {0, 0} (s5 s18 (s9 s19 (NatModule-one-nsmul {ℓu} M cM i3 b i)))
+  s16) (λ x. record { out = ↔ᵖ_mp s21 s22 s26 x.out }, λ x. record { out = ↔ᵖ_mpr s21 s22 s26 x.out })))))
+  k
+
+pub OrderedAdd-zsmul_pos_iff-proof_1_4 : (k : ℕ) (a : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (Int-add
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ k) (ℤ.of_nat 1)) (ℤ.of_nat 0)) → El Falseᵖ
+unfolding Nat-gcd
+OrderedAdd-zsmul_pos_iff-proof_1_4 k a =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = ℤ.of_nat 2 in
+  let s3 : ℤ = Int-neg s2 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 = ℤ.of_nat 1 in
+  let s7 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ k in
+  let s8 : List {0} ℤ = Coeffs-of_list (List-cons-con s7 List-nil-con) in
+  let s9 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s8 in
+  let s10 = Eq-symm {0} {α = ℤ} {a = s9} {b = s7} in
+  let s11 = LinearCombo-coordinate-eval_0 s7 List-nil-con in
+  let s12 : ℤ = Int-neg s6 in
+  let s13 : ℤ = Int-add s7 s6 in
+  let s14 : ℤ = Int-add s13 s6 in
+  let s15 : ℤ = Int-sub s1 s14 in
+  let s16 : LinearCombo = record { const = s2; coeffs = List-cons-con s6 List-nil-con } in
+  ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) (List-cons-con s6 List-nil-con) s8 (Constraint-combine-sat'
+  (record { lower_bound = Option-some-con s1; upper_bound = Option-none-con }) (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s3 }) (List-cons-con s6 List-nil-con) s8 (Constraint-add_inequality_sat s1 (List-cons-con
+  s6 List-nil-con) s8 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s7} {c = s9} ⦃i = Int-inst_le_int⦄
+  (Int-nat_cast_nonneg k) (s10 s11)).out })) (tidy-sat (record { lower_bound = Option-some-con s2; upper_bound = Option-none-con })
+  (List-cons-con s12 List-nil-con) s8 (Constraint-add_inequality_sat s3 (List-cons-con s12 List-nil-con) s8 (record {
+  out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s15} {c = LinearCombo-eval (LinearCombo-sub (record { const = s1;
+  coeffs = List-nil-con }) s16) s8} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s1 s14 (Int-add-one-le_of_lt
+  s13 s1 a)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s15 (LinearCombo-sub-eval (record { const = s1; coeffs = List-nil-con })
+  s16 s8 i)) (λ i. Int-sub s1 ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s14 (LinearCombo-add-eval (record { const = s6;
+  coeffs = List-cons-con s6 List-nil-con }) (record { const = s6; coeffs = List-nil-con }) s8 i1)) (λ i1. Int-add
+  ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s13 (LinearCombo-add-eval (record { const = s1; coeffs = List-cons-con
+  s6 List-nil-con }) (record { const = s6; coeffs = List-nil-con }) s8 i2)) (λ i2. Int-add (s10 s11 i2) s6)) i1)
+  s6)) i)))).out })))))
+
+abbrev pub OrderedAdd-add-le_right_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommMonoid {ℓu} M) →
+    let s2 : M → M → M = i3.to_add.add in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (a : M) → (b : M) →
+    let s3 = s1 a b in
+    (c : M) →
+    let s4 : M = s2 c a in
+    let s5 : M = s2 c b in
+    ◌↔◌ {0, 0} s3 (s1 s4 s5)
+OrderedAdd-add-le_right_iff = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : M → M → M = i3.to_add.add in
+  λ i4. λ a. λ b.
+  let s3 = s1 a b in
+  λ c.
+  let s4 : M = s2 c a in
+  let s5 : M = s2 c b in
+  let s6 : Ω = i1.le a b in
+  let s7 : M = s2 a c in
+  let s8 : M = s2 b c in
+  let s9 : Ω = i1.le s7 s8 in
+  let s10 = coe 1 0 (i. El (Iffᵖ (propext {a = s6} {b = s9} (↔ᵖ_mp s6 s9 (i4.add_le_left_iff a b c), ↔ᵖ_mpr
+  s6 s9 (i4.add_le_left_iff a b c)) i) s9)) (↔ᵖ_intro s9 s9 (Iff-rfl {a = s9}).0 (Iff-rfl {a = s9}).1) in
+  coe 1 0 (i. ◌↔◌ {0, 0} s3 (s1 (≡ᵖ_elim {ℓu} M cM s4 s7 (i3.add_comm c a) i) s5)) (coe 1 0 (i. ◌↔◌ {0, 0}
+  s3 (s1 s7 (≡ᵖ_elim {ℓu} M cM s5 s8 (i3.add_comm c b) i))) (λ x. record { out = ↔ᵖ_mp s6 s9 s10 x.out },
+  λ x. record { out = ↔ᵖ_mpr s6 s9 s10 x.out }))
+
+abbrev pub OrderedAdd-nsmul-le-nsmul {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : NatModule {ℓu} M) →
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+    let s3 : Add {ℓu} M = s2.to_add in
+    let s4 : ℕ → M → M = i3.nsmul.smul in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s3⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (k : ℕ) → (a : M) → (b : M) → (h : s1 a b) → s1 (s4 k a) (s4 k b)
+OrderedAdd-nsmul-le-nsmul = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+  let s3 : Add {ℓu} M = s2.to_add in
+  let s4 : ℕ → M → M = i3.nsmul.smul in
+  λ i4. λ k. λ a. λ b. λ h.
+  let s5 : M = s2.to_zero.zero in
+  let s6 : M → M → M = s3.add in
+  Nat-rec_aux {0} {motive = λ k1. s1 (s4 k1 a) (s4 k1 b)} (coe 1 0 (i. s1 (≡ᵖ_elim {ℓu} M cM (s4 0 a) s5
+  (i3.zero_nsmul a) i) (≡ᵖ_elim {ℓu} M cM (s4 0 b) s5 (i3.zero_nsmul b) i)) (record { out = coe 1 0 (i. El
+  (Std-le_refl-simp_1 {ℓu} M i1 (inst_refl_le_of_is_preorder {ℓu} M i1 i2) s5 i)) ⊤ᵖ_intro })) (λ k1 ih.
+  let s7 : M = s4 (Nat-add k1 1) b in
+  let s8 : M = s4 k1 a in
+  let s9 : M = s6 s8 a in
+  let s10 : M = s4 k1 b in
+  let s11 : M = s6 s10 a in
+  coe 1 0 (i. s1 (NatModule-add-nsmul {ℓu} M cM i3 k1 1 a i) s7) (coe 1 0 (i. s1 (s6 s8 (NatModule-one-nsmul {ℓu}
+  M cM i3 a i)) s7) (coe 1 0 (i. s1 s9 (NatModule-add-nsmul {ℓu} M cM i3 k1 1 b i)) (coe 1 0 (i. s1 s9 (s6 s10
+  (NatModule-one-nsmul {ℓu} M cM i3 b i))) (Std-le_trans {ℓu} M i1 (inst_trans_le_of_is_preorder {ℓu} {α = M}
+  ⦃i1 = i1⦄ ⦃i2 = i2⦄) s9 s11 (s6 s10 b) (record { out = ↔ᵖ_mp (i1.le s8 s10) (i1.le s9 s11) (i4.add_le_left_iff
+  s8 s10 a) ih.out }) ((OrderedAdd-add-le_right_iff {ℓu} M cM i1 i2 s2 i4 a b s10).0 h)))))) k
+
+abbrev pub OrderedAdd-zsmul_pos_iff {ℓu} :
+    let s1 = ℤ.of_nat 0 in
+    (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) → (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) →
+    (i3 : IntModule {ℓu} M) →
+    let s2 : Lean-Grind-AddCommGroup {ℓu} M = i3.to_add_comm_group in
+    let s3 : Lean-Grind-AddCommMonoid {ℓu} M = s2.to_add_comm_monoid in
+    let s4 : M = s3.to_zero.zero in
+    let s5 : ℤ → M → M = i3.zsmul.smul in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (i5 : LT {ℓu} M) →
+    let s6 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (k : ℤ) → (x : M) →
+    let s7 : M = s5 k x in
+    (h : s6 s4 x) → ◌↔◌ {0, 0} (s6 s4 s7) (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ s1 k)
+OrderedAdd-zsmul_pos_iff =
+  let s1 = ℤ.of_nat 0 in
+  λ M. λ cM. λ i1. λ i2. λ i3.
+  let s2 : Lean-Grind-AddCommGroup {ℓu} M = i3.to_add_comm_group in
+  let s3 : Lean-Grind-AddCommMonoid {ℓu} M = s2.to_add_comm_monoid in
+  let s4 : M = s3.to_zero.zero in
+  let s5 : ℤ → M → M = i3.zsmul.smul in
+  λ i4. λ i5.
+  let s6 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ k. λ x.
+  let s7 : M = s5 k x in
+  λ h.
+  let s8 : ℤ → ℤ → Ω = (Int-inst_lt_int).lt in
+  let s9 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s10 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  let s11 : ℕ → M → M = i3.nsmul.smul in
+  let s12 = IntModule-zsmul-zero {ℓu} M cM i3 in
+  let s13 : NatModule {ℓu} M = IntModule-to_nat_module {ℓu} {M = M} ⦃cM = cM⦄ ⦃I = i3⦄ in
+  let s14 : M → M = s2.to_neg.neg in
+  let s15 : M = s14 s4 in
+  let s16 : Ω = i5.lt s4 s4 in
+  let s17 : Ω = s8 s1 k in
+  let s18 : Ω = i5.lt s4 s7 in
+  let s19 : El (Iffᵖ s18 s17) = OrderedAdd-zsmul_pos_iff-match_1_1 (λ k1. Iffᵖ (i5.lt s4 (s5 k1 x)) (s8 s1
+  k1)) k (λ k1.
+  let s20 : ℤ = Int-add (s9 k1) (ℤ.of_nat 1) in
+  let s21 : Ω = i5.lt s4 (s5 s20 x) in
+  let s22 : ℕ = Nat-add k1 1 in
+  let s23 : M = s11 s22 s4 in
+  let s24 : M = s11 s22 x in
+  let s25 : ◌↔◌ {0, 0} (s6 s23 s24) (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 s22) = OrderedAdd-nsmul-lt-nsmul_iff {ℓu}
+  M cM i1 i2 s13 i4 i5 i6 s22 s4 x h in
+  coe 1 0 (i. El (Iffᵖ s21 (Int-succ-of_nat_pos-simp_1 k1 i))) (coe 1 0 (i. El (iff_true s21 i)) (coe 0 1 (i. El
+  (iff_true s21 i)) (coe 0 1 (i. El (Iffᵖ (i5.lt ((coe 0 1 (i7. ◌≡◌ {ℓu} {A = M} s23 (s12 s20 i7)) (OrderedAdd-zsmul_pos_iff-simp_1_3 {ℓu}
+  M cM i3 s22 s4)) i) (OrderedAdd-zsmul_pos_iff-simp_1_3 {ℓu} M cM i3 s22 x i)) (Nat-zero-lt-succ-simp_1 k1 i)))
+  (↔ᵖ_intro (i5.lt s23 s24) ((inst_lt_nat).lt 0 s22) (λ x1. (s25.0 (record { out = x1 })).out) (λ x1. (s25.1
+  (record { out = x1 })).out)))))) (λ _. coe 1 0 (i. El (Iffᵖ (i5.lt s4 (≡ᵖ_elim {ℓu} M cM (s5 closed-38a1e5978333
+  x) s4 (i3.zero_zsmul x) i)) (Int-lt_irrefl-simp_1 s1 i))) (coe 1 0 (i. El (iff_false s16 i)) (¬ᵖ_intro s16
+  (λ x1. Preorder-lt_irrefl {ℓu} M i1 i5 i6 s4 (record { out = x1 }))))) (λ k1.
+  let s20 : ℤ = Int-add (s9 k1) (ℤ.of_nat 1) in
+  let s21 : ℤ = Int-neg s20 in
+  let s22 : Ω = i5.lt s4 (s5 s21 x) in
+  let s23 : M = s5 s20 x in
+  let s24 : M = s14 s23 in
+  let s25 : Ω = i1.le s4 s24 in
+  let s26 : Ω = i1.le s24 s4 in
+  let s27 : Ω = Notᵖ s26 in
+  let s28 = s10 s24 s4 in
+  let s29 : ◌↔◌ {0, 0} s28 (s10 s15 s23) = OrderedAdd-neg-le_iff {ℓu} M cM i1 i2 s2 i4 s23 s4 in
+  let s30 : ℕ = Nat-add k1 1 in
+  coe 1 0 (i. El (Iffᵖ s22 ((coe 0 1 (i7. ◌≡◌ {0} {A = Ω} (s8 s1 s21) (eq_false {p = s8 s20 s1} (λ a. ⊥ᵖ_elim
+  (OrderedAdd-zsmul_pos_iff-proof_1_4 k1 (record { out = a }))) i7)) (Int-zero-lt-neg_iff-simp_1 s20)) i))) (coe 1 0 (i. El
+  (iff_false s22 i)) (coe 1 0 (i. El (Notᵖ (i5.lt s4 (IntModule-neg-zsmul {ℓu} M cM i3 s20 x i)))) (∀ᵖ_intro {0}
+  (El (i5.lt s4 s24)) (λ _. Falseᵖ) (λ x1.
+  let s31 : (s10 s4 s24) × (s28 → ⊥) = (lt_iff_le_and_not_ge {ℓu} M i5 i1 i6 s4 s24).0 (record { out = x1 }) in
+  ∀ᵖ_elim {0} (El (Andᵖ s25 s27)) (λ _. Falseᵖ) (coe 1 0 (i. El (not_and-simp_1 s25 s27 i)) (∀ᵖ_intro {0}
+  (El s25) (λ _. Notᵖ s27) (λ _. coe 1 0 (i. El (Classical-not_not-simp_1 s26 i)) (coe 1 0 (i. El (propext {a = s26}
+  {b = i1.le s15 s23} (λ x2. (s29.0 (record { out = x2 })).out, λ x2. (s29.1 (record { out = x2 })).out) i)) (coe 1 0 (i. El
+  (i1.le (AddCommGroup-neg-zero {ℓu} M cM s2 i) s23)) (coe 0 1 (i. El (i1.le ((coe 0 1 (i7. ◌≡◌ {ℓu} {A = M}
+  (s11 s30 s4) (s12 s20 i7)) (OrderedAdd-zsmul_pos_iff-simp_1_3 {ℓu} M cM i3 s30 s4)) i) (OrderedAdd-zsmul_pos_iff-simp_1_3 {ℓu}
+  M cM i3 s30 x i))) (OrderedAdd-nsmul-le-nsmul {ℓu} M cM i1 i2 s13 i4 s30 s4 x (Preorder-le_of_lt {ℓu} M i1
+  i5 i6 s4 x h)).out)))))) (∧ᵖ_intro s25 s27 s31.0.out (¬ᵖ_intro s26 (λ x2. s31.1 (record { out = x2 }))))))))) in
+  (λ x1. record { out = ↔ᵖ_mp s18 s17 s19 x1.out }, λ x1. record { out = ↔ᵖ_mpr s18 s17 s19 x1.out })
+
+abbrev pub OrderedAdd-sub_pos_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+    let s2 : Add {ℓu} M = s1.to_add in
+    let s3 : M = s1.to_zero.zero in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s2⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (i5 : LT {ℓu} M) →
+    let s4 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) → (b : M) →
+    let s5 : M = i3.to_sub.sub a b in
+    let s6 = s4 s3 s5 in
+    ◌↔◌ {0, 0} s6 (s4 b a)
+OrderedAdd-sub_pos_iff = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+  let s2 : Add {ℓu} M = s1.to_add in
+  let s3 : M = s1.to_zero.zero in
+  λ i4. λ i5.
+  let s4 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a. λ b.
+  let s5 : M = i3.to_sub.sub a b in
+  let s6 = s4 s3 s5 in
+  let s7 : M → M → M = s2.add in
+  let s8 : Ω = i5.lt s3 s5 in
+  let s9 : Ω = i5.lt b a in
+  let s10 : M = s7 s3 b in
+  let s11 : M = s7 s5 b in
+  let s12 : ◌↔◌ {0, 0} s6 (s4 s10 s11) = OrderedAdd-add-lt_left_iff {ℓu} M i1 i2 s1 i4 i5 i6 s3 s5 b in
+  let s13 = coe 1 0 (i. El (Iffᵖ (propext {a = s8} {b = i5.lt s10 s11} (λ x. (s12.0 (record { out = x })).out,
+  λ x. (s12.1 (record { out = x })).out) i) s9)) (coe 1 0 (i. El (Iffᵖ (i5.lt (AddCommMonoid-zero-add {ℓu}
+  M cM s1 b i) s11) s9)) (coe 1 0 (i. El (Iffᵖ (i5.lt b (AddCommGroup-sub-add_cancel {ℓu} M cM i3 a b i)) s9))
+  (↔ᵖ_intro s9 s9 (Iff-rfl {a = s9}).0 (Iff-rfl {a = s9}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s8 s9 s13 x.out }, λ x. record { out = ↔ᵖ_mpr s8 s9 s13 x.out })
+
+abbrev pub OrderedAdd-sub_nonneg_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+    let s3 : Add {ℓu} M = s2.to_add in
+    let s4 : M = s2.to_zero.zero in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s3⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (a : M) → (b : M) →
+    let s5 : M = i3.to_sub.sub a b in
+    ◌↔◌ {0, 0} (s1 s4 s5) (s1 b a)
+OrderedAdd-sub_nonneg_iff = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_monoid in
+  let s3 : Add {ℓu} M = s2.to_add in
+  let s4 : M = s2.to_zero.zero in
+  λ i4. λ a. λ b.
+  let s5 : M = i3.to_sub.sub a b in
+  let s6 : M → M → M = s3.add in
+  let s7 : Ω = i1.le s4 s5 in
+  let s8 : Ω = i1.le b a in
+  let s9 : M = s6 s5 b in
+  let s10 : Ω = i1.le (s6 s4 b) s9 in
+  let s11 : El (Iffᵖ s7 s10) = i4.add_le_left_iff s4 s5 b in
+  let s12 = coe 1 0 (i. El (Iffᵖ (propext {a = s7} {b = s10} (↔ᵖ_mp s7 s10 s11, ↔ᵖ_mpr s7 s10 s11) i)
+  s8)) (coe 1 0 (i. El (Iffᵖ (i1.le (AddCommMonoid-zero-add {ℓu} M cM s2 b i) s9) s8)) (coe 1 0 (i. El (Iffᵖ
+  (i1.le b (AddCommGroup-sub-add_cancel {ℓu} M cM i3 a b i)) s8)) (↔ᵖ_intro s8 s8 (Iff-rfl {a = s8}).0 (Iff-rfl
+  {a = s8}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s7 s8 s12 x.out }, λ x. record { out = ↔ᵖ_mpr s7 s8 s12 x.out })
+
+abbrev pub OrderedAdd-neg-lt_iff-simp_1_1 {ℓu} : (α : Type ℓu) → (i1 : LT {ℓu} α) → (i2 : LE {ℓu}
+    α) → (i3 : LawfulOrderLT {ℓu} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : α) → (b : α) →
+    let s1 : Ω = i2.le a b in
+    let s2 : Ω = i2.le b a in
+    let s3 : Ω = Notᵖ s2 in
+    let s4 : Ω = Andᵖ s1 s3 in
+    ◌≡◌ {0} {A = Ω} (i1.lt a b) s4
+OrderedAdd-neg-lt_iff-simp_1_1 = λ α. λ i1. λ i2. λ i3. λ a. λ b.
+  let s1 : Ω = i2.le a b in
+  let s2 : Ω = i2.le b a in
+  let s3 : Ω = Notᵖ s2 in
+  let s4 : Ω = Andᵖ s1 s3 in
+  let s5 : ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = α} ⦃i = i1⦄ a b) ((◌≤◌ {ℓu} {α = α} ⦃i = i2⦄
+  a b) × (◌≤◌ {ℓu} {α = α} ⦃i = i2⦄ b a → ⊥)) = lt_iff_le_and_not_ge {ℓu} α i1 i2 i3 a b in
+  propext {a = i1.lt a b} {b = s4} (λ x.
+  let s6 = s5.0 (record { out = x }) in
+  ∧ᵖ_intro s1 s3 s6.0.out (¬ᵖ_intro s2 (λ x1. s6.1 (record { out = x1 }))), λ x. (s5.1 (record { out = ∧ᵖ_left
+  s1 s3 x }, λ x1. ¬ᵖ_elim s2 (∧ᵖ_right s1 s3 x) x1.out)).out)
+
+abbrev pub OrderedAdd-add-lt_right {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommMonoid {ℓu} M) →
+    let s1 : M → M → M = i3.to_add.add in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (i5 : LT {ℓu} M) →
+    let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) → (b : M) → (c : M) →
+    let s3 : M = s1 c a in
+    let s4 : M = s1 c b in
+    (h : s2 a b) → s2 s3 s4
+OrderedAdd-add-lt_right = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : M → M → M = i3.to_add.add in
+  λ i4. λ i5.
+  let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a. λ b. λ c.
+  let s3 : M = s1 c a in
+  let s4 : M = s1 c b in
+  λ h.
+  let s5 : M = s1 a c in
+  coe 1 0 (i. s2 (≡ᵖ_elim {ℓu} M cM s3 s5 (i3.add_comm c a) i) s4) (coe 1 0 (i. s2 s5 (≡ᵖ_elim {ℓu}
+  M cM s4 (s1 b c) (i3.add_comm c b) i)) (OrderedAdd-add-lt_left {ℓu} M i1 i2 i3 i4 i5 i6 a b h c))
+
+abbrev pub OrderedAdd-add-lt-add {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) → (i2 : Std-IsPreorder {ℓu}
+    M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommMonoid {ℓu} M) →
+    let s1 : M → M → M = i3.to_add.add in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (i5 : LT {ℓu} M) →
+    let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) → (b : M) → (c : M) →
+    let s3 : M = s1 a c in
+    (d : M) →
+    let s4 : M = s1 b d in
+    (hab : s2 a b) → (hcd : s2 c d) → s2 s3 s4
+OrderedAdd-add-lt-add = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : M → M → M = i3.to_add.add in
+  λ i4. λ i5.
+  let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a. λ b. λ c.
+  let s3 : M = s1 a c in
+  λ d.
+  let s4 : M = s1 b d in
+  λ hab. λ hcd. Preorder-lt_trans {ℓu} M i1 i5 i6 i2 s3 (s1 a d) s4 (OrderedAdd-add-lt_right {ℓu} M cM i1
+  i2 i3 i4 i5 i6 c d a hcd) (OrderedAdd-add-lt_left {ℓu} M i1 i2 i3 i4 i5 i6 a b hab d)
+
+abbrev pub OrderedAdd-neg-lt_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) → (i2 : Std-IsPreorder {ℓu}
+    M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) → (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu}
+    {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) → (i5 : LT {ℓu} M) →
+    let s1 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) →
+    let s2 : M = i3.to_neg.neg a in
+    (b : M) →
+    let s3 : M = i3.to_neg.neg b in
+    ◌↔◌ {0, 0} (s1 s2 b) (s1 s3 a)
+OrderedAdd-neg-lt_iff = λ M. λ cM. λ i1. λ i2. λ i3. λ i4. λ i5.
+  let s1 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a.
+  let s2 : M = i3.to_neg.neg a in
+  λ b.
+  let s3 : M = i3.to_neg.neg b in
+  let s4 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  let s5 : Ω = i5.lt s2 b in
+  let s6 : Ω = i5.lt s3 a in
+  let s7 : Ω = i1.le b s2 in
+  let s8 : Ω = i1.le s3 a in
+  let s9 : Ω = i1.le a s3 in
+  let s10 : Ω = Andᵖ s8 (Notᵖ s9) in
+  let s11 : ◌↔◌ {0, 0} (s4 s2 b) (s4 s3 a) = OrderedAdd-neg-le_iff {ℓu} M cM i1 i2 i3 i4 a b in
+  let s12 : ◌↔◌ {0, 0} (s4 b s2) (s4 a s3) = OrderedAdd-le-neg_iff {ℓu} M cM i1 i2 i3 i4 b a in
+  let s13 = coe 1 0 (i. El (Iffᵖ (OrderedAdd-neg-lt_iff-simp_1_1 {ℓu} M i5 i1 i6 s2 b i) (OrderedAdd-neg-lt_iff-simp_1_1 {ℓu}
+  M i5 i1 i6 s3 a i))) (coe 1 0 (i. El (Iffᵖ (Andᵖ (propext {a = i1.le s2 b} {b = s8} (λ x. (s11.0 (record {
+  out = x })).out, λ x. (s11.1 (record { out = x })).out) i) (Notᵖ s7)) s10)) (coe 1 0 (i. El (Iffᵖ (Andᵖ
+  s8 (Notᵖ (propext {a = s7} {b = s9} (λ x. (s12.0 (record { out = x })).out, λ x. (s12.1 (record { out = x })).out)
+  i))) s10)) (↔ᵖ_intro s10 s10 (Iff-rfl {a = s10}).0 (Iff-rfl {a = s10}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s5 s6 s13 x.out }, λ x. record { out = ↔ᵖ_mpr s5 s6 s13 x.out })
+
+abbrev pub OrderedAdd-lt-neg_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) → (i2 : Std-IsPreorder {ℓu}
+    M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s1 : M → M = i3.to_neg.neg in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄
+    ⦃i3 = i2⦄) → (i5 : LT {ℓu} M) →
+    let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) →
+    let s3 : M = s1 a in
+    (b : M) →
+    let s4 : M = s1 b in
+    ◌↔◌ {0, 0} (s2 a s4) (s2 b s3)
+OrderedAdd-lt-neg_iff = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : M → M = i3.to_neg.neg in
+  λ i4. λ i5.
+  let s2 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a.
+  let s3 : M = s1 a in
+  λ b.
+  let s4 : M = s1 b in
+  let s5 : M = s1 s3 in
+  let s6 : Ω = i5.lt a s4 in
+  let s7 : Ω = i5.lt b s3 in
+  let s8 : Ω = i5.lt s5 s4 in
+  let s9 : M = s1 s4 in
+  let s10 : ◌↔◌ {0, 0} (s2 s5 s4) (s2 s9 s3) = OrderedAdd-neg-lt_iff {ℓu} M cM i1 i2 i3 i4 i5 i6 s3 s4 in
+  let s11 = coe 1 0 (i. El ((coe 0 1 (i7. (b1 : Ω) → ◌≡◌ {0} {A = Ω} (Iffᵖ s6 b1) (Iffᵖ ((coe 1 0 (_. ◌≡◌ {0}
+  {A = Ω} s6 s8) (λ i8. i5.lt (Eq-symm {ℓu} {α = M} {a = s5} {b = a} (AddCommGroup-neg-neg {ℓu} M cM i3 a)
+  i8) s4)) i7) b1)) (λ b1 _. Iffᵖ s6 b1)) s7 i)) (coe 1 0 (i. El (Iffᵖ (propext {a = s8} {b = i5.lt s9 s3}
+  (λ x. (s10.0 (record { out = x })).out, λ x. (s10.1 (record { out = x })).out) i) s7)) (coe 1 0 (i. El (Iffᵖ
+  (i5.lt (AddCommGroup-neg-neg {ℓu} M cM i3 b i) s3) s7)) (↔ᵖ_intro s7 s7 (Iff-rfl {a = s7}).0 (Iff-rfl {a = s7}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s6 s7 s11 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s11 x.out })
+
+abbrev pub OrderedAdd-neg_pos_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s1 : M = i3.to_add_comm_monoid.to_zero.zero in
+    let s2 : M → M = i3.to_neg.neg in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄
+    ⦃i3 = i2⦄) → (i5 : LT {ℓu} M) →
+    let s3 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) →
+    let s4 = s3 s1 (s2 a) in
+    ◌↔◌ {0, 0} s4 (s3 a s1)
+OrderedAdd-neg_pos_iff = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : M = i3.to_add_comm_monoid.to_zero.zero in
+  let s2 : M → M = i3.to_neg.neg in
+  λ i4. λ i5.
+  let s3 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ a.
+  let s4 = s3 s1 (s2 a) in
+  let s5 : M = s2 s1 in
+  let s6 : Ω = i5.lt s1 (s2 a) in
+  let s7 : Ω = i5.lt a s1 in
+  let s8 : ◌↔◌ {0, 0} s4 (s3 a s5) = OrderedAdd-lt-neg_iff {ℓu} M cM i1 i2 i3 i4 i5 i6 s1 a in
+  let s9 = coe 1 0 (i. El (Iffᵖ (propext {a = s6} {b = i5.lt a s5} (λ x. (s8.0 (record { out = x })).out, λ x. (s8.1
+  (record { out = x })).out) i) s7)) (coe 1 0 (i. El (Iffᵖ (i5.lt a (AddCommGroup-neg-zero {ℓu} M cM i3 i))
+  s7)) (↔ᵖ_intro s7 s7 (Iff-rfl {a = s7}).0 (Iff-rfl {a = s7}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s6 s7 s9 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s9 x.out })
+
+abbrev pub OrderedAdd-zsmul-neg_iff-simp_1_1 {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu}
+    M) → (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s1 : M = i3.to_add_comm_monoid.to_zero.zero in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄
+    ⦃i3 = i2⦄) → (i5 : LT {ℓu} M) → (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (a : M) →
+    let s2 : Ω = i5.lt s1 (i3.to_neg.neg a) in
+    let s3 : Ω = i5.lt a s1 in
+    ◌≡◌ {0} {A = Ω} s2 s3
+OrderedAdd-zsmul-neg_iff-simp_1_1 = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : M = i3.to_add_comm_monoid.to_zero.zero in
+  λ i4. λ i5. λ i6. λ a.
+  let s2 : Ω = i5.lt s1 (i3.to_neg.neg a) in
+  let s3 : Ω = i5.lt a s1 in
+  let s4 : ◌↔◌ {0, 0} (◌<◌ {ℓu} {α = M} ⦃i = i5⦄ s1 (i3.to_neg.neg a)) (◌<◌ {ℓu} {α = M}
+  ⦃i = i5⦄ a s1) = OrderedAdd-neg_pos_iff {ℓu} M cM i1 i2 i3 i4 i5 i6 a in
+  propext {a = s2} {b = s3} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub OrderedAdd-zsmul_nonpos-simp_1_1 {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu}
+    M) → (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommGroup {ℓu} M) →
+    let s1 : M = i3.to_add_comm_monoid.to_zero.zero in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄
+    ⦃i3 = i2⦄) → (a : M) →
+    let s2 : Ω = i1.le s1 (i3.to_neg.neg a) in
+    let s3 : Ω = i1.le a s1 in
+    ◌≡◌ {0} {A = Ω} s2 s3
+OrderedAdd-zsmul_nonpos-simp_1_1 = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : M = i3.to_add_comm_monoid.to_zero.zero in
+  λ i4. λ a.
+  let s2 : Ω = i1.le s1 (i3.to_neg.neg a) in
+  let s3 : Ω = i1.le a s1 in
+  let s4 : ◌↔◌ {0, 0} (◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ s1 (i3.to_neg.neg a)) (◌≤◌ {ℓu} {α = M}
+  ⦃i = i1⦄ a s1) = OrderedAdd-neg_nonneg_iff {ℓu} M cM i1 i2 i3 i4 a in
+  propext {a = s2} {b = s3} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub OrderedAdd-zsmul_nonneg-match_1_1 :
+    let s1 = ℤ.of_nat 0 in
+    let s2 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (motive : (k1 : ℤ) → El ((Int-inst_le_int).le s1 k1) → Ω) → (k : ℤ) → (h : s2 s1 k) → (h_1 : (k1 : ℕ) →
+    (x : s2 s1 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ k1)) → El (motive (ℤ.of_nat k1) x.out)) →
+    El (motive k h.out)
+OrderedAdd-zsmul_nonneg-match_1_1 =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ motive. λ k. λ h. λ h_1. Int-cases_on {0} {motive = λ k1. (h1 : s2 s1 k1) → El (motive k1 h1.out)} k
+  h_1 (λ k1 h1.
+  let s3 = ℤ.neg_succ k1 in
+  let s4 : Ω = (Int-inst_le_int).le s1 s3 in
+  let s5 = El s4 in
+  let s6 : Coded {0} s5 = El-coded' s4 in
+  let s7 : ℤ = Int-sub s3 s1 in
+  let s8 : Ω = Int-NonNegᵖ s7 in
+  let s9 = El (HEqᵖ {0} {α = s5} ⦃c = s6⦄ h1.out {β = El s8} ⦃d = El-coded' s8⦄ h1.out) in
+  void {0} (El (motive s3 h1.out)) (⊥ᵖ_elim (∀ᵖ_elim {0} s9 (λ _. Falseᵖ) (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  ℤ s7 s7)) (λ _. Allᵖ {0} s9 (λ _. Falseᵖ)) (Int-NonNeg-cases_on (λ a x. Allᵖ {0} (El (Eqᵖ {0} ℤ
+  s7 a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s5} ⦃c = s6⦄ h1.out {β = El (Int-NonNegᵖ a)} ⦃d = El-coded'
+  (Int-NonNegᵖ a)⦄ x)) (λ _. Falseᵖ))) s7 (record { out = h1.out }) (λ n.
+  let s10 = ℤ.of_nat n in
+  let s11 : Ω = Int-NonNegᵖ s10 in
+  let s12 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s5} ⦃c = s6⦄ h1.out {β = El s11} ⦃d = El-coded' s11⦄
+  (Int-NonNeg-mk n).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℤ s7 s10)) (λ _. s12) (λ h2. void {0} (El s12) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℤ} Int-ctor_idx {a = s3} {b = s10} (≡ᵖ_elim {0} ℤ ℤ_coded s3 s10 h2)))))) (≡ᵖ_intro {0} ℤ
+  s7 s7 (λ _. s7))) (HEq-refl {0} {α = s5} ⦃cα = s6⦄ h1.out)))) h
+
+abbrev pub OrderedAdd-nsmul_nonneg {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : NatModule {ℓu} M) →
+    let s2 : M = i3.to_add_comm_monoid.to_zero.zero in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add_comm_monoid.to_add⦄⦄ ⦃i2 = i1⦄
+    ⦃i3 = i2⦄) → (k : ℕ) → (a : M) →
+    let s3 : M = i3.nsmul.smul k a in
+    (h : s1 s2 a) → s1 s2 s3
+OrderedAdd-nsmul_nonneg = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : M = i3.to_add_comm_monoid.to_zero.zero in
+  λ i4. λ k. λ a.
+  let s3 : M = i3.nsmul.smul k a in
+  λ h. coe 0 1 (i. s1 (NatModule-nsmul-zero {ℓu} M cM i3 k i) s3) (OrderedAdd-nsmul-le-nsmul {ℓu} M cM i1 i2
+  i3 i4 k s2 a h)
+
+abbrev pub OrderedAdd-zsmul_nonneg {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : IntModule {ℓu} M) →
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_group.to_add_comm_monoid in
+    let s3 : M = s2.to_zero.zero in
+    let s4 : ℤ → M → M = i3.zsmul.smul in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s2.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (k : ℤ) → (x : M) → (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (ℤ.of_nat 0) k) → (hx : s1
+    s3 x) → s1 s3 (s4 k x)
+OrderedAdd-zsmul_nonneg = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = i3.to_add_comm_group.to_add_comm_monoid in
+  let s3 : M = s2.to_zero.zero in
+  let s4 : ℤ → M → M = i3.zsmul.smul in
+  λ i4. λ k. λ x. λ h. λ hx. record { out = OrderedAdd-zsmul_nonneg-match_1_1 (λ k1 _. i1.le s3 (s4 k1 x))
+  k h (λ k1 _. coe 1 0 (i. El (i1.le s3 (≡ᵖ_elim {ℓu} M cM (s4 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+  k1) x) (i3.nsmul.smul k1 x) (i3.zsmul_nat_cast_eq_nsmul k1 x) i))) (OrderedAdd-nsmul_nonneg {ℓu} M cM i1 i2
+  (IntModule-to_nat_module {ℓu} {M = M} ⦃cM = cM⦄ ⦃I = i3⦄) i4 k1 x hx).out) }
+
+abbrev pub OrderedAdd-zsmul_nonpos {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : IntModule {ℓu} M) →
+    let s2 : Lean-Grind-AddCommGroup {ℓu} M = i3.to_add_comm_group in
+    let s3 : Lean-Grind-AddCommMonoid {ℓu} M = s2.to_add_comm_monoid in
+    let s4 : M = s3.to_zero.zero in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (k : ℤ) → (a : M) →
+    let s5 : M = i3.zsmul.smul k a in
+    (hk : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (ℤ.of_nat 0) k) → (ha : s1 a s4) → s1 s5 s4
+OrderedAdd-zsmul_nonpos = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : Lean-Grind-AddCommGroup {ℓu} M = i3.to_add_comm_group in
+  let s3 : Lean-Grind-AddCommMonoid {ℓu} M = s2.to_add_comm_monoid in
+  let s4 : M = s3.to_zero.zero in
+  λ i4. λ k. λ a.
+  let s5 : M = i3.zsmul.smul k a in
+  λ hk. λ ha. record { out = coe 0 1 (i. El (OrderedAdd-zsmul_nonpos-simp_1_1 {ℓu} M cM i1 i2 s2 i4 s5 i)) (coe 0 1 (i. El
+  (i1.le s4 (IntModule-zsmul-neg {ℓu} M cM i3 k a i))) (OrderedAdd-zsmul_nonneg {ℓu} M cM i1 i2 i3 i4 k (s2.to_neg.neg
+  a) hk ((OrderedAdd-neg_nonneg_iff {ℓu} M cM i1 i2 s2 i4 a).1 ha)).out) }
+
+abbrev pub OrderedAdd-add-le_right {ℓu} : (M : Type ℓu) (cM : Coded {ℓu} M) (i1 : LE {ℓu} M) (i2 : Std-IsPreorder {ℓu}
+    M ⦃i1 = i1⦄) (i3 : Lean-Grind-AddCommMonoid {ℓu} M) (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu}
+    {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) (a b c : M) (h : ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄
+    a b) → ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ (i3.to_add.add c a) (i3.to_add.add c b)
+OrderedAdd-add-le_right M cM i1 i2 i3 i4 a b c h = (OrderedAdd-add-le_right_iff {ℓu} M cM i1 i2 i3 i4 a b c).0
+  h
+
+abbrev pub OrderedAdd-add-le-add {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : Lean-Grind-AddCommMonoid {ℓu} M) →
+    let s2 : M → M → M = i3.to_add.add in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = i3.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (a : M) → (b : M) → (c : M) →
+    let s3 : M = s2 a c in
+    (d : M) →
+    let s4 : M = s2 b d in
+    (hab : s1 a b) → (hcd : s1 c d) → s1 s3 s4
+OrderedAdd-add-le-add = λ M. λ cM. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = M} ⦃i = i1⦄ in
+  λ i2. λ i3.
+  let s2 : M → M → M = i3.to_add.add in
+  λ i4. λ a. λ b. λ c.
+  let s3 : M = s2 a c in
+  λ d.
+  let s4 : M = s2 b d in
+  λ hab. λ hcd. Std-le_trans {ℓu} M i1 (inst_trans_le_of_is_preorder {ℓu} {α = M} ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+  s3 (s2 a d) s4 (OrderedAdd-add-le_right {ℓu} M cM i1 i2 i3 i4 c d a hcd) (OrderedAdd-add-le_left {ℓu} M i1
+  i2 i3 i4 a b hab d)
+
+abbrev pub OrderedAdd-zsmul-neg_iff {ℓu} : (M : Type ℓu) → (cM : Coded {ℓu} M) → (i1 : LE {ℓu} M) →
+    (i2 : Std-IsPreorder {ℓu} M ⦃i1 = i1⦄) → (i3 : IntModule {ℓu} M) →
+    let s1 : Lean-Grind-AddCommGroup {ℓu} M = i3.to_add_comm_group in
+    let s2 : Lean-Grind-AddCommMonoid {ℓu} M = s1.to_add_comm_monoid in
+    let s3 : M = s2.to_zero.zero in
+    (i4 : OrderedAdd {ℓu} M ⦃i1 = inst_h_add {ℓu} {α = M} ⦃i1 = s2.to_add⦄⦄ ⦃i2 = i1⦄ ⦃i3 = i2⦄) →
+    (i5 : LT {ℓu} M) →
+    let s4 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+    (i6 : LawfulOrderLT {ℓu} M ⦃i1 = i5⦄ ⦃i2 = i1⦄) → (k : ℤ) →
+    let s5 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (ℤ.of_nat 0) k in
+    (a : M) →
+    let s6 : M = i3.zsmul.smul k a in
+    (h : s4 a s3) → ◌↔◌ {0, 0} (s4 s6 s3) s5
+OrderedAdd-zsmul-neg_iff = λ M. λ cM. λ i1. λ i2. λ i3.
+  let s1 : Lean-Grind-AddCommGroup {ℓu} M = i3.to_add_comm_group in
+  let s2 : Lean-Grind-AddCommMonoid {ℓu} M = s1.to_add_comm_monoid in
+  let s3 : M = s2.to_zero.zero in
+  λ i4. λ i5.
+  let s4 = ◌<◌ {ℓu} {α = M} ⦃i = i5⦄ in
+  λ i6. λ k.
+  let s5 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (ℤ.of_nat 0) k in
+  λ a.
+  let s6 : M = i3.zsmul.smul k a in
+  λ h.
+  let s7 : Ω = (Int-inst_lt_int).lt (ℤ.of_nat 0) k in
+  let s8 : Ω = i5.lt s6 s3 in
+  let s9 : M = s1.to_neg.neg a in
+  let s10 : M = i3.zsmul.smul k s9 in
+  let s11 : Ω = i5.lt s3 s10 in
+  let s12 : ◌↔◌ {0, 0} (s4 s3 s10) s5 = OrderedAdd-zsmul_pos_iff {ℓu} M cM i1 i2 i3 i4 i5 i6 k s9 ((OrderedAdd-neg_pos_iff {ℓu}
+  M cM i1 i2 s1 i4 i5 i6 a).1 h) in
+  let s13 = coe 0 1 (i. El (Iffᵖ ((coe 0 1 (i7. ◌≡◌ {0} {A = Ω} s11 (OrderedAdd-zsmul-neg_iff-simp_1_1 {ℓu}
+  M cM i1 i2 s1 i4 i5 i6 s6 i7)) (λ i7. i5.lt s3 (IntModule-zsmul-neg {ℓu} M cM i3 k a i7))) i) s7)) (↔ᵖ_intro
+  s11 s7 (λ x. (s12.0 (record { out = x })).out) (λ x. (s12.1 (record { out = x })).out)) in
+  (λ x. record { out = ↔ᵖ_mp s8 s7 s13 x.out }, λ x. record { out = ↔ᵖ_mpr s8 s7 s13 x.out })

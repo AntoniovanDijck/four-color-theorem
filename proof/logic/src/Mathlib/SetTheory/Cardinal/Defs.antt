@@ -1,0 +1,715 @@
+from ml.Base.Cases use some_rec
+from ml.Base.Codes use U, U-coded
+from ml.Base.Data use Prod, Prod-coded, ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Π_coded', ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Iff-trans
+from ml.Base.Logic use Nonemptyᵖ
+from ml.Base.Notation use Add, Mul, NatCast, One, Pow, Zero
+from ml.Base.Primitives use Nonempty-intro
+from ml.Base.Prop use El, Ω
+from ml.Base.Quot use Quot-sound
+from ml.Init.Core use Equivalence-mk, HasEquiv-Equiv-ˢ⁰, Quotient, Quotient-coded, Quotient-exact, Quotient-induction_on, Quotient-induction_on₂, Quotient-induction_on₃, Quotient-mk', Setoid, Setoid-R, Subsingleton, Sum, Sum-coded, inst_has_equiv_of_setoid, inst_inhabited_p_unit, inst_subsingleton_p_unit
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Fin.Basic use Fin-inst_inhabited
+from ml.Init.Data.Fin.Lemmas use Fin-subsingleton_one
+from ml.Init.Data.Nat.Basic use Nat-inst_ne_zero_succ
+from ml.Init.Data.ULift use inst_subsingleton_u_lift
+from ml.Init.Prelude use Fin, Fin-coded, Option, Option-coded, PUnit, PUnit-coded, ULift, ULift-coded, inst_nonempty_of_inhabited
+from ml.Mathlib.Basic.IsEmpty.Basic use not_is_empty_iff
+from ml.Mathlib.Basic.IsEmpty.Defs use Fin-is_empty', IsEmpty, IsEmpty-dec, IsEmpty-enc, IsEmptyᵖ
+from ml.Mathlib.Basic.Logic.Basic use not_iff_not
+from ml.Mathlib.Basic.Nonempty use Nonempty-some
+from ml.Mathlib.Basic.Unique use Fin-inst_unique, Unique, Unique-inst_inhabited, Unique-inst_subsingleton, nonempty_unique, unique_of_is_empty
+from ml.Mathlib.Data.Quot use Quotient-eq', Quotient-map, Quotient-map₂, Quotient-out, Quotient-out-eq
+from ml.Mathlib.Data.ULift use ULift-inst_is_empty, ULift-inst_nonempty_mathlib, ULift-inst_unique
+from ml.Mathlib.Logic.Equiv.Basic use Equiv-is_empty, Equiv-pi_congr, Equiv-pi_congr_right
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-arrow_congr, Equiv-coded, Equiv-equiv_of_is_empty, Equiv-fun_unique, Equiv-of_unique, Equiv-refl, Equiv-symm, Equiv-trans, Equiv-ulift
+from ml.Mathlib.Logic.Equiv.Option use Equiv-option_equiv_sum_p_unit
+from ml.Mathlib.Logic.Equiv.Prod use Equiv-prod_congr, Equiv-sum_arrow_equiv_prod_arrow
+from ml.Mathlib.Logic.Equiv.Sum use Equiv-sum_congr
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Cardinal-is_equivalent-match_1 {ℓu_1} : (x y : Type ℓu_1) (motive : El (Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, ℓu_1}
+    x y)) → Ω) (x' : El (Nonemptyᵖ {ℓu_1} (Equiv {ℓu_1, ℓu_1} x y))) (h_1 : (e : Equiv {ℓu_1, ℓu_1}
+    x y) → El (motive (Nonempty-intro {ℓu_1} {α = Equiv {ℓu_1, ℓu_1} x y} e))) → El (motive x')
+Cardinal-is_equivalent-match_1 x y motive x' h_1 = some_rec {ℓu_1, 0} (Equiv {ℓu_1, ℓu_1} x y) (El (motive
+  x')) (λ x1 _ _. x1) x' h_1
+
+abbrev pub Cardinal-is_equivalent {ℓu} : Setoid {ℓu + 1} (U {ℓu})
+Cardinal-is_equivalent = record { r = λ α β. Nonemptyᵖ {ℓu} (Equiv {ℓu, ℓu} α.carrier β.carrier); iseqv = Equivalence-mk {ℓu + 1}
+  {α = U {ℓu}} {r = λ α β. Nonemptyᵖ {ℓu} (Equiv {ℓu, ℓu} α.carrier β.carrier)} (λ α. Nonempty-intro {ℓu}
+  {α = Equiv {ℓu, ℓu} α.carrier α.carrier} (Equiv-refl {ℓu} α.carrier)) (λ α β x.
+  let s1 = Equiv {ℓu, ℓu} β.carrier α.carrier in
+  Cardinal-is_equivalent-match_1 {ℓu} α.carrier β.carrier (λ _. Nonemptyᵖ {ℓu} s1) x (λ e. Nonempty-intro {ℓu}
+  {α = s1} (Equiv-symm {ℓu, ℓu} {α = α.carrier} {β = β.carrier} e))) (λ α β z x x1.
+  let s1 = Equiv {ℓu, ℓu} α.carrier z.carrier in
+  let s2 : Ω = Nonemptyᵖ {ℓu} s1 in
+  Cardinal-is_equivalent-match_1 {ℓu} α.carrier β.carrier (λ _. s2) x (λ e₁. Cardinal-is_equivalent-match_1 {ℓu}
+  β.carrier z.carrier (λ _. s2) x1 (λ e₂. Nonempty-intro {ℓu} {α = s1} (Equiv-trans {ℓu, ℓu, ℓu} {α = α.carrier}
+  ⦃cα = α.coded⦄ {β = β.carrier} ⦃cβ = β.coded⦄ {γ = z.carrier} ⦃cγ = z.coded⦄ e₁ e₂)))) }
+
+abbrev pub Cardinal {ℓu} : Type (ℓu + 1)
+Cardinal = Quotient {ℓu + 1} {α = U {ℓu}} (Cardinal-is_equivalent {ℓu})
+
+abbrev pub Cardinal-coded {ℓu} : Coded {ℓu + 1} (Cardinal {ℓu})
+Cardinal-coded = Quotient-coded {ℓu + 1} {α = U {ℓu}} ⦃cα = U-coded {ℓu}⦄ {s = Cardinal-is_equivalent {ℓu}}
+
+abbrev pub Cardinal-map-match_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_1) (cβ : Coded {ℓu_1}
+    β) (motive : El ((inst_has_equiv_of_setoid {ℓu_1 + 1} {α = U {ℓu_1}} ⦃i1 = Cardinal-is_equivalent {ℓu_1}⦄).equiv
+    (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ })) → Ω) (x : HasEquiv-Equiv-ˢ⁰ {ℓu_1 + 1}
+    {α = U {ℓu_1}} ⦃self = inst_has_equiv_of_setoid {ℓu_1 + 1} {α = U {ℓu_1}} ⦃i1 = Cardinal-is_equivalent {ℓu_1}⦄⦄
+    (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ })) (h_1 : (e : Equiv {ℓu_1, ℓu_1}
+    α β) → El (motive (Nonempty-intro {ℓu_1} {α = Equiv {ℓu_1, ℓu_1} α β} e))) → El (motive x.out)
+Cardinal-map-match_1 α cα β cβ motive x h_1 = some_rec {ℓu_1, 0} (Equiv {ℓu_1, ℓu_1} α β) (El (motive
+  x.out)) (λ x1 _ _. x1) x.out h_1
+
+abbrev pub Cardinal-map {ℓu ℓv} : (f : U {ℓu} → Type ℓv) ⦃cf : (a : U {ℓu}) → Coded {ℓv} (f a)⦄
+    (hf : (a : U {ℓu}) → (β : U {ℓu}) → Equiv {ℓu, ℓu} a.carrier β.carrier → Equiv {ℓv, ℓv}
+    (f a) (f β)) (a : Cardinal {ℓu}) → Cardinal {ℓv}
+Cardinal-map f ⦃cf⦄ hf a = Quotient-map {ℓu + 1, ℓv + 1} {α = U {ℓu}} {β = U {ℓv}} ⦃cβ = U-coded {ℓv}⦄
+  {sa = Cardinal-is_equivalent {ℓu}} {sb = Cardinal-is_equivalent {ℓv}} (λ a1. record { carrier = f a1; coded = cf
+  a1 }) (λ β β1 x. record { out = Cardinal-map-match_1 {ℓu} β.carrier β.coded β1.carrier β1.coded (λ _. (inst_has_equiv_of_setoid {ℓv + 1}
+  {α = U {ℓv}} ⦃i1 = Cardinal-is_equivalent {ℓv}⦄).equiv (record { carrier = f β; coded = cf β }) (record {
+  carrier = f β1; coded = cf β1 })) x (λ e. Nonempty-intro {ℓv} {α = Equiv {ℓv, ℓv} (f β) (f β1)} (hf
+  β β1 e)) }) a
+
+abbrev pub Cardinal-lift {ℓu ℓv} : (c : Cardinal {ℓv}) → Cardinal {ℓu ⊔ ℓv}
+Cardinal-lift c = Cardinal-map {ℓv, ℓu ⊔ ℓv} (λ a. ULift {ℓu, ℓv} a.carrier) ⦃cf = λ a. ULift-coded {ℓu, ℓv}
+  {α = a.carrier} ⦃cα = a.coded⦄⦄ (λ a x e.
+  let s1 = ULift {ℓu, ℓv} x.carrier in
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = ULift-coded {ℓu, ℓv} {α = x.carrier} ⦃cα = x.coded⦄ in
+  Equiv-trans {ℓu ⊔ ℓv, ℓv, ℓu ⊔ ℓv} {α = ULift {ℓu, ℓv} a.carrier} ⦃cα = ULift-coded {ℓu, ℓv}
+  {α = a.carrier} ⦃cα = a.coded⦄⦄ {β = a.carrier} ⦃cβ = a.coded⦄ {γ = s1} ⦃cγ = s2⦄ (Equiv-ulift {ℓu, ℓv}
+  {α = a.carrier}) (Equiv-trans {ℓv, ℓv, ℓu ⊔ ℓv} {α = a.carrier} ⦃cα = a.coded⦄ {β = x.carrier}
+  ⦃cβ = x.coded⦄ {γ = s1} ⦃cγ = s2⦄ e (Equiv-symm {ℓu ⊔ ℓv, ℓv} {α = s1} {β = x.carrier} (Equiv-ulift {ℓu, ℓv}
+  {α = x.carrier})))) c
+
+abbrev pub Cardinal-mk {ℓu} : (a : Type ℓu) ⦃ca : Coded {ℓu} a⦄ → Cardinal {ℓu}
+Cardinal-mk a ⦃ca⦄ = Quotient-mk' {ℓu + 1} {α = U {ℓu}} ⦃s = Cardinal-is_equivalent {ℓu}⦄ (record {
+  carrier = a; coded = ca })
+
+abbrev pub Cardinal-lift_mk_eq-match_1_1 {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) →
+    let s1 = ULift {ℓu_2 ⊔ ℓu_3, ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 : U {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} = record { carrier = s1; coded = ULift-coded {ℓu_2 ⊔ ℓu_3, ℓu_1}
+    {α = α} ⦃cα = cα⦄ } in
+    (β : Type ℓu_2) →
+    let s3 = ULift {ℓu_1 ⊔ ℓu_3, ℓu_2} β in
+    let s4 = Equiv {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3, ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} s1 s3 in
+    (cβ : Coded {ℓu_2} β) →
+    let s5 : U {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} = record { carrier = s3; coded = ULift-coded {ℓu_1 ⊔ ℓu_3, ℓu_2}
+    {α = β} ⦃cα = cβ⦄ } in
+    (motive : El ((Cardinal-is_equivalent {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3}).r s2 s5) → Ω) → (x : Setoid-R {(ℓu_1 + 1) ⊔ (ℓu_2 + 1) ⊔ (ℓu_3 + 1)}
+    {α = U {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3}} ⦃self = Cardinal-is_equivalent {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3}⦄ s2
+    s5) → (h_1 : (f : s4) → El (motive (Nonempty-intro {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} {α = s4} f))) → El
+    (motive x.out)
+Cardinal-lift_mk_eq-match_1_1 = λ α.
+  let s1 = ULift {ℓu_2 ⊔ ℓu_3, ℓu_1} α in
+  λ cα.
+  let s2 : U {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} = record { carrier = s1; coded = ULift-coded {ℓu_2 ⊔ ℓu_3, ℓu_1}
+  {α = α} ⦃cα = cα⦄ } in
+  λ β.
+  let s3 = ULift {ℓu_1 ⊔ ℓu_3, ℓu_2} β in
+  let s4 = Equiv {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3, ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} s1 s3 in
+  λ cβ.
+  let s5 : U {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3} = record { carrier = s3; coded = ULift-coded {ℓu_1 ⊔ ℓu_3, ℓu_2}
+  {α = β} ⦃cα = cβ⦄ } in
+  λ motive. λ x. λ h_1. some_rec {ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3, 0} s4 (El (motive x.out)) (λ x1 _ _. x1) x.out
+  h_1
+
+abbrev pub Cardinal-lift_mk_eq-match_1_3 {ℓu_1 ℓu_2} : (α : Type ℓu_2) (β : Type ℓu_1) (motive : El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2}
+    (Equiv {ℓu_2, ℓu_1} α β)) → Ω) (x : El (Nonemptyᵖ {ℓu_1 ⊔ ℓu_2} (Equiv {ℓu_2, ℓu_1} α
+    β))) (h_1 : (f : Equiv {ℓu_2, ℓu_1} α β) → El (motive (Nonempty-intro {ℓu_1 ⊔ ℓu_2} {α = Equiv {ℓu_2, ℓu_1}
+    α β} f))) → El (motive x)
+Cardinal-lift_mk_eq-match_1_3 α β motive x h_1 = some_rec {ℓu_1 ⊔ ℓu_2, 0} (Equiv {ℓu_2, ℓu_1} α β)
+  (El (motive x)) (λ x1 _ _. x1) x h_1
+
+abbrev pub Cardinal-lift_mk_eq {ℓu ℓv ℓw} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 : Cardinal {ℓu ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓv ⊔ ℓw, ℓu} (Cardinal-mk {ℓu} α ⦃ca = cα⦄) in
+    (β : Type ℓv) →
+    let s2 = Equiv {ℓu, ℓv} α β in
+    let s3 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s2 in
+    let s4 = El s3 in
+    (cβ : Coded {ℓv} β) →
+    let s5 : Cardinal {ℓu ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓu ⊔ ℓw, ℓv} (Cardinal-mk {ℓv} β ⦃ca = cβ⦄) in
+    ◌↔◌ {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1), 0} (◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)}
+    {A = Cardinal {ℓu ⊔ ℓv ⊔ ℓw}} s1 s5) s4
+Cardinal-lift_mk_eq = λ α. λ cα.
+  let s1 : Cardinal {ℓu ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓv ⊔ ℓw, ℓu} (Cardinal-mk {ℓu} α ⦃ca = cα⦄) in
+  λ β.
+  let s2 = Equiv {ℓu, ℓv} α β in
+  let s3 : Ω = Nonemptyᵖ {ℓu ⊔ ℓv} s2 in
+  let s4 = El s3 in
+  λ cβ.
+  let s5 : Cardinal {ℓu ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓu ⊔ ℓw, ℓv} (Cardinal-mk {ℓv} β ⦃ca = cβ⦄) in
+  let s6 = Quotient {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} {α = U {ℓu ⊔ ℓv ⊔ ℓw}} (Cardinal-is_equivalent {ℓu ⊔ ℓv ⊔ ℓw}) in
+  let s7 = Quotient-mk' {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} {α = U {ℓu ⊔ ℓv ⊔ ℓw}} ⦃s = Cardinal-is_equivalent {ℓu ⊔ ℓv ⊔ ℓw}⦄ in
+  let s8 = ULift {ℓv ⊔ ℓw, ℓu} α in
+  let s9 : Equiv {ℓu ⊔ ℓv ⊔ ℓw, ℓu} s8 α = Equiv-ulift {ℓv ⊔ ℓw, ℓu} {α = α} in
+  let s10 : Coded {ℓu ⊔ ℓv ⊔ ℓw} s8 = ULift-coded {ℓv ⊔ ℓw, ℓu} {α = α} ⦃cα = cα⦄ in
+  let s11 : U {ℓu ⊔ ℓv ⊔ ℓw} = record { carrier = s8; coded = s10 } in
+  let s12 : s6 = s7 s11 in
+  let s13 = ULift {ℓu ⊔ ℓw, ℓv} β in
+  let s14 : Equiv {ℓu ⊔ ℓv ⊔ ℓw, ℓv} s13 β = Equiv-ulift {ℓu ⊔ ℓw, ℓv} {α = β} in
+  let s15 : Coded {ℓu ⊔ ℓv ⊔ ℓw} s13 = ULift-coded {ℓu ⊔ ℓw, ℓv} {α = β} ⦃cα = cβ⦄ in
+  let s16 : U {ℓu ⊔ ℓv ⊔ ℓw} = record { carrier = s13; coded = s15 } in
+  let s17 : s6 = s7 s16 in
+  let s18 : Ω = Eqᵖ {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} s6 s12 s17 in
+  let s19 : Ω = (Cardinal-is_equivalent {ℓu ⊔ ℓv ⊔ ℓw}).r s11 s16 in
+  let s20 : ◌↔◌ {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1), 0} (◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)}
+  {A = s6} s12 s17) (Setoid-R {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} {α = U {ℓu ⊔ ℓv ⊔ ℓw}} ⦃self = Cardinal-is_equivalent {ℓu ⊔ ℓv ⊔ ℓw}⦄
+  s11 s16) = Quotient-eq' {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} (U {ℓu ⊔ ℓv ⊔ ℓw}) (Cardinal-is_equivalent {ℓu ⊔ ℓv ⊔ ℓw})
+  s11 s16 in
+  let s21 : ◌↔◌ {0, 0} (El s18) s4 = Iff-trans {a = s18} {b = s19} {c = s3} (λ x. (s20.0 (≡ᵖ_elim {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)}
+  s6 (Quotient-coded {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} {α = U {ℓu ⊔ ℓv ⊔ ℓw}} ⦃cα = U-coded {ℓu ⊔ ℓv ⊔ ℓw}⦄
+  {s = Cardinal-is_equivalent {ℓu ⊔ ℓv ⊔ ℓw}}) s12 s17 x)).out, λ x. ≡ᵖ_intro {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)}
+  s6 s12 s17 (s20.1 (record { out = x }))) (λ x. Cardinal-lift_mk_eq-match_1_1 {ℓu, ℓv, ℓw} α cα β cβ
+  (λ _. s3) (record { out = x }) (λ f. Nonempty-intro {ℓu ⊔ ℓv} {α = s2} (Equiv-trans {ℓu, ℓu ⊔ ℓv ⊔ ℓw, ℓv}
+  {α = α} ⦃cα = cα⦄ {β = s8} ⦃cβ = s10⦄ {γ = β} ⦃cγ = cβ⦄ (Equiv-symm {ℓu ⊔ ℓv ⊔ ℓw, ℓu}
+  {α = s8} {β = α} s9) (Equiv-trans {ℓu ⊔ ℓv ⊔ ℓw, ℓu ⊔ ℓv ⊔ ℓw, ℓv} {α = s8} ⦃cα = s10⦄
+  {β = s13} ⦃cβ = s15⦄ {γ = β} ⦃cγ = cβ⦄ f s14))), λ x. Cardinal-lift_mk_eq-match_1_3 {ℓv, ℓu}
+  α β (λ _. s19) x (λ f. Nonempty-intro {ℓu ⊔ ℓv ⊔ ℓw} {α = Equiv {ℓu ⊔ ℓv ⊔ ℓw, ℓu ⊔ ℓv ⊔ ℓw}
+  s8 s13} (Equiv-trans {ℓu ⊔ ℓv ⊔ ℓw, ℓu, ℓu ⊔ ℓv ⊔ ℓw} {α = s8} ⦃cα = s10⦄ {β = α}
+  ⦃cβ = cα⦄ {γ = s13} ⦃cγ = s15⦄ s9 (Equiv-trans {ℓu, ℓv, ℓu ⊔ ℓv ⊔ ℓw} {α = α} ⦃cα = cα⦄
+  {β = β} ⦃cβ = cβ⦄ {γ = s13} ⦃cγ = s15⦄ f (Equiv-symm {ℓu ⊔ ℓv ⊔ ℓw, ℓv} {α = s13} {β = β}
+  s14))))) in
+  (λ x. s21.0 (≡ᵖ_intro {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} (Cardinal {ℓu ⊔ ℓv ⊔ ℓw}) s1 s5
+  x), λ x. ≡ᵖ_elim {(ℓu + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} (Cardinal {ℓu ⊔ ℓv ⊔ ℓw}) (Cardinal-coded {ℓu ⊔ ℓv ⊔ ℓw})
+  s1 s5 (s21.1 x))
+
+abbrev pub Cardinal-inst_zero {ℓu} : Zero {ℓu + 1} (Cardinal {ℓu})
+Cardinal-inst_zero = record { zero = Cardinal-lift {ℓu, 0} (Cardinal-mk {0} (Fin 0) ⦃ca = Fin-coded {n = 0}⦄) }
+
+abbrev pub Cardinal-mk_eq-zero_iff-match_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (motive : El
+    ((inst_has_equiv_of_setoid {ℓu_1 + 1} {α = U {ℓu_1}} ⦃i1 = Cardinal-is_equivalent {ℓu_1}⦄).equiv
+    (record { carrier = α; coded = cα }) (record { carrier = ULift {ℓu_1, 0} (Fin 0); coded = ULift-coded {ℓu_1, 0}
+    {α = Fin 0} ⦃cα = Fin-coded {n = 0}⦄ })) → Ω) (x : HasEquiv-Equiv-ˢ⁰ {ℓu_1 + 1} {α = U {ℓu_1}}
+    ⦃self = inst_has_equiv_of_setoid {ℓu_1 + 1} {α = U {ℓu_1}} ⦃i1 = Cardinal-is_equivalent {ℓu_1}⦄⦄
+    (record { carrier = α; coded = cα }) (record { carrier = ULift {ℓu_1, 0} (Fin 0); coded = ULift-coded {ℓu_1, 0}
+    {α = Fin 0} ⦃cα = Fin-coded {n = 0}⦄ })) (h_1 : (h : Equiv {ℓu_1, ℓu_1} α (ULift {ℓu_1, 0} (Fin
+    0))) → El (motive (Nonempty-intro {ℓu_1} {α = Equiv {ℓu_1, ℓu_1} α (ULift {ℓu_1, 0} (Fin 0))} h))) →
+    El (motive x.out)
+Cardinal-mk_eq-zero_iff-match_1_1 α cα motive x h_1 = some_rec {ℓu_1, 0} (Equiv {ℓu_1, ℓu_1} α (ULift {ℓu_1, 0}
+  (Fin 0))) (El (motive x.out)) (λ x1 _ _. x1) x.out h_1
+
+abbrev pub Cardinal-mk_congr {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓu) →
+    let s1 = Equiv {ℓu, ℓu} α β in
+    (cβ : Coded {ℓu} β) → (e : s1) → ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk {ℓu} α ⦃ca = cα⦄)
+    (Cardinal-mk {ℓu} β ⦃ca = cβ⦄)
+Cardinal-mk_congr = λ α. λ cα. λ β.
+  let s1 = Equiv {ℓu, ℓu} α β in
+  λ cβ. λ e. Quot-sound {ℓu + 1} {α = U {ℓu}} {r = (Cardinal-is_equivalent {ℓu}).r} {a = record { carrier = α;
+  coded = cα }} {b = record { carrier = β; coded = cβ }} (Nonempty-intro {ℓu} {α = s1} e)
+
+abbrev pub Equiv-cardinal_eq {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (β : Type ℓu) (cβ : Coded {ℓu}
+    β) (e : Equiv {ℓu, ℓu} α β) → ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk {ℓu} α ⦃ca = cα⦄)
+    (Cardinal-mk {ℓu} β ⦃ca = cβ⦄)
+Equiv-cardinal_eq α cα β cβ e = Cardinal-mk_congr {ℓu} α cα β cβ e
+
+abbrev pub Cardinal-mk_eq-zero {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : IsEmpty {ℓu} α) →
+    ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk {ℓu} α ⦃ca = cα⦄) (Cardinal-inst_zero {ℓu}).zero
+Cardinal-mk_eq-zero = λ α. λ cα. λ i1.
+  let s1 = ULift {ℓu, 0} (Fin 0) in
+  Equiv-cardinal_eq {ℓu} α cα s1 (ULift-coded {ℓu, 0} {α = Fin 0} ⦃cα = Fin-coded {n = 0}⦄) (Equiv-equiv_of_is_empty {ℓu, ℓu}
+  α s1 ⦃i1 = i1⦄ ⦃i2 = ULift-inst_is_empty {0, ℓu} (Fin 0) Fin-is_empty'⦄)
+
+abbrev pub Cardinal-mk_eq-zero_iff {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s1 = ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk {ℓu} α ⦃ca = cα⦄) (Cardinal-inst_zero {ℓu}).zero in
+    ◌↔◌ {ℓu + 1, ℓu} s1 (IsEmpty {ℓu} α)
+Cardinal-mk_eq-zero_iff = λ α. λ cα.
+  let s1 = ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk {ℓu} α ⦃ca = cα⦄) (Cardinal-inst_zero {ℓu}).zero in
+  let s2 = ULift {ℓu, 0} (Fin 0) in
+  (λ e. IsEmpty-dec {ℓu} α (Cardinal-mk_eq-zero_iff-match_1_1 {ℓu} α cα (λ _. IsEmptyᵖ {ℓu} α) (Quotient-exact {ℓu + 1}
+  (U {ℓu}) (Cardinal-is_equivalent {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = s2; coded = ULift-coded {ℓu, 0}
+  {α = Fin 0} ⦃cα = Fin-coded {n = 0}⦄ }) e) (λ h. IsEmpty-enc {ℓu} α (Equiv-is_empty {ℓu, ℓu} α
+  s2 h (ULift-inst_is_empty {0, ℓu} (Fin 0) Fin-is_empty')))), let a : IsEmpty {ℓu} α → s1 = λ inst. Cardinal-mk_eq-zero {ℓu}
+  α cα inst in a)
+
+abbrev pub Cardinal-induction_on {ℓu_1} : (motive : Cardinal {ℓu_1} → Ω) (c : Cardinal {ℓu_1}) (mk : (α : U {ℓu_1}) →
+    El (motive (Cardinal-mk {ℓu_1} α.carrier ⦃ca = α.coded⦄))) → El (motive c)
+Cardinal-induction_on motive c mk = Quotient-induction_on {ℓu_1 + 1} (U {ℓu_1}) (Cardinal-is_equivalent {ℓu_1})
+  motive c mk
+
+abbrev pub Cardinal-lift-id' {ℓu ℓv} : (a : Cardinal {ℓu ⊔ ℓv}) →
+    let s1 : Cardinal {ℓu ⊔ ℓv} = Cardinal-lift {ℓu, ℓu ⊔ ℓv} a in
+    ◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu ⊔ ℓv}} s1 a
+Cardinal-lift-id' = λ a.
+  let s1 : Cardinal {ℓu ⊔ ℓv} = Cardinal-lift {ℓu, ℓu ⊔ ℓv} a in
+  ≡ᵖ_elim {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-coded {ℓu ⊔ ℓv}) s1 a (Cardinal-induction_on {ℓu ⊔ ℓv}
+  (λ a1. Eqᵖ {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-lift {ℓu, ℓu ⊔ ℓv} a1)
+  a1) a (λ x.
+  let s2 = ULift {ℓu, ℓu ⊔ ℓv} x.carrier in
+  let s3 : Coded {ℓu ⊔ ℓv} s2 = ULift-coded {ℓu, ℓu ⊔ ℓv} {α = x.carrier} ⦃cα = x.coded⦄ in
+  ≡ᵖ_intro {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-mk {ℓu ⊔ ℓv} s2 ⦃ca = s3⦄)
+  (Cardinal-mk {ℓu ⊔ ℓv} x.carrier ⦃ca = x.coded⦄) (Cardinal-mk_congr {ℓu ⊔ ℓv} s2 s3 x.carrier
+  x.coded (Equiv-ulift {ℓu, ℓu ⊔ ℓv} {α = x.carrier}))))
+
+abbrev pub Cardinal-lift-id {ℓu} : (a : Cardinal {ℓu}) → ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-lift {ℓu, ℓu}
+    a) a
+Cardinal-lift-id a = Cardinal-lift-id' {ℓu, ℓu} a
+
+abbrev pub Cardinal-eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓu) → (cβ : Coded {ℓu}
+    β) → ◌↔◌ {ℓu + 1, 0} (◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk {ℓu} α ⦃ca = cα⦄)
+    (Cardinal-mk {ℓu} β ⦃ca = cβ⦄)) (El (Nonemptyᵖ {ℓu} (Equiv {ℓu, ℓu} α β)))
+Cardinal-eq = λ α. λ cα. λ β. λ cβ. (λ x. ((Quotient-eq' {ℓu + 1} (U {ℓu}) (Cardinal-is_equivalent {ℓu})
+  (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ })).0 x).out, λ x. (Quotient-eq' {ℓu + 1}
+  (U {ℓu}) (Cardinal-is_equivalent {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = β; coded = cβ })).1
+  (record { out = x }))
+
+abbrev pub Cardinal-mk_out {ℓu_1} : (c : Cardinal {ℓu_1}) → ◌≡◌ {ℓu_1 + 1} {A = Cardinal {ℓu_1}}
+    (Cardinal-mk {ℓu_1} (Quotient-out {ℓu_1 + 1} {α = U {ℓu_1}} ⦃cα = U-coded {ℓu_1}⦄ {s = Cardinal-is_equivalent {ℓu_1}}
+    c).carrier ⦃ca = (Quotient-out {ℓu_1 + 1} {α = U {ℓu_1}} ⦃cα = U-coded {ℓu_1}⦄ {s = Cardinal-is_equivalent {ℓu_1}}
+    c).coded⦄) c
+Cardinal-mk_out c = Quotient-out-eq {ℓu_1 + 1} (U {ℓu_1}) (U-coded {ℓu_1}) (Cardinal-is_equivalent {ℓu_1})
+  c
+
+abbrev pub Cardinal-inst_nat_cast {ℓu} : NatCast {ℓu + 1} (Cardinal {ℓu})
+Cardinal-inst_nat_cast = record { nat_cast = λ n. Cardinal-lift {ℓu, 0} (Cardinal-mk {0} (Fin n) ⦃ca = Fin-coded
+  {n = n}⦄) }
+
+abbrev pub Cardinal-lift_umax {ℓu ℓv} : ◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu} → Cardinal {ℓu ⊔ ℓv}}
+    (Cardinal-lift {ℓu ⊔ ℓv, ℓu}) (Cardinal-lift {ℓv, ℓu})
+Cardinal-lift_umax = λ i a. ≡ᵖ_elim {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-coded {ℓu ⊔ ℓv})
+  (Cardinal-lift {ℓu ⊔ ℓv, ℓu} a) (Cardinal-lift {ℓv, ℓu} a) (Cardinal-induction_on {ℓu} (λ c. Eqᵖ {(ℓu + 1) ⊔ (ℓv + 1)}
+  (Cardinal {ℓu ⊔ ℓv}) (Cardinal-lift {ℓu ⊔ ℓv, ℓu} c) (Cardinal-lift {ℓv, ℓu} c)) a (λ x.
+  let s1 = ULift {ℓu ⊔ ℓv, ℓu} x.carrier in
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = ULift-coded {ℓu ⊔ ℓv, ℓu} {α = x.carrier} ⦃cα = x.coded⦄ in
+  let s3 = ULift {ℓv, ℓu} x.carrier in
+  let s4 : Coded {ℓu ⊔ ℓv} s3 = ULift-coded {ℓv, ℓu} {α = x.carrier} ⦃cα = x.coded⦄ in
+  ≡ᵖ_intro {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-mk {ℓu ⊔ ℓv} s1 ⦃ca = s2⦄)
+  (Cardinal-mk {ℓu ⊔ ℓv} s3 ⦃ca = s4⦄) (Equiv-cardinal_eq {ℓu ⊔ ℓv} s1 s2 s3 s4 (Equiv-trans {ℓu ⊔ ℓv, ℓu, ℓu ⊔ ℓv}
+  {α = s1} ⦃cα = s2⦄ {β = x.carrier} ⦃cβ = x.coded⦄ {γ = s3} ⦃cγ = s4⦄ (Equiv-ulift {ℓu ⊔ ℓv, ℓu}
+  {α = x.carrier}) (Equiv-symm {ℓu ⊔ ℓv, ℓu} {α = s3} {β = x.carrier} (Equiv-ulift {ℓv, ℓu} {α = x.carrier}))))))
+  i
+
+abbrev pub Cardinal-map₂ {ℓu ℓv ℓw} : (f : U {ℓu} → U {ℓv} → Type ℓw) ⦃cf : (a : U {ℓu}) →
+    (a1 : U {ℓv}) → Coded {ℓw} (f a a1)⦄ (hf : (a : U {ℓu}) → (β : U {ℓu}) → (γ : U {ℓv}) →
+    (δ : U {ℓv}) → Equiv {ℓu, ℓu} a.carrier β.carrier → Equiv {ℓv, ℓv} γ.carrier δ.carrier →
+    Equiv {ℓw, ℓw} (f a γ) (f β δ)) (a : Cardinal {ℓu}) (a' : Cardinal {ℓv}) → Cardinal {ℓw}
+Cardinal-map₂ f ⦃cf⦄ hf a a' = Quotient-map₂ {ℓu + 1, ℓv + 1, ℓw + 1} {α = U {ℓu}} {β = U {ℓv}}
+  {sa = Cardinal-is_equivalent {ℓu}} {sb = Cardinal-is_equivalent {ℓv}} {γ = U {ℓw}} ⦃cγ = U-coded {ℓw}⦄
+  {sc = Cardinal-is_equivalent {ℓw}} (λ a1 a2. record { carrier = f a1 a2; coded = cf a1 a2 }) (λ β β1 x γ δ x1.
+  let s1 : Ω = (inst_has_equiv_of_setoid {ℓw + 1} {α = U {ℓw}} ⦃i1 = Cardinal-is_equivalent {ℓw}⦄).equiv
+  (record { carrier = f β γ; coded = cf β γ }) (record { carrier = f β1 δ; coded = cf β1 δ }) in
+  record { out = Cardinal-map-match_1 {ℓu} β.carrier β.coded β1.carrier β1.coded (λ _. s1) x (λ e₁. Cardinal-map-match_1 {ℓv}
+  γ.carrier γ.coded δ.carrier δ.coded (λ _. s1) x1 (λ e₂. Nonempty-intro {ℓw} {α = Equiv {ℓw, ℓw}
+  (f β γ) (f β1 δ)} (hf β β1 γ δ e₁ e₂))) }) a a'
+
+abbrev pub Cardinal-inst_pow_cardinal {ℓu} : Pow {ℓu + 1, ℓu + 1} (Cardinal {ℓu}) (Cardinal {ℓu})
+Cardinal-inst_pow_cardinal = record { pow = Cardinal-map₂ {ℓu, ℓu, ℓu} (λ α β. β.carrier → α.carrier)
+  ⦃cf = λ α β. Π_coded' {ℓu, ℓu} β.carrier (λ _. α.carrier) β.coded (λ _. α.coded)⦄ (λ α β x x1 e₁ e₂. Equiv-arrow_congr {ℓu, ℓu, ℓu, ℓu}
+  {α₁ = x.carrier} ⦃cα₁ = x.coded⦄ {β₁ = α.carrier} ⦃cβ₁ = α.coded⦄ {α₂ = x1.carrier} ⦃cα₂ = x1.coded⦄
+  {β₂ = β.carrier} ⦃cβ₂ = β.coded⦄ e₂ e₁) }
+
+abbrev pub Cardinal-lift-zero {ℓu_1 ℓu_2} : ◌≡◌ {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {A = Cardinal {ℓu_1 ⊔ ℓu_2}}
+    (Cardinal-lift {ℓu_2, ℓu_1} (Cardinal-inst_zero {ℓu_1}).zero) (Cardinal-inst_zero {ℓu_1 ⊔ ℓu_2}).zero
+Cardinal-lift-zero =
+  let s1 = ULift {ℓu_1, 0} (Fin 0) in
+  Cardinal-mk_eq-zero {ℓu_1 ⊔ ℓu_2} (ULift {ℓu_2, ℓu_1} s1) (ULift-coded {ℓu_2, ℓu_1} {α = s1} ⦃cα = ULift-coded {ℓu_1, 0}
+  {α = Fin 0} ⦃cα = Fin-coded {n = 0}⦄⦄) (ULift-inst_is_empty {ℓu_1, ℓu_2} s1 (ULift-inst_is_empty {0, ℓu_1}
+  (Fin 0) Fin-is_empty'))
+
+abbrev pub Cardinal-mk_eq-one-match_1_1 {ℓu_1} : (α : Type ℓu_1) (motive : El (Nonemptyᵖ {ℓu_1} (Unique {ℓu_1}
+    α)) → Ω) (x : El (Nonemptyᵖ {ℓu_1} (Unique {ℓu_1} α))) (h_1 : (val : Unique {ℓu_1} α) → El (motive
+    (Nonempty-intro {ℓu_1} {α = Unique {ℓu_1} α} val))) → El (motive x)
+Cardinal-mk_eq-one-match_1_1 α motive x h_1 = some_rec {ℓu_1, 0} (Unique {ℓu_1} α) (El (motive x)) (λ x1 _ _. x1)
+  x h_1
+
+abbrev pub Cardinal-inst_one {ℓu} : One {ℓu + 1} (Cardinal {ℓu})
+Cardinal-inst_one = record { one = Cardinal-lift {ℓu, 0} (Cardinal-mk {0} (Fin 1) ⦃ca = Fin-coded {n = 1}⦄) }
+
+abbrev pub Cardinal-mk_eq-one {ℓu} :
+    let s1 : Cardinal {ℓu} = (Cardinal-inst_one {ℓu}).one in
+    (α : Type ℓu) → (cα : Coded {ℓu} α) →
+    let s2 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+    (i1 : Subsingleton {ℓu} α) → (i2 : El (Nonemptyᵖ {ℓu} α)) → ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}}
+    s2 s1
+Cardinal-mk_eq-one =
+  let s1 : Cardinal {ℓu} = (Cardinal-inst_one {ℓu}).one in
+  λ α. λ cα.
+  let s2 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+  λ i1. λ i2.
+  let s3 = ULift {ℓu, 0} (Fin 1) in
+  let s4 : Coded {ℓu} s3 = ULift-coded {ℓu, 0} {α = Fin 1} ⦃cα = Fin-coded {n = 1}⦄ in
+  ≡ᵖ_elim {ℓu + 1} (Cardinal {ℓu}) (Cardinal-coded {ℓu}) s2 s1 (Cardinal-mk_eq-one-match_1_1 {ℓu} α
+  (λ _. Eqᵖ {ℓu + 1} (Cardinal {ℓu}) s2 s1) (nonempty_unique {ℓu} α cα i1 i2) (λ val. ≡ᵖ_intro {ℓu + 1}
+  (Cardinal {ℓu}) s2 (Cardinal-mk {ℓu} s3 ⦃ca = s4⦄) (Equiv-cardinal_eq {ℓu} α cα s3 s4 (Equiv-of_unique {ℓu, ℓu}
+  α ⦃cα = cα⦄ s3 ⦃cβ = s4⦄ ⦃i1 = val⦄ ⦃i2 = ULift-inst_unique {0, ℓu} {α = Fin 1} ⦃cα = Fin-coded
+  {n = 1}⦄ ⦃i1 = Fin-inst_unique⦄⦄))))
+
+abbrev pub Cardinal-power_zero {ℓu_1} :
+    let s1 = (Cardinal-inst_pow_cardinal {ℓu_1}).pow in
+    let s2 = (Cardinal-inst_zero {ℓu_1}).zero in
+    let s3 : Cardinal {ℓu_1} = (Cardinal-inst_one {ℓu_1}).one in
+    (a : Cardinal {ℓu_1}) →
+    let s4 : Cardinal {ℓu_1} = s1 a s2 in
+    ◌≡◌ {ℓu_1 + 1} {A = Cardinal {ℓu_1}} s4 s3
+Cardinal-power_zero =
+  let s1 = (Cardinal-inst_pow_cardinal {ℓu_1}).pow in
+  let s2 = (Cardinal-inst_zero {ℓu_1}).zero in
+  let s3 : Cardinal {ℓu_1} = (Cardinal-inst_one {ℓu_1}).one in
+  λ a.
+  let s4 : Cardinal {ℓu_1} = s1 a s2 in
+  let s5 = ULift {ℓu_1, 0} (Fin 0) in
+  ≡ᵖ_elim {ℓu_1 + 1} (Cardinal {ℓu_1}) (Cardinal-coded {ℓu_1}) s4 s3 (Cardinal-induction_on {ℓu_1} (λ a1. Eqᵖ {ℓu_1 + 1}
+  (Cardinal {ℓu_1}) (s1 a1 s2) s3) a (λ x.
+  let s6 = s5 → x.carrier in
+  let s7 : Coded {ℓu_1} s6 = Π_coded' {ℓu_1, ℓu_1} s5 (λ _. x.carrier) (ULift-coded {ℓu_1, 0} {α = Fin
+  0} ⦃cα = Fin-coded {n = 0}⦄) (λ _. x.coded) in
+  let s8 : Unique {ℓu_1} s6 = unique_of_is_empty {ℓu_1, ℓu_1} {α = s5} ⦃i1 = ULift-inst_is_empty {0, ℓu_1}
+  (Fin 0) Fin-is_empty'⦄ (λ _. x.carrier) in
+  ≡ᵖ_intro {ℓu_1 + 1} (Cardinal {ℓu_1}) (Cardinal-mk {ℓu_1} s6 ⦃ca = s7⦄) s3 (Cardinal-mk_eq-one {ℓu_1}
+  s6 s7 (Unique-inst_subsingleton {ℓu_1} s6 s7 s8) (inst_nonempty_of_inhabited {ℓu_1} s6 (Unique-inst_inhabited {ℓu_1}
+  {α = s6} ⦃i1 = s8⦄)))))
+
+abbrev pub Cardinal-prod {ℓu ℓu_1} : {ι : Type ℓu} ⦃cι : Coded {ℓu} ι⦄ (f : ι → Cardinal {ℓu_1}) →
+    Cardinal {ℓu ⊔ ℓu_1}
+Cardinal-prod {ι} ⦃cι⦄ f =
+  let s1 = Quotient-out {ℓu_1 + 1} {α = U {ℓu_1}} ⦃cα = U-coded {ℓu_1}⦄ {s = Cardinal-is_equivalent {ℓu_1}} in
+  Cardinal-mk {ℓu ⊔ ℓu_1} ((i : ι) → (s1 (f i)).carrier) ⦃ca = Π_coded' {ℓu, ℓu_1} ι (λ i. (s1
+  (f i)).carrier) cι (λ i. (s1 (f i)).coded)⦄
+
+abbrev pub Cardinal-out_mk_equiv {ℓv} : {α : Type ℓv} ⦃cα : Coded {ℓv} α⦄ → Equiv {ℓv, ℓv} (Quotient-out {ℓv + 1}
+    {α = U {ℓv}} ⦃cα = U-coded {ℓv}⦄ {s = Cardinal-is_equivalent {ℓv}} (Cardinal-mk {ℓv} α ⦃ca = cα⦄)).carrier
+    α
+Cardinal-out_mk_equiv {α} ⦃cα⦄ =
+  let s1 : Quotient {ℓv + 1} {α = U {ℓv}} (Cardinal-is_equivalent {ℓv}) = Cardinal-mk {ℓv} α ⦃ca = cα⦄ in
+  let s2 = Quotient-out {ℓv + 1} {α = U {ℓv}} ⦃cα = U-coded {ℓv}⦄ {s = Cardinal-is_equivalent {ℓv}}
+  s1 in
+  let s3 = s2.carrier in
+  let s4 = s2.coded in
+  Nonempty-some {ℓv} {α = Equiv {ℓv, ℓv} s3 α} ⦃cα = Equiv-coded {ℓv, ℓv} {α = s3} ⦃cα = s4⦄
+  {β = α} ⦃cβ = cα⦄⦄ ((Cardinal-eq {ℓv} s3 s4 α cα).0 (≡ᵖ_elim {ℓv + 1} (Cardinal {ℓv}) (Cardinal-coded {ℓv})
+  (Cardinal-mk {ℓv} s3 ⦃ca = s4⦄) s1 (coe 1 0 (i. El (Eqᵖ {ℓv + 1} (Cardinal {ℓv}) (Cardinal-mk_out {ℓv}
+  s1 i) s1)) (≡ᵖ_intro {ℓv + 1} (Cardinal {ℓv}) s1 s1 (λ _. s1)))))
+
+abbrev pub Cardinal-mk_pi {ℓu ℓv} : (ι : Type ℓu) → (cι : Coded {ℓu} ι) → (α : ι → Type ℓv) →
+    let s1 = (a : ι) → α a in
+    (cα : (a : ι) → Coded {ℓv} (α a)) →
+    let s2 : Coded {ℓu ⊔ ℓv} s1 = Π_coded' {ℓu, ℓv} ι (λ a. α a) cι (λ a. cα a) in
+    ◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu ⊔ ℓv}} (Cardinal-mk {ℓu ⊔ ℓv} s1 ⦃ca = s2⦄)
+    (Cardinal-prod {ℓu, ℓv} {ι = ι} ⦃cι = cι⦄ (λ a. Cardinal-mk {ℓv} (α a) ⦃ca = cα a⦄))
+Cardinal-mk_pi = λ ι. λ cι. λ α.
+  let s1 = (a : ι) → α a in
+  λ cα.
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Π_coded' {ℓu, ℓv} ι (λ a. α a) cι (λ a. cα a) in
+  let s3 = Quotient-out {ℓv + 1} {α = U {ℓv}} ⦃cα = U-coded {ℓv}⦄ {s = Cardinal-is_equivalent {ℓv}} in
+  Cardinal-mk_congr {ℓu ⊔ ℓv} s1 s2 ((a : ι) → (s3 (Cardinal-mk {ℓv} (α a) ⦃ca = cα a⦄)).carrier)
+  (Π_coded' {ℓu, ℓv} ι (λ a. (s3 (Cardinal-mk {ℓv} (α a) ⦃ca = cα a⦄)).carrier) cι (λ a. (s3 (Cardinal-mk {ℓv}
+  (α a) ⦃ca = cα a⦄)).coded)) (Equiv-pi_congr_right {ℓu, ℓv, ℓv} {α = ι} {β₁ = α} ⦃cβ₁ = cα⦄
+  {β₂ = λ a. (s3 (Cardinal-mk {ℓv} (α a) ⦃ca = cα a⦄)).carrier} ⦃cβ₂ = λ a. (s3 (Cardinal-mk {ℓv}
+  (α a) ⦃ca = cα a⦄)).coded⦄ (λ a. Equiv-symm {ℓv, ℓv} {α = (s3 (Cardinal-mk {ℓv} (α a) ⦃ca = cα
+  a⦄)).carrier} {β = α a} (Cardinal-out_mk_equiv {ℓv} {α = α a} ⦃cα = cα a⦄)))
+
+abbrev pub Cardinal-inst_add {ℓu} : Add {ℓu + 1} (Cardinal {ℓu})
+Cardinal-inst_add = record { add = Cardinal-map₂ {ℓu, ℓu, ℓu} (λ a α. Sum {ℓu, ℓu} a.carrier α.carrier)
+  ⦃cf = λ a α. Sum-coded {ℓu, ℓu} {α = a.carrier} ⦃cα = a.coded⦄ {β = α.carrier} ⦃cβ = α.coded⦄⦄
+  (λ a α x x1. Equiv-sum_congr {ℓu, ℓu, ℓu, ℓu} {α₁ = a.carrier} ⦃cα₁ = a.coded⦄ {α₂ = α.carrier}
+  ⦃cα₂ = α.coded⦄ {β₁ = x.carrier} ⦃cβ₁ = x.coded⦄ {β₂ = x1.carrier} ⦃cβ₂ = x1.coded⦄) }
+
+abbrev pub Cardinal-lift_mk_fin {ℓu_1} : (n : ℕ) → ◌≡◌ {ℓu_1 + 1} {A = Cardinal {ℓu_1}} (Cardinal-lift {ℓu_1, 0}
+    (Cardinal-mk {0} (Fin n) ⦃ca = Fin-coded {n = n}⦄)) (Nat-cast {ℓu_1 + 1} {R = Cardinal {ℓu_1}} ⦃i1 = Cardinal-inst_nat_cast {ℓu_1}⦄
+    n)
+Cardinal-lift_mk_fin n = λ _. Cardinal-lift {ℓu_1, 0} (Cardinal-mk {0} (Fin n) ⦃ca = Fin-coded {n = n}⦄)
+
+abbrev pub Cardinal-inst_mul {ℓu} : Mul {ℓu + 1} (Cardinal {ℓu})
+Cardinal-inst_mul = record { mul = Cardinal-map₂ {ℓu, ℓu, ℓu} (λ a α. Prod {ℓu, ℓu} a.carrier α.carrier)
+  ⦃cf = λ a α. Prod-coded {ℓu, ℓu} a.carrier ⦃cα = a.coded⦄ α.carrier ⦃cβ = α.coded⦄⦄ (λ a α x x1. Equiv-prod_congr {ℓu, ℓu, ℓu, ℓu}
+  {α₁ = a.carrier} ⦃cα₁ = a.coded⦄ {α₂ = α.carrier} ⦃cα₂ = α.coded⦄ {β₁ = x.carrier} ⦃cβ₁ = x.coded⦄
+  {β₂ = x1.carrier} ⦃cβ₂ = x1.coded⦄) }
+
+abbrev pub Cardinal-mk_prod {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Prod {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) →
+    let s2 : Coded {ℓu ⊔ ℓv} s1 = Prod-coded {ℓu, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+    ◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu ⊔ ℓv}} (Cardinal-mk {ℓu ⊔ ℓv} s1 ⦃ca = s2⦄)
+    ((Cardinal-inst_mul {ℓu ⊔ ℓv}).mul (Cardinal-lift {ℓv, ℓu} (Cardinal-mk {ℓu} α ⦃ca = cα⦄))
+    (Cardinal-lift {ℓu, ℓv} (Cardinal-mk {ℓv} β ⦃ca = cβ⦄)))
+Cardinal-mk_prod = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu, ℓv} α β in
+  λ cβ.
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Prod-coded {ℓu, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  let s3 = ULift {ℓv, ℓu} α in
+  let s4 : Coded {ℓu ⊔ ℓv} s3 = ULift-coded {ℓv, ℓu} {α = α} ⦃cα = cα⦄ in
+  let s5 = ULift {ℓu, ℓv} β in
+  let s6 : Coded {ℓu ⊔ ℓv} s5 = ULift-coded {ℓu, ℓv} {α = β} ⦃cα = cβ⦄ in
+  Cardinal-mk_congr {ℓu ⊔ ℓv} s1 s2 (Prod {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s3 s5) (Prod-coded {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  s3 ⦃cα = s4⦄ s5 ⦃cβ = s6⦄) (Equiv-prod_congr {ℓu ⊔ ℓv, ℓv, ℓu ⊔ ℓv, ℓu} {α₁ = α}
+  ⦃cα₁ = cα⦄ {α₂ = s3} ⦃cα₂ = s4⦄ {β₁ = β} ⦃cβ₁ = cβ⦄ {β₂ = s5} ⦃cβ₂ = s6⦄
+  (Equiv-symm {ℓu ⊔ ℓv, ℓu} {α = s3} {β = α} (Equiv-ulift {ℓv, ℓu} {α = α})) (Equiv-symm {ℓu ⊔ ℓv, ℓv}
+  {α = s5} {β = β} (Equiv-ulift {ℓu, ℓv} {α = β})))
+
+abbrev pub Cardinal-aleph0 {ℓu} : Cardinal {ℓu}
+Cardinal-aleph0 = Cardinal-lift {ℓu, 0} (Cardinal-mk {0} ℕ ⦃ca = ℕ_coded⦄)
+
+abbrev pub Cardinal-lift-lift {ℓv ℓw ℓu_1} : (a : Cardinal {ℓu_1}) →
+    let s1 : Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓw, ℓu_1 ⊔ ℓv} (Cardinal-lift {ℓv, ℓu_1}
+    a) in
+    let s2 : Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓv ⊔ ℓw, ℓu_1} a in
+    ◌≡◌ {(ℓu_1 + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} {A = Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw}} s1 s2
+Cardinal-lift-lift = λ a.
+  let s1 : Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓw, ℓu_1 ⊔ ℓv} (Cardinal-lift {ℓv, ℓu_1}
+  a) in
+  let s2 : Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw} = Cardinal-lift {ℓv ⊔ ℓw, ℓu_1} a in
+  ≡ᵖ_elim {(ℓu_1 + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} (Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw}) (Cardinal-coded {ℓu_1 ⊔ ℓv ⊔ ℓw})
+  s1 s2 (Cardinal-induction_on {ℓu_1} (λ a1. Eqᵖ {(ℓu_1 + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} (Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw})
+  (Cardinal-lift {ℓw, ℓu_1 ⊔ ℓv} (Cardinal-lift {ℓv, ℓu_1} a1)) (Cardinal-lift {ℓv ⊔ ℓw, ℓu_1}
+  a1)) a (λ x.
+  let s3 = ULift {ℓv, ℓu_1} x.carrier in
+  let s4 = ULift {ℓw, ℓu_1 ⊔ ℓv} s3 in
+  let s5 : Coded {ℓu_1 ⊔ ℓv} s3 = ULift-coded {ℓv, ℓu_1} {α = x.carrier} ⦃cα = x.coded⦄ in
+  let s6 : Coded {ℓu_1 ⊔ ℓv ⊔ ℓw} s4 = ULift-coded {ℓw, ℓu_1 ⊔ ℓv} {α = s3} ⦃cα = s5⦄ in
+  let s7 = ULift {ℓv ⊔ ℓw, ℓu_1} x.carrier in
+  let s8 : Coded {ℓu_1 ⊔ ℓv ⊔ ℓw} s7 = ULift-coded {ℓv ⊔ ℓw, ℓu_1} {α = x.carrier} ⦃cα = x.coded⦄ in
+  ≡ᵖ_intro {(ℓu_1 + 1) ⊔ (ℓv + 1) ⊔ (ℓw + 1)} (Cardinal {ℓu_1 ⊔ ℓv ⊔ ℓw}) (Cardinal-mk {ℓu_1 ⊔ ℓv ⊔ ℓw}
+  s4 ⦃ca = s6⦄) (Cardinal-mk {ℓu_1 ⊔ ℓv ⊔ ℓw} s7 ⦃ca = s8⦄) (Equiv-cardinal_eq {ℓu_1 ⊔ ℓv ⊔ ℓw}
+  s4 s6 s7 s8 (Equiv-trans {ℓu_1 ⊔ ℓv ⊔ ℓw, ℓu_1 ⊔ ℓv, ℓu_1 ⊔ ℓv ⊔ ℓw} {α = s4} ⦃cα = s6⦄
+  {β = s3} ⦃cβ = s5⦄ {γ = s7} ⦃cγ = s8⦄ (Equiv-ulift {ℓw, ℓu_1 ⊔ ℓv} {α = s3}) (Equiv-trans {ℓu_1 ⊔ ℓv, ℓu_1, ℓu_1 ⊔ ℓv ⊔ ℓw}
+  {α = s3} ⦃cα = s5⦄ {β = x.carrier} ⦃cβ = x.coded⦄ {γ = s7} ⦃cγ = s8⦄ (Equiv-ulift {ℓv, ℓu_1}
+  {α = x.carrier}) (Equiv-symm {ℓu_1 ⊔ ℓv ⊔ ℓw, ℓu_1} {α = s7} {β = x.carrier} (Equiv-ulift {ℓv ⊔ ℓw, ℓu_1}
+  {α = x.carrier})))))))
+
+abbrev pub Cardinal-lift-aleph0 {ℓu_1 ℓu_2} : ◌≡◌ {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {A = Cardinal {ℓu_1 ⊔ ℓu_2}}
+    (Cardinal-lift {ℓu_1, ℓu_2} (Cardinal-aleph0 {ℓu_2})) (Cardinal-aleph0 {ℓu_1 ⊔ ℓu_2})
+Cardinal-lift-aleph0 = Cardinal-lift-lift {ℓu_2, ℓu_1, 0} (Cardinal-mk {0} ℕ ⦃ca = ℕ_coded⦄)
+
+abbrev pub Cardinal-induction_on₂ {ℓu_1 ℓu_2} : (motive : Cardinal {ℓu_1} → Cardinal {ℓu_2} → Ω) →
+    (c₁ : Cardinal {ℓu_1}) → (c₂ : Cardinal {ℓu_2}) → (mk : (α : U {ℓu_1}) → (β : U {ℓu_2}) →
+    El (motive (Cardinal-mk {ℓu_1} α.carrier ⦃ca = α.coded⦄) (Cardinal-mk {ℓu_2} β.carrier ⦃ca = β.coded⦄))) →
+    El (motive c₁ c₂)
+Cardinal-induction_on₂ = λ motive. λ c₁. λ c₂. λ mk. Quotient-induction_on₂ {ℓu_1 + 1, ℓu_2 + 1}
+  (U {ℓu_1}) (U {ℓu_2}) (Cardinal-is_equivalent {ℓu_1}) (Cardinal-is_equivalent {ℓu_2}) motive c₁ c₂
+  mk
+
+abbrev pub Cardinal-lift-add {ℓu ℓv} :
+    let s1 = (Cardinal-inst_add {ℓu}).add in
+    let s2 = (Cardinal-inst_add {ℓu ⊔ ℓv}).add in
+    (a : Cardinal {ℓu}) → (b : Cardinal {ℓu}) →
+    let s3 : Cardinal {ℓu ⊔ ℓv} = Cardinal-lift {ℓv, ℓu} (s1 a b) in
+    let s4 : Cardinal {ℓu ⊔ ℓv} = s2 (Cardinal-lift {ℓv, ℓu} a) (Cardinal-lift {ℓv, ℓu} b) in
+    ◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu ⊔ ℓv}} s3 s4
+Cardinal-lift-add =
+  let s1 = (Cardinal-inst_add {ℓu}).add in
+  let s2 = (Cardinal-inst_add {ℓu ⊔ ℓv}).add in
+  λ a. λ b.
+  let s3 : Cardinal {ℓu ⊔ ℓv} = Cardinal-lift {ℓv, ℓu} (s1 a b) in
+  let s4 : Cardinal {ℓu ⊔ ℓv} = s2 (Cardinal-lift {ℓv, ℓu} a) (Cardinal-lift {ℓv, ℓu} b) in
+  ≡ᵖ_elim {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-coded {ℓu ⊔ ℓv}) s3 s4 (Cardinal-induction_on₂ {ℓu, ℓu}
+  (λ a1 b1. Eqᵖ {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-lift {ℓv, ℓu} (s1 a1 b1))
+  (s2 (Cardinal-lift {ℓv, ℓu} a1) (Cardinal-lift {ℓv, ℓu} b1))) a b (λ x x1.
+  let s5 = ULift {ℓv, ℓu} x.carrier in
+  let s6 : Coded {ℓu ⊔ ℓv} s5 = ULift-coded {ℓv, ℓu} {α = x.carrier} ⦃cα = x.coded⦄ in
+  let s7 = Sum {ℓu, ℓu} x.carrier x1.carrier in
+  let s8 = ULift {ℓv, ℓu} s7 in
+  let s9 : Coded {ℓu} s7 = Sum-coded {ℓu, ℓu} {α = x.carrier} ⦃cα = x.coded⦄ {β = x1.carrier} ⦃cβ = x1.coded⦄ in
+  let s10 : Coded {ℓu ⊔ ℓv} s8 = ULift-coded {ℓv, ℓu} {α = s7} ⦃cα = s9⦄ in
+  let s11 = ULift {ℓv, ℓu} x1.carrier in
+  let s12 = Sum {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s5 s11 in
+  let s13 : Coded {ℓu ⊔ ℓv} s11 = ULift-coded {ℓv, ℓu} {α = x1.carrier} ⦃cα = x1.coded⦄ in
+  let s14 : Coded {ℓu ⊔ ℓv} s12 = Sum-coded {ℓu ⊔ ℓv, ℓu ⊔ ℓv} {α = s5} ⦃cα = s6⦄ {β = s11}
+  ⦃cβ = s13⦄ in
+  ≡ᵖ_intro {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-mk {ℓu ⊔ ℓv} s8 ⦃ca = s10⦄)
+  (Cardinal-mk {ℓu ⊔ ℓv} s12 ⦃ca = s14⦄) (Cardinal-mk_congr {ℓu ⊔ ℓv} s8 s10 s12 s14 (Equiv-trans {ℓu ⊔ ℓv, ℓu, ℓu ⊔ ℓv}
+  {α = s8} ⦃cα = s10⦄ {β = s7} ⦃cβ = s9⦄ {γ = s12} ⦃cγ = s14⦄ (Equiv-ulift {ℓv, ℓu} {α = s7})
+  (Equiv-symm {ℓu ⊔ ℓv, ℓu} {α = s12} {β = s7} (Equiv-sum_congr {ℓu, ℓu ⊔ ℓv, ℓu, ℓu ⊔ ℓv}
+  {α₁ = s5} ⦃cα₁ = s6⦄ {α₂ = x.carrier} ⦃cα₂ = x.coded⦄ {β₁ = s11} ⦃cβ₁ = s13⦄ {β₂ = x1.carrier}
+  ⦃cβ₂ = x1.coded⦄ (Equiv-ulift {ℓv, ℓu} {α = x.carrier}) (Equiv-ulift {ℓv, ℓu} {α = x1.carrier})))))))
+
+abbrev pub Cardinal-lift_uzero {ℓu} : (a : Cardinal {ℓu}) → ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-lift {0, ℓu}
+    a) a
+Cardinal-lift_uzero a = Cardinal-lift-id' {0, ℓu} a
+
+abbrev pub Cardinal-mk_ne-zero_iff {ℓu} :
+    let s1 : Cardinal {ℓu} = (Cardinal-inst_zero {ℓu}).zero in
+    (α : Type ℓu) →
+    let s2 = El (Nonemptyᵖ {ℓu} α) in
+    (cα : Coded {ℓu} α) →
+    let s3 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+    ◌↔◌ {ℓu + 1, 0} (◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} s3 s1 → ⊥) s2
+Cardinal-mk_ne-zero_iff =
+  let s1 : Cardinal {ℓu} = (Cardinal-inst_zero {ℓu}).zero in
+  λ α.
+  let s2 = El (Nonemptyᵖ {ℓu} α) in
+  λ cα.
+  let s3 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+  let s4 : Ω = IsEmptyᵖ {ℓu} α in
+  let s5 : Ω = Eqᵖ {ℓu + 1} (Cardinal {ℓu}) s3 s1 in
+  let s6 : Ω = Notᵖ s5 in
+  let s7 : ◌↔◌ {0, 0} (El s5 → ⊥) (El s4 → ⊥) = (not_iff_not s5 s4).1 (λ x. IsEmpty-enc {ℓu} α
+  ((Cardinal-mk_eq-zero_iff {ℓu} α cα).0 (≡ᵖ_elim {ℓu + 1} (Cardinal {ℓu}) (Cardinal-coded {ℓu}) s3
+  s1 x)), λ inst. ≡ᵖ_intro {ℓu + 1} (Cardinal {ℓu}) s3 s1 ((Cardinal-mk_eq-zero_iff {ℓu} α cα).1 (IsEmpty-dec {ℓu}
+  α inst))) in
+  let s8 : ◌↔◌ {0, 0} (El s6) s2 = Iff-trans {a = s6} {b = Notᵖ s4} {c = Nonemptyᵖ {ℓu} α} (λ x. ¬ᵖ_intro
+  s4 (s7.0 (¬ᵖ_elim s5 x)), λ x. ¬ᵖ_intro s5 (s7.1 (¬ᵖ_elim s4 x))) (λ x. (not_is_empty_iff {ℓu} α).0
+  (λ x1. ¬ᵖ_elim s4 x (IsEmpty-enc {ℓu} α x1)), λ x. ¬ᵖ_intro s4 (λ x1. (not_is_empty_iff {ℓu} α).1
+  x (IsEmpty-dec {ℓu} α x1))) in
+  (λ x. s8.0 (¬ᵖ_intro s5 (λ x1. x (≡ᵖ_elim {ℓu + 1} (Cardinal {ℓu}) (Cardinal-coded {ℓu}) s3 s1
+  x1))), λ x x1. ¬ᵖ_elim s5 (s8.1 x) (≡ᵖ_intro {ℓu + 1} (Cardinal {ℓu}) s3 s1 x1))
+
+abbrev pub Cardinal-induction_on₃ {ℓu_1 ℓu_2 ℓu_3} : (motive : Cardinal {ℓu_1} → Cardinal {ℓu_2} →
+    Cardinal {ℓu_3} → Ω) → (c₁ : Cardinal {ℓu_1}) → (c₂ : Cardinal {ℓu_2}) → (c₃ : Cardinal {ℓu_3}) →
+    (mk : (α : U {ℓu_1}) → (β : U {ℓu_2}) → (γ : U {ℓu_3}) → El (motive (Cardinal-mk {ℓu_1} α.carrier
+    ⦃ca = α.coded⦄) (Cardinal-mk {ℓu_2} β.carrier ⦃ca = β.coded⦄) (Cardinal-mk {ℓu_3} γ.carrier
+    ⦃ca = γ.coded⦄))) → El (motive c₁ c₂ c₃)
+Cardinal-induction_on₃ = λ motive. λ c₁. λ c₂. λ c₃. λ mk. Quotient-induction_on₃ {ℓu_1 + 1, ℓu_2 + 1, ℓu_3 + 1}
+  (U {ℓu_1}) (U {ℓu_2}) (U {ℓu_3}) (Cardinal-is_equivalent {ℓu_1}) (Cardinal-is_equivalent {ℓu_2}) (Cardinal-is_equivalent {ℓu_3})
+  motive c₁ c₂ c₃ mk
+
+abbrev pub Cardinal-lift-one {ℓu_1 ℓu_2} : ◌≡◌ {(ℓu_1 + 1) ⊔ (ℓu_2 + 1)} {A = Cardinal {ℓu_1 ⊔ ℓu_2}}
+    (Cardinal-lift {ℓu_2, ℓu_1} (Cardinal-inst_one {ℓu_1}).one) (Cardinal-inst_one {ℓu_1 ⊔ ℓu_2}).one
+Cardinal-lift-one =
+  let s1 = ULift {ℓu_1, 0} (Fin 1) in
+  let s2 : Coded {ℓu_1} s1 = ULift-coded {ℓu_1, 0} {α = Fin 1} ⦃cα = Fin-coded {n = 1}⦄ in
+  Cardinal-mk_eq-one {ℓu_1 ⊔ ℓu_2} (ULift {ℓu_2, ℓu_1} s1) (ULift-coded {ℓu_2, ℓu_1} {α = s1} ⦃cα = s2⦄)
+  (inst_subsingleton_u_lift {ℓu_1, ℓu_2} s1 s2 (inst_subsingleton_u_lift {0, ℓu_1} (Fin 1) (Fin-coded {n = 1})
+  Fin-subsingleton_one)) (ULift-inst_nonempty_mathlib {ℓu_1, ℓu_2} s1 (ULift-inst_nonempty_mathlib {0, ℓu_1}
+  (Fin 1) (inst_nonempty_of_inhabited {0} (Fin 1) (Fin-inst_inhabited {n = 1} ⦃i1 = Nat-inst_ne_zero_succ 0⦄))))
+
+abbrev pub Cardinal-mk_sum {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Sum {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) →
+    let s2 : Coded {ℓu ⊔ ℓv} s1 = Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    ◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu ⊔ ℓv}} (Cardinal-mk {ℓu ⊔ ℓv} s1 ⦃ca = s2⦄)
+    ((Cardinal-inst_add {ℓu ⊔ ℓv}).add (Cardinal-lift {ℓv, ℓu} (Cardinal-mk {ℓu} α ⦃ca = cα⦄))
+    (Cardinal-lift {ℓu, ℓv} (Cardinal-mk {ℓv} β ⦃ca = cβ⦄)))
+Cardinal-mk_sum = λ α. λ cα. λ β.
+  let s1 = Sum {ℓu, ℓv} α β in
+  λ cβ.
+  let s2 : Coded {ℓu ⊔ ℓv} s1 = Sum-coded {ℓu, ℓv} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  let s3 = ULift {ℓv, ℓu} α in
+  let s4 : Coded {ℓu ⊔ ℓv} s3 = ULift-coded {ℓv, ℓu} {α = α} ⦃cα = cα⦄ in
+  let s5 = ULift {ℓu, ℓv} β in
+  let s6 : Coded {ℓu ⊔ ℓv} s5 = ULift-coded {ℓu, ℓv} {α = β} ⦃cα = cβ⦄ in
+  Cardinal-mk_congr {ℓu ⊔ ℓv} s1 s2 (Sum {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s3 s5) (Sum-coded {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  {α = s3} ⦃cα = s4⦄ {β = s5} ⦃cβ = s6⦄) (Equiv-sum_congr {ℓu ⊔ ℓv, ℓv, ℓu ⊔ ℓv, ℓu}
+  {α₁ = α} ⦃cα₁ = cα⦄ {α₂ = s3} ⦃cα₂ = s4⦄ {β₁ = β} ⦃cβ₁ = cβ⦄ {β₂ = s5} ⦃cβ₂ = s6⦄
+  (Equiv-symm {ℓu ⊔ ℓv, ℓu} {α = s3} {β = α} (Equiv-ulift {ℓv, ℓu} {α = α})) (Equiv-symm {ℓu ⊔ ℓv, ℓv}
+  {α = s5} {β = β} (Equiv-ulift {ℓu, ℓv} {α = β})))
+
+abbrev pub Cardinal-power_add {ℓu_1} :
+    let s1 : Cardinal {ℓu_1} → Cardinal {ℓu_1} → Cardinal {ℓu_1} = (Cardinal-inst_pow_cardinal {ℓu_1}).pow in
+    let s2 = (Cardinal-inst_add {ℓu_1}).add in
+    let s3 = (Cardinal-inst_mul {ℓu_1}).mul in
+    (a : Cardinal {ℓu_1}) → (b : Cardinal {ℓu_1}) → (c : Cardinal {ℓu_1}) →
+    let s4 : Cardinal {ℓu_1} = s1 a (s2 b c) in
+    let s5 : Cardinal {ℓu_1} = s3 (s1 a b) (s1 a c) in
+    ◌≡◌ {ℓu_1 + 1} {A = Cardinal {ℓu_1}} s4 s5
+Cardinal-power_add =
+  let s1 : Cardinal {ℓu_1} → Cardinal {ℓu_1} → Cardinal {ℓu_1} = (Cardinal-inst_pow_cardinal {ℓu_1}).pow in
+  let s2 = (Cardinal-inst_add {ℓu_1}).add in
+  let s3 = (Cardinal-inst_mul {ℓu_1}).mul in
+  λ a. λ b. λ c.
+  let s4 : Cardinal {ℓu_1} = s1 a (s2 b c) in
+  let s5 : Cardinal {ℓu_1} = s3 (s1 a b) (s1 a c) in
+  ≡ᵖ_elim {ℓu_1 + 1} (Cardinal {ℓu_1}) (Cardinal-coded {ℓu_1}) s4 s5 (Cardinal-induction_on₃ {ℓu_1, ℓu_1, ℓu_1}
+  (λ a1 b1 c1. Eqᵖ {ℓu_1 + 1} (Cardinal {ℓu_1}) (s1 a1 (s2 b1 c1)) (s3 (s1 a1 b1) (s1 a1 c1))) a b c (λ α β γ.
+  let s6 = β.carrier → α.carrier in
+  let s7 = Sum {ℓu_1, ℓu_1} β.carrier γ.carrier in
+  let s8 = s7 → α.carrier in
+  let s9 : Coded {ℓu_1} s8 = Π_coded' {ℓu_1, ℓu_1} s7 (λ _. α.carrier) (Sum-coded {ℓu_1, ℓu_1} {α = β.carrier}
+  ⦃cα = β.coded⦄ {β = γ.carrier} ⦃cβ = γ.coded⦄) (λ _. α.coded) in
+  let s10 = γ.carrier → α.carrier in
+  let s11 = Prod {ℓu_1, ℓu_1} s6 s10 in
+  let s12 : Coded {ℓu_1} s11 = Prod-coded {ℓu_1, ℓu_1} s6 ⦃cα = Π_coded' {ℓu_1, ℓu_1} β.carrier (λ _. α.carrier)
+  β.coded (λ _. α.coded)⦄ s10 ⦃cβ = Π_coded' {ℓu_1, ℓu_1} γ.carrier (λ _. α.carrier) γ.coded (λ _. α.coded)⦄ in
+  ≡ᵖ_intro {ℓu_1 + 1} (Cardinal {ℓu_1}) (Cardinal-mk {ℓu_1} s8 ⦃ca = s9⦄) (Cardinal-mk {ℓu_1} s11
+  ⦃ca = s12⦄) (Cardinal-mk_congr {ℓu_1} s8 s9 s11 s12 (Equiv-sum_arrow_equiv_prod_arrow {ℓu_1, ℓu_1, ℓu_1}
+  β.carrier γ.carrier α.carrier))))
+
+abbrev pub Cardinal-mk_option {ℓu} :
+    let s1 : Cardinal {ℓu} → Cardinal {ℓu} → Cardinal {ℓu} = (Cardinal-inst_add {ℓu}).add in
+    let s2 : Cardinal {ℓu} = (Cardinal-inst_one {ℓu}).one in
+    (α : Type ℓu) →
+    let s3 = Option {ℓu} α in
+    (cα : Coded {ℓu} α) →
+    let s4 : Coded {ℓu} s3 = Option-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+    let s5 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+    let s6 : Cardinal {ℓu} = s1 s5 s2 in
+    ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk {ℓu} s3 ⦃ca = s4⦄) s6
+Cardinal-mk_option =
+  let s1 : Cardinal {ℓu} → Cardinal {ℓu} → Cardinal {ℓu} = (Cardinal-inst_add {ℓu}).add in
+  let s2 : Cardinal {ℓu} = (Cardinal-inst_one {ℓu}).one in
+  λ α.
+  let s3 = Option {ℓu} α in
+  λ cα.
+  let s4 : Coded {ℓu} s3 = Option-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  let s5 : Cardinal {ℓu} = Cardinal-mk {ℓu} α ⦃ca = cα⦄ in
+  let s6 : Cardinal {ℓu} = s1 s5 s2 in
+  coe 1 0 (i. ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Equiv-cardinal_eq {ℓu} s3 s4 (Sum {ℓu, ℓu} α (PUnit {ℓu}))
+  (Sum-coded {ℓu, ℓu} {α = α} ⦃cα = cα⦄ {β = PUnit {ℓu}} ⦃cβ = PUnit-coded {ℓu}⦄) (Equiv-option_equiv_sum_p_unit {ℓu, ℓu}
+  α) i) s6) (coe 1 0 (i. ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (Cardinal-mk_sum {ℓu, ℓu} α cα (PUnit {ℓu})
+  (PUnit-coded {ℓu}) i) s6) (coe 1 0 (i. ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} (s1 (Cardinal-lift {ℓu, ℓu}
+  s5) (Cardinal-lift {ℓu, ℓu} (Cardinal-mk_eq-one {ℓu} (PUnit {ℓu}) (PUnit-coded {ℓu}) (inst_subsingleton_p_unit {ℓu})
+  (inst_nonempty_of_inhabited {ℓu} (PUnit {ℓu}) (inst_inhabited_p_unit {ℓu})) i))) s6) (coe 1 0 (i. ◌≡◌ {ℓu + 1}
+  {A = Cardinal {ℓu}} (s1 (Cardinal-lift-id {ℓu} s5 i) (Cardinal-lift {ℓu, ℓu} s2)) s6) (λ i. s1 s5 (Cardinal-lift-id {ℓu}
+  s2 i)))))
+
+abbrev pub Cardinal-lift_mk_eq' {ℓu ℓv} : (α : Type ℓu) (cα : Coded {ℓu} α) (β : Type ℓv) (cβ : Coded {ℓv}
+    β) → ◌↔◌ {(ℓu + 1) ⊔ (ℓv + 1), 0} (◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu ⊔ ℓv}}
+    (Cardinal-lift {ℓv, ℓu} (Cardinal-mk {ℓu} α ⦃ca = cα⦄)) (Cardinal-lift {ℓu, ℓv} (Cardinal-mk {ℓv}
+    β ⦃ca = cβ⦄))) (El (Nonemptyᵖ {ℓu ⊔ ℓv} (Equiv {ℓu, ℓv} α β)))
+Cardinal-lift_mk_eq' α cα β cβ = Cardinal-lift_mk_eq {ℓu, ℓv, 0} α cα β cβ
+
+abbrev pub Cardinal-power_one {ℓu} :
+    let s1 = (Cardinal-inst_pow_cardinal {ℓu}).pow in
+    let s2 = (Cardinal-inst_one {ℓu}).one in
+    (a : Cardinal {ℓu}) →
+    let s3 : Cardinal {ℓu} = s1 a s2 in
+    ◌≡◌ {ℓu + 1} {A = Cardinal {ℓu}} s3 a
+Cardinal-power_one =
+  let s1 = (Cardinal-inst_pow_cardinal {ℓu}).pow in
+  let s2 = (Cardinal-inst_one {ℓu}).one in
+  λ a.
+  let s3 : Cardinal {ℓu} = s1 a s2 in
+  let s4 = ULift {ℓu, 0} (Fin 1) in
+  let s5 : Coded {ℓu} s4 = ULift-coded {ℓu, 0} {α = Fin 1} ⦃cα = Fin-coded {n = 1}⦄ in
+  ≡ᵖ_elim {ℓu + 1} (Cardinal {ℓu}) (Cardinal-coded {ℓu}) s3 a (Cardinal-induction_on {ℓu} (λ a1. Eqᵖ {ℓu + 1}
+  (Cardinal {ℓu}) (s1 a1 s2) a1) a (λ α.
+  let s6 = s4 → α.carrier in
+  let s7 : Coded {ℓu} s6 = Π_coded' {ℓu, ℓu} s4 (λ _. α.carrier) s5 (λ _. α.coded) in
+  ≡ᵖ_intro {ℓu + 1} (Cardinal {ℓu}) (Cardinal-mk {ℓu} s6 ⦃ca = s7⦄) (Cardinal-mk {ℓu} α.carrier
+  ⦃ca = α.coded⦄) (Cardinal-mk_congr {ℓu} s6 s7 α.carrier α.coded (Equiv-fun_unique {ℓu, ℓu} s4 ⦃cα = s5⦄
+  α.carrier ⦃cβ = α.coded⦄ ⦃i1 = ULift-inst_unique {0, ℓu} {α = Fin 1} ⦃cα = Fin-coded {n = 1}⦄
+  ⦃i1 = Fin-inst_unique⦄⦄))))
+
+abbrev pub Cardinal-prod-const {ℓu ℓv} :
+    let s1 = (Cardinal-inst_pow_cardinal {ℓu ⊔ ℓv}).pow in
+    (ι : Type ℓu) → (cι : Coded {ℓu} ι) →
+    let s2 = Cardinal-prod {ℓu, ℓv} {ι = ι} ⦃cι = cι⦄ in
+    let s3 = Cardinal-lift {ℓv, ℓu} (Cardinal-mk {ℓu} ι ⦃ca = cι⦄) in
+    (a : Cardinal {ℓv}) →
+    let s4 : Cardinal {ℓu ⊔ ℓv} = s2 (λ _. a) in
+    let s5 : Cardinal {ℓu ⊔ ℓv} = s1 (Cardinal-lift {ℓu, ℓv} a) s3 in
+    ◌≡◌ {(ℓu + 1) ⊔ (ℓv + 1)} {A = Cardinal {ℓu ⊔ ℓv}} s4 s5
+Cardinal-prod-const =
+  let s1 = (Cardinal-inst_pow_cardinal {ℓu ⊔ ℓv}).pow in
+  λ ι. λ cι.
+  let s2 = Cardinal-prod {ℓu, ℓv} {ι = ι} ⦃cι = cι⦄ in
+  let s3 = Cardinal-lift {ℓv, ℓu} (Cardinal-mk {ℓu} ι ⦃ca = cι⦄) in
+  λ a.
+  let s4 : Cardinal {ℓu ⊔ ℓv} = s2 (λ _. a) in
+  let s5 : Cardinal {ℓu ⊔ ℓv} = s1 (Cardinal-lift {ℓu, ℓv} a) s3 in
+  let s6 = ULift {ℓv, ℓu} ι in
+  let s7 : Coded {ℓu ⊔ ℓv} s6 = ULift-coded {ℓv, ℓu} {α = ι} ⦃cα = cι⦄ in
+  ≡ᵖ_elim {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-coded {ℓu ⊔ ℓv}) s4 s5 (Cardinal-induction_on {ℓv}
+  (λ a1. Eqᵖ {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (s2 (λ _. a1)) (s1 (Cardinal-lift {ℓu, ℓv}
+  a1) s3)) a (λ x.
+  let s8 = Quotient-out {ℓv + 1} {α = U {ℓv}} ⦃cα = U-coded {ℓv}⦄ {s = Cardinal-is_equivalent {ℓv}}
+  (Cardinal-mk {ℓv} x.carrier ⦃ca = x.coded⦄) in
+  let s9 = s8.carrier in
+  let s10 = ι → s9 in
+  let s11 : Coded {ℓv} s9 = s8.coded in
+  let s12 : Coded {ℓu ⊔ ℓv} s10 = Π_coded' {ℓu, ℓv} ι (λ _. s9) cι (λ _. s11) in
+  let s13 = ULift {ℓu, ℓv} x.carrier in
+  let s14 = s6 → s13 in
+  let s15 : Coded {ℓu ⊔ ℓv} s13 = ULift-coded {ℓu, ℓv} {α = x.carrier} ⦃cα = x.coded⦄ in
+  let s16 : Coded {ℓu ⊔ ℓv} s14 = Π_coded' {ℓu ⊔ ℓv, ℓu ⊔ ℓv} s6 (λ _. s13) s7 (λ _. s15) in
+  ≡ᵖ_intro {(ℓu + 1) ⊔ (ℓv + 1)} (Cardinal {ℓu ⊔ ℓv}) (Cardinal-mk {ℓu ⊔ ℓv} s10 ⦃ca = s12⦄)
+  (Cardinal-mk {ℓu ⊔ ℓv} s14 ⦃ca = s16⦄) (Cardinal-mk_congr {ℓu ⊔ ℓv} s10 s12 s14 s16 (Equiv-pi_congr {ℓv, ℓu ⊔ ℓv, ℓu, ℓu ⊔ ℓv}
+  {α = ι} ⦃cα = cι⦄ {β = s6} ⦃cβ = s7⦄ {W = λ _. s9} ⦃cW = λ _. s11⦄ {Z = λ _. s13} ⦃cZ = λ _. s15⦄
+  (Equiv-symm {ℓu ⊔ ℓv, ℓu} {α = s6} {β = ι} (Equiv-ulift {ℓv, ℓu} {α = ι})) (λ _. Equiv-trans {ℓv, ℓv, ℓu ⊔ ℓv}
+  {α = s9} ⦃cα = s11⦄ {β = x.carrier} ⦃cβ = x.coded⦄ {γ = s13} ⦃cγ = s15⦄ (Cardinal-out_mk_equiv {ℓv}
+  {α = x.carrier} ⦃cα = x.coded⦄) (Equiv-symm {ℓu ⊔ ℓv, ℓv} {α = s13} {β = x.carrier} (Equiv-ulift {ℓu, ℓv}
+  {α = x.carrier})))))))

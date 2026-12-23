@@ -1,0 +1,568 @@
+//! Looks for a reducible configuration in every map that fits a part.
+
+use crate::part::{Part, Place, Sector, sector_at};
+use crate::quiz::{Entries, Question, Table, place};
+use crate::range::{Range, any};
+use std::marker::Model;
+
+/// Where a dart is, seen from the spoke before a sector.
+#[derive(Clone, Copy)]
+enum Spot {
+    Nowhere,
+    Hub,
+    HubL,
+    HubR,
+    Top,
+    HatL,
+    HatR,
+    Fan0L,
+    Fan1L,
+    Fan2L,
+    Fan3L,
+    Fan0R,
+    Fan1R,
+    Fan2R,
+    Fan3R,
+}
+
+impl Model for Spot {
+    ghost Value = { specs.find.Spot };
+    ghost Nowhere = { specs.find.Nowhere };
+    ghost Hub = { specs.find.Hub };
+    ghost HubL = { specs.find.HubL };
+    ghost HubR = { specs.find.HubR };
+    ghost Top = { specs.find.Top };
+    ghost HatL = { specs.find.HatL };
+    ghost HatR = { specs.find.HatR };
+    ghost Fan0L = { specs.find.Fan0L };
+    ghost Fan1L = { specs.find.Fan1L };
+    ghost Fan2L = { specs.find.Fan2L };
+    ghost Fan3L = { specs.find.Fan3L };
+    ghost Fan0R = { specs.find.Fan0R };
+    ghost Fan1R = { specs.find.Fan1R };
+    ghost Fan2R = { specs.find.Fan2R };
+    ghost Fan3R = { specs.find.Fan3R };
+}
+
+/// A dart by its spot and the number of sectors before it, which goes twice around.
+#[derive(Clone, Copy)]
+struct Dart {
+    spot: Spot,
+    position: usize,
+}
+
+impl Model for Dart {
+    ghost Value = { specs.find.Dart };
+    ghost Dart = { λ spot position. specs.find.dart spot position };
+}
+
+/// One range of a part.
+#[derive(Clone, Copy)]
+struct Slot {
+    sector: usize,
+    place: Place,
+}
+
+impl Model for Slot {
+    ghost Value = { specs.find.Slot };
+    ghost Slot = { λ sector place. specs.find.slot sector place };
+}
+
+fn dart(spot: Spot, position: usize) -> Dart
+    ensures { result ≡ specs.find.dart spot position }
+{
+    Dart { spot, position }
+}
+
+fn index(size: usize, n: usize) -> usize
+    ensures { result ≡ specs.find.index size n }
+{
+    if n < size { n } else { n - size }
+}
+
+/// The sector after a position.
+fn after(size: usize, n: usize) -> Option<usize>
+    ensures { result ≡ specs.find.after size n }
+{
+    assert!(size < 1000);
+    if n < 2 * size { Some(index(size, n)) } else { None }
+}
+
+/// The sector before a position.
+fn before(size: usize, n: usize) -> Option<usize>
+    ensures { result ≡ specs.find.before size n }
+{
+    if n == 0 { None } else { after(size, n - 1) }
+}
+
+fn slot_in(sector: Option<usize>, place: Place) -> Option<Slot>
+    ensures { result ≡ specs.find.slot_in sector place }
+{
+    match sector {
+        None => None,
+        Some(sector) => Some(Slot { sector, place }),
+    }
+}
+
+/// The fan of a sector by its place from the end.
+fn last_fan(sector: Sector) -> Option<Place>
+    ensures { result ≡ specs.find.last_fan sector }
+{
+    match sector {
+        Sector::Plain(_, _) => None,
+        Sector::Six(_, _) => Some(Place::Fan1),
+        Sector::Seven(_, _, _) => Some(Place::Fan2),
+        Sector::Eight(_, _, _, _) => Some(Place::Fan3),
+    }
+}
+
+fn second_last_fan(sector: Sector) -> Option<Place>
+    ensures { result ≡ specs.find.second_last_fan sector }
+{
+    match sector {
+        Sector::Seven(_, _, _) => Some(Place::Fan1),
+        Sector::Eight(_, _, _, _) => Some(Place::Fan2),
+        _ => None,
+    }
+}
+
+fn third_last_fan(sector: Sector) -> Option<Place>
+    ensures { result ≡ specs.find.third_last_fan sector }
+{
+    match sector {
+        Sector::Eight(_, _, _, _) => Some(Place::Fan1),
+        _ => None,
+    }
+}
+
+fn slot_of(sector: usize, place: Option<Place>) -> Option<Slot>
+    ensures { result ≡ specs.find.slot_of sector place }
+{
+    match place {
+        None => None,
+        Some(place) => Some(Slot { sector, place }),
+    }
+}
+
+/// The range that says how many sides the dart's face has. There is none for the hub and for no dart.
+fn slot_at(part: &[Sector], dart: Dart) -> Option<Slot>
+    ensures { result ≡ specs.find.slot_at part.now dart.spot dart.position }
+{
+    let size = part.len();
+    let n = dart.position;
+    match dart.spot {
+        Spot::Nowhere => None,
+        Spot::Hub => None,
+        Spot::HubL => slot_in(before(size, n), Place::Spoke),
+        Spot::HubR => slot_in(after(size, n), Place::Spoke),
+        Spot::Top => slot_in(after(size, n), Place::Hat),
+        Spot::HatL => slot_in(before(size, n), Place::Spoke),
+        Spot::HatR => slot_in(after(size, n), Place::Spoke),
+        Spot::Fan0L => slot_in(after(size, n), Place::Hat),
+        Spot::Fan1L => match before(size, n) {
+            None => None,
+            Some(i) => slot_of(i, last_fan(sector_at(part, i))),
+        },
+        Spot::Fan2L => match before(size, n) {
+            None => None,
+            Some(i) => slot_of(i, second_last_fan(sector_at(part, i))),
+        },
+        Spot::Fan3L => match before(size, n) {
+            None => None,
+            Some(i) => slot_of(i, third_last_fan(sector_at(part, i))),
+        },
+        Spot::Fan0R => slot_in(before(size, n), Place::Hat),
+        Spot::Fan1R => slot_in(before(size, n), Place::Fan1),
+        Spot::Fan2R => slot_in(before(size, n), Place::Fan2),
+        Spot::Fan3R => slot_in(before(size, n), Place::Fan3),
+    }
+}
+
+fn is_hub(spot: Spot) -> bool
+    ensures { result ≡ specs.find.is_hub spot }
+{
+    match spot {
+        Spot::Hub => true,
+        _ => false,
+    }
+}
+
+fn range_at(part: &[Sector], dart: Dart) -> Range
+    ensures { result ≡ specs.find.range_at part.now dart }
+{
+    if is_hub(dart.spot) {
+        return Range::exactly(if part.len() <= 8 { part.len() as u8 } else { 9 });
+    }
+    match slot_at(part, dart) {
+        None => any(),
+        Some(slot) => sector_at(part, slot.sector).get(slot.place),
+    }
+}
+
+/// The position before. It wraps around to the middle.
+fn back(size: usize, n: usize) -> usize
+    ensures { result ≡ specs.find.back size n }
+{
+    assert!(size > 0);
+    if n == 0 {
+        size - 1
+    } else if n == 1 {
+        size
+    } else {
+        n - 1
+    }
+}
+
+fn on(size: usize, n: usize) -> usize
+    ensures { result ≡ specs.find.on size n }
+{
+    assert!(size < 1000 && n < 10000);
+    if n == 2 * size {
+        size + 1
+    } else if n + 1 == 2 * size {
+        size
+    } else {
+        n + 1
+    }
+}
+
+/// The first fan's spot from the left of a sector. A loose one may end a range that goes to 6.
+fn fan_left(loose: bool, sector: Sector) -> Spot
+    ensures { result ≡ specs.find.fan_left loose sector }
+{
+    match sector {
+        Sector::Plain(s, _) => {
+            if s.is_five() {
+                Spot::Fan0L
+            } else if loose && s.high == 6 {
+                Spot::Fan1L
+            } else {
+                Spot::Nowhere
+            }
+        }
+        Sector::Six(_, _) => Spot::Fan1L,
+        Sector::Seven(_, _, _) => Spot::Fan2L,
+        Sector::Eight(_, _, _, _) => Spot::Fan3L,
+    }
+}
+
+fn fan_right(loose: bool, sector: Sector) -> Spot
+    ensures { result ≡ specs.find.fan_right loose sector }
+{
+    match sector {
+        Sector::Plain(s, _) => {
+            if s.is_five() {
+                Spot::Fan0R
+            } else if loose && s.high == 6 {
+                Spot::Fan1R
+            } else {
+                Spot::Nowhere
+            }
+        }
+        Sector::Six(_, _) => Spot::Fan1R,
+        Sector::Seven(_, _, _) => Spot::Fan2R,
+        Sector::Eight(_, _, _, _) => Spot::Fan3R,
+    }
+}
+
+fn fan_after(loose: bool, part: &[Sector], n: usize) -> Spot
+    ensures { result ≡ specs.find.fan_after loose part.now n }
+{
+    match after(part.len(), n) {
+        None => Spot::Nowhere,
+        Some(i) => fan_left(loose, sector_at(part, i)),
+    }
+}
+
+fn fan_before(loose: bool, part: &[Sector], n: usize) -> Spot
+    ensures { result ≡ specs.find.fan_before loose part.now n }
+{
+    match before(part.len(), n) {
+        None => Spot::Nowhere,
+        Some(i) => fan_right(loose, sector_at(part, i)),
+    }
+}
+
+fn to_left(loose: bool, part: &[Sector], d: Dart) -> Dart
+    ensures { result ≡ specs.find.to_left loose part.now d.spot d.position }
+{
+    let size = part.len();
+    let n = d.position;
+    match d.spot {
+        Spot::Hub => dart(Spot::HubL, back(size, n)),
+        Spot::HubL => dart(Spot::Top, n),
+        Spot::HubR => dart(Spot::HubR, on(size, n)),
+        Spot::Top => dart(fan_after(false, part, n), on(size, n)),
+        Spot::HatL => dart(fan_before(loose, part, n), n),
+        Spot::HatR => dart(Spot::Hub, n),
+        Spot::Fan0L => dart(Spot::HatR, n),
+        Spot::Fan1L => dart(Spot::Fan0L, n),
+        Spot::Fan2L => dart(Spot::Fan1L, n),
+        Spot::Fan3L => dart(Spot::Fan2L, n),
+        _ => dart(Spot::Nowhere, n),
+    }
+}
+
+fn to_right(loose: bool, part: &[Sector], d: Dart) -> Dart
+    ensures { result ≡ specs.find.to_right loose part.now d.spot d.position }
+{
+    let size = part.len();
+    let n = d.position;
+    match d.spot {
+        Spot::Hub => dart(Spot::HubR, on(size, n)),
+        Spot::HubL => dart(Spot::HubL, back(size, n)),
+        Spot::HubR => dart(Spot::Top, n),
+        Spot::Top => dart(fan_before(false, part, n), n),
+        Spot::HatL => dart(Spot::Hub, n),
+        Spot::HatR => dart(fan_after(loose, part, n), on(size, n)),
+        Spot::Fan0R => dart(Spot::HatL, back(size, n)),
+        Spot::Fan1R => dart(Spot::Fan0R, n),
+        Spot::Fan2R => dart(Spot::Fan1R, n),
+        Spot::Fan3R => dart(Spot::Fan2R, n),
+        _ => dart(Spot::Nowhere, n),
+    }
+}
+
+fn has_top(part: &[Sector], d: Dart, arity: u8) -> bool
+    ensures { result ≡ specs.find.has_top part.now d arity }
+{
+    arity <= 8 && range_at(part, d).high == arity
+}
+
+/// Whether the question's answers are the highest arities of the ranges.
+fn fits(part: &[Sector], d: Dart, question: &Question) -> bool
+    ensures { result ≡ specs.find.fits part.now d question.now }
+{
+    match question {
+        Question::Ask0 => true,
+        Question::Ask1(a) => has_top(part, d, *a),
+        Question::AskL(a, q) => has_top(part, d, *a) && fits(part, to_left(true, part, d), q),
+        Question::AskR(a, q) => has_top(part, d, *a) && fits(part, to_right(true, part, d), q),
+        Question::AskLR(a, l, r) => {
+            has_top(part, d, *a)
+                && (fits(part, to_left(false, part, d), l) && fits(part, to_right(false, part, d), r))
+        }
+        Question::AskLL(a, q) => {
+            let next = to_left(false, part, d);
+            has_top(part, next, *a) && fits(part, to_left(false, part, next), q)
+        }
+        Question::AskRR(a, q) => {
+            let next = to_right(false, part, d);
+            has_top(part, next, *a) && fits(part, to_right(false, part, next), q)
+        }
+    }
+}
+
+/// The part that starts at sector `i`, with another range at a place of it.
+fn changed(part: &[Sector], i: usize, place: Place, range: Range) -> Part
+    ensures { result ≡ specs.find.changed part.now i place range }
+{
+    let mut new = Vec::new();
+    new.push(sector_at(part, i).with(place, range));
+    assert!(i < part.len());
+    new.extend_from_slice(&part[i + 1..]);
+    new.extend_from_slice(&part[..i]);
+    new
+}
+
+/// Whether the range has no top to lose, or leaves a part that also holds a configuration.
+fn cut(table: &Table, fuel: usize, part: &[Sector], i: usize, place: Place) -> bool
+    ensures { result ≡ specs.find.cut (specs.find.finds table.now fuel) part.now i place }
+{
+    match sector_at(part, i).get(place).lower() {
+        None => true,
+        Some(range) => finds(table, fuel, &changed(part, i, place, range)),
+    }
+}
+
+fn cut_dart(table: &Table, fuel: usize, part: &[Sector], d: Dart) -> bool
+    ensures { result ≡ specs.find.cut_dart (specs.find.finds table.now fuel) part.now d }
+{
+    match slot_at(part, d) {
+        None => true,
+        Some(slot) => cut(table, fuel, part, slot.sector, slot.place),
+    }
+}
+
+/// Whether each range that the question asks for can lose its top.
+fn cut_all(table: &Table, fuel: usize, part: &[Sector], d: Dart, question: &Question) -> bool
+    ensures { result ≡ specs.find.cut_all (specs.find.finds table.now fuel) part.now d question.now }
+{
+    match question {
+        Question::Ask0 => true,
+        Question::Ask1(_) => cut_dart(table, fuel, part, d),
+        Question::AskL(_, q) => {
+            cut_dart(table, fuel, part, d) && cut_all(table, fuel, part, to_left(true, part, d), q)
+        }
+        Question::AskR(_, q) => {
+            cut_dart(table, fuel, part, d) && cut_all(table, fuel, part, to_right(true, part, d), q)
+        }
+        Question::AskLR(_, l, r) => {
+            cut_dart(table, fuel, part, d)
+                && (cut_all(table, fuel, part, to_left(false, part, d), l)
+                    && cut_all(table, fuel, part, to_right(false, part, d), r))
+        }
+        Question::AskLL(_, q) => {
+            let next = to_left(false, part, d);
+            cut_dart(table, fuel, part, next) && cut_all(table, fuel, part, to_left(false, part, next), q)
+        }
+        Question::AskRR(_, q) => {
+            let next = to_right(false, part, d);
+            cut_dart(table, fuel, part, next) && cut_all(table, fuel, part, to_right(false, part, next), q)
+        }
+    }
+}
+
+/// Whether the first entry that fits is reducible.
+fn first_fit(table: &Table, fuel: usize, part: &[Sector], d1: Dart, d2: Dart, d3: Dart, entries: &Entries) -> bool
+    ensures { result ≡ specs.find.first_fit (specs.find.finds table.now fuel) part.now d1 d2 d3 entries.now }
+{
+    match entries {
+        Entries::End => false,
+        Entries::More(q1, q2, q3, rest) => {
+            if fits(part, d3, q3) && (fits(part, d2, q2) && fits(part, d1, q1)) {
+                cut_all(table, fuel, part, d1, q1)
+                    && (cut_all(table, fuel, part, d2, q2) && cut_all(table, fuel, part, d3, q3))
+            } else {
+                first_fit(table, fuel, part, d1, d2, d3, rest)
+            }
+        }
+    }
+}
+
+fn look(table: &Table, fuel: usize, part: &[Sector], a: usize, b: u8, c: u8, d1: Dart, d2: Dart, d3: Dart) -> bool
+    ensures { result ≡ specs.find.look table.now (specs.find.finds table.now fuel) part.now a b c d1 d2 d3 }
+{
+    if a < 5 || a > 11 || b > 8 || c > 8 {
+        return false;
+    }
+    let i = place(a as u8, b, c);
+    assert!(i < table.entries.len());
+    first_fit(table, fuel, part, d1, d2, d3, &table.entries[i])
+}
+
+/// The same around a face that is not the hub.
+fn look_small(table: &Table, fuel: usize, part: &[Sector], a: u8, b: u8, c: u8, d1: Dart, d2: Dart, d3: Dart) -> bool
+    ensures { result ≡ specs.find.look_small table.now (specs.find.finds table.now fuel) part.now a b c d1 d2 d3 }
+{
+    a <= 8 && look(table, fuel, part, a as usize, b, c, d1, d2, d3)
+}
+
+/// The triangles behind the sector after position `n`, which is `here`. The next is `next`.
+fn finds_behind(table: &Table, fuel: usize, part: &[Sector], n: usize, here: Sector, next: Sector) -> bool
+    ensures { result ≡ specs.find.finds_behind table.now (specs.find.finds table.now fuel) part.now n here next }
+{
+    assert!(n < 1000);
+    let j = index(part.len(), n);
+    let k = index(part.len(), n + 1);
+    let none = dart(Spot::Nowhere, n + 1);
+    let left = dart(Spot::HatL, n);
+    let right = dart(Spot::HatR, n + 1);
+    let after = next.hat().high;
+    match here {
+        Sector::Plain(s, h) => {
+            s.is_five()
+                && (look_small(table, fuel, part, 5, h.high, after, right, left, none)
+                    && (cut(table, fuel, part, k, Place::Hat) && cut(table, fuel, part, j, Place::Hat)))
+        }
+        Sector::Six(h, a) => {
+            if look_small(table, fuel, part, 6, h.high, a.high, dart(Spot::Fan0L, n + 1), left, none) {
+                return cut(table, fuel, part, j, Place::Fan1) && cut(table, fuel, part, j, Place::Hat);
+            }
+            look_small(table, fuel, part, 6, a.high, after, right, dart(Spot::Fan0R, n + 1), none)
+                && (cut(table, fuel, part, k, Place::Hat) && cut(table, fuel, part, j, Place::Fan1))
+        }
+        Sector::Seven(h, a, b) => {
+            if look_small(table, fuel, part, 7, h.high, a.high, dart(Spot::Fan1L, n + 1), left, none) {
+                return cut(table, fuel, part, j, Place::Fan1) && cut(table, fuel, part, j, Place::Hat);
+            }
+            let (l, r) = (dart(Spot::Fan0L, n + 1), dart(Spot::Fan0R, n + 1));
+            if look_small(table, fuel, part, 7, a.high, b.high, l, r, none) {
+                return cut(table, fuel, part, j, Place::Fan2) && cut(table, fuel, part, j, Place::Fan1);
+            }
+            look_small(table, fuel, part, 7, b.high, after, right, dart(Spot::Fan1R, n + 1), none)
+                && (cut(table, fuel, part, k, Place::Hat) && cut(table, fuel, part, j, Place::Fan2))
+        }
+        Sector::Eight(h, a, b, c) => {
+            if look_small(table, fuel, part, 8, h.high, a.high, dart(Spot::Fan2L, n + 1), left, none) {
+                return cut(table, fuel, part, j, Place::Fan1) && cut(table, fuel, part, j, Place::Hat);
+            }
+            let (l, r) = (dart(Spot::Fan1L, n + 1), dart(Spot::Fan0R, n + 1));
+            if look_small(table, fuel, part, 8, a.high, b.high, l, r, none) {
+                return cut(table, fuel, part, j, Place::Fan2) && cut(table, fuel, part, j, Place::Fan1);
+            }
+            let (l, r) = (dart(Spot::Fan0L, n + 1), dart(Spot::Fan1R, n + 1));
+            if look_small(table, fuel, part, 8, b.high, c.high, l, r, none) {
+                return cut(table, fuel, part, j, Place::Fan3) && cut(table, fuel, part, j, Place::Fan2);
+            }
+            look_small(table, fuel, part, 8, c.high, after, right, dart(Spot::Fan2R, n + 1), none)
+                && (cut(table, fuel, part, k, Place::Hat) && cut(table, fuel, part, j, Place::Fan3))
+        }
+    }
+}
+
+/// The same with the two triangles at the hub first.
+fn finds_around(table: &Table, fuel: usize, part: &[Sector], n: usize, last: Sector, here: Sector, next: Sector) -> bool
+    ensures { result ≡ specs.find.finds_around table.now (specs.find.finds table.now fuel) part.now n last here next }
+{
+    assert!(0 < n && n < 1000);
+    let size = part.len();
+    let i = index(size, n - 1);
+    let j = index(size, n);
+    let (before, spoke) = (last.spoke().high, here.spoke().high);
+    if spoke > 8 {
+        return false;
+    }
+    let left = dart(Spot::HubL, back(size, n));
+    if look(table, fuel, part, size, before, spoke, dart(Spot::HubR, n + 1), left, dart(Spot::Top, n)) {
+        return cut(table, fuel, part, j, Place::Spoke) && cut(table, fuel, part, i, Place::Spoke);
+    }
+    let next_fan = dart(fan_after(true, part, n), n + 1);
+    let last_fan = dart(fan_before(true, part, n), n);
+    if look_small(table, fuel, part, spoke, before, here.hat().high, next_fan, dart(Spot::Hub, n), last_fan) {
+        return cut(table, fuel, part, j, Place::Hat)
+            && (cut(table, fuel, part, i, Place::Spoke) && cut(table, fuel, part, j, Place::Spoke));
+    }
+    finds_behind(table, fuel, part, n, here, next)
+}
+
+fn finds_at(table: &Table, fuel: usize, part: &[Sector], n: usize) -> bool
+    ensures { result ≡ specs.find.finds_at table.now (specs.find.finds table.now fuel) part.now n }
+{
+    assert!(0 < n && n < 1000);
+    let last = sector_at(part, index(part.len(), n - 1));
+    let here = sector_at(part, index(part.len(), n));
+    let next = sector_at(part, index(part.len(), n + 1));
+    finds_around(table, fuel, part, n, last, here, next)
+}
+
+/// From position `n` on, for `left` more.
+fn finds_from(table: &Table, fuel: usize, part: &[Sector], n: usize, left: usize) -> bool
+    ensures { result ≡ specs.find.finds_from table.now (specs.find.finds table.now fuel) part.now n left }
+{
+    if left == 0 {
+        return false;
+    }
+    assert!(n < 1000);
+    finds_at(table, fuel, part, n) || finds_from(table, fuel, part, n + 1, left - 1)
+}
+
+/// Whether every map that fits the part holds a configuration, when at most `fuel` ranges are cut on the way.
+fn finds(table: &Table, fuel: usize, part: &[Sector]) -> bool
+    ensures { result ≡ specs.find.finds table.now fuel part.now }
+{
+    if fuel == 0 {
+        return false;
+    }
+    let size = part.len();
+    assert!(size > 0);
+    finds_from(table, fuel - 1, part, size - 1, size)
+}
+
+/// Whether every map that fits `part` holds a reducible configuration of the table.
+pub fn is_reducible(table: &Table, part: &[Sector]) -> bool
+    ensures { result ≡ specs.find.is_reducible table.now part.now }
+{
+    let size = part.len();
+    5 <= size && size <= 11 && finds(table, size * 12, part)
+}

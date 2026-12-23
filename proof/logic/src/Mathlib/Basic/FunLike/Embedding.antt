@@ -1,0 +1,49 @@
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Primitives use propext
+from ml.Base.Prop use Ω
+from ml.Init.Data.Function use Injective, Injective-eq_iff
+from ml.Mathlib.Basic.FunLike.Basic use DFunLike
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record EmbeddingLike {ℓu_1 ℓu_2 ℓu_3} (F : Type ℓu_1) (α : Type ℓu_2) (β : Type ℓu_3) ⦃i1 : DFunLike {ℓu_1, ℓu_2, ℓu_3}
+    F α (λ _. β)⦄ : Type ℓu_1 where
+  pub injective' : (f : F) → Injective {ℓu_2, ℓu_3} {α = α} {β = β} (i1.coe' f)
+
+abbrev pub EmbeddingLike-mk {ℓu_1 ℓu_2 ℓu_3} : {F : Type ℓu_1} {α : Type ℓu_2} {β : Type ℓu_3} ⦃i1 : DFunLike {ℓu_1, ℓu_2, ℓu_3}
+    F α (λ _. β)⦄ (injective' : (f : F) → Injective {ℓu_2, ℓu_3} {α = α} {β = β} (i1.coe' f)) →
+    EmbeddingLike {ℓu_1, ℓu_2, ℓu_3} F α β ⦃i1 = i1⦄
+EmbeddingLike-mk {F} {α} {β} ⦃i1⦄ injective' = record { injective' = injective' }
+
+abbrev pub EmbeddingLike-injective {ℓu_1 ℓu_2 ℓu_3} : (F : Type ℓu_1) (α : Type ℓu_2) (β : Type ℓu_3)
+    (i1 : DFunLike {ℓu_1, ℓu_2, ℓu_3} F α (λ _. β)) (i : EmbeddingLike {ℓu_1, ℓu_2, ℓu_3} F α β
+    ⦃i1 = i1⦄) (f : F) → Injective {ℓu_2, ℓu_3} {α = α} {β = β} (i1.coe' f)
+EmbeddingLike-injective F α β i1 i f = i.injective' f
+
+abbrev pub EmbeddingLike-apply_eq_iff_eq {ℓu_1 ℓu_2 ℓu_3} : (F : Type ℓu_1) → (α : Type ℓu_2) → (cα : Coded {ℓu_2}
+    α) → (β : Type ℓu_3) → (i1 : DFunLike {ℓu_1, ℓu_2, ℓu_3} F α (λ _. β)) → (i : EmbeddingLike {ℓu_1, ℓu_2, ℓu_3}
+    F α β ⦃i1 = i1⦄) → (f : F) → (x : α) → (y : α) → ◌↔◌ {ℓu_3, ℓu_2} (◌≡◌ {ℓu_3}
+    {A = β} (i1.coe' f x) (i1.coe' f y)) (◌≡◌ {ℓu_2} {A = α} x y)
+EmbeddingLike-apply_eq_iff_eq = λ F. λ α. λ cα. λ β. λ i1. λ i. λ f. λ x. λ y. Injective-eq_iff {ℓu_2, ℓu_3}
+  α cα β (i1.coe' f) (EmbeddingLike-injective {ℓu_1, ℓu_2, ℓu_3} F α β i1 i f) x y
+
+abbrev pub EmbeddingLike-apply_eq_iff_eq-simp_1 {ℓu_1 ℓu_2 ℓu_3} : (F : Type ℓu_1) → (α : Type ℓu_2) →
+    (cα : Coded {ℓu_2} α) → (β : Type ℓu_3) → (cβ : Coded {ℓu_3} β) → (i1 : DFunLike {ℓu_1, ℓu_2, ℓu_3}
+    F α (λ _. β)) → (i : EmbeddingLike {ℓu_1, ℓu_2, ℓu_3} F α β ⦃i1 = i1⦄) → (f : F) → (x : α) →
+    let s1 : β = i1.coe' f x in
+    (y : α) →
+    let s2 : β = i1.coe' f y in
+    let s3 : Ω = Eqᵖ {ℓu_3} β s1 s2 in
+    let s4 : Ω = Eqᵖ {ℓu_2} α x y in
+    ◌≡◌ {0} {A = Ω} s3 s4
+EmbeddingLike-apply_eq_iff_eq-simp_1 = λ F. λ α. λ cα. λ β. λ cβ. λ i1. λ i. λ f. λ x.
+  let s1 : β = i1.coe' f x in
+  λ y.
+  let s2 : β = i1.coe' f y in
+  let s3 : Ω = Eqᵖ {ℓu_3} β s1 s2 in
+  let s4 : Ω = Eqᵖ {ℓu_2} α x y in
+  let s5 : ◌↔◌ {ℓu_3, ℓu_2} (◌≡◌ {ℓu_3} {A = β} s1 s2) (◌≡◌ {ℓu_2} {A = α} x y) = EmbeddingLike-apply_eq_iff_eq {ℓu_1, ℓu_2, ℓu_3}
+  F α cα β i1 i f x y in
+  propext {a = s3} {b = s4} (λ x1. ≡ᵖ_intro {ℓu_2} α x y (s5.0 (≡ᵖ_elim {ℓu_3} β cβ s1 s2 x1)),
+  λ x1. ≡ᵖ_intro {ℓu_3} β s1 s2 (s5.1 (≡ᵖ_elim {ℓu_2} α cα x y x1)))

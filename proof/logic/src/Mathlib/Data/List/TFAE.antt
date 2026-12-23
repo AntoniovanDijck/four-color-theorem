@@ -1,0 +1,59 @@
+from ml.Base.Codes use Ω-coded
+from ml.Base.Data use ℕ
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, Orᵖ, Trueᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ⊤ᵖ_intro
+from ml.Base.Lemmas use eq_true
+from ml.Base.Logic use Allᵖ
+from ml.Base.Nat use Nat-sub
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.List.Basic use List-inst_membership
+from ml.Init.Data.List.Lemmas use List-mem-cons-simp_1, List-mem_of_get_elem?, List-not_mem-nil-simp_1
+from ml.Init.GetElem use List-get?internal
+from ml.Init.Prelude use List, List-cons-con, List-nil-con, Option, Option-some-con
+from ml.Init.PropLemmas use forall_eq-simp_1
+from ml.Init.SimpLemmas use iff_self, or_false
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub List-TFAEᵖ : (l : List {0} Ω) → Ω
+List-TFAEᵖ l = Allᵖ {0} Ω (λ x. Allᵖ {0} (El ((List-inst_membership {0} {α = Ω}).mem l x)) (λ _. Allᵖ {0}
+  Ω (λ y. Allᵖ {0} (El ((List-inst_membership {0} {α = Ω}).mem l y)) (λ _. Iffᵖ x y))))
+
+pub record List-TFAE (l : List {0} Ω) : Type 0 where
+  pub out : El (List-TFAEᵖ l)
+
+abbrev pub List-tfae_singleton : (p : Ω) → List-TFAE (List-cons-con p List-nil-con)
+List-tfae_singleton = λ p.
+  let s1 : List {0} Ω → Ω → Ω = (List-inst_membership {0} {α = Ω}).mem in
+  record { out = ∀ᵖ_intro {0} Ω (λ x. Allᵖ {0} (El (s1 (List-cons-con p List-nil-con) x)) (λ _. Allᵖ {0}
+  Ω (λ b. Allᵖ {0} (El (s1 (List-cons-con p List-nil-con) b)) (λ _. Iffᵖ x b)))) (λ x.
+  let s2 : Ω = Eqᵖ {0} Ω x p in
+  ∀ᵖ_intro {0} (El (s1 (List-cons-con p List-nil-con) x)) (λ _. Allᵖ {0} Ω (λ b. Allᵖ {0} (El (s1 (List-cons-con
+  p List-nil-con) b)) (λ _. Iffᵖ x b))) (λ x1. ∀ᵖ_intro {0} Ω (λ b. Allᵖ {0} (El (s1 (List-cons-con
+  p List-nil-con) b)) (λ _. Iffᵖ x b)) (λ y.
+  let s3 : Ω = Eqᵖ {0} Ω y p in
+  ∀ᵖ_intro {0} (El (s1 (List-cons-con p List-nil-con) y)) (λ _. Iffᵖ x y) (λ x2. ∀ᵖ_elim {0} (El s3)
+  (λ _. Iffᵖ x y) (∀ᵖ_elim {0} Ω (λ b. Allᵖ {0} (El (Eqᵖ {0} Ω b p)) (λ _. Iffᵖ x b)) (coe 1 0 (i. El
+  (forall_eq-simp_1 {0} Ω Ω-coded (Iffᵖ x) p i)) (∀ᵖ_elim {0} (El s2) (λ _. Iffᵖ x p) (∀ᵖ_elim {0}
+  Ω (λ x3. Allᵖ {0} (El (Eqᵖ {0} Ω x3 p)) (λ _. Iffᵖ x3 p)) (coe 1 0 (i. El (forall_eq-simp_1 {0} Ω Ω-coded
+  (λ x3. Iffᵖ x3 p) p i)) (coe 1 0 (i. El (iff_self p i)) ⊤ᵖ_intro)) x) (coe 0 1 (i. El (or_false s2 i))
+  (coe 0 1 (i. El (Orᵖ s2 (List-not_mem-nil-simp_1 {0} Ω Ω-coded x i))) (coe 0 1 (i. El (List-mem-cons-simp_1 {0}
+  Ω Ω-coded p List-nil-con x i)) x1))))) y) (coe 0 1 (i. El (or_false s3 i)) (coe 0 1 (i. El (Orᵖ s3 (List-not_mem-nil-simp_1 {0}
+  Ω Ω-coded y i))) (coe 0 1 (i. El (List-mem-cons-simp_1 {0} Ω Ω-coded p List-nil-con y i)) x2))))))) }
+
+abbrev pub List-TFAE-out : (l : List {0} Ω) → (h : List-TFAE l) → (i : ℕ) → (j : ℕ) → (a : Ω) →
+    (b : Ω) → (h₁ : ◌≡◌ {0} {A = Option {0} Ω} (List-get?internal {0} {α = Ω} ⦃cα = Ω-coded⦄
+    l (Nat-sub i 1)) (Option-some-con a)) → (h₂ : ◌≡◌ {0} {A = Option {0} Ω} (List-get?internal {0} {α = Ω}
+    ⦃cα = Ω-coded⦄ l (Nat-sub j 1)) (Option-some-con b)) → (x : ◌≡◌ {0} {A = ℕ} i 0 → ⊥) →
+    (x' : ◌≡◌ {0} {A = ℕ} j 0 → ⊥) → ◌↔◌ {0, 0} (El a) (El b)
+List-TFAE-out = λ l. λ h. λ i. λ j. λ a. λ b. λ h₁. λ h₂. λ x. λ x'.
+  let s1 : List {0} Ω → Ω → Ω = (List-inst_membership {0} {α = Ω}).mem in
+  let s2 : El (Iffᵖ a b) = ∀ᵖ_elim {0} (El (s1 l b)) (λ _. Iffᵖ a b) (∀ᵖ_elim {0} Ω (λ b1. Allᵖ {0}
+  (El (s1 l b1)) (λ _. Iffᵖ a b1)) (∀ᵖ_elim {0} (El (s1 l a)) (λ _. Allᵖ {0} Ω (λ b1. Allᵖ {0} (El
+  (s1 l b1)) (λ _. Iffᵖ a b1))) (∀ᵖ_elim {0} Ω (λ x1. Allᵖ {0} (El (s1 l x1)) (λ _. Allᵖ {0} Ω (λ y. Allᵖ {0}
+  (El (s1 l y)) (λ _. Iffᵖ x1 y)))) h.out a) (List-mem_of_get_elem? {0} Ω Ω-coded l (Nat-sub i 1) a h₁).out)
+  b) (List-mem_of_get_elem? {0} Ω Ω-coded l (Nat-sub j 1) b h₂).out in
+  (↔ᵖ_mp a b s2, ↔ᵖ_mpr a b s2)
+
+abbrev pub List-tfae_singleton-simp_1 : (p : Ω) → ◌≡◌ {0} {A = Ω} (List-TFAEᵖ (List-cons-con p List-nil-con))
+    Trueᵖ
+List-tfae_singleton-simp_1 p = eq_true {p = List-TFAEᵖ (List-cons-con p List-nil-con)} (List-tfae_singleton p).out

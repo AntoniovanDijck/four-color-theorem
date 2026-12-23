@@ -1,0 +1,491 @@
+from ml.Base.Cases use by_cases, by_contra, eq-along, path-prop, void
+from ml.Base.Codes use U
+from ml.Base.Data use Bool, Bool-coded, Nat-rec, suc, true, zero, ℕ, ℕ_coded
+from ml.Base.Explicit use El-coded', Eqᵖ, Falseᵖ, Π_coded', ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, le_of_le_of_eq, no_confusion_of_nat
+from ml.Base.Logic use Allᵖ, HEqᵖ
+from ml.Base.Nat use Nat-add, Nat-ble
+from ml.Base.Notation use ◌<◌
+from ml.Base.Primitives use HEq-refl
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use dite-eq_left, dite-eq_right
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-inst_le_int, Int-neg, Int-sub, closed-3226b21f7387, closed-3e09355e59e9, inst_nat_cast_int
+from ml.Init.Data.Int.Lemmas use Int-nat_cast-add
+from ml.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-sub_nonneg_of_le
+from ml.Init.Data.Nat.Basic use Nat-le_of_not_lt, Nat-rec_aux
+from ml.Init.Data.Nat.Gcd use Nat-gcd
+from ml.Init.Data.Nat.Lemmas use Nat-add_left_cancel_iff-simp_1
+from ml.Init.Omega.Coeffs use Coeffs-of_list
+from ml.Init.Omega.Constraint use Constraint, Constraint-add_inequality_sat, Constraint-combine-sat', Constraint-is_impossible, Constraint-not_sat'_of_is_impossible, tidy-sat
+from ml.Init.Omega.Int use Int-of_nat-le_of_le, Int-of_nat-lt_of_lt
+from ml.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval_1, LinearCombo-coordinate-eval_2, LinearCombo-eval, LinearCombo-sub, LinearCombo-sub-eval
+from ml.Init.Prelude use Decidable, Eq-ndrec_symm, List, List-cons-con, List-nil-con, Nat-Below, Nat-Le-cases_on, Nat-Le-refl, Nat-Le-step, Nat-Leᵖ, Nat-brec_on-eq, Nat-brec_on-go, Nat-cases_on, Nat-ctor_idx, Nat-dec_lt, Nat-succ-no_confusion, Option-none-con, Option-some-con, PProd, PProd-coded, PUnit, PUnit-coded, PUnit-unit, Unit-unit, dite', inst_decidable_eq_bool, inst_decidable_eq_nat, inst_lt_nat, of_decide-eq_false, of_decide-eq_true
+from std.Path use ◌≡◌
+
+abbrev pub gen_dyck-match_1 {ℓu_1} : (motive : ℕ → ℕ → Type ℓu_1) (x x' : ℕ) (h_1 : PUnit {0} →
+    motive 1 0) (h_2 : (x1 : ℕ) → motive x1 0) (h_3 : (x1 : ℕ) → motive 0 (suc x1)) (h_4 : (x1 : ℕ) →
+    (x'1 : ℕ) → motive (suc x1) (suc x'1)) → motive x x'
+gen_dyck-match_1 motive x x' h_1 h_2 h_3 h_4 = Nat-cases_on {ℓu_1} {motive = λ x1. motive x1 x'} x (Nat-cases_on {ℓu_1}
+  {motive = λ x1. motive zero x1} x' (h_2 zero) h_3) (λ n. dite' {ℓu_1} {α = motive (suc n) x'} (Eqᵖ {0}
+  ℕ n 0) ⦃h = inst_decidable_eq_nat n 0⦄ (Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0}
+  {motive = λ x1. motive (suc x1) x'} (Nat-cases_on {ℓu_1} {motive = λ x1. motive (suc 0) x1} x' (h_1 Unit-unit)
+  (h_4 0)) {b = n}) (λ _. Nat-cases_on {ℓu_1} {motive = λ x1. motive (suc n) x1} x' (h_2 (suc n)) (h_4 n)))
+
+abbrev pub gen_dyck-match_1-eq_2 {ℓu_1} : (motive : ℕ → ℕ → Type ℓu_1) → (cmotive : (x1 : ℕ) →
+    (x2 : ℕ) → Coded {ℓu_1} (motive x1 x2)) → (x : ℕ) → (h_1 : PUnit {0} → motive 1 0) → (h_2 : (x1 : ℕ) →
+    motive x1 0) → (h_3 : (x1 : ℕ) → motive 0 (suc x1)) → (h_4 : (x1 : ℕ) → (x2 : ℕ) → motive (suc
+    x1) (suc x2)) → (x' : ◌≡◌ {0} {A = ℕ} x 1 → ⊥) → ◌≡◌ {ℓu_1} {A = motive x 0} (gen_dyck-match_1 {ℓu_1}
+    motive x 0 h_1 h_2 h_3 h_4) (h_2 x)
+gen_dyck-match_1-eq_2 = λ motive. λ cmotive. λ x. λ h_1. λ h_2. λ h_3. λ h_4. λ x'.
+  let s1 : motive zero 0 = Nat-cases_on {ℓu_1} {motive = motive zero} 0 (h_2 zero) h_3 in
+  let s2 : motive (suc 0) 0 = Nat-cases_on {ℓu_1} {motive = motive (suc 0)} 0 (h_1 Unit-unit) (h_4 0) in
+  let s3 : (x1 : ℕ) → motive x1 0 → motive (suc x1) 0 = λ x1 _. dite' {ℓu_1} {α = motive (suc x1) 0} (Eqᵖ {0}
+  ℕ x1 0) ⦃h = inst_decidable_eq_nat x1 0⦄ (Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0}
+  {motive = λ x2. motive (suc x2) 0} s2 {b = x1}) (λ _. Nat-cases_on {ℓu_1} {motive = motive (suc x1)} 0 (h_2
+  (suc x1)) (h_4 x1)) in
+  Nat-cases_on {ℓu_1} {motive = λ x1. (◌≡◌ {0} {A = ℕ} x1 1 → ⊥) → ◌≡◌ {ℓu_1} {A = motive
+  x1 0} (Nat-rec {ℓu_1} {motive = λ x2. motive x2 0} s1 s3 x1) (h_2 x1)} x (λ _ _. h_2 zero) (λ x1 x2.
+  let s4 = motive (suc x1) 0 in
+  let s5 : Ω = Eqᵖ {0} ℕ x1 0 in
+  let s6 : Decidable s5 = inst_decidable_eq_nat x1 0 in
+  let s7 : El s5 → s4 = Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0} {motive = λ x3. motive
+  (suc x3) 0} s2 {b = x1} in
+  let s8 = Nat-cases_on {ℓu_1} {motive = motive (suc x1)} 0 (h_2 (suc x1)) (h_4 x1) in
+  let s9 = Eq-symm {0} {α = ℕ} {a = x1} {b = 0} in
+  by_cases {0, ℓu_1} (◌≡◌ {0} {A = ℕ} x1 0) (path-prop {0} ℕ ℕ_coded x1 0) (◌≡◌ {ℓu_1} {A = s4}
+  (Nat-rec {ℓu_1} {motive = λ x3. motive x3 0} s1 s3 (suc x1)) (h_2 (suc x1))) (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s4} (dite-eq_left {ℓu_1} s5 s6 (≡ᵖ_intro {0} ℕ x1 0 h) s4 (cmotive (suc x1) 0) s7 (λ _. s8) i) (h_2
+  (suc x1))) ((coe 0 1 (i.
+  let s10 = s9 h i in
+  let s11 = suc s10 in
+  (◌≡◌ {0} {A = ℕ} s11 1 → ⊥) → ◌≡◌ {ℓu_1} {A = motive s11 0} (Eq-ndrec_symm {ℓu_1, 0} {α = ℕ}
+  ⦃cα = ℕ_coded⦄ {a = 0} {motive = λ x3. motive (suc x3) 0} s2 {b = s10} (≡ᵖ_intro {0} ℕ s10 0 (Eq-symm {0}
+  {α = ℕ} {a = 0} {b = s10} (≡ᵖ_elim {0} ℕ ℕ_coded 0 s10 (eq-along {0} ℕ 0 x1 (s9 h) i))))) (h_2 s11))
+  (λ x3. void {ℓu_1} (◌≡◌ {ℓu_1} {A = motive (suc 0) 0} (Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄
+  {a = 0} {motive = λ x4. motive (suc x4) 0} s2 {b = 0} (≡ᵖ_intro {0} ℕ 0 0 (λ _. 0))) (h_2 (suc 0))) (x3
+  (λ _. suc 0)))) x2)) (λ h i. dite-eq_right {ℓu_1} s5 s6 (λ x3. h (≡ᵖ_elim {0} ℕ ℕ_coded x1 0 x3))
+  s4 (cmotive (suc x1) 0) s7 (λ _. s8) i)) x'
+
+abbrev pub gen_dyck-f : (x : ℕ) (f : Nat-Below {0} {motive = λ _. ℕ → ℕ} ⦃cmotive = λ _. Π_coded' {0, 0}
+    ℕ (λ _. ℕ) ℕ_coded (λ _. ℕ_coded)⦄ x) (x' : ℕ) → ℕ
+gen_dyck-f x f x' = gen_dyck-match_1 {0} (λ _ x1. Nat-Below {0} {motive = λ _. ℕ → ℕ} ⦃cmotive = λ _. Π_coded' {0, 0}
+  ℕ (λ _. ℕ) ℕ_coded (λ _. ℕ_coded)⦄ x1 → ℕ) x' x (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) (λ x1 _ x2. Nat-add
+  (x2.fst (Nat-add x1 2)) (x2.fst x1)) f
+
+abbrev pub gen_dyck : (a a' : ℕ) → ℕ
+gen_dyck a a' =
+  let s1 = ℕ → ℕ in
+  let s2 = Π_coded' {0, 0} ℕ (λ _. ℕ) ℕ_coded (λ _. ℕ_coded) in
+  let s3 : ℕ → (a1 : ℕ) → Nat-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (suc a1) → ℕ = λ a1 _ x. Nat-add
+  (x.fst (Nat-add a1 2)) (x.fst a1) in
+  (elim a' as (λ t. PProd {0, 0} s1 (Nat-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ t)) [ zero ↦ record {
+  fst = λ a1. gen_dyck-match_1 {0} (λ _ a'1. Nat-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ a'1 →
+  ℕ) a1 zero (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s3 (PUnit-unit {0}); snd = PUnit-unit {0} } | suc (t → n_ih) ↦ record {
+  fst = λ x. gen_dyck-match_1 {0} (λ _ a'1. Nat-Below {0} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ a'1 →
+  ℕ) x (suc t) (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s3 n_ih; snd = n_ih } ]).fst a
+
+pub gen_dyck-succ_self-proof_1_1 : (m : ℕ) → (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-add m 1) (Nat-add
+    (Nat-add m 1) 2) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+gen_dyck-succ_self-proof_1_1 m =
+  let s1 = ℤ.of_nat 1 in
+  let s2 = ℤ.of_nat 0 in
+  let s3 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s2 } in
+  let s4 : Bool = Constraint-is_impossible s3 in
+  let s5 : List {0} ℤ = List-cons-con s2 (List-cons-con s2 List-nil-con) in
+  let s6 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s7 : ℕ = Nat-add m 1 in
+  let s8 : ℤ = s6 (gen_dyck s7 m) in
+  let s9 : ℤ = s6 m in
+  let s10 : List {0} ℤ = Coeffs-of_list (List-cons-con s8 (List-cons-con s9 List-nil-con)) in
+  let s11 = ℤ.of_nat 2 in
+  let s12 : ℤ = s6 s7 in
+  let s13 : ℕ = Nat-add s7 2 in
+  let s14 : ℤ = s6 s13 in
+  let s15 : ℤ = Int-sub s12 s14 in
+  let s16 : List {0} ℤ = List-cons-con s2 (List-cons-con s1 List-nil-con) in
+  let s17 : LinearCombo = record { const = s1; coeffs = s16 } in
+  let s18 : LinearCombo = record { const = ℤ.of_nat 3; coeffs = s16 } in
+  let s19 : LinearCombo = record { const = s2; coeffs = s16 } in
+  let s20 : ℤ = LinearCombo-eval (LinearCombo-add s19 (record { const = s1; coeffs = List-nil-con })) s10 in
+  let s21 : ◌≡◌ {0} {A = ℤ} s12 s20 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add m 1 i) s20)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s9 closed-3e09355e59e9) (LinearCombo-add-eval s19 (record { const = s1;
+  coeffs = List-nil-con }) s10 i)) (λ i. Int-add (Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate
+  1) s10} {b = s9} (LinearCombo-coordinate-eval_1 s8 s9 List-nil-con) i) closed-3e09355e59e9)) in
+  λ a. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s3 (≡ᵖ_elim {0} Bool Bool-coded s4 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s4 true) (inst_decidable_eq_bool s4 true) (λ _. true))) s5 s10 (tidy-sat (record { lower_bound = Option-some-con
+  s11; upper_bound = Option-none-con }) s5 s10 (Constraint-add_inequality_sat (Int-neg s11) s5 s10 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s2} {b = s15} {c = LinearCombo-eval (LinearCombo-sub s17 s18) s10} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s12 s14 (Int-of_nat-le_of_le s13 s7 (Nat-le_of_not_lt s7 s13 a))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s15 (LinearCombo-sub-eval
+  s17 s18 s10 i)) (λ i. Int-sub (s21 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s7 2 i1) (LinearCombo-eval
+  (LinearCombo-add s17 (record { const = s11; coeffs = List-nil-con })) s10)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (Int-add s12 closed-3226b21f7387) (LinearCombo-add-eval s17 (record { const = s11; coeffs = List-nil-con }) s10
+  i1)) (λ i1. Int-add (s21 i1) closed-3226b21f7387))) i)))).out }))))
+
+abbrev pub FourColor-dyck : (a : ℕ) → ℕ
+FourColor-dyck a = gen_dyck 1 a
+
+abbrev pub gen_dyck-match_1-splitter {ℓu_1} : (motive : ℕ → ℕ → Type ℓu_1) (x x' : ℕ) (h_1 : PUnit {0} →
+    motive 1 0) (h_2 : (x1 : ℕ) → El (Allᵖ {0} (El (Eqᵖ {0} ℕ x1 1)) (λ _. Falseᵖ)) → motive x1 0)
+    (h_3 : (x1 : ℕ) → motive 0 (suc x1)) (h_4 : (x1 : ℕ) → (x'1 : ℕ) → motive (suc x1) (suc x'1)) →
+    motive x x'
+gen_dyck-match_1-splitter motive x x' h_1 h_2 h_3 h_4 = elim x as (λ x1. motive x1 x') [ zero ↦ elim x' as (λ x1. motive
+  zero x1) [ zero ↦ h_2 zero (∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ zero 1)) (λ _. Falseᵖ) (λ x1. void {0} (El
+  Falseᵖ) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx {a = zero} {b = 1} (≡ᵖ_elim {0} ℕ
+  ℕ_coded zero 1 x1))))) | suc x1 ↦ h_3 x1 ] | suc x1 ↦ dite' {ℓu_1} {α = motive (suc x1) x'} (Eqᵖ {0}
+  ℕ x1 0) ⦃h = inst_decidable_eq_nat x1 0⦄ (Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0}
+  {motive = λ n. motive (suc n) x'} (elim x' as (λ x2. motive (suc 0) x2) [ zero ↦ h_1 Unit-unit | suc x2 ↦ h_4
+  0 x2 ]) {b = x1}) (λ h_1_1. elim x' as (λ x2. motive (suc x1) x2) [ zero ↦ h_2 (suc x1) (∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℕ (suc x1) 1)) (λ _. Falseᵖ) (λ x2. Nat-succ-no_confusion {0} {P = El Falseᵖ} ⦃cP = El-coded'
+  Falseᵖ⦄ {n = x1} {n' = 0} x2 (λ n_eq. void {0} (El Falseᵖ) (⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  ℕ x1 0)) (λ _. Falseᵖ) h_1_1 n_eq))))) | suc x2 ↦ h_4 x1 x2 ]) ]
+
+abbrev pub gen_dyck-match_1-eq_1 {ℓu_1} : (motive : ℕ → ℕ → Type ℓu_1) (h_1 : PUnit {0} → motive 1
+    0) (h_2 : (x : ℕ) → motive x 0) (h_3 : (x : ℕ) → motive 0 (suc x)) (h_4 : (x : ℕ) → (x1 : ℕ) →
+    motive (suc x) (suc x1)) → ◌≡◌ {ℓu_1} {A = motive 1 0} (gen_dyck-match_1 {ℓu_1} motive 1 0 h_1 h_2
+    h_3 h_4) (h_1 Unit-unit)
+gen_dyck-match_1-eq_1 motive h_1 h_2 h_3 h_4 = λ _. gen_dyck-match_1 {ℓu_1} motive 1 0 h_1 h_2 h_3 h_4
+
+abbrev pub gen_dyck-match_1-eq_4 {ℓu_1} : (motive : ℕ → ℕ → Type ℓu_1) → (cmotive : (m1 : ℕ) →
+    (n1 : ℕ) → Coded {ℓu_1} (motive m1 n1)) → (m : ℕ) → (n : ℕ) →
+    let s1 = motive (suc m) (suc n) in
+    (h_1 : PUnit {0} → motive 1 0) → (h_2 : (m1 : ℕ) → motive m1 0) → (h_3 : (m1 : ℕ) → motive 0 (suc
+    m1)) → (h_4 : (m1 : ℕ) → (n1 : ℕ) → motive (suc m1) (suc n1)) → ◌≡◌ {ℓu_1} {A = s1} (gen_dyck-match_1 {ℓu_1}
+    motive (suc m) (suc n) h_1 h_2 h_3 h_4) (h_4 m n)
+gen_dyck-match_1-eq_4 = λ motive. λ cmotive. λ m. λ n.
+  let s1 = motive (suc m) (suc n) in
+  λ h_1. λ h_2. λ h_3. λ h_4.
+  let s2 : Ω = Eqᵖ {0} ℕ m 0 in
+  let s3 : Decidable s2 = inst_decidable_eq_nat m 0 in
+  let s4 = Eq-symm {0} {α = ℕ} {a = m} {b = 0} in
+  let s5 : motive (suc 0) (suc n) = Nat-cases_on {ℓu_1} {motive = motive (suc 0)} (suc n) (h_1 Unit-unit) (h_4
+  0) in
+  let s6 : El s2 → s1 = Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0} {motive = λ x. motive
+  (suc x) (suc n)} s5 {b = m} in
+  let s7 = Nat-cases_on {ℓu_1} {motive = motive (suc m)} (suc n) (h_2 (suc m)) (h_4 m) in
+  by_cases {0, ℓu_1} (◌≡◌ {0} {A = ℕ} m 0) (path-prop {0} ℕ ℕ_coded m 0) (◌≡◌ {ℓu_1} {A = s1}
+  (Nat-cases_on {ℓu_1} {motive = λ x. motive x (suc n)} (suc m) (Nat-cases_on {ℓu_1} {motive = motive zero}
+  (suc n) (h_2 zero) h_3) (λ n1. dite' {ℓu_1} {α = motive (suc n1) (suc n)} (Eqᵖ {0} ℕ n1 0) ⦃h = inst_decidable_eq_nat
+  n1 0⦄ (Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0} {motive = λ x. motive (suc x) (suc
+  n)} s5 {b = n1}) (λ _. Nat-cases_on {ℓu_1} {motive = motive (suc n1)} (suc n) (h_2 (suc n1)) (h_4 n1)))) (h_4
+  m n)) (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (dite-eq_left {ℓu_1} s2 s3 (≡ᵖ_intro {0} ℕ m 0 h)
+  s1 (cmotive (suc m) (suc n)) s6 (λ _. s7) i) (h_4 m n)) (coe 0 1 (i.
+  let s8 = s4 h i in
+  ◌≡◌ {ℓu_1} {A = motive (suc s8) (suc n)} (Eq-ndrec_symm {ℓu_1, 0} {α = ℕ} ⦃cα = ℕ_coded⦄ {a = 0}
+  {motive = λ x. motive (suc x) (suc n)} s5 {b = s8} (≡ᵖ_intro {0} ℕ s8 0 (Eq-symm {0} {α = ℕ} {a = 0}
+  {b = s8} (≡ᵖ_elim {0} ℕ ℕ_coded 0 s8 (eq-along {0} ℕ 0 m (s4 h) i))))) (h_4 s8 n)) (λ _. h_4 0 n)))
+  (λ h i. dite-eq_right {ℓu_1} s2 s3 (λ x. h (≡ᵖ_elim {0} ℕ ℕ_coded m 0 x)) s1 (cmotive (suc m) (suc
+  n)) s6 (λ _. s7) i)
+
+abbrev pub gen_dyck-eq_def :
+    let s1 = ℕ → ℕ in
+    let s2 : ℕ → s1 = λ x1 x'1. Nat-add (gen_dyck (Nat-add x1 2) x'1) (gen_dyck x1 x'1) in
+    (x : ℕ) → (x' : ℕ) →
+    let s3 : ℕ = gen_dyck-match_1 {0} (λ _ _. ℕ) x x' (λ _. 1) (λ _. 0) (λ _. 0) s2 in
+    ◌≡◌ {0} {A = ℕ} (gen_dyck x x') s3
+gen_dyck-eq_def =
+  let s1 = ℕ → ℕ in
+  let s2 : ℕ → s1 = λ x1 x'1. Nat-add (gen_dyck (Nat-add x1 2) x'1) (gen_dyck x1 x'1) in
+  λ x. λ x'.
+  let s3 : ℕ = gen_dyck-match_1 {0} (λ _ _. ℕ) x x' (λ _. 1) (λ _. 0) (λ _. 0) s2 in
+  let s4 : Coded {0} s1 = Π_coded' {0, 0} ℕ (λ _. ℕ) ℕ_coded (λ _. ℕ_coded) in
+  let s5 : ℕ → U {0} → U {0} = λ _ n_ih. record { carrier = PProd {0, 0} s1 n_ih.carrier; coded = PProd-coded {0, 0}
+  {α = s1} ⦃cα = s4⦄ {β = n_ih.carrier} ⦃cβ = n_ih.coded⦄ } in
+  let s6 : ℕ → (x1 : ℕ) → (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} })
+  s5 (suc x1)).carrier → ℕ = λ x1 _ x2. Nat-add (x2.fst (Nat-add x1 2)) (x2.fst x1) in
+  let s7 : (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 0).carrier = (Nat-brec_on-go {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ 0 gen_dyck-f).snd in
+  let s8 : (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x').carrier = (Nat-brec_on-go {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ x' gen_dyck-f).snd in
+  let s9 : ℕ = gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0};
+  coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) x x' (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 s8 in
+  let s10 = ◌≡◌ {0} {A = ℕ} s9 s3 in
+  let s11 = ◌≡◌ {0} {A = ℕ} x' 0 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-brec_on-eq {0} (λ _. s1) (λ _. s4) x' gen_dyck-f i x) s3) (gen_dyck-match_1-splitter {0}
+  (λ x1 x_1. ◌≡◌ {0} {A = ℕ} x x1 → ◌≡◌ {0} {A = ℕ} x' x_1 → s10) x x' (λ _ h. coe 1 0 (i. s11 →
+  ◌≡◌ {0} {A = ℕ} (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0};
+  coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) (h i) x' (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 s8) (gen_dyck-match_1 {0}
+  (λ _ _. ℕ) (h i) x' (λ _. 1) (λ _. 0) (λ _. 0) s2)) (λ h1. ≡ᵖ_elim {0} ℕ ℕ_coded (gen_dyck-match_1 {0}
+  (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier →
+  ℕ) 1 x' (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 s8) (gen_dyck-match_1 {0} (λ _ _. ℕ) 1 x' (λ _. 1) (λ _. 0)
+  (λ _. 0) s2) (coe 1 0 (i. El (Eqᵖ {0} ℕ (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}}
+  (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) 1 (h1 i) (λ _ _. 1) (λ _ _. 0)
+  (λ _ _. 0) s6 (Nat-brec_on-go {0} {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ (h1 i) gen_dyck-f).snd) (gen_dyck-match_1 {0}
+  (λ _ _. ℕ) 1 (h1 i) (λ _. 1) (λ _. 0) (λ _. 0) s2))) (coe 1 0 (i. El (Eqᵖ {0} ℕ (gen_dyck-match_1-eq_1 {0}
+  (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier →
+  ℕ) (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 i s7) (gen_dyck-match_1-eq_1 {0} (λ _ _. ℕ) (λ _. 1) (λ _. 0)
+  (λ _. 0) s2 i))) (≡ᵖ_intro {0} ℕ 1 1 (λ _. 1)))))) (λ x1 x_3 h. (coe 0 1 (i. (◌≡◌ {0} {A = ℕ}
+  (h i) 1 → ⊥) → s11 → s10) (λ x_3_1 h1. ≡ᵖ_elim {0} ℕ ℕ_coded s9 s3 (coe 1 0 (i. El (Eqᵖ {0}
+  ℕ (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} })
+  s5 x'1).carrier → ℕ) x (h1 i) (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 (Nat-brec_on-go {0} {motive = λ _. s1}
+  ⦃cmotive = λ _. s4⦄ (h1 i) gen_dyck-f).snd) (gen_dyck-match_1 {0} (λ _ _. ℕ) x (h1 i) (λ _. 1) (λ _. 0)
+  (λ _. 0) s2))) (coe 1 0 (i. El (Eqᵖ {0} ℕ (gen_dyck-match_1-eq_2 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}}
+  (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) (λ _ x'1.
+  let s12 = Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1 in
+  Π_coded' {0, 0} s12.carrier (λ _. ℕ) s12.coded (λ _. ℕ_coded)) x (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6
+  x_3_1 i s7) (gen_dyck-match_1-eq_2 {0} (λ _ _. ℕ) (λ _ _. ℕ_coded) x (λ _. 1) (λ _. 0) (λ _. 0) s2 x_3_1
+  i))) (≡ᵖ_intro {0} ℕ 0 0 (λ _. 0)))))) (λ x2. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ x1 1)) (λ _. Falseᵖ)
+  x_3 (≡ᵖ_intro {0} ℕ x1 1 x2)))) (λ x1 h. coe 1 0 (i. ◌≡◌ {0} {A = ℕ} x' (suc x1) → ◌≡◌ {0}
+  {A = ℕ} (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0};
+  coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) (h i) x' (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 s8) (gen_dyck-match_1 {0}
+  (λ _ _. ℕ) (h i) x' (λ _. 1) (λ _. 0) (λ _. 0) s2)) (λ h1. ≡ᵖ_elim {0} ℕ ℕ_coded (gen_dyck-match_1 {0}
+  (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier →
+  ℕ) 0 x' (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 s8) (gen_dyck-match_1 {0} (λ _ _. ℕ) 0 x' (λ _. 1) (λ _. 0)
+  (λ _. 0) s2) (coe 1 0 (i. El (Eqᵖ {0} ℕ (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}}
+  (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) 0 (h1 i) (λ _ _. 1) (λ _ _. 0)
+  (λ _ _. 0) s6 (Nat-brec_on-go {0} {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ (h1 i) gen_dyck-f).snd) (gen_dyck-match_1 {0}
+  (λ _ _. ℕ) 0 (h1 i) (λ _. 1) (λ _. 0) (λ _. 0) s2))) (≡ᵖ_intro {0} ℕ (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1}
+  {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) 0 (suc
+  x1) (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 (Nat-brec_on-go {0} {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ (suc
+  x1) gen_dyck-f).snd) (gen_dyck-match_1 {0} (λ _ _. ℕ) 0 (suc x1) (λ _. 1) (λ _. 0) (λ _. 0) s2) (λ _. 0)))))
+  (λ x1 x_1 h.
+  let s12 : (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 (suc
+  x_1)).carrier = (Nat-brec_on-go {0} {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ (suc x_1) gen_dyck-f).snd in
+  let s13 = s12.fst in
+  let s14 : ℕ = Nat-add (s13 (Nat-add x1 2)) (s13 x1) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} x' (suc x_1) → ◌≡◌ {0} {A = ℕ} (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1}
+  {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) (h i)
+  x' (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 s8) (gen_dyck-match_1 {0} (λ _ _. ℕ) (h i) x' (λ _. 1) (λ _. 0)
+  (λ _. 0) s2)) (λ h1. ≡ᵖ_elim {0} ℕ ℕ_coded (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}}
+  (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) (suc x1) x' (λ _ _. 1) (λ _ _. 0)
+  (λ _ _. 0) s6 s8) (gen_dyck-match_1 {0} (λ _ _. ℕ) (suc x1) x' (λ _. 1) (λ _. 0) (λ _. 0) s2) (coe 1 0 (i. El
+  (Eqᵖ {0} ℕ (gen_dyck-match_1 {0} (λ _ x'1. (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0};
+  coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) (suc x1) (h1 i) (λ _ _. 1) (λ _ _. 0) (λ _ _. 0) s6 (Nat-brec_on-go {0}
+  {motive = λ _. s1} ⦃cmotive = λ _. s4⦄ (h1 i) gen_dyck-f).snd) (gen_dyck-match_1 {0} (λ _ _. ℕ) (suc
+  x1) (h1 i) (λ _. 1) (λ _. 0) (λ _. 0) s2))) (coe 1 0 (i. El (Eqᵖ {0} ℕ (gen_dyck-match_1-eq_4 {0} (λ _ x'1. (Nat-rec {1}
+  {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1).carrier → ℕ) (λ _ x'1.
+  let s15 = Nat-rec {1} {motive = λ _. U {0}} (record { carrier = PUnit {0}; coded = PUnit-coded {0} }) s5 x'1 in
+  Π_coded' {0, 0} s15.carrier (λ _. ℕ) s15.coded (λ _. ℕ_coded)) x1 x_1 (λ _ _. 1) (λ _ _. 0) (λ _ _. 0)
+  s6 i s12) (gen_dyck-match_1-eq_4 {0} (λ _ _. ℕ) (λ _ _. ℕ_coded) x1 x_1 (λ _. 1) (λ _. 0) (λ _. 0) s2
+  i))) (≡ᵖ_intro {0} ℕ s14 (Nat-add (gen_dyck (Nat-add x1 2) x_1) (gen_dyck x1 x_1)) (λ _. s14)))))) (λ _. x)
+  (λ _. x'))
+
+abbrev pub gen_dyck-eq_4 : (m : ℕ) → (n : ℕ) →
+    let s1 : ℕ = gen_dyck (suc m) (suc n) in
+    ◌≡◌ {0} {A = ℕ} s1 (Nat-add (gen_dyck (Nat-add m 2) n) (gen_dyck m n))
+gen_dyck-eq_4 = λ m. λ n.
+  let s1 : ℕ = gen_dyck (suc m) (suc n) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s1 (gen_dyck-match_1-eq_4 {0} (λ _ _. ℕ) (λ _ _. ℕ_coded) m n (λ _. 1)
+  (λ _. 0) (λ _. 0) (λ m1 n1. Nat-add (gen_dyck (Nat-add m1 2) n1) (gen_dyck m1 n1)) i)) (gen_dyck-eq_def (suc
+  m) (suc n))
+
+abbrev pub gen_dyck-succ-succ : (m : ℕ) → (n : ℕ) →
+    let s1 : ℕ = gen_dyck (Nat-add m 2) n in
+    let s2 : ℕ = gen_dyck m n in
+    let s3 : ℕ = Nat-add s1 s2 in
+    ◌≡◌ {0} {A = ℕ} (gen_dyck (Nat-add m 1) (Nat-add n 1)) s3
+gen_dyck-succ-succ = λ m. λ n.
+  let s1 : ℕ = gen_dyck (Nat-add m 2) n in
+  let s2 : ℕ = gen_dyck m n in
+  let s3 : ℕ = Nat-add s1 s2 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (gen_dyck-eq_4 m n i) s3) (≡ᵖ_elim {0} ℕ ℕ_coded s3 s3 (coe 1 0 (i. El
+  (Nat-add_left_cancel_iff-simp_1 s2 s2 s1 i)) (≡ᵖ_intro {0} ℕ s2 s2 (λ _. s2))))
+
+abbrev pub gen_dyck-eq-zero-match_1_1 :
+    let s1 : ℕ = Nat-add 0 1 in
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (motive : (m1 : ℕ) → El ((inst_lt_nat).lt s1 m1) → Ω) → (m : ℕ) → (h : s2 s1 m) → (h_1 : (x : s2
+    s1 0) → El (motive 0 x.out)) → (h_2 : (m1 : ℕ) → (x : s2 s1 (Nat-add m1 2)) → El (motive (suc (suc
+    m1)) x.out)) → El (motive m h.out)
+gen_dyck-eq-zero-match_1_1 =
+  let s1 : ℕ = Nat-add 0 1 in
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ motive. λ m. λ h. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ m1. (h1 : s2 s1 m1) → El (motive m1 h1.out)}
+  m h_1 (λ n. Nat-cases_on {0} {motive = λ m1. (h1 : s2 s1 (suc m1)) → El (motive (suc m1) h1.out)} n (λ h1. void {0}
+  (El (motive (suc zero) h1.out)) (of_decide-eq_false ((inst_lt_nat).lt s1 (suc zero)) (Nat-dec_lt s1 (suc zero))
+  (λ _. Nat-ble (suc s1) (suc zero)) h1.out)) h_2) h
+
+abbrev pub gen_dyck-eq-zero-match_1_3 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) →
+    let s2 : ℕ = Nat-add (Nat-add n 1) 1 in
+    (motive : (m1 : ℕ) → El ((inst_lt_nat).lt s2 m1) → Ω) → (m : ℕ) → (h : s1 s2 m) → (h_1 : (m1 : ℕ) →
+    (h1 : s1 s2 (Nat-add m1 1)) → El (motive (suc m1) h1.out)) → El (motive m h.out)
+gen_dyck-eq-zero-match_1_3 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n.
+  let s2 : ℕ = Nat-add (Nat-add n 1) 1 in
+  λ motive. λ m. λ h. λ h_1.
+  let s3 : Ω = (inst_lt_nat).lt s2 zero in
+  let s4 = El s3 in
+  let s5 : Coded {0} s4 = El-coded' s3 in
+  let s6 : ℕ = suc s2 in
+  let s7 : Ω = Nat-Leᵖ s6 zero in
+  let s8 : Ω = Nat-Leᵖ s6 s6 in
+  Nat-cases_on {0} {motive = λ m1. (h1 : s1 s2 m1) → El (motive m1 h1.out)} m (λ h1.
+  let s9 = El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ h1.out {β = El s7} ⦃d = El-coded' s7⦄ h1.out) in
+  let s10 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ h1.out {β = El s8} ⦃d = El-coded' s8⦄ (Nat-Le-refl
+  {n = s6}).out)) (λ _. Falseᵖ) in
+  void {0} (El (motive zero h1.out)) (⊥ᵖ_elim (∀ᵖ_elim {0} s9 (λ _. Falseᵖ) (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  ℕ zero zero)) (λ _. Allᵖ {0} s9 (λ _. Falseᵖ)) (Nat-Le-cases_on s6 (λ a x.
+  let s11 : Ω = Nat-Leᵖ s6 a in
+  Allᵖ {0} (El (Eqᵖ {0} ℕ zero a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ h1.out {β = El
+  s11} ⦃d = El-coded' s11⦄ x)) (λ _. Falseᵖ))) zero (record { out = h1.out }) (∀ᵖ_intro {0} (El (Eqᵖ {0}
+  ℕ zero s6)) (λ _. s10) (λ h2. void {0} (El s10) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx
+  {a = zero} {b = s6} (≡ᵖ_elim {0} ℕ ℕ_coded zero s6 h2))))) (λ a a1.
+  let s11 : Ω = Nat-Leᵖ s6 (suc a) in
+  let s12 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ h1.out {β = El s11} ⦃d = El-coded' s11⦄
+  (Nat-Le-step {n = s6} {m = a} a1).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ zero (suc a))) (λ _. s12) (λ h2. void {0} (El s12) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℕ} Nat-ctor_idx {a = zero} {b = suc a} (≡ᵖ_elim {0} ℕ ℕ_coded zero (suc a) h2)))))) (≡ᵖ_intro {0}
+  ℕ zero zero (λ _. zero))) (HEq-refl {0} {α = s4} ⦃cα = s5⦄ h1.out)))) h_1 h
+
+pub gen_dyck-eq-zero-proof_1_5 : (n m m' : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-add (Nat-add
+    n 1) 1) (Nat-add m' 1)) → (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-add n 1) (Nat-add m' 2) → ⊥) →
+    El Falseᵖ
+unfolding Nat-gcd
+gen_dyck-eq-zero-proof_1_5 n m m' h =
+  let s1 = ℤ.of_nat 1 in
+  let s2 = ℤ.of_nat 2 in
+  let s3 : ℤ = Int-neg s2 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 = List {0} ℤ in
+  let s7 = ℤ.of_nat 0 in
+  let s8 : ℤ = Int-neg s1 in
+  let s9 : s6 = List-cons-con s7 (List-cons-con s1 (List-cons-con s8 List-nil-con)) in
+  let s10 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s11 : ℤ = s10 m in
+  let s12 : ℤ = s10 n in
+  let s13 : ℤ = s10 m' in
+  let s14 : s6 = List-cons-con s13 List-nil-con in
+  let s15 : s6 = Coeffs-of_list (List-cons-con s11 (List-cons-con s12 s14)) in
+  let s16 : ℕ = Nat-add n 1 in
+  let s17 : ℤ = s10 s16 in
+  let s18 : ℕ = Nat-add m' 2 in
+  let s19 : ℤ = s10 s18 in
+  let s20 : ℤ = Int-sub s17 s19 in
+  let s21 : s6 = List-cons-con s7 (List-cons-con s1 List-nil-con) in
+  let s22 : LinearCombo = record { const = s1; coeffs = s21 } in
+  let s23 : s6 = List-cons-con s7 s21 in
+  let s24 : LinearCombo = record { const = s2; coeffs = s23 } in
+  let s25 : LinearCombo = record { const = s7; coeffs = s21 } in
+  let s26 : ℤ = LinearCombo-eval (LinearCombo-add s25 (record { const = s1; coeffs = List-nil-con })) s15 in
+  let s27 : ◌≡◌ {0} {A = ℤ} s17 s26 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add n 1 i) s26)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s12 closed-3e09355e59e9) (LinearCombo-add-eval s25 (record { const = s1;
+  coeffs = List-nil-con }) s15 i)) (λ i. Int-add (Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate
+  1) s15} {b = s12} (LinearCombo-coordinate-eval_1 s11 s12 s14) i) closed-3e09355e59e9)) in
+  let s28 : LinearCombo = record { const = s7; coeffs = s23 } in
+  let s29 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 2) s15} {b = s13} in
+  let s30 = LinearCombo-coordinate-eval_2 s11 s12 s13 List-nil-con in
+  let s31 : s6 = List-cons-con s7 (List-cons-con s8 (List-cons-con s1 List-nil-con)) in
+  let s32 : ℤ = s10 (Nat-add m' 1) in
+  let s33 : ℕ = Nat-add s16 1 in
+  let s34 : ℤ = s10 s33 in
+  let s35 : ℤ = Int-add s34 s1 in
+  let s36 : ℤ = Int-sub s32 s35 in
+  let s37 : LinearCombo = record { const = s1; coeffs = s23 } in
+  let s38 : LinearCombo = record { const = ℤ.of_nat 3; coeffs = s21 } in
+  λ a. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) s9 s15 (Constraint-combine-sat' (record {
+  lower_bound = Option-some-con s1; upper_bound = Option-none-con }) (record { lower_bound = Option-none-con; upper_bound = Option-some-con
+  s3 }) s9 s15 (Constraint-add_inequality_sat s8 s9 s15 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s7}
+  {b = s20} {c = LinearCombo-eval (LinearCombo-sub s22 s24) s15} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s17 s19 (Int-of_nat-le_of_le s18 s16 (Nat-le_of_not_lt s16 s18 a))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s20 (LinearCombo-sub-eval
+  s22 s24 s15 i)) (λ i. Int-sub (s27 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add m' 2 i1) (LinearCombo-eval
+  (LinearCombo-add s28 (record { const = s2; coeffs = List-nil-con })) s15)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (Int-add s13 closed-3226b21f7387) (LinearCombo-add-eval s28 (record { const = s2; coeffs = List-nil-con }) s15
+  i1)) (λ i1. Int-add (s29 s30 i1) closed-3226b21f7387))) i)))).out })) (tidy-sat (record { lower_bound = Option-some-con
+  s2; upper_bound = Option-none-con }) s31 s15 (Constraint-add_inequality_sat s3 s31 s15 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s7} {b = s36} {c = LinearCombo-eval (LinearCombo-sub s37 s38) s15} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s32 s35 (Int-add-one-le_of_lt s34 s32 (Int-of_nat-lt_of_lt s33 (Nat-add m' 1) h))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s36 (LinearCombo-sub-eval s37 s38 s15 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  m' 1 i1) (LinearCombo-eval (LinearCombo-add s28 (record { const = s1; coeffs = List-nil-con })) s15)) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add s13 closed-3e09355e59e9) (LinearCombo-add-eval s28 (record { const = s1; coeffs = List-nil-con })
+  s15 i1)) (λ i1. Int-add (s29 s30 i1) closed-3e09355e59e9))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s35 (LinearCombo-add-eval
+  (record { const = s2; coeffs = s21 }) (record { const = s1; coeffs = List-nil-con }) s15 i1)) (λ i1. Int-add
+  ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s16 1 i2) (LinearCombo-eval (LinearCombo-add s22 (record {
+  const = s1; coeffs = List-nil-con })) s15)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-add s17 closed-3e09355e59e9)
+  (LinearCombo-add-eval s22 (record { const = s1; coeffs = List-nil-con }) s15 i2)) (λ i2. Int-add (s27 i2) closed-3e09355e59e9)))
+  i1) s1)) i)))).out })))))
+
+pub gen_dyck-eq-zero-proof_1_6 : (n m m' : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-add (Nat-add
+    n 1) 1) (Nat-add m' 1)) → (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-add n 1) m' → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+gen_dyck-eq-zero-proof_1_6 n m m' h =
+  let s1 = ℤ.of_nat 1 in
+  let s2 : ℤ = Int-neg s1 in
+  let s3 = ℤ.of_nat 2 in
+  let s4 : ℤ = Int-neg s3 in
+  let s5 : Constraint = record { lower_bound = Option-some-con s2; upper_bound = Option-some-con s4 } in
+  let s6 : Bool = Constraint-is_impossible s5 in
+  let s7 = List {0} ℤ in
+  let s8 = ℤ.of_nat 0 in
+  let s9 : s7 = List-cons-con s8 (List-cons-con s1 (List-cons-con s2 List-nil-con)) in
+  let s10 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s11 : ℤ = s10 m in
+  let s12 : ℤ = s10 n in
+  let s13 : ℤ = s10 m' in
+  let s14 : s7 = List-cons-con s13 List-nil-con in
+  let s15 : s7 = Coeffs-of_list (List-cons-con s11 (List-cons-con s12 s14)) in
+  let s16 : ℕ = Nat-add n 1 in
+  let s17 : ℤ = s10 s16 in
+  let s18 : ℤ = Int-sub s17 s13 in
+  let s19 : s7 = List-cons-con s8 (List-cons-con s1 List-nil-con) in
+  let s20 : LinearCombo = record { const = s1; coeffs = s19 } in
+  let s21 : s7 = List-cons-con s8 s19 in
+  let s22 : LinearCombo = record { const = s8; coeffs = s21 } in
+  let s23 : LinearCombo = record { const = s8; coeffs = s19 } in
+  let s24 : ℤ = LinearCombo-eval (LinearCombo-add s23 (record { const = s1; coeffs = List-nil-con })) s15 in
+  let s25 : ◌≡◌ {0} {A = ℤ} s17 s24 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add n 1 i) s24)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s12 closed-3e09355e59e9) (LinearCombo-add-eval s23 (record { const = s1;
+  coeffs = List-nil-con }) s15 i)) (λ i. Int-add (Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate
+  1) s15} {b = s12} (LinearCombo-coordinate-eval_1 s11 s12 s14) i) closed-3e09355e59e9)) in
+  let s26 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 2) s15} {b = s13} in
+  let s27 = LinearCombo-coordinate-eval_2 s11 s12 s13 List-nil-con in
+  let s28 : s7 = List-cons-con s8 (List-cons-con s2 (List-cons-con s1 List-nil-con)) in
+  let s29 : ℤ = s10 (Nat-add m' 1) in
+  let s30 : ℕ = Nat-add s16 1 in
+  let s31 : ℤ = s10 s30 in
+  let s32 : ℤ = Int-add s31 s1 in
+  let s33 : ℤ = Int-sub s29 s32 in
+  let s34 : LinearCombo = record { const = s1; coeffs = s21 } in
+  let s35 : LinearCombo = record { const = ℤ.of_nat 3; coeffs = s19 } in
+  λ a. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s5 (≡ᵖ_elim {0} Bool Bool-coded s6 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s6 true) (inst_decidable_eq_bool s6 true) (λ _. true))) s9 s15 (Constraint-combine-sat' (record {
+  lower_bound = Option-some-con s2; upper_bound = Option-none-con }) (record { lower_bound = Option-none-con; upper_bound = Option-some-con
+  s4 }) s9 s15 (Constraint-add_inequality_sat s1 s9 s15 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s8}
+  {b = s18} {c = LinearCombo-eval (LinearCombo-sub s20 s22) s15} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s17 s13 (Int-of_nat-le_of_le m' s16 (Nat-le_of_not_lt s16 m' a))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s18 (LinearCombo-sub-eval
+  s20 s22 s15 i)) (λ i. Int-sub (s25 i) (s26 s27 i)))).out })) (tidy-sat (record { lower_bound = Option-some-con
+  s3; upper_bound = Option-none-con }) s28 s15 (Constraint-add_inequality_sat s4 s28 s15 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s8} {b = s33} {c = LinearCombo-eval (LinearCombo-sub s34 s35) s15} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s29 s32 (Int-add-one-le_of_lt s31 s29 (Int-of_nat-lt_of_lt s30 (Nat-add m' 1) h))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s33 (LinearCombo-sub-eval s34 s35 s15 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  m' 1 i1) (LinearCombo-eval (LinearCombo-add s22 (record { const = s1; coeffs = List-nil-con })) s15)) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add s13 closed-3e09355e59e9) (LinearCombo-add-eval s22 (record { const = s1; coeffs = List-nil-con })
+  s15 i1)) (λ i1. Int-add (s26 s27 i1) closed-3e09355e59e9))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s32 (LinearCombo-add-eval
+  (record { const = s3; coeffs = s19 }) (record { const = s1; coeffs = List-nil-con }) s15 i1)) (λ i1. Int-add
+  ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s16 1 i2) (LinearCombo-eval (LinearCombo-add s20 (record {
+  const = s1; coeffs = List-nil-con })) s15)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-add s17 closed-3e09355e59e9)
+  (LinearCombo-add-eval s20 (record { const = s1; coeffs = List-nil-con }) s15 i2)) (λ i2. Int-add (s25 i2) closed-3e09355e59e9)))
+  i1) s1)) i)))).out })))))
+
+abbrev pub gen_dyck-eq-zero :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (m : ℕ) → (n : ℕ) → (h : s1 (Nat-add n 1) m) → ◌≡◌ {0} {A = ℕ} (gen_dyck m n) 0
+gen_dyck-eq-zero =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ m. λ n. λ h. Nat-rec_aux {0} {motive = λ m1. (n1 : ℕ) → s1 (Nat-add m1 1) n1 → ◌≡◌ {0} {A = ℕ}
+  (gen_dyck n1 m1) 0} (λ m1 h1. ≡ᵖ_elim {0} ℕ ℕ_coded (gen_dyck m1 0) 0 (gen_dyck-eq-zero-match_1_1 (λ m2 _. Eqᵖ {0}
+  ℕ (gen_dyck m2 0) 0) m1 h1 (λ _. ≡ᵖ_intro {0} ℕ (gen_dyck 0 0) 0 (λ _. gen_dyck 0 0)) (λ m2 _. ≡ᵖ_intro {0}
+  ℕ (gen_dyck (suc (suc m2)) 0) 0 (λ _. gen_dyck (Nat-add m2 2) 0)))) (λ m1 ih m2 h1.
+  let s2 : ℕ = Nat-add m1 1 in
+  ≡ᵖ_elim {0} ℕ ℕ_coded (gen_dyck m2 s2) 0 (gen_dyck-eq-zero-match_1_3 m1 (λ n1 _. Eqᵖ {0} ℕ (gen_dyck
+  n1 s2) 0) m2 h1 (λ m3 h2. coe 1 0 (i. El (Eqᵖ {0} ℕ (gen_dyck-succ-succ m3 m1 i) 0)) (coe 1 0 (i. El (Eqᵖ {0}
+  ℕ (Nat-add (ih (Nat-add m3 2) (by_contra {0} (s1 s2 (Nat-add m3 2)) (λ x _ _. x) (λ a. ⊥ᵖ_elim (gen_dyck-eq-zero-proof_1_5
+  m1 m2 m3 h2 a))) i) (gen_dyck m3 m1)) 0)) (≡ᵖ_intro {0} ℕ (Nat-add 0 (gen_dyck m3 m1)) 0 (λ i. Nat-add
+  0 (ih m3 (by_contra {0} (s1 s2 m3) (λ x _ _. x) (λ a. ⊥ᵖ_elim (gen_dyck-eq-zero-proof_1_6 m1 m2 m3 h2 a)))
+  i))))))) n m h
+
+abbrev pub gen_dyck-succ_self : (m : ℕ) → ◌≡◌ {0} {A = ℕ} (gen_dyck (Nat-add m 1) m) 1
+gen_dyck-succ_self = λ m. Nat-rec_aux {0} {motive = λ m1. ◌≡◌ {0} {A = ℕ} (gen_dyck (Nat-add m1 1) m1)
+  1} (λ _. gen_dyck (Nat-add 0 1) 0) (λ m1 ih.
+  let s1 : ℕ = Nat-add m1 1 in
+  let s2 : ℕ = Nat-add s1 2 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (gen_dyck-succ-succ s1 m1 i) 1) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-add
+  (gen_dyck s2 m1) (ih i)) 1) (λ i. Nat-add (gen_dyck-eq-zero s2 m1 (by_contra {0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  s1 s2) (λ x _ _. x) (λ a. ⊥ᵖ_elim (gen_dyck-succ_self-proof_1_1 m1 a))) i) 1))) m

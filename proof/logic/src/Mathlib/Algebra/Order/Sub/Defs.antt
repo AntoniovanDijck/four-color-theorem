@@ -1,0 +1,251 @@
+from ml.Base.Explicit use Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Add, LE, Sub, ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_zero_class, AddZeroClass, add-zero
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup, AddCommSemigroup-to_add_comm_magma, add_comm
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use AddLECancellable, AddLECancellable-zero, Contravariant-AddLECancellable
+from ml.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftReflectLE
+from ml.Mathlib.Order.Basic use Eq-le, lt_iff_lt_of_le_iff_le
+from ml.Mathlib.Order.Defs.LinearOrder use LinearOrder
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_antisymm, le_rfl
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record OrderedSub {ℓu_2} (α : Type ℓu_2) ⦃i1 : LE {ℓu_2} α⦄ ⦃i2 : Add {ℓu_2} α⦄ ⦃i3 : Sub {ℓu_2}
+    α⦄ : Type ℓu_2 where
+  pub tsub_le_iff_right : (a : α) → (b : α) → (c : α) → El (Iffᵖ (i1.le (i3.sub a b) c) (i1.le a (i2.add
+      c b)))
+
+abbrev pub OrderedSub-mk {ℓu_2} : {α : Type ℓu_2} ⦃i1 : LE {ℓu_2} α⦄ ⦃i2 : Add {ℓu_2} α⦄ ⦃i3 : Sub {ℓu_2}
+    α⦄ (tsub_le_iff_right' : (a : α) → (b : α) → (c : α) → El (Iffᵖ (i1.le (i3.sub a b) c) (i1.le
+    a (i2.add c b)))) → OrderedSub {ℓu_2} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+OrderedSub-mk {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ tsub_le_iff_right' = record { tsub_le_iff_right = tsub_le_iff_right' }
+
+abbrev pub tsub_le_iff_right {ℓu_1} : (α : Type ℓu_1) → (i1 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+    (i2 : Add {ℓu_1} α) → (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    ⦃i3 = i3⦄) → (a : α) → (b : α) → (c : α) → ◌↔◌ {0, 0} (s1 (i3.sub a b) c) (s1 a (i2.add
+    c b))
+tsub_le_iff_right = λ α. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ in
+  λ i2. λ i3. λ i4. λ a. λ b. λ c.
+  let s2 : Ω = i1.le (i3.sub a b) c in
+  let s3 : Ω = i1.le a (i2.add c b) in
+  let s4 : El (Iffᵖ s2 s3) = i4.tsub_le_iff_right a b c in
+  (λ x. record { out = ↔ᵖ_mp s2 s3 s4 x.out }, λ x. record { out = ↔ᵖ_mpr s2 s3 s4 x.out })
+
+abbrev pub tsub_le_iff_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Preorder {ℓu_1}
+    α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ in
+    (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s2 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    let s3 : α → α → α = s2.add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = s2⦄ ⦃i3 = i3⦄) →
+    (a : α) → (b : α) → (c : α) →
+    let s4 = s1 (i3.sub a b) c in
+    let s5 : α = s3 b c in
+    ◌↔◌ {0, 0} s4 (s1 a s5)
+tsub_le_iff_left = λ α. λ cα. λ i1.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ in
+  λ i2.
+  let s2 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  let s3 : α → α → α = s2.add in
+  λ i3. λ i4. λ a. λ b. λ c.
+  let s4 = s1 (i3.sub a b) c in
+  let s5 : α = s3 b c in
+  let s6 : α → α → Ω = i1.to_le.le in
+  let s7 : Ω = s6 (i3.sub a b) c in
+  let s8 : Ω = s6 a s5 in
+  let s9 : α = s3 c b in
+  let s10 : ◌↔◌ {0, 0} s4 (s1 a s9) = tsub_le_iff_right {ℓu_1} α i1.to_le s2 i3 i4 a b c in
+  let s11 = coe 1 0 (i. El (Iffᵖ (propext {a = s7} {b = s6 a s9} (λ x. (s10.0 (record { out = x })).out, λ x. (s10.1
+  (record { out = x })).out) i) s8)) (coe 1 0 (i. El (Iffᵖ (s6 a (add_comm {ℓu_1} α cα (AddCommSemigroup-to_add_comm_magma {ℓu_1}
+  {G = α} ⦃self = i2⦄) c b i)) s8)) (↔ᵖ_intro s8 s8 (Iff-rfl {a = s8}).0 (Iff-rfl {a = s8}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s7 s8 s11 x.out }, λ x. record { out = ↔ᵖ_mpr s7 s8 s11 x.out })
+
+abbrev pub le-add_tsub {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Preorder {ℓu_1} α) →
+    (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = s1⦄ ⦃i3 = i3⦄) →
+    (a : α) → (b : α) →
+    let s2 : α = i3.sub a b in
+    ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ a (s1.add b s2)
+le-add_tsub = λ α. λ cα. λ i1. λ i2.
+  let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  λ i3. λ i4. λ a. λ b.
+  let s2 : α = i3.sub a b in
+  (tsub_le_iff_left {ℓu_1} α cα i1 i2 i3 i4 a b s2).0 (le_rfl {ℓu_1} α i1 s2)
+
+abbrev pub AddLECancellable-le-add_tsub_swap {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Preorder {ℓu_1}
+    α) → (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    let s2 : α → α → α = s1.add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = s1⦄ ⦃i3 = i3⦄) →
+    (a : α) → (b : α) →
+    let s3 : α = s2 b a in
+    let s4 : α = i3.sub s3 b in
+    (hb : AddLECancellable {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1.to_le⦄ b) → ◌≤◌ {ℓu_1} {α = α}
+    ⦃i = i1.to_le⦄ a s4
+AddLECancellable-le-add_tsub_swap = λ α. λ cα. λ i1. λ i2.
+  let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  let s2 : α → α → α = s1.add in
+  λ i3. λ i4. λ a. λ b.
+  let s3 : α = s2 b a in
+  let s4 : α = i3.sub s3 b in
+  λ hb.
+  let s5 : α → α → Ω = i1.to_le.le in
+  record { out = ∀ᵖ_elim {0} (El (s5 s3 (s2 b s4))) (λ _. s5 a s4) (∀ᵖ_elim {ℓu_1} α (λ b₁. Allᵖ {0}
+  (El (s5 s3 (s2 b b₁))) (λ _. s5 a b₁)) (∀ᵖ_elim {ℓu_1} α (λ b₁. Allᵖ {ℓu_1} α (λ b₂. Allᵖ {0}
+  (El (s5 (s2 b b₁) (s2 b b₂))) (λ _. s5 b₁ b₂))) hb.out a) s4) (le-add_tsub {ℓu_1} α cα i1 i2 i3 i4
+  s3 b).out }
+
+abbrev pub AddLECancellable-le-add_tsub {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Preorder {ℓu_1}
+    α) → (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1.to_le⦄ ⦃i2 = s1⦄ ⦃i3 = i3⦄) →
+    (a : α) → (b : α) → (hb : AddLECancellable {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1.to_le⦄ b) →
+    ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ a (i3.sub (s1.add a b) b)
+AddLECancellable-le-add_tsub = λ α. λ cα. λ i1. λ i2.
+  let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  λ i3. λ i4. λ a. λ b. λ hb. coe 1 0 (i. ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ a (i3.sub (add_comm {ℓu_1}
+  α cα (AddCommSemigroup-to_add_comm_magma {ℓu_1} {G = α} ⦃self = i2⦄) a b i) b)) (AddLECancellable-le-add_tsub_swap {ℓu_1}
+  α cα i1 i2 i3 i4 a b hb)
+
+abbrev pub AddLECancellable-tsub_eq_of_eq-add {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s3 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s3⦄ ⦃i3 = i3⦄) → (a : α) →
+    (b : α) → (c : α) →
+    let s4 : α = s3.add c b in
+    (hb : AddLECancellable {ℓu_1} {α = α} ⦃i1 = s3⦄ ⦃i2 = s2⦄ b) → (h : ◌≡◌ {ℓu_1} {A = α}
+    a s4) → ◌≡◌ {ℓu_1} {A = α} (i3.sub a b) c
+AddLECancellable-tsub_eq_of_eq-add = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  λ i2.
+  let s3 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  λ i3. λ i4. λ a. λ b. λ c.
+  let s4 : α = s3.add c b in
+  λ hb. λ h. le_antisymm {ℓu_1} α cα i1 (i3.sub a b) c ((tsub_le_iff_right {ℓu_1} α s2 s3 i3 i4 a b c).1
+  (Eq-le {ℓu_1} α s1 a s4 h)) (coe 1 0 (i. ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ c (i3.sub (h i) b)) (AddLECancellable-le-add_tsub {ℓu_1}
+  α cα s1 i2 i3 i4 c b hb))
+
+abbrev pub AddLECancellable-add_tsub_cancel_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (i1 : PartialOrder {ℓu_1} α) → (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1.to_preorder.to_le⦄ ⦃i2 = s1⦄ ⦃i3 = i3⦄) →
+    (a : α) → (b : α) →
+    let s2 : α = s1.add a b in
+    (ha : AddLECancellable {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1.to_preorder.to_le⦄ a) → ◌≡◌ {ℓu_1}
+    {A = α} (i3.sub s2 a) b
+AddLECancellable-add_tsub_cancel_left = λ α. λ cα. λ i1. λ i2.
+  let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  λ i3. λ i4. λ a. λ b.
+  let s2 : α = s1.add a b in
+  λ ha. AddLECancellable-tsub_eq_of_eq-add {ℓu_1} α cα i1 i2 i3 i4 s2 a b ha (add_comm {ℓu_1} α cα (AddCommSemigroup-to_add_comm_magma {ℓu_1}
+  {G = α} ⦃self = i2⦄) a b)
+
+abbrev pub add_tsub_cancel_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+    (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s2 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s2⦄ ⦃i3 = i3⦄) → (i5 : AddLeftReflectLE {ℓu_1}
+    α ⦃i1 = s2⦄ ⦃i2 = s1⦄) → (a : α) → (b : α) → ◌≡◌ {ℓu_1} {A = α} (i3.sub (s2.add a
+    b) a) b
+add_tsub_cancel_left = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  λ i3. λ i4. λ i5. λ a. λ b. AddLECancellable-add_tsub_cancel_left {ℓu_1} α cα i1 i2 i3 i4 a b (Contravariant-AddLECancellable {ℓu_1}
+  α a s2 s1 i5)
+
+abbrev pub AddLECancellable-add_tsub_cancel_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (i1 : PartialOrder {ℓu_1} α) → (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    let s2 : α → α → α = s1.add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1.to_preorder.to_le⦄ ⦃i2 = s1⦄ ⦃i3 = i3⦄) →
+    (a : α) → (b : α) →
+    let s3 : α = s2 a b in
+    (hb : AddLECancellable {ℓu_1} {α = α} ⦃i1 = s1⦄ ⦃i2 = i1.to_preorder.to_le⦄ b) → ◌≡◌ {ℓu_1}
+    {A = α} (i3.sub s3 b) a
+AddLECancellable-add_tsub_cancel_right = λ α. λ cα. λ i1. λ i2.
+  let s1 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  let s2 : α → α → α = s1.add in
+  λ i3. λ i4. λ a. λ b.
+  let s3 : α = s2 a b in
+  λ hb. AddLECancellable-tsub_eq_of_eq-add {ℓu_1} α cα i1 i2 i3 i4 s3 b a hb (coe 1 0 (i.
+  let s4 = add_comm {ℓu_1} α cα (AddCommSemigroup-to_add_comm_magma {ℓu_1} {G = α} ⦃self = i2⦄) a b i in
+  ◌≡◌ {ℓu_1} {A = α} s4 s4) (λ _. s2 b a))
+
+abbrev pub add_tsub_cancel_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : PartialOrder {ℓu_1}
+    α) →
+    let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+    (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s2 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = s1⦄ ⦃i2 = s2⦄ ⦃i3 = i3⦄) → (i5 : AddLeftReflectLE {ℓu_1}
+    α ⦃i1 = s2⦄ ⦃i2 = s1⦄) → (a : α) → (b : α) → ◌≡◌ {ℓu_1} {A = α} (i3.sub (s2.add a
+    b) b) a
+add_tsub_cancel_right = λ α. λ cα. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_preorder.to_le in
+  λ i2.
+  let s2 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  λ i3. λ i4. λ i5. λ a. λ b. AddLECancellable-add_tsub_cancel_right {ℓu_1} α cα i1 i2 i3 i4 a b (Contravariant-AddLECancellable {ℓu_1}
+  α b s2 s1 i5)
+
+abbrev pub tsub_zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : PartialOrder {ℓu_1}
+    α) → (i2 : AddCommMonoid {ℓu_1} α) →
+    let s1 : AddMonoid {ℓu_1} α = i2.to_add_monoid in
+    let s2 : Add {ℓu_1} α = s1.to_add in
+    let s3 : α = s1.to_zero.zero in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1.to_preorder.to_le⦄ ⦃i2 = s2⦄ ⦃i3 = i3⦄) →
+    (a : α) → ◌≡◌ {ℓu_1} {A = α} (i3.sub a s3) a
+tsub_zero = λ α. λ cα. λ i1. λ i2.
+  let s1 : AddMonoid {ℓu_1} α = i2.to_add_monoid in
+  let s2 : Add {ℓu_1} α = s1.to_add in
+  let s3 : α = s1.to_zero.zero in
+  λ i3. λ i4. λ a.
+  let s4 : AddZeroClass {ℓu_1} α = AddMonoid-to_add_zero_class {ℓu_1} {M = α} ⦃self = s1⦄ in
+  AddLECancellable-tsub_eq_of_eq-add {ℓu_1} α cα i1 (AddCommMonoid-to_add_comm_semigroup {ℓu_1} {M = α} ⦃self = i2⦄)
+  i3 i4 a s3 a (AddLECancellable-zero {ℓu_1} α cα s4 i1.to_preorder.to_le) (Eq-symm {ℓu_1} {α = α} {a = s2.add
+  a s3} {b = a} (add-zero {ℓu_1} α cα s4 a))
+
+abbrev pub tsub_le_iff_right-simp_1 {ℓu_1} : (α : Type ℓu_1) → (i1 : LE {ℓu_1} α) → (i2 : Add {ℓu_1}
+    α) → (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) →
+    (a : α) → (b : α) → (c : α) →
+    let s1 : Ω = i1.le (i3.sub a b) c in
+    let s2 : Ω = i1.le a (i2.add c b) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+tsub_le_iff_right-simp_1 = λ α. λ i1. λ i2. λ i3. λ i4. λ a. λ b. λ c.
+  let s1 : Ω = i1.le (i3.sub a b) c in
+  let s2 : Ω = i1.le a (i2.add c b) in
+  let s3 : ◌↔◌ {0, 0} (◌≤◌ {ℓu_1} {α = α} ⦃i = i1⦄ (i3.sub a b) c) (◌≤◌ {ℓu_1} {α = α}
+  ⦃i = i1⦄ a (i2.add c b)) = tsub_le_iff_right {ℓu_1} α i1 i2 i3 i4 a b c in
+  propext {a = s1} {b = s2} (λ x. (s3.0 (record { out = x })).out, λ x. (s3.1 (record { out = x })).out)
+
+abbrev pub lt_tsub_iff_right {ℓu_1} : (α : Type ℓu_1) → (a : α) → (b : α) → (c : α) → (i1 : LinearOrder {ℓu_1}
+    α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ in
+    (i2 : AddCommSemigroup {ℓu_1} α) →
+    let s4 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+    let s5 : α = s4.add a c in
+    (i3 : Sub {ℓu_1} α) → (i4 : OrderedSub {ℓu_1} α ⦃i1 = s2⦄ ⦃i2 = s4⦄ ⦃i3 = i3⦄) → ◌↔◌ {0, 0}
+    (s3 a (i3.sub b c)) (s3 s5 b)
+lt_tsub_iff_right = λ α. λ a. λ b. λ c. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 = ◌<◌ {ℓu_1} {α = α} ⦃i = s1.to_lt⦄ in
+  λ i2.
+  let s4 : Add {ℓu_1} α = i2.to_add_semigroup.to_add in
+  let s5 : α = s4.add a c in
+  λ i3. λ i4. lt_iff_lt_of_le_iff_le {ℓu_1, ℓu_1} α α i1 i1 (i3.sub b c) a b s5 (tsub_le_iff_right {ℓu_1}
+  α s2 s4 i3 i4 b c a)

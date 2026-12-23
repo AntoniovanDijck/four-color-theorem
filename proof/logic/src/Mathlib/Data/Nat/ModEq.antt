@@ -1,0 +1,199 @@
+from ml.Base.Codes use Ω-coded
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ, ℤ_coded
+from ml.Base.Lemmas use Eq-symm, Iff-rfl, eq_comm, eq_of_heq, rfl
+from ml.Base.Logic use HEqᵖ
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use ◌∣◌
+from ml.Base.Primitives use HEq-refl, propext
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use Int-add, Int-inst_dvd, Int-sub, inst_nat_cast_int
+from ml.Init.Data.Int.DivMod.Basic use Int-emod
+from ml.Init.Data.Int.DivMod.Bootstrap use Int-dvd_iff_emod-eq-zero
+from ml.Init.Data.Int.DivMod.Lemmas use Int-dvd-add, Int-dvd-sub, Int-emod-eq-emod_iff_emod-sub-eq-zero
+from ml.Init.Data.Int.Lemmas use Int-nat_cast-add
+from ml.Init.Data.Int.LemmasAux use Int-nat_cast_inj
+from ml.Init.Data.Nat.Div.Basic use Nat-inst_dvd, Nat-mod-zero, Nat-zero-mod
+from ml.Init.Data.Nat.Dvd use Nat-dvd_iff_mod-eq-zero
+from ml.Init.Prelude use Nat-mod
+from ml.Mathlib.Algebra.Group.Basic use add-sub-add_comm, add-sub_cancel_left
+from ml.Mathlib.Algebra.Group.Defs use AddCommGroup-to_division_add_comm_monoid
+from ml.Mathlib.Algebra.Group.Int.Defs use Int-inst_add_comm_group
+from ml.Mathlib.Data.Int.Init use Int-nat_cast-mod
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-ModEqᵖ : (n a b : ℕ) → Ω
+Nat-ModEqᵖ n a b = Eqᵖ {0} ℕ (Nat-mod a n) (Nat-mod b n)
+
+pub record Nat-ModEq (n a b : ℕ) : Type 0 where
+  pub out : El (Nat-ModEqᵖ n a b)
+
+abbrev pub Nat-ModEq-eq_1 : (n a b : ℕ) → ◌≡◌ {0} {A = Ω} (Nat-ModEqᵖ n a b) (Eqᵖ {0} ℕ (Nat-mod
+    a n) (Nat-mod b n))
+Nat-ModEq-eq_1 n a b = λ _. Nat-ModEqᵖ n a b
+
+abbrev pub Nat-ModEq-zero_iff_dvd : (n : ℕ) → (a : ℕ) → ◌↔◌ {0, 0} (Nat-ModEq n a 0) (◌∣◌ {0}
+    {α = ℕ} ⦃i = Nat-inst_dvd⦄ n a)
+Nat-ModEq-zero_iff_dvd = λ n. λ a.
+  let s1 : Ω = Nat-ModEqᵖ n a 0 in
+  let s2 : Ω = (Nat-inst_dvd).dvd n a in
+  let s3 : ℕ = Nat-mod a n in
+  let s4 : Ω = Eqᵖ {0} ℕ s3 0 in
+  let s5 = coe 1 0 (i. El (Iffᵖ (Nat-ModEq-eq_1 n a 0 i) s2)) (coe 1 0 (i. El (Iffᵖ (Eqᵖ {0} ℕ s3 (Nat-zero-mod
+  n i)) s2)) (coe 1 0 (i. El (Iffᵖ s4 (propext {a = s2} {b = s4} (λ x. ≡ᵖ_intro {0} ℕ s3 0 ((Nat-dvd_iff_mod-eq-zero
+  n a).0 (record { out = x })), λ x. ((Nat-dvd_iff_mod-eq-zero n a).1 (≡ᵖ_elim {0} ℕ ℕ_coded s3 0 x)).out)
+  i))) (↔ᵖ_intro s4 s4 (Iff-rfl {a = s4}).0 (Iff-rfl {a = s4}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s1 s2 s5 x.out }, λ x. record { out = ↔ᵖ_mpr s1 s2 s5 x.out })
+
+abbrev pub Nat-ModEq_iff_dvd :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (n : ℕ) →
+    let s2 : ℤ = s1 n in
+    (a : ℕ) →
+    let s3 : ℤ = s1 a in
+    (b : ℕ) →
+    let s4 : ℤ = s1 b in
+    let s5 : ℤ = Int-sub s4 s3 in
+    ◌↔◌ {0, 0} (Nat-ModEq n a b) (◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ s2 s5)
+Nat-ModEq_iff_dvd =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ n.
+  let s2 : ℤ = s1 n in
+  λ a.
+  let s3 : ℤ = s1 a in
+  λ b.
+  let s4 : ℤ = s1 b in
+  let s5 : ℤ = Int-sub s4 s3 in
+  let s6 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s7 = ℤ.of_nat 0 in
+  let s8 : ℕ = Nat-mod a n in
+  let s9 : ℤ = s1 s8 in
+  let s10 : ℤ = Int-emod s3 s2 in
+  let s11 : Ω = Nat-ModEqᵖ n a b in
+  let s12 : Ω = (Int-inst_dvd).dvd s2 s5 in
+  let s13 : ℕ = Nat-mod b n in
+  let s14 : Ω = Eqᵖ {0} ℕ s13 s8 in
+  let s15 : ℤ = s1 s13 in
+  let s16 : ℤ = Int-emod s4 s2 in
+  let s17 : ℤ = Int-emod s5 s2 in
+  let s18 : Ω = Eqᵖ {0} ℤ s17 s7 in
+  let s19 = coe 1 0 (i. El (Iffᵖ (Nat-ModEq-eq_1 n a b i) s12)) (coe 1 0 (i. El (Iffᵖ (s6 (Eqᵖ {0} ℕ s8
+  s13) s14 (λ x. ≡ᵖ_intro {0} ℕ s13 s8 ((eq_comm {0} {α = ℕ} {a = s8} {b = s13}).0 (≡ᵖ_elim {0} ℕ
+  ℕ_coded s8 s13 x)), λ x. ≡ᵖ_intro {0} ℕ s8 s13 ((eq_comm {0} {α = ℕ} {a = s8} {b = s13}).1 (≡ᵖ_elim {0}
+  ℕ ℕ_coded s13 s8 x))) i) s12)) (coe 0 1 (i. El (Iffᵖ (s6 (Eqᵖ {0} ℤ s15 s9) s14 (λ x. ≡ᵖ_intro {0}
+  ℕ s13 s8 ((Int-nat_cast_inj s13 s8).0 (≡ᵖ_elim {0} ℤ ℤ_coded s15 s9 x)), λ x. ≡ᵖ_intro {0} ℤ
+  s15 s9 ((Int-nat_cast_inj s13 s8).1 (≡ᵖ_elim {0} ℕ ℕ_coded s13 s8 x))) i) s12)) (coe 1 0 (i. El (Iffᵖ
+  (Eqᵖ {0} ℤ (Int-nat_cast-mod b n i) s9) s12)) (coe 1 0 (i. El (Iffᵖ (Eqᵖ {0} ℤ s16 (Int-nat_cast-mod
+  a n i)) s12)) (coe 1 0 (i. El (Iffᵖ (s6 (Eqᵖ {0} ℤ s16 s10) s18 (λ x. ≡ᵖ_intro {0} ℤ s17 s7 ((Int-emod-eq-emod_iff_emod-sub-eq-zero
+  s4 s2 s3).0 (≡ᵖ_elim {0} ℤ ℤ_coded s16 s10 x)), λ x. ≡ᵖ_intro {0} ℤ s16 s10 ((Int-emod-eq-emod_iff_emod-sub-eq-zero
+  s4 s2 s3).1 (≡ᵖ_elim {0} ℤ ℤ_coded s17 s7 x))) i) s12)) (coe 1 0 (i. El (Iffᵖ s18 (s6 s12 s18 (λ x. ≡ᵖ_intro {0}
+  ℤ s17 s7 ((Int-dvd_iff_emod-eq-zero s2 s5).0 (record { out = x })), λ x. ((Int-dvd_iff_emod-eq-zero s2 s5).1
+  (≡ᵖ_elim {0} ℤ ℤ_coded s17 s7 x)).out) i))) (↔ᵖ_intro s18 s18 (Iff-rfl {a = s18}).0 (Iff-rfl {a = s18}).1))))))) in
+  (λ x. record { out = ↔ᵖ_mp s11 s12 s19 x.out }, λ x. record { out = ↔ᵖ_mpr s11 s12 s19 x.out })
+
+abbrev pub Nat-ModEq-dvd : (n a b : ℕ) (a' : Nat-ModEq n a b) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) (Int-sub (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    b) (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ a))
+Nat-ModEq-dvd n a b a' = (Nat-ModEq_iff_dvd n a b).0 a'
+
+abbrev pub Nat-ModEq-add : (n : ℕ) → (a : ℕ) → (b : ℕ) → (c : ℕ) →
+    let s1 : ℕ = Nat-add a c in
+    (d : ℕ) →
+    let s2 : ℕ = Nat-add b d in
+    (h₁ : Nat-ModEq n a b) → (h₂ : Nat-ModEq n c d) → Nat-ModEq n s1 s2
+Nat-ModEq-add = λ n. λ a. λ b. λ c.
+  let s1 : ℕ = Nat-add a c in
+  λ d.
+  let s2 : ℕ = Nat-add b d in
+  λ h₁. λ h₂.
+  let s3 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+  let s4 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s5 : ℤ = s4 n in
+  let s6 : ℤ = s4 a in
+  let s7 : ℤ = s4 b in
+  let s8 : ℤ = s4 s1 in
+  let s9 : ℤ = s4 c in
+  let s10 : ℤ = s4 d in
+  record { out = coe 1 0 (i. El (propext {a = Nat-ModEqᵖ n s1 s2} {b = s3 s5 (Int-sub (s4 s2) s8)} (λ x. ((Nat-ModEq_iff_dvd
+  n s1 s2).0 (record { out = x })).out, λ x. ((Nat-ModEq_iff_dvd n s1 s2).1 (record { out = x })).out) i)) (coe 1 0 (i. El
+  (s3 s5 (Int-sub (Int-nat_cast-add b d i) s8))) (coe 1 0 (i. El (s3 s5 (Int-sub (Int-add s7 s10) (Int-nat_cast-add
+  a c i)))) (coe 1 0 (i. El (s3 s5 (add-sub-add_comm {0} ℤ ℤ_coded (AddCommGroup-to_division_add_comm_monoid {0}
+  {G = ℤ} ⦃cG = ℤ_coded⦄ ⦃i1 = Int-inst_add_comm_group⦄) s7 s10 s6 s9 i))) (Int-dvd-add s5 (Int-sub
+  s7 s6) (Int-sub s10 s9) (Nat-ModEq-dvd n a b h₁) (Nat-ModEq-dvd n c d h₂)).out))) }
+
+abbrev pub Nat-ModEq-refl : (n a : ℕ) → Nat-ModEq n a a
+Nat-ModEq-refl n a = record { out = ≡ᵖ_intro {0} ℕ (Nat-mod a n) (Nat-mod a n) (rfl {0} {α = ℕ} {a = Nat-mod
+  a n}) }
+
+abbrev pub Nat-ModEq-rfl : (n a : ℕ) → Nat-ModEq n a a
+Nat-ModEq-rfl n a = Nat-ModEq-refl n a
+
+abbrev pub Nat-ModEq-add_left : (n a b c : ℕ) (h : Nat-ModEq n a b) → Nat-ModEq n (Nat-add c a) (Nat-add c b)
+Nat-ModEq-add_left n a b c h = Nat-ModEq-add n c c a b (Nat-ModEq-rfl n c) h
+
+abbrev pub Nat-ModEq-add_left_cancel-simp_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (n : ℕ) → (a : ℕ) → (b : ℕ) →
+    let s2 : Ω = Nat-ModEqᵖ n a b in
+    let s3 : Ω = (Int-inst_dvd).dvd (s1 n) (Int-sub (s1 b) (s1 a)) in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Nat-ModEq-add_left_cancel-simp_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ n. λ a. λ b.
+  let s2 : Ω = Nat-ModEqᵖ n a b in
+  let s3 : Ω = (Int-inst_dvd).dvd (s1 n) (Int-sub (s1 b) (s1 a)) in
+  propext {a = s2} {b = s3} (λ a1. ((Nat-ModEq_iff_dvd n a b).0 (record { out = a1 })).out, λ x. ((Nat-ModEq_iff_dvd
+  n a b).1 (record { out = x })).out)
+
+abbrev pub Nat-ModEq-symm : (n : ℕ) → (a : ℕ) → (b : ℕ) → (a' : Nat-ModEq n a b) → Nat-ModEq n b a
+Nat-ModEq-symm = λ n. λ a. λ b. λ a'.
+  let s1 : ℕ = Nat-mod a n in
+  let s2 : ℕ = Nat-mod b n in
+  record { out = ≡ᵖ_intro {0} ℕ s2 s1 (Eq-symm {0} {α = ℕ} {a = s1} {b = s2} (≡ᵖ_elim {0} ℕ ℕ_coded
+  s1 s2 a'.out)) }
+
+abbrev pub Nat-ModEq-add_left_cancel : (n : ℕ) → (a : ℕ) → (b : ℕ) → (c : ℕ) → (d : ℕ) → (h₁ : Nat-ModEq
+    n a b) → (h₂ : Nat-ModEq n (Nat-add a c) (Nat-add b d)) → Nat-ModEq n c d
+Nat-ModEq-add_left_cancel = λ n. λ a. λ b. λ c. λ d. λ h₁. λ h₂.
+  let s1 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 = λ (n1 : ℕ) (a1 : ℕ) (b1 : ℕ). Nat-ModEq-add_left_cancel-simp_1_1 n1 a1 b1 in
+  let s4 : ℤ = s2 n in
+  let s5 : ℤ = s2 a in
+  let s6 : ℤ = s2 b in
+  let s7 : ℤ = Int-sub s6 s5 in
+  let s8 : ℤ = s2 c in
+  let s9 : ℤ = s2 d in
+  let s10 : ℤ = Int-sub s9 s8 in
+  let s11 : Ω = s1 s4 s10 in
+  let s12 : ℤ = Int-add s7 s10 in
+  let s13 : ℤ = Int-sub s12 s7 in
+  record { out = coe 1 0 (i. El (s3 n c d i)) (coe 1 0 (i. El (eq_of_heq {0} {α = Ω} ⦃cα = Ω-coded⦄ {a = s11}
+  {a' = s1 s4 s13} (let e'_4 : ◌≡◌ {0} {A = ℤ} s10 s13 = coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s10 (add-sub_cancel_left {0}
+  ℤ ℤ_coded Int-inst_add_comm_group s7 s10 i1)) (λ _. s10) in coe 0 1 (i1. El (HEqᵖ {0} {α = Ω} ⦃c = Ω-coded⦄
+  s11 {β = Ω} ⦃d = Ω-coded⦄ (s1 s4 (e'_4 i1)))) (HEq-refl {0} {α = Ω} ⦃cα = Ω-coded⦄ s11)) i)) (Int-dvd-sub
+  s4 s12 s7 (coe 0 1 (i. ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ s4 (add-sub-add_comm {0} ℤ ℤ_coded
+  (AddCommGroup-to_division_add_comm_monoid {0} {G = ℤ} ⦃cG = ℤ_coded⦄ ⦃i1 = Int-inst_add_comm_group⦄)
+  s6 s9 s5 s8 i)) (record { out = coe 0 1 (i. El (s3 n (Nat-add a c) (Nat-add b d) i)) h₂.out })) (record { out = coe 0 1 (i. El
+  (s3 n a b i)) h₁.out })).out) }
+
+abbrev pub Nat-ModEq-zero_iff : (a : ℕ) → (b : ℕ) → ◌↔◌ {0, 0} (Nat-ModEq 0 a b) (◌≡◌ {0} {A = ℕ}
+    a b)
+Nat-ModEq-zero_iff = λ a. λ b.
+  let s1 : Ω = Nat-ModEqᵖ 0 a b in
+  let s2 : Ω = Eqᵖ {0} ℕ a b in
+  let s3 = coe 1 0 (i. El (Iffᵖ (Nat-ModEq-eq_1 0 a b i) s2)) (coe 1 0 (i. El (Iffᵖ (Eqᵖ {0} ℕ (Nat-mod-zero
+  a i) (Nat-mod b 0)) s2)) (coe 1 0 (i. El (Iffᵖ (Eqᵖ {0} ℕ a (Nat-mod-zero b i)) s2)) (↔ᵖ_intro s2 s2
+  (Iff-rfl {a = s2}).0 (Iff-rfl {a = s2}).1))) in
+  (λ x. ≡ᵖ_elim {0} ℕ ℕ_coded a b (↔ᵖ_mp s1 s2 s3 x.out), λ x. record { out = ↔ᵖ_mpr s1 s2 s3
+  (≡ᵖ_intro {0} ℕ a b x) })
+
+abbrev pub Nat-ModEq-add_left_cancel' : (n a b c : ℕ) (h : Nat-ModEq n (Nat-add c a) (Nat-add c b)) → Nat-ModEq
+    n a b
+Nat-ModEq-add_left_cancel' n a b c h = Nat-ModEq-add_left_cancel n c c a b (Nat-ModEq-rfl n c) h
+
+abbrev pub Nat-ModEq-comm : (n a b : ℕ) → ◌↔◌ {0, 0} (Nat-ModEq n a b) (Nat-ModEq n b a)
+Nat-ModEq-comm n a b = (Nat-ModEq-symm n a b, Nat-ModEq-symm n b a)

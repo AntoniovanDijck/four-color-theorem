@@ -1,0 +1,78 @@
+-- Sets of chromograms, as trees whose last level is packed.
+from RattleGenerated.Prelude use Bool, false, true, ◌&&◌, ℕ, ◌+◌, cond
+
+pub data Gtree : Type 0 where
+  node : Gtree → Gtree → Gtree → Gtree → Gtree
+  leaf0 : Gtree
+  leaf1 : Gtree
+  leaf2 : Gtree
+  leaf3 : Gtree
+  leaf01 : Gtree
+  leaf12 : Gtree
+  leaf13 : Gtree
+  leaf23 : Gtree
+  empty : Gtree
+
+pub record Branches : Type 0 where
+  pub push : Gtree
+  pub skip : Gtree
+  pub pop0 : Gtree
+  pub pop1 : Gtree
+
+abbrev pub Node : Branches → Gtree
+Node k = node k.push k.skip k.pop0 k.pop1
+
+abbrev pub size : Gtree → ℕ
+size (node a b c d) = size a + size b + size c + size d + 2
+size leaf0 = 0
+size leaf1 = 0
+size leaf2 = 0
+size leaf3 = 0
+size leaf01 = 0
+size leaf12 = 0
+size leaf13 = 0
+size leaf23 = 0
+size empty = 0
+
+abbrev pub branches_size : Branches → ℕ
+branches_size k = size k.push + size k.skip + size k.pop0 + size k.pop1 + 1
+
+abbrev pub no_grams : Gtree → Bool
+no_grams empty = true
+no_grams _ = false
+
+abbrev pub has_push : Gtree → Bool
+has_push leaf0 = true
+has_push leaf01 = true
+has_push _ = false
+
+abbrev pub has_skip : Gtree → Bool
+has_skip leaf1 = true
+has_skip leaf01 = true
+has_skip leaf12 = true
+has_skip leaf13 = true
+has_skip _ = false
+
+abbrev pub has_pop0 : Gtree → Bool
+has_pop0 leaf2 = true
+has_pop0 leaf12 = true
+has_pop0 leaf23 = true
+has_pop0 _ = false
+
+abbrev pub has_pop1 : Gtree → Bool
+has_pop1 leaf3 = true
+has_pop1 leaf13 = true
+has_pop1 leaf23 = true
+has_pop1 _ = false
+
+abbrev pub filter : Gtree → Bool → Bool → Bool → Bool → Gtree
+filter leaf0 push skip pop0 pop1 = cond push leaf0 empty
+filter leaf1 push skip pop0 pop1 = cond skip leaf1 empty
+filter leaf2 push skip pop0 pop1 = cond pop0 leaf2 empty
+filter leaf3 push skip pop0 pop1 = cond pop1 leaf3 empty
+filter leaf01 push skip pop0 pop1 = cond push (cond skip leaf01 leaf0) (cond skip leaf1 empty)
+filter leaf12 push skip pop0 pop1 = cond skip (cond pop0 leaf12 leaf1) (cond pop0 leaf2 empty)
+filter leaf13 push skip pop0 pop1 = cond skip (cond pop1 leaf13 leaf1) (cond pop1 leaf3 empty)
+filter leaf23 push skip pop0 pop1 = cond pop0 (cond pop1 leaf23 leaf2) (cond pop1 leaf3 empty)
+filter (node _ _ _ _) push skip pop0 pop1 = empty
+filter empty push skip pop0 pop1 = empty

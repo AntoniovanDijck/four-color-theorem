@@ -1,0 +1,174 @@
+from ml.Base.Cases use ex_rec
+from ml.Base.Data use suc, ℕ, ℕ_coded
+from ml.Base.Explicit use Eqᵖ, Existsᵖ, ¬ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ≡ᵖ_elim
+from ml.Base.Lemmas use absurd'
+from ml.Base.Nat use Nat-add, Nat-mul, Nat-sub
+from ml.Base.Notation use Add, Mul, Neg, OfNat, Sub, ◌<◌, ◌≤◌
+from ml.Base.Primitives use Exists-intro
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Nat.Basic use Nat-pos_of_NeZero, Nat-succ-lt-succ
+from ml.Init.Data.NeZero use NeZero
+from ml.Init.Data.Zero use closed-0b6aa586508d
+from ml.Init.Prelude use Fin, Fin-eq_of_val_eq, Fin-val_eq_of_eq, Inhabited, Nat-cases_on, Nat-lt_of_le_of_lt, Nat-lt_trans, Nat-mod, Nat-mod-lt, Nat-not_lt-zero, Nat-sub-lt, Nat-succ_pos, Nat-zero-le, Nat-zero-lt-succ, inst_le_nat, inst_lt_fin, inst_lt_nat
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Fin-mlt-match_1_1 : (n : ℕ) (motive : (x : ℕ) → El ((inst_lt_nat).lt x n) → Ω) (x : ℕ) (x' : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ x n) (h_1 : (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n) → El (motive
+    0 h.out)) (h_2 : (x1 : ℕ) → (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-add x1 1) n) → El (motive
+    (suc x1) h.out)) → El (motive x x'.out)
+Fin-mlt-match_1_1 n motive x x' h_1 h_2 = Nat-cases_on {0} {motive = λ x1. (x'1 : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  x1 n) → El (motive x1 x'1.out)} x h_1 h_2 x'
+
+abbrev pub Fin-mlt :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (b : ℕ) →
+    let s2 = s1 (Nat-mod b n) n in
+    (a : ℕ) → (a' : s1 a n) → s2
+Fin-mlt =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ b.
+  let s2 = s1 (Nat-mod b n) n in
+  λ a. λ a'.
+  let s3 : s1 0 n → s2 = Nat-mod-lt b n in
+  record { out = Fin-mlt-match_1_1 n (λ _ _. (inst_lt_nat).lt (Nat-mod b n) n) a a' (λ h. (s3 h).out) (λ a1 h. (s3
+  (Nat-lt_trans 0 (suc a1) n (Nat-zero-lt-succ a1) h)).out) }
+
+abbrev pub Fin-sub-proof_1 : (n a : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a n) (b : ℕ) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-mod (Nat-add (Nat-sub n b) a) n) n
+Fin-sub-proof_1 n a h b = Fin-mlt n (Nat-add (Nat-sub n b) a) a h
+
+abbrev pub Fin-sub : {n : ℕ} (a a' : Fin n) → Fin n
+Fin-sub {n} a a' = record { val = Nat-mod (Nat-add (Nat-sub n a'.val) a.val) n; is_lt = Fin-sub-proof_1 n a.val
+  a.is_lt a'.val }
+
+abbrev pub Fin-pos : (n : ℕ) (i : Fin n) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n
+Fin-pos n i = Nat-lt_of_le_of_lt 0 i.val n (Nat-zero-le i.val) i.is_lt
+
+abbrev pub Fin-ne_of_val_ne : (n : ℕ) (i j : Fin n) (h : ◌≡◌ {0} {A = ℕ} i.val j.val → ⊥) → ◌≡◌ {0}
+    {A = Fin n} i j → ⊥
+Fin-ne_of_val_ne n i j h = λ h'. h (Fin-val_eq_of_eq n i j h')
+
+abbrev pub Fin-exists_iff-match_1_3 :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    (n : ℕ) → (p : Fin n → Ω) →
+    let s2 : ℕ → Ω = λ i. Existsᵖ {0} (El (s1 i n)) (λ h. p (record { val = i; is_lt = record { out = h } })) in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((i : ℕ) × ∥◌∥₁ {0} ((h : El
+    (s1 i n)) × El (p (record { val = i; is_lt = record { out = h } }))))) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ i. ∥◌∥₁ {0} ((h : El (s1 i n)) × El (p (record {
+    val = i; is_lt = record { out = h } })))) (λ i x1. ∃ᵖ_intro {0, 0} (El (s1 i n)) (λ h. p (record { val = i;
+    is_lt = record { out = h } })) (λ h. El (p (record { val = i; is_lt = record { out = h } }))) (λ _ x2. x2)
+    x1) x)) in
+    (h_1 : (i : ℕ) →
+    let s4 = El (s1 i n) in
+    (hi : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i n) → (hpi : El (p (record { val = i; is_lt = hi }))) →
+    El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ i1. El (Existsᵖ {0} (El (s1 i1 n)) (λ h. p (record { val = i1;
+    is_lt = record { out = h } })))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} i (∃ᵖ_intro {0, 0}
+    s4 (λ h. p (record { val = i; is_lt = record { out = h } })) (λ h. El (p (record { val = i; is_lt = record {
+    out = h } }))) (λ _ x1. x1) (Exists-intro {0} {α = s4} {p = λ h. p (record { val = i; is_lt = record { out = h } })}
+    hi.out hpi)))))) → s3
+Fin-exists_iff-match_1_3 =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  λ n. λ p.
+  let s2 : ℕ → Ω = λ i. Existsᵖ {0} (El (s1 i n)) (λ h. p (record { val = i; is_lt = record { out = h } })) in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ i. ∥◌∥₁ {0} ((h : El (s1 i n)) × El (p (record {
+  val = i; is_lt = record { out = h } })))) (λ i x1. ∃ᵖ_intro {0, 0} (El (s1 i n)) (λ h. p (record { val = i;
+  is_lt = record { out = h } })) (λ h. El (p (record { val = i; is_lt = record { out = h } }))) (λ _ x2. x2) x1)
+  x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ i. ∥◌∥₁ {0} ((h : El (s1 i n)) × El (p (record { val = i; is_lt = record {
+  out = h } })))) s3 (λ x1 _ _. x1) x (λ w h. ex_rec {0, 0, 0} (El (s1 w n)) (λ h1. El (p (record { val = w;
+  is_lt = record { out = h1 } }))) s3 (λ x1 _ _. x1) h (λ w1. h_1 w (record { out = w1 })))
+
+abbrev pub Fin-of_nat-proof_1 : (n : ℕ) (i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n) (a : ℕ) →
+    ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-mod a n) n
+Fin-of_nat-proof_1 n i1 a = Nat-mod-lt a n (Nat-pos_of_NeZero n i1)
+
+abbrev pub Fin-val_add-one-le_of_lt : (n : ℕ) (a b : Fin n) (h : ◌<◌ {0} {α = Fin n} ⦃i = inst_lt_fin {n = n}⦄
+    a b) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-add a.val 1) b.val
+Fin-val_add-one-le_of_lt n a b h = record { out = h.out }
+
+abbrev pub Fin-neg : (n : ℕ) → Neg {0} (Fin n)
+Fin-neg n = record { neg = λ a. record { val = Nat-mod (Nat-sub n a.val) n; is_lt = Nat-mod-lt (Nat-sub n a.val)
+  n (Fin-pos n a) } }
+
+abbrev pub Fin-cast : {n m : ℕ} (eq' : El (Eqᵖ {0} ℕ n m)) (i : Fin n) → Fin m
+Fin-cast {n} {m} eq' i = record { val = i.val; is_lt = coe 0 1 (i1. ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  i.val (≡ᵖ_elim {0} ℕ ℕ_coded n m eq' i1)) i.is_lt }
+
+abbrev pub Fin-exists_iff-match_1_1 : (n : ℕ) → (p : Fin n → Ω) → (motive : El (Existsᵖ {0} (Fin n) (λ i. p
+    i)) → Ω) → (x : ∥◌∥₁ {0} ((i : Fin n) × El (p i))) →
+    let s1 = El (motive (∃ᵖ_intro {0, 0} (Fin n) (λ i. p i) (λ i. El (p i)) (λ _ x1. x1) x)) in
+    (h_1 : (i : ℕ) → (hi : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i n) → (hpi : El (p (record { val = i;
+    is_lt = hi }))) → El (motive (∃ᵖ_intro {0, 0} (Fin n) (λ i1. p i1) (λ i1. El (p i1)) (λ _ x1. x1) (Exists-intro {0}
+    {α = Fin n} {p = λ i1. p i1} (record { val = i; is_lt = hi }) hpi)))) → s1
+Fin-exists_iff-match_1_1 = λ n. λ p. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {0, 0} (Fin n) (λ i. p i) (λ i. El (p i)) (λ _ x1. x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} (Fin n) (λ i. El (p i)) s1 (λ x1 _ _. x1) x (λ w. h_1 w.val w.is_lt)
+
+abbrev pub Fin-exists_iff :
+    let s1 = (inst_lt_nat).lt in
+    (n : ℕ) → (p : Fin n → Ω) → ◌↔◌ {0, 0} (∥◌∥₁ {0} ((i : Fin n) × El (p i))) (∥◌∥₁ {0}
+    ((i : ℕ) × ∥◌∥₁ {0} ((h : El (s1 i n)) × El (p (record { val = i; is_lt = record { out = h } })))))
+Fin-exists_iff =
+  let s1 = (inst_lt_nat).lt in
+  λ n. λ p.
+  let s2 : ℕ → Ω = λ i. Existsᵖ {0} (El (s1 i n)) (λ h. p (record { val = i; is_lt = record { out = h } })) in
+  (λ x. ∃ᵖ_elim {0, 0} ℕ s2 (λ i. ∥◌∥₁ {0} ((h : El (s1 i n)) × El (p (record { val = i; is_lt = record {
+  out = h } })))) (λ i x1. ∃ᵖ_elim {0, 0} (El (s1 i n)) (λ h. p (record { val = i; is_lt = record { out = h } }))
+  (λ h. El (p (record { val = i; is_lt = record { out = h } }))) (λ _ x2. x2) x1) (Fin-exists_iff-match_1_1 n
+  p (λ _. Existsᵖ {0} ℕ s2) x (λ i hi hpi. ∃ᵖ_of {0} ℕ s2 i (∃ᵖ_of {0} (El (s1 i n)) (λ h. p (record {
+  val = i; is_lt = record { out = h } })) hi.out hpi))), λ x. ∃ᵖ_elim {0, 0} (Fin n) p (λ i. El (p i)) (λ _ x1. x1)
+  (Fin-exists_iff-match_1_3 n p (λ _. Existsᵖ {0} (Fin n) p) x (λ i hi hpi. ∃ᵖ_intro {0, 0} (Fin n) p (λ i1. El
+  (p i1)) (λ _ x1. x1) (Exists-intro {0} {α = Fin n} {p = p} (record { val = i; is_lt = hi }) hpi))))
+
+abbrev pub Fin-elim0 {ℓu} : {α : Type ℓu} (a : Fin 0) → α
+Fin-elim0 {α} a = absurd' {ℓu} {a = (inst_lt_nat).lt a.val 0} {b = α} a.is_lt.out (¬ᵖ_intro ((inst_lt_nat).lt
+  a.val 0) (λ x. Nat-not_lt-zero a.val (record { out = x })))
+
+abbrev pub Fin-val_inj : (n : ℕ) (a b : Fin n) → ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} a.val b.val) (◌≡◌ {0}
+    {A = Fin n} a b)
+Fin-val_inj n a b = (Fin-eq_of_val_eq n a b, Fin-val_eq_of_eq n a b)
+
+abbrev pub Fin-of_nat : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ (a : ℕ) →
+    Fin n
+Fin-of_nat n ⦃i1⦄ a = record { val = Nat-mod a n; is_lt = Fin-of_nat-proof_1 n i1 a }
+
+abbrev pub Fin-inst_of_nat : {n : ℕ} ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ {i : ℕ} →
+    OfNat {0} (Fin n) i
+Fin-inst_of_nat {n} ⦃i1⦄ {i} = record { of_nat = Fin-of_nat n ⦃i1 = i1⦄ i }
+
+abbrev pub Fin-inst_inhabited : {n : ℕ} ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ → Inhabited {0}
+    (Fin n)
+Fin-inst_inhabited {n} ⦃i1⦄ = record { default = Fin-of_nat n ⦃i1 = i1⦄ 0 }
+
+abbrev pub Fin-rev : {n : ℕ} (i : Fin n) → Fin n
+Fin-rev {n} i = record { val = Nat-sub n (Nat-add i.val 1); is_lt = Nat-sub-lt n (Nat-add i.val 1) (Fin-pos n i)
+  (Nat-succ_pos i.val) }
+
+abbrev pub Fin-add-proof_3 : (n a : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a n) (b : ℕ) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-mod (Nat-add a b) n) n
+Fin-add-proof_3 n a h b = Fin-mlt n (Nat-add a b) a h
+
+abbrev pub Fin-add : {n : ℕ} (a a' : Fin n) → Fin n
+Fin-add {n} a a' = record { val = Nat-mod (Nat-add a.val a'.val) n; is_lt = Fin-add-proof_3 n a.val a.is_lt a'.val }
+
+abbrev pub Fin-inst_add : {n : ℕ} → Add {0} (Fin n)
+Fin-inst_add {n} = record { add = Fin-add {n = n} }
+
+abbrev pub Fin-mul-proof_1 : (n a : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a n) (b : ℕ) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-mod (Nat-mul a b) n) n
+Fin-mul-proof_1 n a h b = Fin-mlt n (Nat-mul a b) a h
+
+abbrev pub Fin-mul : {n : ℕ} (a a' : Fin n) → Fin n
+Fin-mul {n} a a' = record { val = Nat-mod (Nat-mul a.val a'.val) n; is_lt = Fin-mul-proof_1 n a.val a.is_lt a'.val }
+
+abbrev pub Fin-inst_mul : {n : ℕ} → Mul {0} (Fin n)
+Fin-inst_mul {n} = record { mul = Fin-mul {n = n} }
+
+abbrev pub Fin-inst_sub : {n : ℕ} → Sub {0} (Fin n)
+Fin-inst_sub {n} = record { sub = Fin-sub {n = n} }
+
+abbrev pub Fin-succ : {n : ℕ} (a : Fin n) → Fin (Nat-add n 1)
+Fin-succ {n} a = record { val = Nat-add a.val 1; is_lt = Nat-succ-lt-succ a.val n a.is_lt }

@@ -1,0 +1,411 @@
+from ml.Base.Cases use eq-along, ex_rec
+from ml.Base.Classes use Membership-mem
+from ml.Base.Data use Prod, Prod-coded, Prod-mk
+from ml.Base.Explicit use Andᵖ, Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use rfl
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership, ◌≤◌
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Data.Prod use Prod-swap
+from ml.Init.Prelude use id
+from ml.Mathlib.Basic.Rel.Root use Monotone-rel_comp, SetRel-comp, SetRel-id
+from ml.Mathlib.Data.Prod.Basic use Prod-swap_injective
+from ml.Mathlib.Data.Set.Basic use Set-inst_distrib_lattice
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_le, Set-inst_membership, Set-of_pred
+from ml.Mathlib.Data.Set.Operations use Set-preimage
+from ml.Mathlib.Order.Defs.PartialOrder use Preorder, le_antisymm
+from ml.Mathlib.Order.Filter.Bases.Basic use Filter-HasBasis, Filter-HasBasis-comap, Filter-basis_sets
+from ml.Mathlib.Order.Filter.Defs use Filter, Filter-Eventually, Filter-Tendsto, Filter-coded, Filter-comap, Filter-inst_membership, Filter-inst_partial_order, Filter-lift', Filter-map, Filter-mp_mem, Filter-principal, Filter-univ-mem'
+from ml.Mathlib.Order.Filter.Lift use Filter-mem-lift'-sets
+from ml.Mathlib.Order.Filter.Map use Filter-comap-map, Filter-map-swap-eq-comap-swap, Filter-preimage-mem-comap
+from ml.Mathlib.Order.Filter.Tendsto use Filter-Tendsto-le-comap
+from ml.Mathlib.Order.Monotone.Defs use Monotone, monotone_id
+from ml.Mathlib.Topology.Defs.Basic use TopologicalSpace, TopologicalSpace-coded
+from ml.Mathlib.Topology.Defs.Filter use nhds
+from ml.Mathlib.Topology.Neighborhoods use TopologicalSpace-ext_nhds
+from ml.Mathlib.Topology.Order.Root use TopologicalSpace-mk_of_nhds, TopologicalSpace-nhds-mk_of_nhds_of_HasBasis
+from std.Path use ◌≡◌
+
+pub record UniformSpace {ℓu} (α : Type ℓu) ⦃cα : Coded {ℓu} α⦄ : Type ℓu where
+  pub to_topological_space : TopologicalSpace {ℓu} α
+  pub uniformity : Filter {ℓu} (Prod {ℓu, ℓu} α α)
+  pub symm : Filter-Tendsto {ℓu, ℓu} {α = Prod {ℓu, ℓu} α α} {β = Prod {ℓu, ℓu} α α} ⦃cβ = Prod-coded {ℓu, ℓu}
+      α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄ (Prod-swap {ℓu, ℓu} {α = α} {β = α}) uniformity uniformity
+  pub comp : ◌≤◌ {ℓu} {α = Filter {ℓu} (Prod {ℓu, ℓu} α α)} ⦃i = (Filter-inst_partial_order {ℓu}
+      {α = Prod {ℓu, ℓu} α α} ⦃cα = Prod-coded {ℓu, ℓu} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄).to_preorder.to_le⦄
+      (Filter-lift' {ℓu, ℓu} {α = Prod {ℓu, ℓu} α α} {β = Prod {ℓu, ℓu} α α} ⦃cβ = Prod-coded {ℓu, ℓu}
+      α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄ uniformity (λ s. SetRel-comp {ℓu, ℓu, ℓu} {α = α} {β = α}
+      {γ = α} s s)) uniformity
+  pub nhds_eq_comap_uniformity : (x : α) → El (Eqᵖ {ℓu} (Filter {ℓu} α) (nhds {ℓu} {X = α} ⦃cX = cα⦄
+      ⦃i1 = to_topological_space⦄ x) (Filter-comap {ℓu, ℓu} {α = α} {β = Prod {ℓu, ℓu} α α} (Prod-mk {ℓu, ℓu}
+      {α = α} {β = α} x) uniformity))
+
+abbrev pub UniformSpace-mk {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ ⦃toTopologicalSpace : TopologicalSpace {ℓu}
+    α⦄ (uniformity' : Filter {ℓu} (Prod {ℓu, ℓu} α α)) (symm' : Filter-Tendsto {ℓu, ℓu} {α = Prod {ℓu, ℓu}
+    α α} {β = Prod {ℓu, ℓu} α α} ⦃cβ = Prod-coded {ℓu, ℓu} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄
+    (Prod-swap {ℓu, ℓu} {α = α} {β = α}) uniformity' uniformity') (comp : ◌≤◌ {ℓu} {α = Filter {ℓu}
+    (Prod {ℓu, ℓu} α α)} ⦃i = (Filter-inst_partial_order {ℓu} {α = Prod {ℓu, ℓu} α α} ⦃cα = Prod-coded {ℓu, ℓu}
+    α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄).to_preorder.to_le⦄ (Filter-lift' {ℓu, ℓu} {α = Prod {ℓu, ℓu}
+    α α} {β = Prod {ℓu, ℓu} α α} ⦃cβ = Prod-coded {ℓu, ℓu} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄
+    uniformity' (λ s. SetRel-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} s s)) uniformity') (nhds_eq_comap_uniformity : (x : α) →
+    El (Eqᵖ {ℓu} (Filter {ℓu} α) (nhds {ℓu} {X = α} ⦃cX = cα⦄ ⦃i1 = toTopologicalSpace⦄ x) (Filter-comap {ℓu, ℓu}
+    {α = α} {β = Prod {ℓu, ℓu} α α} (Prod-mk {ℓu, ℓu} {α = α} {β = α} x) uniformity'))) → UniformSpace {ℓu}
+    α ⦃cα = cα⦄
+UniformSpace-mk {α} ⦃cα⦄ ⦃toTopologicalSpace⦄ uniformity' symm' comp nhds_eq_comap_uniformity = record {
+  to_topological_space = toTopologicalSpace; uniformity = uniformity'; symm = symm'; comp = comp; nhds_eq_comap_uniformity = nhds_eq_comap_uniformity }
+
+abbrev pub uniformity {ℓu} : (α : Type ℓu) ⦃cα : Coded {ℓu} α⦄ ⦃i1 : UniformSpace {ℓu} α ⦃cα = cα⦄⦄ →
+    Filter {ℓu} (Prod {ℓu, ℓu} α α)
+uniformity α ⦃cα⦄ ⦃i1⦄ = i1.uniformity
+
+abbrev pub symm_le-uniformity {ℓua} : (α : Type ℓua) (cα : Coded {ℓua} α) (i1 : UniformSpace {ℓua} α
+    ⦃cα = cα⦄) → ◌≤◌ {ℓua} {α = Filter {ℓua} (Prod {ℓua, ℓua} α α)} ⦃i = (Filter-inst_partial_order {ℓua}
+    {α = Prod {ℓua, ℓua} α α} ⦃cα = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄).to_preorder.to_le⦄
+    (Filter-map {ℓua, ℓua} {α = Prod {ℓua, ℓua} α α} {β = Prod {ℓua, ℓua} α α} (Prod-swap {ℓua, ℓua}
+    {α = α} {β = α}) (uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄)) (uniformity {ℓua} α ⦃cα = cα⦄
+    ⦃i1 = i1⦄)
+symm_le-uniformity α cα i1 = record { out = i1.symm.out }
+
+abbrev pub tendsto_swap-uniformity {ℓua} : (α : Type ℓua) (cα : Coded {ℓua} α) (i1 : UniformSpace {ℓua}
+    α ⦃cα = cα⦄) → Filter-Tendsto {ℓua, ℓua} {α = Prod {ℓua, ℓua} α α} {β = Prod {ℓua, ℓua}
+    α α} ⦃cβ = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄ (Prod-swap {ℓua, ℓua}
+    {α = α} {β = α}) (uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄) (uniformity {ℓua} α ⦃cα = cα⦄
+    ⦃i1 = i1⦄)
+tendsto_swap-uniformity α cα i1 = record { out = (symm_le-uniformity {ℓua} α cα i1).out }
+
+abbrev pub uniformity-le_symm {ℓua} : (α : Type ℓua) →
+    let s1 = Prod {ℓua, ℓua} α α in
+    let s2 = Filter {ℓua} s1 in
+    let s3 : s1 → s1 = Prod-swap {ℓua, ℓua} {α = α} {β = α} in
+    (cα : Coded {ℓua} α) →
+    let s4 : Coded {ℓua} s1 = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄ in
+    let s5 = ◌≤◌ {ℓua} {α = s2} ⦃i = (Filter-inst_partial_order {ℓua} {α = s1} ⦃cα = s4⦄).to_preorder.to_le⦄ in
+    (i1 : UniformSpace {ℓua} α ⦃cα = cα⦄) →
+    let s6 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    s5 s6 (Filter-map {ℓua, ℓua} {α = s1} {β = s1} s3 s6)
+uniformity-le_symm = λ α.
+  let s1 = Prod {ℓua, ℓua} α α in
+  let s2 = Filter {ℓua} s1 in
+  let s3 : s1 → s1 = Prod-swap {ℓua, ℓua} {α = α} {β = α} in
+  λ cα.
+  let s4 : Coded {ℓua} s1 = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄ in
+  let s5 = ◌≤◌ {ℓua} {α = s2} ⦃i = (Filter-inst_partial_order {ℓua} {α = s1} ⦃cα = s4⦄).to_preorder.to_le⦄ in
+  λ i1.
+  let s6 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  coe 1 0 (i. s5 s6 (Filter-map-swap-eq-comap-swap {ℓua, ℓua} α cα α cα s6 i)) (Filter-Tendsto-le-comap {ℓua, ℓua}
+  s1 s4 s1 s4 s3 s6 s6 (tendsto_swap-uniformity {ℓua} α cα i1))
+
+abbrev pub uniformity-eq_symm {ℓua} : (α : Type ℓua) →
+    let s1 = Prod {ℓua, ℓua} α α in
+    let s2 = Filter {ℓua} s1 in
+    (cα : Coded {ℓua} α) → (i1 : UniformSpace {ℓua} α ⦃cα = cα⦄) →
+    let s3 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    let s4 : s2 = Filter-map {ℓua, ℓua} {α = s1} {β = s1} (Prod-swap {ℓua, ℓua} {α = α} {β = α}) s3 in
+    ◌≡◌ {ℓua} {A = s2} s3 s4
+uniformity-eq_symm = λ α.
+  let s1 = Prod {ℓua, ℓua} α α in
+  let s2 = Filter {ℓua} s1 in
+  λ cα. λ i1.
+  let s3 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s4 : s2 = Filter-map {ℓua, ℓua} {α = s1} {β = s1} (Prod-swap {ℓua, ℓua} {α = α} {β = α}) s3 in
+  let s5 : Coded {ℓua} s1 = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄ in
+  le_antisymm {ℓua} s2 (Filter-coded {ℓua} {α = s1} ⦃cα = s5⦄) (Filter-inst_partial_order {ℓua} {α = s1}
+  ⦃cα = s5⦄) s3 s4 (uniformity-le_symm {ℓua} α cα i1) (symm_le-uniformity {ℓua} α cα i1)
+
+pub record UniformSpace-Core {ℓu} (α : Type ℓu) ⦃cα : Coded {ℓu} α⦄ : Type ℓu where
+  pub uniformity : Filter {ℓu} (Prod {ℓu, ℓu} α α)
+  pub refl : ◌≤◌ {ℓu} {α = Filter {ℓu} (Prod {ℓu, ℓu} α α)} ⦃i = (Filter-inst_partial_order {ℓu}
+      {α = Prod {ℓu, ℓu} α α} ⦃cα = Prod-coded {ℓu, ℓu} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄).to_preorder.to_le⦄
+      (Filter-principal {ℓu} {α = Prod {ℓu, ℓu} α α} (SetRel-id {ℓu} {α = α})) uniformity
+  pub symm : Filter-Tendsto {ℓu, ℓu} {α = Prod {ℓu, ℓu} α α} {β = Prod {ℓu, ℓu} α α} ⦃cβ = Prod-coded {ℓu, ℓu}
+      α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄ (Prod-swap {ℓu, ℓu} {α = α} {β = α}) uniformity uniformity
+  pub comp : ◌≤◌ {ℓu} {α = Filter {ℓu} (Prod {ℓu, ℓu} α α)} ⦃i = (Filter-inst_partial_order {ℓu}
+      {α = Prod {ℓu, ℓu} α α} ⦃cα = Prod-coded {ℓu, ℓu} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄).to_preorder.to_le⦄
+      (Filter-lift' {ℓu, ℓu} {α = Prod {ℓu, ℓu} α α} {β = Prod {ℓu, ℓu} α α} ⦃cβ = Prod-coded {ℓu, ℓu}
+      α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄ uniformity (λ s. SetRel-comp {ℓu, ℓu, ℓu} {α = α} {β = α}
+      {γ = α} s s)) uniformity
+
+abbrev pub UniformSpace-Core-to_topological_space {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (u : UniformSpace-Core {ℓu}
+    α ⦃cα = cα⦄) → TopologicalSpace {ℓu} α
+UniformSpace-Core-to_topological_space {α} ⦃cα⦄ u = TopologicalSpace-mk_of_nhds {ℓu} {α = α} ⦃cα = cα⦄
+  (λ x. Filter-comap {ℓu, ℓu} {α = α} {β = Prod {ℓu, ℓu} α α} (Prod-mk {ℓu, ℓu} {α = α} {β = α}
+  x) u.uniformity)
+
+abbrev pub UniformSpace-Core-comp-mem-uniformity-sets {ℓua} : (α : Type ℓua) →
+    let s2 = Prod {ℓua, ℓua} α α in
+    let s3 = Set {ℓua} s2 in
+    let s4 = Filter {ℓua} s2 in
+    let s5 : Membership {ℓua, ℓua} s3 s4 = Filter-inst_membership {ℓua} {α = s2} in
+    let s6 = Membership-mem {ℓua, ℓua} {α = s3} {γ = s4} ⦃i = s5⦄ in
+    (cα : Coded {ℓua} α) → (c : UniformSpace-Core {ℓua} α ⦃cα = cα⦄) →
+    let s7 : s4 = c.uniformity in
+    (s : s3) → (hs : s6 s7 s) → ∥◌∥₁ {ℓua} ((t : s3) × ((s6 s7 t) × ◌≤◌ {ℓua} {α = s3}
+    ⦃i = Set-inst_le {ℓua} {α = s2}⦄ (SetRel-comp {ℓua, ℓua, ℓua} {α = α} {β = α} {γ = α} t t)
+    s))
+UniformSpace-Core-comp-mem-uniformity-sets = λ α.
+  let s2 = Prod {ℓua, ℓua} α α in
+  let s3 = Set {ℓua} s2 in
+  let s4 = Filter {ℓua} s2 in
+  let s5 : Membership {ℓua, ℓua} s3 s4 = Filter-inst_membership {ℓua} {α = s2} in
+  let s6 = Membership-mem {ℓua, ℓua} {α = s3} {γ = s4} ⦃i = s5⦄ in
+  λ cα. λ c.
+  let s7 : s4 = c.uniformity in
+  λ s. λ hs.
+  let s8 : s3 → s3 = id {ℓua} {α = s3} in
+  let s9 : Preorder {ℓua} s3 = (Set-inst_distrib_lattice {ℓua} {α = s2}).to_lattice.to_semilattice_sup.to_partial_order.to_preorder in
+  let s10 : Monotone {ℓua, ℓua} {α = s3} {β = s3} ⦃i1 = s9⦄ ⦃i2 = s9⦄ s8 = monotone_id {ℓua} s3
+  s9 in
+  let s11 : Coded {ℓua} s2 = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄ in
+  let s12 = Filter-lift' {ℓua, ℓua} {α = s2} {β = s2} ⦃cβ = s11⦄ s7 (λ x. SetRel-comp {ℓua, ℓua, ℓua}
+  {α = α} {β = α} {γ = α} x x) in
+  (Filter-mem-lift'-sets {ℓua, ℓua} s2 s2 s11 s7 (λ x.
+  let s13 : s3 = s8 x in
+  SetRel-comp {ℓua, ℓua, ℓua} {α = α} {β = α} {γ = α} s13 s13) (Monotone-rel_comp {ℓua, ℓua, ℓua, ℓua}
+  α α α s3 s9 s8 s8 s10 s10) s).0 (record { out = ∀ᵖ_elim {0} (El (s5.mem s7 s)) (λ _. s5.mem s12 s) (∀ᵖ_elim {ℓua}
+  s3 (λ s13. Allᵖ {0} (El (s5.mem s7 s13)) (λ _. s5.mem s12 s13)) c.comp.out s) hs.out })
+
+abbrev pub UniformSpace-Core-nhds-to_topological_space {ℓu} : (α : Type ℓu) →
+    let s1 = Filter {ℓu} α in
+    let s2 = Prod {ℓu, ℓu} α α in
+    let s3 = Filter-comap {ℓu, ℓu} {α = α} {β = s2} in
+    let s4 = Prod-mk {ℓu, ℓu} {α = α} {β = α} in
+    let s5 = Filter {ℓu} s2 in
+    (cα : Coded {ℓu} α) → (u : UniformSpace-Core {ℓu} α ⦃cα = cα⦄) →
+    let s6 : s5 = u.uniformity in
+    (x : α) → ◌≡◌ {ℓu} {A = s1} (nhds {ℓu} {X = α} ⦃cX = cα⦄ ⦃i1 = UniformSpace-Core-to_topological_space {ℓu}
+    {α = α} ⦃cα = cα⦄ u⦄ x) (s3 (s4 x) s6)
+UniformSpace-Core-nhds-to_topological_space = λ α.
+  let s1 = Filter {ℓu} α in
+  let s2 = Prod {ℓu, ℓu} α α in
+  let s3 = Filter-comap {ℓu, ℓu} {α = α} {β = s2} in
+  let s4 = Prod-mk {ℓu, ℓu} {α = α} {β = α} in
+  let s5 = Filter {ℓu} s2 in
+  λ cα. λ u.
+  let s6 : s5 = u.uniformity in
+  λ x.
+  let s7 = α → s2 in
+  let s8 = Set {ℓu} s2 in
+  let s9 : Membership {ℓu, ℓu} s8 s5 = Filter-inst_membership {ℓu} {α = s2} in
+  let s10 = Set-preimage {ℓu, ℓu} {α = α} {β = s2} in
+  let s11 : s8 → s8 = id {ℓu} {α = s8} in
+  let s12 = Set {ℓu} α in
+  let s13 : s8 → s2 → Ω = (Set-inst_membership {ℓu} {α = s2}).mem in
+  let s14 : s8 = SetRel-id {ℓu} {α = α} in
+  let s15 : s5 = Filter-principal {ℓu} {α = s2} s14 in
+  let s16 : s12 → α → Ω = (Set-inst_membership {ℓu} {α = α}).mem in
+  let s17 : s8 → Ω = s9.mem s6 in
+  TopologicalSpace-nhds-mk_of_nhds_of_HasBasis {ℓu, ℓu} α cα (λ x1. s3 (s4 x1) s6) (λ _. s8) (λ _. s17)
+  (λ a i. s10 (s4 a) (s11 i)) (λ x1. Filter-HasBasis-comap {ℓu, ℓu, ℓu} s2 (Prod-coded {ℓu, ℓu} α ⦃cα = cα⦄
+  α ⦃cβ = cα⦄) α s8 s6 s17 s11 (s4 x1) (Filter-basis_sets {ℓu} s2 s6)) (λ x1 U' hU. record { out = ∀ᵖ_elim {0}
+  (El (s13 s14 (record { 0 = x1; 1 = x1 }))) (λ _. s13 U' (record { 0 = x1; 1 = x1 })) (∀ᵖ_elim {ℓu} s2 (λ a. Allᵖ {0}
+  (El (s13 s14 a)) (λ _. s13 U' a)) (∀ᵖ_elim {0} (El (s9.mem s6 U')) (λ _. s9.mem s15 U') (∀ᵖ_elim {ℓu}
+  s8 (λ i. Allᵖ {0} (El (s9.mem s6 i)) (λ _. s9.mem s15 i)) u.refl.out U') hU) (record { 0 = x1; 1 = x1 }))
+  (≡ᵖ_intro {ℓu} α x1 x1 (rfl {ℓu} {α = α} {a = x1})) }) (λ x1 U' hU.
+  let s18 : s7 = s4 x1 in
+  let s19 : s1 = s3 s18 s6 in
+  let s20 : s12 = s10 s18 (s11 U') in
+  let s21 : α → Ω = λ x2. (Filter-inst_membership {ℓu} {α = α}).mem (s3 (s4 x2) s6) s20 in
+  let s22 : s12 = Set-of_pred {ℓu} {α = α} s21 in
+  ex_rec {ℓu, 0, 0} s8 (λ t. (Membership-mem {ℓu, ℓu} {α = s8} {γ = s5} ⦃i = s9⦄ s6 t) × ◌≤◌ {ℓu}
+  {α = s8} ⦃i = Set-inst_le {ℓu} {α = s2}⦄ (SetRel-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α}
+  t t) U') (Filter-Eventually {ℓu} {α = α} s21 s19) (λ x2 _ _. x2) (UniformSpace-Core-comp-mem-uniformity-sets {ℓu}
+  α cα u U' (record { out = hU })) (λ V' h.
+  let s23 : s12 = s10 s18 V' in
+  let s24 : s8 = SetRel-comp {ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} V' V' in
+  record { out = (Filter-mp_mem {ℓu} α s19 s23 s22 (Filter-preimage-mem-comap {ℓu, ℓu} α s2 s6 s18 V' h.0)
+  (Filter-univ-mem' {ℓu} α s19 (Set-of_pred {ℓu} {α = α} (λ x2. Allᵖ {0} (El (s16 s23 x2)) (λ _. s16
+  s22 x2))) (λ b.
+  let s25 : s7 = s4 b in
+  let s26 : s1 = s3 s25 s6 in
+  let s27 : s12 = s10 s25 V' in
+  record { out = ∀ᵖ_intro {0} (El (s16 s23 b)) (λ _. s16 s22 b) (λ hb. (Filter-mp_mem {ℓu} α s26 s27 s20
+  (Filter-preimage-mem-comap {ℓu, ℓu} α s2 s6 s25 V' h.0) (Filter-univ-mem' {ℓu} α s26 (Set-of_pred {ℓu}
+  {α = α} (λ x2. Allᵖ {0} (El (s16 s27 x2)) (λ _. s16 s20 x2))) (λ c. record { out = ∀ᵖ_intro {0} (El
+  (s16 s27 c)) (λ _. s16 s20 c) (λ hc. ∀ᵖ_elim {0} (El (s13 s24 (record { 0 = x1; 1 = c }))) (λ _. s13 U'
+  (record { 0 = x1; 1 = c })) (∀ᵖ_elim {ℓu} s2 (λ a. Allᵖ {0} (El (s13 s24 a)) (λ _. s13 U' a)) h.1.out
+  (record { 0 = x1; 1 = c })) (∃ᵖ_of {ℓu} α (λ b1. Andᵖ (s13 V' (record { 0 = x1; 1 = b1 })) (s13 V' (record {
+  0 = b1; 1 = c }))) b (∧ᵖ_intro (s13 V' (record { 0 = x1; 1 = b })) (s13 V' (record { 0 = b; 1 = c })) hb hc))) }))).out) }))).out }))
+  x
+
+abbrev pub UniformSpace-ext {ℓua} : (α : Type ℓua) →
+    let s1 = Prod {ℓua, ℓua} α α in
+    let s2 = Filter {ℓua} s1 in
+    (cα : Coded {ℓua} α) →
+    let s3 = UniformSpace {ℓua} α ⦃cα = cα⦄ in
+    (u₁ : s3) → (u₂ : s3) →
+    let s4 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = u₂⦄ in
+    (h : ◌≡◌ {ℓua} {A = s2} (uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = u₁⦄) s4) → ◌≡◌ {ℓua}
+    {A = s3} u₁ u₂
+UniformSpace-ext = λ α.
+  let s1 = Prod {ℓua, ℓua} α α in
+  let s2 = Filter {ℓua} s1 in
+  λ cα.
+  let s3 = UniformSpace {ℓua} α ⦃cα = cα⦄ in
+  λ u₁. λ u₂.
+  let s4 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = u₂⦄ in
+  λ h.
+  let s5 = TopologicalSpace {ℓua} α in
+  let s6 : s1 → s1 = Prod-swap {ℓua, ℓua} {α = α} {β = α} in
+  let s7 = Set {ℓua} s1 in
+  let s8 : s7 → s7 = λ s. SetRel-comp {ℓua, ℓua, ℓua} {α = α} {β = α} {γ = α} s s in
+  let s9 = Filter {ℓua} α in
+  let s10 = Filter-comap {ℓua, ℓua} {α = α} {β = s1} in
+  let s11 = Prod-mk {ℓua, ℓua} {α = α} {β = α} in
+  let s12 : Coded {ℓua} s1 = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄ in
+  let s13 = Filter-Tendsto {ℓua, ℓua} {α = s1} {β = s1} ⦃cβ = s12⦄ in
+  let s14 = ◌≤◌ {ℓua} {α = s2} ⦃i = (Filter-inst_partial_order {ℓua} {α = s1} ⦃cα = s12⦄).to_preorder.to_le⦄ in
+  let s15 = Filter-lift' {ℓua, ℓua} {α = s1} {β = s1} ⦃cβ = s12⦄ in
+  let s16 : Coded {ℓua} s2 = Filter-coded {ℓua} {α = s1} ⦃cα = s12⦄ in
+  let s17 : Coded {ℓua} s9 = Filter-coded {ℓua} {α = α} ⦃cα = cα⦄ in
+  let s18 : s5 = u₁.to_topological_space in
+  let s19 : s2 = u₁.uniformity in
+  let s20 : s3 = record { to_topological_space = s18; uniformity = s19; symm = u₁.symm; comp = u₁.comp; nhds_eq_comap_uniformity = u₁.nhds_eq_comap_uniformity } in
+  let s21 = nhds {ℓua} {X = α} ⦃cX = cα⦄ ⦃i1 = s18⦄ in
+  let s22 : s5 = u₂.to_topological_space in
+  let s23 : s2 = u₂.uniformity in
+  (coe 1 0 (i.
+  let s24 = (let a : ◌≡◌ {ℓua} {A = s3} u₁ s20 = λ _. u₁ in a) i in
+  ◌≡◌ {ℓua} {A = s2} (uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = s24⦄) s4 → ◌≡◌ {ℓua} {A = s5}
+  s24.to_topological_space s22 → ◌≡◌ {ℓua} {A = s3} s24 u₂) (λ h1 this. (coe 1 0 (i.
+  let s24 = (let a : ◌≡◌ {ℓua} {A = s3} u₂ (record { to_topological_space = s22; uniformity = s23; symm = u₂.symm;
+  comp = u₂.comp; nhds_eq_comap_uniformity = u₂.nhds_eq_comap_uniformity }) = λ _. u₂ in a) i in
+  ◌≡◌ {ℓua} {A = s2} (uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = s20⦄) (uniformity {ℓua} α ⦃cα = cα⦄
+  ⦃i1 = s24⦄) → ◌≡◌ {ℓua} {A = s5} s18 s24.to_topological_space → ◌≡◌ {ℓua} {A = s3} s20
+  s24) (λ h2 this1. (coe 0 1 (i. (uniformity' : s2) → (uniformity'1 : s2) → (e_uniformity : ◌≡◌ {ℓua}
+  {A = s2} uniformity' uniformity'1) → (symm' : s13 s6 uniformity' uniformity') → (comp : s14 (s15 uniformity'
+  s8) uniformity') → (nhds_eq_comap_uniformity : (x : α) → ◌≡◌ {ℓua} {A = s9} (s21 x) (s10 (s11 x)
+  uniformity')) →
+  let s24 : (x : α) → El (Eqᵖ {ℓua} s9 (s21 x) (s10 (s11 x) uniformity')) = λ x. ≡ᵖ_intro {ℓua} s9
+  (s21 x) (s10 (s11 x) uniformity') (nhds_eq_comap_uniformity x) in
+  ◌≡◌ {ℓua} {A = s3} (record { to_topological_space = s18; uniformity = uniformity'; symm = symm'; comp = comp;
+  nhds_eq_comap_uniformity = s24 }) (record { to_topological_space = this1 i; uniformity = uniformity'1; symm = coe 0 1 (i1. s13
+  s6 (e_uniformity i1) (e_uniformity i1)) symm'; comp = coe 0 1 (i1. s14 (s15 (e_uniformity i1) s8) (e_uniformity
+  i1)) comp; nhds_eq_comap_uniformity = coe 0 1 (i1. (x : α) → El (Eqᵖ {ℓua} s9 (nhds {ℓua} {X = α} ⦃cX = cα⦄
+  ⦃i1 = ≡ᵖ_elim {ℓua} s5 (TopologicalSpace-coded {ℓua} {X = α} ⦃cX = cα⦄) s18 (this1 i) (eq-along {ℓua}
+  s5 s18 s22 this1 i) i1⦄ x) (s10 (s11 x) uniformity'1))) (coe 0 1 (i1. (x : α) → El (Eqᵖ {ℓua} s9 (s21
+  x) (s10 (s11 x) (e_uniformity i1)))) s24) })) (λ uniformity' uniformity'1 e_uniformity. coe 0 1 (i.
+  let s24 = eq-along {ℓua} s2 uniformity' uniformity'1 e_uniformity i in
+  (symm' : s13 s6 uniformity' uniformity') → (comp : s14 (s15 uniformity' s8) uniformity') → (nhds_eq_comap_uniformity : (x : α) →
+  ◌≡◌ {ℓua} {A = s9} (s21 x) (s10 (s11 x) uniformity')) →
+  let s25 : (x : α) → El (Eqᵖ {ℓua} s9 (s21 x) (s10 (s11 x) uniformity')) = λ x. ≡ᵖ_intro {ℓua} s9
+  (s21 x) (s10 (s11 x) uniformity') (nhds_eq_comap_uniformity x) in
+  ◌≡◌ {ℓua} {A = s3} (record { to_topological_space = s18; uniformity = uniformity'; symm = symm'; comp = comp;
+  nhds_eq_comap_uniformity = s25 }) (record { to_topological_space = s18; uniformity = e_uniformity i; symm = coe 0 1 (i1.
+  let s26 = ≡ᵖ_elim {ℓua} s2 s16 uniformity' (e_uniformity i) s24 i1 in
+  s13 s6 s26 s26) symm'; comp = coe 0 1 (i1.
+  let s26 = ≡ᵖ_elim {ℓua} s2 s16 uniformity' (e_uniformity i) s24 i1 in
+  s14 (s15 s26 s8) s26) comp; nhds_eq_comap_uniformity = coe 0 1 (i1. (x : α) → El (Eqᵖ {ℓua} s9 (s21 x)
+  (s10 (s11 x) (≡ᵖ_elim {ℓua} s2 s16 uniformity' (e_uniformity i) s24 i1)))) s25 })) (λ symm' comp nhds_eq_comap_uniformity _. record {
+  to_topological_space = s18; uniformity = uniformity'; symm = symm'; comp = comp; nhds_eq_comap_uniformity = λ x. ≡ᵖ_intro {ℓua}
+  s9 (s21 x) (s10 (s11 x) uniformity') (nhds_eq_comap_uniformity x) }))) s19 s23 h2 u₁.symm u₁.comp (λ x. ≡ᵖ_elim {ℓua}
+  s9 s17 (s21 x) (s10 (s11 x) s19) (u₁.nhds_eq_comap_uniformity x)))) h1 this)) h (TopologicalSpace-ext_nhds {ℓua}
+  α cα s18 s22 (λ x.
+  let s24 : α → s1 = s11 x in
+  let s25 : s9 = s10 s24 s19 in
+  let s26 : s9 = nhds {ℓua} {X = α} ⦃cX = cα⦄ ⦃i1 = s22⦄ x in
+  coe 1 0 (i. ◌≡◌ {ℓua} {A = s9} (≡ᵖ_elim {ℓua} s9 s17 (s21 x) s25 (u₁.nhds_eq_comap_uniformity
+  x) i) s26) (coe 1 0 (i. ◌≡◌ {ℓua} {A = s9} s25 (≡ᵖ_elim {ℓua} s9 s17 s26 (s10 s24 s23) (u₂.nhds_eq_comap_uniformity
+  x) i)) (λ i. s10 s24 (h i)))))
+
+abbrev pub nhds-eq-comap-uniformity {ℓua} : (α : Type ℓua) →
+    let s1 = Filter {ℓua} α in
+    (cα : Coded {ℓua} α) → (i1 : UniformSpace {ℓua} α ⦃cα = cα⦄) → (x : α) →
+    let s2 : s1 = nhds {ℓua} {X = α} ⦃cX = cα⦄ ⦃i1 = i1.to_topological_space⦄ x in
+    let s3 : s1 = Filter-comap {ℓua, ℓua} {α = α} {β = Prod {ℓua, ℓua} α α} (Prod-mk {ℓua, ℓua}
+    {α = α} {β = α} x) (uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄) in
+    ◌≡◌ {ℓua} {A = s1} s2 s3
+nhds-eq-comap-uniformity = λ α.
+  let s1 = Filter {ℓua} α in
+  λ cα. λ i1. λ x.
+  let s2 : s1 = nhds {ℓua} {X = α} ⦃cX = cα⦄ ⦃i1 = i1.to_topological_space⦄ x in
+  let s3 : s1 = Filter-comap {ℓua, ℓua} {α = α} {β = Prod {ℓua, ℓua} α α} (Prod-mk {ℓua, ℓua} {α = α}
+  {β = α} x) (uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄) in
+  ≡ᵖ_elim {ℓua} s1 (Filter-coded {ℓua} {α = α} ⦃cα = cα⦄) s2 s3 (i1.nhds_eq_comap_uniformity x)
+
+abbrev pub comap-swap-uniformity {ℓua} : (α : Type ℓua) →
+    let s1 = Prod {ℓua, ℓua} α α in
+    let s2 = Filter {ℓua} s1 in
+    let s3 : s1 → s1 = Prod-swap {ℓua, ℓua} {α = α} {β = α} in
+    (cα : Coded {ℓua} α) → (i1 : UniformSpace {ℓua} α ⦃cα = cα⦄) →
+    let s4 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    let s5 : s2 = Filter-comap {ℓua, ℓua} {α = s1} {β = s1} s3 s4 in
+    ◌≡◌ {ℓua} {A = s2} s5 s4
+comap-swap-uniformity = λ α.
+  let s1 = Prod {ℓua, ℓua} α α in
+  let s2 = Filter {ℓua} s1 in
+  let s3 : s1 → s1 = Prod-swap {ℓua, ℓua} {α = α} {β = α} in
+  λ cα. λ i1.
+  let s4 : s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s5 : s2 = Filter-comap {ℓua, ℓua} {α = s1} {β = s1} s3 s4 in
+  let s6 : Coded {ℓua} s1 = Prod-coded {ℓua, ℓua} α ⦃cα = cα⦄ α ⦃cβ = cα⦄ in
+  coe 0 1 (i. ◌≡◌ {ℓua} {A = s2} s5 (Filter-comap-map {ℓua, ℓua} s1 s6 s1 s6 s4 s3 (Prod-swap_injective {ℓua, ℓua}
+  α cα α cα) i)) (λ i. Filter-comap {ℓua, ℓua} {α = s1} {β = s1} s3 (uniformity-eq_symm {ℓua} α cα
+  i1 i))
+
+abbrev pub UniformSpace-of_core_eq {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (u : UniformSpace-Core {ℓu}
+    α ⦃cα = cα⦄) (t : TopologicalSpace {ℓu} α) (h : El (Eqᵖ {ℓu} (TopologicalSpace {ℓu} α) t (UniformSpace-Core-to_topological_space {ℓu}
+    {α = α} ⦃cα = cα⦄ u))) → UniformSpace {ℓu} α ⦃cα = cα⦄
+UniformSpace-of_core_eq {α} ⦃cα⦄ u t h =
+  let s1 = Filter {ℓu} α in
+  let s2 = TopologicalSpace {ℓu} α in
+  let s3 : s2 = UniformSpace-Core-to_topological_space {ℓu} {α = α} ⦃cα = cα⦄ u in
+  UniformSpace-mk {ℓu} {α = α} ⦃cα = cα⦄ ⦃toTopologicalSpace = t⦄ u.uniformity u.symm u.comp (λ x.
+  let s4 : s1 = Filter-comap {ℓu, ℓu} {α = α} {β = Prod {ℓu, ℓu} α α} (Prod-mk {ℓu, ℓu} {α = α}
+  {β = α} x) u.uniformity in
+  coe 1 0 (i. El (Eqᵖ {ℓu} s1 (nhds {ℓu} {X = α} ⦃cX = cα⦄ ⦃i1 = ≡ᵖ_elim {ℓu} s2 (TopologicalSpace-coded {ℓu}
+  {X = α} ⦃cX = cα⦄) t s3 h i⦄ x) s4)) (≡ᵖ_intro {ℓu} s1 (nhds {ℓu} {X = α} ⦃cX = cα⦄ ⦃i1 = s3⦄
+  x) s4 (UniformSpace-Core-nhds-to_topological_space {ℓu} α cα u x)))
+
+abbrev pub UniformSpace-ball {ℓub} : {β : Type ℓub} (x : β) (V' : Set {ℓub} (Prod {ℓub, ℓub} β β)) →
+    Set {ℓub} β
+UniformSpace-ball {β} x V' = Set-preimage {ℓub, ℓub} {α = β} {β = Prod {ℓub, ℓub} β β} (Prod-mk {ℓub, ℓub}
+  {α = β} {β = β} x) V'
+
+abbrev pub nhds_basis_uniformity' {ℓua ℓu_1} : (α : Type ℓua) →
+    let s2 = Prod {ℓua, ℓua} α α in
+    let s3 = UniformSpace-ball {ℓua} {β = α} in
+    (cα : Coded {ℓua} α) → (ι : Type ℓu_1) → (i1 : UniformSpace {ℓua} α ⦃cα = cα⦄) →
+    let s4 : Filter {ℓua} s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (p : ι → Ω) → (s : ι → Set {ℓua} s2) → (h : Filter-HasBasis {ℓua, ℓu_1} {α = s2} {ι = ι}
+    s4 p s) → (x : α) → Filter-HasBasis {ℓua, ℓu_1} {α = α} {ι = ι} (nhds {ℓua} {X = α} ⦃cX = cα⦄
+    ⦃i1 = i1.to_topological_space⦄ x) p (λ i. s3 x (s i))
+nhds_basis_uniformity' = λ α.
+  let s2 = Prod {ℓua, ℓua} α α in
+  let s3 = UniformSpace-ball {ℓua} {β = α} in
+  λ cα. λ ι. λ i1.
+  let s4 : Filter {ℓua} s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ p. λ s. λ h. λ x. coe 1 0 (i. Filter-HasBasis {ℓua, ℓu_1} {α = α} {ι = ι} (nhds-eq-comap-uniformity {ℓua}
+  α cα i1 x i) p (λ i2. s3 x (s i2))) (Filter-HasBasis-comap {ℓua, ℓua, ℓu_1} s2 (Prod-coded {ℓua, ℓua}
+  α ⦃cα = cα⦄ α ⦃cβ = cα⦄) α ι s4 p s (Prod-mk {ℓua, ℓua} {α = α} {β = α} x) h)
+
+abbrev pub UniformSpace-of_core {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (u : UniformSpace-Core {ℓu}
+    α ⦃cα = cα⦄) → UniformSpace {ℓu} α ⦃cα = cα⦄
+UniformSpace-of_core {α} ⦃cα⦄ u =
+  let s1 = UniformSpace-Core-to_topological_space {ℓu} {α = α} ⦃cα = cα⦄ u in
+  UniformSpace-of_core_eq {ℓu} {α = α} ⦃cα = cα⦄ u s1 (≡ᵖ_intro {ℓu} (TopologicalSpace {ℓu} α)
+  s1 s1 (λ _. s1))
+
+abbrev pub nhds_basis_uniformity {ℓua ℓu_1} : (α : Type ℓua) →
+    let s2 = Prod {ℓua, ℓua} α α in
+    (cα : Coded {ℓua} α) → (ι : Type ℓu_1) →
+    let s3 = ι → Set {ℓua} s2 in
+    (i1 : UniformSpace {ℓua} α ⦃cα = cα⦄) →
+    let s4 : Filter {ℓua} s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (p : ι → Ω) → (s : s3) → (h : Filter-HasBasis {ℓua, ℓu_1} {α = s2} {ι = ι} s4 p s) → (x : α) →
+    Filter-HasBasis {ℓua, ℓu_1} {α = α} {ι = ι} (nhds {ℓua} {X = α} ⦃cX = cα⦄ ⦃i1 = i1.to_topological_space⦄
+    x) p (λ i. Set-of_pred {ℓua} {α = α} (λ y. (Set-inst_membership {ℓua} {α = s2}).mem (s i) (record {
+    0 = y; 1 = x })))
+nhds_basis_uniformity = λ α.
+  let s2 = Prod {ℓua, ℓua} α α in
+  λ cα. λ ι.
+  let s3 = ι → Set {ℓua} s2 in
+  λ i1.
+  let s4 : Filter {ℓua} s2 = uniformity {ℓua} α ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ p. λ s. λ h. λ x.
+  let s5 : s2 → s2 = Prod-swap {ℓua, ℓua} {α = α} {β = α} in
+  let s6 : s3 = λ i. Set-preimage {ℓua, ℓua} {α = s2} {β = s2} s5 (s i) in
+  nhds_basis_uniformity' {ℓua, ℓu_1} α cα ι i1 p s6 (coe 0 1 (i. Filter-HasBasis {ℓua, ℓu_1} {α = s2}
+  {ι = ι} (comap-swap-uniformity {ℓua} α cα i1 i) p s6) (Filter-HasBasis-comap {ℓua, ℓua, ℓu_1} s2 (Prod-coded {ℓua, ℓua}
+  α ⦃cα = cα⦄ α ⦃cβ = cα⦄) s2 ι s4 p s s5 h)) x

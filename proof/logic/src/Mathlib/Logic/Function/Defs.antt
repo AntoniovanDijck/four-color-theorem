@@ -1,0 +1,57 @@
+from ml.Base.Explicit use Andᵖ, Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use rfl
+from ml.Base.Prop use El, Ω
+from ml.Init.Data.Function use Injectiveᵖ, Surjectiveᵖ
+from ml.Init.Prelude use Decidable, DecidableEq, Function-comp, id
+from std.Path use ◌≡◌
+
+abbrev pub IsFixedPtᵖ {ℓu₁} : {α : Type ℓu₁} (f : α → α) (x : α) → Ω
+IsFixedPtᵖ {α} f x = Eqᵖ {ℓu₁} α (f x) x
+
+pub record IsFixedPt {ℓu₁} {α : Type ℓu₁} (f : α → α) (x : α) : Type 0 where
+  pub out : El (IsFixedPtᵖ {ℓu₁} {α = α} f x)
+
+abbrev pub IsFixedPt-decidable {ℓu₁} : {α : Type ℓu₁} ⦃h : DecidableEq {ℓu₁} α⦄ {f : α → α}
+    {x : α} → Decidable (IsFixedPtᵖ {ℓu₁} {α = α} f x)
+IsFixedPt-decidable {α} ⦃h⦄ {f} {x} = h (f x) x
+
+abbrev pub Bijectiveᵖ {ℓu₁ ℓu₂} : {α : Type ℓu₁} {β : Type ℓu₂} (f : α → β) → Ω
+Bijectiveᵖ {α} {β} f = Andᵖ (Injectiveᵖ {ℓu₁, ℓu₂} {α = α} {β = β} f) (Surjectiveᵖ {ℓu₁, ℓu₂}
+  {α = α} {β = β} f)
+
+pub record Bijective {ℓu₁ ℓu₂} {α : Type ℓu₁} {β : Type ℓu₂} (f : α → β) : Type 0 where
+  pub out : El (Bijectiveᵖ {ℓu₁, ℓu₂} {α = α} {β = β} f)
+
+abbrev pub Pi-map {ℓu_1 ℓu_2 ℓu_3} : {ι : Type ℓu_1} {α : ι → Type ℓu_2} {β : ι → Type ℓu_3}
+    (f : (a : ι) → α a → β a) (a : (a1 : ι) → α a1) (i : ι) → β i
+Pi-map {ι} {α} {β} f a i = f i (a i)
+
+abbrev pub IsFixedPt-eq {ℓu₁} : (α : Type ℓu₁) (cα : Coded {ℓu₁} α) (f : α → α) (x : α) (hf : IsFixedPt {ℓu₁}
+    {α = α} f x) → ◌≡◌ {ℓu₁} {A = α} (f x) x
+IsFixedPt-eq α cα f x hf = ≡ᵖ_elim {ℓu₁} α cα (f x) x hf.out
+
+abbrev pub comp_assoc {ℓu₁ ℓu₂ ℓu₃ ℓu₄} : (α : Type ℓu₁) → (β : Type ℓu₂) → (φ : Type ℓu₃) →
+    (δ : Type ℓu₄) → (f : φ → δ) → (g : β → φ) → (h : α → β) →
+    let s1 : α → δ = Function-comp {ℓu₁, ℓu₂, ℓu₄} {α = α} {β = β} {δ = δ} (Function-comp {ℓu₂, ℓu₃, ℓu₄}
+    {α = β} {β = φ} {δ = δ} f g) h in
+    ◌≡◌ {ℓu₁ ⊔ ℓu₄} {A = α → δ} s1 (Function-comp {ℓu₁, ℓu₃, ℓu₄} {α = α} {β = φ}
+    {δ = δ} f (Function-comp {ℓu₁, ℓu₂, ℓu₃} {α = α} {β = β} {δ = φ} g h))
+comp_assoc = λ α. λ β. λ φ. λ δ. λ f. λ g. λ h.
+  let s1 : α → δ = Function-comp {ℓu₁, ℓu₂, ℓu₄} {α = α} {β = β} {δ = δ} (Function-comp {ℓu₂, ℓu₃, ℓu₄}
+  {α = β} {β = φ} {δ = δ} f g) h in
+  λ _. s1
+
+abbrev pub Function-swap {ℓu₁ ℓu₂ ℓu₃} : {α : Type ℓu₁} {β : Type ℓu₂} {φ : α → β →
+    Type ℓu₃} (f : (a : α) → (y : β) → φ a y) (y : β) (x : α) → φ x y
+Function-swap {α} {β} {φ} f y x = f x y
+
+abbrev pub IsFixedPt-id {ℓu₁} : (α : Type ℓu₁) → (x : α) → IsFixedPt {ℓu₁} {α = α} (id {ℓu₁}
+    {α = α}) x
+IsFixedPt-id = λ α. λ x.
+  let s1 : α = id {ℓu₁} {α = α} x in
+  record { out = ≡ᵖ_intro {ℓu₁} α s1 s1 (rfl {ℓu₁} {α = α} {a = s1}) }
+
+abbrev pub on_fun {ℓu₁ ℓu₂ ℓu₃} : {α : Type ℓu₁} {β : Type ℓu₂} {φ : Type ℓu₃} (f : β →
+    β → φ) (g : α → β) (a a' : α) → φ
+on_fun {α} {β} {φ} f g a a' = f (g a) (g a')

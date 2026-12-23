@@ -1,0 +1,198 @@
+from ml.Base.Cases use eq-along
+from ml.Base.Explicit use Eqᵖ, Π_coded', ∀ᵖ_intro, ∧ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Inductive use ind_field, ind_field_path, ind_law
+from ml.Base.Iter use Coded, by_paths
+from ml.Base.Logic use Allᵖ
+from ml.Base.Prop use El, Ω
+from ml.Init.Core use Subtype-ext, Sum
+from ml.Init.Data.Function use Injective, Injective-comp, Injectiveᵖ, Surjective, Surjectiveᵖ, injective_id
+from ml.Init.Data.Sum.Basic use Sum-map
+from ml.Init.Prelude use Function-comp, Option, Option-some, Subtype, id
+from ml.Mathlib.Basic.FunLike.Basic use DFunLike
+from ml.Mathlib.Basic.FunLike.Embedding use EmbeddingLike, EmbeddingLike-injective, EmbeddingLike-mk
+from ml.Mathlib.Basic.IsEmpty.Defs use IsEmpty, is_empty_elim
+from ml.Mathlib.Data.Option.Basic use Option-some_injective
+from ml.Mathlib.Data.Sum.Basic use Injective-sum_map
+from ml.Mathlib.Logic.Equiv.Defs use Equiv, Equiv-injective, Equiv-of_bijective, Equiv-symm
+from ml.Mathlib.Logic.Function.Basic use injective_surj_inv, surj_inv
+from std.Path use ◌≡◌
+
+pub record Embedding {ℓu_1 ℓu_2} (α : Type ℓu_1) (β : Type ℓu_2) : Type (ℓu_1 ⊔ ℓu_2) where
+  pub to_fun : α → β
+  pub inj' : Injective {ℓu_1, ℓu_2} {α = α} {β = β} to_fun
+
+abbrev pub Embedding-coded {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ → Coded {ℓu_1 ⊔ ℓu_2} (Embedding {ℓu_1, ℓu_2} α β)
+Embedding-coded {α} ⦃cα⦄ {β} ⦃cβ⦄ =
+  let s1 = Π_coded' {ℓu_1, ℓu_2} α (λ _. β) cα (λ _. cβ) in
+  by_paths {ℓu_1 ⊔ ℓu_2} {α = Embedding {ℓu_1, ℓu_2} α β} (λ s. ind_field {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2}
+  (α → β) s1 s.to_fun) (λ s t p.
+  let e = ind_field_path {ℓu_1 ⊔ ℓu_2, ℓu_1 ⊔ ℓu_2} (λ _. α → β) (λ _. s1) s.to_fun t.to_fun p in
+  let e1 = ind_law {0} (λ i. Injective {ℓu_1, ℓu_2} {α = α} {β = β} (e i)) s.inj' in λ i. record { to_fun = e
+  i; inj' = e1 i })
+
+abbrev pub inst_fun_like_embedding-proof_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    (β : Type ℓu_2) →
+    let s1 = Embedding {ℓu_1, ℓu_2} α β in
+    let s2 = α → β in
+    (cβ : Coded {ℓu_2} β) → (f : s1) → (g : s1) → (h : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} f.to_fun
+    g.to_fun) → El (Eqᵖ {ℓu_1 ⊔ ℓu_2} s1 f g)
+inst_fun_like_embedding-proof_1 = λ α. λ cα. λ β.
+  let s1 = Embedding {ℓu_1, ℓu_2} α β in
+  let s2 = α → β in
+  λ cβ. λ f. λ g. λ h.
+  let s3 = Injective {ℓu_1, ℓu_2} {α = α} {β = β} in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 f g ((coe 1 0 (i.
+  let s4 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} f (record { to_fun = f.to_fun; inj' = f.inj' }) = λ _. f in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} s4.to_fun g.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s4 g) (λ h1. (coe 1 0 (i.
+  let s4 = (let a : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} g (record { to_fun = g.to_fun; inj' = g.inj' }) = λ _. g in a)
+  i in
+  ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} f.to_fun s4.to_fun → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (record {
+  to_fun = f.to_fun; inj' = f.inj' }) s4) (λ h2. (coe 0 1 (i. (inj' : s3 f.to_fun) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s1} (record { to_fun = f.to_fun; inj' = inj' }) (record { to_fun = h2 i; inj' = coe 0 1 (i1. s3 (≡ᵖ_elim {ℓu_1 ⊔ ℓu_2}
+  s2 (Π_coded' {ℓu_1, ℓu_2} α (λ _. β) cα (λ _. cβ)) f.to_fun (h2 i) (eq-along {ℓu_1 ⊔ ℓu_2} s2
+  f.to_fun g.to_fun h2 i) i1)) inj' })) (λ inj' _. record { to_fun = f.to_fun; inj' = inj' })) f.inj')) h1)) h)
+
+abbrev pub inst_fun_like_embedding {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ → DFunLike {ℓu ⊔ ℓv, ℓu, ℓv} (Embedding {ℓu, ℓv} α β) α (λ _. β)
+inst_fun_like_embedding {α} ⦃cα⦄ {β} ⦃cβ⦄ =
+  let s1 = Embedding {ℓu, ℓv} α β in
+  let s2 = α → β in
+  record { coe' = λ a. a.to_fun; coe_injective = record { out = ∀ᵖ_intro {ℓu ⊔ ℓv} s1 (λ a. Allᵖ {ℓu ⊔ ℓv}
+  s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu ⊔ ℓv} s2 a.to_fun g.to_fun)) (λ _. Eqᵖ {ℓu ⊔ ℓv} s1 a g)))
+  (λ a. ∀ᵖ_intro {ℓu ⊔ ℓv} s1 (λ g. Allᵖ {0} (El (Eqᵖ {ℓu ⊔ ℓv} s2 a.to_fun g.to_fun)) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s1 a g)) (λ g. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu ⊔ ℓv} s2 a.to_fun g.to_fun)) (λ _. Eqᵖ {ℓu ⊔ ℓv}
+  s1 a g) (λ h. inst_fun_like_embedding-proof_1 {ℓu, ℓv} α cα β cβ a g (≡ᵖ_elim {ℓu ⊔ ℓv} s2
+  (Π_coded' {ℓu, ℓv} α (λ _. β) cα (λ _. cβ)) a.to_fun g.to_fun h)))) } }
+
+abbrev pub inst_embedding_like_embedding {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s1 = Embedding {ℓu, ℓv} α β in
+    (cβ : Coded {ℓv} β) →
+    let s2 : DFunLike {ℓu ⊔ ℓv, ℓu, ℓv} s1 α (λ _. β) = inst_fun_like_embedding {ℓu, ℓv} {α = α}
+    ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+    EmbeddingLike {ℓu ⊔ ℓv, ℓu, ℓv} s1 α β ⦃i1 = s2⦄
+inst_embedding_like_embedding = λ α. λ cα. λ β.
+  let s1 = Embedding {ℓu, ℓv} α β in
+  λ cβ.
+  let s2 : DFunLike {ℓu ⊔ ℓv, ℓu, ℓv} s1 α (λ _. β) = inst_fun_like_embedding {ℓu, ℓv} {α = α}
+  ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ in
+  EmbeddingLike-mk {ℓu ⊔ ℓv, ℓu, ℓv} {F = s1} {α = α} {β = β} ⦃i1 = s2⦄ (let a : (f : s1) →
+  Injective {ℓu, ℓv} {α = α} {β = β} f.to_fun = λ f. f.inj' in a)
+
+abbrev pub Embedding-injective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = Embedding {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) → (f : s1) → Injective {ℓu_1, ℓu_2} {α = α} {β = β} f.to_fun
+Embedding-injective = λ α. λ cα. λ β.
+  let s1 = Embedding {ℓu_1, ℓu_2} α β in
+  λ cβ. λ f. EmbeddingLike-injective {ℓu_1 ⊔ ℓu_2, ℓu_1, ℓu_2} s1 α β (inst_fun_like_embedding {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄) (inst_embedding_like_embedding {ℓu_1, ℓu_2} α cα β
+  cβ) f
+
+abbrev pub Embedding-trans {ℓu_1 ℓu_2 ℓu_3} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ {γ : Type ℓu_3} ⦃cγ : Coded {ℓu_3} γ⦄ (f : Embedding {ℓu_1, ℓu_2}
+    α β) (g : Embedding {ℓu_2, ℓu_3} β γ) → Embedding {ℓu_1, ℓu_3} α γ
+Embedding-trans {α} ⦃cα⦄ {β} ⦃cβ⦄ {γ} ⦃cγ⦄ f g = record { to_fun = Function-comp {ℓu_1, ℓu_2, ℓu_3}
+  {α = α} {β = β} {δ = γ} g.to_fun f.to_fun; inj' = Injective-comp {ℓu_1, ℓu_2, ℓu_3} α β γ g.to_fun
+  f.to_fun (Embedding-injective {ℓu_2, ℓu_3} β cβ γ cγ g) (Embedding-injective {ℓu_1, ℓu_2} α cα β
+  cβ f) }
+
+abbrev pub Equiv-to_embedding {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ (f : Equiv {ℓu, ℓv} α β) → Embedding {ℓu, ℓv} α β
+Equiv-to_embedding {α} ⦃cα⦄ {β} ⦃cβ⦄ f = record { to_fun = f.to_fun; inj' = Equiv-injective {ℓu, ℓv}
+  α cα β cβ f }
+
+abbrev pub Embedding-congr {ℓu ℓv ℓw ℓx} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv}
+    ⦃cβ : Coded {ℓv} β⦄ {γ : Type ℓw} ⦃cγ : Coded {ℓw} γ⦄ {δ : Type ℓx} ⦃cδ : Coded {ℓx}
+    δ⦄ (e₁ : Equiv {ℓu, ℓv} α β) (e₂ : Equiv {ℓw, ℓx} γ δ) (f : Embedding {ℓu, ℓw} α γ) →
+    Embedding {ℓv, ℓx} β δ
+Embedding-congr {α} ⦃cα⦄ {β} ⦃cβ⦄ {γ} ⦃cγ⦄ {δ} ⦃cδ⦄ e₁ e₂ f = Embedding-trans {ℓv, ℓu, ℓx}
+  {α = β} ⦃cα = cβ⦄ {β = α} ⦃cβ = cα⦄ {γ = δ} ⦃cγ = cδ⦄ (Equiv-to_embedding {ℓv, ℓu}
+  {α = β} ⦃cα = cβ⦄ {β = α} ⦃cβ = cα⦄ (Equiv-symm {ℓu, ℓv} {α = α} {β = β} e₁)) (Embedding-trans {ℓu, ℓw, ℓx}
+  {α = α} ⦃cα = cα⦄ {β = γ} ⦃cβ = cγ⦄ {γ = δ} ⦃cγ = cδ⦄ f (Equiv-to_embedding {ℓw, ℓx}
+  {α = γ} ⦃cα = cγ⦄ {β = δ} ⦃cβ = cδ⦄ e₂))
+
+abbrev pub Embedding-equiv_of_surjective-proof_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α)
+    (β : Type ℓu_2) (cβ : Coded {ℓu_2} β) (f : Embedding {ℓu_1, ℓu_2} α β) (hf : Surjective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f.to_fun) → (Injective {ℓu_1, ℓu_2} {α = α} {β = β} f.to_fun) × Surjective {ℓu_1, ℓu_2}
+    {α = α} {β = β} f.to_fun
+Embedding-equiv_of_surjective-proof_1 α cα β cβ f hf = (Embedding-injective {ℓu_1, ℓu_2} α cα β cβ f,
+  hf)
+
+abbrev pub Embedding-equiv_of_surjective {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ (f : Embedding {ℓu_1, ℓu_2} α β) (hf : Surjective {ℓu_1, ℓu_2} {α = α}
+    {β = β} f.to_fun) → Equiv {ℓu_1, ℓu_2} α β
+Embedding-equiv_of_surjective {α} ⦃cα⦄ {β} ⦃cβ⦄ f hf =
+  let s1 : (Injective {ℓu_1, ℓu_2} {α = α} {β = β} f.to_fun) × Surjective {ℓu_1, ℓu_2} {α = α} {β = β}
+  f.to_fun = Embedding-equiv_of_surjective-proof_1 {ℓu_1, ℓu_2} α cα β cβ f hf in
+  Equiv-of_bijective {ℓu_1, ℓu_2} {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ f.to_fun (record { out = ∧ᵖ_intro
+  (Injectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} f.to_fun) (Surjectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β}
+  f.to_fun) s1.0.out s1.1.out })
+
+abbrev pub Embedding-some {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → Embedding {ℓu_1, ℓu_1}
+    α (Option {ℓu_1} α)
+Embedding-some {α} ⦃cα⦄ = record { to_fun = Option-some {ℓu_1} {α = α}; inj' = Option-some_injective {ℓu_1}
+  α cα }
+
+abbrev pub Embedding-some_apply {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) → ◌≡◌ {ℓu_1} {A = α →
+    Option {ℓu_1} α} (Embedding-some {ℓu_1} {α = α} ⦃cα = cα⦄).to_fun (Option-some {ℓu_1} {α = α})
+Embedding-some_apply α cα = λ _. (Embedding-some {ℓu_1} {α = α} ⦃cα = cα⦄).to_fun
+
+abbrev pub Embedding-of_is_empty-proof_1 {ℓu_1 ℓu_2} : (α : Type ℓu_2) → (β : Type ℓu_1) → (i1 : IsEmpty {ℓu_2}
+    α) → (a : α) → (a₂ : α) → ◌≡◌ {ℓu_1} {A = β} (is_empty_elim {ℓu_2, ℓu_1} {α = α} ⦃i1 = i1⦄
+    {p = λ _. β} a) (is_empty_elim {ℓu_2, ℓu_1} {α = α} ⦃i1 = i1⦄ {p = λ _. β} a₂) → El (Eqᵖ {ℓu_2}
+    α a a₂)
+Embedding-of_is_empty-proof_1 = λ α. λ β. λ i1. λ a. λ a₂ a1. ≡ᵖ_intro {ℓu_2} α a a₂ (is_empty_elim {ℓu_2, ℓu_1 ⊔ ℓu_2}
+  {α = α} ⦃i1 = i1⦄ {p = λ a2. (a₂1 : α) → ◌≡◌ {ℓu_1} {A = β} (is_empty_elim {ℓu_2, ℓu_1}
+  {α = α} ⦃i1 = i1⦄ {p = λ _. β} a2) (is_empty_elim {ℓu_2, ℓu_1} {α = α} ⦃i1 = i1⦄ {p = λ _. β}
+  a₂1) → ◌≡◌ {ℓu_2} {A = α} a2 a₂1} a a₂ a1)
+
+abbrev pub Embedding-subtype {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (p : α → Ω) → Embedding {ℓu_1, ℓu_1}
+    (Subtype {ℓu_1} {α = α} p) α
+Embedding-subtype {α} ⦃cα⦄ p =
+  let s1 = Subtype {ℓu_1} {α = α} p in
+  record { to_fun = λ a. a.val; inj' = record { out = ∀ᵖ_intro {ℓu_1} s1 (λ a. Allᵖ {ℓu_1} s1 (λ a2. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} α a.val a2.val)) (λ _. Eqᵖ {ℓu_1} s1 a a2))) (λ a1. ∀ᵖ_intro {ℓu_1} s1 (λ a2. Allᵖ {0}
+  (El (Eqᵖ {ℓu_1} α a1.val a2.val)) (λ _. Eqᵖ {ℓu_1} s1 a1 a2)) (λ a2. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1}
+  α a1.val a2.val)) (λ _. Eqᵖ {ℓu_1} s1 a1 a2) (λ a. ≡ᵖ_intro {ℓu_1} s1 a1 a2 ((let a3 : (a4 : s1) →
+  (a2_1 : s1) → ◌≡◌ {ℓu_1} {A = α} a4.val a2_1.val → ◌≡◌ {ℓu_1} {A = s1} a4 a2_1 = λ a4 a2_1. Subtype-ext {ℓu_1}
+  α cα p a4 a2_1 in a3) a1 a2 (≡ᵖ_elim {ℓu_1} α cα a1.val a2.val a))))) } }
+
+abbrev pub Embedding-sum_map {ℓu_1 ℓu_2 ℓu_3 ℓu_4} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ {γ : Type ℓu_3} ⦃cγ : Coded {ℓu_3} γ⦄ {δ : Type ℓu_4} ⦃cδ : Coded {ℓu_4}
+    δ⦄ (e₁ : Embedding {ℓu_1, ℓu_2} α β) (e₂ : Embedding {ℓu_3, ℓu_4} γ δ) → Embedding {ℓu_1 ⊔ ℓu_3, ℓu_2 ⊔ ℓu_4}
+    (Sum {ℓu_1, ℓu_3} α γ) (Sum {ℓu_2, ℓu_4} β δ)
+Embedding-sum_map {α} ⦃cα⦄ {β} ⦃cβ⦄ {γ} ⦃cγ⦄ {δ} ⦃cδ⦄ e₁ e₂ = record { to_fun = Sum-map {ℓu_1, ℓu_2, ℓu_3, ℓu_4}
+  {α = α} {α' = β} {β = γ} {β' = δ} e₁.to_fun e₂.to_fun; inj' = Injective-sum_map {ℓu_1, ℓu_2, ℓu_3, ℓu_4}
+  α cα γ cγ β cβ δ cδ e₁.to_fun e₂.to_fun (Embedding-injective {ℓu_1, ℓu_2} α cα β cβ e₁)
+  (Embedding-injective {ℓu_3, ℓu_4} γ cγ δ cδ e₂) }
+
+abbrev pub Embedding-refl {ℓu_1} : (α : Type ℓu_1) → Embedding {ℓu_1, ℓu_1} α α
+Embedding-refl α = record { to_fun = id {ℓu_1} {α = α}; inj' = injective_id {ℓu_1} α }
+
+abbrev pub Embedding-of_is_empty {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2}
+    β⦄ ⦃i1 : IsEmpty {ℓu_1} α⦄ → Embedding {ℓu_1, ℓu_2} α β
+Embedding-of_is_empty {α} {β} ⦃cβ⦄ ⦃i1⦄ = record { to_fun = is_empty_elim {ℓu_1, ℓu_2} {α = α}
+  ⦃i1 = i1⦄ {p = λ _. β}; inj' = record { out = ∀ᵖ_intro {ℓu_1} α (λ a. Allᵖ {ℓu_1} α (λ a₂. Allᵖ {0}
+  (El (Eqᵖ {ℓu_2} β (is_empty_elim {ℓu_1, ℓu_2} {α = α} ⦃i1 = i1⦄ {p = λ _. β} a) (is_empty_elim {ℓu_1, ℓu_2}
+  {α = α} ⦃i1 = i1⦄ {p = λ _. β} a₂))) (λ _. Eqᵖ {ℓu_1} α a a₂))) (λ a.
+  let s1 : β = is_empty_elim {ℓu_1, ℓu_2} {α = α} ⦃i1 = i1⦄ {p = λ _. β} a in
+  ∀ᵖ_intro {ℓu_1} α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2} β s1 (is_empty_elim {ℓu_1, ℓu_2} {α = α}
+  ⦃i1 = i1⦄ {p = λ _. β} a₂))) (λ _. Eqᵖ {ℓu_1} α a a₂)) (λ a₂.
+  let s2 : β = is_empty_elim {ℓu_1, ℓu_2} {α = α} ⦃i1 = i1⦄ {p = λ _. β} a₂ in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_2} β s1 s2)) (λ _. Eqᵖ {ℓu_1} α a a₂) (λ a1. Embedding-of_is_empty-proof_1 {ℓu_2, ℓu_1}
+  α β i1 a a₂ (≡ᵖ_elim {ℓu_2} β cβ s1 s2 a1)))) } }
+
+abbrev pub Embedding-of_surjective {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ (f : β → α) (hf : Surjective {ℓu_2, ℓu_1} {α = β} {β = α} f) → Embedding {ℓu_1, ℓu_2}
+    α β
+Embedding-of_surjective {α} ⦃cα⦄ {β} ⦃cβ⦄ f hf = record { to_fun = surj_inv {ℓu_2, ℓu_1} {α = β}
+  ⦃cα = cβ⦄ {β = α} {f = f} hf; inj' = injective_surj_inv {ℓu_2, ℓu_1} β cβ α cα f hf }
+
+abbrev pub Embedding-trans_apply {ℓu_1 ℓu_2 ℓu_3} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2)
+    (cβ : Coded {ℓu_2} β) (γ : Type ℓu_3) (cγ : Coded {ℓu_3} γ) (f : Embedding {ℓu_1, ℓu_2} α β)
+    (g : Embedding {ℓu_2, ℓu_3} β γ) (a : α) → ◌≡◌ {ℓu_3} {A = γ} ((Embedding-trans {ℓu_1, ℓu_2, ℓu_3}
+    {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {γ = γ} ⦃cγ = cγ⦄ f g).to_fun a) (g.to_fun (f.to_fun
+    a))
+Embedding-trans_apply α cα β cβ γ cγ f g a = λ _. (Embedding-trans {ℓu_1, ℓu_2, ℓu_3} {α = α} ⦃cα = cα⦄
+  {β = β} ⦃cβ = cβ⦄ {γ = γ} ⦃cγ = cγ⦄ f g).to_fun a

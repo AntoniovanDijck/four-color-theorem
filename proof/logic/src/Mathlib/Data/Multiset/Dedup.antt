@@ -1,0 +1,128 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use Membership
+from ml.Base.Primitives use Eq-rec⁰
+from ml.Base.Prop use El, Ω
+from ml.Base.Quot use Quot, Quot-mk, Quot-sound
+from ml.Init.Core use Setoid, Setoid-R
+from ml.Init.Data.List.Basic use List-inst_membership
+from ml.Init.Data.List.Perm use List-is_setoid
+from ml.Init.Prelude use DecidableEq, List, Quot-lift_on
+from ml.Mathlib.Data.List.Dedup use List-Nodup-dedup, List-Perm-dedup, List-mem-dedup, List-nodup_dedup
+from ml.Mathlib.Data.List.Defs use List-dedup
+from ml.Mathlib.Data.Multiset.Defs use Multiset, Multiset-Nodup, Multiset-Nodupᵖ, Multiset-coded, Multiset-inst_membership, Multiset-of_list
+from ml.Mathlib.Data.Quot use Quot-induction_on'
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Multiset-dedup-proof_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : Setoid {ℓu_1} s1 = List-is_setoid {ℓu_1} α in
+    let s3 : s1 → s1 → Ω = s2.r in
+    let s4 = Quot {ℓu_1} {α = s1} s3 in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) →
+    let s5 = List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (x : s1) →
+    let s6 : s1 = s5 x in
+    let s7 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s6 in
+    (x1 : s1) →
+    let s8 : s1 = s5 x1 in
+    let s9 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s8 in
+    (p : Setoid-R {ℓu_1} {α = s1} ⦃self = s2⦄ x x1) → El (Eqᵖ {ℓu_1} s4 s7 s9)
+Multiset-dedup-proof_1 = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : Setoid {ℓu_1} s1 = List-is_setoid {ℓu_1} α in
+  let s3 : s1 → s1 → Ω = s2.r in
+  let s4 = Quot {ℓu_1} {α = s1} s3 in
+  λ cα. λ i1.
+  let s5 = List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ x.
+  let s6 : s1 = s5 x in
+  let s7 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s6 in
+  λ x1.
+  let s8 : s1 = s5 x1 in
+  let s9 : s4 = Quot-mk {ℓu_1} {α = s1} s3 s8 in
+  λ p. ≡ᵖ_intro {ℓu_1} s4 s7 s9 (Quot-sound {ℓu_1} {α = s1} {r = s3} {a = s6} {b = s8} (List-Perm-dedup {ℓu_1}
+  α cα i1 x x1 (record { out = p.out })).out)
+
+abbrev pub Multiset-dedup {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : DecidableEq {ℓu_1}
+    α⦄ (s : Multiset {ℓu_1} α) → Multiset {ℓu_1} α
+Multiset-dedup {α} ⦃cα⦄ ⦃i1⦄ s = Quot-lift_on {ℓu_1, ℓu_1} {α = List {ℓu_1} α} {β = Multiset {ℓu_1}
+  α} ⦃cβ = Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄⦄ {r = (List-is_setoid {ℓu_1} α).r} s (λ l. Multiset-of_list {ℓu_1}
+  {α = α} (List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ l)) (λ l b a. Multiset-dedup-proof_1 {ℓu_1}
+  α cα i1 l b (record { out = a }))
+
+abbrev pub Multiset-nodup_dedup {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1}
+    α) →
+    let s2 = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (s : Multiset {ℓu_1} α) → Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ (s2 s)
+Multiset-nodup_dedup = λ α. λ cα. λ i1.
+  let s2 = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ s. record { out = Quot-induction_on' {ℓu_1} (List {ℓu_1} α) (List-is_setoid {ℓu_1} α).r (λ s3. Multiset-Nodupᵖ {ℓu_1}
+  {α = α} ⦃cα = cα⦄ (s2 s3)) s (λ a. (List-nodup_dedup {ℓu_1} α cα i1 a).out) }
+
+abbrev pub Multiset-dedup-eq_self {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (i1 : DecidableEq {ℓu_1} α) →
+    let s3 = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (s : s2) →
+    let s4 : s2 = s3 s in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2} s4 s) (Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄
+    s)
+Multiset-dedup-eq_self = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα. λ i1.
+  let s3 = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ s.
+  let s4 : s2 = s3 s in
+  let s5 = List {ℓu_1} α in
+  let s6 : s5 → s5 → Ω = (List-is_setoid {ℓu_1} α).r in
+  let s7 = Multiset-Nodupᵖ {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  (λ t. record { out = Eq-rec⁰ {ℓu_1} {α = s2} {a = s4} {motive = λ x _. s7 x} (Multiset-nodup_dedup {ℓu_1}
+  α cα i1 s).out {b = s} t }, λ a. ≡ᵖ_elim {ℓu_1} s2 (Multiset-coded {ℓu_1} {α = α} ⦃cα = cα⦄)
+  s4 s (∀ᵖ_elim {0} (El (s7 s)) (λ _. Eqᵖ {ℓu_1} s2 s4 s) (Quot-induction_on' {ℓu_1} s5 s6 (λ s8. Allᵖ {0}
+  (El (s7 s8)) (λ _. Eqᵖ {ℓu_1} s2 (s3 s8) s8)) s (λ x.
+  let s8 : s2 = Quot-mk {ℓu_1} {α = s5} s6 x in
+  let s9 : s2 = s3 s8 in
+  ∀ᵖ_intro {0} (El (s7 s8)) (λ _. Eqᵖ {ℓu_1} s2 s9 s8) (λ h. ≡ᵖ_intro {ℓu_1} s2 s9 s8 (λ i. Multiset-of_list {ℓu_1}
+  {α = α} (List-Nodup-dedup {ℓu_1} α cα i1 x (record { out = h }) i))))) a.out))
+
+abbrev pub Multiset-Nodup-dedup {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : DecidableEq {ℓu_1}
+    α) (s : Multiset {ℓu_1} α) (a : Multiset-Nodup {ℓu_1} {α = α} ⦃cα = cα⦄ s) → ◌≡◌ {ℓu_1}
+    {A = Multiset {ℓu_1} α} (Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ s) s
+Multiset-Nodup-dedup α cα i1 s a = (Multiset-dedup-eq_self {ℓu_1} α cα i1 s).1 a
+
+abbrev pub Multiset-mem-dedup {ℓu_1} : (α : Type ℓu_1) →
+    let s2 = Multiset {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+    (i1 : DecidableEq {ℓu_1} α) →
+    let s5 = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    (a : α) → (s : s2) →
+    let s6 : s2 = s5 s in
+    ◌↔◌ {0, 0} (s4 s6 a) (s4 s a)
+Multiset-mem-dedup = λ α.
+  let s2 = Multiset {ℓu_1} α in
+  λ cα.
+  let s3 : Membership {ℓu_1, ℓu_1} α s2 = Multiset-inst_membership {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s2} ⦃i = s3⦄ in
+  λ i1.
+  let s5 = Multiset-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  λ a. λ s.
+  let s6 : s2 = s5 s in
+  let s7 = List {ℓu_1} α in
+  let s8 : Membership {ℓu_1, ℓu_1} α s7 = List-inst_membership {ℓu_1} {α = α} in
+  let s9 = Membership-mem {ℓu_1, ℓu_1} {α = α} {γ = s7} ⦃i = s8⦄ in
+  let s10 = List-dedup {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s11 : Ω = s3.mem s6 a in
+  let s12 : Ω = s3.mem s a in
+  let s13 : El (Iffᵖ s11 s12) = Quot-induction_on' {ℓu_1} s7 (List-is_setoid {ℓu_1} α).r (λ s14. Iffᵖ
+  (s3.mem (s5 s14) a) (s3.mem s14 a)) s (λ a1.
+  let s14 = (let a2 : (l : s7) → ◌↔◌ {0, 0} (s9 (s10 l) a) (s9 l a) = λ l. List-mem-dedup {ℓu_1} α cα
+  i1 a l in a2) a1 in
+  ↔ᵖ_intro (s8.mem (s10 a1) a) (s8.mem a1 a) (λ x. (s14.0 (record { out = x })).out) (λ x. (s14.1 (record {
+  out = x })).out)) in
+  (λ x. record { out = ↔ᵖ_mp s11 s12 s13 x.out }, λ x. record { out = ↔ᵖ_mpr s11 s12 s13 x.out })

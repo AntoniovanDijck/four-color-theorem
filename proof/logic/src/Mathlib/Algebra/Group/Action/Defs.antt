@@ -1,0 +1,48 @@
+from ml.Base.Explicit use Eqᵖ, ≡ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Notation use Mul, SMul
+from ml.Base.Prop use El
+from ml.Init.Prelude use inst_h_mul, inst_hs_mul, inst_s_mul_of_mul
+from ml.Mathlib.Algebra.Group.Monoid use MulOneClass, one-mul
+from std.Path use ◌≡◌
+
+pub record IsScalarTower {ℓu_9 ℓu_10 ℓu_11} (M : Type ℓu_9) (N : Type ℓu_10) (α : Type ℓu_11) ⦃i1 : SMul {ℓu_9, ℓu_10}
+    M N⦄ ⦃i2 : SMul {ℓu_10, ℓu_11} N α⦄ ⦃i3 : SMul {ℓu_9, ℓu_11} M α⦄ : Type (ℓu_10 ⊔ ℓu_11 ⊔ ℓu_9) where
+  pub smul_assoc : (x : M) → (y : N) → (z : α) → El (Eqᵖ {ℓu_11} α (i2.smul (i1.smul x y) z) (i3.smul
+      x (i2.smul y z)))
+
+abbrev pub IsScalarTower-mk {ℓu_9 ℓu_10 ℓu_11} : {M : Type ℓu_9} {N : Type ℓu_10} {α : Type ℓu_11}
+    ⦃i1 : SMul {ℓu_9, ℓu_10} M N⦄ ⦃i2 : SMul {ℓu_10, ℓu_11} N α⦄ ⦃i3 : SMul {ℓu_9, ℓu_11}
+    M α⦄ (smul_assoc' : (x : M) → (y : N) → (z : α) → El (Eqᵖ {ℓu_11} α (i2.smul (i1.smul x y) z)
+    (i3.smul x (i2.smul y z)))) → IsScalarTower {ℓu_9, ℓu_10, ℓu_11} M N α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    ⦃i3 = i3⦄
+IsScalarTower-mk {M} {N} {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ smul_assoc' = record { smul_assoc = smul_assoc' }
+
+abbrev pub smul_assoc {ℓu_5 ℓu_9 ℓu_10} : (α : Type ℓu_5) (cα : Coded {ℓu_5} α) (M : Type ℓu_9) (N : Type ℓu_10)
+    (i1 : SMul {ℓu_9, ℓu_10} M N) (i2 : SMul {ℓu_10, ℓu_5} N α) (i3 : SMul {ℓu_9, ℓu_5} M α) (i4 : IsScalarTower {ℓu_9, ℓu_10, ℓu_5}
+    M N α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) (x : M) (y : N) (z : α) → ◌≡◌ {ℓu_5} {A = α} (i2.smul
+    (i1.smul x y) z) (i3.smul x (i2.smul y z))
+smul_assoc α cα M N i1 i2 i3 i4 x y z = ≡ᵖ_elim {ℓu_5} α cα (i2.smul (i1.smul x y) z) (i3.smul x (i2.smul
+  y z)) (i4.smul_assoc x y z)
+
+abbrev pub smul-mul_assoc {ℓu_5 ℓu_6} : (α : Type ℓu_5) → (β : Type ℓu_6) → (cβ : Coded {ℓu_6}
+    β) → (i1 : Mul {ℓu_6} β) →
+    let s1 : SMul {ℓu_6, ℓu_6} β β = inst_s_mul_of_mul {ℓu_6} {α = β} ⦃i1 = i1⦄ in
+    (i2 : SMul {ℓu_5, ℓu_6} α β) → (i3 : IsScalarTower {ℓu_5, ℓu_6, ℓu_6} α β β ⦃i1 = i2⦄ ⦃i2 = s1⦄
+    ⦃i3 = i2⦄) → (r : α) → (x : β) → (y : β) → ◌≡◌ {ℓu_6} {A = β} (i1.mul (i2.smul r x)
+    y) (i2.smul r (i1.mul x y))
+smul-mul_assoc = λ α. λ β. λ cβ. λ i1.
+  let s1 : SMul {ℓu_6, ℓu_6} β β = inst_s_mul_of_mul {ℓu_6} {α = β} ⦃i1 = i1⦄ in
+  λ i2. λ i3. λ r. λ x. λ y. smul_assoc {ℓu_6, ℓu_5, ℓu_6} β cβ α β i2 s1 i2 i3 r x y
+
+abbrev pub smul-one-mul {ℓu_9 ℓu_10} : (M : Type ℓu_9) → (N : Type ℓu_10) → (cN : Coded {ℓu_10} N) →
+    (i1 : MulOneClass {ℓu_10} N) → (i2 : SMul {ℓu_9, ℓu_10} M N) → (i3 : IsScalarTower {ℓu_9, ℓu_10, ℓu_10}
+    M N N ⦃i1 = i2⦄ ⦃i2 = inst_s_mul_of_mul {ℓu_10} {α = N} ⦃i1 = i1.to_mul⦄⦄ ⦃i3 = i2⦄) →
+    (x : M) → (y : N) → ◌≡◌ {ℓu_10} {A = N} (i1.to_mul.mul (i2.smul x i1.to_one.one) y) (i2.smul x y)
+smul-one-mul = λ M. λ N. λ cN. λ i1. λ i2. λ i3. λ x. λ y. coe 1 0 (i. ◌≡◌ {ℓu_10} {A = N} (smul-mul_assoc {ℓu_9, ℓu_10}
+  M N cN i1.to_mul i2 i3 x i1.to_one.one y i) (i2.smul x y)) (λ i. i2.smul x (one-mul {ℓu_10} N cN i1 y i))
+
+abbrev pub smul-eq-mul {ℓu_9} : (α : Type ℓu_9) (i1 : Mul {ℓu_9} α) (a b : α) → ◌≡◌ {ℓu_9} {A = α}
+    ((inst_hs_mul {ℓu_9, ℓu_9} {α = α} {β = α} ⦃i1 = inst_s_mul_of_mul {ℓu_9} {α = α} ⦃i1 = i1⦄⦄).h_s_mul
+    a b) ((inst_h_mul {ℓu_9} {α = α} ⦃i1 = i1⦄).h_mul a b)
+smul-eq-mul α i1 a b = λ _. i1.mul a b

@@ -1,0 +1,155 @@
+from ml.Base.Cases use ex_rec, or_rec
+from ml.Base.Explicit use Andᵖ, Existsᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_intro
+from ml.Base.Iter use Coded
+from ml.Base.Lemmas use Classical-em
+from ml.Base.Logic use Allᵖ, Nonemptyᵖ
+from ml.Base.Primitives use Classical-choice, Exists-intro, Nonempty-intro, Or-inl, Or-inr, propext
+from ml.Base.Prop use El, Ω
+from ml.Base.Short use ∃ᵖ_of
+from ml.Init.Core use Decidable-by_contradiction
+from ml.Init.Prelude use Decidable, Decidable-coded, Decidable-is_false, Decidable-is_true, Subtype, Subtype-coded
+from ml.Init.PropLemmas use Decidable-not_and_iff_not_or_not, Decidable-not_forall, Decidable-not_imp_iff_and_not, Decidable-not_not, Decidable-or_iff_not_imp_left, Decidable-or_iff_not_imp_right
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub indefinite_description-match_1 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) → (motive : El (Existsᵖ {ℓu_1}
+    α (λ x. p x)) → Ω) → (h : ∥◌∥₁ {ℓu_1} ((x : α) × El (p x))) →
+    let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x. p x) (λ x. El (p x)) (λ _ x. x) h)) in
+    (h_1 : (x : α) → (px : El (p x)) → El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x1. p x1) (λ x1. El (p
+    x1)) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = λ x1. p x1} x px)))) → s1
+indefinite_description-match_1 = λ α. λ p. λ motive. λ h.
+  let s1 = El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ x. p x) (λ x. El (p x)) (λ _ x. x) h)) in
+  λ h_1. ex_rec {ℓu_1, 0, 0} α (λ x. El (p x)) s1 (λ x _ _. x) h h_1
+
+abbrev pub indefinite_description {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (p : α → Ω) (h : El
+    (Existsᵖ {ℓu} α (λ x. p x))) → Subtype {ℓu} {α = α} p
+indefinite_description {α} ⦃cα⦄ p h =
+  let s1 = Subtype {ℓu} {α = α} p in
+  Classical-choice {ℓu} {α = s1} ⦃cα = Subtype-coded {ℓu} {α = α} ⦃cα = cα⦄ {p = p}⦄ (indefinite_description-match_1 {ℓu}
+  α p (λ _. Nonemptyᵖ {ℓu} s1) (∃ᵖ_elim {ℓu, 0} α p (λ x. El (p x)) (λ _ x. x) h) (λ x x1. Nonempty-intro {ℓu}
+  {α = s1} (record { val = x; property = x1 })))
+
+abbrev pub choose {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {p : α → Ω} (h : El (Existsᵖ {ℓu}
+    α (λ x. p x))) → α
+choose {α} ⦃cα⦄ {p} h = (indefinite_description {ℓu} {α = α} ⦃cα = cα⦄ p h).val
+
+abbrev pub choose_spec {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (p : α → Ω) (h : ∥◌∥₁ {ℓu}
+    ((x : α) × El (p x))) → El (p (choose {ℓu} {α = α} ⦃cα = cα⦄ {p = p} (∃ᵖ_intro {ℓu, 0} α
+    (λ x. p x) (λ x. El (p x)) (λ _ x. x) h)))
+choose_spec α cα p h = (indefinite_description {ℓu} {α = α} ⦃cα = cα⦄ p (∃ᵖ_intro {ℓu, 0} α (λ x. p
+  x) (λ x. El (p x)) (λ _ x. x) h)).property
+
+abbrev pub Classical-axiom_of_choice {ℓu ℓv} : (α : Type ℓu) → (β : α → Type ℓv) → (cβ : (a : α) →
+    Coded {ℓv} (β a)) → (r : (a : α) → β a → Ω) → (h : (x : α) → ∥◌∥₁ {ℓv} ((y : β x) ×
+    El (r x y))) → ∥◌∥₁ {ℓu ⊔ ℓv} ((f : (a : α) → β a) × ((x : α) → El (r x (f x))))
+Classical-axiom_of_choice = λ α. λ β. λ cβ. λ r. λ h. ∣◌∣₁ (λ x. choose {ℓv} {α = β x} ⦃cα = cβ
+  x⦄ {p = r x} (∃ᵖ_intro {ℓv, 0} (β x) (r x) (λ x1. El (r x x1)) (λ _ x1. x1) (h x)), λ x. choose_spec {ℓv}
+  (β x) (cβ x) (r x) (h x))
+
+abbrev pub skolem-match_1_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (b : α → Type ℓu_2) →
+    let s1 = (a : α) → b a in
+    (p : (a : α) → b a → Ω) → (motive : El (Existsᵖ {ℓu_1 ⊔ ℓu_2} s1 (λ f. Allᵖ {ℓu_1} α (λ x1. p
+    x1 (f x1)))) → Ω) → (x : ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} ((f : s1) × ((x1 : α) → El (p x1 (f x1))))) →
+    let s2 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, ℓu_1} s1 (λ f. Allᵖ {ℓu_1} α (λ x1. p x1 (f x1)))
+    (λ f. (x1 : α) → El (p x1 (f x1))) (λ f x1. ∀ᵖ_intro {ℓu_1} α (λ x2. p x2 (f x2)) x1) x)) in
+    (h_1 : (f : s1) → (hw : (x1 : α) → El (p x1 (f x1))) → El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, 0}
+    s1 (λ f1. Allᵖ {ℓu_1} α (λ x1. p x1 (f1 x1))) (λ f1. El (Allᵖ {ℓu_1} α (λ x1. p x1 (f1 x1))))
+    (λ _ x1. x1) (Exists-intro {ℓu_1 ⊔ ℓu_2} {α = s1} {p = λ f1. Allᵖ {ℓu_1} α (λ x1. p x1 (f1 x1))}
+    f (∀ᵖ_intro {ℓu_1} α (λ x1. p x1 (f x1)) hw))))) → s2
+skolem-match_1_1 = λ α. λ b.
+  let s1 = (a : α) → b a in
+  λ p. λ motive. λ x.
+  let s2 = El (motive (∃ᵖ_intro {ℓu_1 ⊔ ℓu_2, ℓu_1} s1 (λ f. Allᵖ {ℓu_1} α (λ x1. p x1 (f x1)))
+  (λ f. (x1 : α) → El (p x1 (f x1))) (λ f x1. ∀ᵖ_intro {ℓu_1} α (λ x2. p x2 (f x2)) x1) x)) in
+  λ h_1. ex_rec {ℓu_1 ⊔ ℓu_2, ℓu_1, 0} s1 (λ f. (x1 : α) → El (p x1 (f x1))) s2 (λ x1 _ _. x1) x h_1
+
+abbrev pub skolem {ℓu ℓv} : (α : Type ℓu) → (b : α → Type ℓv) → (cb : (a : α) → Coded {ℓv}
+    (b a)) → (p : (a : α) → b a → Ω) → ◌↔◌ {ℓu ⊔ ℓv, ℓu ⊔ ℓv} ((x : α) → ∥◌∥₁ {ℓv}
+    ((y : b x) × El (p x y))) (∥◌∥₁ {ℓu ⊔ ℓv} ((f : (a : α) → b a) × ((x : α) → El (p x (f
+    x)))))
+skolem = λ α. λ b. λ cb. λ p. (Classical-axiom_of_choice {ℓu, ℓv} α b cb p, λ x x1. ∃ᵖ_elim {ℓv, 0}
+  (b x1) (p x1) (λ x2. El (p x1 x2)) (λ _ x2. x2) (skolem-match_1_1 {ℓu, ℓv} α b p (λ _. Existsᵖ {ℓv}
+  (b x1) (p x1)) x (λ f hw. ∃ᵖ_of {ℓv} (b x1) (p x1) (f x1) (hw x1))))
+
+abbrev pub prop_decidable-match_1 : (a : Ω) →
+    let s1 = El a → ⊥ in
+    (motive : El (Orᵖ a (Notᵖ a)) → Ω) → (x : ◌∨₁◌ {0, 0} (El a) s1) →
+    let s2 = El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El a) s1 (λ x1. x1) (λ x1. ¬ᵖ_intro a x1) x)) in
+    (h_1 : (h : El a) → El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El a) (El (Notᵖ a)) (λ x1. x1) (λ x1. x1)
+    (Or-inl {a = a} {b = Notᵖ a} h)))) → (h_2 : (h : s1) → El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El
+    a) (El (Notᵖ a)) (λ x1. x1) (λ x1. x1) (Or-inr {a = a} {b = Notᵖ a} (¬ᵖ_intro a h))))) → s2
+prop_decidable-match_1 = λ a.
+  let s1 = El a → ⊥ in
+  λ motive. λ x.
+  let s2 = El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El a) s1 (λ x1. x1) (λ x1. ¬ᵖ_intro a x1) x)) in
+  λ h_1. λ h_2. or_rec {0, 0, 0} (El a) s1 s2 (λ x1 _ _. x1) x h_1 h_2
+
+abbrev pub prop_decidable : (a : Ω) → Decidable a
+prop_decidable a =
+  let s1 = Decidable a in
+  Classical-choice {0} {α = s1} ⦃cα = Decidable-coded {p = a}⦄ (prop_decidable-match_1 a (λ _. Nonemptyᵖ {0}
+  s1) (Classical-em a) (λ h. Nonempty-intro {0} {α = s1} (Decidable-is_true {p = a} h)) (λ h. Nonempty-intro {0}
+  {α = s1} (Decidable-is_false {p = a} h)))
+
+abbrev pub Classical-not_not : (a : Ω) → ◌↔◌ {0, 0} ((El a → ⊥) → ⊥) (El a)
+Classical-not_not a = Decidable-not_not a (prop_decidable a)
+
+abbrev pub Classical-not_not-simp_1 : (a : Ω) → ◌≡◌ {0} {A = Ω} (Notᵖ (Notᵖ a)) a
+Classical-not_not-simp_1 = λ a. propext {a = Notᵖ (Notᵖ a)} {b = a} (λ x. (Classical-not_not a).0 (λ x1. ¬ᵖ_elim
+  (Notᵖ a) x (¬ᵖ_intro a x1)), λ x. ¬ᵖ_intro (Notᵖ a) (λ x1. (Classical-not_not a).1 x (¬ᵖ_elim a
+  x1)))
+
+abbrev pub not_forall {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) → ◌↔◌ {ℓu_1, ℓu_1} (((x : α) →
+    El (p x)) → ⊥) (∥◌∥₁ {ℓu_1} ((x : α) × (El (p x) → ⊥)))
+not_forall = λ α. λ p. Decidable-not_forall {ℓu_1} α p (prop_decidable (Existsᵖ {ℓu_1} α (λ x. Notᵖ
+  (p x)))) (λ x. prop_decidable (p x))
+
+abbrev pub not_forall-simp_1 {ℓu_1} : (α : Type ℓu_1) → (p : α → Ω) →
+    let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+    ◌≡◌ {0} {A = Ω} (Notᵖ (Allᵖ {ℓu_1} α (λ x. p x))) s1
+not_forall-simp_1 = λ α. λ p.
+  let s1 : Ω = Existsᵖ {ℓu_1} α (λ x. Notᵖ (p x)) in
+  let s2 : Ω = Allᵖ {ℓu_1} α p in
+  propext {a = Notᵖ s2} {b = s1} (λ x. ∃ᵖ_intro {ℓu_1, 0} α (λ x1. Notᵖ (p x1)) (λ x1. El (p x1) →
+  ⊥) (λ x1. ¬ᵖ_intro (p x1)) ((not_forall {ℓu_1} α p).0 (λ x1. ¬ᵖ_elim s2 x (∀ᵖ_intro {ℓu_1}
+  α p x1))), λ x. ¬ᵖ_intro s2 (λ x1. (not_forall {ℓu_1} α p).1 (∃ᵖ_elim {ℓu_1, 0} α (λ x2. Notᵖ
+  (p x2)) (λ x2. El (p x2) → ⊥) (λ x2. ¬ᵖ_elim (p x2)) x) (∀ᵖ_elim {ℓu_1} α p x1)))
+
+abbrev pub Exists-choose {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {p : α → Ω} (P : El (Existsᵖ {ℓu_1}
+    α (λ x. p x))) → α
+Exists-choose {α} ⦃cα⦄ {p} P = choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = p} P
+
+abbrev pub Exists-choose_spec {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (p : α → Ω) (P : ∥◌∥₁ {ℓu_1}
+    ((x : α) × El (p x))) → El (p (Exists-choose {ℓu_1} {α = α} ⦃cα = cα⦄ {p = p} (∃ᵖ_intro {ℓu_1, 0}
+    α (λ x. p x) (λ x. El (p x)) (λ _ x. x) P)))
+Exists-choose_spec α cα p P = choose_spec {ℓu_1} α cα p P
+
+abbrev pub not_imp : (a b : Ω) → ◌↔◌ {0, 0} ((El a → El b) → ⊥) ((El a) × (El b → ⊥))
+not_imp a b = Decidable-not_imp_iff_and_not a b (prop_decidable a)
+
+abbrev pub Classical-by_contradiction : (p : Ω) (h : (El p → ⊥) → ⊥) → El p
+Classical-by_contradiction p h = Decidable-by_contradiction p (prop_decidable p) h
+
+abbrev pub or_iff_not_imp_right : (a b : Ω) → ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} (El a) (El b)) ((El b →
+    ⊥) → El a)
+or_iff_not_imp_right a b = Decidable-or_iff_not_imp_right b a (prop_decidable b)
+
+abbrev pub not_and_iff_not_or_not : (a b : Ω) → ◌↔◌ {0, 0} (((El a) × El b) → ⊥) (◌∨₁◌ {0, 0}
+    (El a → ⊥) (El b → ⊥))
+not_and_iff_not_or_not a b = Decidable-not_and_iff_not_or_not a b (prop_decidable a)
+
+abbrev pub or_iff_not_imp_left : (a b : Ω) → ◌↔◌ {0, 0} (◌∨₁◌ {0, 0} (El a) (El b)) ((El a →
+    ⊥) → El b)
+or_iff_not_imp_left a b = Decidable-or_iff_not_imp_left a b (prop_decidable a)
+
+abbrev pub not_imp-simp_1 : (a : Ω) → (b : Ω) →
+    let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+    let s2 : Ω = Notᵖ s1 in
+    ◌≡◌ {0} {A = Ω} s2 (Andᵖ a (Notᵖ b))
+not_imp-simp_1 = λ a. λ b.
+  let s1 : Ω = Allᵖ {0} (El a) (λ _. b) in
+  let s2 : Ω = Notᵖ s1 in
+  propext {a = s2} {b = Andᵖ a (Notᵖ b)} (λ x.
+  let s3 = (not_imp a b).0 (λ x1. ¬ᵖ_elim s1 x (∀ᵖ_intro {0} (El a) (λ _. b) x1)) in
+  ∧ᵖ_intro a (Notᵖ b) s3.0 (¬ᵖ_intro b s3.1), λ x. ¬ᵖ_intro s1 (λ x1. (not_imp a b).1 (∧ᵖ_left
+  a (Notᵖ b) x, ¬ᵖ_elim b (∧ᵖ_right a (Notᵖ b) x)) (∀ᵖ_elim {0} (El a) (λ _. b) x1)))

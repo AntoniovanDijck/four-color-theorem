@@ -1,0 +1,197 @@
+-- Bounds on the charge that a face gives and gets under the discharging rules.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌∷◌, ◌||◌
+from Rattle.rules.specs.Range use Disjoint, Relation, Straddle, Subset, is_subset
+from Rattle.rules.specs.Part use Part, compare, meet, rotated
+from Rattle.rules.specs.Quiz use Table
+from Rattle.rules.specs.Find use is_reducible
+from Rattle.rules.specs.Discharge use Rules
+
+-- How many of the rules a part forces.
+abbrev pub forced : Part → List Part → ℕ
+forced _ [] = 0
+forced p (r ∷ rs) = cond (is_subset (compare p r)) 1 0 + forced p rs
+
+abbrev pub is_open : Relation → Bool
+is_open Disjoint = false
+is_open Straddle = true
+is_open Subset = false
+
+-- The rules that a part neither forces nor rules out, from last to first.
+abbrev pub undecided : Part → List Part → List Part
+undecided _ [] = []
+undecided p (r ∷ rs) = undecided p rs ++ cond (is_open (compare p r)) [ r ] []
+
+-- The same for the rules after one that applies.
+unfoldable pub at_most_after : Table → (Part → List Part → ℕ → Bool) → Part → List Part → ℕ → Bool
+at_most_after t rest both rs bound =
+  cond (leb bound (forced both rs)) (is_reducible t both) (rest both (undecided both rs) (bound - forced both rs - 1))
+
+-- Whether at most `bound` of the rules apply to any map that fits a part.
+abbrev pub at_most : Table → ℕ → Part → List Part → ℕ → Bool
+at_most _ zero _ _ _ = false
+at_most _ (suc _) _ [] _ = true
+at_most t (suc fuel) p (r ∷ rs) bound =
+  ltb (length rs) bound || (at_most_after t (at_most t fuel) (meet p r) rs bound && at_most t fuel p rs bound)
+
+abbrev pub source_at_most : Table → Rules → Part → ℕ → Bool
+source_at_most t rules p bound = at_most t (length rules.source + 1) p rules.source bound
+
+abbrev pub keep : Relation → Part → Option (List Part) → Option (List Part)
+keep Disjoint _ kept = kept
+keep Subset _ _ = None
+keep Straddle _ None = None
+keep Straddle r (Some kept) = Some (r ∷ kept)
+
+-- Leaves out the rules that a part rules out. There is no result if it forces one.
+abbrev pub prune : Part → List Part → Option (List Part)
+prune _ [] = Some []
+prune p (r ∷ rs) = keep (compare p r) r (prune p rs)
+
+abbrev pub OneSide : Type 0
+OneSide = Part → List Part → List Part → List Part → ℕ → Bool
+
+unfoldable pub one_side_after : Table → OneSide → Part → List Part → List Part → Option (List Part) → ℕ → Bool
+one_side_after _ _ _ _ _ None _ = true
+one_side_after t rest both target source (Some excluded) bound =
+  cond (leb (forced both source + bound) (forced both target)) (is_reducible t both)
+    (rest both (undecided both target) (undecided both source) excluded
+      (forced both source + bound - forced both target - 1))
+
+-- Whether the target rules that apply are at most `bound` more than the source rules, when none of `excluded` does.
+abbrev pub one_side : Table → ℕ → OneSide
+one_side _ zero _ _ _ _ _ = false
+one_side _ (suc _) _ [] _ _ _ = true
+one_side t (suc fuel) p (r ∷ target) source excluded bound =
+  ltb (length target) bound
+    || (one_side_after t (one_side t fuel) (meet p r) target source (prune (meet p r) excluded) bound
+    && one_side t fuel p target source (r ∷ excluded) bound)
+
+-- The same at one spoke, for a bound that is the difference of two numbers.
+abbrev pub bounds_one : Table → Rules → Part → ℕ → ℕ → Bool
+bounds_one t rules p plus minus =
+  leb (forced p rules.target + minus) (forced p rules.source + plus)
+    && one_side t (length (undecided p rules.target) + 2) p (undecided p rules.target) (undecided p rules.source) []
+      (forced p rules.source + plus - (forced p rules.target + minus))
+
+-- One side of a bound: a part, the target rules left, the source rules, and the target rules that don't apply.
+pub record Side : Type 0 where
+  pub part : Part
+  pub target : List Part
+  pub source : List Part
+  pub excluded : List Part
+
+abbrev pub side : Part → List Part → List Part → List Part → Side
+side p t s e = record { part = p; target = t; source = s; excluded = e }
+
+abbrev pub refined : Part → List Part → List Part → List Part → Side
+refined p target source excluded = side p (undecided p target) (undecided p source) excluded
+
+-- What the source rules give at both sides, and what the target rules take.
+abbrev pub given : Part → List Part → Part → List Part → ℕ
+given p source1 q source2 = forced p source1 + forced q source2
+
+abbrev pub TwoSides : Type 0
+TwoSides = Part → List Part → List Part → List Part → Side → ℕ → ℕ → Bool
+
+unfoldable pub two_sides_after :
+  Table → TwoSides → Part → List Part → List Part → Option (List Part) → Part → Side → Option (List Part) → ℕ → ℕ → Bool
+two_sides_after _ _ _ _ _ None _ _ _ _ _ = true
+two_sides_after _ _ _ _ _ (Some _) _ _ None _ _ = true
+two_sides_after t rest both target source (Some excluded) turned two (Some others) turn bound =
+  cond (leb (given both source turned two.source + bound) (given both target turned two.target)) (is_reducible t both)
+    (rest both (undecided both target) (undecided both source) excluded
+      (refined turned two.target two.source others) turn
+      (given both source turned two.source + bound - given both target turned two.target - 1))
+
+abbrev pub two_sides : Table → ℕ → ℕ → TwoSides
+two_sides _ _ zero _ _ _ _ _ _ _ = false
+two_sides t hub (suc fuel) p [] source excluded two turn bound =
+  eqb (length two.target) 0
+    || two_sides t hub fuel two.part two.target two.source two.excluded (side p [] source excluded) (hub - turn) bound
+two_sides t hub (suc fuel) p (r ∷ target) source excluded two turn bound =
+  ltb (length target + length two.target) bound
+    || (two_sides_after t (two_sides t hub fuel) (meet p r) target source (prune (meet p r) excluded)
+        (rotated turn (meet p r)) two (prune (rotated turn (meet p r)) two.excluded) turn bound
+    && two_sides t hub fuel p target source (r ∷ excluded) two turn bound)
+
+-- The same for the sum over two spokes, `turn` apart.
+abbrev pub bounds_two : Table → Rules → Part → ℕ → ℕ → ℕ → Bool
+bounds_two t rules p turn plus minus =
+  leb (given p rules.target (rotated turn p) rules.target + minus)
+      (given p rules.source (rotated turn p) rules.source + plus)
+    && two_sides t (length p)
+      (length (undecided p rules.target) + length (undecided (rotated turn p) rules.target) + 3)
+      p (undecided p rules.target) (undecided p rules.source) []
+      (refined (rotated turn p) rules.target rules.source []) turn
+      (given p rules.source (rotated turn p) rules.source + plus
+        - (given p rules.target (rotated turn p) rules.target + minus))
+
+-- A bound for one spoke, or for the sum over two, as the difference of two numbers.
+pub data Cap : Type 0 where
+  One : ℕ → ℕ → ℕ → Cap
+  Two : ℕ → ℕ → ℕ → ℕ → Cap
+
+-- How many caps speak of a spoke.
+abbrev pub times : ℕ → List Cap → ℕ
+times _ [] = 0
+times i (One j _ _ ∷ caps) = cond (eqb i j) 1 0 + times i caps
+times i (Two j k _ _ ∷ caps) = cond (eqb i j) 1 0 + cond (eqb i k) 1 0 + times i caps
+
+abbrev pub all_below : ℕ → List Cap → Bool
+all_below _ [] = true
+all_below hub (One j _ _ ∷ caps) = ltb j hub && all_below hub caps
+all_below hub (Two j k _ _ ∷ caps) = ltb j hub && ltb k hub && all_below hub caps
+
+-- Whether the caps speak of each of the first `n` spokes.
+abbrev pub all_capped : ℕ → List Cap → Bool
+all_capped zero _ = true
+all_capped (suc n) caps = ltb 0 (times n caps) && all_capped n caps
+
+-- Whether a spoke is in one cap, or in two caps for two spokes. Those count for half.
+abbrev pub is_fair : List Cap → Cap → Bool
+is_fair all (One j _ _) = eqb (times j all) 1
+is_fair all (Two j k _ _) = eqb (times j all) (times k all) && leb (times j all) 2
+
+abbrev pub all_fair : List Cap → List Cap → Bool
+all_fair _ [] = true
+all_fair all (c ∷ caps) = is_fair all c && all_fair all caps
+
+abbrev pub weight : List Cap → ℕ → ℕ
+weight all j = cond (eqb (times j all) 1) 2 1
+
+abbrev pub plus_sum : List Cap → List Cap → ℕ
+plus_sum _ [] = 0
+plus_sum all (One _ plus _ ∷ caps) = 2 * plus + plus_sum all caps
+plus_sum all (Two j _ plus _ ∷ caps) = weight all j * plus + plus_sum all caps
+
+abbrev pub minus_sum : List Cap → List Cap → ℕ
+minus_sum _ [] = 0
+minus_sum all (One _ _ minus ∷ caps) = 2 * minus + minus_sum all caps
+minus_sum all (Two j _ _ minus ∷ caps) = weight all j * minus + minus_sum all caps
+
+-- Whether the caps together keep the hub's charge, 60 less 10 for each side, from being positive.
+abbrev pub covers : ℕ → List Cap → Bool
+covers hub caps =
+  all_below hub caps && all_capped hub caps && all_fair caps caps
+    && leb (119 + plus_sum caps caps) (20 * hub + minus_sum caps caps)
+
+-- How far to rotate for the rules to speak of a spoke.
+abbrev pub to_spoke : ℕ → ℕ → ℕ
+to_spoke hub j = cond (leb 2 j) (j - 2) (hub + j - 2)
+
+abbrev pub distance : ℕ → ℕ → ℕ → ℕ
+distance hub i j = cond (leb j i) i (i + hub) - j
+
+abbrev pub cap_holds : Table → Rules → Part → Cap → Bool
+cap_holds t rules p (One j plus minus) = bounds_one t rules (rotated (to_spoke (length p) j) p) plus minus
+cap_holds t rules p (Two j k plus minus) =
+  bounds_two t rules (rotated (to_spoke (length p) j) p) (distance (length p) k j) plus minus
+
+abbrev pub caps_hold : Table → Rules → Part → List Cap → Bool
+caps_hold _ _ _ [] = true
+caps_hold t rules p (c ∷ caps) = cap_holds t rules p c && caps_hold t rules p caps
+
+-- Whether the caps hold for a part, and show that a face that fits it has no charge left.
+abbrev pub holds : Table → Rules → Part → List Cap → Bool
+holds t rules p caps = leb 2 (length p) && covers (length p) caps && caps_hold t rules p caps

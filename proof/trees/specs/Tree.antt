@@ -1,0 +1,85 @@
+-- Sets of colorings, as trees.
+from RattleGenerated.Prelude use Bool, false, true, ◌&&◌, ℕ, ◌+◌, max
+
+pub data Ctree : Type 0 where
+  node : Ctree → Ctree → Ctree → Ctree
+  leaf : Ctree → Ctree
+  empty : Ctree
+
+pub record Kids : Type 0 where
+  pub one : Ctree
+  pub two : Ctree
+  pub three : Ctree
+
+abbrev pub Node : Kids → Ctree
+Node k = node k.one k.two k.three
+
+abbrev pub size : Ctree → ℕ
+size (node a b c) = size a + size b + size c + 2
+size (leaf t) = size t + 1
+size empty = 0
+
+abbrev pub kids_size : Kids → ℕ
+kids_size k = size k.one + size k.two + size k.three + 1
+
+abbrev pub is_empty : Ctree → Bool
+is_empty empty = true
+is_empty (leaf _) = false
+is_empty (node _ _ _) = false
+
+abbrev pub is_leaf : Ctree → Bool
+is_leaf empty = false
+is_leaf (leaf _) = true
+is_leaf (node _ _ _) = false
+
+abbrev pub cons : Ctree → Ctree → Ctree → Ctree
+cons empty empty empty = empty
+cons empty empty (leaf t) = node empty empty (leaf t)
+cons empty empty (node a b c) = node empty empty (node a b c)
+cons empty (leaf t) z = node empty (leaf t) z
+cons empty (node a b c) z = node empty (node a b c) z
+cons (leaf t) y z = node (leaf t) y z
+cons (node a b c) y z = node (node a b c) y z
+
+abbrev pub simple_leaf : Ctree
+simple_leaf = leaf empty
+
+abbrev pub union : Ctree → Ctree → Ctree
+union empty r = r
+union (leaf t) empty = leaf t
+union (leaf _) (leaf _) = simple_leaf
+union (leaf _) (node _ _ _) = simple_leaf
+union (node a b c) empty = node a b c
+union (node _ _ _) (leaf _) = simple_leaf
+union (node a b c) (node x y z) = cons (union a x) (union b y) (union c z)
+
+abbrev pub rotate_left : Ctree → Ctree
+rotate_left (node a b c) = cons (rotate_left c) (rotate_left a) (rotate_left b)
+rotate_left (leaf t) = leaf t
+rotate_left empty = empty
+
+abbrev pub rotate_right : Ctree → Ctree
+rotate_right (node a b c) = cons (rotate_right b) (rotate_right c) (rotate_right a)
+rotate_right (leaf t) = leaf t
+rotate_right empty = empty
+
+abbrev pub cons_rotated : Ctree → Ctree
+cons_rotated t = cons t (rotate_left t) (rotate_right t)
+
+abbrev pub union_rotated : Ctree → Ctree → Ctree
+union_rotated empty r = rotate_right r
+union_rotated (leaf t) empty = leaf t
+union_rotated (leaf _) (leaf _) = simple_leaf
+union_rotated (leaf t) (node x y z) = union (leaf t) (rotate_right (node x y z))
+union_rotated (node a b c) empty = rotate_left (node a b c)
+union_rotated (node a b c) (leaf t) = union (rotate_left (node a b c)) (leaf t)
+union_rotated (node a b c) (node x y z) = cons (union_rotated c y) (union_rotated a z) (union_rotated b x)
+
+abbrev pub disjoint : Ctree → Ctree → Bool
+disjoint empty _ = true
+disjoint (leaf _) empty = true
+disjoint (leaf _) (leaf _) = false
+disjoint (leaf _) (node _ _ _) = true
+disjoint (node _ _ _) empty = true
+disjoint (node _ _ _) (leaf _) = true
+disjoint (node a b c) (node x y z) = disjoint a x && disjoint b y && disjoint c z

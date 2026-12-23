@@ -1,0 +1,110 @@
+-- The functions of specs/Quiz.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, None, Option, Some, [], cond, leb, ltb, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌∷◌
+from std.Path use ap, sym, ◌∙◌
+from Rattle.rules.specs.Quiz use Ask0, Ask1, AskL, AskR, AskLR, AskLL, AskRR, End, More, Question, Quiz, Entries, Normal, Table
+from Rattle.bridge.specs.Base use to_list, to_option, add-is, mul-is, sub-is, ble-is, choose, cond-out, and-is, and-assoc
+from Rattle.bridge.specs.RuleMaps use to_question, mk_quiz, to_quiz, to_entries, mk_normal, to_normal
+use Rattle.rules.specs.Quiz as our
+use ml.FourColor.Twin.Quizzes as wQuizzes
+use ml.Init.Prelude as prelude
+use ml.Base.Nat as numbers
+use native.List as nl
+
+pub quiz_of-to : (x0 : Question) (x1 : Question) → to_quiz (our.quiz_of x0 x1) ≡ mk_quiz (to_question x0) (to_question x1)
+quiz_of-to p q = refl
+
+pub flipped-to : (x0 : Question) → to_question (our.flipped x0) ≡ wQuizzes.flipped (to_question x0)
+flipped-to Ask0 = refl
+flipped-to (Ask1 a) = refl
+flipped-to (AskL a q) = λ i4. wQuizzes.Ask-ask_r-con a ((flipped-to q) i4)
+flipped-to (AskR a q) = λ i8. wQuizzes.Ask-ask_l-con a ((flipped-to q) i8)
+flipped-to (AskLR a l r) = λ i12. wQuizzes.Ask-ask_lr-con a ((flipped-to r) i12) ((flipped-to l) i12)
+flipped-to (AskLL a q) = λ i18. wQuizzes.Ask-ask_rr-con a ((flipped-to q) i18)
+flipped-to (AskRR a q) = λ i22. wQuizzes.Ask-ask_ll-con a ((flipped-to q) i22)
+
+pub place-to : (x0 : ℕ) (x1 : ℕ) (x2 : ℕ) → (our.place x0 x1 x2) ≡ wQuizzes.place x0 x1 x2
+place-to a b c = sym (add-is (((a - 5) * 4 + (b - 5)) * 4) (c - 5)) ∙ (λ i26. numbers.Nat-add ((sym (mul-is ((a - 5) * 4 + (b - 5)) 4) ∙ (λ i27. numbers.Nat-mul ((sym (add-is ((a - 5) * 4) (b - 5)) ∙ (λ i28. numbers.Nat-add ((sym (mul-is (a - 5) 4) ∙ (λ i29. numbers.Nat-mul ((sym (sub-is a 5)) i29) 4)) i28) ((sym (sub-is b 5)) i28))) i27) 4)) i26) ((sym (sub-is c 5)) i26))
+
+pub blank-to : (n : ℕ) → to_list to_entries (nl.replicate n End) ≡ wQuizzes.no_entries n
+unfolding nl.replicate
+blank-to zero = refl
+blank-to (suc n) = λ i. prelude.List-cons-con wQuizzes.Entries-done-con (blank-to n i)
+
+pub no_entries-to : to_list to_entries our.no_entries ≡ wQuizzes.no_entries 112
+no_entries-to = blank-to 112
+
+pub entries_at-to : (t : Table) (i : ℕ) → to_entries (nl.get_or t i End) ≡ wQuizzes.entries_at (to_list to_entries t) i
+entries_at-to [] i = refl
+entries_at-to (x ∷ t) zero = refl
+entries_at-to (x ∷ t) (suc i) = entries_at-to t i
+
+pub set_at-to : (t : Table) (i : ℕ) (e : Entries) → to_list to_entries (nl.set t i e) ≡ wQuizzes.set_at (to_list to_entries t) i (to_entries e)
+set_at-to [] i e = refl
+set_at-to (x ∷ t) zero e = refl
+set_at-to (x ∷ t) (suc i) e = λ j. prelude.List-cons-con (to_entries x) (set_at-to t i e j)
+
+pub in_table-to : (x0 : ℕ) (x1 : ℕ) (x2 : ℕ) → (our.in_table x0 x1 x2) ≡ wQuizzes.in_table x0 x1 x2
+in_table-to a b c = and-assoc (leb 5 a && leb a 11 && leb 5 b && leb b 8) (leb 5 c) (leb c 8) ∙ and-assoc (leb 5 a && leb a 11 && leb 5 b) (leb b 8) (leb 5 c && leb c 8) ∙ and-assoc (leb 5 a && leb a 11) (leb 5 b) (leb b 8 && (leb 5 c && leb c 8)) ∙ and-assoc (leb 5 a) (leb a 11) (leb 5 b && (leb b 8 && (leb 5 c && leb c 8))) ∙ (and-is (leb 5 a) (leb a 11 && (leb 5 b && (leb b 8 && (leb 5 c && leb c 8)))) ∙ (λ i42. prelude.Bool-and ((sym (ble-is 5 a)) i42) ((and-is (leb a 11) (leb 5 b && (leb b 8 && (leb 5 c && leb c 8))) ∙ (λ i46. prelude.Bool-and ((sym (ble-is a 11)) i46) ((and-is (leb 5 b) (leb b 8 && (leb 5 c && leb c 8)) ∙ (λ i50. prelude.Bool-and ((sym (ble-is 5 b)) i50) ((and-is (leb b 8) (leb 5 c && leb c 8) ∙ (λ i54. prelude.Bool-and ((sym (ble-is b 8)) i54) ((and-is (leb 5 c) (leb c 8) ∙ (λ i58. prelude.Bool-and ((sym (ble-is 5 c)) i58) ((sym (ble-is c 8)) i58))) i54))) i50))) i46))) i42)))
+
+pub put-to : (a b c : ℕ) (p q r : Question) (t : Table) → to_list to_entries (our.put a b c p q r t)
+    ≡ wQuizzes.FourColor-Twin-put a b c (to_question p) (to_question q) (to_question r) (to_list to_entries t)
+put-to a b c p q r t =
+  let e = nl.get_or t (our.place a b c) End in
+  cond-out (to_list to_entries) (our.in_table a b c) (nl.set t (our.place a b c) (More p q r e)) t
+    ∙ λ i. choose (in_table-to a b c i)
+        ((set_at-to t (our.place a b c) (More p q r e)
+          ∙ λ j. wQuizzes.set_at (to_list to_entries t) (place-to a b c j)
+              (wQuizzes.Entries-more-con (to_question p) (to_question q) (to_question r)
+                ((entries_at-to t (our.place a b c) ∙ ap (wQuizzes.entries_at (to_list to_entries t)) (place-to a b c)) j))) i)
+        (to_list to_entries t)
+
+pub put_rotated-to : (x0 : ℕ) (x1 : ℕ) (x2 : ℕ) (x3 : Question) (x4 : Question) (x5 : Question) (x6 : Table) → (to_list to_entries) (our.put_rotated x0 x1 x2 x3 x4 x5 x6) ≡ wQuizzes.put_rotated x0 x1 x2 (to_question x3) (to_question x4) (to_question x5) (to_list to_entries x6)
+put_rotated-to a b c p q r t = cond-out (to_list to_entries) (ltb 8 a) (our.put a b c p q r t) (our.put a b c p q r (our.put b c a q r p (our.put c a b r p q t))) ∙ (λ i65. choose ((sym (ble-is (suc 8) a)) i65) ((put-to a b c p q r t) i65) ((put-to a b c p q r (our.put b c a q r p (our.put c a b r p q t)) ∙ (λ i77. wQuizzes.FourColor-Twin-put a b c (to_question p) (to_question q) (to_question r) ((put-to b c a q r p (our.put c a b r p q t) ∙ (λ i84. wQuizzes.FourColor-Twin-put b c a (to_question q) (to_question r) (to_question p) ((put-to c a b r p q t) i84))) i77))) i65))
+
+pub asks-to : (x0 : ℕ) (x1 : Question) (x2 : Question) → to_normal (our.asks x0 x1 x2) ≡ mk_normal x0 (to_question x1) (to_question x2)
+asks-to a l r = refl
+
+pub normal-to : (x0 : Question) → (to_option to_normal) (our.normal x0) ≡ wQuizzes.normal (to_question x0)
+normal-to Ask0 = refl
+normal-to (Ask1 a) = λ i101. prelude.Option-some-con ((asks-to a Ask0 Ask0) i101)
+normal-to (AskL a q) = λ i106. prelude.Option-some-con ((asks-to a q Ask0) i106)
+normal-to (AskR a q) = λ i111. prelude.Option-some-con ((asks-to a Ask0 q) i111)
+normal-to (AskLR a l r) = λ i116. prelude.Option-some-con ((asks-to a l r) i116)
+normal-to (AskLL u1 u2) = refl
+normal-to (AskRR u1 u2) = refl
+
+pub store_normal-to : (x0 : ℕ) (x1 : Question) (x2 : ℕ) (x3 : Question) (x4 : Option Normal) (x5 : Option Normal) (x6 : Table) → (to_list to_entries) (our.store_normal x0 x1 x2 x3 x4 x5 x6) ≡ wQuizzes.store_normal x0 (to_question x1) x2 (to_question x3) (to_option to_normal x4) (to_option to_normal x5) (to_list to_entries x6)
+store_normal-to u1 u2 u3 u4 None None t = refl
+store_normal-to a p b u1 None (Some n) t = put_rotated-to a n.arity b p n.right n.left t
+store_normal-to a u1 b q (Some m) None t = put_rotated-to a b m.arity m.left q m.right t
+store_normal-to a p b q (Some m) (Some n) t = cond-out (to_list to_entries) (ltb m.arity n.arity) (our.put_rotated a b m.arity m.left q m.right t) (our.put_rotated a n.arity b p n.right n.left t) ∙ (λ i140. choose ((sym (ble-is (suc m.arity) n.arity)) i140) ((put_rotated-to a b m.arity m.left q m.right t) i140) ((put_rotated-to a n.arity b p n.right n.left t) i140))
+
+pub right_of-to : (x0 : Question) → (to_option to_normal) (our.right_of x0) ≡ wQuizzes.right_of (to_question x0)
+right_of-to Ask0 = refl
+right_of-to (Ask1 u1) = refl
+right_of-to (AskL u1 u2) = refl
+right_of-to (AskR a q) = λ i163. prelude.Option-some-con ((asks-to a Ask0 q) i163)
+right_of-to (AskLR u1 u2 u3) = refl
+right_of-to (AskLL u1 u2) = refl
+right_of-to (AskRR u1 u2) = refl
+
+pub store_right-to : (x0 : Option Normal) (x1 : Option Normal) (x2 : Table) → (to_list to_entries) (our.store_right x0 x1 x2) ≡ wQuizzes.store_right (to_option to_normal x0) (to_option to_normal x1) (to_list to_entries x2)
+store_right-to None u1 t = refl
+store_right-to (Some u1) None t = refl
+store_right-to (Some m) (Some n) t = store_normal-to m.arity m.right n.arity n.right (our.normal m.right) (our.normal n.right) t ∙ (λ i173. wQuizzes.store_normal m.arity (to_question m.right) n.arity (to_question n.right) ((normal-to m.right) i173) ((normal-to n.right) i173) (to_list to_entries t))
+
+pub store-to : (x0 : Quiz) (x1 : Table) → (to_list to_entries) (our.store x0 x1) ≡ wQuizzes.store (to_quiz x0) (to_list to_entries x1)
+store-to z t = store_right-to (our.right_of z.first) (our.right_of z.second) t ∙ (λ i183. wQuizzes.store_right ((right_of-to z.first) i183) ((right_of-to z.second) i183) (to_list to_entries t))
+
+pub flip_right-to : (x0 : Quiz) (x1 : Option Normal) (x2 : Option Normal) → to_quiz (our.flip_right x0 x1 x2) ≡ wQuizzes.flip_right (to_quiz x0) (to_option to_normal x1) (to_option to_normal x2)
+flip_right-to z None u1 = refl
+flip_right-to z (Some u1) None = refl
+flip_right-to u1 (Some m) (Some n) = quiz_of-to (AskR m.arity (our.flipped n.right)) (AskR n.arity (our.flipped m.right)) ∙ (λ i191. mk_quiz (wQuizzes.Ask-ask_r-con m.arity ((flipped-to n.right) i191)) (wQuizzes.Ask-ask_r-con n.arity ((flipped-to m.right) i191)))
+
+pub flipped_quiz-to : (x0 : Quiz) → to_quiz (our.flipped_quiz x0) ≡ wQuizzes.flipped_quiz (to_quiz x0)
+flipped_quiz-to z = flip_right-to z (our.right_of z.first) (our.right_of z.second) ∙ (λ i200. wQuizzes.flip_right (to_quiz z) ((right_of-to z.first) i200) ((right_of-to z.second) i200))
+
+pub add-to : (x0 : Quiz) (x1 : Bool) (x2 : Table) → (to_list to_entries) (our.add x0 x1 x2) ≡ wQuizzes.add_quiz (to_quiz x0) x1 (to_list to_entries x2)
+add-to z symmetric t = store-to z (cond symmetric t (our.store (our.flipped_quiz z) t)) ∙ (λ i206. wQuizzes.store (to_quiz z) ((cond-out (to_list to_entries) symmetric t (our.store (our.flipped_quiz z) t) ∙ (λ i208. choose symmetric (to_list to_entries t) ((store-to (our.flipped_quiz z) t ∙ (λ i211. wQuizzes.store ((flipped_quiz-to z) i211) (to_list to_entries t))) i208))) i206))
+

@@ -1,0 +1,112 @@
+from ml.Base.Classes use Membership-mem
+from ml.Base.Codes use Ω-coded
+from ml.Base.Explicit use Andᵖ, Prf-elim, Prf-intro, Π_coded'
+from ml.Base.Inductive use ind_field, ind_field_path, ind_law
+from ml.Base.Iter use Coded, by_paths
+from ml.Base.Prop use El, Ω, ⟪◌⟫
+from ml.Mathlib.Data.Set.Defs use Set, Set-coded, Set-inst_le, Set-inst_membership, Set-inter, Set-of_pred, Set-univ
+from ml.Mathlib.Data.Set.Operations use Set-inst_compl, Set-preimage
+from ml.Mathlib.Order.SetNotation use Set-s_union
+
+pub record TopologicalSpace {ℓu} (X : Type ℓu) : Type ℓu where
+  pub is_open : Set {ℓu} X → Ω
+  pub is_open_univ : El (is_open (Set-univ {ℓu} {α = X}))
+  pub is_open_inter : (s : Set {ℓu} X) → (t : Set {ℓu} X) → El (is_open s) → El (is_open t) → El (is_open
+      (Set-inter {ℓu} {α = X} s t))
+  pub is_open_s_union : (s : Set {ℓu} (Set {ℓu} X)) → ((t : Set {ℓu} X) → Membership-mem {ℓu, ℓu}
+      {α = Set {ℓu} X} {γ = Set {ℓu} (Set {ℓu} X)} ⦃i = Set-inst_membership {ℓu} {α = Set {ℓu} X}⦄
+      s t → El (is_open t)) → El (is_open (Set-s_union {ℓu} {α = X} s))
+
+abbrev pub TopologicalSpace-coded {ℓu} : {X : Type ℓu} ⦃cX : Coded {ℓu} X⦄ → Coded {ℓu} (TopologicalSpace {ℓu}
+    X)
+TopologicalSpace-coded {X} ⦃cX⦄ =
+  let s1 = Set {ℓu} X in
+  let s2 = s1 → Ω in
+  let s3 = Π_coded' {ℓu, 0} s1 (λ _. Ω) (Set-coded {ℓu} {α = X} ⦃cα = cX⦄) (λ _. Ω-coded) in
+  let s4 = Set {ℓu} s1 in
+  by_paths {ℓu} {α = TopologicalSpace {ℓu} X} (λ s. ind_field {ℓu, ℓu} s2 s3 s.is_open) (λ s t p.
+  let e = ind_field_path {ℓu, ℓu} (λ _. s2) (λ _. s3) s.is_open t.is_open p in
+  let e1 = ind_law {0} (λ i. El (e i (Set-univ {ℓu} {α = X}))) s.is_open_univ in
+  let e2 = ind_law {ℓu} (λ i. (s5 : s1) → (t1 : s1) → El (e i s5) → El (e i t1) → El (e i (Set-inter {ℓu}
+  {α = X} s5 t1))) s.is_open_inter in
+  let e3 = ind_law {ℓu} (λ i. (s5 : s4) → ((t1 : s1) → Membership-mem {ℓu, ℓu} {α = s1} {γ = s4} ⦃i = Set-inst_membership {ℓu}
+  {α = s1}⦄ s5 t1 → El (e i t1)) → El (e i (Set-s_union {ℓu} {α = X} s5))) s.is_open_s_union in λ i. record {
+  is_open = e i; is_open_univ = e1 i; is_open_inter = e2 i; is_open_s_union = e3 i })
+
+abbrev pub IsOpenᵖ {ℓu} : {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ (a : Set {ℓu} X) → Ω
+IsOpenᵖ {X} ⦃i1⦄ a = i1.is_open a
+
+pub record IsOpen {ℓu} {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ (a : Set {ℓu} X) : Type 0 where
+  pub out : El (IsOpenᵖ {ℓu} {X = X} ⦃i1 = i1⦄ a)
+
+pub record Continuous {ℓu ℓv} {X : Type ℓu} {Y : Type ℓv} ⦃i1 : TopologicalSpace {ℓu} X⦄ ⦃i2 : TopologicalSpace {ℓv}
+    Y⦄ (f : X → Y) : Type ℓv where
+  pub is_open_preimage : (s : Set {ℓv} Y) → IsOpen {ℓv} {X = Y} ⦃i1 = i2⦄ s → IsOpen {ℓu} {X = X}
+      ⦃i1 = i1⦄ (Set-preimage {ℓu, ℓv} {α = X} {β = Y} f s)
+
+unfoldable pub Continuousᵖ {ℓu ℓv} : {X : Type ℓu} {Y : Type ℓv} ⦃i1 : TopologicalSpace {ℓu} X⦄
+    ⦃i2 : TopologicalSpace {ℓv} Y⦄ (f : X → Y) → Ω
+Continuousᵖ {X} {Y} ⦃i1⦄ ⦃i2⦄ f = ⟪◌⟫ {ℓv} (Continuous {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄
+  ⦃i2 = i2⦄ f)
+
+pub Continuous-enc {ℓu ℓv} : {X : Type ℓu} {Y : Type ℓv} ⦃i1 : TopologicalSpace {ℓu} X⦄ ⦃i2 : TopologicalSpace {ℓv}
+    Y⦄ (f : X → Y) → Continuous {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f → El (Continuousᵖ {ℓu, ℓv}
+    {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f)
+unfolding Continuousᵖ
+Continuous-enc {X} {Y} ⦃i1⦄ ⦃i2⦄ f = Prf-intro {ℓv} (Continuous {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄
+  ⦃i2 = i2⦄ f)
+
+pub Continuous-dec {ℓu ℓv} : {X : Type ℓu} {Y : Type ℓv} ⦃i1 : TopologicalSpace {ℓu} X⦄ ⦃i2 : TopologicalSpace {ℓv}
+    Y⦄ (f : X → Y) → El (Continuousᵖ {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f) → Continuous {ℓu, ℓv}
+    {X = X} {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f
+unfolding Continuousᵖ
+Continuous-dec {X} {Y} ⦃i1⦄ ⦃i2⦄ f = Prf-elim {ℓv} (Continuous {ℓu, ℓv} {X = X} {Y = Y} ⦃i1 = i1⦄
+  ⦃i2 = i2⦄ f) (λ h _ _. h)
+
+abbrev pub Continuous-mk {ℓu ℓv} : {X : Type ℓu} {Y : Type ℓv} ⦃i1 : TopologicalSpace {ℓu} X⦄ ⦃i2 : TopologicalSpace {ℓv}
+    Y⦄ {f : X → Y} (isOpen_preimage : (s : Set {ℓv} Y) → IsOpen {ℓv} {X = Y} ⦃i1 = i2⦄ s → IsOpen {ℓu}
+    {X = X} ⦃i1 = i1⦄ (Set-preimage {ℓu, ℓv} {α = X} {β = Y} f s)) → Continuous {ℓu, ℓv} {X = X}
+    {Y = Y} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f
+Continuous-mk {X} {Y} ⦃i1⦄ ⦃i2⦄ {f} isOpen_preimage = record { is_open_preimage = isOpen_preimage }
+
+abbrev pub is_open-s_union {ℓu} : (X : Type ℓu) (i1 : TopologicalSpace {ℓu} X) (s : Set {ℓu} (Set {ℓu}
+    X)) (h : (t : Set {ℓu} X) → Membership-mem {ℓu, ℓu} {α = Set {ℓu} X} {γ = Set {ℓu} (Set {ℓu}
+    X)} ⦃i = Set-inst_membership {ℓu} {α = Set {ℓu} X}⦄ s t → IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ t) →
+    IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ (Set-s_union {ℓu} {α = X} s)
+is_open-s_union X i1 s h = record { out = i1.is_open_s_union s (λ t a. (h t a).out) }
+
+pub record IsClosed {ℓu} {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ (s : Set {ℓu} X) : Type 0 where
+  pub is_open_compl : IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ ((Set-inst_compl {ℓu} {α = X}).compl s)
+
+unfoldable pub IsClosedᵖ {ℓu} : {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ (s : Set {ℓu} X) →
+    Ω
+IsClosedᵖ {X} ⦃i1⦄ s = ⟪◌⟫ {0} (IsClosed {ℓu} {X = X} ⦃i1 = i1⦄ s)
+
+pub IsClosed-enc {ℓu} : {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ (s : Set {ℓu} X) → IsClosed {ℓu}
+    {X = X} ⦃i1 = i1⦄ s → El (IsClosedᵖ {ℓu} {X = X} ⦃i1 = i1⦄ s)
+unfolding IsClosedᵖ
+IsClosed-enc {X} ⦃i1⦄ s = Prf-intro {0} (IsClosed {ℓu} {X = X} ⦃i1 = i1⦄ s)
+
+pub IsClosed-dec {ℓu} : {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ (s : Set {ℓu} X) → El (IsClosedᵖ {ℓu}
+    {X = X} ⦃i1 = i1⦄ s) → IsClosed {ℓu} {X = X} ⦃i1 = i1⦄ s
+unfolding IsClosedᵖ
+IsClosed-dec {X} ⦃i1⦄ s = Prf-elim {0} (IsClosed {ℓu} {X = X} ⦃i1 = i1⦄ s) (λ h _ _. h)
+
+abbrev pub IsClosed-mk {ℓu} : {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ {s : Set {ℓu} X} (isOpen_compl : IsOpen {ℓu}
+    {X = X} ⦃i1 = i1⦄ ((Set-inst_compl {ℓu} {α = X}).compl s)) → IsClosed {ℓu} {X = X} ⦃i1 = i1⦄
+    s
+IsClosed-mk {X} ⦃i1⦄ {s} isOpen_compl = record { is_open_compl = isOpen_compl }
+
+abbrev pub IsOpen-inter {ℓu} : (X : Type ℓu) (i1 : TopologicalSpace {ℓu} X) (s t : Set {ℓu} X) (hs : IsOpen {ℓu}
+    {X = X} ⦃i1 = i1⦄ s) (ht : IsOpen {ℓu} {X = X} ⦃i1 = i1⦄ t) → IsOpen {ℓu} {X = X} ⦃i1 = i1⦄
+    (Set-inter {ℓu} {α = X} s t)
+IsOpen-inter X i1 s t hs ht = record { out = i1.is_open_inter s t hs.out ht.out }
+
+abbrev pub is_open-univ {ℓu} : (X : Type ℓu) (i1 : TopologicalSpace {ℓu} X) → IsOpen {ℓu} {X = X} ⦃i1 = i1⦄
+    (Set-univ {ℓu} {α = X})
+is_open-univ X i1 = record { out = i1.is_open_univ }
+
+abbrev pub interior {ℓu} : {X : Type ℓu} ⦃i1 : TopologicalSpace {ℓu} X⦄ (s : Set {ℓu} X) → Set {ℓu}
+    X
+interior {X} ⦃i1⦄ s = Set-s_union {ℓu} {α = X} (Set-of_pred {ℓu} {α = Set {ℓu} X} (λ t. Andᵖ (IsOpenᵖ {ℓu}
+  {X = X} ⦃i1 = i1⦄ t) ((Set-inst_le {ℓu} {α = X}).le t s)))

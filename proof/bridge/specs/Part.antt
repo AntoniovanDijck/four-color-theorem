@@ -1,0 +1,212 @@
+-- The functions of specs/Part.antt, as those of the translated proof.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use ◌≡◌, refl, Bool, None, Option, Some, [], cond, drop, eqb, ltb, not, take, ℕ, ◌∷◌, ◌||◌
+from Rattle.rules.specs.Range use Range
+from std.Path use sym, ◌∙◌
+from Rattle.rules.specs.Part use Plain, Six, Seven, Eight, Spoke, Hat, Fan1, Fan2, Fan3, Sector, Place, Part
+from Rattle.bridge.specs.Base use to_list, to_option, ble-is, beq-is, append-to, drop-to, take-to, choose, cond-out, or-is, and-is, not-is
+from Rattle.bridge.specs.Maps use coded_bool, coded_nat, coded_color, coded_tree, coded_grams, coded_step, coded_list, coded_pair
+from Rattle.bridge.specs.RuleMaps use to_range, to_relation, to_sector, to_place, coded_sector, coded_edge
+use Rattle.rules.specs.Part as our
+use Rattle.rules.specs.Range as specRange
+use Rattle.bridge.specs.Range as bRange
+use ml.FourColor.Twin.Parts as wParts
+use ml.Init.Prelude as prelude
+use ml.Base.Nat as numbers
+
+pub spoke-to : (x0 : Sector) → to_range (our.spoke x0) ≡ wParts.spoke (to_sector x0)
+spoke-to (Plain s u1) = refl
+spoke-to (Six u1 u2) = bRange.exactly-to 6
+spoke-to (Seven u1 u2 u3) = bRange.exactly-to 7
+spoke-to (Eight u1 u2 u3 u4) = bRange.exactly-to 8
+
+pub hat-to : (x0 : Sector) → to_range (our.hat x0) ≡ wParts.FourColor-Twin-hat (to_sector x0)
+hat-to (Plain u1 h) = refl
+hat-to (Six h u1) = refl
+hat-to (Seven h u1 u2) = refl
+hat-to (Eight h u1 u2 u3) = refl
+
+pub fan1-to : (x0 : Sector) → to_range (our.fan1 x0) ≡ wParts.FourColor-Twin-fan1 (to_sector x0)
+fan1-to (Plain u1 u2) = bRange.any-to
+fan1-to (Six u1 a) = refl
+fan1-to (Seven u1 a u2) = refl
+fan1-to (Eight u1 a u2 u3) = refl
+
+pub fan2-to : (x0 : Sector) → to_range (our.fan2 x0) ≡ wParts.FourColor-Twin-fan2 (to_sector x0)
+fan2-to (Plain u1 u2) = bRange.any-to
+fan2-to (Six u1 u2) = bRange.any-to
+fan2-to (Seven u1 u2 b) = refl
+fan2-to (Eight u1 u2 b u3) = refl
+
+pub fan3-to : (x0 : Sector) → to_range (our.fan3 x0) ≡ wParts.FourColor-Twin-fan3 (to_sector x0)
+fan3-to (Plain u1 u2) = bRange.any-to
+fan3-to (Six u1 u2) = bRange.any-to
+fan3-to (Seven u1 u2 u3) = bRange.any-to
+fan3-to (Eight u1 u2 u3 c) = refl
+
+pub at-to : (x0 : Sector) (x1 : Place) → to_range (our.at x0 x1) ≡ wParts.range_of (to_sector x0) (to_place x1)
+at-to x Spoke = spoke-to x
+at-to x Hat = hat-to x
+at-to x Fan1 = fan1-to x
+at-to x Fan2 = fan2-to x
+at-to x Fan3 = fan3-to x
+
+pub with-to : (x0 : Sector) (x1 : Place) (x2 : Range) → to_sector (our.«with» x0 x1 x2) ≡ wParts.with_range (to_sector x0) (to_place x1) (to_range x2)
+with-to (Plain u1 h) Spoke r = refl
+with-to (Plain s u1) Hat r = refl
+with-to (Plain s h) Fan1 u1 = refl
+with-to (Plain s h) Fan2 u1 = refl
+with-to (Plain s h) Fan3 u1 = refl
+with-to (Six h a) Spoke u1 = refl
+with-to (Six u1 a) Hat r = refl
+with-to (Six h u1) Fan1 r = refl
+with-to (Six h a) Fan2 u1 = refl
+with-to (Six h a) Fan3 u1 = refl
+with-to (Seven h a b) Spoke u1 = refl
+with-to (Seven u1 a b) Hat r = refl
+with-to (Seven h u1 b) Fan1 r = refl
+with-to (Seven h a u1) Fan2 r = refl
+with-to (Seven h a b) Fan3 u1 = refl
+with-to (Eight h a b c) Spoke u1 = refl
+with-to (Eight u1 a b c) Hat r = refl
+with-to (Eight h u1 b c) Fan1 r = refl
+with-to (Eight h a u1 c) Fan2 r = refl
+with-to (Eight h a b u1) Fan3 r = refl
+
+pub least-to : (x0 : Place) → (our.least x0) ≡ wParts.least (to_place x0)
+least-to Spoke = refl
+least-to Hat = refl
+least-to Fan1 = refl
+least-to Fan2 = refl
+least-to Fan3 = refl
+
+pub fans-to : (x0 : Range) (x1 : Range) → to_sector (our.fans x0 x1) ≡ wParts.FourColor-Twin-fans (to_range x0) (to_range x1)
+fans-to s h = cond-out to_sector (eqb s.low 6) (Six h specRange.any) (cond (eqb s.low 7) (Seven h specRange.any specRange.any) (cond (eqb s.low 8) (Eight h specRange.any specRange.any specRange.any) (Plain s h))) ∙ (λ i113. choose ((sym (beq-is s.low 6)) i113) (wParts.Sector-six-con (to_range h) (bRange.any-to i113)) ((cond-out to_sector (eqb s.low 7) (Seven h specRange.any specRange.any) (cond (eqb s.low 8) (Eight h specRange.any specRange.any specRange.any) (Plain s h)) ∙ (λ i120. choose ((sym (beq-is s.low 7)) i120) (wParts.Sector-seven-con (to_range h) (bRange.any-to i120) (bRange.any-to i120)) ((cond-out to_sector (eqb s.low 8) (Eight h specRange.any specRange.any specRange.any) (Plain s h) ∙ (λ i128. choose ((sym (beq-is s.low 8)) i128) (wParts.Sector-eight-con (to_range h) (bRange.any-to i128) (bRange.any-to i128) (bRange.any-to i128)) (to_sector (Plain s h)))) i120))) i113))
+
+pub opened-to : (x0 : Sector) (x1 : Place) → to_sector (our.opened x0 x1) ≡ wParts.opened (to_sector x0) (to_place x1)
+opened-to (Plain s h) p = cond-out to_sector (not (eqb s.low s.high) || ltb s.low (our.least p)) (Plain s h) (our.fans s h) ∙ (λ i140. choose ((or-is (not (eqb s.low s.high)) (ltb s.low (our.least p)) ∙ (λ i141. prelude.Bool-or ((not-is (eqb s.low s.high) ∙ (λ i142. prelude.Bool-not ((sym (beq-is s.low s.high)) i142))) i141) ((sym (ble-is (suc s.low) (our.least p)) ∙ (λ i146. numbers.Nat-ble (suc s.low) ((least-to p) i146))) i141))) i140) (to_sector (Plain s h)) ((fans-to s h) i140))
+opened-to (Six h a) u1 = refl
+opened-to (Seven h a b) u1 = refl
+opened-to (Eight h a b c) u1 = refl
+
+pub has-to : (x0 : Sector) (x1 : Place) → (our.has x0 x1) ≡ wParts.FourColor-Twin-has (to_sector x0) (to_place x1)
+has-to (Plain u1 u2) Spoke = refl
+has-to (Plain u1 u2) Hat = refl
+has-to (Plain u1 u2) Fan1 = refl
+has-to (Plain u1 u2) Fan2 = refl
+has-to (Plain u1 u2) Fan3 = refl
+has-to (Six u1 u2) Spoke = refl
+has-to (Six u1 u2) Hat = refl
+has-to (Six u1 u2) Fan1 = refl
+has-to (Six u1 u2) Fan2 = refl
+has-to (Six u1 u2) Fan3 = refl
+has-to (Seven u1 u2 u3) Spoke = refl
+has-to (Seven u1 u2 u3) Hat = refl
+has-to (Seven u1 u2 u3) Fan1 = refl
+has-to (Seven u1 u2 u3) Fan2 = refl
+has-to (Seven u1 u2 u3) Fan3 = refl
+has-to (Eight u1 u2 u3 u4) Spoke = refl
+has-to (Eight u1 u2 u3 u4) Hat = refl
+has-to (Eight u1 u2 u3 u4) Fan1 = refl
+has-to (Eight u1 u2 u3 u4) Fan2 = refl
+has-to (Eight u1 u2 u3 u4) Fan3 = refl
+
+pub mirrored_sector-to : (x0 : Sector) (x1 : Range) → to_sector (our.mirrored_sector x0 x1) ≡ wParts.mirrored_sector (to_sector x0) (to_range x1)
+mirrored_sector-to (Plain s u1) h = refl
+mirrored_sector-to (Six u1 a) h = refl
+mirrored_sector-to (Seven u1 a b) h = refl
+mirrored_sector-to (Eight u1 a b c) h = refl
+
+pub compare_sector-to : (x0 : Sector) (x1 : Sector) → to_relation (our.compare_sector x0 x1) ≡ wParts.compare_sector (to_sector x0) (to_sector x1)
+compare_sector-to (Plain s h) (Plain t g) = bRange.both-to (specRange.compare s t) (specRange.compare h g) ∙ (λ i203. wParts.FourColor-Twin-both ((bRange.compare-to s t) i203) ((bRange.compare-to h g) i203))
+compare_sector-to (Plain s h) (Six g u1) = bRange.both-to (specRange.not_subset (specRange.compare s (specRange.exactly 6))) (specRange.compare h g) ∙ (λ i210. wParts.FourColor-Twin-both ((bRange.not_subset-to (specRange.compare s (specRange.exactly 6)) ∙ (λ i211. wParts.not_subset ((bRange.compare-to s (specRange.exactly 6) ∙ (λ i212. wParts.compare_range (to_range s) ((bRange.exactly-to 6) i212))) i211))) i210) ((bRange.compare-to h g) i210))
+compare_sector-to (Plain s h) (Seven g u1 u2) = bRange.both-to (specRange.not_subset (specRange.compare s (specRange.exactly 7))) (specRange.compare h g) ∙ (λ i219. wParts.FourColor-Twin-both ((bRange.not_subset-to (specRange.compare s (specRange.exactly 7)) ∙ (λ i220. wParts.not_subset ((bRange.compare-to s (specRange.exactly 7) ∙ (λ i221. wParts.compare_range (to_range s) ((bRange.exactly-to 7) i221))) i220))) i219) ((bRange.compare-to h g) i219))
+compare_sector-to (Plain s h) (Eight g u1 u2 u3) = bRange.both-to (specRange.not_subset (specRange.compare s (specRange.exactly 8))) (specRange.compare h g) ∙ (λ i228. wParts.FourColor-Twin-both ((bRange.not_subset-to (specRange.compare s (specRange.exactly 8)) ∙ (λ i229. wParts.not_subset ((bRange.compare-to s (specRange.exactly 8) ∙ (λ i230. wParts.compare_range (to_range s) ((bRange.exactly-to 8) i230))) i229))) i228) ((bRange.compare-to h g) i228))
+compare_sector-to (Six h u1) (Plain t g) = bRange.both-to (specRange.compare (specRange.exactly 6) t) (specRange.compare h g) ∙ (λ i237. wParts.FourColor-Twin-both ((bRange.compare-to (specRange.exactly 6) t ∙ (λ i238. wParts.compare_range ((bRange.exactly-to 6) i238) (to_range t))) i237) ((bRange.compare-to h g) i237))
+compare_sector-to (Six h a) (Six g d) = bRange.both-to (specRange.compare h g) (specRange.compare a d) ∙ (λ i245. wParts.FourColor-Twin-both ((bRange.compare-to h g) i245) ((bRange.compare-to a d) i245))
+compare_sector-to (Six u1 u2) (Seven u3 u4 u5) = refl
+compare_sector-to (Six u1 u2) (Eight u3 u4 u5 u6) = refl
+compare_sector-to (Seven h u1 u2) (Plain t g) = bRange.both-to (specRange.compare (specRange.exactly 7) t) (specRange.compare h g) ∙ (λ i254. wParts.FourColor-Twin-both ((bRange.compare-to (specRange.exactly 7) t ∙ (λ i255. wParts.compare_range ((bRange.exactly-to 7) i255) (to_range t))) i254) ((bRange.compare-to h g) i254))
+compare_sector-to (Seven u1 u2 u3) (Six u4 u5) = refl
+compare_sector-to (Seven h a b) (Seven g d e) = bRange.both-to (specRange.both (specRange.compare h g) (specRange.compare a d)) (specRange.compare b e) ∙ (λ i263. wParts.FourColor-Twin-both ((bRange.both-to (specRange.compare h g) (specRange.compare a d) ∙ (λ i264. wParts.FourColor-Twin-both ((bRange.compare-to h g) i264) ((bRange.compare-to a d) i264))) i263) ((bRange.compare-to b e) i263))
+compare_sector-to (Seven u1 u2 u3) (Eight u4 u5 u6 u7) = refl
+compare_sector-to (Eight h u1 u2 u3) (Plain t g) = bRange.both-to (specRange.compare (specRange.exactly 8) t) (specRange.compare h g) ∙ (λ i275. wParts.FourColor-Twin-both ((bRange.compare-to (specRange.exactly 8) t ∙ (λ i276. wParts.compare_range ((bRange.exactly-to 8) i276) (to_range t))) i275) ((bRange.compare-to h g) i275))
+compare_sector-to (Eight u1 u2 u3 u4) (Six u5 u6) = refl
+compare_sector-to (Eight u1 u2 u3 u4) (Seven u5 u6 u7) = refl
+compare_sector-to (Eight h a b c) (Eight g d e f) = bRange.both-to (specRange.both (specRange.both (specRange.compare h g) (specRange.compare a d)) (specRange.compare b e)) (specRange.compare c f) ∙ (λ i285. wParts.FourColor-Twin-both ((bRange.both-to (specRange.both (specRange.compare h g) (specRange.compare a d)) (specRange.compare b e) ∙ (λ i286. wParts.FourColor-Twin-both ((bRange.both-to (specRange.compare h g) (specRange.compare a d) ∙ (λ i287. wParts.FourColor-Twin-both ((bRange.compare-to h g) i287) ((bRange.compare-to a d) i287))) i286) ((bRange.compare-to b e) i286))) i285) ((bRange.compare-to c f) i285))
+
+pub meet_sector-to : (x0 : Sector) (x1 : Sector) → (to_option to_sector) (our.meet_sector x0 x1) ≡ wParts.meet_sector (to_sector x0) (to_sector x1)
+meet_sector-to (Plain s h) (Plain t g) = λ i300. prelude.Option-some-con (wParts.Sector-plain-con ((bRange.meet-to s t) i300) ((bRange.meet-to h g) i300))
+meet_sector-to (Plain u1 h) (Six g d) = λ i308. prelude.Option-some-con (wParts.Sector-six-con ((bRange.meet-to h g) i308) (to_range d))
+meet_sector-to (Plain u1 h) (Seven g d e) = λ i314. prelude.Option-some-con (wParts.Sector-seven-con ((bRange.meet-to h g) i314) (to_range d) (to_range e))
+meet_sector-to (Plain u1 h) (Eight g d e f) = λ i321. prelude.Option-some-con (wParts.Sector-eight-con ((bRange.meet-to h g) i321) (to_range d) (to_range e) (to_range f))
+meet_sector-to (Six h a) (Plain u1 g) = λ i329. prelude.Option-some-con (wParts.Sector-six-con ((bRange.meet-to h g) i329) (to_range a))
+meet_sector-to (Six h a) (Six g d) = λ i335. prelude.Option-some-con (wParts.Sector-six-con ((bRange.meet-to h g) i335) ((bRange.meet-to a d) i335))
+meet_sector-to (Six u1 u2) (Seven u3 u4 u5) = refl
+meet_sector-to (Six u1 u2) (Eight u3 u4 u5 u6) = refl
+meet_sector-to (Seven h a b) (Plain u1 g) = λ i345. prelude.Option-some-con (wParts.Sector-seven-con ((bRange.meet-to h g) i345) (to_range a) (to_range b))
+meet_sector-to (Seven u1 u2 u3) (Six u4 u5) = refl
+meet_sector-to (Seven h a b) (Seven g d e) = λ i353. prelude.Option-some-con (wParts.Sector-seven-con ((bRange.meet-to h g) i353) ((bRange.meet-to a d) i353) ((bRange.meet-to b e) i353))
+meet_sector-to (Seven u1 u2 u3) (Eight u4 u5 u6 u7) = refl
+meet_sector-to (Eight h a b c) (Plain u1 g) = λ i365. prelude.Option-some-con (wParts.Sector-eight-con ((bRange.meet-to h g) i365) (to_range a) (to_range b) (to_range c))
+meet_sector-to (Eight u1 u2 u3 u4) (Six u5 u6) = refl
+meet_sector-to (Eight u1 u2 u3 u4) (Seven u5 u6 u7) = refl
+meet_sector-to (Eight h a b c) (Eight g d e f) = λ i375. prelude.Option-some-con (wParts.Sector-eight-con ((bRange.meet-to h g) i375) ((bRange.meet-to a d) i375) ((bRange.meet-to b e) i375) ((bRange.meet-to c f) i375))
+
+pub nothing-to : to_sector our.nothing ≡ wParts.nothing
+nothing-to = λ i389. wParts.Sector-plain-con (bRange.any-to i389) (bRange.any-to i389)
+
+pub sector_at-to : (p : Part) (i : ℕ) → to_sector (our.sector_at p i) ≡ wParts.sector_at (to_list to_sector p) i
+sector_at-to [] i = refl
+sector_at-to (x ∷ p) zero = refl
+sector_at-to (x ∷ p) (suc i) = sector_at-to p i
+
+pub free-to : (x0 : ℕ) → (to_list to_sector) (our.free x0) ≡ wParts.FourColor-Twin-free x0
+free-to zero = refl
+free-to (suc n) = λ i393. prelude.List-cons-con (nothing-to i393) ((free-to n) i393)
+
+pub rotated-to : (x0 : ℕ) (x1 : Part) → (to_list to_sector) (our.rotated x0 x1) ≡ wParts.rotated x0 (to_list to_sector x1)
+rotated-to n p = append-to to_sector (drop n p) (take n p) ∙ (λ i397. prelude.List-append ((drop-to to_sector n p) i397) ((take-to to_sector n p) i397))
+
+pub first_hat-to : (x0 : Range) (x1 : Part) → to_range (our.first_hat x0 x1) ≡ wParts.first_hat (to_range x0) (to_list to_sector x1)
+first_hat-to h [] = refl
+first_hat-to u1 (x ∷ u2) = hat-to x
+
+pub mirror_from-to : (x0 : Range) (x1 : Part) (x2 : Part) → (to_list to_sector) (our.mirror_from x0 x1 x2) ≡ wParts.mirror_from (to_range x0) (to_list to_sector x1) (to_list to_sector x2)
+mirror_from-to u1 done [] = refl
+mirror_from-to h done (x ∷ p) = mirror_from-to h (our.mirrored_sector x (our.first_hat h p) ∷ done) p ∙ (λ i408. wParts.mirror_from (to_range h) (prelude.List-cons-con ((mirrored_sector-to x (our.first_hat h p) ∙ (λ i411. wParts.mirrored_sector (to_sector x) ((first_hat-to h p) i411))) i408) (to_list to_sector done)) (to_list to_sector p))
+
+pub mirrored-to : (x0 : Part) → (to_list to_sector) (our.mirrored x0) ≡ wParts.mirrored (to_list to_sector x0)
+mirrored-to p = mirror_from-to (our.first_hat specRange.any p) [] p ∙ (λ i418. wParts.mirror_from ((first_hat-to specRange.any p ∙ (λ i419. wParts.first_hat (bRange.any-to i419) (to_list to_sector p))) i418) (to_list to_sector []) (to_list to_sector p))
+
+pub compare-to : (x0 : Part) (x1 : Part) → to_relation (our.compare x0 x1) ≡ wParts.FourColor-Twin-compare (to_list to_sector x0) (to_list to_sector x1)
+compare-to [] [] = refl
+compare-to (x ∷ p) [] = refl
+compare-to [] (u1 ∷ u2) = refl
+compare-to (x ∷ p) (y ∷ q) = bRange.both-to (our.compare_sector x y) (our.compare p q) ∙ (λ i427. wParts.FourColor-Twin-both ((compare_sector-to x y) i427) ((compare-to p q) i427))
+
+pub meet_first-to : (x0 : Option Sector) (x1 : Part) (x2 : Part) → (to_list to_sector) (our.meet_first x0 x1 x2) ≡ wParts.meet_first (to_option to_sector x0) (to_list to_sector x1) (to_list to_sector x2)
+meet_first-to None p u1 = refl
+meet_first-to (Some x) u1 rest = refl
+
+pub meet-to : (x0 : Part) (x1 : Part) → (to_list to_sector) (our.meet x0 x1) ≡ wParts.FourColor-Twin-meet (to_list to_sector x0) (to_list to_sector x1)
+meet-to [] u1 = refl
+meet-to (x ∷ p) [] = refl
+meet-to (x ∷ p) (y ∷ q) = meet_first-to (our.meet_sector x y) (x ∷ p) (our.meet p q) ∙ (λ i442. wParts.meet_first ((meet_sector-to x y) i442) (to_list to_sector (x ∷ p)) ((meet-to p q) i442))
+
+pub is_split_sector-to : (x0 : Sector) (x1 : Place) (x2 : ℕ) → (our.is_split_sector x0 x1 x2) ≡ wParts.is_split_sector (to_sector x0) (to_place x1) x2
+is_split_sector-to x p k = and-is (our.has (our.opened x p) p) (specRange.splits_at (our.at (our.opened x p) p) k) ∙ (λ i452. prelude.Bool-and ((has-to (our.opened x p) p ∙ (λ i453. wParts.FourColor-Twin-has ((opened-to x p) i453) (to_place p))) i452) ((bRange.splits_at-to (our.at (our.opened x p) p) k ∙ (λ i458. wParts.splits_at ((at-to (our.opened x p) p ∙ (λ i459. wParts.range_of ((opened-to x p) i459) (to_place p))) i458) k)) i452))
+
+pub split_sector-to : (x0 : Sector) (x1 : Place) (x2 : ℕ) (x3 : Bool) → to_sector (our.split_sector x0 x1 x2 x3) ≡ wParts.split_sector (to_sector x0) (to_place x1) x2 x3
+split_sector-to x p k low = cond-out to_sector (our.has (our.opened x p) p) (our.«with» (our.opened x p) p (specRange.half (our.at (our.opened x p) p) k low)) x ∙ (λ i465. choose ((has-to (our.opened x p) p ∙ (λ i466. wParts.FourColor-Twin-has ((opened-to x p) i466) (to_place p))) i465) ((with-to (our.opened x p) p (specRange.half (our.at (our.opened x p) p) k low) ∙ (λ i471. wParts.with_range ((opened-to x p) i471) (to_place p) ((bRange.half-to (our.at (our.opened x p) p) k low ∙ (λ i476. wParts.FourColor-Twin-half ((at-to (our.opened x p) p ∙ (λ i477. wParts.range_of ((opened-to x p) i477) (to_place p))) i476) k low)) i471))) i465) (to_sector x))
+
+pub is_split-to : (x0 : Part) (x1 : Place) (x2 : ℕ) (x3 : ℕ) → (our.is_split x0 x1 x2 x3) ≡ wParts.is_split (to_list to_sector x0) (to_place x1) x2 x3
+is_split-to [] u1 u2 u3 = refl
+is_split-to (x ∷ u1) p zero k = is_split_sector-to x p k
+is_split-to (u1 ∷ r) p (suc j) k = is_split-to r p j k
+
+pub split-to : (x0 : Part) (x1 : Place) (x2 : ℕ) (x3 : ℕ) (x4 : Bool) → (to_list to_sector) (our.split x0 x1 x2 x3 x4) ≡ wParts.split (to_list to_sector x0) (to_place x1) x2 x3 x4
+split-to [] u1 u2 u3 u4 = refl
+split-to (x ∷ r) p zero k low = λ i496. prelude.List-cons-con ((split_sector-to x p k low) i496) (to_list to_sector r)
+split-to (x ∷ r) p (suc j) k low = λ i503. prelude.List-cons-con (to_sector x) ((split-to r p j k low) i503)
+

@@ -1,0 +1,51 @@
+from ml.Base.Data use ℕ, ℕ_coded
+from ml.Base.Explicit use ≡ᵖ_intro
+from ml.Base.Nat use Nat-mul
+from ml.Init.Core use Subsingleton
+from ml.Init.Data.Nat.Gcd use Nat-dvd-gcd, Nat-gcd, Nat-gcd-dvd_left, Nat-gcd-dvd_right
+from ml.Init.Data.Nat.Lcm use Nat-gcd-mul-lcm, Nat-lcm, Nat-lcm-zero_left, Nat-lcm-zero_right
+from ml.Mathlib.Algebra.GCDMonoid.Basic use GCDMonoid, StrongNormalizedGCDMonoid, inst_strong_normalization_monoid, normalize, normalize-eq
+from ml.Mathlib.Algebra.Group.Monoid use Monoid
+from ml.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_comm_monoid
+from ml.Mathlib.Algebra.Group.Nat.Units use Nat-unique_units
+from ml.Mathlib.Algebra.Group.Units.Defs use Units, Units-coded
+from ml.Mathlib.Algebra.GroupWithZero.Associated use Associated, Associated-refl
+from ml.Mathlib.Algebra.GroupWithZero.Defs use CommMonoidWithZero-to_monoid_with_zero
+from ml.Mathlib.Algebra.GroupWithZero.Nat use Nat-inst_comm_monoid_with_zero, Nat-inst_is_cancel_mul_zero
+from ml.Mathlib.Basic.Unique use Unique-inst_subsingleton
+
+abbrev pub inst_gcd_monoid_nat : GCDMonoid {0} ℕ ⦃i1 = Nat-inst_comm_monoid_with_zero⦄
+inst_gcd_monoid_nat =
+  let s1 : Monoid {0} ℕ = (Nat-inst_comm_monoid).to_monoid in
+  record { to_is_cancel_mul_zero = Nat-inst_is_cancel_mul_zero; gcd = Nat-gcd; lcm = Nat-lcm; gcd_dvd_left = Nat-gcd-dvd_left;
+  gcd_dvd_right = Nat-gcd-dvd_right; dvd_gcd = λ m n c. Nat-dvd-gcd m c n; gcd_mul_lcm = λ a b. coe 1 0 (i. Associated {0}
+  {M = ℕ} ⦃i1 = s1⦄ (Nat-gcd-mul-lcm a b i) (Nat-mul a b)) (Associated-refl {0} ℕ ℕ_coded s1 (Nat-mul
+  a b)); lcm_zero_left = λ m. ≡ᵖ_intro {0} ℕ (Nat-lcm 0 m) 0 (Nat-lcm-zero_left m); lcm_zero_right = λ m. ≡ᵖ_intro {0}
+  ℕ (Nat-lcm m 0) 0 (Nat-lcm-zero_right m) }
+
+abbrev pub inst_strong_normalized_gcd_monoid_nat-proof_1 :
+    let s1 : Monoid {0} ℕ = (Nat-inst_comm_monoid).to_monoid in
+    let s2 = Units {0} ℕ ⦃i1 = s1⦄ in
+    Subsingleton {0} s2
+inst_strong_normalized_gcd_monoid_nat-proof_1 =
+  let s1 : Monoid {0} ℕ = (Nat-inst_comm_monoid).to_monoid in
+  let s2 = Units {0} ℕ ⦃i1 = s1⦄ in
+  Unique-inst_subsingleton {0} s2 (Units-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = s1⦄) Nat-unique_units
+
+abbrev pub inst_strong_normalized_gcd_monoid_nat : StrongNormalizedGCDMonoid {0} ℕ ⦃cα = ℕ_coded⦄ ⦃i1 = Nat-inst_comm_monoid_with_zero⦄
+inst_strong_normalized_gcd_monoid_nat =
+  let s1 : Monoid {0} ℕ = (Nat-inst_comm_monoid).to_monoid in
+  let s2 = Units {0} ℕ ⦃i1 = s1⦄ in
+  let s3 : Subsingleton {0} s2 = Unique-inst_subsingleton {0} s2 (Units-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄
+  ⦃i1 = s1⦄) Nat-unique_units in
+  let s4 = normalize {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = CommMonoidWithZero-to_monoid_with_zero {0} {M₀ = ℕ}
+  ⦃self = Nat-inst_comm_monoid_with_zero⦄⦄ ⦃i2 = (inst_strong_normalization_monoid {0} {α = ℕ} ⦃cα = ℕ_coded⦄
+  ⦃i1 = Nat-inst_comm_monoid_with_zero⦄ ⦃i2 = s3⦄).to_normalization_monoid⦄ in
+  let s5 = normalize-eq {0} ℕ ℕ_coded Nat-inst_comm_monoid_with_zero s3 in
+  record { to_strong_normalization_monoid = inst_strong_normalization_monoid {0} {α = ℕ} ⦃cα = ℕ_coded⦄
+  ⦃i1 = Nat-inst_comm_monoid_with_zero⦄ ⦃i2 = inst_strong_normalized_gcd_monoid_nat-proof_1⦄; to_gcd_monoid = inst_gcd_monoid_nat;
+  normalize_gcd = λ x x1.
+  let s6 : ℕ = Nat-gcd x x1 in
+  ≡ᵖ_intro {0} ℕ (s4 s6) s6 (s5 s6); normalize_lcm = λ x x1.
+  let s6 : ℕ = Nat-lcm x x1 in
+  ≡ᵖ_intro {0} ℕ (s4 s6) s6 (s5 s6) }

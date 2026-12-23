@@ -1,0 +1,69 @@
+from ml.Base.Codes use Ω-coded
+from ml.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_intro, ⊥ᵖ_intro
+from ml.Base.Lemmas use Classical-em
+from ml.Base.Notation use SDiff, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Basic.Logic.Basic use imp_iff_or_not
+from ml.Mathlib.Order.BoundedOrder.Basic use BoundedOrder
+from ml.Mathlib.Order.Defs.Lattice use DistribLattice
+from ml.Mathlib.Order.Heyting.Basic use GeneralizedHeytingAlgebra, GeneralizedHeytingAlgebra-to_distrib_lattice, Prop-inst_heyting_algebra
+from ml.Mathlib.Order.Notation use Bot, Compl, HImp, Top
+from ml.Mathlib.Order.PropInstances use Prop-inst_bounded_order, Prop-inst_distrib_lattice
+
+pub record BooleanAlgebra {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_distrib_lattice : DistribLattice {ℓu} α
+  pub to_compl : Compl {ℓu} α
+  pub to_s_diff : SDiff {ℓu} α
+  pub to_h_imp : HImp {ℓu} α
+  pub to_top : Top {ℓu} α
+  pub to_bot : Bot {ℓu} α
+  pub inf_compl_le_bot : (x : α) → ◌≤◌ {ℓu} {α = α} ⦃i = to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+      (to_distrib_lattice.to_lattice.inf x (to_compl.compl x)) to_bot.bot
+  pub top_le_sup_compl : (x : α) → ◌≤◌ {ℓu} {α = α} ⦃i = to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+      to_top.top (to_distrib_lattice.to_lattice.to_semilattice_sup.sup x (to_compl.compl x))
+  pub le_top : (x : α) → ◌≤◌ {ℓu} {α = α} ⦃i = to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+      x to_top.top
+  pub bot_le : (x : α) → ◌≤◌ {ℓu} {α = α} ⦃i = to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+      to_bot.bot x
+  pub sdiff_eq : (x : α) → (y : α) → El (Eqᵖ {ℓu} α (to_s_diff.sdiff x y) (to_distrib_lattice.to_lattice.inf
+      x (to_compl.compl y)))
+  pub himp_eq : (y : α) → (x : α) → El (Eqᵖ {ℓu} α (to_h_imp.himp y x) (to_distrib_lattice.to_lattice.to_semilattice_sup.sup
+      x (to_compl.compl y)))
+
+abbrev pub inst_boolean_algebra-proof_5 : (x : Ω) → ((El x) × (El x → ⊥)) → El Falseᵖ
+inst_boolean_algebra-proof_5 = λ _ H'. ⊥ᵖ_intro (H'.1 H'.0)
+
+abbrev pub inst_boolean_algebra : BooleanAlgebra {0} Ω
+inst_boolean_algebra =
+  let s1 : GeneralizedHeytingAlgebra {0} Ω = (Prop-inst_heyting_algebra).to_generalized_heyting_algebra in
+  let s2 = (Prop-inst_bounded_order).to_order_top in
+  let s3 = (Prop-inst_bounded_order).to_order_bot in
+  record { to_distrib_lattice = record { to_lattice = (Prop-inst_distrib_lattice).to_lattice; le_sup_inf = (GeneralizedHeytingAlgebra-to_distrib_lattice {0}
+  {α = Ω} ⦃cα = Ω-coded⦄ ⦃i1 = s1⦄).le_sup_inf }; to_compl = record { compl = λ x. Notᵖ x }; to_s_diff = record {
+  sdiff = λ x y. Andᵖ x (Notᵖ y) }; to_h_imp = s1.to_h_imp; to_top = s2.to_top; to_bot = s3.to_bot; inf_compl_le_bot = λ x. record {
+  out = ∀ᵖ_intro {0} (El (Andᵖ x (Notᵖ x))) (λ _. Falseᵖ) (λ H'. inst_boolean_algebra-proof_5 x (∧ᵖ_left
+  x (Notᵖ x) H', ¬ᵖ_elim x (∧ᵖ_right x (Notᵖ x) H'))) }; top_le_sup_compl = λ x. record { out = ∀ᵖ_intro {0}
+  (El Trueᵖ) (λ _. Orᵖ x (Notᵖ x)) (λ _. ∨ᵖ_intro {0, 0} x (Notᵖ x) (El x) (El x → ⊥) (λ x1. x1)
+  (λ x1. ¬ᵖ_intro x x1) (Classical-em x)) }; le_top = s2.le_top; bot_le = s3.bot_le; sdiff_eq = λ x y.
+  let s4 : Ω = Andᵖ x (Notᵖ y) in
+  ≡ᵖ_intro {0} Ω s4 s4 (λ _. s4); himp_eq = λ x x1.
+  let s4 : Ω = s1.to_h_imp.himp x x1 in
+  ≡ᵖ_intro {0} Ω s4 (Orᵖ x1 (Notᵖ x)) (propext {a = s4} {b = Orᵖ x1 (Notᵖ x)} (λ x2. ∨ᵖ_intro {0, 0}
+  x1 (Notᵖ x) (El x1) (El x → ⊥) (λ x3. x3) (¬ᵖ_intro x) ((imp_iff_or_not x x1).0 (∀ᵖ_elim {0} (El
+  x) (λ _. x1) x2)), λ x2. ∀ᵖ_intro {0} (El x) (λ _. x1) ((imp_iff_or_not x x1).1 (∨ᵖ_elim {0, 0} x1
+  (Notᵖ x) (El x1) (El x → ⊥) (λ x3. x3) (¬ᵖ_elim x) x2)))) }
+
+pub record GeneralizedBooleanAlgebra {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_distrib_lattice : DistribLattice {ℓu} α
+  pub to_s_diff : SDiff {ℓu} α
+  pub to_bot : Bot {ℓu} α
+  pub sup_inf_sdiff : (a : α) → (b : α) → El (Eqᵖ {ℓu} α (to_distrib_lattice.to_lattice.to_semilattice_sup.sup
+      (to_distrib_lattice.to_lattice.inf a b) (to_s_diff.sdiff a b)) a)
+  pub inf_inf_sdiff : (b : α) → (b1 : α) → El (Eqᵖ {ℓu} α (to_distrib_lattice.to_lattice.inf (to_distrib_lattice.to_lattice.inf
+      b b1) (to_s_diff.sdiff b b1)) to_bot.bot)
+
+abbrev pub BooleanAlgebra-to_bounded_order {ℓu} : {α : Type ℓu} ⦃h : BooleanAlgebra {ℓu} α⦄ → BoundedOrder {ℓu}
+    α ⦃i1 = h.to_distrib_lattice.to_lattice.to_semilattice_sup.to_partial_order.to_preorder.to_le⦄
+BooleanAlgebra-to_bounded_order {α} ⦃h⦄ = record { to_order_top = record { to_top = h.to_top; le_top = h.le_top };
+  to_order_bot = record { to_bot = h.to_bot; bot_le = h.bot_le } }

@@ -1,0 +1,128 @@
+from ml.Base.Cases use ex_rec, ex_recᵖ, trunc-prop
+from ml.Base.Classes use Membership-mem
+from ml.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ≡ᵖ_elim
+from ml.Base.Iter use Coded
+from ml.Base.Logic use Allᵖ
+from ml.Base.Notation use ◌<◌, ◌≤◌
+from ml.Base.Primitives use propext
+from ml.Base.Prop use El, Ω
+from ml.Mathlib.Data.Set.Defs use Set, Set-inst_membership
+from ml.Mathlib.Data.Set.Operations use Set-range
+from ml.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from ml.Mathlib.Order.Hom.Basic use OrderEmbedding-StrictMono, OrderEmbedding-le_iff_le, OrderEmbedding-lt_iff_lt, RelEmbedding-order_embedding_of_lt_embedding
+from ml.Mathlib.Order.Monotone.Defs use StrictMono
+from ml.Mathlib.Order.RelIso.Basic use RelEmbedding
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record InitialSeg {ℓu_4 ℓu_5} {α : Type ℓu_4} {β : Type ℓu_5} (r : α → α → Ω) (s : β → β →
+    Ω) : Type (ℓu_4 ⊔ ℓu_5) where
+  pub to_rel_embedding : RelEmbedding {ℓu_4, ℓu_5} {α = α} {β = β} r s
+  pub mem_range_of_rel' : (a : α) → (b : β) → El (s b (to_rel_embedding.to_embedding.to_fun a)) → Membership-mem {ℓu_5, ℓu_5}
+      {α = β} {γ = Set {ℓu_5} β} ⦃i = Set-inst_membership {ℓu_5} {α = β}⦄ (Set-range {ℓu_5, ℓu_4}
+      {α = β} {ι = α} to_rel_embedding.to_embedding.to_fun) b
+
+abbrev pub InitialSeg-mem-range_of_rel {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (r : α → α →
+    Ω) (s : β → β → Ω) (f : InitialSeg {ℓu_1, ℓu_2} {α = α} {β = β} r s) (a : α) (b : β) (a' : El
+    (s b (f.to_rel_embedding.to_embedding.to_fun a))) → Membership-mem {ℓu_2, ℓu_2} {α = β} {γ = Set {ℓu_2}
+    β} ⦃i = Set-inst_membership {ℓu_2} {α = β}⦄ (Set-range {ℓu_2, ℓu_1} {α = β} {ι = α} f.to_rel_embedding.to_embedding.to_fun)
+    b
+InitialSeg-mem-range_of_rel α β r s f a b a' = f.mem_range_of_rel' a b a'
+
+abbrev pub InitialSeg-to_order_embedding {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {β : Type ℓu_2}
+    ⦃cβ : Coded {ℓu_2} β⦄ ⦃i1 : PartialOrder {ℓu_1} α⦄ ⦃i2 : PartialOrder {ℓu_2} β⦄ (f : InitialSeg {ℓu_1, ℓu_2}
+    {α = α} {β = β} i1.to_preorder.to_lt.lt i2.to_preorder.to_lt.lt) → RelEmbedding {ℓu_1, ℓu_2} {α = α}
+    {β = β} i1.to_preorder.to_le.le i2.to_preorder.to_le.le
+InitialSeg-to_order_embedding {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃i1⦄ ⦃i2⦄ f = RelEmbedding-order_embedding_of_lt_embedding {ℓu_1, ℓu_2}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i1⦄ ⦃i2 = i2⦄ f.to_rel_embedding
+
+abbrev pub InitialSeg-StrictMono {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (i1 : PartialOrder {ℓu_2} β) →
+    let s1 : Preorder {ℓu_2} β = i1.to_preorder in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (f : InitialSeg {ℓu_1, ℓu_2} {α = α} {β = β} s2.to_lt.lt s1.to_lt.lt) → StrictMono {ℓu_1, ℓu_2}
+    {α = α} {β = β} ⦃i1 = s2⦄ ⦃i2 = s1⦄ f.to_rel_embedding.to_embedding.to_fun
+InitialSeg-StrictMono = λ α. λ cα. λ β. λ cβ. λ i1.
+  let s1 : Preorder {ℓu_2} β = i1.to_preorder in
+  λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ f. OrderEmbedding-StrictMono {ℓu_1, ℓu_2} α β s2 s1 (InitialSeg-to_order_embedding {ℓu_1, ℓu_2} {α = α}
+  ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i2⦄ ⦃i2 = i1⦄ f)
+
+abbrev pub InitialSeg-lt_iff_lt {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (i1 : PartialOrder {ℓu_2} β) →
+    let s1 : Preorder {ℓu_2} β = i1.to_preorder in
+    (a : α) → (a' : α) → (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (f : InitialSeg {ℓu_1, ℓu_2} {α = α} {β = β} s2.to_lt.lt s1.to_lt.lt) →
+    let s3 : α → β = f.to_rel_embedding.to_embedding.to_fun in
+    ◌↔◌ {0, 0} (◌<◌ {ℓu_2} {α = β} ⦃i = s1.to_lt⦄ (s3 a) (s3 a')) (◌<◌ {ℓu_1} {α = α}
+    ⦃i = s2.to_lt⦄ a a')
+InitialSeg-lt_iff_lt = λ α. λ cα. λ β. λ cβ. λ i1.
+  let s1 : Preorder {ℓu_2} β = i1.to_preorder in
+  λ a. λ a'. λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ f.
+  let s3 : α → β = f.to_rel_embedding.to_embedding.to_fun in
+  OrderEmbedding-lt_iff_lt {ℓu_1, ℓu_2} α β s2 s1 (InitialSeg-to_order_embedding {ℓu_1, ℓu_2} {α = α}
+  ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i2⦄ ⦃i2 = i1⦄ f) a a'
+
+abbrev pub InitialSeg-lt_apply_iff {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (i1 : PartialOrder {ℓu_2} β) →
+    let s1 : β → β → Ω = i1.to_preorder.to_lt.lt in
+    let s2 = ◌<◌ {ℓu_2} {α = β} ⦃i = i1.to_preorder.to_lt⦄ in
+    (a : α) → (b : β) → (i2 : PartialOrder {ℓu_1} α) →
+    let s3 : α → α → Ω = i2.to_preorder.to_lt.lt in
+    let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_preorder.to_lt⦄ in
+    (f : InitialSeg {ℓu_1, ℓu_2} {α = α} {β = β} s3 s1) →
+    let s5 : α → β = f.to_rel_embedding.to_embedding.to_fun in
+    let s6 : β = s5 a in
+    let s7 = s2 b s6 in
+    let s8 = (a' : α) × ((s4 a' a) × ◌≡◌ {ℓu_2} {A = β} (s5 a') b) in
+    let s9 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} s8 in
+    ◌↔◌ {0, ℓu_1 ⊔ ℓu_2} s7 s9
+InitialSeg-lt_apply_iff = λ α. λ cα. λ β. λ cβ. λ i1.
+  let s1 : β → β → Ω = i1.to_preorder.to_lt.lt in
+  let s2 = ◌<◌ {ℓu_2} {α = β} ⦃i = i1.to_preorder.to_lt⦄ in
+  λ a. λ b. λ i2.
+  let s3 : α → α → Ω = i2.to_preorder.to_lt.lt in
+  let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = i2.to_preorder.to_lt⦄ in
+  λ f.
+  let s5 : α → β = f.to_rel_embedding.to_embedding.to_fun in
+  let s6 : β = s5 a in
+  let s7 = s2 b s6 in
+  let s8 = (a' : α) × ((s4 a' a) × ◌≡◌ {ℓu_2} {A = β} (s5 a') b) in
+  let s9 = ∥◌∥₁ {ℓu_1 ⊔ ℓu_2} s8 in
+  (λ h. ex_recᵖ {ℓu_1, ℓu_1 ⊔ ℓu_2} α (λ a'. Eqᵖ {ℓu_2} β (s5 a') b) s9 (trunc-prop {ℓu_1 ⊔ ℓu_2}
+  s8) (InitialSeg-mem-range_of_rel {ℓu_1, ℓu_2} α β s3 s1 f a b h.out).out (λ c hc.
+  let s10 : β = s5 c in
+  let s11 : ◌↔◌ {0, 0} (s2 s10 s6) (s4 c a) = InitialSeg-lt_iff_lt {ℓu_1, ℓu_2} α cα β cβ i1 c a i2
+  f in
+  ∣◌∣₁ (c, (record { out = coe 0 1 (i. El (propext {a = s1 s10 s6} {b = s3 c a} (λ x. (s11.0 (record {
+  out = x })).out, λ x. (s11.1 (record { out = x })).out) i)) (coe 1 0 (i. El (s1 (≡ᵖ_elim {ℓu_2} β cβ
+  s10 b hc i) s6)) h.out) }, ≡ᵖ_elim {ℓu_2} β cβ s10 b hc))), λ a1. ex_rec {ℓu_1, ℓu_2, 0} α (λ a'. (s4
+  a' a) × ◌≡◌ {ℓu_2} {A = β} (s5 a') b) s7 (λ x _ _. x) a1 (λ c h.
+  let s10 : β = s5 c in
+  coe 0 1 (i. s2 (h.1 i) s6) (record { out = ∀ᵖ_elim {0} (El (s3 c a)) (λ _. s1 s10 s6) (∀ᵖ_elim {ℓu_1}
+  α (λ b1. Allᵖ {0} (El (s3 c b1)) (λ _. s1 s10 (s5 b1))) (∀ᵖ_elim {ℓu_1} α (λ a'. Allᵖ {ℓu_1}
+  α (λ c1. Allᵖ {0} (El (s3 a' c1)) (λ _. s1 (s5 a') (s5 c1)))) (InitialSeg-StrictMono {ℓu_1, ℓu_2} α
+  cα β cβ i1 i2 f).out c) a) h.0.out })))
+
+abbrev pub InitialSeg-le_iff_le {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (i1 : PartialOrder {ℓu_2} β) →
+    let s1 : Preorder {ℓu_2} β = i1.to_preorder in
+    (a : α) → (a' : α) → (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (f : InitialSeg {ℓu_1, ℓu_2} {α = α} {β = β} s2.to_lt.lt s1.to_lt.lt) →
+    let s3 : α → β = f.to_rel_embedding.to_embedding.to_fun in
+    ◌↔◌ {0, 0} (◌≤◌ {ℓu_2} {α = β} ⦃i = s1.to_le⦄ (s3 a) (s3 a')) (◌≤◌ {ℓu_1} {α = α}
+    ⦃i = s2.to_le⦄ a a')
+InitialSeg-le_iff_le = λ α. λ cα. λ β. λ cβ. λ i1.
+  let s1 : Preorder {ℓu_2} β = i1.to_preorder in
+  λ a. λ a'. λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ f.
+  let s3 : α → β = f.to_rel_embedding.to_embedding.to_fun in
+  OrderEmbedding-le_iff_le {ℓu_1, ℓu_2} α β s2 s1 (InitialSeg-to_order_embedding {ℓu_1, ℓu_2} {α = α}
+  ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ⦃i1 = i2⦄ ⦃i2 = i1⦄ f) a a'

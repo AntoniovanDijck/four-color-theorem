@@ -1,0 +1,384 @@
+from ml.Base.Data use suc, ℕ
+from ml.Base.Explicit use Π_coded', ≡ᵖ_elim, ≡ᵖ_intro
+from ml.Base.Int use ℤ
+from ml.Base.Iter use Coded
+from ml.Base.Nat use Nat-add
+from ml.Base.Notation use Add, Neg, Sub, Zero
+from ml.Init.Data.Cast use Nat-cast
+from ml.Init.Data.Int.Basic use inst_nat_cast_int
+from ml.Mathlib.Algebra.Group.Defs use AddGroup, neg-add_cancel
+from ml.Mathlib.Algebra.Group.DivInvMonoid use SubNegMonoid, ZSMul, ZSMul-to_s_mul, sub-eq-add-neg
+from ml.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, AddZeroClass, Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, MulOneClass, NPow-to_pow, NSMul, NSMul-to_s_mul, add-zero, mul-one, one-mul, zero-add
+from ml.Mathlib.Algebra.Group.Semigroup use AddCommMagma, AddCommSemigroup, AddCommSemigroup-to_add_comm_magma, AddSemigroup, Semigroup, add_assoc, add_comm, mul_assoc
+from ml.Mathlib.Algebra.Notation.Pi.Defs use inst_add, inst_mul, inst_neg, inst_one, inst_sub, inst_zero
+from std.Path use ◌≡◌
+
+abbrev pub semigroup {ℓu ℓv₁} : {I : Type ℓu} {f : I → Type ℓv₁} ⦃cf : (a : I) → Coded {ℓv₁}
+    (f a)⦄ ⦃i1 : (a : I) → Semigroup {ℓv₁} (f a)⦄ → Semigroup {ℓu ⊔ ℓv₁} ((a : I) → f a)
+semigroup {I} {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : s1 → s1 → s1 = (inst_mul {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄).mul in
+  record { to_mul = inst_mul {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄; mul_assoc = λ a b c. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s2 (s2 a b) c) (s2 a (s2 b c)) (λ i x. mul_assoc {ℓv₁} (f x) (cf x) (i1 x) (a x) (b x) (c x) i) }
+
+abbrev pub add_comm_magma-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) (f : I → Type ℓu_2) (cf : (a : I) →
+    Coded {ℓu_2} (f a)) (i1 : (a : I) → AddCommMagma {ℓu_2} (f a)) (x x' : (a : I) → f a) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = (a : I) → f a} ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add x x')
+    ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add x' x)
+add_comm_magma-proof_1 I f cf i1 x x' = λ i x1. add_comm {ℓu_2} (f x1) (cf x1) (i1 x1) (x x1) (x' x1) i
+
+abbrev pub add_comm_magma {ℓu ℓv₁} : {I : Type ℓu} {f : I → Type ℓv₁} ⦃cf : (a : I) → Coded {ℓv₁}
+    (f a)⦄ ⦃i1 : (a : I) → AddCommMagma {ℓv₁} (f a)⦄ → AddCommMagma {ℓu ⊔ ℓv₁} ((a : I) →
+    f a)
+add_comm_magma {I} {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : Add {ℓu ⊔ ℓv₁} s1 = inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄ in
+  let s3 : s1 → s1 → s1 = s2.add in
+  record { to_add = s2; add_comm = λ a b. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s3 a b) (s3 b a) (add_comm_magma-proof_1 {ℓu, ℓv₁}
+  I f cf i1 a b) }
+
+abbrev pub add_semigroup-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) (f : I → Type ℓu_2) (cf : (a : I) → Coded {ℓu_2}
+    (f a)) (i1 : (a : I) → AddSemigroup {ℓu_2} (f a)) (a b c : (a1 : I) → f a1) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = (a1 : I) → f a1} ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add ((inst_add {ℓu_1, ℓu_2}
+    {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add a b) c) ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1
+    i).to_add⦄).add a ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add b c))
+add_semigroup-proof_1 I f cf i1 a b c = λ i x. add_assoc {ℓu_2} (f x) (cf x) (i1 x) (a x) (b x) (c x) i
+
+abbrev pub add_semigroup {ℓu ℓv₁} : {I : Type ℓu} {f : I → Type ℓv₁} ⦃cf : (a : I) → Coded {ℓv₁}
+    (f a)⦄ ⦃i1 : (a : I) → AddSemigroup {ℓv₁} (f a)⦄ → AddSemigroup {ℓu ⊔ ℓv₁} ((a : I) →
+    f a)
+add_semigroup {I} {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : Add {ℓu ⊔ ℓv₁} s1 = inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄ in
+  let s3 : s1 → s1 → s1 = s2.add in
+  record { to_add = s2; add_assoc = λ a b c. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s3 (s3 a b) c) (s3 a (s3 b c))
+  (add_semigroup-proof_1 {ℓu, ℓv₁} I f cf i1 a b c) }
+
+abbrev pub add_zero_class-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) (f : I → Type ℓu_2) (cf : (a : I) →
+    Coded {ℓu_2} (f a)) (i1 : (a : I) → AddZeroClass {ℓu_2} (f a)) (a : (a1 : I) → f a1) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = (a1 : I) → f a1} ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add (inst_zero {ℓu_1, ℓu_2}
+    {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero a) a
+add_zero_class-proof_1 I f cf i1 a = λ i x. zero-add {ℓu_2} (f x) (cf x) (i1 x) (a x) i
+
+abbrev pub add_zero_class-proof_2 {ℓu_1 ℓu_2} : (I : Type ℓu_1) (f : I → Type ℓu_2) (cf : (a : I) →
+    Coded {ℓu_2} (f a)) (i1 : (a : I) → AddZeroClass {ℓu_2} (f a)) (a : (a1 : I) → f a1) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = (a1 : I) → f a1} ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add a (inst_zero {ℓu_1, ℓu_2}
+    {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero) a
+add_zero_class-proof_2 I f cf i1 a = λ i x. add-zero {ℓu_2} (f x) (cf x) (i1 x) (a x) i
+
+abbrev pub add_zero_class {ℓu ℓv₁} : {I : Type ℓu} {f : I → Type ℓv₁} ⦃cf : (a : I) → Coded {ℓv₁}
+    (f a)⦄ ⦃i1 : (a : I) → AddZeroClass {ℓv₁} (f a)⦄ → AddZeroClass {ℓu ⊔ ℓv₁} ((a : I) →
+    f a)
+add_zero_class {I} {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : Zero {ℓu ⊔ ℓv₁} s1 = inst_zero {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄ in
+  let s3 : Add {ℓu ⊔ ℓv₁} s1 = inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄ in
+  let s4 : s1 → s1 → s1 = s3.add in
+  let s5 : s1 = s2.zero in
+  record { to_zero = s2; to_add = s3; zero_add = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s4 s5 a) a (add_zero_class-proof_1 {ℓu, ℓv₁}
+  I f cf i1 a); add_zero = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s4 a s5) a (add_zero_class-proof_2 {ℓu, ℓv₁}
+  I f cf i1 a) }
+
+abbrev pub add_monoid-proof_3 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (cI : Coded {ℓu_1} I) → (f : I → Type ℓu_2) →
+    let s1 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → AddMonoid {ℓu_2} (f a1)) →
+    let s2 : s1 → s1 → s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add in
+    (a : s1) → (b : s1) → (c : s1) →
+    let s3 : s1 = s2 (s2 a b) c in
+    let s4 : s1 = s2 a (s2 b c) in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 s4
+add_monoid-proof_3 = λ I. λ cI. λ f.
+  let s1 = (a1 : I) → f a1 in
+  λ cf. λ i1.
+  let s2 : s1 → s1 → s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add in
+  λ a. λ b. λ c.
+  let s3 : s1 = s2 (s2 a b) c in
+  let s4 : s1 = s2 a (s2 b c) in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Π_coded' {ℓu_1, ℓu_2} I (λ a1. f a1) cI (λ a1. cf a1)) s3 s4 ((add_semigroup {ℓu_1, ℓu_2}
+  {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. AddMonoid-to_add_semigroup {ℓu_2} {M = f i} ⦃self = i1 i⦄⦄).add_assoc
+  a b c)
+
+abbrev pub add_monoid-proof_4 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (cI : Coded {ℓu_1} I) → (f : I → Type ℓu_2) →
+    let s1 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → AddMonoid {ℓu_2} (f a1)) → (a : s1) →
+    let s2 : s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add (inst_zero {ℓu_1, ℓu_2}
+    {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero a in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s2 a
+add_monoid-proof_4 = λ I. λ cI. λ f.
+  let s1 = (a1 : I) → f a1 in
+  λ cf. λ i1. λ a.
+  let s2 : s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add (inst_zero {ℓu_1, ℓu_2}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero a in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Π_coded' {ℓu_1, ℓu_2} I (λ a1. f a1) cI (λ a1. cf a1)) s2 a ((add_zero_class {ℓu_1, ℓu_2}
+  {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. AddMonoid-to_add_zero_class {ℓu_2} {M = f i} ⦃self = i1 i⦄⦄).zero_add
+  a)
+
+abbrev pub add_monoid-proof_5 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (cI : Coded {ℓu_1} I) → (f : I → Type ℓu_2) →
+    let s1 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → AddMonoid {ℓu_2} (f a1)) → (a : s1) →
+    let s2 : s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add a (inst_zero {ℓu_1, ℓu_2}
+    {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s2 a
+add_monoid-proof_5 = λ I. λ cI. λ f.
+  let s1 = (a1 : I) → f a1 in
+  λ cf. λ i1. λ a.
+  let s2 : s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add a (inst_zero {ℓu_1, ℓu_2}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Π_coded' {ℓu_1, ℓu_2} I (λ a1. f a1) cI (λ a1. cf a1)) s2 a ((add_zero_class {ℓu_1, ℓu_2}
+  {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. AddMonoid-to_add_zero_class {ℓu_2} {M = f i} ⦃self = i1 i⦄⦄).add_zero
+  a)
+
+abbrev pub add_monoid-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (f : I → Type ℓu_2) →
+    let s1 = (a : I) → f a in
+    (cf : (a : I) → Coded {ℓu_2} (f a)) → (i1 : (a : I) → AddMonoid {ℓu_2} (f a)) →
+    let s2 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ n x1 i. (i1 i).to_ns_mul.nsmul
+    n (x1 i) }⦄).smul in
+    let s3 : s1 = (inst_zero {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero in
+    (x : s1) → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (s2 0 x) s3
+add_monoid-proof_1 = λ I. λ f.
+  let s1 = (a : I) → f a in
+  λ cf. λ i1.
+  let s2 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ n x1 i. (i1 i).to_ns_mul.nsmul
+  n (x1 i) }⦄).smul in
+  let s3 : s1 = (inst_zero {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄).zero in
+  λ x. λ i i2. ≡ᵖ_elim {ℓu_2} (f i2) (cf i2) (s2 0 x i2) (s3 i2) ((i1 i2).nsmul_zero (x i2)) i
+
+abbrev pub add_monoid-proof_2 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (f : I → Type ℓu_2) →
+    let s1 = (a : I) → f a in
+    (cf : (a : I) → Coded {ℓu_2} (f a)) → (i1 : (a : I) → AddMonoid {ℓu_2} (f a)) →
+    let s2 : ℕ → s1 → s1 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ n1 x1 i. (i1
+    i).to_ns_mul.nsmul n1 (x1 i) }⦄).smul in
+    let s3 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add in
+    (n : ℕ) → (x : s1) →
+    let s4 = s2 n x in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (s2 (Nat-add n 1) x) (s3 s4 x)
+add_monoid-proof_2 = λ I. λ f.
+  let s1 = (a : I) → f a in
+  λ cf. λ i1.
+  let s2 : ℕ → s1 → s1 = (NSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { nsmul = λ n1 x1 i. (i1
+  i).to_ns_mul.nsmul n1 (x1 i) }⦄).smul in
+  let s3 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄).add in
+  λ n. λ x.
+  let s4 = s2 n x in
+  λ i x1. ≡ᵖ_elim {ℓu_2} (f x1) (cf x1) (s2 (Nat-add n 1) x x1) (s3 s4 x x1) ((i1 x1).nsmul_succ n (x x1))
+  i
+
+abbrev pub add_monoid {ℓu ℓv₁} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv₁} ⦃cf : (a : I) →
+    Coded {ℓv₁} (f a)⦄ ⦃i1 : (a : I) → AddMonoid {ℓv₁} (f a)⦄ → AddMonoid {ℓu ⊔ ℓv₁} ((a : I) →
+    f a)
+add_monoid {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : Zero {ℓu ⊔ ℓv₁} s1 = inst_zero {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_zero⦄ in
+  let s3 : Add {ℓu ⊔ ℓv₁} s1 = inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add⦄ in
+  let s4 = s1 → s1 in
+  let s5 : s1 → s4 = s3.add in
+  let s6 : s1 = s2.zero in
+  let s7 : NSMul {ℓu ⊔ ℓv₁} s1 = record { nsmul = λ n b i. (i1 i).to_ns_mul.nsmul n (b i) } in
+  let s8 : ℕ → s4 = (NSMul-to_s_mul {ℓu ⊔ ℓv₁} {M = s1} ⦃i1 = s7⦄).smul in
+  record { to_zero = s2; to_add = s3; add_assoc = λ a b c. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s5 (s5 a b) c) (s5
+  a (s5 b c)) (add_monoid-proof_3 {ℓu, ℓv₁} I cI f cf i1 a b c); zero_add = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s5 s6 a) a (add_monoid-proof_4 {ℓu, ℓv₁} I cI f cf i1 a); add_zero = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s5 a s6) a (add_monoid-proof_5 {ℓu, ℓv₁} I cI f cf i1 a); to_ns_mul = s7; nsmul_zero = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s8 0 a) s6 (add_monoid-proof_1 {ℓu, ℓv₁} I f cf i1 a); nsmul_succ = λ n b. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s8 (Nat-add n 1) b) (s5 (s8 n b) b) (add_monoid-proof_2 {ℓu, ℓv₁} I f cf i1 n b) }
+
+abbrev pub sub_neg_monoid-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) (f : I → Type ℓu_2) (cf : (a : I) →
+    Coded {ℓu_2} (f a)) (i1 : (a : I) → SubNegMonoid {ℓu_2} (f a)) (a b : (a1 : I) → f a1) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = (a1 : I) → f a1} ((inst_sub {ℓu_1, ℓu_2} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_sub⦄).sub a b)
+    ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_add⦄).add a ((inst_neg {ℓu_1, ℓu_2}
+    {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_neg⦄).neg b))
+sub_neg_monoid-proof_1 I f cf i1 a b = λ i x. sub-eq-add-neg {ℓu_2} (f x) (cf x) (i1 x) (a x) (b x) i
+
+abbrev pub sub_neg_monoid-proof_2 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (f : I → Type ℓu_2) →
+    let s1 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → SubNegMonoid {ℓu_2} (f a1)) →
+    let s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { zsmul = λ z x i. (i1 i).to_zs_mul.zsmul
+    z (x i) }⦄).smul in
+    let s3 : s1 = (inst_zero {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_zero⦄).zero in
+    (a : s1) → ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (s2 (ℤ.of_nat 0) a) s3
+sub_neg_monoid-proof_2 = λ I. λ f.
+  let s1 = (a1 : I) → f a1 in
+  λ cf. λ i1.
+  let s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { zsmul = λ z x i. (i1 i).to_zs_mul.zsmul
+  z (x i) }⦄).smul in
+  let s3 : s1 = (inst_zero {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_zero⦄).zero in
+  λ a. λ i i2. ≡ᵖ_elim {ℓu_2} (f i2) (cf i2) (s2 (ℤ.of_nat 0) a i2) (s3 i2) ((i1 i2).zsmul_zero' (a i2))
+  i
+
+abbrev pub sub_neg_monoid-proof_3 {ℓu_1 ℓu_2} :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (I : Type ℓu_1) → (f : I → Type ℓu_2) →
+    let s2 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → SubNegMonoid {ℓu_2} (f a1)) →
+    let s3 : ℤ → s2 → s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s2} ⦃i1 = record { zsmul = λ z a1 i. (i1
+    i).to_zs_mul.zsmul z (a1 i) }⦄).smul in
+    let s4 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_add⦄).add in
+    (n : ℕ) →
+    let s5 = s1 (suc n) in
+    (a : s2) →
+    let s6 = s3 (s1 n) a in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s2} (s3 s5 a) (s4 s6 a)
+sub_neg_monoid-proof_3 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ I. λ f.
+  let s2 = (a1 : I) → f a1 in
+  λ cf. λ i1.
+  let s3 : ℤ → s2 → s2 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s2} ⦃i1 = record { zsmul = λ z a1 i. (i1
+  i).to_zs_mul.zsmul z (a1 i) }⦄).smul in
+  let s4 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_add⦄).add in
+  λ n.
+  let s5 = s1 (suc n) in
+  λ a.
+  let s6 = s3 (s1 n) a in
+  λ i x. ≡ᵖ_elim {ℓu_2} (f x) (cf x) (s3 s5 a x) (s4 s6 a x) ((i1 x).zsmul_succ' n (a x)) i
+
+abbrev pub sub_neg_monoid-proof_4 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (f : I → Type ℓu_2) →
+    let s1 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → SubNegMonoid {ℓu_2} (f a1)) →
+    let s2 : ℤ → s1 → s1 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { zsmul = λ z a1 i. (i1
+    i).to_zs_mul.zsmul z (a1 i) }⦄).smul in
+    let s3 = (inst_neg {ℓu_1, ℓu_2} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_neg⦄).neg in
+    (n : ℕ) → (a : s1) →
+    let s4 = s2 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc n)) a in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} (s2 (ℤ.neg_succ n) a) (s3 s4)
+sub_neg_monoid-proof_4 = λ I. λ f.
+  let s1 = (a1 : I) → f a1 in
+  λ cf. λ i1.
+  let s2 : ℤ → s1 → s1 = (ZSMul-to_s_mul {ℓu_1 ⊔ ℓu_2} {M = s1} ⦃i1 = record { zsmul = λ z a1 i. (i1
+  i).to_zs_mul.zsmul z (a1 i) }⦄).smul in
+  let s3 = (inst_neg {ℓu_1, ℓu_2} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_neg⦄).neg in
+  λ n. λ a.
+  let s4 = s2 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc n)) a in
+  λ i x. ≡ᵖ_elim {ℓu_2} (f x) (cf x) (s2 (ℤ.neg_succ n) a x) (s3 s4 x) ((i1 x).zsmul_neg' n (a x)) i
+
+abbrev pub sub_neg_monoid {ℓu ℓv₁} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv₁} ⦃cf : (a : I) →
+    Coded {ℓv₁} (f a)⦄ ⦃i1 : (a : I) → SubNegMonoid {ℓv₁} (f a)⦄ → SubNegMonoid {ℓu ⊔ ℓv₁}
+    ((a : I) → f a)
+sub_neg_monoid {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : Neg {ℓu ⊔ ℓv₁} s1 = inst_neg {ℓu, ℓv₁} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_neg⦄ in
+  let s3 : Sub {ℓu ⊔ ℓv₁} s1 = inst_sub {ℓu, ℓv₁} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_sub⦄ in
+  let s4 : ZSMul {ℓu ⊔ ℓv₁} s1 = record { zsmul = λ z x i. (i1 i).to_zs_mul.zsmul z (x i) } in
+  let s5 = s1 → s1 in
+  let s6 : s1 → s5 = (inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_add⦄).add in
+  let s7 : s5 = s2.neg in
+  let s8 : ℤ → s5 = (ZSMul-to_s_mul {ℓu ⊔ ℓv₁} {M = s1} ⦃i1 = s4⦄).smul in
+  let s9 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  record { to_add_monoid = add_monoid {ℓu, ℓv₁} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1
+  i).to_add_monoid⦄; to_neg = s2; to_sub = s3; to_zs_mul = s4; sub_eq_add_neg = λ a x. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s3.sub a x) (s6 a (s7 x)) (sub_neg_monoid-proof_1 {ℓu, ℓv₁} I f cf i1 a x); zsmul_zero' = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s8 (ℤ.of_nat 0) a) (inst_zero {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_zero⦄).zero
+  (sub_neg_monoid-proof_2 {ℓu, ℓv₁} I f cf i1 a); zsmul_succ' = λ n x. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1
+  (s8 (s9 (suc n)) x) (s6 (s8 (s9 n) x) x) (sub_neg_monoid-proof_3 {ℓu, ℓv₁} I f cf i1 n x); zsmul_neg' = λ n x. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  s1 (s8 (ℤ.neg_succ n) x) (s7 (s8 (s9 (suc n)) x)) (sub_neg_monoid-proof_4 {ℓu, ℓv₁} I f cf i1 n x) }
+
+abbrev pub add_group-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) (f : I → Type ℓu_2) (cf : (a : I) → Coded {ℓu_2}
+    (f a)) (i1 : (a : I) → AddGroup {ℓu_2} (f a)) (a : (a1 : I) → f a1) → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+    {A = (a1 : I) → f a1} ((inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_sub_neg_monoid.to_add_monoid.to_add⦄).add
+    ((inst_neg {ℓu_1, ℓu_2} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_sub_neg_monoid.to_neg⦄).neg a) a) (inst_zero {ℓu_1, ℓu_2}
+    {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_sub_neg_monoid.to_add_monoid.to_zero⦄).zero
+add_group-proof_1 I f cf i1 a = λ i x. neg-add_cancel {ℓu_2} (f x) (cf x) (i1 x) (a x) i
+
+abbrev pub add_group {ℓu ℓv₁} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv₁} ⦃cf : (a : I) →
+    Coded {ℓv₁} (f a)⦄ ⦃i1 : (a : I) → AddGroup {ℓv₁} (f a)⦄ → AddGroup {ℓu ⊔ ℓv₁} ((a : I) →
+    f a)
+add_group {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ = record { to_sub_neg_monoid = sub_neg_monoid {ℓu, ℓv₁} {I = I}
+  ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_sub_neg_monoid⦄; neg_add_cancel = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  ((a1 : I) → f a1) ((inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_sub_neg_monoid.to_add_monoid.to_add⦄).add
+  ((inst_neg {ℓu, ℓv₁} {ι = I} {G = f} ⦃i1 = λ i. (i1 i).to_sub_neg_monoid.to_neg⦄).neg a) a) (inst_zero {ℓu, ℓv₁}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_sub_neg_monoid.to_add_monoid.to_zero⦄).zero (add_group-proof_1 {ℓu, ℓv₁}
+  I f cf i1 a) }
+
+abbrev pub mul_one_class {ℓu ℓv₁} : {I : Type ℓu} {f : I → Type ℓv₁} ⦃cf : (a : I) → Coded {ℓv₁}
+    (f a)⦄ ⦃i1 : (a : I) → MulOneClass {ℓv₁} (f a)⦄ → MulOneClass {ℓu ⊔ ℓv₁} ((a : I) →
+    f a)
+mul_one_class {I} {f} ⦃cf⦄ ⦃i1⦄ = record { to_one = inst_one {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1
+  i).to_one⦄; to_mul = inst_mul {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄; one_mul = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁}
+  ((a1 : I) → f a1) ((inst_mul {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄).mul (inst_one {ℓu, ℓv₁}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_one⦄).one a) a (λ i x. one-mul {ℓv₁} (f x) (cf x) (i1 x) (a x)
+  i); mul_one = λ a. ≡ᵖ_intro {ℓu ⊔ ℓv₁} ((a1 : I) → f a1) ((inst_mul {ℓu, ℓv₁} {ι = I} {M = f}
+  ⦃i1 = λ i. (i1 i).to_mul⦄).mul a (inst_one {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_one⦄).one)
+  a (λ i x. mul-one {ℓv₁} (f x) (cf x) (i1 x) (a x) i) }
+
+abbrev pub add_comm_semigroup-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (cI : Coded {ℓu_1} I) → (f : I →
+    Type ℓu_2) →
+    let s1 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → AddCommSemigroup {ℓu_2} (f a1)) →
+    let s2 : s1 → s1 → s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_semigroup.to_add⦄).add in
+    (a : s1) → (b : s1) →
+    let s3 : s1 = s2 a b in
+    let s4 : s1 = s2 b a in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 s4
+add_comm_semigroup-proof_1 = λ I. λ cI. λ f.
+  let s1 = (a1 : I) → f a1 in
+  λ cf. λ i1.
+  let s2 : s1 → s1 → s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_semigroup.to_add⦄).add in
+  λ a. λ b.
+  let s3 : s1 = s2 a b in
+  let s4 : s1 = s2 b a in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Π_coded' {ℓu_1, ℓu_2} I (λ a1. f a1) cI (λ a1. cf a1)) s3 s4 ((add_comm_magma {ℓu_1, ℓu_2}
+  {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. AddCommSemigroup-to_add_comm_magma {ℓu_2} {G = f i} ⦃self = i1
+  i⦄⦄).add_comm a b)
+
+abbrev pub add_comm_semigroup {ℓu ℓv₁} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv₁}
+    ⦃cf : (a : I) → Coded {ℓv₁} (f a)⦄ ⦃i1 : (a : I) → AddCommSemigroup {ℓv₁} (f a)⦄ → AddCommSemigroup {ℓu ⊔ ℓv₁}
+    ((a : I) → f a)
+add_comm_semigroup {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : s1 → s1 → s1 = (inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_semigroup.to_add⦄).add in
+  record { to_add_semigroup = add_semigroup {ℓu, ℓv₁} {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1 i).to_add_semigroup⦄;
+  add_comm = λ a b. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s2 a b) (s2 b a) (add_comm_semigroup-proof_1 {ℓu, ℓv₁}
+  I cI f cf i1 a b) }
+
+abbrev pub add_comm_monoid-proof_1 {ℓu_1 ℓu_2} : (I : Type ℓu_1) → (cI : Coded {ℓu_1} I) → (f : I →
+    Type ℓu_2) →
+    let s1 = (a1 : I) → f a1 in
+    (cf : (a1 : I) → Coded {ℓu_2} (f a1)) → (i1 : (a1 : I) → AddCommMonoid {ℓu_2} (f a1)) →
+    let s2 : s1 → s1 → s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_add⦄).add in
+    (a : s1) → (b : s1) →
+    let s3 : s1 = s2 a b in
+    let s4 : s1 = s2 b a in
+    ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} s3 s4
+add_comm_monoid-proof_1 = λ I. λ cI. λ f.
+  let s1 = (a1 : I) → f a1 in
+  λ cf. λ i1.
+  let s2 : s1 → s1 → s1 = (inst_add {ℓu_1, ℓu_2} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_add⦄).add in
+  λ a. λ b.
+  let s3 : s1 = s2 a b in
+  let s4 : s1 = s2 b a in
+  ≡ᵖ_elim {ℓu_1 ⊔ ℓu_2} s1 (Π_coded' {ℓu_1, ℓu_2} I (λ a1. f a1) cI (λ a1. cf a1)) s3 s4 ((add_comm_semigroup {ℓu_1, ℓu_2}
+  {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. AddCommMonoid-to_add_comm_semigroup {ℓu_2} {M = f
+  i} ⦃self = i1 i⦄⦄).add_comm a b)
+
+abbrev pub add_comm_monoid {ℓu ℓv₁} : {I : Type ℓu} ⦃cI : Coded {ℓu} I⦄ {f : I → Type ℓv₁} ⦃cf : (a : I) →
+    Coded {ℓv₁} (f a)⦄ ⦃i1 : (a : I) → AddCommMonoid {ℓv₁} (f a)⦄ → AddCommMonoid {ℓu ⊔ ℓv₁}
+    ((a : I) → f a)
+add_comm_monoid {I} ⦃cI⦄ {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 : s1 → s1 → s1 = (inst_add {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_add_monoid.to_add⦄).add in
+  record { to_add_monoid = add_monoid {ℓu, ℓv₁} {I = I} ⦃cI = cI⦄ {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. (i1
+  i).to_add_monoid⦄; add_comm = λ a b. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s2 a b) (s2 b a) (add_comm_monoid-proof_1 {ℓu, ℓv₁}
+  I cI f cf i1 a b) }
+
+abbrev pub monoid {ℓu ℓv₁} : {I : Type ℓu} {f : I → Type ℓv₁} ⦃cf : (a : I) → Coded {ℓv₁}
+    (f a)⦄ ⦃i1 : (a : I) → Monoid {ℓv₁} (f a)⦄ → Monoid {ℓu ⊔ ℓv₁} ((a : I) → f a)
+monoid {I} {f} ⦃cf⦄ ⦃i1⦄ =
+  let s1 = (a : I) → f a in
+  let s2 = (NPow-to_pow {ℓu ⊔ ℓv₁} {M = s1} ⦃i1 = record { npow = λ n x i. (i1 i).to_n_pow.npow n (x
+  i) }⦄).pow in
+  let s3 : s1 = (inst_one {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_one⦄).one in
+  let s4 = (a : I) → f a in
+  let s5 : s4 → ℕ → s4 = (NPow-to_pow {ℓu ⊔ ℓv₁} {M = s4} ⦃i1 = record { npow = λ n x i. (i1 i).to_n_pow.npow
+  n (x i) }⦄).pow in
+  let s6 = (inst_mul {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄).mul in
+  record { to_one = inst_one {ℓu, ℓv₁} {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_one⦄; to_mul = inst_mul {ℓu, ℓv₁}
+  {ι = I} {M = f} ⦃i1 = λ i. (i1 i).to_mul⦄; mul_assoc = (semigroup {ℓu, ℓv₁} {I = I} {f = f} ⦃cf = cf⦄
+  ⦃i1 = λ i. Monoid-to_semigroup {ℓv₁} {M = f i} ⦃self = i1 i⦄⦄).mul_assoc; one_mul = (mul_one_class {ℓu, ℓv₁}
+  {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. Monoid-to_mul_one_class {ℓv₁} {M = f i} ⦃self = i1 i⦄⦄).one_mul;
+  mul_one = (mul_one_class {ℓu, ℓv₁} {I = I} {f = f} ⦃cf = cf⦄ ⦃i1 = λ i. Monoid-to_mul_one_class {ℓv₁}
+  {M = f i} ⦃self = i1 i⦄⦄).mul_one; to_n_pow = record { npow = λ n x i. (i1 i).to_n_pow.npow n (x i) };
+  npow_zero = λ x. ≡ᵖ_intro {ℓu ⊔ ℓv₁} s1 (s2 x 0) s3 (λ i i2. ≡ᵖ_elim {ℓv₁} (f i2) (cf i2)
+  (s2 x 0 i2) (s3 i2) ((i1 i2).npow_zero (x i2)) i); npow_succ = λ n x.
+  let s7 = s5 x n in
+  ≡ᵖ_intro {ℓu ⊔ ℓv₁} s4 (s5 x (Nat-add n 1)) (s6 s7 x) (λ i x1. ≡ᵖ_elim {ℓv₁} (f x1) (cf x1)
+  (s5 x (Nat-add n 1) x1) (s6 s7 x x1) ((i1 x1).npow_succ n (x x1)) i) }
